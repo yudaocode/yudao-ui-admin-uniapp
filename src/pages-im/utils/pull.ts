@@ -74,16 +74,24 @@ export async function runMinIdPull<T extends { id?: number }>(options: {
   pageSize: number
   fetchPage: (params: { minId: number, size: number }) => Promise<T[]>
   applyPage: (records: T[], nextMinId?: number) => Promise<boolean | void>
+  isActive?: () => boolean // 每次 await 前后自检，取消或切账号时返回 false
   maxPages?: number
 }): Promise<void> {
-  const { initialMinId, pageSize, fetchPage, applyPage } = options
+  const { initialMinId, pageSize, fetchPage, applyPage, isActive } = options
   const maxPages = options.maxPages ?? MIN_ID_PULL_MAX_PAGES
   let minId = parseId(initialMinId ?? 0)
   if (minId === undefined) {
     throw new Error('无效的消息游标')
   }
   for (let page = 0; page < maxPages; page++) {
+    if (isActive && !isActive()) {
+      return
+    }
     const list = await fetchPage({ minId, size: pageSize })
+    // 拉取期间取消或切账号：丢弃本批不入库，也不再翻页
+    if (isActive && !isActive()) {
+      return
+    }
     if (!list || list.length === 0) {
       return
     }

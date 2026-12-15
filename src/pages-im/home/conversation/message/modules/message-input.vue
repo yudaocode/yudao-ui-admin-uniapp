@@ -7,18 +7,20 @@ import type { UploadMessageData } from '../../../composables/use-message-sender'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
-  CommonStatusEnum,
   DANGEROUS_FILE_EXTENSIONS,
   generateClientMessageId,
   getMemberDisplayName,
-  IM_AT_ALL_NICKNAME,
-  IM_AT_ALL_USER_ID,
-  ImConversationType,
-  ImGroupMemberRole,
-  ImMessageType,
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_MEDIA_MAX_BYTES,
 } from '@/pages-im/utils'
+import {
+  CommonStatusEnum,
+  IM_AT_ALL_NICKNAME,
+  IM_AT_ALL_USER_ID,
+  ImContentType,
+  ImConversationType,
+  ImGroupMemberRole,
+} from '@/utils/constants'
 import { useMediaUploader } from '../../../composables/use-media-uploader'
 import FacePicker from './face-picker.vue'
 import MentionPicker from './mention-picker.vue'
@@ -33,7 +35,7 @@ interface SendExtOptions {
 }
 
 interface SendPayload {
-  type: number // 消息类型 ImMessageType
+  type: number // 消息类型 ImContentType
   payload: Record<string, any> // 消息内容对象
   options?: SendExtOptions // 额外选项
 }
@@ -107,7 +109,7 @@ function handleSendText() {
   }
   const atUserIds = isGroup.value ? getValidMentionUserIds(content) : []
   emit('send', {
-    type: ImMessageType.TEXT,
+    type: ImContentType.TEXT,
     payload: { content },
     options: {
       atUserIds: atUserIds.length > 0 ? atUserIds : undefined,
@@ -141,7 +143,7 @@ function handleSelectFace(item: ImFacePackUserItemRespVO | ImFaceUserItemRespVO)
     return
   }
   const payload: FaceMessage = { url: item.url, name: item.name, width: item.width, height: item.height }
-  emit('send', { type: ImMessageType.FACE, payload })
+  emit('send', { type: ImContentType.FACE, payload })
   faceVisible.value = false
 }
 
@@ -272,7 +274,7 @@ function handleSendImage(sourceType: Array<'album' | 'camera'> = ['album', 'came
           return
         }
         const quote = consumeReply()
-        clientMessageId = startMediaUpload(ImMessageType.IMAGE, {
+        clientMessageId = startMediaUpload(ImContentType.IMAGE, {
           url: filePath,
           width: imageInfo?.width,
           height: imageInfo?.height,
@@ -291,7 +293,7 @@ function handleSendImage(sourceType: Array<'album' | 'camera'> = ['album', 'came
         }
         emit('upload-complete', {
           clientMessageId,
-          type: ImMessageType.IMAGE,
+          type: ImContentType.IMAGE,
           payload,
           options: { quote, quoteCaptured: true },
         })
@@ -329,7 +331,7 @@ async function handleSendFile() {
   }
   const quote = consumeReply()
   fileSending.value = true
-  const clientMessageId = startMediaUpload(ImMessageType.FILE, {
+  const clientMessageId = startMediaUpload(ImContentType.FILE, {
     url: file.path,
     name: file.name || '文件',
     size: file.size,
@@ -345,7 +347,7 @@ async function handleSendFile() {
     const payload: FileMessage = { url, name: file.name || '文件', size: file.size, type: file.type }
     emit('upload-complete', {
       clientMessageId,
-      type: ImMessageType.FILE,
+      type: ImContentType.FILE,
       payload,
       options: { quote, quoteCaptured: true },
     })
@@ -384,7 +386,7 @@ function handleSendVideo() {
           return
         }
         const quote = consumeReply()
-        clientMessageId = startMediaUpload(ImMessageType.VIDEO, {
+        clientMessageId = startMediaUpload(ImContentType.VIDEO, {
           url: res.tempFilePath,
           coverUrl: coverPath || undefined,
           duration,
@@ -409,7 +411,7 @@ function handleSendVideo() {
         const payload: VideoMessage = { url, coverUrl, duration, width, height, size: res.size }
         emit('upload-complete', {
           clientMessageId,
-          type: ImMessageType.VIDEO,
+          type: ImContentType.VIDEO,
           payload,
           options: { quote, quoteCaptured: true },
         })
@@ -430,7 +432,7 @@ function handleSendVoice(payload: AudioMessage) {
   if (!canSend()) {
     return
   }
-  emit('send', { type: ImMessageType.VOICE, payload })
+  emit('send', { type: ImContentType.VOICE, payload })
   moreVisible.value = false
 }
 
@@ -467,7 +469,7 @@ async function handleH5Paste(event: ClipboardEvent) {
   const quote = consumeReply()
   imageSending.value = true
   const blobUrl = URL.createObjectURL(image)
-  const clientMessageId = startMediaUpload(ImMessageType.IMAGE, {
+  const clientMessageId = startMediaUpload(ImContentType.IMAGE, {
     url: blobUrl,
     size: image.size,
   }, quote)
@@ -482,7 +484,7 @@ async function handleH5Paste(event: ClipboardEvent) {
     emit('upload-progress', clientMessageId, 100)
     emit('upload-complete', {
       clientMessageId,
-      type: ImMessageType.IMAGE,
+      type: ImContentType.IMAGE,
       payload: { url, size: image.size } satisfies ImageMessage,
       options: { quote, quoteCaptured: true },
     })

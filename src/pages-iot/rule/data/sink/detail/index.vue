@@ -7,10 +7,10 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 
-import { deleteDataSink, getDataSink, IotDataSinkTypeEnum } from '@/api/iot/rule/data/sink'
+import { deleteDataSink, getDataSink } from '@/api/iot/rule/data/sink'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, IotDataSinkTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{ id?: number | any }>()

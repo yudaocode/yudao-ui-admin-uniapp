@@ -3,7 +3,7 @@ import type { CardMessage, MaterialMessage, MentionCandidate } from '@/pages-im/
 import MessageBubble from './message-bubble.vue'
 
 defineProps<{
-  type?: number // 消息类型 ImMessageType
+  type?: number // 消息类型 ImContentType
   content: string // 消息内容（JSON 字符串）
   conversationType?: number // 当前会话类型
   mentions?: MentionCandidate[] // 文本中的 @ 候选

@@ -1,4 +1,4 @@
-/** 团队工作台年龄区间类型（对齐后端 HrmHomeAgeRangeEnum） */
+/** 团队工作台年龄区间类型 */
 export const HrmTeamHomeAgeRangeType = {
   UNDER_18: 1, // 17 以下
   AGE_18_TO_25: 2, // 18 至 25
@@ -8,7 +8,7 @@ export const HrmTeamHomeAgeRangeType = {
   AGE_56_AND_ABOVE: 6, // 56 以上
 } as const
 
-/** 团队工作台司龄区间类型（对齐后端 HrmHomeCompanyAgeRangeEnum） */
+/** 团队工作台司龄区间类型 */
 export const HrmTeamHomeCompanyAgeRangeType = {
   WITHIN_3_MONTHS: 1, // 3 个月内
   MONTHS_3_TO_6: 2, // 3 至 6 个月

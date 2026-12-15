@@ -39,12 +39,12 @@ const totalDebitAmount = computed(() =>
   list.value
     .filter(item => item.level === queryParams.value.minLevel)
     .reduce((sum, item) => sum + Number(item.debitAmount || 0), 0),
-) // 借方总计（按最小科目级次行汇总，与 PC 合计行口径一致）
+) // 借方总计（按最小科目级次行汇总）
 const totalCreditAmount = computed(() =>
   list.value
     .filter(item => item.level === queryParams.value.minLevel)
     .reduce((sum, item) => sum + Number(item.creditAmount || 0), 0),
-) // 贷方总计（按最小科目级次行汇总，与 PC 合计行口径一致）
+) // 贷方总计（按最小科目级次行汇总）
 
 /** 返回上一页 */
 function handleBack() {

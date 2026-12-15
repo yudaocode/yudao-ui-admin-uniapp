@@ -10,10 +10,10 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import {
   deleteCustomerLimitConfig,
   getCustomerLimitConfigPage,
-  LimitConfType,
 } from '@/api/crm/customer/limit-config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
+import { LimitConfType } from '@/utils/constants'
 
 definePage({
   style: {

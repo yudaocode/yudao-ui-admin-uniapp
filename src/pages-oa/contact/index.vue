@@ -143,7 +143,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const tabs = [ // 类型页签，与 PC 左侧类型导航一致
+const tabs = [ // 类型页签
   { value: 'mine', title: '我的联系人' },
   { value: 'received', title: '共享与我' },
   { value: 'sent', title: '我共享的' },

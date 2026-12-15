@@ -195,7 +195,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const tabs = [ // 页签：对齐 PC 打卡概况 / 打卡明细
+const tabs = [ // 页签：打卡概况 / 打卡明细
   { key: 'overview', title: '打卡概况' },
   { key: 'record', title: '打卡明细' },
 ]

@@ -21,11 +21,11 @@ import { ref } from 'vue'
 import { getGroupDisplayName } from '../../utils/user'
 import {
   CommonStatusEnum,
+  ImContentType,
   ImConversationType,
   ImGroupMemberRole,
   ImMessageStatus,
-  ImMessageType,
-} from '../../utils/constants'
+} from '@/utils/constants'
 import { useConversationStore } from './conversation-store'
 import { useGroupRequestStore } from './group-request-store'
 import {
@@ -1017,37 +1017,37 @@ export const useGroupStore = defineStore('imGroupStore', () => {
       detailReloadQueued.add(groupId)
     }
     switch (type) {
-      case ImMessageType.GROUP_CREATE:
+      case ImContentType.GROUP_CREATE:
         await applyGroupCreateNotification(groupId, payload, db, currentUserId)
         break
-      case ImMessageType.GROUP_NAME_UPDATE:
+      case ImContentType.GROUP_NAME_UPDATE:
         applyGroupNameUpdateNotification(groupId, payload, db)
         break
-      case ImMessageType.GROUP_NOTICE_UPDATE:
+      case ImContentType.GROUP_NOTICE_UPDATE:
         applyGroupNoticeUpdateNotification(groupId, payload, db)
         break
-      case ImMessageType.GROUP_INFO_UPDATE:
+      case ImContentType.GROUP_INFO_UPDATE:
         applyGroupInfoUpdateNotification(groupId, payload, db)
         break
-      case ImMessageType.GROUP_DISSOLVE:
+      case ImContentType.GROUP_DISSOLVE:
         await removeGroup(groupId, db)
         break
-      case ImMessageType.GROUP_MEMBER_INVITE:
+      case ImContentType.GROUP_MEMBER_INVITE:
         await applyGroupMemberInviteNotification(groupId, payload, db, currentUserId)
         break
-      case ImMessageType.GROUP_MEMBER_ENTER:
+      case ImContentType.GROUP_MEMBER_ENTER:
         await applyGroupMemberEnterNotification(groupId, payload, db, currentUserId)
         break
-      case ImMessageType.GROUP_MEMBER_QUIT:
+      case ImContentType.GROUP_MEMBER_QUIT:
         await applyGroupMemberQuitNotification(groupId, payload, db, currentUserId)
         break
-      case ImMessageType.GROUP_MEMBER_KICK:
+      case ImContentType.GROUP_MEMBER_KICK:
         await applyGroupMemberKickNotification(groupId, payload, db, currentUserId)
         break
-      case ImMessageType.GROUP_MEMBER_NICKNAME_UPDATE:
+      case ImContentType.GROUP_MEMBER_NICKNAME_UPDATE:
         applyGroupMemberNicknameUpdateNotification(groupId, payload, db)
         break
-      case ImMessageType.GROUP_ADMIN_ADD:
+      case ImContentType.GROUP_ADMIN_ADD:
         updateGroupMemberRoleList(
           groupId,
           payload.memberUserIds || [],
@@ -1059,7 +1059,7 @@ export const useGroupStore = defineStore('imGroupStore', () => {
         }
         markGroupMembersExpired(groupId)
         break
-      case ImMessageType.GROUP_ADMIN_REMOVE:
+      case ImContentType.GROUP_ADMIN_REMOVE:
         updateGroupMemberRoleList(
           groupId,
           payload.memberUserIds || [],
@@ -1071,28 +1071,28 @@ export const useGroupStore = defineStore('imGroupStore', () => {
         }
         markGroupMembersExpired(groupId)
         break
-      case ImMessageType.GROUP_OWNER_TRANSFER:
+      case ImContentType.GROUP_OWNER_TRANSFER:
         applyGroupOwnerTransferNotification(groupId, payload, currentUserId, db)
         break
-      case ImMessageType.GROUP_MESSAGE_PIN:
+      case ImContentType.GROUP_MESSAGE_PIN:
         applyGroupMessagePinNotification(groupId, payload, db, currentUserId)
         break
-      case ImMessageType.GROUP_MESSAGE_UNPIN:
+      case ImContentType.GROUP_MESSAGE_UNPIN:
         applyGroupMessageUnpinNotification(groupId, payload, db)
         break
-      case ImMessageType.GROUP_MEMBER_MUTED:
+      case ImContentType.GROUP_MEMBER_MUTED:
         applyGroupMemberMutedNotification(groupId, payload, db)
         break
-      case ImMessageType.GROUP_MEMBER_CANCEL_MUTED:
+      case ImContentType.GROUP_MEMBER_CANCEL_MUTED:
         applyGroupMemberCancelMutedNotification(groupId, payload, db)
         break
-      case ImMessageType.GROUP_MUTED:
+      case ImContentType.GROUP_MUTED:
         updateGroupFields(groupId, { mutedAll: true }, db)
         break
-      case ImMessageType.GROUP_CANCEL_MUTED:
+      case ImContentType.GROUP_CANCEL_MUTED:
         updateGroupFields(groupId, { mutedAll: false }, db)
         break
-      case ImMessageType.GROUP_BANNED:
+      case ImContentType.GROUP_BANNED:
         updateGroupFields(groupId, { banned: !!payload.banned }, db)
         break
     }

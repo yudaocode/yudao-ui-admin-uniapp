@@ -12,7 +12,7 @@
       <wd-cell-group border>
         <wd-cell title="单据编号" :value="detailData?.no" />
         <wd-cell title="审批状态">
-          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="公文标题" :value="detailData?.title" />
@@ -88,7 +88,7 @@
     <!-- 底部操作按钮 -->
     <view v-if="detailData?.processInstanceId || showActions" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:officialdoc-send:update'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -102,7 +102,7 @@
             提交审批
           </wd-button>
         </template>
-        <!-- 未提交、审批不通过和已取消的发文允许删除，与后端校验一致 -->
+        <!-- 未提交、审批不通过和已取消的发文允许删除 -->
         <wd-button
           v-if="isDeletableStatus && hasAccessByCodes(['oa:officialdoc-send:delete'])"
           class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
@@ -110,7 +110,7 @@
           删除
         </wd-button>
         <wd-button
-          v-if="detailData?.status === BPM_STATUS.RUNNING && hasAccessByCodes(['oa:officialdoc-send:update'])"
+          v-if="detailData?.status === BpmProcessInstanceStatus.RUNNING && hasAccessByCodes(['oa:officialdoc-send:update'])"
           class="flex-1" type="danger" :loading="cancelling" @click="handleCancel"
         >
           撤销发文
@@ -135,11 +135,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { cancelOfficialDocSend, deleteOfficialDocSend, getOfficialDocSend, submitOfficialDocSend } from '@/api/oa/officialdoc/send'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
@@ -152,9 +151,6 @@ definePage({
   },
 })
 
-/** BPM 流程实例状态：与字典 bpm_process_instance_status 一致 */
-const BPM_STATUS = { RUNNING: 1 } as const
-
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
@@ -163,12 +159,12 @@ const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 撤销状态
 const showActions = computed(() =>
-  detailData.value?.status === OA_APPLY_STATUS.NOT_START
-  || detailData.value?.status === OA_APPLY_STATUS.REJECT
-  || detailData.value?.status === OA_APPLY_STATUS.CANCEL
-  || detailData.value?.status === BPM_STATUS.RUNNING)
+  detailData.value?.status === BpmProcessInstanceStatus.NOT_START
+  || detailData.value?.status === BpmProcessInstanceStatus.REJECT
+  || detailData.value?.status === BpmProcessInstanceStatus.CANCEL
+  || detailData.value?.status === BpmProcessInstanceStatus.RUNNING)
 const isDeletableStatus = computed(() =>
-  [OA_APPLY_STATUS.NOT_START, OA_APPLY_STATUS.REJECT, OA_APPLY_STATUS.CANCEL]
+  [BpmProcessInstanceStatus.NOT_START, BpmProcessInstanceStatus.REJECT, BpmProcessInstanceStatus.CANCEL]
     .includes(detailData.value?.status as -1 | 3 | 4))
 
 /** 返回上一页 */

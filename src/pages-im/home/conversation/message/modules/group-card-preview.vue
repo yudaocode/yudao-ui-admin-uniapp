@@ -6,7 +6,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { applyJoinGroup } from '@/api/im/group/request'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { ImGroupAddSource } from '@/pages-im/utils'
+import { ImGroupAddSource } from '@/utils/constants'
 
 const dialog = useDialog()
 const toast = useToast()

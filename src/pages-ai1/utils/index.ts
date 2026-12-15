@@ -1,4 +1,5 @@
 export * from './asr'
+export * from './drama'
 export * from './format'
 export * from './reasoning'
 export * from './session'

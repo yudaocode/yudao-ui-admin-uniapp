@@ -6,7 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 
 import { getDeviceMessagePage } from '@/api/iot/device/device'
-import { base64ToHex, getRawMethodLabel, IotRawMessageMethodEnum } from '@/pages-iot/utils'
+import { base64ToHex } from '@/pages-iot/utils'
 import { getDeviceMessageMethodLabel, getDeviceMessageMethodOptions } from '@/utils/constants'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { formatDateRange, formatDateTime } from '@/utils/date'
@@ -37,10 +37,7 @@ const formData = reactive({
   identifier: undefined as string | undefined,
   times: [undefined, undefined] as [any, any],
 })
-const methodOptions = [
-  ...getDeviceMessageMethodOptions(),
-  ...Object.values(IotRawMessageMethodEnum).map(item => ({ label: item.name, value: item.method })),
-] // 消息方法，含原始透传方法
+const methodOptions = getDeviceMessageMethodOptions() // 消息方法，含原始透传方法
 const directionOptions = [
   { label: '上行', value: true },
   { label: '下行', value: false },
@@ -56,7 +53,7 @@ const rawOptions = [
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.method) {
-    conditions.push(`方法:${getMethodLabel(formData.method)}`)
+    conditions.push(`方法:${getDeviceMessageMethodLabel(formData.method)}`)
   }
   if (formData.upstream !== undefined) {
     conditions.push(formData.upstream ? '方向:上行' : '方向:下行')
@@ -106,11 +103,6 @@ function formatPayload(item: IotDeviceMessageRespVO) {
     return item.params
   }
   return item.params ? JSON.stringify(item.params) : ''
-}
-
-/** 获取消息方法名称 */
-function getMethodLabel(method?: string) {
-  return getRawMethodLabel(method) || getDeviceMessageMethodLabel(method)
 }
 
 /** 原始帧（Base64）转 HEX 展示；无法解析时原样展示 */
@@ -272,7 +264,7 @@ onBeforeUnmount(() => {
         <view v-for="item in list" :key="item.id || item.requestId" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 text-30rpx text-[#333] font-semibold">
-              {{ getMethodLabel(item.method) || item.method }}
+              {{ getDeviceMessageMethodLabel(item.method) }}
             </view>
             <view class="shrink-0 rounded-6rpx px-12rpx py-4rpx text-24rpx" :class="item.upstream ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f6ffed] text-[#52c41a]'">
               {{ item.upstream ? '上行' : '下行' }}

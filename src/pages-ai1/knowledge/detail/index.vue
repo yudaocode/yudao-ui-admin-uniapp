@@ -14,15 +14,15 @@ import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
-import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
 import {
+  AiModelTypeEnum,
+  DICT_TYPE,
   KnowledgeDedupStrategyEnum,
   KnowledgeFusionStrategyEnum,
   KnowledgeParseEngineEnum,
   KnowledgeRetrievalModeEnum,
-} from '../constants'
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 
 const props = withDefaults(defineProps<{
   id?: number | any

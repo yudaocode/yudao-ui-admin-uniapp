@@ -33,6 +33,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 import { updateRecruitCandidateStatus } from '@/api/hrm/recruit/candidate'
 import { getIntDictOptions } from '@/hooks/useDict'
@@ -45,6 +46,7 @@ const emit = defineEmits<{
   success: []
 }>()
 
+const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const candidateIds = ref<number[]>([]) // 候选人编号数组
@@ -102,6 +104,7 @@ async function handleSubmit() {
         id,
         status: formData.value.status!,
       })),
+      toast,
     )
     if (!hasSuccess) {
       return

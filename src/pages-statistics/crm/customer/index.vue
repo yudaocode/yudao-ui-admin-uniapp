@@ -186,7 +186,7 @@ const sections = [
     ],
     load: async (params: Record<string, any>) => (await getCustomerSummaryByUser(params)).map((item: any) => ({
       ...item,
-      // 客户成交率 = 成交客户 / 新增客户 × 100；回款完成率 = 回款金额 / 合同金额 × 100，对齐 PC CustomerSummary
+      // 客户成交率 = 成交客户 / 新增客户 × 100；回款完成率 = 回款金额 / 合同金额 × 100
       customerDealRate: formatRatioAsPercent(item.customerDealCount, item.customerCreateCount),
       receivableRate: formatRatioAsPercent(item.receivablePrice, item.contractPrice),
     })),
@@ -236,7 +236,7 @@ const sections = [
     load: async (params: Record<string, any>) => (await getCustomerSummaryByDate(params)).map((item: any) => ({
       ...item,
       conversionRate: Number(formatRatioAsPercent(item.customerDealCount, item.customerCreateCount)),
-    })), // 转化率 = 成交客户 / 新增客户 × 100，对齐 PC CustomerConversionStat
+    })), // 转化率 = 成交客户 / 新增客户 × 100
     chart: { type: 'line', categoryProp: 'time', series: [{ name: '转化率(%)', prop: 'conversionRate' }] },
   },
   {

@@ -7,9 +7,9 @@ import { computed, ref } from 'vue'
 import {
   buildConversationMessageUrl,
   getGroupDisplayName as getGroupName,
-  ImConversationType,
   isGroupQuit,
 } from '@/pages-im/utils'
+import { ImConversationType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { useGroupStore } from '../../../store/group-store'
 import { useImRuntimeStore } from '../../../store/runtime-store'

@@ -10,8 +10,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ReportCard from '../components/report-card.vue'
-import { AJ_SHARE_PERMISSIONS } from '../utils/constants'
-import { buildShareLinkUrl, useAdminWeb } from '../utils/web'
+import { AJ_SHARE_PERMISSIONS, buildShareLinkUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
 import SearchForm from './modules/search-form.vue'
 
 definePage({

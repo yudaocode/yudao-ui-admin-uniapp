@@ -13,17 +13,18 @@ import { getKnowledgeDocumentLabelList } from '@/api/pms/kb/content/document/lab
 import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/interaction/favorite'
 import { createKnowledgeDocumentLike, deleteKnowledgeDocumentLike } from '@/api/pms/kb/interaction/like'
 import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
 import {
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
   formatKnowledgeFileSize,
-  getKnowledgeDocumentStatusName,
   PmsKnowledgeContentLevel,
   PmsKnowledgeDocumentStatus,
   PmsKnowledgeDocumentType,
 } from '@/pages-pms/kb/utils'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { openAttachment, openFile } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
@@ -225,7 +226,7 @@ onUnload(() => {
             <text v-if="document.creatorUserName">{{ document.creatorUserName }} 创建于</text>
             <text>{{ formatDate(document.createTime) }}</text>
             <wd-tag :type="document.status === PmsKnowledgeDocumentStatus.NORMAL ? 'success' : 'default'" plain>
-              {{ getKnowledgeDocumentStatusName(document.status) }}
+              {{ getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_DOCUMENT_STATUS, document.status) }}
             </wd-tag>
           </view>
           <view v-if="labels.length" class="mt-16rpx flex flex-wrap gap-12rpx">

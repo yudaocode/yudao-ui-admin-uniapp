@@ -10,10 +10,9 @@ import { transferClue } from '@/api/crm/clue'
 import { transferContact } from '@/api/crm/contact'
 import { transferContract } from '@/api/crm/contract'
 import { transferCustomer } from '@/api/crm/customer'
-import { BizTypeEnum, PermissionLevelEnum } from '@/api/crm/permission'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
+import { BizTypeEnum, DICT_TYPE, PermissionLevelEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{

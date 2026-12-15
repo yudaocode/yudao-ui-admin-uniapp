@@ -58,13 +58,12 @@ function handleBack() {
 
 /** 获取状态图标 */
 function getStatusIcon(status?: number): string {
-  // 状态映射： 1-审批中, 2-审批通过, 3-审批不通过, 4-已取消, 7-审批通过中. -1 未开始不会出现
+  // 状态映射： 1-审批中, 2-审批通过, 3-审批不通过, 4-已取消. -1 未开始不会出现
   const iconMap: Record<number, string> = {
     [BpmProcessInstanceStatus.RUNNING]: '/static/my-icons/bpm/bpm-running.svg', // 待审批
     [BpmProcessInstanceStatus.APPROVE]: '/static/my-icons/bpm/bpm-approve.svg', // 审批通过
     [BpmProcessInstanceStatus.REJECT]: '/static/my-icons/bpm/bpm-reject.svg', // 审批不通过
     [BpmProcessInstanceStatus.CANCEL]: '/static/my-icons/bpm/bpm-cancel.svg', // 已取消
-    [BpmProcessInstanceStatus.APPROVING]: '/static/my-icons/bpm/bpm-running.svg', // 审批通过中
   }
   return iconMap[status ?? BpmProcessInstanceStatus.RUNNING] || iconMap[BpmProcessInstanceStatus.RUNNING]
 }
@@ -273,7 +272,7 @@ onUnload(() => {
       :validate-normal-form="validateNormalForm"
       :get-normal-form-variables="getNormalFormVariables"
     />
-    <!-- 退回修改：当前用户是修改人时，修改表单后重新提交。按钮权限和后端 /bpm/task/resubmit 一致 -->
+    <!-- 退回修改：当前用户是修改人时，修改表单后重新提交 -->
     <view v-if="revisionTaskId && hasAccessByCodes(['bpm:task:update', 'bpm:process-instance:query'])" class="yd-detail-footer">
       <wd-button
         type="primary"

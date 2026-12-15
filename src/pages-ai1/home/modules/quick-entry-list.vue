@@ -26,7 +26,7 @@ const CREATION_ORDER = [
   'asr',
   'ocr',
   'drama',
-] // 创作工具优先级，与 Vue3 CREATION_ORDER 对齐
+] // 创作工具优先级
 
 const MARKET_ENTRIES = [
   { title: 'Agent 市场', url: '/pages-ai1/agent/market/index' },

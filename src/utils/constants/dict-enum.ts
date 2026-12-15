@@ -266,7 +266,8 @@ const MES_DICT = {
   MES_PRO_ANDON_LEVEL: 'mes_pro_andon_level', // MES 安灯级别
   MES_WM_ARRIVAL_NOTICE_STATUS: 'mes_wm_arrival_notice_status', // MES 到货通知单状态
   MES_WM_ITEM_RECEIPT_STATUS: 'mes_wm_item_receipt_status', // MES 采购入库单状态
-  MES_WM_PRODUCT_RECPT_STATUS: 'mes_wm_product_receipt_status', // MES 产品入库单状态
+  MES_WM_PRODUCT_PRODUCE_STATUS: 'mes_wm_product_produce_status', // MES 生产入库单状态
+  MES_WM_PRODUCT_RECEIPT_STATUS: 'mes_wm_product_receipt_status', // MES 产品入库单状态
   MES_WM_PRODUCT_ISSUE_STATUS: 'mes_wm_product_issue_status', // MES 领料出库单状态
   MES_WM_OUTSOURCE_ISSUE_STATUS: 'mes_wm_outsource_issue_status', // MES 外协发料单状态
   MES_WM_OUTSOURCE_RECEIPT_STATUS: 'mes_wm_outsource_receipt_status', // MES 外协入库单状态
@@ -393,6 +394,10 @@ const AI_DICT = {
   AI_KNOWLEDGE_DEDUP_ACTION: 'ai1_knowledge_dedup_action', // AI 知识库冲突动作
   AI_KNOWLEDGE_CHUNK_SOURCE: 'ai1_knowledge_chunk_source', // AI 知识库分段来源
   AI_KNOWLEDGE_DOCUMENT_SOURCE: 'ai1_knowledge_document_source', // AI 知识库文档来源
+  AI_SANDBOX_BACKEND_TYPE: 'ai1_sandbox_backend_type', // AI 沙箱执行后端
+  AI_SANDBOX_INSTANCE_STATUS: 'ai1_sandbox_instance_status', // AI 沙箱实例状态
+  AI_WORKFLOW_RUN_STATUS: 'ai1_workflow_run_status', // AI 工作流运行状态
+  AI_WORKFLOW_NODE_RUN_STATUS: 'ai1_workflow_node_run_status', // AI 工作流节点运行状态
 } as const
 
 /** ========== IOT - 物联网模块 ========== */

@@ -6,7 +6,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getGroupRequestListByGroupId } from '@/api/im/group/request'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { DICT_TYPE, ImGroupRequestHandleResult } from '@/pages-im/utils'
+import { DICT_TYPE, ImGroupRequestHandleResult } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { useGroupRequestStore } from '../../../store/group-request-store'
 

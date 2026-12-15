@@ -28,7 +28,7 @@ definePage({
   },
 })
 
-const PAGE_SIZE = 10 // 单页消息数，与后端 LIMIT 对齐
+const PAGE_SIZE = 10 // 单页消息数，即消息列表接口默认的 limit
 const TIME_GAP = 5 * 60 * 1000 // 时间分隔阈值：相邻消息间隔超 5 分钟时展示时间
 
 const conversationId = computed(() => props.id != null && props.id !== '' ? parseId(props.id) : undefined)

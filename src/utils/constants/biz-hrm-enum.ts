@@ -1,4 +1,4 @@
-/** 招聘候选人状态枚举（对齐后端 HrmRecruitCandidateStatusEnum） */
+/** 招聘候选人状态枚举 */
 export const HrmRecruitCandidateStatus = {
   NEW: 1, // 新候选人
   PRIMARY_PASS: 2, // 初选通过
@@ -10,7 +10,7 @@ export const HrmRecruitCandidateStatus = {
   JOINED: 8, // 已入职
 } as const
 
-/** 首页日历事项类型（对齐 Wukong NotesType） */
+/** 首页日历事项类型 */
 export const HrmHomeCalendarItemType = {
   NOTE: 1, // 备忘
   BIRTHDAY: 2, // 生日
@@ -21,7 +21,7 @@ export const HrmHomeCalendarItemType = {
   ATTENDANCE: 7, // 考勤打卡
 } as const
 
-/** 员工状态页签枚举（对齐后端 HrmEmployeeStatusTabEnum） */
+/** 员工状态页签枚举 */
 export const HrmEmployeeStatusTab = {
   ACTIVE: 11, // 在职
   FULL_TIME: 12, // 全职
@@ -30,7 +30,7 @@ export const HrmEmployeeStatusTab = {
   LEFT: 15, // 已离职
 } as const
 
-/** 员工首页待办筛选类型（对齐后端 HrmEmployeeTodoTypeEnum） */
+/** 员工首页待办筛选类型 */
 export const HrmEmployeeTodoType = {
   PENDING_LEAVE: 2, // 待离职
   CONTRACT_EXPIRE: 3, // 合同到期
@@ -39,7 +39,7 @@ export const HrmEmployeeTodoType = {
   BIRTHDAY: 6, // 生日
 } as const
 
-/** 员工首页人事概况筛选类型（对齐后端 HrmEmployeeSurveyTypeEnum） */
+/** 员工首页人事概况筛选类型 */
 export const HrmEmployeeSurveyType = {
   ENTRY: 1, // 入职
   LEAVE: 2, // 离职

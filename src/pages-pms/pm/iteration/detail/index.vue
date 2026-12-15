@@ -129,7 +129,7 @@ const teamNames = computed(() => {
   return Array.from(names)
 })
 const TYPE_STATUS_COLORS = [
-  // 事项分布状态配色（已完成/进行中/未开始，对齐原图表）
+  // 事项分布状态配色（已完成/进行中/未开始）
   { name: '已完成', key: PmsWorkItemStatusType.COMPLETED, color: '#36b37e' },
   { name: '进行中', key: PmsWorkItemStatusType.PROCESSING, color: '#ffab00' },
   { name: '未开始', key: PmsWorkItemStatusType.PENDING, color: '#0065ff' },

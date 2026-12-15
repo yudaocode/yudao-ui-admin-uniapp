@@ -1,7 +1,7 @@
 import type { InjectionKey } from 'vue'
 
 /**
- * 工作流编排 graph 工具：与 PC 端 Tinyflow 保存的 JSON 协议一致
+ * 工作流编排 graph 工具：读写 Tinyflow 保存的 JSON 协议
  *
  * 所有修改都在解析后的原对象上就地进行，未识别的字段（measured、selected、viewport 等）原样保留
  */
@@ -59,7 +59,7 @@ export interface WorkflowRefOption {
   value: string // 引用值：节点编号.参数名
 }
 
-/** 节点类型定义，与 Tinyflow 节点面板一致 */
+/** Tinyflow 节点类型定义 */
 export const WORKFLOW_NODE_TYPES = [
   { type: 'startNode', title: '开始节点', description: '开始定义输入参数' },
   { type: 'loopNode', title: '循环', description: '用于循环执行任务' },
@@ -145,7 +145,7 @@ export function parseWorkflowGraph(text?: string): { graph?: WorkflowGraph, erro
   }
 }
 
-/** 序列化编排：与 Tinyflow 保存的紧凑 JSON 一致 */
+/** 序列化编排：输出 Tinyflow 保存用的紧凑 JSON */
 export function stringifyWorkflowGraph(graph: WorkflowGraph) {
   return JSON.stringify(graph)
 }

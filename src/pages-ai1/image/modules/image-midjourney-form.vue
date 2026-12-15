@@ -29,8 +29,8 @@ const props = defineProps<{
 }>()
 
 const toast = useToast()
-const promptMax = 1200 // 与 AiMidjourneyImagineReqVO.prompt 上限一致
-const negativePromptMax = 2000 // 与 AiMidjourneyImagineReqVO.negativePrompt 上限一致
+const promptMax = 1200 // 提示词长度上限
+const negativePromptMax = 2000 // 反向提示词长度上限
 const formRef = ref<FormInstance>()
 const mode = ref<number>(AiImageModeEnum.MIDJOURNEY_IMAGINE) // 子模式
 const formData = ref(buildInitialFormData())
@@ -40,7 +40,7 @@ const styleVersionEnabled = ref(false) // 是否附加 --sv
 const optimizing = ref(false) // 生成专业绘画指令状态
 const activeNames = ref<string[]>([]) // 展开的折叠面板
 const isImagineMode = computed(() => mode.value !== AiImageModeEnum.MIDJOURNEY_BLEND && mode.value !== AiImageModeEnum.MIDJOURNEY_SWAP_FACE) // 文生图、图生图、一致性
-const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqData())) // 提交预览：与后端拼接的 finalPrompt 一致
+const finalPrompt = computed(() => buildMidjourneyPrompt(buildImagineReqData())) // 提交预览：拼接后的最终提示词
 const formSchema = createFormSchema(() => ({
   prompt: [{ required: () => isImagineMode.value, message: '请输入画面描述' }],
   referenceImageUrls: [{ required: () => mode.value === AiImageModeEnum.MIDJOURNEY_IMAGE, message: '图生图至少需要 1 张参考图' }],
@@ -152,7 +152,7 @@ function buildImagineReqData(): AiMidjourneyImagineReqVO {
   }
 }
 
-/** 提示词预览：与后端 AiImageUtils#buildMidjourneyPrompt 拼接规则一致 */
+/** 提示词预览，拼接规则见 AiImageUtils#buildMidjourneyPrompt */
 function buildMidjourneyPrompt(req: AiMidjourneyImagineReqVO) {
   const isPresent = (value: unknown) => value !== undefined && value !== null && value !== ''
   const parts: string[] = [(req.prompt || '').trim()]

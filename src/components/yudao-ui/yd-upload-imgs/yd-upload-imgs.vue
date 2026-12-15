@@ -20,7 +20,7 @@
 import { computed } from 'vue'
 import { DEFAULT_IMAGE_EXTENSIONS } from '@/utils/uploadFile'
 
-// 多图上传：对外 v-model 为访问地址数组（string[]），对齐 PC 端 ImagesUpload
+// 多图上传：对外 v-model 为访问地址数组（string[]）
 const props = withDefaults(defineProps<{
   modelValue?: string[] // 已上传图片的访问地址数组
   directory?: string // 上传目录
@@ -33,7 +33,7 @@ const props = withDefaults(defineProps<{
   directory: '',
   maxNumber: 5,
   disabled: false,
-  // 与 PC 一致；小程序拿不到 MIME 时按临时路径扩展名推断（见 checkFileType）
+  // 小程序拿不到 MIME 时按临时路径扩展名推断（见 checkFileType）
   accept: () => ['image/jpeg', 'image/png', 'image/gif'],
 })
 

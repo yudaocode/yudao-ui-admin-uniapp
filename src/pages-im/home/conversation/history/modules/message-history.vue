@@ -6,7 +6,6 @@ import { getPrivateMessageList } from '@/api/im/message/private'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import {
   buildRecallTip,
-  CommonStatusEnum,
   formatHistoryTime,
   getClientConversationId,
   getFriendDisplayName,
@@ -15,15 +14,18 @@ import {
   getMessageSummary,
   getSenderDisplayName,
   getSenderRealNickname,
-  ImConversationType,
-  ImMessageStatus,
-  ImMessageType,
-  isFriendChatTip,
-  isGroupNotification,
-  isRtcCallTip,
   parseRecallMessageId,
   getSenderAvatar as resolveSenderAvatar,
 } from '@/pages-im/utils'
+import {
+  CommonStatusEnum,
+  ImContentType,
+  ImConversationType,
+  ImMessageStatus,
+  isFriendChatTip,
+  isGroupNotification,
+  isRtcCallTip,
+} from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/date'
 import { compareId, parseId } from '@/utils/id'
@@ -67,10 +69,10 @@ const memberKeyword = ref('')
 let localStateLoaded = false
 const filterTabs = [
   { label: '全部', value: 0 },
-  { label: '图片', value: ImMessageType.IMAGE },
-  { label: '文件', value: ImMessageType.FILE },
-  { label: '语音', value: ImMessageType.VOICE },
-  { label: '视频', value: ImMessageType.VIDEO },
+  { label: '图片', value: ImContentType.IMAGE },
+  { label: '文件', value: ImContentType.FILE },
+  { label: '语音', value: ImContentType.VOICE },
+  { label: '视频', value: ImContentType.VIDEO },
 ]
 
 const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE))
@@ -128,7 +130,7 @@ function matchesFilter(item: Message) {
 /** 把撤回信号归一化到原消息，并移除信号消息 */
 function normalizeRecallMessages(data: Message[]) {
   data.forEach((message) => {
-    const messageId = message.type === ImMessageType.RECALL
+    const messageId = message.type === ImContentType.RECALL
       ? parseRecallMessageId(message.content)
       : 0
     if (messageId) {
@@ -136,11 +138,11 @@ function normalizeRecallMessages(data: Message[]) {
     }
   })
   return data
-    .filter(message => message.type !== ImMessageType.RECALL || !parseRecallMessageId(message.content))
+    .filter(message => message.type !== ImContentType.RECALL || !parseRecallMessageId(message.content))
     .map(message => message.status === ImMessageStatus.RECALL || recalledMessageIds.has(message.id || 0)
       ? {
           ...message,
-          type: ImMessageType.RECALL,
+          type: ImContentType.RECALL,
           content: '',
           status: ImMessageStatus.RECALL,
         }
@@ -249,7 +251,7 @@ function getSenderAvatar(item: Message) {
 
 /** 是否系统提示消息 */
 function isSystemTip(item: Message) {
-  return item.type === ImMessageType.RECALL
+  return item.type === ImContentType.RECALL
     || isFriendChatTip(item.type)
     || isGroupNotification(item.type)
     || isRtcCallTip(item.type)
@@ -257,7 +259,7 @@ function isSystemTip(item: Message) {
 
 /** 获取历史消息摘要 */
 function getHistorySummary(item: Message) {
-  if (item.type === ImMessageType.RECALL) {
+  if (item.type === ImContentType.RECALL) {
     return buildRecallTip(
       item.senderId,
       item.senderId === userStore.userInfo.userId,

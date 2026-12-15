@@ -158,7 +158,7 @@ defineExpose({ open })
           <wd-button size="small" variant="plain" @click="copyShareUrl">
             复制链接
           </wd-button>
-          <!-- 分享二维码（H5 生成，对齐 PC） -->
+          <!-- 分享二维码（H5 生成） -->
           <view v-if="qrCodeDataUrl" class="mt-20rpx flex items-center gap-20rpx">
             <wd-img :src="qrCodeDataUrl" width="240rpx" height="240rpx" radius="8rpx" />
             <view class="text-24rpx text-[#999]">

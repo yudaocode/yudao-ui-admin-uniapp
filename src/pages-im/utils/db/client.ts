@@ -1,5 +1,5 @@
 // IM 本地数据库：统一客户端接口与主键工具
-// H5(IndexedDB) 与 小程序/App(storage) 适配层都实现 ImDbClient，业务 store 只依赖该接口
+// H5(IndexedDB)、小程序(storage) 与 App(sqlite) 适配层都实现 ImDbClient，业务 store 只依赖该接口
 
 import type { MessageDO } from '@/pages-im/home/types'
 import type { DbStoreName } from './types'

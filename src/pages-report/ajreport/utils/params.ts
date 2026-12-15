@@ -33,7 +33,7 @@ export function parseSetParam(text?: string): AjSetParam {
 export function parseExcelParamConfigs(content?: string): Record<string, Record<string, AjExcelParamConfig>> | undefined {
   try {
     const params = content ? JSON.parse(content)?.custom?.ajViewConfig?.params : undefined
-    return params && typeof params === 'object' ? params : undefined
+    return params && typeof params === 'object' && !Array.isArray(params) ? params : undefined
   } catch {
     return undefined
   }

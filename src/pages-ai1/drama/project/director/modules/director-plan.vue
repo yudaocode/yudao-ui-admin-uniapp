@@ -75,7 +75,7 @@ const selectedObject = computed(() => props.document.objects.find(item => item.i
 const halfFov = computed(() => {
   const aspect = props.document.aspect === '16:9' ? 16 / 9 : 9 / 16
   return Math.atan(Math.tan((camera.value.fov * Math.PI) / 360) * aspect) * 180 / Math.PI
-}) // 视野的一半（度）：PC 端视角为垂直视角，按画幅换算为水平视角
+}) // 视野的一半（度）：工程中的视角为垂直视角，按画幅换算为水平视角
 
 const dragPosition = computed<Vec3 | undefined>(() => drag.value
   ? [drag.value.start[0] + drag.value.dx, drag.value.start[1], drag.value.start[2] + drag.value.dz]
@@ -114,7 +114,7 @@ function dragged(id: string, position: Vec3): [number, number] {
   return drag.value?.id === id ? [dragPosition.value![0], dragPosition.value![2]] : [position[0], position[2]]
 }
 
-/** 对象：占地尺寸按可视宽度换算为百分比；朝向按 PC 端 yaw（俯视时逆时针） */
+/** 对象：占地尺寸按可视宽度换算为百分比；朝向按 yaw（俯视时逆时针） */
 const items = computed(() => props.document.objects.map((item) => {
   const key = objectAt(item, props.frame)
   const [width, depth] = getDirectorFootprint(item)
@@ -197,7 +197,7 @@ onMounted(() => setTimeout(measure, 50))
 </script>
 
 <template>
-  <!-- 俯视图：对应 PC 端 3D 视口；点选对象、摄影机，拖动选中的对象、机位或拍摄目标在地面（X / Z）移动 -->
+  <!-- 俯视图：点选对象、摄影机，拖动选中的对象、机位或拍摄目标在地面（X / Z）移动 -->
   <view
     class="director-plan relative overflow-hidden rounded-12rpx bg-[#eef2f7]"
     :style="planStyle"
@@ -290,7 +290,7 @@ onMounted(() => setTimeout(measure, 50))
   }
 }
 
-/* 前方标记：PC 端白模朝向 +Z，俯视图中位于底边 */
+/* 前方标记：白模朝向 +Z，俯视图中位于底边 */
 .director-plan__front {
   position: absolute;
   bottom: -2rpx;

@@ -28,27 +28,20 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>()
 const modelList = ref<AiModelRespVO[]>([]) // 对话模型列表
-let requestSeq = 0 // 请求序号：关闭或重新打开后丢弃旧结果
 
 /** 打开弹窗 */
 async function open() {
-  requestSeq++
+  // 换用新表单对象，上一轮晚到的结果不再回填
+  formData.value = { description: '', modelId: formData.value.modelId }
   formLoading.value = false
-  formData.value.description = ''
   visible.value = true
   if (!modelList.value.length) {
     modelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
   }
-  // 默认选中第一个对话模型（与服务端默认对话模型一致）
+  // 默认选中第一个对话模型
   if (!formData.value.modelId && modelList.value.length) {
     formData.value.modelId = modelList.value[0].id
   }
-}
-
-/** 关闭弹窗：丢弃进行中的请求结果 */
-function handleClose() {
-  requestSeq++
-  formLoading.value = false
 }
 
 /** 生成草稿：整份返回后一次交出；失败由请求层提示，描述保持不变，可直接重试 */
@@ -56,19 +49,20 @@ async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value!.validate()
   if (!valid) return
-  const current = ++requestSeq
+  const data = formData.value
   formLoading.value = true
   try {
     // 提交请求
     const draft = await generateAgentDraft({
-      description: formData.value.description.trim(),
-      modelId: formData.value.modelId,
+      description: data.description.trim(),
+      modelId: data.modelId,
     })
-    if (current !== requestSeq) return
+    // 生成期间已关闭或重新打开弹窗：放弃本次草稿，不回填表单
+    if (!visible.value || formData.value !== data) return
     visible.value = false
     emit('success', draft)
   } finally {
-    if (current === requestSeq) {
+    if (formData.value === data) {
       formLoading.value = false
     }
   }
@@ -85,7 +79,6 @@ defineExpose({ open })
     root-portal
     safe-area-inset-bottom
     custom-style="border-radius: 32rpx 32rpx 0 0;"
-    @close="handleClose"
   >
     <view class="px-24rpx pb-28rpx pt-24rpx">
       <view class="mb-20rpx flex items-center justify-between">

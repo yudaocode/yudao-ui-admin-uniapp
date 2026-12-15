@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 import { copyPrint } from '@/api/report/ajreport/print'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_PRINT_CODE_PATTERN } from '../../utils/constants'
+import { AJ_PRINT_CODE_PATTERN } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   modelValue: boolean

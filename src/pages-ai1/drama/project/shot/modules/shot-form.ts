@@ -1,6 +1,6 @@
 import type { AiDramaStoryboardActingNote, AiDramaStoryboardCharacterRef, AiDramaStoryboardDialogue, AiDramaStoryboardRespVO, AiDramaStoryboardSaveReqVO } from '@/api/ai1/drama/storyboard'
 
-/** 镜头编辑表单：与 PC 端 StoryboardFields 的字段一致，其它字段保存时原样保留 */
+/** 镜头编辑表单：表单外的字段保存时原样保留 */
 export interface ShotForm {
   sceneNo?: number // 镜头序号
   title?: string // 标题

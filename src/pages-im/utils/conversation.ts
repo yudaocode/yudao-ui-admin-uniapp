@@ -8,12 +8,12 @@ import type {
 } from './message'
 import type { Message } from '@/pages-im/home/types'
 import {
+  ImContentType,
   ImConversationType,
-  ImMessageType,
   isFriendChatTip,
   isGroupNotification,
   isRtcCallTip,
-} from './constants'
+} from '@/utils/constants'
 import {
   getCardLabelInfo,
   parseMessage,
@@ -113,33 +113,33 @@ function summarizeMessageContent(
   opts?: { withFileName?: boolean },
 ): string {
   switch (message.type) {
-    case ImMessageType.TEXT:
+    case ImContentType.TEXT:
       return parseMessage<TextMessage>(message.content)?.content ?? ''
-    case ImMessageType.IMAGE:
+    case ImContentType.IMAGE:
       return '[图片]'
-    case ImMessageType.VOICE:
+    case ImContentType.VOICE:
       return '[语音]'
-    case ImMessageType.VIDEO:
+    case ImContentType.VIDEO:
       return '[视频]'
-    case ImMessageType.FILE: {
+    case ImContentType.FILE: {
       if (opts?.withFileName) {
         const file = parseMessage<FileMessage>(message.content)
         return file?.name ? `[文件] ${file.name}` : '[文件]'
       }
       return '[文件]'
     }
-    case ImMessageType.CARD:
+    case ImContentType.CARD:
       return `[${getCardLabelInfo(parseMessage<CardMessage>(message.content)).label}]`
-    case ImMessageType.FACE:
+    case ImContentType.FACE:
       return buildFacePreviewText(parseMessage<FaceMessage>(message.content))
-    case ImMessageType.MERGE:
+    case ImContentType.MERGE:
       return '[聊天记录]'
-    case ImMessageType.MATERIAL: {
+    case ImContentType.MATERIAL: {
       const material = parseMessage<MaterialMessage>(message.content)
       return material?.title ? `[频道] ${material.title}` : '[频道]'
     }
-    case ImMessageType.RTC_CALL_START:
-    case ImMessageType.RTC_CALL_END:
+    case ImContentType.RTC_CALL_START:
+    case ImContentType.RTC_CALL_END:
       return '[语音通话]'
     default:
       return ''
@@ -152,13 +152,13 @@ export function getMessageSummary(
   content?: string,
   resolveName?: (userId: number) => string,
 ) {
-  if (type === ImMessageType.RECALL) {
+  if (type === ImContentType.RECALL) {
     return '[消息已撤回]'
   }
-  if (type === ImMessageType.READ) {
+  if (type === ImContentType.READ) {
     return '[已读回执]'
   }
-  if (type === ImMessageType.RECEIPT) {
+  if (type === ImContentType.RECEIPT) {
     return '[回执]'
   }
   if (isFriendChatTip(type ?? -1)) {
@@ -172,7 +172,7 @@ export function getMessageSummary(
   }
   if (isRtcCallTip(type ?? -1)) {
     const payload = parseRtcCallPayload(content)
-    if (type === ImMessageType.RTC_CALL_END
+    if (type === ImContentType.RTC_CALL_END
       && payload?.conversationType === ImConversationType.PRIVATE) {
       return resolveRtcCallPrivateBubbleText(payload)
     }
@@ -188,7 +188,7 @@ export function resolveConversationLastContent(
   conversationTargetId: number,
   fallbackName?: string,
 ) {
-  if (message.type === ImMessageType.RECALL) {
+  if (message.type === ImContentType.RECALL) {
     return buildRecallTip(
       message.senderId,
       message.selfSend,

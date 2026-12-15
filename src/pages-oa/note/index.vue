@@ -129,7 +129,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const tabs = [ // 场景页签，与 PC 笔记场景一致
+const tabs = [ // 场景页签
   { value: 'mine', title: '我的笔记' },
   { value: 'received', title: '共享与我' },
 ]

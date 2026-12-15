@@ -16,17 +16,20 @@ import {
 } from '@/api/ai1/knowledge/document'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
-import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
+import {
+  AiModelTypeEnum,
+  DICT_TYPE,
+  KnowledgeChunkStrategyEnum,
+  KnowledgeImportResultEnum,
+  KnowledgeParseEngineEnum,
+} from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 import {
   getDefaultParseConfig,
-  KnowledgeChunkStrategyEnum,
   KnowledgeDelimiterPresets,
-  KnowledgeImportResultEnum,
   KnowledgeImportResultOptions,
-  KnowledgeParseEngineEnum,
   KnowledgeRegexPresets,
 } from '../../../constants'
 
@@ -67,7 +70,7 @@ const ruleSchema = createFormSchema({
     { max: 200, message: '正则表达式最长 200 字符' },
   ],
   chunkModelId: [{ required: () => formData.value.chunkStrategy === KnowledgeChunkStrategyEnum.SMART, message: '请选择分段模型' }],
-  chunkOverlapTokens: [{ // 与后端一致：0 ≤ 分段重叠 < Token 上限
+  chunkOverlapTokens: [{ // 0 ≤ 分段重叠 < Token 上限
     validator: value => !(value != null && value !== '' && Number(value) >= Number(formData.value.chunkMaxTokens)) || '分段重叠必须小于 Token 上限',
   }],
 })
@@ -84,7 +87,7 @@ const parseSummary = computed(() => {
     parts.push(`图片文字识别 ${config.imageOcrEnabled ? '开' : '关'}`)
   }
   return parts.join(' · ')
-}) // 解析设置只读摘要：未配置的字段按默认值展示，与后端缺省一致
+}) // 解析设置只读摘要：未配置的字段按默认值展示
 const parseEngineTip = computed(() => (props.knowledge?.parseConfig?.engine ?? getDefaultParseConfig().engine) === KnowledgeParseEngineEnum.DOCLING
   ? 'Docling：独立解析服务，可配置扫描页 OCR 与表格结构识别'
   : 'Tika：直接读取文档正文，无需独立服务；PDF 内图片可由 PDFBox 提取')

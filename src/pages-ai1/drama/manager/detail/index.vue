@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getDramaProjectDetail, updateDramaProjectPublicStatus } from '@/api/ai1/drama/project'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDramaDuration } from '@/pages-ai1/utils'
+import { formatDramaDuration, getSelectedImageUrl } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiDramaStatusEnum, AiDramaVisualAssetKindEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -37,14 +37,6 @@ const propList = computed(() =>
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus('/pages-ai1/drama/manager/index')
-}
-
-/** 获得选用的候选图：未选用时为空 */
-function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number) {
-  if (!imageUrls?.length || selectedIndex === undefined || selectedIndex === null) {
-    return undefined
-  }
-  return imageUrls[selectedIndex]
 }
 
 /** 加载项目详情 */

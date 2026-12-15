@@ -95,7 +95,7 @@ const rankMoneyColumns: StatisticsColumn[] = [
   { prop: 'nickname', label: '员工' },
   { prop: 'deptName', label: '部门' },
   { prop: 'count', label: '金额(元)', type: 'money' },
-] // 金额类排行用金额格式化（保留两位小数，对齐 PC erpPriceTableColumnFormatter）
+] // 金额类排行用金额格式化（保留两位小数）
 const sections = [
   { title: '合同金额排行', columns: rankMoneyColumns, load: getContractPriceRank, chart: rankChart(true) },
   { title: '回款金额排行', columns: rankMoneyColumns, load: getReceivablePriceRank, chart: rankChart(true) },

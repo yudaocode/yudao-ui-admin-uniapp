@@ -5,12 +5,11 @@ import type { ImRtcCallManagerRespVO, ImRtcParticipantManagerRespVO } from '@/ap
 import { onMounted, ref } from 'vue'
 
 import { getManagerRtcCall, getManagerRtcCallParticipantList } from '@/api/im/manager/rtc'
+import { resolveCallDuration } from '@/pages-im/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
-
-import { formatCallDuration } from '../utils'
 
 const props = defineProps<{
   id?: number | string
@@ -76,7 +75,7 @@ onMounted(() => {
         <wd-cell title="结束原因">
           <dict-tag :type="DICT_TYPE.IM_RTC_CALL_END_REASON" :value="detailData?.endReason" />
         </wd-cell>
-        <wd-cell title="通话时长" :value="formatCallDuration(detailData?.acceptTime, detailData?.endTime)" />
+        <wd-cell title="通话时长" :value="resolveCallDuration(detailData?.acceptTime, detailData?.endTime)" />
         <wd-cell title="发起时间" :value="formatDateTime(detailData?.startTime)" />
         <wd-cell title="接通时间" :value="formatDateTime(detailData?.acceptTime)" />
         <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />

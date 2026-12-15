@@ -203,7 +203,7 @@ async function handleSave() {
     toast.show('请先选择公众号')
     return
   }
-  // 图文必填校验，对齐后端 NewsMessageGroup / ViewLimitedButtonGroup，避免提交后 400
+  // 图文必填校验，避免提交后 400
   for (const parent of menuList.value) {
     const errorMessages = [validateMenuArticles(parent), ...(parent.children || []).map(validateMenuArticles)]
     const errorMessage = errorMessages.find(Boolean)

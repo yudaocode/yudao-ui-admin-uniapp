@@ -18,7 +18,7 @@ definePage({
 /** 需要订阅的业务事件：服务端使用 messageType 作为 SSE 的 event 名，必须按名称订阅，onmessage 收不到 */
 const BUSINESS_EVENTS = ['demo-sse-test', 'notice-push']
 const SYSTEM_EVENTS = ['connected', 'close', 'error'] // 系统事件：连接、关闭、异常，其它均为业务事件
-const FILTER_OPTIONS = ['全部', '业务', '系统'] // 事件筛选，与 Vue3、Vben 的事件流语义一致
+const FILTER_OPTIONS = ['全部', '业务', '系统'] // 事件筛选
 const CLIENT_ID_KEY = 'yudao.sse.client-id'
 
 const toast = useToast()

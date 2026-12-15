@@ -87,7 +87,7 @@ function handleMoveKey(from: number, to: number, copy: boolean) {
 </script>
 
 <template>
-  <!-- 属性：对应 PC 端右侧属性栏；场景对象（当前帧的位置、动作、姿态、动作片段）或摄影机（机位、跟随） -->
+  <!-- 属性：场景对象（当前帧的位置、动作、姿态、动作片段）或摄影机（机位、跟随） -->
   <view :key="renderKey" class="pb-24rpx">
     <!-- 摄影机 -->
     <wd-form v-if="selected === 'camera'" :model="camera">

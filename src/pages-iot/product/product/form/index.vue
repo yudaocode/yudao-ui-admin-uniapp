@@ -6,18 +6,11 @@ import type { IotProductSaveReqVO } from '@/api/iot/product/product'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
-import {
-  createProduct,
-  DeviceTypeEnum,
-  getProduct,
-  ProtocolTypeEnum,
-  SerializeTypeEnum,
-  updateProduct,
-} from '@/api/iot/product/product'
+import { createProduct, getProduct, updateProduct } from '@/api/iot/product/product'
 import ProductCategoryFormPicker from '@/pages-iot/product/category/components/product-category-form-picker.vue'
 import { getStrDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DeviceTypeEnum, DICT_TYPE, ProtocolTypeEnum, SerializeTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | any }>()

@@ -364,11 +364,22 @@ export function openFile(url?: string) {
   uni.downloadFile({
     url,
     success: (res) => {
-      if (res.statusCode === 200) {
-        uni.openDocument({ filePath: res.tempFilePath, showMenu: true })
+      // 先关闭 loading 再提示，避免 hideLoading 把 toast 一起关掉
+      uni.hideLoading()
+      if (res.statusCode !== 200) {
+        uni.showToast({ title: '文件下载失败', icon: 'none' })
+        return
       }
+      uni.openDocument({
+        filePath: res.tempFilePath,
+        showMenu: true,
+        fail: () => uni.showToast({ title: '文件打开失败', icon: 'none' }),
+      })
     },
-    complete: () => uni.hideLoading(),
+    fail: () => {
+      uni.hideLoading()
+      uni.showToast({ title: '文件下载失败', icon: 'none' })
+    },
   })
   // #endif
 }

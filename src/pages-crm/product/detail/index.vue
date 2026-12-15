@@ -5,12 +5,11 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
-import { BizTypeEnum } from '@/api/crm/permission'
 import { deleteProduct, getProduct } from '@/api/crm/product'
 import { useAccess } from '@/hooks/useAccess'
 import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number | any }>()

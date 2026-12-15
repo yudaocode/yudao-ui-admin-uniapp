@@ -247,7 +247,7 @@ const overviewCards = computed(() => {
       metaClass: ratio.cls,
     },
   ]
-}) // 概览卡片（对标 vue3 + ep：图标 + 数值 + 子指标）
+}) // 概览卡片（图标 + 数值 + 子指标）
 
 /** 构建趋势双线图配置，将日期格式化为 MM-DD */
 function buildTrendOption(trend: ImStatisticsManagerTrendRespVO, series: { name: string, key: string, color: string }[]) {

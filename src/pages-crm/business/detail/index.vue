@@ -6,7 +6,6 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { deleteBusiness, getBusiness } from '@/api/crm/business'
-import { BizTypeEnum } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import ContactList from '@/pages-crm/contact/components/contact-list.vue'
@@ -16,7 +15,7 @@ import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.
 import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list.vue'
 import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { formatYuan } from '@/utils/number'
 

@@ -5,7 +5,7 @@ import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import { getSimpleUserList } from '@/api/system/user'
-import { isFiniteNumberValue, toNumber } from '@/utils/number'
+import { isFiniteNumberValue, sumNumberValue, toNumber } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
 
 import {
@@ -14,8 +14,6 @@ import {
   multiplyPrice,
   roundCount,
   roundPrice,
-  sumCount,
-  sumPrice,
 } from './number'
 
 type ErpDetailOptionKey = 'account' | 'customer' | 'product' | 'supplier' | 'user' | 'warehouse'
@@ -57,7 +55,7 @@ function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
     return ''
   }
   const option = options.find(item => String(item.id) === String(id))
-  return option?.name || option?.nickname || option?.username || option?.label || option?.no || option?.id || String(id)
+  return option?.name || option?.nickname || option?.username || option?.label || option?.no || ''
 }
 
 /** 获取 ERP 商品选项 */
@@ -142,7 +140,7 @@ function refreshErpFinanceDocumentAmount(data: Record<string, any>, moduleKey: s
   // 付款单和收款单字段不同，但汇总规则一致
   const items = data.items as Record<string, any>[]
   const priceField = moduleKey === 'finance-payment' ? 'paymentPrice' : 'receiptPrice'
-  const price = sumPrice(items, item => item[priceField])
+  const price = sumNumberValue(items, item => item[priceField])
   if (!isFiniteNumberValue(data.totalPrice)) {
     data.totalPrice = roundPrice(price)
   }
@@ -156,9 +154,9 @@ function refreshErpBusinessDocumentAmount(data: Record<string, any>) {
   // 采购、销售、库存单据按数量、优惠、其它费用汇总主表
   const items = data.items as Record<string, any>[]
   if (!isFiniteNumberValue(data.totalCount)) {
-    data.totalCount = roundCount(sumCount(items, item => item.count))
+    data.totalCount = roundCount(sumNumberValue(items, item => item.count))
   }
-  const totalPrice = sumPrice(items, item => item.totalPrice)
+  const totalPrice = sumNumberValue(items, item => item.totalPrice)
   const discountPrice = isFiniteNumberValue(data.discountPrice)
     ? toNumber(data.discountPrice)
     : calculatePercentPrice(totalPrice, data.discountPercent) ?? 0

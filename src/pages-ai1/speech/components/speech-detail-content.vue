@@ -4,8 +4,6 @@ import type { AiSpeechRespVO } from '@/api/ai1/speech'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
-  AiSpeechStatusEnum,
-  AiSpeechStatusLabels,
   canPlaySpeech,
   downloadSpeech,
   formatSpeechSize,
@@ -15,7 +13,7 @@ import {
   getSpeechVoiceLabel,
   isSpeechRunning,
 } from '@/pages-ai1/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AiSpeechStatusEnum, AiSpeechStatusLabels, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import AsrAudioPlayer from '../../asr/components/asr-audio-player.vue'

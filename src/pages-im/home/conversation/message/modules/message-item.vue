@@ -11,14 +11,6 @@ import {
   getSenderAvatar,
   getSenderDisplayName,
   getSenderRealNickname,
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus,
-  ImMessageType,
-  isFriendChatTip,
-  isGroupNotification,
-  isNormalMessage,
-  isRtcCallTip,
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_PRIVATE_READ_ENABLED,
   parseRtcCallPayload,
@@ -28,6 +20,16 @@ import {
   resolveRtcCallTipSegments,
   toTimestamp,
 } from '@/pages-im/utils'
+import {
+  ImContentType,
+  ImConversationType,
+  ImMessageReceiptStatus,
+  ImMessageStatus,
+  isFriendChatTip,
+  isGroupNotification,
+  isNormalMessage,
+  isRtcCallTip,
+} from '@/utils/constants'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import MessageBubble from '@/pages-im/components/message-bubble.vue'
 import MessageTipSegments from '@/pages-im/components/message-tip-segments.vue'
@@ -125,18 +127,18 @@ const isAtMe = computed(() => isGroup.value
   && !!props.selfUserId
   && !!props.message.atUserIds?.includes(props.selfUserId))
 const isChannelMaterial = computed(() => props.conversationType === ImConversationType.CHANNEL
-  && props.message.type === ImMessageType.MATERIAL)
+  && props.message.type === ImContentType.MATERIAL)
 
 const isSystemTip = computed(() => {
   const type = props.message.type ?? -1
-  return type === ImMessageType.RECALL
+  return type === ImContentType.RECALL
     || isFriendChatTip(type)
     || isGroupNotification(type)
     || isRtcCallTip(type)
 }) // 是否系统提示消息（撤回 / 群通知 / 好友提示 / 通话提示）
 
 const privateRtcCallPayload = computed(() => {
-  if (props.message.type !== ImMessageType.RTC_CALL_END) {
+  if (props.message.type !== ImContentType.RTC_CALL_END) {
     return null
   }
   const payload = parseRtcCallPayload(props.message.content)
@@ -193,7 +195,7 @@ const senderRealNickname = computed(() => {
 }) // 发送人真实昵称（头像兜底使用）
 
 const systemTipSegments = computed(() => {
-  if (props.message.type === ImMessageType.RECALL) {
+  if (props.message.type === ImContentType.RECALL) {
     return buildRecallTipSegments(
       props.message.senderId,
       isSelf.value,
@@ -220,7 +222,7 @@ const systemTipSegments = computed(() => {
 const privateRtcCallText = computed(() => resolveRtcCallPrivateBubbleText(privateRtcCallPayload.value))
 
 const systemTipText = computed(() => {
-  if (props.message.type === ImMessageType.RECALL) {
+  if (props.message.type === ImContentType.RECALL) {
     return isSelf.value ? '你撤回了一条消息' : `${senderName.value} 撤回了一条消息`
   }
   return getMessageSummary(props.message.type, props.message.content, getGroupUserName)
@@ -250,7 +252,7 @@ function getQuoteSenderName(quote: QuoteMessage) {
 const quote = computed(() => getQuoteFromMessage(props.message.content) || undefined) // 引用消息快照
 const quoteSenderName = computed(() => quote.value ? getQuoteSenderName(quote.value) : '')
 const quoteRecalled = computed(() => !!quote.value?.messageId
-  && props.messageMap?.get(quote.value.messageId)?.type === ImMessageType.RECALL)
+  && props.messageMap?.get(quote.value.messageId)?.type === ImContentType.RECALL)
 
 const showGroupReadStatus = computed(() => isSelf.value
   && isGroup.value
@@ -260,7 +262,7 @@ const showGroupReadStatus = computed(() => isSelf.value
 
 const statusText = computed(() => {
   const message = props.message
-  if (message.type === ImMessageType.RECALL || !isSelf.value) {
+  if (message.type === ImContentType.RECALL || !isSelf.value) {
     return ''
   }
   if (message.status === ImMessageStatus.FAILED) {

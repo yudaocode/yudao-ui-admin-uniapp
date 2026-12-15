@@ -11,7 +11,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_CODE_PATTERN, AJ_DATA_PERMISSIONS } from '../../utils/constants'
+import { AJ_CODE_PATTERN, AJ_DATA_PERMISSIONS } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   id?: number | any

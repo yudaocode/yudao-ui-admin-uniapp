@@ -8,13 +8,13 @@ import type {
   User,
 } from '@/pages-im/home/types'
 import {
+  ImContentType,
   ImConversationType,
   ImMessageStatus,
-  ImMessageType,
   ImRtcCallEndReason,
   ImRtcCallMediaType,
   isNormalMessage,
-} from './constants'
+} from '@/utils/constants'
 import type { ImConversationTypeValue } from './constants'
 import { MESSAGE_RECALL_WINDOW_MS } from './config'
 import { formatCallDuration, toTimestamp } from './time'
@@ -111,7 +111,7 @@ export interface MaterialMessage {
   url?: string
 }
 
-/** 群广播事件内容；字段对齐后端 GroupNotificationMessage 子类 */
+/** 群广播事件内容，参见后端 GroupNotificationMessage 子类 */
 export interface GroupNotificationPayload {
   operatorUserId?: number
   memberUserIds?: number[]
@@ -465,13 +465,13 @@ interface AddableFacePayload {
 
 /** 从图片或表情消息提取可收藏的表情数据 */
 export function extractAddableFace(message: Message): AddableFacePayload | null {
-  if (message.type === ImMessageType.FACE) {
+  if (message.type === ImContentType.FACE) {
     const face = parseMessage<FaceMessage>(message.content)
     return face?.url
       ? { url: face.url, width: face.width || 200, height: face.height || 200, name: face.name }
       : null
   }
-  if (message.type === ImMessageType.IMAGE) {
+  if (message.type === ImContentType.IMAGE) {
     const image = parseMessage<ImageMessage>(message.content)
     return image?.url
       ? { url: image.url, width: image.width || 200, height: image.height || 200 }
@@ -510,7 +510,7 @@ export function resolveGroupNotificationSegments(
   if (!payload) {
     return []
   }
-  if (message.type === ImMessageType.GROUP_MEMBER_ENTER) {
+  if (message.type === ImContentType.GROUP_MEMBER_ENTER) {
     const entrantId = payload.entrantUserId ?? payload.operatorUserId
     return entrantId ? [tipMention(entrantId, resolveName(entrantId)), tipText(' 加入了群聊')] : []
   }
@@ -523,29 +523,29 @@ export function resolveGroupNotificationSegments(
   )
   const members = joinMentionSegments(payload.memberUserIds || [], '、', resolveName)
   switch (message.type) {
-    case ImMessageType.GROUP_CREATE:
+    case ImContentType.GROUP_CREATE:
       return [operator, tipText(' 创建了群聊')]
-    case ImMessageType.GROUP_NAME_UPDATE:
+    case ImContentType.GROUP_NAME_UPDATE:
       return [operator, tipText(` 将群名修改为 "${payload.newName ?? ''}"`)]
-    case ImMessageType.GROUP_NOTICE_UPDATE:
+    case ImContentType.GROUP_NOTICE_UPDATE:
       return [operator, tipText(' 更新了群公告')]
-    case ImMessageType.GROUP_INFO_UPDATE:
+    case ImContentType.GROUP_INFO_UPDATE:
       return [operator, tipText(payload.newAvatar ? ' 更换了群头像' : ' 更新了群信息')]
-    case ImMessageType.GROUP_DISSOLVE:
+    case ImContentType.GROUP_DISSOLVE:
       return [operator, tipText(' 解散了群聊')]
-    case ImMessageType.GROUP_MEMBER_INVITE:
+    case ImContentType.GROUP_MEMBER_INVITE:
       return [operator, tipText(' 邀请 '), ...members, tipText(' 加入群聊')]
-    case ImMessageType.GROUP_MEMBER_QUIT:
+    case ImContentType.GROUP_MEMBER_QUIT:
       return [operator, tipText(' 退出了群聊')]
-    case ImMessageType.GROUP_MEMBER_KICK:
+    case ImContentType.GROUP_MEMBER_KICK:
       return [operator, tipText(' 移出了 '), ...members]
-    case ImMessageType.GROUP_MEMBER_NICKNAME_UPDATE:
+    case ImContentType.GROUP_MEMBER_NICKNAME_UPDATE:
       return [operator, tipText(` 修改群昵称为 "${payload.displayUserName ?? ''}"`)]
-    case ImMessageType.GROUP_ADMIN_ADD:
+    case ImContentType.GROUP_ADMIN_ADD:
       return [operator, tipText(' 将 '), ...members, tipText(' 设为管理员')]
-    case ImMessageType.GROUP_ADMIN_REMOVE:
+    case ImContentType.GROUP_ADMIN_REMOVE:
       return [operator, tipText(' 撤销了 '), ...members, tipText(' 的管理员身份')]
-    case ImMessageType.GROUP_OWNER_TRANSFER:
+    case ImContentType.GROUP_OWNER_TRANSFER:
       return payload.newOwnerUserId
         ? [
             operator,
@@ -553,11 +553,11 @@ export function resolveGroupNotificationSegments(
             tipMention(payload.newOwnerUserId, resolveName(payload.newOwnerUserId)),
           ]
         : []
-    case ImMessageType.GROUP_MESSAGE_PIN:
+    case ImContentType.GROUP_MESSAGE_PIN:
       return [operator, tipText(' 置顶了一条消息')]
-    case ImMessageType.GROUP_MESSAGE_UNPIN:
+    case ImContentType.GROUP_MESSAGE_UNPIN:
       return [operator, tipText(' 取消了一条置顶消息')]
-    case ImMessageType.GROUP_MEMBER_MUTED:
+    case ImContentType.GROUP_MEMBER_MUTED:
       return payload.mutedUserId
         ? [
             operator,
@@ -566,7 +566,7 @@ export function resolveGroupNotificationSegments(
             tipText(' 禁言'),
           ]
         : []
-    case ImMessageType.GROUP_MEMBER_CANCEL_MUTED:
+    case ImContentType.GROUP_MEMBER_CANCEL_MUTED:
       return payload.mutedUserId
         ? [
             operator,
@@ -575,11 +575,11 @@ export function resolveGroupNotificationSegments(
             tipText(' 的禁言'),
           ]
         : []
-    case ImMessageType.GROUP_MUTED:
+    case ImContentType.GROUP_MUTED:
       return [operator, tipText(' 开启了全群禁言')]
-    case ImMessageType.GROUP_CANCEL_MUTED:
+    case ImContentType.GROUP_CANCEL_MUTED:
       return [operator, tipText(' 关闭了全群禁言')]
-    case ImMessageType.GROUP_BANNED:
+    case ImContentType.GROUP_BANNED:
       return [operator, tipText(payload.banned ? ' 封禁了该群' : ' 解封了该群')]
     default:
       return []
@@ -597,10 +597,10 @@ export function resolveGroupNotificationText(
 
 /** 解析好友关系事件为结构化文案 */
 export function resolveFriendNotificationSegments(message: { type?: number }): TipSegment[] {
-  if (message.type === ImMessageType.FRIEND_ADD) {
+  if (message.type === ImContentType.FRIEND_ADD) {
     return [tipText('你们已经是好友了，开始聊天吧')]
   }
-  if (message.type === ImMessageType.FRIEND_DELETE) {
+  if (message.type === ImContentType.FRIEND_DELETE) {
     return [tipText('你已删除好友')]
   }
   return []
@@ -649,11 +649,11 @@ export function resolveRtcCallTipSegments(message: {
     return []
   }
   const callType = payload.mediaType === ImRtcCallMediaType.VIDEO ? '视频通话' : '语音通话'
-  if (message.type === ImMessageType.RTC_CALL_START && payload.inviterUserId) {
+  if (message.type === ImContentType.RTC_CALL_START && payload.inviterUserId) {
     const inviterName = payload.inviterNickname?.trim() || `用户 ${payload.inviterUserId}`
     return [tipMention(payload.inviterUserId, inviterName), tipText(` 发起了${callType}`)]
   }
-  if (message.type === ImMessageType.RTC_CALL_END) {
+  if (message.type === ImContentType.RTC_CALL_END) {
     return [tipText(`${callType}已经结束`)]
   }
   return []
@@ -669,10 +669,10 @@ export function resolveRtcCallLastContent(
   if (conversationType === ImConversationType.PRIVATE) {
     return `[${callType}]`
   }
-  if (message.type === ImMessageType.RTC_CALL_END) {
+  if (message.type === ImContentType.RTC_CALL_END) {
     return `${callType}已经结束`
   }
-  if (message.type === ImMessageType.RTC_CALL_START) {
+  if (message.type === ImContentType.RTC_CALL_START) {
     if (payload) {
       const inviterName = payload.inviterNickname?.trim() || `用户 ${payload.inviterUserId ?? ''}`
       return `${inviterName} 发起了${callType}`

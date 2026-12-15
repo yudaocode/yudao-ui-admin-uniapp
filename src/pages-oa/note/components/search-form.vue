@@ -101,7 +101,7 @@ const formData = reactive({
   favorite: 'all' as boolean | 'all', // 'all' 为「全部」哨兵值，搜索时转为 undefined
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 }) // 搜索表单数据
-const priorityOptions = computed(() => // 笔记优先级只允许一般/重要，对齐后端 @Max(2)
+const priorityOptions = computed(() => // 笔记优先级只允许一般/重要
   getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(item => Number(item.value) <= OA_PRIORITY.IMPORTANT))
 
 const placeholder = computed(() => {

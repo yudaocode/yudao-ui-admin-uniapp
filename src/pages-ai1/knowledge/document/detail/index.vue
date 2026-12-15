@@ -14,7 +14,7 @@ import {
   reprocessKnowledgeDocumentList,
 } from '@/api/ai1/knowledge/document'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, KnowledgeChunkStrategyEnum, KnowledgeDocumentProcessStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
 
@@ -22,8 +22,6 @@ import {
   formatKnowledgeDuration,
   formatKnowledgeFileSize,
   isKnowledgeDocumentProcessing,
-  KnowledgeChunkStrategyEnum,
-  KnowledgeDocumentProcessStatusEnum,
 } from '../../constants'
 import DocumentImagesPopup from '../components/document-images-popup.vue'
 import DocumentPreviewPopup from '../components/document-preview-popup.vue'

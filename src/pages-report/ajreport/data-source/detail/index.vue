@@ -9,7 +9,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { AJ_DATA_PERMISSIONS, AJ_DATA_SOURCE_INPUT_TYPE } from '../../utils/constants'
+import { AJ_DATA_PERMISSIONS, AJ_DATA_SOURCE_INPUT_TYPE } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   id?: number | any

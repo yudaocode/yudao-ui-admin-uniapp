@@ -2,7 +2,8 @@
 <script lang="ts" setup>
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import { buildConversationMessageUrl, ImConversationType } from '@/pages-im/utils'
+import { buildConversationMessageUrl } from '@/pages-im/utils'
+import { ImConversationType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import MessageHistory from './modules/message-history.vue'

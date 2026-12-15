@@ -10,11 +10,10 @@ import { computed, onMounted, ref } from 'vue'
 import {
   deletePerformanceConfig,
   getPerformanceConfig,
-  PerformanceConfigObjectTypeEnum,
 } from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatYuan } from '@/utils/number'
 

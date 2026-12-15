@@ -54,12 +54,6 @@ export interface CrmPerformanceConfigRespVO {
   createTime: Date // 创建时间
 }
 
-/** 业绩目标对象类型 */
-export enum PerformanceConfigObjectTypeEnum {
-  DEPT = 2,
-  USER = 3,
-}
-
 /** 查询业绩目标分页 */
 export function getPerformanceConfigPage(params: CrmPerformanceConfigPageReqVO) {
   return http.get<PageResult<CrmPerformanceConfigRespVO>>('/crm/performance-config/page', params)

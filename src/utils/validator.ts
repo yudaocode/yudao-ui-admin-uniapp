@@ -4,9 +4,8 @@ const MOBILE_REGEX = /^1[3-9]\d{9}$/
 /** 邮箱正则表达式 */
 const EMAIL_REGEX = /^[\w-]+(?:\.[\w-]+)*@[\w-]+(?:\.[\w-]+)+$/
 
-/** IP 地址正则表达式（IPv4） */
-// eslint-disable-next-line regexp/no-unused-capturing-group
-const IP_REGEX = /^(\d{1,3}\.){3}\d{1,3}$/
+/** IP 地址正则表达式（IPv4，每段 0-255） */
+const IP_REGEX = /^(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/
 
 /**
  * 判断字符串是否为空白（null、undefined、空字符串或仅包含空白字符）
@@ -61,12 +60,11 @@ export function isIp(value?: null | string): boolean {
 export function isServerHost(value?: null | string): boolean {
   if (!value || value.length > 253)
     return false
-  const ipv4 = /^(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/
   if (value.includes(':')) {
     let address = value
     if (address.includes('.')) {
       const index = address.lastIndexOf(':')
-      if (!ipv4.test(address.slice(index + 1)))
+      if (!IP_REGEX.test(address.slice(index + 1)))
         return false
       address = `${address.slice(0, index + 1)}0:0`
     }
@@ -77,6 +75,6 @@ export function isServerHost(value?: null | string): boolean {
     return parts.length === 2 ? count < 8 : count === 8
   }
   if (/^\d+(?:\.\d+){3}$/.test(value))
-    return ipv4.test(value)
+    return IP_REGEX.test(value)
   return /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*\.?$/i.test(value)
 }

@@ -14,7 +14,7 @@ export const OA_PRIORITY = {
 
 /** OA 笔记类型 */
 export const OA_NOTE_TYPE = {
-  PRIVATE: 1,
+  MINE: 1,
   COMPANY: 2,
   SHARED: 3,
 } as const
@@ -82,13 +82,6 @@ export const OA_ATTENDANCE_STATUS = {
   EARLY: 3,
   LEAVE: 4,
   TRAVEL: 5,
-} as const
-
-/** OA 流程单据审批状态：-1 未提交（草稿），其余见字典 bpm_process_instance_status */
-export const OA_APPLY_STATUS = {
-  NOT_START: -1,
-  REJECT: 3,
-  CANCEL: 4,
 } as const
 
 /** OA 收文类型 */

@@ -109,7 +109,7 @@ async function handleUnbind(link: DramaResourceLink) {
 </script>
 
 <template>
-  <!-- 资源关系：对应 PC 端的资源关系图；连线改为按镜头 / 按资源的引用列表，连接、断开直接保存到分镜 -->
+  <!-- 资源关系：连线以按镜头 / 按资源的引用列表展示，连接、断开直接保存到分镜 -->
   <view>
     <view class="flex items-center justify-between bg-white px-24rpx py-16rpx">
       <text class="text-24rpx text-[#666]">资源 {{ assets.length }} · 镜头 {{ shots.length }} · 引用 {{ graph.links.length }}</text>

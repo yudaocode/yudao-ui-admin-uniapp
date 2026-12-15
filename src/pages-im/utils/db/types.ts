@@ -1,5 +1,5 @@
 // IM 本地数据库：表结构、存储 key 与记录类型
-// 平台无关定义，H5(IndexedDB) 与 小程序/App(storage) 适配层共用
+// 平台无关定义，H5(IndexedDB)、小程序(storage) 与 App(sqlite) 适配层共用
 
 /** DB schema 版本（各端独立演进） */
 export const DB_SCHEMA_VERSION = 2
@@ -17,7 +17,7 @@ export type DbStoreName
     | 'channels'
     | 'settings'
 
-/** 表索引定义（仅 IndexedDB 使用；storage 适配层用 filter 兜底） */
+/** 表索引定义（仅 IndexedDB 使用；storage、sqlite 适配层用 filter 兜底） */
 export interface StoreIndex {
   name: string
   keyPath: string | string[]

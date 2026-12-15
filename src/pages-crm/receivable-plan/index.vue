@@ -5,11 +5,11 @@ import type { CrmReceivablePlanPageReqVO, CrmReceivablePlanRespVO } from '@/api/
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 
-import { CRM_SCENE_TYPES, CrmSceneTypeEnum } from '@/api/crm/permission'
+import { CRM_SCENE_TYPES } from '@/api/crm/permission'
 import { getReceivablePlanPage } from '@/api/crm/receivable/plan'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { CrmSceneTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { formatYuan } from '@/utils/number'
 

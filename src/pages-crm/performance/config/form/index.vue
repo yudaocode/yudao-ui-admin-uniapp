@@ -9,13 +9,12 @@ import { computed, onMounted, ref } from 'vue'
 import {
   createPerformanceConfig,
   getPerformanceConfig,
-  PerformanceConfigObjectTypeEnum,
   updatePerformanceConfig,
 } from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { formatYuan } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'

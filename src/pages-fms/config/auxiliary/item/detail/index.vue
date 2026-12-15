@@ -17,7 +17,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { FmsAuxiliaryType } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
@@ -32,11 +32,6 @@ definePage({
     navigationStyle: 'custom',
   },
 })
-
-const CommonStatus = {
-  ENABLE: 0,
-  DISABLE: 1,
-} as const // 通用状态（对齐后端 CommonStatusEnum）
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
@@ -94,11 +89,11 @@ async function handleStatusChange() {
   if (!accountSetId) {
     return
   }
-  const status = detailData.value.status === CommonStatus.ENABLE ? CommonStatus.DISABLE : CommonStatus.ENABLE
+  const status = detailData.value.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `是否确认${status === CommonStatus.ENABLE ? '启用' : '停用'}辅助核算项目“${detailData.value.name}”？`,
+      msg: `是否确认${status === CommonStatusEnum.ENABLE ? '启用' : '停用'}辅助核算项目“${detailData.value.name}”？`,
     })
   } catch {
     return
@@ -106,7 +101,7 @@ async function handleStatusChange() {
   statusUpdating.value = true
   try {
     await updateAuxiliaryItemStatus(accountSetId, props.id, status)
-    toast.success(status === CommonStatus.ENABLE ? '启用成功' : '停用成功')
+    toast.success(status === CommonStatusEnum.ENABLE ? '启用成功' : '停用成功')
     uni.$emit('fms:config:auxiliary:reload')
     await getDetail()
   } finally {
@@ -195,7 +190,7 @@ onUnload(() => {
           :loading="statusUpdating"
           @click="handleStatusChange"
         >
-          {{ detailData.status === CommonStatus.ENABLE ? '停用' : '启用' }}
+          {{ detailData.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
         </wd-button>
         <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
           删除

@@ -170,6 +170,7 @@ async function handleSubmit() {
         candidateIds.value.map(candidateId =>
           createRecruitInterview({ ...formData.value, candidateId }),
         ),
+        toast,
       )
       if (!hasSuccess) {
         return

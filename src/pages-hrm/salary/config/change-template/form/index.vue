@@ -148,7 +148,7 @@ async function loadOptions(selectAll: boolean) {
 /** 加载详情 */
 async function getDetail() {
   if (!props.id) {
-    // 新增时默认勾选全部可调薪项，对齐 PC
+    // 新增时默认勾选全部可调薪项
     await loadOptions(true)
     return
   }

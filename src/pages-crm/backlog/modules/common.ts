@@ -1,6 +1,6 @@
 import { CRM_SCENE_TYPES } from '@/api/crm/permission'
 
-/** 待办筛选选项（与 vue3 backlog/components/common.ts 对齐） */
+/** 待办筛选选项 */
 export interface BacklogFilterOption {
   label: string
   value: any

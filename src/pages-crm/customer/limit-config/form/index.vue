@@ -10,12 +10,12 @@ import { computed, onMounted, ref } from 'vue'
 import {
   createCustomerLimitConfig,
   getCustomerLimitConfig,
-  LimitConfType,
   updateCustomerLimitConfig,
 } from '@/api/crm/customer/limit-config'
 import { getSimpleDeptList } from '@/api/system/dept'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
+import { LimitConfType } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 

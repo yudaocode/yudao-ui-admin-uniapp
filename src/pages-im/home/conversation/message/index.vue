@@ -3,7 +3,7 @@
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
-import { ImConversationType } from '@/pages-im/utils'
+import { ImConversationType } from '@/utils/constants'
 import { isPositiveId, parseId } from '@/utils/id'
 import MessagePanel from './modules/message-panel.vue'
 

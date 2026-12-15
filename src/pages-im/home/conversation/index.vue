@@ -9,8 +9,8 @@ import {
   buildConversationMessageUrl,
   getConversationKey,
   getGroupDisplayName,
-  ImConversationType,
 } from '@/pages-im/utils'
+import { ImConversationType } from '@/utils/constants'
 import ImTabbar from '../components/im-tabbar.vue'
 import { useConversationStore } from '../store/conversation-store'
 import { useGroupStore } from '../store/group-store'

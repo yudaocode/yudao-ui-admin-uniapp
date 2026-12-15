@@ -10,11 +10,10 @@ import { onMounted, ref } from 'vue'
 import { deleteKnowledgeChunk, getKnowledgeChunkPage, updateKnowledgeChunkStatus } from '@/api/ai1/knowledge/chunk'
 import { getKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, KnowledgeChunkSourceEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
-import { KnowledgeChunkSourceEnum } from '../constants'
 import SearchForm from './modules/search-form.vue'
 
 const props = defineProps<{

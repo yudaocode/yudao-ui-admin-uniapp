@@ -1,7 +1,7 @@
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { http } from '@/http/http'
 
-/** FMS 账簿行类型（对齐后端 FmsLedgerDetailRespVO 的 ROW_TYPE 常量） */
+/** FMS 账簿行类型 */
 export const FmsLedgerRowType = {
   OPENING: 1, // 期初余额
   VOUCHER: 2, // 凭证分录

@@ -31,7 +31,7 @@
 import type { UploadFileType } from '@wot-ui/ui/components/wd-upload/types'
 import { computed } from 'vue'
 
-// 文件上传：v-model 与 PC 端 FileUpload 一致，maxNumber 为 1 时绑定单个地址，否则按绑定值形态回写地址数组或逗号分隔的字符串
+// 文件上传：maxNumber 为 1 时绑定单个地址，否则按绑定值形态回写地址数组或逗号分隔的字符串
 const props = withDefaults(defineProps<{
   modelValue?: string | string[] // 已上传文件的访问地址：单个地址、地址数组或逗号分隔的字符串
   directory?: string // 上传目录
@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<{
   modelValue: () => [],
   directory: '',
   mediaType: 'all',
-  // accept 默认与 PC 一致；maxSize 默认不限制（见 admin-uniapp 规范：业务明确要求时才传）
+  // maxSize 默认不限制（见 admin-uniapp 规范：业务明确要求时才传）
   accept: () => ['doc', 'xls', 'ppt', 'txt', 'pdf'],
   maxNumber: 1,
   disabled: false,

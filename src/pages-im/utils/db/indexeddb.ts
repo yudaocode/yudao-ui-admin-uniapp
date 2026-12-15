@@ -4,7 +4,26 @@ import { compareId } from '@/utils/id'
 
 import type { ImDbClient, MessageDOPageResult } from './client'
 import type { DbStoreName, MessageDO, SettingDO } from './types'
+import { toRaw } from 'vue'
 import { DB_SCHEMA_VERSION, STORE_SCHEMA } from './types'
+
+/** 转换为 IndexedDB 可克隆对象；响应式代理直接写入会抛 DataCloneError */
+function cloneDbValue(value: unknown): unknown {
+  const raw = toRaw(value)
+  if (Array.isArray(raw)) {
+    return raw.map(item => cloneDbValue(item))
+  }
+  if (!raw || typeof raw !== 'object') {
+    return raw
+  }
+  const prototype = Object.getPrototypeOf(raw)
+  if (prototype !== Object.prototype && prototype !== null) {
+    return raw
+  }
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>).map(([key, item]) => [key, cloneDbValue(item)]),
+  )
+}
 
 /** 包装 IndexedDB request */
 function toPromise<T>(request: IDBRequest<T>): Promise<T> {
@@ -85,7 +104,7 @@ export class IndexedDbClient implements ImDbClient {
 
   async put<T>(store: DbStoreName, value: T): Promise<void> {
     const tx = this.rawDb().transaction([store], 'readwrite')
-    tx.objectStore(store).put(value)
+    tx.objectStore(store).put(cloneDbValue(value))
     await transactionDone(tx)
   }
 
@@ -95,7 +114,7 @@ export class IndexedDbClient implements ImDbClient {
     }
     const tx = this.rawDb().transaction([store], 'readwrite')
     const objectStore = tx.objectStore(store)
-    values.forEach(value => objectStore.put(value))
+    values.forEach(value => objectStore.put(cloneDbValue(value)))
     await transactionDone(tx)
   }
 

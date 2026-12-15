@@ -6,16 +6,13 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { noAnswerCallCheck } from '@/api/im/rtc'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import {
-  CommonStatusEnum,
   formatCallDuration,
   getMemberDisplayName as getMemberName,
   getSenderAvatar,
   getSenderDisplayName,
-  ImConversationType,
-  ImRtcCallMediaType,
-  ImRtcCallStage,
   RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS,
 } from '@/pages-im/utils'
+import { CommonStatusEnum, ImConversationType, ImRtcCallMediaType, ImRtcCallStage } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { useImRtc } from '../../../../composables/use-im-rtc'
 import { useLiveKitRoom } from '../../../../composables/use-livekit-room'

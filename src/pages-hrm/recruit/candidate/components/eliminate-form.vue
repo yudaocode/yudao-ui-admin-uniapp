@@ -112,6 +112,7 @@ async function handleSubmit() {
           eliminate: formData.value.eliminate!,
           remark: formData.value.remark,
         })),
+        toast,
       )
       if (!hasSuccess) {
         return

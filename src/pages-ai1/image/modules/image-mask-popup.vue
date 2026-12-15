@@ -17,7 +17,7 @@ const emit = defineEmits<{
   success: []
 }>()
 
-const PROMPT_MAX = 1200 // 与后端局部重绘提示词上限一致
+const PROMPT_MAX = 1200 // 局部重绘提示词长度上限
 const BRUSH_COLOR = '#409eff' // 涂抹层的显示颜色
 
 const toast = useToast()

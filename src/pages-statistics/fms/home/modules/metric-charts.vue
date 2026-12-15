@@ -155,7 +155,7 @@ function buildStructureChartData() {
   return result
 }
 
-/** 格式化坐标轴金额（过万压缩为「x.x万」，与 PC 一致） */
+/** 格式化坐标轴金额（过万压缩为「x.x万」） */
 function formatCompactAmount(amount: number) {
   const value = Number(amount || 0)
   if (Math.abs(value) >= 10000) {

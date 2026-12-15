@@ -6,11 +6,11 @@ import { ref } from 'vue'
 
 import { getManagerRtcCallPage } from '@/api/im/manager/rtc'
 import { getDictLabel } from '@/hooks/useDict'
+import { resolveCallDuration } from '@/pages-im/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
-import { formatCallDuration } from './utils'
 import SearchForm from './modules/search-form.vue'
 
 definePage({
@@ -110,7 +110,7 @@ function handleDetail(id: number) {
           </view>
           <view class="mt-12rpx flex items-center justify-between text-24rpx text-[#999]">
             <text>{{ formatDateTime(item.startTime) }}</text>
-            <text>时长 {{ formatCallDuration(item.acceptTime, item.endTime) }}</text>
+            <text>时长 {{ resolveCallDuration(item.acceptTime, item.endTime) }}</text>
           </view>
         </view>
       </view>

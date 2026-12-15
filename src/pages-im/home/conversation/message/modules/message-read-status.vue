@@ -2,7 +2,8 @@
 import type { GroupMember, Message } from '../../../types'
 import { computed, nextTick, ref, watch } from 'vue'
 import { getGroupReadUsers } from '@/api/im/message/group'
-import { CommonStatusEnum, getMemberDisplayName, ImMessageReceiptStatus } from '@/pages-im/utils'
+import { getMemberDisplayName } from '@/pages-im/utils'
+import { CommonStatusEnum, ImMessageReceiptStatus } from '@/utils/constants'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 
 const props = defineProps<{

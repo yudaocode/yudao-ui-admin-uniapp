@@ -52,12 +52,12 @@
 <script lang="ts" setup>
 import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
-import { BizTypeEnum } from '@/api/crm/permission'
 import { getPerformanceTargetSummary } from '@/api/crm/statistics/performance-target'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
+import { BizTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import {
   getDefaultDeptId,

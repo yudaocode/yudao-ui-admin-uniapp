@@ -12,7 +12,7 @@
       <wd-cell-group border>
         <wd-cell title="申请单号" :value="detailData?.no" />
         <wd-cell title="审批状态">
-          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="用印状态">
@@ -80,7 +80,7 @@
     <!-- 底部操作按钮 -->
     <view v-if="detailData?.processInstanceId || showActions" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:seal-apply:update'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -101,7 +101,7 @@
           </wd-button>
         </template>
         <wd-button
-          v-if="detailData?.status === BPM_STATUS.RUNNING && hasAccessByCodes(['oa:seal-apply:update'])"
+          v-if="detailData?.status === BpmProcessInstanceStatus.RUNNING && hasAccessByCodes(['oa:seal-apply:update'])"
           class="flex-1" type="danger" :loading="cancelling" @click="handleCancel"
         >
           撤销申请
@@ -126,10 +126,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { cancelSealApply, deleteSealApply, getSealApply, submitSealApply } from '@/api/oa/seal/apply'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS, OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '@/pages-oa/utils'
+import { OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
@@ -142,9 +142,6 @@ definePage({
   },
 })
 
-/** BPM 流程实例状态：与字典 bpm_process_instance_status 一致 */
-const BPM_STATUS = { RUNNING: 1 } as const
-
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
@@ -153,8 +150,8 @@ const submitting = ref(false) // 提交审批状态
 const deleting = ref(false) // 删除状态
 const cancelling = ref(false) // 撤销申请状态
 const showActions = computed(() =>
-  detailData.value?.status === OA_APPLY_STATUS.NOT_START
-  || detailData.value?.status === BPM_STATUS.RUNNING)
+  detailData.value?.status === BpmProcessInstanceStatus.NOT_START
+  || detailData.value?.status === BpmProcessInstanceStatus.RUNNING)
 
 /** 返回上一页 */
 function handleBack() {

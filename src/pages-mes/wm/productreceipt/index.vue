@@ -134,7 +134,7 @@ onUnload(() => {
                   {{ item.name }}
                 </view>
               </view>
-              <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_RECPT_STATUS" :value="item.status" />
+              <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_WM_PRODUCT_RECEIPT_STATUS" :value="item.status" />
             </view>
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx shrink-0 text-[#999]">生产工单：</text>

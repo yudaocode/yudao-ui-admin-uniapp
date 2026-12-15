@@ -128,7 +128,7 @@ function reset() {
   emit('reset')
 }
 
-/** 前端校验：与服务端规则一致，服务端还会再校验；返回错误提示 */
+/** 前端校验：服务端还会再校验；返回错误提示 */
 function validate(): string | undefined {
   const { type, prompt, originalContent, sceneParams } = formData.value
   if (!modelId.value) {

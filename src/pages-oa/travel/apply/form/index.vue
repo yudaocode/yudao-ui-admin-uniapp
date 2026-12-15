@@ -224,7 +224,7 @@ const formData = ref<Partial<Omit<OaTravelApplySaveReqVO, 'items'>>>({
 }) // 表单数据
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const dayCount = computed(() => // 出差天数预览，与后端 getDaysBetweenCeiling 一致按毫秒向上取整
+const dayCount = computed(() => // 出差天数预览，按毫秒向上取整
   formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
     ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
     : 0)

@@ -189,7 +189,7 @@ function portraitColumns(prop: string, label: string, dictType?: string): Statis
   ]
 }
 
-/** 计算占比列：客户占比 = 客户数/Σ客户数，成交占比 = 成交数/Σ成交数（后端不返回，与 PC calculateProportion 对齐前端计算） */
+/** 计算占比列：客户占比 = 客户数/Σ客户数，成交占比 = 成交数/Σ成交数（后端不返回，前端计算） */
 function withPortions(rows: Record<string, any>[]) {
   const totalCustomer = rows.reduce((sum, row) => sum + toNumber(row.customerCount), 0)
   const totalDeal = rows.reduce((sum, row) => sum + toNumber(row.dealCount), 0)

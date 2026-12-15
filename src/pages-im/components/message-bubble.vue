@@ -15,18 +15,18 @@ import { useVoicePlayer } from '@/pages-im/home/composables/use-voice-player'
 import {
   getImageUrl,
   getMessageSummary,
-  ImMessageType,
   MESSAGE_MERGE_PREVIEW_LINES,
   parseMessage,
   parseTextSegments,
 } from '@/pages-im/utils'
+import { ImContentType } from '@/utils/constants'
 import { formatFileSize, openAttachment } from '@/utils/download'
 import CardBubble from './card-bubble.vue'
 import MaterialBubble from './material-bubble.vue'
 import MessageTipSegments from './message-tip-segments.vue'
 
 const props = defineProps<{
-  type: number // 消息类型 ImMessageType
+  type: number // 消息类型 ImContentType
   content: string // 消息内容（JSON 字符串）
   selfSend?: boolean // 是否自己发送
   conversationType?: number // 当前会话类型
@@ -44,20 +44,20 @@ const emit = defineEmits<{
 }>()
 
 const parsedContent = computed(() => parseMessage<unknown>(props.content)) // 统一解析后的消息内容
-const imagePayload = computed(() => props.type === ImMessageType.IMAGE ? parsedContent.value as ImageMessage | null : null)
+const imagePayload = computed(() => props.type === ImContentType.IMAGE ? parsedContent.value as ImageMessage | null : null)
 const imageUrl = computed(() => getImageUrl(imagePayload.value))
 const imageOriginalUrl = computed(() => imagePayload.value?.url || '')
-const faceUrl = computed(() => props.type === ImMessageType.FACE ? (parsedContent.value as FaceMessage | null)?.url || '' : '')
-const filePayload = computed(() => props.type === ImMessageType.FILE ? parsedContent.value as FileMessage | null : null)
-const audioPayload = computed(() => props.type === ImMessageType.VOICE ? parsedContent.value as AudioMessage | null : null)
-const videoPayload = computed(() => props.type === ImMessageType.VIDEO ? parsedContent.value as VideoMessage | null : null)
-const materialPayload = computed(() => props.type === ImMessageType.MATERIAL ? parsedContent.value as MaterialMessage | null : null)
-const cardPayload = computed(() => props.type === ImMessageType.CARD ? parsedContent.value as CardMessage | null : null)
-const mergePayload = computed(() => props.type === ImMessageType.MERGE ? parsedContent.value as MergeMessage | null : null)
+const faceUrl = computed(() => props.type === ImContentType.FACE ? (parsedContent.value as FaceMessage | null)?.url || '' : '')
+const filePayload = computed(() => props.type === ImContentType.FILE ? parsedContent.value as FileMessage | null : null)
+const audioPayload = computed(() => props.type === ImContentType.VOICE ? parsedContent.value as AudioMessage | null : null)
+const videoPayload = computed(() => props.type === ImContentType.VIDEO ? parsedContent.value as VideoMessage | null : null)
+const materialPayload = computed(() => props.type === ImContentType.MATERIAL ? parsedContent.value as MaterialMessage | null : null)
+const cardPayload = computed(() => props.type === ImContentType.CARD ? parsedContent.value as CardMessage | null : null)
+const mergePayload = computed(() => props.type === ImContentType.MERGE ? parsedContent.value as MergeMessage | null : null)
 const summary = computed(() => getMessageSummary(props.type, props.content)) // 文本/兜底摘要
 const isUploading = computed(() => props.uploadProgress != null) // 是否正在上传媒体
 const normalizedUploadProgress = computed(() => Math.min(100, Math.max(0, Math.round(props.uploadProgress || 0))))
-const plainTypes: number[] = [ImMessageType.IMAGE, ImMessageType.FACE, ImMessageType.VIDEO] // 媒体直显消息类型
+const plainTypes: number[] = [ImContentType.IMAGE, ImContentType.FACE, ImContentType.VIDEO] // 媒体直显消息类型
 const plain = computed(() => plainTypes.includes(props.type)) // 是否媒体直显消息
 const mergePreview = computed(() => (mergePayload.value?.messages || [])
   .slice(0, MESSAGE_MERGE_PREVIEW_LINES)
@@ -100,7 +100,7 @@ onUnmounted(() => voicePlayer.stop(voiceKey))
     ]"
   >
     <!-- 图片 -->
-    <view v-if="type === ImMessageType.IMAGE && imageUrl" class="relative overflow-hidden rounded-8rpx" @click="previewImage">
+    <view v-if="type === ImContentType.IMAGE && imageUrl" class="relative overflow-hidden rounded-8rpx" @click="previewImage">
       <wd-img :src="imageUrl" width="420rpx" height="360rpx" radius="8rpx" mode="aspectFit" />
       <view v-if="isUploading" class="absolute inset-0 flex items-center justify-center bg-black/45 text-28rpx text-white">
         {{ normalizedUploadProgress }}%
@@ -108,7 +108,7 @@ onUnmounted(() => voicePlayer.stop(voiceKey))
     </view>
     <!-- 表情 -->
     <wd-img
-      v-else-if="type === ImMessageType.FACE && faceUrl"
+      v-else-if="type === ImContentType.FACE && faceUrl"
       :src="faceUrl"
       width="240rpx"
       height="240rpx"
@@ -116,7 +116,7 @@ onUnmounted(() => voicePlayer.stop(voiceKey))
       enable-preview
     />
     <!-- 文件 -->
-    <view v-else-if="type === ImMessageType.FILE && filePayload" class="w-420rpx" @click="handleFile">
+    <view v-else-if="type === ImContentType.FILE && filePayload" class="w-420rpx" @click="handleFile">
       <view class="truncate text-30rpx text-[#333] font-semibold">
         {{ filePayload.name || '文件' }}
       </view>
@@ -137,7 +137,7 @@ onUnmounted(() => voicePlayer.stop(voiceKey))
     </view>
     <!-- 语音 -->
     <view
-      v-else-if="type === ImMessageType.VOICE && audioPayload"
+      v-else-if="type === ImContentType.VOICE && audioPayload"
       class="min-w-160rpx flex items-center gap-14rpx"
       @click="playVoice"
     >
@@ -145,7 +145,7 @@ onUnmounted(() => voicePlayer.stop(voiceKey))
       <text>{{ audioPayload.duration || 0 }}″</text>
     </view>
     <!-- 视频 -->
-    <view v-else-if="type === ImMessageType.VIDEO && videoPayload?.url" class="relative overflow-hidden rounded-8rpx">
+    <view v-else-if="type === ImContentType.VIDEO && videoPayload?.url" class="relative overflow-hidden rounded-8rpx">
       <video
         :src="videoPayload.url"
         :poster="videoPayload.coverUrl"
@@ -158,13 +158,13 @@ onUnmounted(() => voicePlayer.stop(voiceKey))
     </view>
     <!-- 频道素材 -->
     <MaterialBubble
-      v-else-if="type === ImMessageType.MATERIAL && materialPayload"
+      v-else-if="type === ImContentType.MATERIAL && materialPayload"
       :material="materialPayload"
       :conversation-type="conversationType"
       @click="emit('material-click', $event)"
     />
     <!-- 合并转发 -->
-    <view v-else-if="type === ImMessageType.MERGE && mergePayload" class="w-400rpx" @click="emit('open-merge', content)">
+    <view v-else-if="type === ImContentType.MERGE && mergePayload" class="w-400rpx" @click="emit('open-merge', content)">
       <view class="text-28rpx text-[#333] font-medium">
         {{ mergePayload.title || '聊天记录' }}
       </view>
@@ -179,13 +179,13 @@ onUnmounted(() => voicePlayer.stop(voiceKey))
     </view>
     <!-- 名片 -->
     <CardBubble
-      v-else-if="type === ImMessageType.CARD && cardPayload"
+      v-else-if="type === ImContentType.CARD && cardPayload"
       :card="cardPayload"
       @click="emit('click-card', cardPayload)"
     />
     <!-- 文本：@ 与链接高亮 -->
     <MessageTipSegments
-      v-else-if="type === ImMessageType.TEXT"
+      v-else-if="type === ImContentType.TEXT"
       :segments="textSegments"
       selectable
       @mention-click="emit('mention-click', $event)"

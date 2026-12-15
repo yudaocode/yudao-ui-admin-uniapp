@@ -11,7 +11,7 @@ import { AJ_MANAGE_PERMISSIONS } from './constants'
 /** 管理域：数据报表、大屏、打印模板，各有一组权限和接口 */
 export type AjDomain = 'document' | 'dashboard' | 'print'
 
-/** 各管理域的名称、权限、接口；删除提示同 Vue3 列表 */
+/** 各管理域的名称、权限、接口和删除提示 */
 export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
   name: string // 对象名称
   permissions: { create: string, update: string, delete: string, share: string }

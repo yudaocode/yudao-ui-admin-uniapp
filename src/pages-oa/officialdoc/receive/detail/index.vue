@@ -12,7 +12,7 @@
       <wd-cell-group border>
         <wd-cell title="单据编号" :value="detailData?.no" />
         <wd-cell title="审批状态">
-          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="办理状态">
@@ -173,10 +173,10 @@ import { cancelOfficialDocReceive, claimOfficialDocReceive, deleteOfficialDocRec
 import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS, OA_OFFICIAL_DOC_RECEIVE_TYPE } from '@/pages-oa/utils'
+import { OA_OFFICIAL_DOC_RECEIVE_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
@@ -189,9 +189,7 @@ definePage({
   },
 })
 
-/** BPM 流程实例状态：与字典 bpm_process_instance_status 一致 */
-const BPM_STATUS = { RUNNING: 1 } as const
-/** 收文办理状态：与字典 oa_official_doc_handle_status 一致 */
+/** 收文办理状态 */
 const HANDLE_STATUS = { PENDING_CLAIM: 0 } as const
 
 const { hasAccessByCodes } = useAccess()
@@ -205,12 +203,12 @@ const cancelling = ref(false) // 撤销状态
 const claiming = ref(false) // 签收状态
 const isCreator = computed(() => detailData.value?.creator === String(userStore.userInfo?.userId)) // 是否本人创建的手工收文
 
-const canEdit = computed(() => detailData.value?.status === OA_APPLY_STATUS.NOT_START && isCreator.value) // 编辑/提交/删除/撤销条件对齐后端：编辑、提交仅未提交草稿；提交还需主送；删除允许未提交、驳回、已取消；撤销限审批中且本人
+const canEdit = computed(() => detailData.value?.status === BpmProcessInstanceStatus.NOT_START && isCreator.value) // 编辑/提交/删除/撤销条件：编辑、提交仅未提交草稿；提交还需主送；删除允许未提交、驳回、已取消；撤销限审批中且本人
 const canSubmit = computed(() => canEdit.value && detailData.value?.receiveType === OA_OFFICIAL_DOC_RECEIVE_TYPE.MAIN)
 const canDelete = computed(() =>
-  ([OA_APPLY_STATUS.NOT_START, OA_APPLY_STATUS.REJECT, OA_APPLY_STATUS.CANCEL] as number[]).includes(detailData.value?.status ?? 0)
+  ([BpmProcessInstanceStatus.NOT_START, BpmProcessInstanceStatus.REJECT, BpmProcessInstanceStatus.CANCEL] as number[]).includes(detailData.value?.status ?? 0)
   && isCreator.value)
-const canCancel = computed(() => detailData.value?.status === BPM_STATUS.RUNNING && isCreator.value)
+const canCancel = computed(() => detailData.value?.status === BpmProcessInstanceStatus.RUNNING && isCreator.value)
 const canClaim = computed(() =>
   detailData.value?.handleStatus === HANDLE_STATUS.PENDING_CLAIM
   && !!detailData.value?.sendId // 仅发文自动投递的收文可签收

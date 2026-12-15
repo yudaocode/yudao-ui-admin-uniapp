@@ -1,7 +1,7 @@
 import type { IUserInfoRes } from '@/api/types/login'
 import { isRef } from 'vue'
 import { FORM_CREATE_TYPE_GROUPS } from '@/pages-bpm/components/form-create/packages/core/src/registry'
-import { isEmptyValue, parseJson } from '@/pages-bpm/components/form-create/packages/utils/src'
+import { getRuleChildren, isEmptyValue, parseJson } from '@/pages-bpm/components/form-create/packages/utils/src'
 import { FORM_FIELD_PERMISSION } from '@/pages-bpm/components/form-create/types/typing'
 
 export interface FormCreateRule {
@@ -43,7 +43,8 @@ export function decodeFields(fields?: Array<FormCreateRule | string>): FormCreat
       if (typeof item !== 'string') {
         return item
       }
-      return parseJson<FormCreateRule | undefined>(item, undefined)
+      // 解析失败返回 null，由 filter 去掉，避免生成没有 type 的空规则
+      return parseJson<FormCreateRule | null>(item, null)
     })
     .filter(Boolean) as FormCreateRule[]
 }
@@ -250,7 +251,7 @@ function collectFieldRules(rules?: FormCreateRule[], fieldRules: FormCreateRule[
 }
 
 /**
- * 按设计器的「默认选中当前用户 / 部门」，把当前用户、部门写入字段默认值，与 PC 的 UserSelect defaultCurrentUser、DeptSelect defaultCurrentDept 一致。
+ * 按设计器的「默认选中当前用户 / 部门」，把当前用户、部门写入字段默认值。
  *
  * 1. 只在首次发起流程时调用：重新发起、审批、详情回显保留流程已有的值
  * 2. 设计器已设置默认值的字段不覆盖；表单已有的字段值（含用户清空后的值）优先于默认值，重新渲染时不再预填
@@ -316,35 +317,8 @@ function collectFormFieldSet(rules: FormCreateRule[]) {
     if (rule.field) {
       fields.add(rule.field)
     }
-    getFormRuleChildren(rule).forEach(walk)
+    getRuleChildren(rule, true).forEach(walk)
   }
   rules.forEach(walk)
   return fields
-}
-
-function getFormRuleChildren(rule: FormCreateRule): FormCreateRule[] {
-  return normalizeFormRuleChildren(
-    rule.children
-    || rule.props?.children
-    || rule.props?.rule
-    || rule.props?.rows
-    || rule.props?.columns,
-  )
-}
-
-function normalizeFormRuleChildren(children: unknown): FormCreateRule[] {
-  if (!children) {
-    return []
-  }
-  if (Array.isArray(children)) {
-    return children.flatMap(item => normalizeFormRuleChildren(item))
-  }
-  if (typeof children !== 'object') {
-    return []
-  }
-  const child = children as FormCreateRule
-  if (child.type || child.field) {
-    return [child]
-  }
-  return normalizeFormRuleChildren(child.children || child.props?.children || child.props?.rule || child.props?.rows || child.props?.columns)
 }

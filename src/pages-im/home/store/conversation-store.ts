@@ -20,12 +20,12 @@ import {
 import { CONVERSATION_RECENT_FORWARD_MAX, MESSAGE_LOCAL_MAX_COUNT } from '../../utils/config'
 import {
   IM_AT_ALL_USER_ID,
+  ImContentType,
   ImConversationType,
   ImMessageReceiptStatus,
   ImMessageStatus,
-  ImMessageType,
   isNormalMessage,
-} from '../../utils/constants'
+} from '@/utils/constants'
 import { maxImId, runIncrementalPull } from '../../utils/pull'
 import { resolveConversationLastContent } from '../../utils/conversation'
 import { parseRecallMessageId } from '../../utils/message'
@@ -167,7 +167,7 @@ export const useConversationStore = defineStore('imConversationStore', () => {
         && message.status !== ImMessageStatus.RECALL) {
         const recalled = {
           ...message,
-          type: ImMessageType.RECALL,
+          type: ImContentType.RECALL,
           content: '',
           status: ImMessageStatus.RECALL,
         }
@@ -575,7 +575,7 @@ export const useConversationStore = defineStore('imConversationStore', () => {
     const incomingMessage = recalledBeforeArrival || message.status === ImMessageStatus.RECALL
       ? {
           ...message,
-          type: ImMessageType.RECALL,
+          type: ImContentType.RECALL,
           content: '',
           status: ImMessageStatus.RECALL,
         }
@@ -756,7 +756,7 @@ export const useConversationStore = defineStore('imConversationStore', () => {
     }
     const recalled = {
       ...original,
-      type: ImMessageType.RECALL,
+      type: ImContentType.RECALL,
       content: '',
       status: ImMessageStatus.RECALL,
     }
@@ -788,7 +788,7 @@ export const useConversationStore = defineStore('imConversationStore', () => {
         targetId,
         conversation.lastSenderDisplayName,
       )
-      conversation.lastMessageType = ImMessageType.RECALL
+      conversation.lastMessageType = ImContentType.RECALL
       conversation.lastMessageStatus = ImMessageStatus.RECALL
     }
     await db.put<ConversationDO>('conversations', JSON.parse(JSON.stringify(conversation)))

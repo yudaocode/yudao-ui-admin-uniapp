@@ -8,8 +8,7 @@ import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_MANAGE_PERMISSIONS, AJ_PRINT_CODE_PATTERN } from '../../utils/constants'
-import { AJ_DOMAIN_CONFIG } from '../../utils/manage'
+import { AJ_DOMAIN_CONFIG, AJ_MANAGE_PERMISSIONS, AJ_PRINT_CODE_PATTERN } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   id?: number | any
@@ -24,7 +23,7 @@ definePage({
 
 const MM_TO_PT = 72 / 25.4
 
-/** A4 空白版式：同 Vue3 starterTemplates.createBlankContent(210, 297) */
+/** A4 空白版式：210 × 297 mm */
 function createBlankContent() {
   const width = 210
   const height = 297

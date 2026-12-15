@@ -27,7 +27,7 @@ const mutePresets = [
   { label: '7 天', value: 604800 },
   { label: '30 天', value: 2592000 },
   { label: '永久', value: 0 },
-] // 禁言时长选项，与 PC 保持一致
+] // 禁言时长选项
 const memberName = computed(() => member.value ? getMemberDisplayName(member.value) : '')
 
 /** 打开禁言时长选择 */

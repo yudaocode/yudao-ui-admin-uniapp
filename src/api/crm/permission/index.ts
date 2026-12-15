@@ -1,4 +1,5 @@
 import { http } from '@/http/http'
+import { CrmSceneTypeEnum } from '@/utils/constants'
 
 /** 数据权限 Response VO */
 export interface CrmPermissionRespVO {
@@ -28,41 +29,6 @@ export interface CrmPermissionUpdateReqVO {
   bizType: number // CRM 类型，参见 CrmBizTypeEnum 枚举
   bizId: number // CRM 类型数据编号
   level: number // 权限级别，参见 CrmPermissionLevelEnum 枚举
-}
-
-/** CRM 业务类型枚举 */
-export enum BizTypeEnum {
-  CRM_CLUE = 1,
-  CRM_CUSTOMER = 2,
-  CRM_CONTACT = 3,
-  CRM_BUSINESS = 4,
-  CRM_CONTRACT = 5,
-  CRM_PRODUCT = 6,
-  CRM_RECEIVABLE = 7,
-  CRM_RECEIVABLE_PLAN = 8,
-}
-
-/** CRM 数据权限级别枚举 */
-export enum PermissionLevelEnum {
-  OWNER = 1,
-  READ = 2,
-  WRITE = 3,
-}
-
-/** CRM 审批状态枚举（对应后端 CrmAuditStatusEnum） */
-export enum CrmAuditStatusEnum {
-  DRAFT = 0, // 未提交
-  PROCESS = 10, // 审批中
-  APPROVE = 20, // 审核通过
-  REJECT = 30, // 审核不通过
-  CANCEL = 40, // 已取消
-}
-
-/** CRM 归属场景枚举（列表「我负责的/我参与的/下属负责的」） */
-export enum CrmSceneTypeEnum {
-  OWNER = 1, // 我负责的
-  INVOLVED = 2, // 我参与的
-  SUBORDINATE = 3, // 下属负责的
 }
 
 /** CRM 归属场景选项（列表归属 tab 与待办筛选共用） */

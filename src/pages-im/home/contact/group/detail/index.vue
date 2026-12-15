@@ -3,7 +3,7 @@
 import type { Group, GroupMember } from '../../../types'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import { ImConversationType, ImFriendAddSource } from '@/pages-im/utils'
+import { ImConversationType, ImFriendAddSource } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import ConversationGroupSide from './modules/conversation-group-side.vue'
 

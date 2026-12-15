@@ -12,7 +12,7 @@
       <wd-cell-group border>
         <wd-cell title="单据编号" :value="detailData?.no" />
         <wd-cell title="审批状态">
-          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="报销状态" :value="detailData?.reimburseStatus ? '已报销' : '未报销'" />
@@ -109,7 +109,7 @@
           </wd-button>
         </template>
         <wd-button
-          v-if="detailData?.status === BPM_STATUS.RUNNING && hasAccessByCodes(['oa:travel-apply:save'])"
+          v-if="detailData?.status === BpmProcessInstanceStatus.RUNNING && hasAccessByCodes(['oa:travel-apply:save'])"
           class="flex-1" type="danger" :loading="cancelling" @click="handleCancel"
         >
           撤回申请
@@ -136,10 +136,9 @@ import { cancelTravelApply, deleteTravelApply, getTravelApply, submitTravelApply
 import { getAreaTree } from '@/api/system/area'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
@@ -152,8 +151,6 @@ definePage({
   },
 })
 
-const BPM_STATUS = { RUNNING: 1 } as const // BPM 流程实例状态：与字典 bpm_process_instance_status 一致
-
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
@@ -163,9 +160,9 @@ const submitting = ref(false)
 const deleting = ref(false)
 const cancelling = ref(false) // 撤回申请状态
 const canRework = computed(() =>
-  ([OA_APPLY_STATUS.NOT_START, OA_APPLY_STATUS.REJECT, OA_APPLY_STATUS.CANCEL] as number[]).includes(detailData.value?.status ?? 0)) // 草稿、审批不通过、已取消可返工
+  ([BpmProcessInstanceStatus.NOT_START, BpmProcessInstanceStatus.REJECT, BpmProcessInstanceStatus.CANCEL] as number[]).includes(detailData.value?.status ?? 0)) // 草稿、审批不通过、已取消可返工
 const showActions = computed(() =>
-  canRework.value || detailData.value?.status === BPM_STATUS.RUNNING)
+  canRework.value || detailData.value?.status === BpmProcessInstanceStatus.RUNNING)
 
 /** 返回上一页 */
 function handleBack() {

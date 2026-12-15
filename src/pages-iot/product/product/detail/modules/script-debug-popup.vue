@@ -18,7 +18,6 @@ const inputHex = ref('') // 上行解码输入 HEX
 const inputJson = ref('') // 下行编码输入 JSON 消息
 const debugging = ref(false)
 const result = ref<IotProductScriptDebugRespVO>() // 调试结果
-let debugSeq = 0 // 调试请求序号：切换方向或重新调试时递增，用于丢弃迟到的旧结果
 const errorTypeLabels: Record<string, string> = {
   ERROR: '执行错误',
   TIMEOUT: '执行超时',
@@ -28,9 +27,8 @@ const errorTypeLabels: Record<string, string> = {
 }
 const messageJson = computed(() => result.value?.message ? JSON.stringify(result.value.message, null, 2) : '无业务消息（实际上报时记录为透传上报）')
 
-/** 切换调试方向时清空上次结果，并作废进行中的调试请求 */
+/** 切换调试方向时清空上次结果 */
 watch(direction, () => {
-  debugSeq++
   result.value = undefined
 })
 
@@ -78,16 +76,10 @@ async function handleDebug() {
   }
   const data = buildDebugReq()
   if (!data) return
-  const seq = ++debugSeq
   debugging.value = true
   result.value = undefined
   try {
-    const resp = await debugProductScript(data)
-    // 请求期间切换过方向时丢弃结果，旧方向的结果不能按新方向渲染
-    if (seq !== debugSeq || data.direction !== direction.value) {
-      return
-    }
-    result.value = resp
+    result.value = await debugProductScript(data)
   } finally {
     debugging.value = false
   }

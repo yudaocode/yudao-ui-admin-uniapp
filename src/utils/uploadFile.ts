@@ -61,7 +61,7 @@ function createFileRecord(presignedInfo: FileApi.FilePresignedUrlRespVO, file: {
  * @param fileType 显式指定的 MIME 类型（可选）
  * @param fileName 原始文件名（可选；H5 的 blob 路径不含文件名/扩展名时需传入，否则 S3 key 会丢扩展名）
  * @param onProgress 上传进度回调（可选，仅后端上传模式）
- * @returns 文件访问地址（两种上传模式相同，与 PC 端一致）
+ * @returns 文件访问地址（两种上传模式相同）
  */
 export async function uploadFileFromPath(
   filePath: string,
@@ -118,7 +118,7 @@ export async function uploadFileFromPath(
   }
 }
 
-/** 旧版 Office 扩展名同时放行对应的新版扩展名，例如 doc 放行 docx；与 PC 端一致 */
+/** 旧版 Office 扩展名同时放行对应的新版扩展名，例如 doc 放行 docx */
 const FILE_TYPE_ALIASES: Record<string, string[]> = {
   doc: ['docx'],
   ppt: ['pptx'],

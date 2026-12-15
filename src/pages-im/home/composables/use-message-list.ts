@@ -11,9 +11,6 @@ import { getPrivateMessageList } from '@/api/im/message/private'
 import { useUserStore } from '@/store/user'
 import {
   getClientConversationId,
-  ImConversationType,
-  ImMessageStatus,
-  ImMessageType,
   initDb,
   isSameConversationMessage,
   MESSAGE_CHAT_PAGE_SIZE,
@@ -21,6 +18,7 @@ import {
   parseRecallMessageId,
   toTimestamp,
 } from '@/pages-im/utils'
+import { ImContentType, ImConversationType, ImMessageStatus } from '@/utils/constants'
 import { buildMessageFromDO, useMessageStore } from '../store/message-store'
 
 /** 管理聊天消息列表、历史分页、定位与首屏实时消息合并 */
@@ -326,7 +324,7 @@ export function useMessageList(options: {
   /** 把撤回信号归一化到原消息，并移除信号消息 */
   function normalizeRecallMessages(data: Message[]) {
     data.forEach((message) => {
-      const messageId = message.type === ImMessageType.RECALL
+      const messageId = message.type === ImContentType.RECALL
         ? parseRecallMessageId(message.content)
         : 0
       if (messageId) {
@@ -334,12 +332,12 @@ export function useMessageList(options: {
       }
     })
     return data
-      .filter(message => message.type !== ImMessageType.RECALL || !parseRecallMessageId(message.content))
+      .filter(message => message.type !== ImContentType.RECALL || !parseRecallMessageId(message.content))
       .map(message => message.status === ImMessageStatus.RECALL
         || (!!message.id && recalledMessageIds.has(message.id))
         ? {
             ...message,
-            type: ImMessageType.RECALL,
+            type: ImContentType.RECALL,
             content: '',
             status: ImMessageStatus.RECALL,
           } as Message
@@ -539,7 +537,7 @@ function getMinMessageId(items: { id?: number }[]) {
 function toRecalledMessage(message: Message): Message {
   return {
     ...message,
-    type: ImMessageType.RECALL,
+    type: ImContentType.RECALL,
     content: '',
     status: ImMessageStatus.RECALL,
   }

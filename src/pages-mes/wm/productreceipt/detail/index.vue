@@ -212,7 +212,7 @@ onShow(() => {
         <wd-cell title="计量单位" :value="detailData?.unitMeasureName" />
         <wd-cell title="入库日期" :value="formatDate(detailData?.receiptDate)" />
         <wd-cell title="单据状态">
-          <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_RECPT_STATUS" :value="detailData?.status" />
+          <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_RECEIPT_STATUS" :value="detailData?.status" />
         </wd-cell>
         <wd-cell title="备注" :value="detailData?.remark" />
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />

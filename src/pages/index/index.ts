@@ -4,7 +4,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { ONLY_PC_PAGE } from '@/router/config'
 import { useUserStore } from '@/store/user'
 import { isTabBarPage } from '@/tabbar/config'
-import { parseUrl, setTabParams } from '@/utils/url'
+import { parseUrlToObj } from '@/utils'
+import { setTabParams } from '@/utils/url'
 import menuConfig from './menu.json'
 
 /**
@@ -186,7 +187,7 @@ export function useMenuNavigate() {
       }
     }
 
-    const { path, query } = parseUrl(menu.url)
+    const { path, query } = parseUrlToObj(menu.url)
 
     if (isTabBarPage(path)) {
       // switchTab 不接受 query 参数，改用 globalData 传递

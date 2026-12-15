@@ -20,7 +20,7 @@ const arrayChildDataTypeOptions = computed(() => {
     IoTDataSpecsDataTypeEnum.TEXT,
   ]
   return getDataTypeOptions().filter(item => allowed.includes(item.value as any))
-}) // 数组元素类型：对齐后端当前允许值
+}) // 数组元素类型
 
 /** 克隆数据定义 */
 function cloneTarget(target: Record<string, any>) {

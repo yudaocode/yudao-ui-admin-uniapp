@@ -51,8 +51,7 @@
 import { reactive, ref } from 'vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { OA_APPLY_STATUS } from '@/pages-oa/utils'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
   search: [data: Record<string, any>]
@@ -60,8 +59,8 @@ const emit = defineEmits<{
 }>()
 
 const statusOptions = [ // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
-  { label: '未提交', value: OA_APPLY_STATUS.NOT_START },
-  ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(item => item.value !== OA_APPLY_STATUS.NOT_START),
+  { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
+  ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(item => item.value !== BpmProcessInstanceStatus.NOT_START),
 ]
 const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({

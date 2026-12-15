@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { ImRtcCallMediaType } from '@/pages-im/utils'
+import { ImRtcCallMediaType } from '@/utils/constants'
 import { useGroupCallMembers } from '../../../composables/use-group-call-members'
 import { useImRtc } from '../../../composables/use-im-rtc'
 import { useGroupStore } from '../../../store/group-store'

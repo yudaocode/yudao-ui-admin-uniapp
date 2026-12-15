@@ -31,11 +31,25 @@ export const AiModelTypeEnum = {
   ASR: 9, // 语音识别
 } as const
 
-/** AI 语音识别状态枚举，与后端一致 */
+/** AI 语音识别状态枚举 */
 export const AiAsrStatusEnum = {
   SUCCESS: 20, // 识别成功
   FAIL: 30, // 识别失败
 } as const
+
+/** AI 语音的状态 */
+export const AiSpeechStatusEnum = {
+  IN_PROGRESS: 10, // 生成中
+  SUCCESS: 20, // 已完成
+  FAIL: 30, // 已失败
+}
+
+/** AI 语音的状态名字 */
+export const AiSpeechStatusLabels: Record<number, string> = {
+  [AiSpeechStatusEnum.IN_PROGRESS]: '生成中',
+  [AiSpeechStatusEnum.SUCCESS]: '已完成',
+  [AiSpeechStatusEnum.FAIL]: '已失败',
+}
 
 /** AI 思考配置的预设 */
 export interface AiReasoningPreset {
@@ -110,7 +124,7 @@ export const AI_REASONING_PRESETS: AiReasoningPreset[] = [ // 只覆盖已核对
   {
     key: 'openai',
     name: 'OpenAI · 推理模型（Chat）',
-    note: 'reasoning_effort 写强类型字段；temperature、max_tokens 仍会发送，需要去掉它们的型号暂不支持。',
+    note: 'reasoning_effort 控制推理强度。OpenAI 官方走 Responses API，按模型处理温度，中转按 Chat Completions 传参。',
     defaultLevel: 'medium',
     levels: [
       ['low', { reasoning_effort: 'low' }],
@@ -131,7 +145,7 @@ export const AI_REASONING_PRESETS: AiReasoningPreset[] = [ // 只覆盖已核对
   },
 ]
 
-/** AI MCP 传输方式枚举，与后端一致 */
+/** AI MCP 传输方式枚举 */
 export const AiMcpTransportEnum = {
   HTTP: 'http', // 远程（Streamable HTTP）
   STDIO: 'stdio', // 本地进程（stdio）
@@ -142,7 +156,7 @@ export const AI_MCP_TRANSPORT_OPTIONS = [ // AI MCP 传输方式选项
   { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO },
 ]
 
-/** AI 会话消息生成状态枚举，与后端一致 */
+/** AI 会话消息生成状态枚举 */
 export const AiSessionMessageStatusEnum = {
   GENERATING: 0, // 生成中
   SUCCESS: 1, // 完成
@@ -157,7 +171,10 @@ export const AiSessionStreamEventEnum = {
   PART: 'part', // 完整片段
   REFS: 'refs', // 引用（知识库、联网搜索）
   USAGE: 'usage', // Token 用量
+  COMPACTION: 'compaction', // 上下文压缩：开始、结束
   PING: 'ping', // 心跳
+  SUBAGENT_DONE: 'subagent_done', // 子 Agent 结束（仅根会话）：子会话、终态、Token
+  IDLE: 'idle', // 跟随结束（仅根会话）：没有后续，服务端随即关闭；区别于意外断开，不再重连
   DONE: 'done', // 生成结束
   ERROR: 'error', // 生成失败
 } as const
@@ -170,17 +187,20 @@ export const AiToolCallStatusEnum = {
   UNKNOWN: 40, // 结果未知
 } as const
 
-/** AI 会话消息角色枚举，与后端一致 */
+/** AI 会话消息角色枚举 */
 export const AiSessionMessageRoleEnum = {
   USER: 'user', // 用户
   ASSISTANT: 'assistant', // 助手
+  SUMMARY: 'summary', // 上下文摘要
 } as const
 
-/** AI 会话消息片段类型枚举，与后端一致 */
+/** AI 会话消息片段类型枚举 */
 export const AiSessionMessagePartTypeEnum = {
   TEXT: 'text', // 正文
   REASONING: 'reasoning', // 思考
   TOOL: 'tool', // 工具调用
+  COMPACTION: 'compaction', // 上下文压缩，仅上下文摘要消息使用
+  NOTICE: 'notice', // 后台子 Agent 的结束通知
 } as const
 
 /** AI 会话来源栏类型枚举 */
@@ -195,6 +215,51 @@ export const AiKnowledgeDocumentPreviewTypeEnum = {
   MARKDOWN: 'MARKDOWN', // Markdown
   SUMMARY: 'SUMMARY', // 解析摘要
 } as const
+
+/** AI 知识库检索模式（字符串） */
+export const KnowledgeRetrievalModeEnum = { VECTOR: 'VECTOR', KEYWORD: 'KEYWORD', HYBRID: 'HYBRID' }
+
+/** AI 知识库全文索引状态：0 未构建；10 构建中；20 就绪；30 失败 */
+export const KnowledgeSearchIndexStatusEnum = { NONE: 0, BUILDING: 10, READY: 20, FAIL: 30 }
+
+/** AI 知识库融合策略 */
+export const KnowledgeFusionStrategyEnum = { RRF: 1, WEIGHTED_SUM: 2 }
+
+/** AI 知识库解析引擎 */
+export const KnowledgeParseEngineEnum = { BUILTIN: 1, DOCLING: 2 }
+
+/** AI 知识库去重策略 */
+export const KnowledgeDedupStrategyEnum = { NONE: 0, NAME: 1, CONTENT: 2, NAME_OR_CONTENT: 3 }
+
+/** AI 知识库冲突动作 */
+export const KnowledgeDedupActionEnum = { REJECT: 0, SKIP: 1, OVERWRITE: 2 }
+
+/** AI 知识库文档处理状态 */
+export const KnowledgeDocumentProcessStatusEnum = {
+  PENDING: 0,
+  PARSING: 1,
+  PROCESSING: 2,
+  SUCCESS: 3,
+  FAIL: 4,
+}
+
+/** AI 知识库文档来源 */
+export const KnowledgeDocumentSourceEnum = { UPLOAD: 10, URL: 20 }
+
+/** AI 知识库文档分段方式 */
+export const KnowledgeChunkStrategyEnum = { AUTO: 1, DELIMITER: 2, REGEX: 3, SMART: 4 }
+
+/** AI 知识库分段来源：10 文档正文；20 图片（图注、OCR） */
+export const KnowledgeChunkSourceEnum = { TEXT: 10, IMAGE: 20 }
+
+/** AI 知识库导入预览处理结果 */
+export const KnowledgeImportResultEnum = {
+  IMPORT: 0,
+  REJECT: 1,
+  SKIP: 2,
+  OVERWRITE: 3,
+  CONFLICT: 4,
+}
 
 /** AI 模型输入模态的枚举 */
 export const AiModelInputModalityEnum = {
@@ -235,7 +300,7 @@ export const AiImageStatusEnum = {
   FAIL: 30,
 } as const
 
-/** AI 绘图生成方式枚举，与后端 AiImageModeEnum 一致 */
+/** AI 绘图生成方式枚举 */
 export const AiImageModeEnum = {
   DRAW: 10, // AI 生图：通用模型，含 Seedream
   MIDJOURNEY_IMAGINE: 20, // MJ 文生图
@@ -247,7 +312,7 @@ export const AiImageModeEnum = {
   MIDJOURNEY_MODAL: 31, // MJ 局部重绘
 } as const
 
-/** AI 绘图输入图片角色枚举，与后端 AiImageInputRoleEnum 一致 */
+/** AI 绘图输入图片角色枚举 */
 export const AiImageInputRoleEnum = {
   REFERENCE: 'reference', // 参考图
   BLEND: 'blend', // 融图
@@ -351,23 +416,23 @@ export const AI_PPT_EXPORT_ACTIONS = [
   { name: '导出 PDF（16:9，每页一张图）', value: AiPptExportFormatEnum.PDF },
 ]
 
-/** AI PPT 支持的绘图平台，与后端一致 */
+/** AI PPT 支持的绘图平台 */
 export const AI_PPT_IMAGE_PLATFORMS: string[] = [
   AiPlatformEnum.OPENAI,
   AiPlatformEnum.SILICONFLOW,
   AiPlatformEnum.ALIBABA,
 ]
 
-/** AI PPT 材料支持的格式，与后端一致 */
+/** AI PPT 材料支持的格式 */
 export const AI_PPT_FILE_TYPES = ['pdf', 'doc', 'docx', 'txt', 'md', 'markdown']
 
-/** AI 文字识别状态枚举，与后端一致 */
+/** AI 文字识别状态枚举 */
 export const AiOcrStatusEnum = {
   SUCCESS: 20, // 识别成功
   FAIL: 30, // 识别失败
 } as const
 
-/** AI 写作类型（写作场景）枚举，与后端 AiWriteTypeEnum、字典 ai1_write_type 一致 */
+/** AI 写作类型（写作场景）枚举 */
 export enum AiWriteTypeEnum {
   WRITING = 1, // 文章写作
   REPLY = 2, // 回复
@@ -384,7 +449,7 @@ export const AiWriteOptionEnum = {
   TONE_PROFESSIONAL: 5, // 语气“专业”，周报默认
 } as const
 
-export const AI_WRITE_XHS_STYLES = ['种草', '测评', '攻略', '日常分享'] // 小红书风格，与后端校验一致
+export const AI_WRITE_XHS_STYLES = ['种草', '测评', '攻略', '日常分享'] // 小红书风格
 export const AI_WRITE_REWRITE_MODES = ['润色', '改写', '精简', '扩写'] // 润色 / 改写方式
 export const AI_WRITE_TRANSLATE_DOMAINS = ['通用', '技术', '法律', '医学', '商务', '文学'] // 翻译领域
 
@@ -412,7 +477,7 @@ export const ImageHotWords = ['中国旗袍', '古装美女', '卡通头像', '�
 export const ImageHotEnglishWords = ['Chinese Cheongsam', 'Ancient Beauty', 'Cartoon Avatar', 'Mech Warrior', 'Fairy Tale Cottage', 'The Great Wall of China']
 
 // ========== AI 绘图：模型能力 ==========
-// 1. 能力只在代码中维护（与 PC 端 imageCapabilities 一致），新模型上线 = 在这里加一项
+// 1. 能力只在代码中维护，新模型上线 = 在这里加一项
 // 2. 只按 `${platform}:${model}` 精确匹配，不做子串、前缀猜测
 // 3. 决定表单显示哪些字段、可选值与上限；后端只做 VO 的必要校验
 
@@ -445,7 +510,7 @@ export interface ImageModelCapability {
   status?: { legacy?: string, blocked?: string } // legacy 提示；blocked 为不可选的原因
 }
 
-const IMAGE_PROMPT_MAX = 1200 // 与 AiImageDrawReqVO.prompt 上限一致
+const IMAGE_PROMPT_MAX = 1200 // 提示词长度上限
 const IMAGE_ACCEPT = ['png', 'jpg', 'jpeg'] // 参考图格式
 
 const TONG_YI_PIXEL: Pick<ImageModelCapability, 'sizeMode' | 'sizes' | 'custom'> = { // 通义万相的像素尺寸
@@ -782,7 +847,7 @@ export const MJ_VERSIONS: MjVersion[] = [
   },
 ]
 
-/** Midjourney 应用默认版本（与 GeekAI 基线一致）；官方默认 V8.2，改默认需真实中转验收 */
+/** Midjourney 应用默认版本；官方默认 V8.2，改默认需真实中转验收 */
 export const MJ_DEFAULT_VERSION = 'v7'
 
 /** 获得 Midjourney 版本；找不到时使用默认版本 */
@@ -902,7 +967,7 @@ export const MindMapContentExample = `# Java 技术栈
 
 // ========== AI 视频 ==========
 
-/** AI 视频状态枚举，与后端 AiVideoStatusEnum 一致 */
+/** AI 视频状态枚举 */
 export const AiVideoStatusEnum = {
   PENDING: 10, // 待处理
   IN_PROGRESS: 20, // 生成中
@@ -918,14 +983,14 @@ export function isAiVideoRunning(status?: number) {
     || status === AiVideoStatusEnum.SAVING
 }
 
-/** AI 视频创作类型枚举，与后端 AiVideoTypeEnum 一致 */
+/** AI 视频创作类型枚举 */
 export const AiVideoTypeEnum = {
   GENERATE: 1, // 视频生成
   AVATAR: 2, // 数字人口播
   MOTION: 3, // 动作模仿
 } as const
 
-/** AI 视频生成方式枚举，与后端 AiVideoModeEnum 一致 */
+/** AI 视频生成方式枚举 */
 export const AiVideoModeEnum = {
   TEXT: 'text', // 文生视频
   IMAGE: 'image', // 图生视频
@@ -1014,7 +1079,7 @@ export interface VideoModelCapability {
 
 const VIDEO_RATIOS_COMMON = ['16:9', '9:16', '1:1', '4:3', '3:4', '21:9'] // 常用画面比例
 
-/** 万相 2.6 及更早文生视频的尺寸：与后端 TongYiWanVideoApi.LEGACY_T2V_SIZES 一致 */
+/** 万相 2.6 及更早文生视频的尺寸 */
 const VIDEO_WAN_SIZES_480P = ['832*480', '480*832', '624*624']
 const VIDEO_WAN_SIZES_720P = ['1280*720', '720*1280', '960*960', '1088*832', '832*1088']
 const VIDEO_WAN_SIZES_1080P = ['1920*1080', '1080*1920', '1440*1440', '1632*1248', '1248*1632']
@@ -1025,7 +1090,7 @@ const VIDEO_WAN_LEGACY_T2V_SIZES: Record<string, string[]> = {
   'wanx2.1-t2v-turbo': [...VIDEO_WAN_SIZES_480P, ...VIDEO_WAN_SIZES_720P],
   'wanx2.1-t2v-plus': VIDEO_WAN_SIZES_720P,
 }
-/** 万相 2.6 及更早图生视频的分辨率：与后端 TongYiWanVideoApi.LEGACY_I2V_RESOLUTIONS 一致 */
+/** 万相 2.6 及更早图生视频的分辨率 */
 const VIDEO_WAN_LEGACY_I2V_RESOLUTIONS: Record<string, string[]> = {
   'wan2.6-i2v-flash': ['1080P', '720P'],
   'wan2.6-i2v': ['1080P', '720P'],
@@ -1206,7 +1271,7 @@ function getMiniMaxH3VideoCapability(base: VideoModelCapability, name: string, m
   }
 }
 
-/** MiniMax 海螺：按型号区分生成方式、分辨率与时长，与后端 MiniMaxHailuoVideoApi.MODEL_SPECS 一致 */
+/** MiniMax 海螺：按型号区分生成方式、分辨率与时长 */
 function getHailuoVideoCapability(base: VideoModelCapability, name: string, mode?: string, duration?: number): VideoModelCapability {
   const { TEXT, IMAGE, FIRST_LAST, REFERENCE } = AiVideoModeEnum
   const capability = { ...base, fields: ['promptExtend'] }
@@ -1322,7 +1387,7 @@ export function isVideoModelOfType(type: number, platform?: string, model?: stri
   return !avatar && !motion
 }
 
-/** 获得创作类型、生成方式使用的输入文件角色：与后端 AiVideoUtils.filterInputUrls 一致 */
+/** 获得创作类型、生成方式使用的输入文件角色，规则见 AiVideoUtils.filterInputUrls */
 export function getVideoInputRoles(type: number, mode?: string): string[] {
   if (type === AiVideoTypeEnum.AVATAR) {
     return ['image', 'audio']
@@ -1344,7 +1409,7 @@ export function getVideoInputRoles(type: number, mode?: string): string[] {
 
 // ========== AI 短剧 ==========
 
-/** AI 短剧生成状态枚举，与后端 AiDramaStatusEnum 一致：角色形象、场景图、镜头视频、成片合成共用 */
+/** AI 短剧生成状态枚举：角色形象、场景图、镜头视频、成片合成共用 */
 export const AiDramaStatusEnum = {
   PENDING: 10, // 待处理
   IN_PROGRESS: 20, // 生成中
@@ -1368,19 +1433,19 @@ export const AiDramaStepEnum = {
   STORYBOARD: 4, // 分镜与成片
 } as const
 
-/** AI 短剧项目状态枚举，与后端 AiDramaProjectStatusEnum 一致 */
+/** AI 短剧项目状态枚举 */
 export const AiDramaProjectStatusEnum = {
   DRAFT: 10, // 草稿
   SCRIPT_CHANGED: 20, // 剧本已修改
   STORYBOARD_READY: 30, // 分镜已就绪
 } as const
 
-/** AI 短剧画风枚举，与后端 AiDramaStyleEnum 一致 */
+/** AI 短剧画风枚举 */
 export const AiDramaStyleEnum = {
   SCRIPT_TONE: 1, // 随剧本基调
 } as const
 
-/** AI 短剧音频类型枚举，与后端 AiDramaAudioTypeEnum 一致 */
+/** AI 短剧音频类型枚举 */
 export const AiDramaAudioTypeEnum = {
   SAMPLE: 1, // 角色样音
   NARRATION: 2, // 旁白
@@ -1389,7 +1454,7 @@ export const AiDramaAudioTypeEnum = {
   REFERENCE: 5, // 参考音频
 } as const
 
-/** AI 短剧视觉资产类型枚举，与后端 AiDramaVisualAssetKindEnum 一致 */
+/** AI 短剧视觉资产类型枚举 */
 export const AiDramaVisualAssetKindEnum = {
   PROP: 1, // 道具
   SHOT_FRAME: 2, // 关键帧
@@ -1397,17 +1462,17 @@ export const AiDramaVisualAssetKindEnum = {
   ARCHIVED_SHOT_FRAME: 4, // 关键帧历史版本
 } as const
 
-/** AI 短剧画幅选项，与后端 AiDramaAspectRatioEnum 一致 */
+/** AI 短剧画幅选项 */
 export const AI_DRAMA_ASPECT_RATIOS = ['9:16', '16:9', '4:3', '3:4', '1:1', '21:9']
 
-/** AI 短剧公开广场的时长筛选，与后端 AiDramaDurationTypeEnum 一致 */
+/** AI 短剧公开广场的时长筛选 */
 export const AI_DRAMA_DURATION_TYPE_OPTIONS = [
   { label: '30 秒内', value: 1 },
   { label: '30-60 秒', value: 2 },
   { label: '1 分钟以上', value: 3 },
 ]
 
-/** AI 短剧任务类型枚举，与后端 AiDramaTaskTypeEnum 一致 */
+/** AI 短剧任务类型枚举 */
 export const AiDramaTaskTypeEnum = {
   APPEARANCE: 1, // 角色形象
   LOCATION: 2, // 场景图
@@ -1420,7 +1485,7 @@ export const AiDramaTaskTypeEnum = {
 
 export const AI_HOME_USAGE_DAYS = [7, 14, 30] // AI 首页使用概览支持的统计天数，含今天
 
-/** AI 用量明细维度的枚举，与后端 AiUsageReqVO 一致 */
+/** AI 用量明细维度的枚举 */
 export const AiUsageDimensionEnum = {
   USER: 'user', // 用户
   AGENT: 'agent', // Agent
@@ -1428,7 +1493,7 @@ export const AiUsageDimensionEnum = {
   DATE: 'date', // 日期
 } as const
 
-/** AI 用量趋势粒度的枚举，与后端 AiUsageReqVO 一致 */
+/** AI 用量趋势粒度的枚举 */
 export const AiUsageGranularityEnum = {
   DAY: 'day', // 按日
   HOUR: 'hour', // 按小时

@@ -28,7 +28,7 @@
       @select="handleSelect"
     />
 
-    <!-- 无可用账套引导：账套列表已加载且无可用账套时自动弹出（对齐 PC account-set-guide 独立组件） -->
+    <!-- 无可用账套引导：账套列表已加载且无可用账套时自动弹出 -->
     <AccountSetGuide :visible="guideVisible" :reason="guideReason" />
   </view>
 </template>

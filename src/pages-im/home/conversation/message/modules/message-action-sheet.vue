@@ -9,15 +9,12 @@ import { removeGroupMember } from '@/api/im/group/member'
 import {
   canForwardMessage,
   canRecallMessage,
-  CommonStatusEnum,
   extractAddableFace,
   getMemberDisplayName,
-  ImConversationType,
-  ImGroupMemberRole,
-  ImMessageType,
   parseMessage,
   toTimestamp,
 } from '@/pages-im/utils'
+import { CommonStatusEnum, ImContentType, ImConversationType, ImGroupMemberRole } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { useMediaUploader } from '../../../composables/use-media-uploader'
 import { useFaceStore } from '../../../store/face-store'
@@ -90,10 +87,10 @@ function isPinnedMessage(messageId: number) {
 function open(item: Message) {
   const menu: MessageAction[] = []
   const canForward = canForwardMessage(item)
-  if (!isChannel.value && canForward && item.type !== ImMessageType.MERGE) {
+  if (!isChannel.value && canForward && item.type !== ImContentType.MERGE) {
     menu.push({ name: '引用', value: 'reply' })
   }
-  if (!isChannel.value && item.type === ImMessageType.TEXT) {
+  if (!isChannel.value && item.type === ImContentType.TEXT) {
     menu.push({ name: '复制', value: 'copy' })
   }
   if (canForward) {
@@ -108,12 +105,12 @@ function open(item: Message) {
     && !isPinnedMessage(item.id)) {
     menu.push({ name: '置顶', value: 'pin' })
   }
-  if (!isChannel.value && item.type === ImMessageType.FILE) {
+  if (!isChannel.value && item.type === ImContentType.FILE) {
     menu.push({ name: '复制文件链接', value: 'copyFileUrl' })
   }
   if (!isChannel.value
     && canForward
-    && (item.type === ImMessageType.IMAGE || item.type === ImMessageType.FACE)) {
+    && (item.type === ImContentType.IMAGE || item.type === ImContentType.FACE)) {
     menu.push({ name: '添加到表情', value: 'addFace' })
   }
   const senderMember = getManageableSender(item)

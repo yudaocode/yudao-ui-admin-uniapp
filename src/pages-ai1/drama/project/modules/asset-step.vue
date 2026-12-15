@@ -20,6 +20,7 @@ import {
   undoDramaVisualAssetImage,
 } from '@/api/ai1/drama/asset'
 import { getSimpleModelList } from '@/api/ai1/model/model'
+import { getSelectedImageUrl } from '@/pages-ai1/utils'
 import { AiDramaStepEnum, AiDramaTaskTypeEnum, AiDramaVisualAssetKindEnum, AiModelTypeEnum, AiPlatformEnum, isAiDramaRunning } from '@/utils/constants'
 
 import AssetImage from './asset/asset-image.vue'
@@ -66,14 +67,6 @@ const readiness = computed(() => {
     prop: count(propList.value),
   }
 }) // 已出图的数量
-
-/** 获得选用的候选图：未选用时为空 */
-function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number) {
-  if (!imageUrls?.length || selectedIndex === undefined || selectedIndex === null) {
-    return undefined
-  }
-  return imageUrls[selectedIndex]
-}
 
 /** 获得角色选用的样音地址 */
 function getSelectedAudio(character: AiDramaCharacterRespVO) {

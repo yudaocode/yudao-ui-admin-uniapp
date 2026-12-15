@@ -5,15 +5,12 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { muteAll, updateGroup } from '@/api/im/group'
 import {
-  CommonStatusEnum,
   getClientConversationId,
   GROUP_MAX_MEMBER,
-  ImConversationType,
-  ImGroupMemberRole,
-  ImMessageType,
   isGroupQuit,
   toGroupCardTarget,
 } from '@/pages-im/utils'
+import { CommonStatusEnum, ImContentType, ImConversationType, ImGroupMemberRole } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { delay } from '@/utils'
 import { compareId, isIdType, parseId } from '@/utils/id'
@@ -455,10 +452,10 @@ function handleImEvent(data: { conversationType?: number, contentType?: number, 
   }
   const content = parseGroupEventContent(data.payload)
   const userId = useUserStore().userInfo.userId
-  const removedSelf = data.contentType === ImMessageType.GROUP_DISSOLVE
-    || (data.contentType === ImMessageType.GROUP_MEMBER_QUIT
+  const removedSelf = data.contentType === ImContentType.GROUP_DISSOLVE
+    || (data.contentType === ImContentType.GROUP_MEMBER_QUIT
       && parseId(content.operatorUserId || data.payload.operatorUserId) === userId)
-    || (data.contentType === ImMessageType.GROUP_MEMBER_KICK
+    || (data.contentType === ImContentType.GROUP_MEMBER_KICK
       && (content.memberUserIds || data.payload.memberUserIds || []).map(parseId).filter(isIdType).includes(userId))
   if (removedSelf) {
     groupRelationInvalid.value = true

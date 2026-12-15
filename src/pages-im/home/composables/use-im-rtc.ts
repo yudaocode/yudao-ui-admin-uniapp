@@ -16,16 +16,18 @@ import {
   rejectCall,
 } from '@/api/im/rtc'
 import {
-  ImConversationType,
-  ImMessageType,
-  ImRtcCallMediaType,
-  ImRtcCallStage,
-  ImRtcCallStatus,
-  ImRtcParticipantStatus,
   requestRtcPermissions,
   RTC_APP_ENABLED,
   RTC_MP_GATEWAY_URL,
 } from '@/pages-im/utils'
+import {
+  ImContentType,
+  ImConversationType,
+  ImRtcCallMediaType,
+  ImRtcCallStage,
+  ImRtcCallStatus,
+  ImRtcParticipantStatus,
+} from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { useRtcStore } from '../store/rtc-store'
 
@@ -341,9 +343,9 @@ export function useImRtc() {
     payload: ImRtcCallNotification
       | ImRtcParticipantConnectedNotification
       | ImRtcParticipantDisconnectedNotification,
-    contentType: number = ImMessageType.RTC_CALL,
+    contentType: number = ImContentType.RTC_CALL,
   ) {
-    if (contentType === ImMessageType.RTC_PARTICIPANT_CONNECTED) {
+    if (contentType === ImContentType.RTC_PARTICIPANT_CONNECTED) {
       const participant = payload as ImRtcParticipantConnectedNotification
       rtcStore.applyParticipantConnected(participant)
       if (participant.room === rtcStore.call?.room) {
@@ -351,7 +353,7 @@ export function useImRtc() {
       }
       return
     }
-    if (contentType === ImMessageType.RTC_PARTICIPANT_DISCONNECTED) {
+    if (contentType === ImContentType.RTC_PARTICIPANT_DISCONNECTED) {
       const participant = payload as ImRtcParticipantDisconnectedNotification
       rtcStore.applyParticipantDisconnected(participant)
       if (participant.room === rtcStore.call?.room) {

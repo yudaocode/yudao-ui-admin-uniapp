@@ -85,7 +85,7 @@ async function handleQuickNote() {
   savingNote.value = true
   try {
     await createNote({
-      type: OA_NOTE_TYPE.PRIVATE,
+      type: OA_NOTE_TYPE.MINE,
       priority: OA_PRIORITY.NORMAL,
       title: content,
       content,

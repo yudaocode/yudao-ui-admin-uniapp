@@ -12,7 +12,7 @@ export const WEIGHT_PRECISION = 3
 /** 长宽高小数位 */
 export const DIMENSION_PRECISION = 1
 
-function isNullOrUnDef(value: unknown) {
+function isNullOrUndefined(value: unknown) {
   return value === null || value === undefined
 }
 
@@ -88,12 +88,12 @@ export function formatDimensionText(
   width?: number | string | null,
   height?: number | string | null,
 ) {
-  if (!isNullOrUnDef(length) && !isNullOrUnDef(width) && !isNullOrUnDef(height)) {
+  if (!isNullOrUndefined(length) && !isNullOrUndefined(width) && !isNullOrUndefined(height)) {
     return [formatDimension(length), formatDimension(width), formatDimension(height)].join(' * ')
   }
   return [
-    !isNullOrUnDef(length) ? `长：${formatDimension(length)}` : undefined,
-    !isNullOrUnDef(width) ? `宽：${formatDimension(width)}` : undefined,
-    !isNullOrUnDef(height) ? `高：${formatDimension(height)}` : undefined,
+    !isNullOrUndefined(length) ? `长：${formatDimension(length)}` : undefined,
+    !isNullOrUndefined(width) ? `宽：${formatDimension(width)}` : undefined,
+    !isNullOrUndefined(height) ? `高：${formatDimension(height)}` : undefined,
   ].filter(Boolean).join(' ')
 }

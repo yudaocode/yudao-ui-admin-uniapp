@@ -8,10 +8,8 @@ import { getSimpleUser } from '@/api/system/user'
 import {
   buildConversationMessageUrl,
   getFriendDisplayName,
-  ImConversationType,
-  ImFriendAddSource,
-  ImRtcCallMediaType,
 } from '@/pages-im/utils'
+import { ImConversationType, ImFriendAddSource, ImRtcCallMediaType } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'

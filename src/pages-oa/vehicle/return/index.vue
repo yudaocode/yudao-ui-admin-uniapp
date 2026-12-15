@@ -32,7 +32,7 @@
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
             <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.no || `还车申请 #${item.id}` }}</text>
-            <text v-if="item.status === OA_APPLY_STATUS.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
+            <text v-if="item.status === BpmProcessInstanceStatus.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
             <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -66,9 +66,8 @@ import { onMounted, ref } from 'vue'
 import { getVehicleReturnPage } from '@/api/oa/vehicle/return'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 import SearchForm from './components/search-form.vue'
 
 definePage({

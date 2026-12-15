@@ -86,7 +86,7 @@ export function formatTrendDate(time?: FormatDate) {
   return formatDate(time, 'MM-DD') || String(time)
 }
 
-/** HH:mm 补秒为 HH:mm:ss（对齐后端 LocalTime；time 选择器只产出 HH:mm） */
+/** HH:mm 补秒为 HH:mm:ss（后端为 LocalTime；time 选择器只产出 HH:mm） */
 export function padTimeSeconds(time?: string) {
   return time && time.length === 5 ? `${time}:00` : time
 }

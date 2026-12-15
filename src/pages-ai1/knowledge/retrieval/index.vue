@@ -13,10 +13,10 @@ import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai1/knowledge/k
 import { getSimpleModelList } from '@/api/ai1/model/model'
 import { getDictLabel } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { AiModelTypeEnum, DICT_TYPE, KnowledgeRetrievalModeEnum } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 
-import { getDefaultSearchConfig, KnowledgeRetrievalModeEnum } from '../constants'
+import { getDefaultSearchConfig } from '../constants'
 
 type SearchItem = AiKnowledgeChunkSearchRespVO['list'][number] // 召回命中结果
 

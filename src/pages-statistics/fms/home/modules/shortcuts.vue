@@ -72,7 +72,7 @@ const SHORTCUTS = [
     permission: 'fms:ledger:detail:query',
     writeRequired: false,
   },
-] // 常用功能；writeRequired 要求账套可写，对齐 PC FmsHomeShortcuts
+] // 常用功能；writeRequired 要求账套可写
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()

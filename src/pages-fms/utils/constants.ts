@@ -1,4 +1,4 @@
-/** 科目类别枚举（对齐后端 FmsSubjectTypeEnum） */
+/** 科目类别枚举 */
 export const FmsSubjectType = {
   ASSET: 1, // 资产
   LIABILITY: 2, // 负债
@@ -20,7 +20,7 @@ export const FmsSubjectTypeOptions = [
   { label: '损益', value: FmsSubjectType.PROFIT_LOSS },
 ] as const
 
-/** 科目余额方向枚举（对齐后端 FmsSubjectBalanceDirectionEnum） */
+/** 科目余额方向枚举 */
 export const FmsDebitCreditDirection = {
   DEBIT: 1, // 借
   CREDIT: 2, // 贷
@@ -95,7 +95,7 @@ export const FmsAuxiliaryTypeOptions = [
   { label: '自定义', value: FmsAuxiliaryType.CUSTOM },
 ] as const
 
-/** 凭证审核状态枚举（对齐后端 FmsVoucherStatusEnum） */
+/** 凭证审核状态枚举 */
 export const FmsVoucherStatus = {
   PENDING_REVIEW: 0, // 待审核
   APPROVED: 1, // 已审核

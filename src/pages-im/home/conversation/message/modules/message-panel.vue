@@ -8,16 +8,18 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   buildQuoteFromMessage,
-  CommonStatusEnum,
   getClientConversationId,
   getMemberDisplayName,
-  ImConversationType,
-  ImFriendAddSource,
-  ImMessageType,
-  ImRtcCallMediaType,
   MESSAGE_CHAT_PAGE_SIZE,
   parseRecallMessageId,
 } from '@/pages-im/utils'
+import {
+  CommonStatusEnum,
+  ImContentType,
+  ImConversationType,
+  ImFriendAddSource,
+  ImRtcCallMediaType,
+} from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
@@ -195,7 +197,7 @@ const messageMap = computed(() => new Map(messageList.value
   .map(message => [message.id!, message]))) // 当前已加载消息索引
 const replySenderName = computed(() => replyTarget.value ? getQuoteSenderName(replyTarget.value) : '')
 const replyRecalled = computed(() => !!replyTarget.value?.messageId
-  && messageMap.value.get(replyTarget.value.messageId)?.type === ImMessageType.RECALL)
+  && messageMap.value.get(replyTarget.value.messageId)?.type === ImContentType.RECALL)
 
 /** 打开消息转发弹窗 */
 function openForward(messages: Message[], merge = false) {
@@ -486,20 +488,20 @@ function onImEvent(data: { conversationType?: number, contentType?: number, payl
   if (eventTargetId && eventTargetId !== targetId.value) {
     return
   }
-  if (data.contentType === ImMessageType.RECALL) {
+  if (data.contentType === ImContentType.RECALL) {
     const messageId = parseRecallMessageId(payload.content) || (parseId(payload.messageId) as number)
     markMessageRecalled(messageId)
-  } else if (data.contentType === ImMessageType.RECEIPT && conversationType.value === ImConversationType.PRIVATE) {
+  } else if (data.contentType === ImContentType.RECEIPT && conversationType.value === ImConversationType.PRIVATE) {
     return
-  } else if (data.contentType === ImMessageType.RECEIPT) {
+  } else if (data.contentType === ImContentType.RECEIPT) {
     updateMessageReceipt(
       parseId(payload.messageId || payload.id) as number,
       payload.readCount,
       payload.receiptStatus,
     )
-  } else if (data.contentType && data.contentType >= ImMessageType.GROUP_CREATE && data.contentType <= ImMessageType.GROUP_BANNED) {
+  } else if (data.contentType && data.contentType >= ImContentType.GROUP_CREATE && data.contentType <= ImContentType.GROUP_BANNED) {
     refreshGroupMembers()
-  } else if (data.contentType === ImMessageType.RTC_CALL_START || data.contentType === ImMessageType.RTC_CALL_END) {
+  } else if (data.contentType === ImContentType.RTC_CALL_START || data.contentType === ImContentType.RTC_CALL_END) {
     refreshGroup()
   }
 }

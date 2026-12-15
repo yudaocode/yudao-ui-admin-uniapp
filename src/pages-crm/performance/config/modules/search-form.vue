@@ -3,9 +3,8 @@ import type { CrmPerformanceConfigPageReqVO } from '@/api/crm/performance/config
 
 import { computed, reactive, ref } from 'vue'
 
-import { PerformanceConfigObjectTypeEnum } from '@/api/crm/performance/config'
-import { BizTypeEnum } from '@/api/crm/permission'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 
 const emit = defineEmits<{

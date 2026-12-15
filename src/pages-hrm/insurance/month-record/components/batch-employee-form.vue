@@ -101,6 +101,7 @@
 <script lang="ts" setup>
 import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import {
   updateInsuranceMonthEmployeeRecord,
@@ -116,6 +117,7 @@ const emit = defineEmits<{
   success: []
 }>()
 
+const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<any>() // 表单引用
@@ -188,6 +190,7 @@ async function handleSubmit() {
           projects,
         }),
       ),
+      toast,
     )
     if (hasSuccess) {
       visible.value = false

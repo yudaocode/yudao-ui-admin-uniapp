@@ -12,6 +12,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { getDramaCanvas, saveDramaCanvas } from '@/api/ai1/drama/canvas'
 import { getDramaProjectDetailMy } from '@/api/ai1/drama/project'
 import { getSimpleModelList } from '@/api/ai1/model/model'
+import { getSelectedImageUrl } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, AiPlatformEnum, AiVideoTypeEnum, DICT_TYPE, isAiDramaRunning, isVideoModelOfType } from '@/utils/constants'
 
@@ -24,7 +25,6 @@ import {
   getDramaCanvasDisplayOrder,
   getDramaConnectionIssue,
   getOrderedDramaCanvasVideos,
-  getSelectedImageUrl,
   groupDramaCanvasNodes,
   newDramaCanvasEdge,
   newDramaCanvasNode,
@@ -359,7 +359,7 @@ function patchNode(id: string, data: Partial<DramaCanvasData>) {
   }
 }
 
-/** 添加节点：位置与 PC 端未指定位置时一致，放在上次视口的中间（错开） */
+/** 添加节点：放在上次视口的中间（错开） */
 function addNode(kind: DramaCanvasKind, position?: DramaCanvasNode['position']) {
   const { x, y, zoom } = doc.value.viewport || { x: 0, y: 0, zoom: 1 }
   const offset = (doc.value.nodes.length % 5) * 24
@@ -498,7 +498,7 @@ async function handleOpenDirector(id: string) {
   uni.navigateTo({ url: `/pages-ai1/drama/project/director/index?${query}` })
 }
 
-/** 导演工程保存后，摘要写入预演节点的说明（画布变为未保存，与 PC 端一致） */
+/** 导演工程保存后，摘要写入预演节点的说明（画布变为未保存） */
 function handleDirectorSaved(event: DramaDirectorSavedEvent) {
   if (event.projectId === projectId) {
     patchNode(event.nodeId, { content: event.summary })
@@ -533,7 +533,7 @@ function handleMore({ item }: { item: { value: string } }) {
   }
 }
 
-/** 加载模型：与 PC 端一致，绘画模型不含 Midjourney，视频只含生成类模型 */
+/** 加载模型：绘画模型不含 Midjourney，视频只含生成类模型 */
 async function loadModels() {
   const [image, video, voice] = await Promise.all([
     getSimpleModelList(AiModelTypeEnum.IMAGE),

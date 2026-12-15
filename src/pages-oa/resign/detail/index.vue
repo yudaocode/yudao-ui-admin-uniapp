@@ -12,7 +12,7 @@
       <wd-cell-group border>
         <wd-cell title="标题" :value="detailData?.title" />
         <wd-cell title="审批状态">
-          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="紧急程度">
@@ -49,9 +49,9 @@
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="detailData?.processInstanceId || detailData?.status === OA_APPLY_STATUS.NOT_START" class="yd-detail-footer">
+    <view v-if="detailData?.processInstanceId || detailData?.status === BpmProcessInstanceStatus.NOT_START" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:resign-apply:create'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -86,9 +86,8 @@ import { getResignApply, submitResignApply } from '@/api/oa/resign'
 import { getSimpleUserList } from '@/api/system/user'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

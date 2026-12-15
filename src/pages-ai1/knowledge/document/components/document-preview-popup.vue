@@ -6,10 +6,8 @@ import { computed, ref } from 'vue'
 import { previewKnowledgeDocument } from '@/api/ai1/knowledge/document'
 import YdMarkdown from '@/pages-ai1/components/yd-markdown/yd-markdown.vue'
 import { getDictLabel } from '@/hooks/useDict'
-import { AiKnowledgeDocumentPreviewTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { AiKnowledgeDocumentPreviewTypeEnum, DICT_TYPE, KnowledgeParseEngineEnum } from '@/utils/constants'
 import { openAttachment } from '@/utils/download'
-
-import { KnowledgeParseEngineEnum } from '../../constants'
 
 const visible = ref(false)
 const loading = ref(false)

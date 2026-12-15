@@ -169,7 +169,7 @@ onMounted(() => {
             <wd-segmented v-model:value="graphMode" :options="GRAPH_MODES" @change="handleGraphModeChange" />
           </wd-form-item>
           <view class="px-32rpx pt-16rpx text-22rpx text-[#999] leading-36rpx">
-            与 PC 端 Tinyflow 保存同一份编排 JSON：结构化模式以节点列表、选择连线替代画布拖拽，未编辑的字段原样保留
+            结构化模式以节点列表、选择连线替代画布拖拽，未编辑的字段原样保留
           </view>
           <view v-show="graphMode === GRAPH_MODES[0]" class="bg-[#f5f6f7]">
             <GraphEditor v-model="formData.graph" />

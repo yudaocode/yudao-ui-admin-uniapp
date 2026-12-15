@@ -5,7 +5,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 import { initDb } from '../../utils/db'
-import { ImConversationType } from '../../utils/constants'
+import { ImConversationType } from '@/utils/constants'
 import { useConversationStore } from './conversation-store'
 import { ResourceRequestKey, ResourceRequestMode, runResourceRequest } from '../../utils/resource-request'
 

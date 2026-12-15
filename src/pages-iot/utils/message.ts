@@ -1,22 +1,12 @@
 import CryptoJS from 'crypto-js'
 
-import { ProtocolTypeEnum } from '@/api/iot/product/product'
-
-export const IotRawMessageMethodEnum = {
-  RAW_POST: { method: 'thing.raw.post', name: '透传上报' },
-  RAW_PUSH: { method: 'thing.raw.push', name: '透传下发' },
-} as const // 原始透传消息方法
+import { ProtocolTypeEnum } from '@/utils/constants'
 
 export const RAW_PAYLOAD_MAX_BYTES = 4096 // 透传载荷最大字节数
 export const MODBUS_PDU_MIN_BYTES = 5 // Modbus PDU 最小字节数
 export const MODBUS_PDU_MAX_BYTES = 253 // Modbus PDU 最大字节数
 export const MODBUS_WRITE_FUNCTION_CODES = [0x05, 0x06, 0x0F, 0x10] // Modbus 写功能码，下发前需要二次确认
 export const SCRIPT_CONTENT_MAX_BYTES = 32 * 1024 // 脚本内容最大 UTF-8 字节数
-
-/** 获取原始透传消息方法名称 */
-export function getRawMethodLabel(method?: string) {
-  return Object.values(IotRawMessageMethodEnum).find(item => item.method === method)?.name || ''
-}
 
 /** 判断是否为 Modbus 协议 */
 export function isModbusProtocol(protocolType?: string) {

@@ -4,12 +4,13 @@
 
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
+import { AiSpeechStatusEnum } from '@/utils/constants'
 import { downloadBlobH5 } from '@/utils/download'
 
 /** 朗读文本的计数单位：GBK 字节 */
 export const SPEECH_TEXT_UNIT_GBK = 'gbk'
 
-/** 语音合成平台的能力：上限、格式、语速与后端各语音模型的校验一致，提交时后端会再校验 */
+/** 语音合成平台的能力：上限、格式、语速；提交时后端会再校验 */
 export interface SpeechPlatformConfig {
   async: boolean // 是否为长文本任务（腾讯云）：后台提交后等待结果，可能需要数分钟
   maxTextLength: number // 朗读文本的上限
@@ -118,20 +119,6 @@ export function buildSpeechModels(models: AiModelRespVO[]): SpeechModel[] {
     }))
 }
 
-/** AI 语音的状态 */
-export const AiSpeechStatusEnum = {
-  IN_PROGRESS: 10, // 生成中
-  SUCCESS: 20, // 已完成
-  FAIL: 30, // 已失败
-}
-
-/** AI 语音的状态名字 */
-export const AiSpeechStatusLabels: Record<number, string> = {
-  [AiSpeechStatusEnum.IN_PROGRESS]: '生成中',
-  [AiSpeechStatusEnum.SUCCESS]: '已完成',
-  [AiSpeechStatusEnum.FAIL]: '已失败',
-}
-
 /** 状态的标签类型 */
 export function getSpeechStatusTagType(status?: number): 'primary' | 'success' | 'danger' {
   if (status === AiSpeechStatusEnum.SUCCESS) {
@@ -162,12 +149,12 @@ export function getSpeechTextLength(text: string, textUnit?: string): number {
   return chars.reduce((total, char) => total + (char.charCodeAt(0) <= 0x7F ? 1 : 2), 0)
 }
 
-/** 音频格式的文件扩展名：ogg_opus 为 opus，与后端一致 */
+/** 音频格式的文件扩展名：ogg_opus 为 opus */
 export function getSpeechFileExtension(format?: string) {
   return format === 'ogg_opus' ? 'opus' : format || 'mp3'
 }
 
-/** 下载音频（仅 H5 生效）：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开 */
+/** 下载音频（仅 H5 支持，其它端提示）：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开 */
 export async function downloadSpeech(speech: Partial<AiSpeechRespVO>) {
   if (!speech.audioUrl) {
     return
@@ -183,5 +170,9 @@ export async function downloadSpeech(speech: Partial<AiSpeechRespVO>) {
   } catch {
     window.open(speech.audioUrl, '_blank', 'noopener')
   }
+  // #endif
+  // #ifndef H5
+  // uni.openDocument 不支持音频，非 H5 端无法直接保存，提示改用 H5 或 PC 端
+  uni.showToast({ title: '请在 H5 或 PC 端下载音频', icon: 'none' })
   // #endif
 }

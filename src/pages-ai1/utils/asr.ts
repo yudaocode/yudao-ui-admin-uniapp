@@ -32,15 +32,21 @@ export interface WavRecorder {
  */
 export async function startWavRecorder(maxSeconds: number): Promise<WavRecorder> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-  const recorder = new MediaRecorder(stream)
-  const chunks: Blob[] = []
-  recorder.ondataavailable = (event) => {
-    if (event.data.size > 0) {
-      chunks.push(event.data)
-    }
-  }
-  recorder.start()
   const release = () => stream.getTracks().forEach(track => track.stop())
+  let recorder: MediaRecorder
+  const chunks: Blob[] = []
+  try {
+    recorder = new MediaRecorder(stream)
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        chunks.push(event.data)
+      }
+    }
+    recorder.start()
+  } catch (error) {
+    release() // 创建或启动失败：释放已获取的麦克风
+    throw error
+  }
   return {
     stop: () => new Promise<Blob>((resolve, reject) => {
       recorder.onstop = () => {
@@ -88,7 +94,8 @@ export async function convertToWav(blob: Blob, maxSeconds: number, truncate = fa
     const rendered = await offline.startRendering()
     return encodeWav(rendered.getChannelData(0))
   } finally {
-    context.close()
+    // 关闭失败不影响转换结果
+    context.close().catch(() => {})
   }
 }
 

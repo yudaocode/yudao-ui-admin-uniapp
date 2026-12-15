@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
-import type { ImRtcCallStageValue } from '@/pages-im/utils'
+import type { ImRtcCallStageValue } from '@/utils/constants'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
-import { ImRtcCallStage } from '@/pages-im/utils'
+import { ImRtcCallStage } from '@/utils/constants'
 import GroupMemberPicker from '../../../../contact/group/components/group-member-picker.vue'
 
 const props = defineProps<{

@@ -169,7 +169,7 @@ const saving = ref(false) // 保存中
 const tabIndex = ref(0) // 当前页签
 const createList = ref<EmployeeCreateFieldConfig[]>([]) // 新建员工字段
 const archiveList = ref<EmployeeFieldConfig[]>([]) // 员工档案字段
-const tabs = [ // 页签配置；对齐 PC 新建字段 / 档案设置
+const tabs = [ // 页签配置：新建字段 / 档案设置
   { key: 'create', title: '新建员工字段' },
   { key: 'archive', title: '员工档案设置' },
 ]

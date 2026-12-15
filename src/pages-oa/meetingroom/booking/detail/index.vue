@@ -12,7 +12,7 @@
       <wd-cell-group border>
         <wd-cell title="预定单号" :value="detailData?.no" />
         <wd-cell title="审批状态">
-          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="使用状态">
@@ -68,7 +68,7 @@
     <!-- 底部操作按钮 -->
     <view v-if="detailData?.processInstanceId || showActions" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:meeting-room-booking:update'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -133,10 +133,10 @@ import {
 } from '@/api/oa/meetingroom/booking'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS, OA_MEETING_ROOM_USE_STATUS } from '@/pages-oa/utils'
+import { OA_MEETING_ROOM_USE_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
@@ -149,28 +149,25 @@ definePage({
   },
 })
 
-/** BPM 流程实例状态：与字典 bpm_process_instance_status 一致 */
-const BPM_STATUS = { RUNNING: 1, APPROVE: 2 } as const
-
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const detailData = ref<OaMeetingRoomBookingRespVO>() // 详情数据
 const operating = ref(false) // 操作进行中状态
 const canStart = computed(() => // 审批通过且待使用时，可开始使用
-  detailData.value?.status === BPM_STATUS.APPROVE
+  detailData.value?.status === BpmProcessInstanceStatus.APPROVE
   && detailData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.PENDING
   && hasAccessByCodes(['oa:meeting-room-booking:update']))
 const canFinish = computed(() => // 审批通过且使用中时，可完成使用
-  detailData.value?.status === BPM_STATUS.APPROVE
+  detailData.value?.status === BpmProcessInstanceStatus.APPROVE
   && detailData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.IN_USE
   && hasAccessByCodes(['oa:meeting-room-booking:update']))
 const canCancel = computed(() => // 审批中，或审批通过但未开始使用时，可取消
   hasAccessByCodes(['oa:meeting-room-booking:update'])
-  && (detailData.value?.status === BPM_STATUS.RUNNING
-    || (detailData.value?.status === BPM_STATUS.APPROVE && detailData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.PENDING)))
+  && (detailData.value?.status === BpmProcessInstanceStatus.RUNNING
+    || (detailData.value?.status === BpmProcessInstanceStatus.APPROVE && detailData.value?.useStatus === OA_MEETING_ROOM_USE_STATUS.PENDING)))
 const showActions = computed(() =>
-  detailData.value?.status === OA_APPLY_STATUS.NOT_START || canStart.value || canFinish.value || canCancel.value)
+  detailData.value?.status === BpmProcessInstanceStatus.NOT_START || canStart.value || canFinish.value || canCancel.value)
 
 /** 返回上一页 */
 function handleBack() {

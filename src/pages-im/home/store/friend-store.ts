@@ -22,7 +22,7 @@ import {
   getMyFriendRequestList,
   pullMyFriendRequestList,
 } from '@/api/im/friend/request'
-import { CommonStatusEnum, ImConversationType, ImFriendRequestHandleResult } from '../../utils/constants'
+import { CommonStatusEnum, ImConversationType, ImFriendRequestHandleResult } from '@/utils/constants'
 import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config'
 import { runIncrementalPull } from '../../utils/pull'
 import { getDb, initDb, StorageKeys } from '../../utils/db'
@@ -38,7 +38,7 @@ import {
   runResourceRequest,
 } from '../../utils/resource-request'
 
-/** 好友关系通知内容；字段对齐后端 BaseFriendNotification 子类 */
+/** 好友关系通知内容，参见后端 BaseFriendNotification 子类 */
 export interface FriendNotificationPayload {
   operatorUserId: number
   friendUserId: number

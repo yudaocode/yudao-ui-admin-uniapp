@@ -12,7 +12,7 @@
       <wd-cell-group border>
         <wd-cell title="申请单号" :value="detailData?.no" />
         <wd-cell title="审批状态">
-          <text v-if="detailData?.status === OA_APPLY_STATUS.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
           <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
         </wd-cell>
         <wd-cell title="用车申请单号" :value="detailData?.applyNo" />
@@ -48,11 +48,11 @@
 
     <!-- 底部操作按钮 -->
     <view
-      v-if="detailData?.processInstanceId || detailData?.status === OA_APPLY_STATUS.NOT_START || detailData?.status === BPM_STATUS.RUNNING"
+      v-if="detailData?.processInstanceId || detailData?.status === BpmProcessInstanceStatus.NOT_START || detailData?.status === BpmProcessInstanceStatus.RUNNING"
       class="yd-detail-footer"
     >
       <view class="yd-detail-footer-actions">
-        <template v-if="detailData?.status === OA_APPLY_STATUS.NOT_START">
+        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
           <wd-button
             v-if="hasAccessByCodes(['oa:vehicle-return:update'])"
             class="flex-1" type="warning" @click="handleEdit"
@@ -73,7 +73,7 @@
           </wd-button>
         </template>
         <wd-button
-          v-if="detailData?.status === BPM_STATUS.RUNNING && hasAccessByCodes(['oa:vehicle-return:update'])"
+          v-if="detailData?.status === BpmProcessInstanceStatus.RUNNING && hasAccessByCodes(['oa:vehicle-return:update'])"
           class="flex-1" type="danger" :loading="cancelling" @click="handleCancel"
         >
           取消申请
@@ -98,10 +98,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { cancelVehicleReturn, deleteVehicleReturn, getVehicleReturn, submitVehicleReturn } from '@/api/oa/vehicle/return'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { OA_APPLY_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
@@ -113,9 +112,6 @@ definePage({
     navigationStyle: 'custom',
   },
 })
-
-/** BPM 流程实例状态：与字典 bpm_process_instance_status 一致 */
-const BPM_STATUS = { RUNNING: 1 } as const
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()

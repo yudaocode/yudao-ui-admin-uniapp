@@ -1,5 +1,5 @@
 <template>
-  <!-- 无可用账套引导弹窗：账套列表已加载但无可用账套时由账套切换组件弹出（对齐 PC account-set-guide） -->
+  <!-- 无可用账套引导弹窗：账套列表已加载但无可用账套时由账套切换组件弹出 -->
   <wd-popup
     :model-value="visible"
     custom-style="border-radius: 24rpx;"

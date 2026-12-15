@@ -3,7 +3,8 @@ import type { GroupMember } from '../../../types'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
-import { CommonStatusEnum, getGroupMemberRoleLabel, getMemberDisplayName } from '@/pages-im/utils'
+import { getGroupMemberRoleLabel, getMemberDisplayName } from '@/pages-im/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 import { useSelectedItems } from '../../../composables/use-selected-items'
 
 const props = withDefaults(defineProps<{

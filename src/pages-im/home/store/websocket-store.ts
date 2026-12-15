@@ -12,17 +12,16 @@ import { ref } from 'vue'
 import { isDoubleTokenRes } from '@/api/types/login'
 import { getEnvBaseUrlRoot } from '@/utils'
 import {
+  ImContentType,
   ImConversationType,
   ImMessageStatus,
-  ImMessageType,
   ImWebSocketMessageType,
   isFriendChatTip,
-  isFriendNotification,
   isGroupNotification,
-  isGroupRequestNotification,
   isNormalMessage,
   isRtcCallTip,
-} from '../../utils/constants'
+} from '@/utils/constants'
+import { isFriendNotification, isGroupRequestNotification } from '../../utils/constants'
 import {
   MESSAGE_GROUP_READ_ENABLED,
   MESSAGE_PRIVATE_READ_ENABLED,
@@ -151,7 +150,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
       handleGroupRequestNotification(contentType, payload)
       return
     }
-    if (contentType === ImMessageType.RTC_CALL) {
+    if (contentType === ImContentType.RTC_CALL) {
       await useImRtc().receiveSignal({
         ...payload,
         conversationType: payload.conversationType ?? conversationType,
@@ -159,8 +158,8 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
       } as ImRtcCallNotification, contentType)
       return
     }
-    if (contentType === ImMessageType.RTC_PARTICIPANT_CONNECTED
-      || contentType === ImMessageType.RTC_PARTICIPANT_DISCONNECTED) {
+    if (contentType === ImContentType.RTC_PARTICIPANT_CONNECTED
+      || contentType === ImContentType.RTC_PARTICIPANT_DISCONNECTED) {
       await useImRtc().receiveSignal({
         room: payload.room,
         conversationType: payload.conversationType ?? conversationType,
@@ -184,14 +183,14 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
       && parseId(payload.receiverId) !== currentUserId) {
       return
     }
-    if (contentType === ImMessageType.READ) {
+    if (contentType === ImContentType.READ) {
       await handlePrivateRead(payload, isActive)
-    } else if (contentType === ImMessageType.RECEIPT) {
+    } else if (contentType === ImContentType.RECEIPT) {
       await handlePrivateReceipt(payload)
-    } else if (contentType === ImMessageType.RECALL) {
+    } else if (contentType === ImContentType.RECALL) {
       await handleRecall(conversationType, contentType, payload, isActive)
       return
-    } else if (contentType === ImMessageType.RTC_CALL_END) {
+    } else if (contentType === ImContentType.RTC_CALL_END) {
       handleRtcCallEnd(payload)
     }
     await handleMessage(notification, isActive)
@@ -210,16 +209,16 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
       && !payload.receiverUserIds.map(parseId).filter(isIdType).includes(currentUserId)) {
       return
     }
-    if (contentType === ImMessageType.READ) {
+    if (contentType === ImContentType.READ) {
       await handleGroupRead(payload, isActive)
-    } else if (contentType === ImMessageType.RECEIPT) {
+    } else if (contentType === ImContentType.RECEIPT) {
       await handleGroupReceipt(payload)
-    } else if (contentType === ImMessageType.RECALL) {
+    } else if (contentType === ImContentType.RECALL) {
       await handleRecall(conversationType, contentType, payload, isActive)
       return
-    } else if (contentType === ImMessageType.RTC_CALL_START) {
+    } else if (contentType === ImContentType.RTC_CALL_START) {
       handleRtcCallStart(payload)
-    } else if (contentType === ImMessageType.RTC_CALL_END) {
+    } else if (contentType === ImContentType.RTC_CALL_END) {
       handleRtcCallEnd(payload)
     }
     await handleMessage(notification, isActive)
@@ -230,7 +229,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
     notification: ImNotificationWebSocketDTO,
     isActive: () => boolean,
   ) {
-    if (notification.contentType === ImMessageType.READ) {
+    if (notification.contentType === ImContentType.READ) {
       await handleChannelRead(notification.payload, isActive)
     }
     await handleMessage(notification, isActive)
@@ -347,11 +346,11 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
       || isRtcCallTip(contentType)
       || (conversationType === ImConversationType.GROUP
         && isGroupNotification(contentType)
-        && contentType !== ImMessageType.GROUP_MEMBER_SETTING_UPDATE
-        && contentType !== ImMessageType.GROUP_MEMBER_NICKNAME_UPDATE)
+        && contentType !== ImContentType.GROUP_MEMBER_SETTING_UPDATE
+        && contentType !== ImContentType.GROUP_MEMBER_NICKNAME_UPDATE)
       || (conversationType === ImConversationType.PRIVATE && isFriendChatTip(contentType))
-    if (!isChatMessage || removedSelf || contentType === ImMessageType.READ
-      || contentType === ImMessageType.RECEIPT) {
+    if (!isChatMessage || removedSelf || contentType === ImContentType.READ
+      || contentType === ImContentType.RECEIPT) {
       return
     }
     if (conversationType === ImConversationType.PRIVATE) {
@@ -380,7 +379,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
     }
     const appliedMessage = await messageStore.insertMessage(message, true)
     if (!isActive() || !appliedMessage
-      || appliedMessage.type === ImMessageType.RECALL
+      || appliedMessage.type === ImContentType.RECALL
       || appliedMessage.status === ImMessageStatus.RECALL) {
       return
     }
@@ -434,31 +433,31 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
   ) {
     const friendStore = useFriendStore()
     switch (contentType) {
-      case ImMessageType.FRIEND_REQUEST_RECEIVED:
+      case ImContentType.FRIEND_REQUEST_RECEIVED:
         friendStore.applyFriendRequestReceivedNotification(payload)
         break
-      case ImMessageType.FRIEND_REQUEST_APPROVED:
+      case ImContentType.FRIEND_REQUEST_APPROVED:
         friendStore.applyFriendRequestApprovedNotification(payload)
         break
-      case ImMessageType.FRIEND_REQUEST_REJECTED:
+      case ImContentType.FRIEND_REQUEST_REJECTED:
         friendStore.applyFriendRequestRejectedNotification(payload)
         break
-      case ImMessageType.FRIEND_ADD:
+      case ImContentType.FRIEND_ADD:
         friendStore.applyFriendAddNotification(payload, peerUserId)
         break
-      case ImMessageType.FRIEND_DELETE:
+      case ImContentType.FRIEND_DELETE:
         await friendStore.applyFriendDeleteNotification(payload, peerUserId)
         break
-      case ImMessageType.FRIEND_BLOCK:
+      case ImContentType.FRIEND_BLOCK:
         friendStore.applyFriendBlockNotification(payload)
         break
-      case ImMessageType.FRIEND_UNBLOCK:
+      case ImContentType.FRIEND_UNBLOCK:
         friendStore.applyFriendUnblockNotification(payload)
         break
-      case ImMessageType.FRIEND_INFO_UPDATED:
+      case ImContentType.FRIEND_INFO_UPDATED:
         friendStore.applyFriendInfoUpdatedNotification(payload)
         break
-      case ImMessageType.FRIEND_UPDATE:
+      case ImContentType.FRIEND_UPDATE:
         friendStore.applyFriendUpdateNotification(payload)
         break
     }
@@ -471,10 +470,10 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
       return
     }
     const groupRequestStore = useGroupRequestStore()
-    if (contentType === ImMessageType.GROUP_REQUEST_RECEIVED) {
+    if (contentType === ImContentType.GROUP_REQUEST_RECEIVED) {
       void groupRequestStore.addGroupRequestById(requestId).catch(() => undefined)
-    } else if (contentType === ImMessageType.GROUP_REQUEST_APPROVED
-      || contentType === ImMessageType.GROUP_REQUEST_REJECTED) {
+    } else if (contentType === ImContentType.GROUP_REQUEST_APPROVED
+      || contentType === ImContentType.GROUP_REQUEST_REJECTED) {
       groupRequestStore.removeGroupRequestById(requestId)
     }
   }
@@ -494,7 +493,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
   ) {
     await useGroupStore().applyGroupNotification(
       groupId,
-      ImMessageType.GROUP_MEMBER_NICKNAME_UPDATE,
+      ImContentType.GROUP_MEMBER_NICKNAME_UPDATE,
       content,
     )
   }
@@ -506,7 +505,7 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
     isActive: () => boolean,
   ) {
     const currentUserId = useUserStore().userInfo.userId
-    if (contentType >= ImMessageType.FRIEND_REQUEST_APPROVED && contentType <= ImMessageType.FRIEND_UPDATE) {
+    if (contentType >= ImContentType.FRIEND_REQUEST_APPROVED && contentType <= ImContentType.FRIEND_UPDATE) {
       const eventContent = typeof payload.content === 'string' ? safeParse(payload.content) || {} : payload
       const peerUserId = parseId(payload.senderId) === currentUserId
         ? parseId(payload.receiverId) as number
@@ -521,19 +520,19 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
         friendPayload,
         peerUserId,
       )
-      return contentType === ImMessageType.FRIEND_DELETE
+      return contentType === ImContentType.FRIEND_DELETE
         && eventContent.clear !== false
         && !!peerUserId
     }
-    if (contentType < ImMessageType.GROUP_CREATE || contentType > ImMessageType.GROUP_BANNED) {
+    if (contentType < ImContentType.GROUP_CREATE || contentType > ImContentType.GROUP_BANNED) {
       return false
     }
     const groupId = parseId(payload.groupId) as number
     const eventContent = typeof payload.content === 'string' ? safeParse(payload.content) || {} : payload
     const groupEventContent = JSON.stringify(eventContent)
-    if (contentType === ImMessageType.GROUP_MEMBER_SETTING_UPDATE) {
+    if (contentType === ImContentType.GROUP_MEMBER_SETTING_UPDATE) {
       handleGroupMemberSettingUpdate(groupId, eventContent)
-    } else if (contentType === ImMessageType.GROUP_MEMBER_NICKNAME_UPDATE) {
+    } else if (contentType === ImContentType.GROUP_MEMBER_NICKNAME_UPDATE) {
       await handleGroupMemberNicknameUpdate(groupId, groupEventContent)
     } else {
       await useGroupStore().applyGroupNotification(
@@ -542,17 +541,17 @@ export const useImWebSocketStore = defineStore('imWebSocketStore', () => {
         groupEventContent,
       )
     }
-    if (contentType === ImMessageType.GROUP_REQUEST_RECEIVED
-      || contentType === ImMessageType.GROUP_REQUEST_APPROVED
-      || contentType === ImMessageType.GROUP_REQUEST_REJECTED) {
+    if (contentType === ImContentType.GROUP_REQUEST_RECEIVED
+      || contentType === ImContentType.GROUP_REQUEST_APPROVED
+      || contentType === ImContentType.GROUP_REQUEST_REJECTED) {
       handleGroupRequestNotification(contentType, {
         requestId: parseId(eventContent.requestId || payload.requestId) as number,
       })
     }
-    const removedSelf = contentType === ImMessageType.GROUP_DISSOLVE
-      || (contentType === ImMessageType.GROUP_MEMBER_QUIT
+    const removedSelf = contentType === ImContentType.GROUP_DISSOLVE
+      || (contentType === ImContentType.GROUP_MEMBER_QUIT
         && parseId(eventContent.operatorUserId || payload.operatorUserId) === currentUserId)
-      || (contentType === ImMessageType.GROUP_MEMBER_KICK
+      || (contentType === ImContentType.GROUP_MEMBER_KICK
         && (eventContent.memberUserIds || payload.memberUserIds || []).map(parseId).filter(isIdType).includes(currentUserId))
     return removedSelf
   }

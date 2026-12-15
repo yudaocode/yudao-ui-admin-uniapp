@@ -30,7 +30,7 @@ const modeOptions = [
   },
 ] // 格式选项
 const durationPageCounts = { short: 6, default: 10 } // 时长对应的页数
-const contentMaxLength = 25000 // 大纲最大长度，与后端一致
+const contentMaxLength = 25000 // 大纲最大长度
 const fileMaxSizeMb = 10 // 材料最大大小（MB）
 const formRef = ref<FormInstance>()
 const formData = ref({

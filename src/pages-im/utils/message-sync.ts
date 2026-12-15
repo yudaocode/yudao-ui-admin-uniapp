@@ -1,5 +1,5 @@
 import { compareId } from '@/utils/id'
-import { ImMessageStatus, ImMessageType } from './constants'
+import { ImContentType, ImMessageStatus } from '@/utils/constants'
 
 /** 消息状态优先级；高优先级终态不可被普通消息覆盖 */
 enum MessageTerminalPriority {
@@ -92,7 +92,7 @@ function getMessageTerminalPriority(message: {
   status: number
   type: number
 }) {
-  if (message.type === ImMessageType.RECALL || message.status === ImMessageStatus.RECALL) {
+  if (message.type === ImContentType.RECALL || message.status === ImMessageStatus.RECALL) {
     return MessageTerminalPriority.RECALL
   }
   return message.status === ImMessageStatus.NORMAL && !!message.id

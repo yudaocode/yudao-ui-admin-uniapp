@@ -6,7 +6,6 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { deleteContract, getContract, submitContract } from '@/api/crm/contract'
-import { BizTypeEnum, CrmAuditStatusEnum } from '@/api/crm/permission'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import CrmFollowupRecords from '@/pages-crm/followup/components/followup-list.vue'
@@ -16,7 +15,7 @@ import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue
 import ReceivablePlanList from '@/pages-crm/receivable-plan/components/receivable-plan-list.vue'
 import ReceivableList from '@/pages-crm/receivable/components/receivable-list.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { BizTypeEnum, CrmAuditStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { formatYuan } from '@/utils/number'
 

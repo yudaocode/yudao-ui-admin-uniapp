@@ -7,11 +7,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onMounted, ref } from 'vue'
 
 import { bindDeviceGateway, getSubDeviceList, getUnboundSubDevicePage, unbindDeviceGateway } from '@/api/iot/device/device'
-import { DeviceTypeEnum } from '@/api/iot/product/product'
 import { useAccess } from '@/hooks/useAccess'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DeviceTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const props = defineProps<{ gatewayId?: number | string }>()

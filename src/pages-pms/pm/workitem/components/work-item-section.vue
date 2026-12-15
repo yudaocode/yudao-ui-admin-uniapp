@@ -138,7 +138,7 @@ const statusActions = computed(() =>
 )
 const showBoardToggle = computed(
   () => Boolean(props.type) && isActiveLifecycle.value,
-) // 单类型且「当前」范围才提供看板切换（对齐 PC）
+) // 单类型且「当前」范围才提供看板切换
 const hasBoardFilter = computed(() =>
   Boolean(
     queryParams.value.name
@@ -280,7 +280,7 @@ async function handleBoardDragEnd(event: {
   }
 }
 
-/** 加载分页数据（有关键词时对齐 PC：拉全量后按标题/编号前端匹配） */
+/** 加载分页数据（有关键词时拉全量后按标题/编号前端匹配） */
 async function queryList(pageNo: number, pageSize: number) {
   const baseParams = {
     ...queryParams.value,

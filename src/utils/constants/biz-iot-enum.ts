@@ -11,6 +11,33 @@ export enum ProductStatusEnum {
   PUBLISHED = 1,
 }
 
+/** IoT 产品设备类型枚举 */
+export enum DeviceTypeEnum {
+  DEVICE = 0,
+  GATEWAY_SUB = 1,
+  GATEWAY = 2,
+}
+
+/** IoT 协议类型枚举 */
+export enum ProtocolTypeEnum {
+  TCP = 'tcp',
+  UDP = 'udp',
+  WEBSOCKET = 'websocket',
+  HTTP = 'http',
+  MQTT = 'mqtt',
+  EMQX = 'emqx',
+  COAP = 'coap',
+  MODBUS_TCP_CLIENT = 'modbus_tcp_client',
+  MODBUS_TCP_SERVER = 'modbus_tcp_server',
+  OPC_UA_CLIENT = 'opc_ua_client',
+}
+
+/** IoT 序列化类型枚举 */
+export enum SerializeTypeEnum {
+  JSON = 'json',
+  BINARY = 'binary',
+}
+
 /** IoT 设备编号 - 全部设备 */
 export const IOT_DEVICE_ID_ALL = 0
 
@@ -52,6 +79,8 @@ export const IotDeviceMessageMethodEnum = {
   OTA_UPGRADE: { method: 'thing.ota.upgrade', name: 'OTA 固件信息推送', upstream: false },
   OTA_PROGRESS: { method: 'thing.ota.progress', name: 'OTA 升级进度上报', upstream: true },
   SHADOW_UPDATE: { method: 'thing.shadow.update', name: '设备影子更新', upstream: true },
+  RAW_POST: { method: 'thing.raw.post', name: '透传上报', upstream: true },
+  RAW_PUSH: { method: 'thing.raw.push', name: '透传下发', upstream: false },
 } as const
 
 /** IoT 产品物模型访问模式枚举 */
@@ -337,6 +366,19 @@ export function getByteOrderOptions(rawDataType?: string) {
   }
   return ModbusByteOrder16Options
 }
+
+/** 数据流转目的类型 */
+export const IotDataSinkTypeEnum = {
+  HTTP: 1,
+  TCP: 2,
+  WEBSOCKET: 3,
+  MQTT: 10,
+  DATABASE: 20,
+  REDIS_STREAM: 21,
+  ROCKETMQ: 30,
+  RABBITMQ: 31,
+  KAFKA: 32,
+} as const
 
 export const IotRedisDataStructureEnum = { // Redis 数据结构
   STREAM: 1,

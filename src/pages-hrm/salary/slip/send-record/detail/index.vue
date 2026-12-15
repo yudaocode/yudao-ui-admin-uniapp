@@ -356,6 +356,7 @@ async function handleBatchRemark(clear: boolean) {
   }
   const hasSuccess = await executeBatch(
     selectedIds.value.map(id => updateSalarySlipRemark({ id, remark })),
+    toast,
   )
   if (hasSuccess) {
     reload()

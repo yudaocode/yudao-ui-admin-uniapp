@@ -31,7 +31,7 @@ import { getDramaCanvasInputs, newUuid } from './canvas'
 /**
  * 画布节点的执行：保存到项目（剧本、角色形象、场景、道具、分镜），以及生成（打磨剧本、出图、样音、镜头视频）
  *
- * 与 PC 端逐步对齐：业务编号写入节点后立即保存画布，避免失败重试时重复创建
+ * 业务编号写入节点后立即保存画布，避免失败重试时重复创建
  */
 export function useCanvasExecution(options: {
   projectId: number

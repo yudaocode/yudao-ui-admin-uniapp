@@ -11,9 +11,16 @@ type JsonFunction = ((...args: any[]) => any) & {
   __json?: string
 }
 
-export function parseJson<T = any>(json?: string | T, fallbackOrMode: T | boolean = {} as T, mode?: boolean): T {
+/**
+ * 解析表单 JSON，并还原其中的函数
+ *
+ * 第二个参数为布尔值时作为解析模式，空值或解析失败返回 {}；为其它值（含显式传入的 undefined、null）时作为兜底值
+ */
+export function parseJson<T = any>(json?: string | T, ...options: [fallbackOrMode?: T | boolean, mode?: boolean]): T {
+  const [fallbackOrMode, mode] = options
+  const fallback = options.length === 0 || typeof fallbackOrMode === 'boolean' ? {} as T : fallbackOrMode as T
   if (!json) {
-    return getParseFallback(fallbackOrMode)
+    return fallback
   }
   if (typeof json !== 'string') {
     return json
@@ -22,7 +29,7 @@ export function parseJson<T = any>(json?: string | T, fallbackOrMode: T | boolea
     const parseMode = typeof fallbackOrMode === 'boolean' ? fallbackOrMode : !!mode
     return JSON.parse(json, (_, value) => parseFn(value, parseMode))
   } catch {
-    return getParseFallback(fallbackOrMode)
+    return fallback
   }
 }
 
@@ -125,7 +132,3 @@ function makeInterpretedFn(fn: string): JsonFunction {
   return parsed as JsonFunction
 }
 // #endif
-
-function getParseFallback<T>(fallbackOrMode: T | boolean): T {
-  return typeof fallbackOrMode === 'boolean' ? {} as T : fallbackOrMode
-}

@@ -14,7 +14,6 @@ import { getThingModelList } from '@/api/iot/thing-model'
 import { useAccess } from '@/hooks/useAccess'
 import {
   hexToBase64,
-  IotRawMessageMethodEnum,
   isModbusProtocol,
   isRawPushSupported,
   MODBUS_PDU_MAX_BYTES,
@@ -256,7 +255,7 @@ async function handleRawPush() {
   }
   sending.value = true
   try {
-    await sendMessage(IotRawMessageMethodEnum.RAW_PUSH.method, { payload: hexToBase64(hex) })
+    await sendMessage(IotDeviceMessageMethodEnum.RAW_PUSH.method, { payload: hexToBase64(hex) })
     toast.success('发送成功')
   } finally {
     sending.value = false

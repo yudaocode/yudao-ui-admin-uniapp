@@ -8,10 +8,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
 
 import { getDeviceCount } from '@/api/iot/device/device'
-import { deleteProduct, DeviceTypeEnum, getProduct, updateProductStatus } from '@/api/iot/product/product'
+import { deleteProduct, getProduct, updateProductStatus } from '@/api/iot/product/product'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, ProductStatusEnum } from '@/utils/constants'
+import { DeviceTypeEnum, DICT_TYPE, ProductStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 

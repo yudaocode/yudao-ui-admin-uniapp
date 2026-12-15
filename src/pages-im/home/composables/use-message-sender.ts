@@ -3,9 +3,6 @@ import {
   getClientConversationId,
   getDb,
   getQuoteFromMessage,
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus,
   initDb,
   maxImId,
   MESSAGE_GROUP_READ_ENABLED,
@@ -13,6 +10,7 @@ import {
   serializeMessage,
   withQuotePayload,
 } from '@/pages-im/utils'
+import { ImConversationType, ImMessageReceiptStatus, ImMessageStatus } from '@/utils/constants'
 import type { ConversationDO, QuoteMessage } from '@/pages-im/utils'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'

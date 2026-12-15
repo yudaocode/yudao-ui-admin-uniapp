@@ -17,7 +17,6 @@ export interface DictItem {
 export type DictCache = Record<string, DictItem[]>
 
 let loadingPromise: Promise<void> | null = null
-let loadSeq = 0 // 加载序号：强制刷新、清空缓存后，较早发起的加载结果作废，避免旧数据覆盖新数据
 
 export const useDictStore = defineStore(
   'dict',
@@ -39,11 +38,10 @@ export const useDictStore = defineStore(
         return loadingPromise
       }
 
-      const seq = ++loadSeq
-      const promise = (async () => {
+      const promise: Promise<void> = (async () => {
         const dicts = (await getSimpleDictDataList()) || []
-        if (seq !== loadSeq) {
-          // 已被更新的加载取代：等待其结果，让等待方拿到最新数据
+        if (loadingPromise !== promise) {
+          // 已被清空或被更新的加载取代：不回写旧数据，等待新加载的结果
           await loadingPromise
           return
         }
@@ -114,8 +112,6 @@ export const useDictStore = defineStore(
 
     /** 清空字典缓存 */
     const clearDictCache = () => {
-      // 作废进行中的加载（如登出、切换租户前发起的刷新），避免其结果回写
-      loadSeq++
       loadingPromise = null
       dictCache.value = {}
     }

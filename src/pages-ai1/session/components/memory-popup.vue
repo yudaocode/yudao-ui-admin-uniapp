@@ -24,7 +24,7 @@ const props = defineProps<{
   agentId?: number // Agent 编号
 }>()
 
-const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限，与后端 @Size 一致
+const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限
 
 const toast = useToast()
 const dialog = useDialog()

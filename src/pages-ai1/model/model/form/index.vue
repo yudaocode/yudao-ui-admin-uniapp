@@ -1,13 +1,15 @@
 <!-- 模型新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiModelReasoningLevelSaveReqVO, AiModelRespVO, AiModelSaveReqVO } from '@/api/ai1/model/model'
+import type { AiModelRespVO, AiModelSaveReqVO } from '@/api/ai1/model/model'
+import type { AiReasoningFormRow, AiReasoningFormValue } from '@/pages-ai1/utils'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { createModel, getModel, updateModel } from '@/api/ai1/model/model'
 import { getIntDictOptions } from '@/hooks/useDict'
+import { buildReasoningSaveData, validateReasoningFormValue } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { toFiniteNumber } from '@/utils/number'
 import { AI_MODEL_INPUT_MODALITY_OPTIONS, AI_REASONING_PRESETS, AiModelInputModalityEnum, AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -29,10 +31,8 @@ definePage({
 })
 
 /** 思考配置的档位行：只在表单内编辑，提交时转换成 reasoningConfig */
-interface ReasoningRow {
+interface ReasoningRow extends AiReasoningFormRow {
   key: number // 行标识
-  level: string // 档位值
-  options: string // 思考参数 JSON 文本
 }
 
 const toast = useToast()
@@ -142,41 +142,13 @@ function handleReasoningRowDelete(index: number) {
   }
 }
 
-/** 校验并构建思考配置的提交数据：关闭时提交空配置表示清空；校验失败时抛出带提示的异常 */
-function buildReasoningData(): Pick<AiModelSaveReqVO, 'reasoningConfig'> {
-  if (!reasoningEnabled.value) {
-    return { reasoningConfig: { levels: [] } }
+/** 获得思考配置的表单值，用于校验和构建提交数据 */
+function getReasoningFormValue(): AiReasoningFormValue {
+  return {
+    enabled: reasoningEnabled.value,
+    rows: reasoningRows.value,
+    defaultLevel: reasoningDefault.value,
   }
-  if (reasoningRows.value.length === 0) {
-    throw new Error('请至少配置一个思考档位')
-  }
-  const levels: AiModelReasoningLevelSaveReqVO[] = []
-  for (const row of reasoningRows.value) {
-    const level = row.level.trim()
-    if (!level) {
-      throw new Error('思考档位值不能为空')
-    }
-    if (!/^[a-z0-9_-]{1,32}$/.test(level)) {
-      throw new Error(`档位值「${level}」只能包含小写字母、数字、下划线和中划线，最长 32 位`)
-    }
-    if (levels.some(item => item.level === level)) {
-      throw new Error(`档位值「${level}」重复`)
-    }
-    let options: unknown
-    try {
-      options = JSON.parse(row.options)
-    } catch {
-      throw new Error(`档位「${level}」的思考参数不是合法的 JSON`)
-    }
-    if (!options || typeof options !== 'object' || Array.isArray(options)) {
-      throw new Error(`档位「${level}」的思考参数必须是 JSON 对象`)
-    }
-    levels.push({ level, options: options as Record<string, unknown> })
-  }
-  if (!reasoningDefault.value || !levels.some(item => item.level === reasoningDefault.value)) {
-    throw new Error('请选择默认档位，且必须是已配置的档位')
-  }
-  return { reasoningConfig: { levels, defaultLevel: reasoningDefault.value } }
 }
 
 /** 加载详情 */
@@ -201,14 +173,15 @@ async function handleSubmit() {
     return
   }
   // 校验思考配置，仅聊天模型
-  let reasoningData: Pick<AiModelSaveReqVO, 'reasoningConfig'> | undefined
+  let reasoningData: ReturnType<typeof buildReasoningSaveData> | undefined
   if (formData.value.type === AiModelTypeEnum.CHAT) {
-    try {
-      reasoningData = buildReasoningData()
-    } catch (error: any) {
-      toast.warning(error.message)
+    const reasoningValue = getReasoningFormValue()
+    const reasoningError = validateReasoningFormValue(reasoningValue)
+    if (reasoningError) {
+      toast.warning(reasoningError)
       return
     }
+    reasoningData = buildReasoningSaveData(reasoningValue)
   }
 
   formLoading.value = true

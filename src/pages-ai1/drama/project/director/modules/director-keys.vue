@@ -36,7 +36,7 @@ async function handleMove(copy: boolean) {
 </script>
 
 <template>
-  <!-- 关键帧：对应 PC 端时间轴上的关键帧点；点击跳转，当前帧的关键帧可移动、复制、删除 -->
+  <!-- 关键帧：点击跳转，当前帧的关键帧可移动、复制、删除 -->
   <view>
     <view class="mb-12rpx text-26rpx text-[#666]">
       关键帧（点击跳转）

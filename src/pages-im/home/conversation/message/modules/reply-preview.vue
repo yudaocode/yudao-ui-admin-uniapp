@@ -11,7 +11,8 @@ import type {
 } from '@/pages-im/utils'
 import type { QuoteMessage } from '../../../types'
 import { computed } from 'vue'
-import { getImageUrl, getMessageSummary, ImConversationType, ImMessageType, parseMessage } from '@/pages-im/utils'
+import { getImageUrl, getMessageSummary, parseMessage } from '@/pages-im/utils'
+import { ImContentType, ImConversationType } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
 
 type QuotePayload = Partial<TextMessage & ImageMessage & FileMessage & AudioMessage
@@ -37,13 +38,13 @@ const thumbnailUrl = computed(() => {
   if (!props.quote || props.recalled) {
     return ''
   }
-  if (props.quote.type === ImMessageType.IMAGE) {
+  if (props.quote.type === ImContentType.IMAGE) {
     return getImageUrl(payload.value)
   }
-  if (props.quote.type === ImMessageType.VIDEO || props.quote.type === ImMessageType.MATERIAL) {
+  if (props.quote.type === ImContentType.VIDEO || props.quote.type === ImContentType.MATERIAL) {
     return payload.value?.coverUrl || ''
   }
-  if (props.quote.type === ImMessageType.FACE) {
+  if (props.quote.type === ImContentType.FACE) {
     return payload.value?.url || ''
   }
   return ''
@@ -55,24 +56,24 @@ const previewText = computed(() => {
   if (!quote) {
     return props.title || ''
   }
-  if (quote.type === ImMessageType.TEXT) {
+  if (quote.type === ImContentType.TEXT) {
     const text = value?.content || ''
     return text.length > 60 ? `${text.slice(0, 60)}…` : text
   }
-  if (quote.type === ImMessageType.FILE) {
+  if (quote.type === ImContentType.FILE) {
     return `${value?.name || '文件'}${value?.size ? ` ${formatFileSize(value.size)}` : ''}`
   }
-  if (quote.type === ImMessageType.VOICE) {
+  if (quote.type === ImContentType.VOICE) {
     return value?.duration ? `${value.duration}″` : '[语音]'
   }
-  if (quote.type === ImMessageType.CARD) {
+  if (quote.type === ImContentType.CARD) {
     const label = value?.targetType === ImConversationType.GROUP ? '群名片' : '个人名片'
     return `[${label}] ${value?.name || ''}`.trim()
   }
-  if (quote.type === ImMessageType.FACE) {
+  if (quote.type === ImContentType.FACE) {
     return value?.name ? `[表情] ${value.name}` : '[表情]'
   }
-  if (quote.type === ImMessageType.MATERIAL) {
+  if (quote.type === ImContentType.MATERIAL) {
     return `[频道] ${value?.title || ''}`.trim()
   }
   return getMessageSummary(quote.type, quote.content)
@@ -106,8 +107,8 @@ function handleClick() {
         radius="6rpx"
         mode="aspectFill"
       />
-      <wd-icon v-else-if="quote.type === ImMessageType.FILE" name="folder" size="30rpx" />
-      <wd-icon v-else-if="quote.type === ImMessageType.VOICE" name="sound" size="30rpx" />
+      <wd-icon v-else-if="quote.type === ImContentType.FILE" name="folder" size="30rpx" />
+      <wd-icon v-else-if="quote.type === ImContentType.VOICE" name="sound" size="30rpx" />
       <text selectable class="line-clamp-2 min-w-0 flex-1 break-all">{{ previewText }}</text>
     </template>
     <text v-else selectable class="line-clamp-2 min-w-0 flex-1 break-all">{{ title }}</text>

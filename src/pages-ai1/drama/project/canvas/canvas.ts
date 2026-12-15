@@ -1,13 +1,14 @@
 /**
  * AI 短剧画布：节点、连线规则，分组、复制，以及按项目业务数据构建的资源关系图
  *
- * 与 PC 端画布读写同一份文档（/ai1/drama/canvas），规则逐条对齐 PC 端；
+ * 与 PC 端画布读写同一份文档（/ai1/drama/canvas），规则须保持兼容；
  * 移动端没有自由画布，节点位置只在新建、复制、成组时按 PC 端规则写入，其余保持原值
  */
 import type { AiDramaVisualAssetRespVO } from '@/api/ai1/drama/asset'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai1/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
 
+import { getSelectedImageUrl } from '@/pages-ai1/utils'
 import { AiDramaVisualAssetKindEnum } from '@/utils/constants'
 
 export type DramaCanvasKind = 'text' | 'script' | 'image' | 'video' | 'audio' | 'group' | 'previs'
@@ -126,7 +127,7 @@ export function newDramaCanvasNode(kind: DramaCanvasKind, position: DramaCanvasN
   }
 }
 
-/** 新连线：与 PC 端一致，编号为 UUID */
+/** 新连线：编号为 UUID */
 export function newDramaCanvasEdge(source: string, target: string): DramaCanvasEdge {
   return { id: newUuid(), source, target }
 }
@@ -286,14 +287,6 @@ export function getDramaCanvasDisplayOrder(doc: DramaCanvasDocument) {
 }
 
 // ========== 业务数据的取值 ==========
-
-/** 选用的候选图 */
-export function getSelectedImageUrl(imageUrls?: string[], selectedIndex?: number) {
-  if (!imageUrls?.length || selectedIndex === undefined || selectedIndex === null) {
-    return undefined
-  }
-  return imageUrls[selectedIndex]
-}
 
 /** 当前的道具：不含历史版本 */
 export function getDramaProps(visualAssets?: AiDramaVisualAssetRespVO[]) {

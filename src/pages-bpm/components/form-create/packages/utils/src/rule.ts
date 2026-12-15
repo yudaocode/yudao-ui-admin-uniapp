@@ -1,15 +1,29 @@
 import type { FormCreateRule } from '../../../types/typing'
 
-export function getRuleChildren(rule: FormCreateRule): FormCreateRule[] {
-  return normalizeChildRules(rule.children || rule.props?.children || rule.props?.rows || rule.props?.columns)
+/**
+ * 获得组件规则的子规则
+ *
+ * @param rule 组件规则
+ * @param includeSubFormRule 是否展开子表单的 props.rule；渲染时子表单自行渲染子字段，不展开
+ */
+export function getRuleChildren(rule: FormCreateRule, includeSubFormRule = false): FormCreateRule[] {
+  return normalizeChildRules(getChildSource(rule, includeSubFormRule), includeSubFormRule)
 }
 
-function normalizeChildRules(children: unknown): FormCreateRule[] {
+function getChildSource(rule: FormCreateRule, includeSubFormRule: boolean): unknown {
+  return rule.children
+    || rule.props?.children
+    || (includeSubFormRule ? rule.props?.rule : undefined)
+    || rule.props?.rows
+    || rule.props?.columns
+}
+
+function normalizeChildRules(children: unknown, includeSubFormRule: boolean): FormCreateRule[] {
   if (!children) {
     return []
   }
   if (Array.isArray(children)) {
-    return children.flatMap(item => normalizeChildRules(item))
+    return children.flatMap(item => normalizeChildRules(item, includeSubFormRule))
   }
   if (typeof children !== 'object') {
     return []
@@ -18,5 +32,5 @@ function normalizeChildRules(children: unknown): FormCreateRule[] {
   if (child.type || child.field) {
     return [child]
   }
-  return normalizeChildRules(child.children || child.props?.children || child.props?.rows || child.props?.columns)
+  return normalizeChildRules(getChildSource(child, includeSubFormRule), includeSubFormRule)
 }

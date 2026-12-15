@@ -17,7 +17,7 @@ const emit = defineEmits<{
   success: [] // 已保存，需要刷新详情
 }>()
 
-const MAX_SPEAKERS = 10 // 发言角色上限，与后端一致
+const MAX_SPEAKERS = 10 // 发言角色上限
 const toast = useToast()
 const visible = ref(false)
 const addVisible = ref(false) // 添加发言角色菜单

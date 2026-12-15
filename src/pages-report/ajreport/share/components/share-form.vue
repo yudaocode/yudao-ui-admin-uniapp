@@ -8,8 +8,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { AJ_REPORT_TYPE } from '../../utils/constants'
-import { buildShareLinkUrl, getAdminWebBaseUrl, useAdminWeb } from '../../utils/web'
+import { AJ_REPORT_TYPE, buildShareLinkUrl, getAdminWebBaseUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
 
 const props = defineProps<{
   modelValue: boolean
@@ -32,7 +31,7 @@ const loading = ref(false)
 const formData = ref({ validDays: undefined as number | undefined, passwordEnabled: false, password: '' })
 const formSchema = createFormSchema({
   validDays: [{ required: true, message: '有效期不能为空' }],
-  password: [{ pattern: /^[0-9a-z]{4,10}$/i, message: '4~10 位字母或数字' }], // 同后端 AjShareCreateReqVO.password
+  password: [{ pattern: /^[0-9a-z]{4,10}$/i, message: '4~10 位字母或数字' }],
 })
 const formRef = ref<FormInstance>()
 const result = ref<{ url: string, password: string, expireTime?: Date }>() // 创建结果

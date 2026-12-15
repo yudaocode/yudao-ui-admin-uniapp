@@ -47,15 +47,60 @@ export function isHtmlContent(content?: string) {
   return /<[a-z][\s\S]*>/i.test(content || '')
 }
 
+/** 连同内容一起剥离的可执行标签 */
+const UNSAFE_BLOCK_REGEX = /<(script|object|embed)\b[\s\S]*?<\/\1\s*>/gi
+/** 未闭合的可执行标签 */
+const UNSAFE_TAG_REGEX = /<\/?(?:script|object|embed)\b[^>]*>/gi
+/** 开始标签：标签名止于空白、/ 或 >，属性段从空白或 / 开始；属性值按引号整体匹配，值里的 > 不会截断标签 */
+const START_TAG_REGEX = /<([a-z][^\s/>]*)((?:[\s/](?:"[^"]*"|'[^']*'|[^"'>])*)?)>/gi
+/** 标签内的单个属性：名称加可选的值 */
+const ATTR_REGEX = /([^\s"'<>/=]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g
+/** 会被当作地址加载或跳转的属性 */
+const URL_ATTRS = new Set(['action', 'background', 'formaction', 'href', 'poster', 'src', 'xlink:href'])
+/** 允许内联展示的 data: 图片 */
+const SAFE_DATA_URL_REGEX = /^data:image\/(?:bmp|gif|jpe?g|png|webp)[;,]/
+
+/** 判断属性里的地址是否为脚本协议或非图片的 data: */
+function isUnsafeUrl(value: string) {
+  const decoded = value
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);?/g, (_, dec: string) => String.fromCharCode(Number(dec)))
+    .replace(/&colon;/gi, ':')
+  // 浏览器解析协议时会忽略空白和控制字符
+  const url = Array.from(decoded).filter(char => char.charCodeAt(0) > 32).join('').toLowerCase()
+  if (url.startsWith('javascript:') || url.startsWith('vbscript:')) {
+    return true
+  }
+  return url.startsWith('data:') && !SAFE_DATA_URL_REGEX.test(url)
+}
+
+/** 清理单个属性：去掉事件属性、srcdoc 和危险地址 */
+function sanitizeAttr(attr: string, name: string, valuePart?: string) {
+  const attrName = name.toLowerCase()
+  if (attrName.startsWith('on') || attrName === 'srcdoc') {
+    return ''
+  }
+  if (valuePart && URL_ATTRS.has(attrName)) {
+    const value = valuePart.replace(/^\s*=\s*/, '').replace(/^(["'])([\s\S]*)\1$/, '$2')
+    if (isUnsafeUrl(value)) {
+      return ''
+    }
+  }
+  return attr
+}
+
 /**
- * 富文本渲染前的轻量消毒：剥离 on* 事件属性与 javascript: 协议链接。
- * uniapp rich-text 已剥 script/style 标签，这里补齐 H5 端对事件属性的过滤。
+ * 富文本渲染前的轻量消毒：剥离 script、object、embed 标签，on* 事件属性（含不带引号的写法）、srcdoc，
+ * 以及地址属性里的 javascript:、vbscript: 和非图片 data: 协议；style、class 等展示属性原样保留。
+ * 这是黑名单式的兜底过滤，不能把外部内容当成可信 HTML。
  */
 export function sanitizeRichText(content: string) {
   return content
-    .replace(/\son\w+\s*=\s*"[^"]*"/gi, '')
-    .replace(/\son\w+\s*=\s*'[^']*'/gi, '')
-    .replace(/\s(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '')
+    .replace(UNSAFE_BLOCK_REGEX, '')
+    .replace(UNSAFE_TAG_REGEX, '')
+    .replace(START_TAG_REGEX, (_, name: string, attrs: string) => `<${name}${attrs.replace(ATTR_REGEX, sanitizeAttr)}>`)
+    // 引号不成对的残缺标签匹配不到上一步，再按属性兜底剥离事件属性
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
 }
 
 /** 生成彩色标签的 custom-style 字符串（wd-tag 的 customStyle 只接受字符串，传对象会拼成 [object Object]） */

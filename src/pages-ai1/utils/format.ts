@@ -220,12 +220,12 @@ export function getMusicTitle(title?: string | null) {
 
 /** 获取 MCP 传输方式名称 */
 export function getMcpTransportLabel(transport?: string) {
-  return AI_MCP_TRANSPORT_OPTIONS.find(item => item.value === transport)?.label || transport
+  return AI_MCP_TRANSPORT_OPTIONS.find(item => item.value === transport)?.label || transport || ''
 }
 
 /** 获得 MCP 服务地址：本地进程没有地址（启动命令在编辑表单回显）；地址由接口去除查询参数后返回 */
 export function formatMcpDisplayUrl(mcp: Partial<Pick<AiMcpRespVO, 'transport' | 'url'>>) {
-  return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : mcp.url
+  return mcp.transport === AiMcpTransportEnum.STDIO ? '本地进程' : (mcp.url ?? '')
 }
 
 // ========== 【思考配置】相关 ==========
@@ -301,7 +301,7 @@ export function formatSpeechSpeed(speed?: number) {
 export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
   const voices = SPEECH_PLATFORM_CONFIGS[speech.platform || '']?.voices || []
   const voice = voices.find(item => item.value === speech.voice)
-  return voice ? `${voice.name}（${voice.value}）` : speech.voice
+  return voice ? `${voice.name}（${voice.value}）` : (speech.voice ?? '')
 }
 
 // ========== 【语音识别】相关 ==========

@@ -12,7 +12,7 @@ export interface WotFormRule {
   required?: WotFormRuleRequired // 是否必填，支持函数处理新增/编辑等动态场景
   message?: WotFormRuleMessage // 错误提示
   type?: 'email' | 'mobile' | 'number' // 内置类型校验（'number' 可省，运行时即 number 会自动按数值范围）
-  min?: number // 最小值：数字值为数值下界，字符串/数组为长度下界（对齐 Element Plus）
+  min?: number // 最小值：数字值为数值下界，字符串/数组为长度下界
   max?: number // 最大值：数字值为数值上界，字符串/数组为长度上界
   pattern?: RegExp // 正则校验
   validator?: (value: unknown, model: Record<string, any>) => Promise<WotFormRuleValidatorResult> | WotFormRuleValidatorResult // 自定义校验，返回 false 或错误文案表示校验不通过

@@ -2,7 +2,8 @@
 import type { CardMessage, ConversationDO } from '@/pages-im/utils'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
-import { getClientConversationId, ImConversationType, ImMessageType, serializeMessage } from '@/pages-im/utils'
+import { getClientConversationId, serializeMessage } from '@/pages-im/utils'
+import { ImContentType, ImConversationType } from '@/utils/constants'
 import { useConversationStore } from '../../store/conversation-store'
 import { sendMessageToConversation } from '../../composables/use-message-sender'
 import ForwardPicker from '../forward-picker.vue'
@@ -38,7 +39,7 @@ async function handleConfirm(targets: ConversationDO[]) {
     try {
       const success = await sendMessageToConversation(
         target,
-        ImMessageType.CARD,
+        ImContentType.CARD,
         content,
       )
       if (!success) {
@@ -47,7 +48,7 @@ async function handleConfirm(targets: ConversationDO[]) {
       }
       if (leaveText && !await sendMessageToConversation(
         target,
-        ImMessageType.TEXT,
+        ImContentType.TEXT,
         leaveText,
       )) {
         failedNames.push(target.name || '未命名会话')

@@ -318,7 +318,7 @@ onMounted(() => {
             </view>
           </wd-form-item>
           <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_RECPT_STATUS" :value="formData.status" />
+            <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_RECEIPT_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea

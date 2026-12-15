@@ -1,4 +1,4 @@
-/** AJ 报表类型取值，与后端 AjReportTypeEnum 一致；展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
+/** AJ 报表类型取值；展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
 export const AJ_REPORT_TYPE = {
   DASHBOARD: 'screen',
   EXCEL: 'excel',
@@ -10,14 +10,14 @@ export const AJ_REPORT_TYPE = {
 /** 数据报表（文档域）的类型：Excel、Word、PDF */
 export const AJ_DOCUMENT_TYPES: string[] = [AJ_REPORT_TYPE.EXCEL, AJ_REPORT_TYPE.WORD, AJ_REPORT_TYPE.PDF]
 
-/** Excel 报表导出类型，与后端 AjExcelExportTypeEnum 一致 */
+/** Excel 报表导出类型 */
 export const AJ_EXCEL_EXPORT_TYPE = {
   EXCEL: 'excel',
   PDF: 'pdf',
   WORD: 'word',
 } as const
 
-/** 查看权限：与后端看表、取数接口的 hasAnyPermissions(query, design) 一致 */
+/** 查看权限：具备 query、design 任一权限即可看表、取数 */
 export const AJ_VIEW_PERMISSIONS = {
   DOCUMENT: ['report:aj:document:query', 'report:aj:document:design'],
   DASHBOARD: ['report:aj:dashboard:query', 'report:aj:dashboard:design'],
@@ -31,7 +31,7 @@ export const AJ_DESIGN_PERMISSIONS = {
   PRINT: ['report:aj:print:design'],
 }
 
-/** 管理权限：与后端各接口的 @PreAuthorize 一致；分享在后端按报表类型校验 */
+/** 管理权限：分享在后端按报表类型校验 */
 export const AJ_MANAGE_PERMISSIONS = {
   DOCUMENT: {
     create: 'report:aj:document:create', // 新增、复制
@@ -60,7 +60,7 @@ export const AJ_SHARE_PERMISSIONS = {
   DELETE: 'report:aj:share:delete',
 }
 
-/** 数据源、数据集权限：与后端 AjDataSourceController、AjDataSetController 一致 */
+/** 数据源、数据集权限 */
 export const AJ_DATA_PERMISSIONS = {
   SOURCE_QUERY: 'report:aj:data-source:query',
   SOURCE_DELETE: 'report:aj:data-source:delete',
@@ -71,23 +71,23 @@ export const AJ_DATA_PERMISSIONS = {
   SET_COPY: 'report:aj:data-set:copy',
 }
 
-/** 数据源连接项的输入框类型，与后端 AjDataSourceTypeRespVO.Field 的 inputType 一致 */
+/** 数据源连接项的输入框类型 */
 export const AJ_DATA_SOURCE_INPUT_TYPE = {
   TEXT: 'text',
   PASSWORD: 'password',
   TEXTAREA: 'textarea',
 } as const
 
-/** 报表可见范围，与后端 AjReportViewScopeEnum 一致：指定时创建人始终可见 */
+/** 报表可见范围：指定时创建人始终可见 */
 export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
 
-/** 报表编码允许的字符：英文字母、数字、下划线（同 Vue3 AJ_CODE_PATTERN） */
+/** 报表编码允许的字符：英文字母、数字、下划线 */
 export const AJ_CODE_PATTERN = /^\w+$/
 
-/** 打印模板编码允许的字符：字母、数字、下划线、点、短横线（同后端 AjPrintSaveReqVO） */
+/** 打印模板编码允许的字符：字母、数字、下划线、点、短横线 */
 export const AJ_PRINT_CODE_PATTERN = /^[\w.-]+$/
 
-/** Excel 查看设置里查询参数的控件类型，与 Vue3 AJ_EXCEL_PARAM_TYPE 一致 */
+/** Excel 查看设置里查询参数的控件类型 */
 export const AJ_EXCEL_PARAM_TYPE = {
   TEXT: 'text',
   NUMBER: 'number',

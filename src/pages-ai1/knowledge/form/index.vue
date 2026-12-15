@@ -10,18 +10,18 @@ import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/kn
 import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { AiModelTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
 import {
-  getDefaultDedupConfig,
-  getDefaultParseConfig,
-  getDefaultSearchConfig,
+  AiModelTypeEnum,
+  CommonStatusEnum,
+  DICT_TYPE,
   KnowledgeDedupStrategyEnum,
   KnowledgeFusionStrategyEnum,
   KnowledgeParseEngineEnum,
   KnowledgeRetrievalModeEnum,
-} from '../constants'
+} from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+import { getDefaultDedupConfig, getDefaultParseConfig, getDefaultSearchConfig } from '../constants'
 
 const props = defineProps<{
   id?: number | any

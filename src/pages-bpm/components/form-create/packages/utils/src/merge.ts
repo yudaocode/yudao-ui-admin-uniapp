@@ -1,4 +1,4 @@
-import { isObject } from './type'
+import { isPlainObject } from './type'
 
 export function deepMerge<T extends Record<string, any>>(...sources: Array<Partial<T> | undefined>): T {
   const target: Record<string, any> = {}
@@ -7,7 +7,7 @@ export function deepMerge<T extends Record<string, any>>(...sources: Array<Parti
       return
     }
     Object.entries(source).forEach(([key, value]) => {
-      if (isObject(value) && isObject(target[key])) {
+      if (isPlainObject(value) && isPlainObject(target[key])) {
         target[key] = deepMerge(target[key], value)
       } else if (Array.isArray(value)) {
         target[key] = [...value]

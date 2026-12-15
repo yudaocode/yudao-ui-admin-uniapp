@@ -9,12 +9,11 @@ import { computed, onMounted, ref } from 'vue'
 
 import { deleteKnowledgeMy, getKnowledgeMyPage, rebuildKnowledgeIndex } from '@/api/ai1/knowledge/knowledge'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/components/constants'
 
 import SearchForm from './modules/search-form.vue'
-import { KnowledgeRetrievalModeEnum, KnowledgeSearchIndexStatusEnum } from './constants'
 
 definePage({
   style: {

@@ -7,10 +7,8 @@ import {
   formatConversationTime,
   getFriendDisplayName,
   getMemberDisplayName,
-  ImConversationType,
-  ImMessageType,
-  isNormalMessage,
 } from '@/pages-im/utils'
+import { ImContentType, ImConversationType, isNormalMessage } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupRequestStore } from '../../store/group-request-store'
@@ -80,7 +78,7 @@ const contentText = computed(() => {
   if (hasDraft.value) {
     return props.conversation.draft?.plain
   }
-  if (props.conversation.lastMessageType === ImMessageType.RECALL) {
+  if (props.conversation.lastMessageType === ImContentType.RECALL) {
     return props.conversation.lastSelfSend
       ? '你撤回了一条消息'
       : `${getSenderName() || '对方'} 撤回了一条消息`

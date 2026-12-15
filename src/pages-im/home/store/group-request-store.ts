@@ -12,7 +12,7 @@ import {
   refuseGroupRequest as apiRefuseGroupRequest,
 } from '@/api/im/group/request'
 import { getDb, initDb, StorageKeys } from '../../utils/db'
-import { ImGroupRequestHandleResult } from '../../utils/constants'
+import { ImGroupRequestHandleResult } from '@/utils/constants'
 import { runIncrementalPull } from '../../utils/pull'
 import {
   enqueueResourceWrite,

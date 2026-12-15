@@ -138,7 +138,7 @@ function openInlineEditor(field: InlineField) {
   inlineVisible.value = true
 }
 
-/** 就地保存工作项属性（合并完整工作项提交，对齐 PC saveInlineWorkItem） */
+/** 就地保存工作项属性（合并完整工作项提交） */
 async function saveInlineField() {
   if (!detailData.value.id) {
     return

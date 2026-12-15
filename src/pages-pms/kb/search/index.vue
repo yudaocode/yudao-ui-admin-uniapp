@@ -156,7 +156,7 @@ function handleDetail(item: PmsKnowledgeDocumentRespVO) {
             </view>
             <dict-tag :type="DICT_TYPE.PMS_KNOWLEDGE_DOCUMENT_TYPE" :value="item.type" />
           </view>
-          <!-- 摘要关键词高亮（对齐 PC <mark>，先剥 HTML 再消毒注入） -->
+          <!-- 摘要关键词高亮（先剥 HTML 再消毒注入） -->
           <rich-text
             v-if="item.contentSummary"
             class="line-clamp-2 mb-12rpx text-26rpx text-[#999]"

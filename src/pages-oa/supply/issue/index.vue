@@ -96,7 +96,7 @@ definePage({
   },
 })
 
-/** 发放明细状态：与字典 oa_supply_item_status 一致 */
+/** 发放明细状态 */
 const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const
 
 const { hasAccessByCodes } = useAccess()

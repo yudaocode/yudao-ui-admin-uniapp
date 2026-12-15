@@ -105,7 +105,7 @@ const getTitle = computed(() => props.id ? '编辑笔记' : '新增笔记')
 const formLoading = ref(false) // 表单提交状态
 const formData = ref<Partial<Note>>({
   id: undefined,
-  type: OA_NOTE_TYPE.PRIVATE,
+  type: OA_NOTE_TYPE.MINE,
   priority: OA_PRIORITY.NORMAL,
   categoryId: props.categoryId ? parseId(props.categoryId) : undefined,
   title: '',
@@ -125,7 +125,7 @@ const formRef = ref<FormInstance>() // 表单组件引用
 const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
 const categoryOptions = computed(() => // 目录选择器选项
   categoryList.value.map(item => ({ label: item.name, value: item.id })))
-const priorityOptions = computed(() => // 笔记优先级只允许一般/重要，对齐后端 @Max(2)
+const priorityOptions = computed(() => // 笔记优先级只允许一般/重要
   getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(item => Number(item.value) <= OA_PRIORITY.IMPORTANT))
 
 /** 返回上一页 */

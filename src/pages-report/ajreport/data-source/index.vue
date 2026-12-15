@@ -9,7 +9,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ReportCard from '../components/report-card.vue'
-import { AJ_DATA_PERMISSIONS } from '../utils/constants'
+import { AJ_DATA_PERMISSIONS } from '@/pages-report/ajreport/utils'
 import SearchForm from './modules/search-form.vue'
 
 definePage({

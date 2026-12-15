@@ -1,7 +1,7 @@
 /**
  * AI 短剧 3D 导演：导演工程的文档结构、关键帧插值与校验，以及示例工程
  *
- * 与 PC 端读写同一份导演工程（/ai1/drama/canvas/get-director、save-director），结构与校验规则逐条对齐 PC 端；
+ * 与 PC 端读写同一份导演工程（/ai1/drama/canvas/get-director、save-director），结构与校验规则须保持兼容；
  * 移动端不引入 three：关节姿态的四元数插值按 three 的 XYZ 欧拉角顺序用纯数学实现，结果一致
  */
 import { newUuid } from '../canvas/canvas'
@@ -362,7 +362,7 @@ export function resizeDirector(doc: DirectorDocument, duration: number): Directo
   return next
 }
 
-/** 校验导演工程：与 PC 端、后端的约束一致；不通过时抛出错误 */
+/** 校验导演工程：不通过时抛出错误 */
 export function validateDirector(value: unknown): DirectorDocument {
   const doc = value as DirectorDocument
   const fail = (message: string): never => {
@@ -573,7 +573,7 @@ export function mirrorDirectorPose(pose: DirectorPose): DirectorPose {
   return next
 }
 
-// ========== 示例工程：与 PC 端一致，只在用户明确载入时使用 ==========
+// ========== 示例工程：只在用户明确载入时使用 ==========
 
 /** 走位示例 */
 export function sampleDirector(): DirectorDocument {
@@ -746,7 +746,7 @@ export function battleDirector(): DirectorDocument {
   return validateDirector(doc)
 }
 
-// ========== 移动端俯视图：对象在地面的占地尺寸（米），与 PC 端白模的几何一致 ==========
+// ========== 移动端俯视图：对象在地面的占地尺寸（米），取自 PC 端白模的几何 ==========
 
 const FOOTPRINTS: Record<DirectorKind, [number, number]> = {
   actor: [0.5, 0.4],

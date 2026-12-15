@@ -6,6 +6,7 @@ import type { AiModelRespVO } from '@/api/ai1/model/model'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
 
+import { getSelectedImageUrl } from '@/pages-ai1/utils'
 import { AiDramaStatusEnum, DICT_TYPE, getVideoModelCapability } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 
@@ -14,7 +15,6 @@ import {
   DRAMA_IMAGE_PURPOSES,
   getDramaCanvasDownstreamKinds,
   getDramaConnectionIssue,
-  getSelectedImageUrl,
 } from '../canvas'
 
 const props = defineProps<{
@@ -239,7 +239,7 @@ function preview(url: string) {
 </script>
 
 <template>
-  <!-- 节点编辑：对应 PC 端画布右侧的节点编辑，连线改为输入 / 下游列表 -->
+  <!-- 节点编辑：连线以输入 / 下游列表展示 -->
   <wd-popup
     :model-value="!!node"
     position="bottom"

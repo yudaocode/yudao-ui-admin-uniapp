@@ -1,6 +1,6 @@
 <!-- 数据报表查看页 -->
 <script lang="ts" setup>
-import type { AjParamGroup } from '../../utils/params'
+import type { AjParamGroup } from '@/pages-report/ajreport/utils'
 import type { AjDocumentFile } from '@/api/report/ajreport/document'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -11,10 +11,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
-import { AJ_DOCUMENT_TYPES, AJ_EXCEL_EXPORT_TYPE, AJ_REPORT_TYPE, AJ_VIEW_PERMISSIONS } from '../../utils/constants'
+import { AJ_DOCUMENT_TYPES, AJ_EXCEL_EXPORT_TYPE, AJ_REPORT_TYPE, AJ_VIEW_PERMISSIONS, buildParamGroups, buildSetParamText, cleanExpiredReportFiles, openReportFile, parseExcelParamConfigs, parseSetParam } from '@/pages-report/ajreport/utils'
 import QueryParamField from './modules/query-param-field.vue'
-import { cleanExpiredReportFiles, openReportFile } from '../../utils/file'
-import { buildParamGroups, buildSetParamText, parseExcelParamConfigs, parseSetParam } from '../../utils/params'
 
 const props = defineProps<{
   reportCode?: string

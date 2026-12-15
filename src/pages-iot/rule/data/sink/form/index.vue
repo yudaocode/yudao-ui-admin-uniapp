@@ -6,10 +6,10 @@ import type { DataSinkConfig, IotDataSinkRespVO, IotDataSinkSaveReqVO } from '@/
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
-import { createDataSink, getDataSink, IotDataSinkTypeEnum, updateDataSink } from '@/api/iot/rule/data/sink'
+import { createDataSink, getDataSink, updateDataSink } from '@/api/iot/rule/data/sink'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE, IOT_REDIS_DATA_STRUCTURE_OPTIONS, IotRedisDataStructureEnum } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, IOT_REDIS_DATA_STRUCTURE_OPTIONS, IotDataSinkTypeEnum, IotRedisDataStructureEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()

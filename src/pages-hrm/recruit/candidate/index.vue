@@ -504,6 +504,7 @@ async function handleBatchAction({ item }: { item: { value: string } }) {
     }
     const hasSuccess = await executeBatch(
       selectedIds.value.map(id => deleteRecruitCandidate(id)),
+      toast,
     )
     if (hasSuccess) {
       await handleBatchSuccess()

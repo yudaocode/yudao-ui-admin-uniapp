@@ -7,11 +7,10 @@ import {
   buildMergeMessagePayload,
   getClientConversationId,
   getMessageSummary,
-  ImConversationType,
-  ImMessageType,
   removeQuotePayload,
   serializeMessage,
 } from '@/pages-im/utils'
+import { ImContentType, ImConversationType } from '@/utils/constants'
 import { useConversationStore } from '../../../store/conversation-store'
 import { sendMessageToConversation } from '../../../composables/use-message-sender'
 import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'
@@ -103,7 +102,7 @@ async function forwardToTarget(target: ConversationDO) {
       return false
     }
     const payload = buildMergeMessagePayload(messages.value, sourceConversation)
-    success = await sendForwardMessage(target, ImMessageType.MERGE, serializeMessage(payload))
+    success = await sendForwardMessage(target, ImContentType.MERGE, serializeMessage(payload))
   } else {
     for (const message of messages.value) {
       success = await sendForwardMessage(target, message.type, removeQuotePayload(message.content))
@@ -117,7 +116,7 @@ async function forwardToTarget(target: ConversationDO) {
   }
   const leaveText = leaveMessage.value.trim()
   return leaveText
-    ? sendForwardMessage(target, ImMessageType.TEXT, leaveText)
+    ? sendForwardMessage(target, ImContentType.TEXT, leaveText)
     : true
 }
 

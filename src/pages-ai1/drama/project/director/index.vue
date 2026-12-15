@@ -170,7 +170,7 @@ async function persist(silent = false) {
     if (!silent) {
       toast.success('导演工程已保存')
     }
-    // 摘要写入画布中的预演节点（画布变为未保存，与 PC 端一致）
+    // 摘要写入画布中的预演节点（画布变为未保存）
     uni.$emit('ai1:drama:director-saved', {
       projectId,
       nodeId,
@@ -428,7 +428,7 @@ function handleMirrorPose() {
   }
 }
 
-/** 移动、复制关键帧：对应 PC 端时间轴拖动（按住 Alt 复制） */
+/** 移动、复制关键帧 */
 function handleMoveKey(from: number, to: number, copy: boolean) {
   const id = selected.value
   const moved = mutate((next) => {

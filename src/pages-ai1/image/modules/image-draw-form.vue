@@ -17,7 +17,7 @@ const props = defineProps<{
 }>()
 
 const toast = useToast()
-const negativePromptMax = 2000 // 与 AiImageDrawReqVO.negativePrompt 上限一致
+const negativePromptMax = 2000 // 反向提示词长度上限
 const formRef = ref<FormInstance>()
 const formData = ref<Record<string, any>>(buildInitialFormData()) // 表单数据：高级参数按模型能力动态出现
 const customSize = ref(false)

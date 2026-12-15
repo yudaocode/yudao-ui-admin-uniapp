@@ -1,5 +1,6 @@
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { isApp, isH5 } from '@uni-helper/uni-env'
+import { isPositiveId } from '@/utils/id'
 import { openUrl } from '@/utils/url'
 import { AJ_DOCUMENT_TYPES } from './constants'
 
@@ -28,9 +29,9 @@ export function buildDashboardUrl(page: 'viewer' | 'designer', reportCode: strin
   return buildAdminUrl(`/report/aj/dashboard/${page}`, `reportCode=${encodeURIComponent(reportCode)}`)
 }
 
-/** 打印模板查看页、设计器地址：按模板编号打开 */
+/** 打印模板查看页、设计器地址：按模板编号打开，编号无效时返回空 */
 export function buildPrintUrl(page: 'viewer' | 'designer', id: number): string {
-  return buildAdminUrl(`/report/aj/print/${page}`, `id=${Number(id)}`)
+  return isPositiveId(id) ? buildAdminUrl(`/report/aj/print/${page}`, `id=${id}`) : ''
 }
 
 /** 数据报表设计器地址：按类型、报表编码打开；只接受 Excel、Word、PDF */

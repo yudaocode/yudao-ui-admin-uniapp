@@ -1,5 +1,6 @@
 export * from './constants/biz-ai1-enum'
 export * from './constants/biz-bpm-enum'
+export * from './constants/biz-crm-enum'
 export * from './constants/biz-erp-enum'
 export * from './constants/biz-hrm-enum'
 export * from './constants/biz-im-enum'

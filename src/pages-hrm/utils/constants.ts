@@ -13,14 +13,14 @@ export const HrmBizType = {
 export type HrmRecruitCandidateStatusValue
   = (typeof HrmRecruitCandidateStatus)[keyof typeof HrmRecruitCandidateStatus]
 
-/** 招聘面试方式枚举（对齐字典 hrm_recruit_interview_type） */
+/** 招聘面试方式枚举 */
 export const HrmRecruitInterviewType = {
   ONSITE: 1, // 现场面试
   PHONE: 2, // 电话面试
   VIDEO: 3, // 视频面试
 } as const
 
-/** 招聘面试结果枚举（对齐后端 HrmRecruitInterviewResultEnum） */
+/** 招聘面试结果枚举 */
 export const HrmRecruitInterviewResult = {
   UNFINISHED: 1, // 未完成
   PASS: 2, // 通过
@@ -28,7 +28,7 @@ export const HrmRecruitInterviewResult = {
   CANCELED: 4, // 取消
 } as const
 
-/** 招聘职位状态枚举（对齐后端 HrmRecruitPostStatusEnum） */
+/** 招聘职位状态枚举 */
 export const HrmRecruitPostStatus = {
   STOPPED: 0, // 停止招聘
   RECRUITING: 1, // 招聘中
@@ -38,14 +38,14 @@ export const HrmRecruitPostStatus = {
 export type HrmRecruitPostStatusValue
   = (typeof HrmRecruitPostStatus)[keyof typeof HrmRecruitPostStatus]
 
-/** 招聘工作性质枚举（对齐 hrm_recruit_job_nature 字典） */
+/** 招聘工作性质枚举 */
 export const HrmRecruitJobNature = {
   FULL_TIME: 1, // 全职
   INTERNSHIP: 2, // 实习
   PART_TIME: 3, // 兼职
 } as const
 
-/** 招聘工作经验枚举（对齐 hrm_recruit_work_time 字典） */
+/** 招聘工作经验枚举 */
 export const HrmRecruitWorkTime = {
   UNLIMITED: 1, // 不限
   LESS_THAN_ONE_YEAR: 2, // 1 年以下
@@ -55,7 +55,7 @@ export const HrmRecruitWorkTime = {
   MORE_THAN_TEN_YEARS: 6, // 10 年以上
 } as const
 
-/** 招聘职位学历要求枚举（对齐 hrm_recruit_post_education 字典） */
+/** 招聘职位学历要求枚举 */
 export const HrmRecruitPostEducation = {
   UNLIMITED: 1, // 不限
   HIGH_SCHOOL_AND_ABOVE: 2, // 高中及以上
@@ -65,7 +65,7 @@ export const HrmRecruitPostEducation = {
   DOCTOR: 6, // 博士
 } as const
 
-/** 招聘候选人学历枚举（对齐 hrm_recruit_candidate_education 字典） */
+/** 招聘候选人学历枚举 */
 export const HrmRecruitCandidateEducation = {
   PRIMARY_SCHOOL: 1, // 小学
   JUNIOR_HIGH_SCHOOL: 2, // 初中
@@ -76,7 +76,7 @@ export const HrmRecruitCandidateEducation = {
   DOCTOR: 7, // 博士
 } as const
 
-/** 员工最高学历枚举（对齐 hrm_employee_education 字典） */
+/** 员工最高学历枚举 */
 export const HrmEmployeeEducation = {
   PRIMARY_SCHOOL: 1, // 小学
   JUNIOR_HIGH_SCHOOL: 2, // 初中
@@ -103,28 +103,28 @@ export const HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP: Readonly<Record<numbe
   [HrmRecruitCandidateEducation.DOCTOR]: HrmEmployeeEducation.DOCTOR,
 }
 
-/** 招聘薪资单位枚举（对齐 hrm_recruit_salary_unit 字典） */
+/** 招聘薪资单位枚举 */
 export const HrmRecruitSalaryUnit = {
   MONTH: 1, // 元/月
   YEAR: 2, // 元/年
 } as const
 
-/** 招聘紧急程度枚举（对齐 hrm_recruit_emergency_level 字典） */
+/** 招聘紧急程度枚举 */
 export const HrmRecruitEmergencyLevel = {
   URGENT: 1, // 紧急
   NORMAL: 2, // 一般
 } as const
 
-/** 薪资面议值（对齐后端 HrmRecruitPostDO.SALARY_NEGOTIABLE_VALUE） */
+/** 薪资面议值 */
 export const SALARY_NEGOTIABLE_VALUE = -1
 
-/** 薪资面议单位值（对齐后端 HrmRecruitPostDO.SALARY_NEGOTIABLE_UNIT_VALUE） */
+/** 薪资面议单位值 */
 export const SALARY_NEGOTIABLE_UNIT_VALUE = -1
 
-/** 年龄不限值（对齐后端 HrmRecruitPostDO.AGE_UNLIMITED_VALUE） */
+/** 年龄不限值 */
 export const AGE_UNLIMITED_VALUE = -1
 
-/** 员工入职状态枚举（对齐后端 HrmEmployeeEntryStatusEnum） */
+/** 员工入职状态枚举 */
 export const HrmEmployeeEntryStatus = {
   ACTIVE: 1, // 在职
   PENDING_ENTRY: 2, // 待入职
@@ -132,7 +132,7 @@ export const HrmEmployeeEntryStatus = {
   LEFT: 4, // 离职
 } as const
 
-/** 员工状态枚举（对齐后端 HrmEmployeeStatusEnum） */
+/** 员工状态枚举 */
 export const HrmEmployeeStatus = {
   REGULAR: 1, // 正式
   PROBATION: 2, // 试用
@@ -163,13 +163,13 @@ export const HRM_EMPLOYEE_NON_FORMAL_STATUSES = [
 /** 无试用期的月数 */
 export const HRM_EMPLOYEE_NO_PROBATION_MONTHS = 0
 
-/** 员工聘用形式枚举（对齐后端 HrmEmployeeTypeEnum） */
+/** 员工聘用形式枚举 */
 export const HrmEmployeeType = {
   FORMAL: 1, // 正式
   INFORMAL: 2, // 非正式
 } as const
 
-/** 员工异动类型枚举（对齐后端 HrmEmployeeChangeTypeEnum） */
+/** 员工异动类型枚举 */
 export const HrmEmployeeChangeType = {
   REGULAR: 4, // 转正
   TRANSFER: 5, // 调岗
@@ -189,7 +189,7 @@ export const HrmEmployeeChangeTypeOptions = [
   { label: '再入职', value: HrmEmployeeChangeType.REHIRE },
 ] as const
 
-/** 员工异动原因枚举（对齐后端 HrmEmployeeChangeReasonEnum） */
+/** 员工异动原因枚举 */
 export const HrmEmployeeChangeReason = {
   ORGANIZATION_ADJUSTMENT: 1, // 组织架构调整
   PERSONAL_APPLICATION: 2, // 个人申请
@@ -211,7 +211,7 @@ export const HrmEmployeeChangeReasonOptions = [
   { label: '不适应当前岗位', value: HrmEmployeeChangeReason.UNSUITABLE_POSITION },
 ] as const
 
-/** 员工离职类型枚举（对齐后端 HrmEmployeeQuitTypeEnum） */
+/** 员工离职类型枚举 */
 export const HrmEmployeeQuitType = {
   VOLUNTARY: 1, // 主动离职
   INVOLUNTARY: 2, // 被动离职
@@ -225,7 +225,7 @@ export const HrmEmployeeQuitTypeOptions = [
   { label: '退休', value: HrmEmployeeQuitType.RETIREMENT },
 ] as const
 
-/** 员工离职原因枚举（对齐后端 HrmEmployeeQuitReasonEnum） */
+/** 员工离职原因枚举 */
 export const HrmEmployeeQuitReason = {
   FAMILY: 1, // 家庭原因
   HEALTH: 2, // 身体原因
@@ -265,7 +265,7 @@ export const HrmEmployeeQuitReasonOptions = [
   { label: '其他原因', value: HrmEmployeeQuitReason.OTHER_INVOLUNTARY_REASON, quitType: HrmEmployeeQuitType.INVOLUNTARY },
 ] as const
 
-/** 员工证件类型枚举（对齐后端 HrmEmployeeIdTypeEnum） */
+/** 员工证件类型枚举 */
 export const HrmEmployeeIdType = {
   ID_CARD: 1, // 身份证
   HONG_KONG_MACAO_PASS: 2, // 港澳通行证
@@ -347,7 +347,7 @@ export const HrmEmployeeTeachingMethodOptions = [
   { label: '其他', value: HrmEmployeeTeachingMethod.OTHER },
 ] as const
 
-/** 员工材料附件类型枚举（对齐后端 HrmEmployeeFileTypeEnum） */
+/** 员工材料附件类型枚举 */
 export const HrmEmployeeFileType = {
   ID_CARD_ORIGINAL: 11, // 身份证原件照片
   EDUCATION_CERTIFICATE: 12, // 学历证明
@@ -408,24 +408,24 @@ export const HrmEmployeeFileGroups = [
   },
 ] as const
 
-/** 系统用户性别（对齐字典 system_user_sex） */
+/** 系统用户性别 */
 export const SYSTEM_USER_SEX_UNKNOWN = 0 // 未知（表单选项需过滤）
 export const SYSTEM_USER_SEX_MALE = 1 // 男
 export const SYSTEM_USER_SEX_FEMALE = 2 // 女
 
-/** 考勤打卡来源（对齐后端 HrmAttendanceClockSourceEnum） */
+/** 考勤打卡来源 */
 export const HrmAttendanceClockSource = {
   MOBILE: 1, // 手机端
   MANUAL: 2, // 手工录入
 } as const
 
-/** 考勤打卡类型（对齐后端 HrmAttendanceClockTypeEnum） */
+/** 考勤打卡类型 */
 export const HrmAttendanceClockType = {
   ON_DUTY: 1, // 上班打卡
   OFF_DUTY: 2, // 下班打卡
 } as const
 
-/** 员工端打卡按钮状态（对齐后端 HrmAttendanceClockButtonStatusEnum） */
+/** 员工端打卡按钮状态 */
 export const HrmAttendanceClockButtonStatus = {
   NOT_YET: 0, // 未到时间，不可打卡
   NORMAL: 1, // 正常打卡
@@ -434,25 +434,25 @@ export const HrmAttendanceClockButtonStatus = {
   EARLY: 4, // 早退打卡
 } as const
 
-/** 考勤节假日类型（对齐后端 HrmAttendanceHolidayTypeEnum） */
+/** 考勤节假日类型 */
 export const HrmAttendanceHolidayType = {
   WORK: 1, // 上班
   REST: 2, // 休息
 } as const
 
-/** 考勤迟到早退扣款方式（对齐后端 HrmAttendanceLateEarlyDeductMethodEnum） */
+/** 考勤迟到早退扣款方式 */
 export const HrmAttendanceLateEarlyDeductMethod = {
   FIXED_MONTH: 1, // 每月固定扣款
   BY_MINUTE: 2, // 按分钟扣款
   BY_COUNT: 3, // 按次数扣款
 } as const
 
-/** 考勤旷工扣款方式（对齐后端 HrmAttendanceAbsenteeismDeductMethodEnum） */
+/** 考勤旷工扣款方式 */
 export const HrmAttendanceAbsenteeismDeductMethod = {
   BY_DAY: 1, // 按旷工天数扣款
 } as const
 
-/** 考勤缺卡扣款方式（对齐后端 HrmAttendanceMisscardDeductMethodEnum） */
+/** 考勤缺卡扣款方式 */
 export const HrmAttendanceMisscardDeductMethod = {
   BY_COUNT: 1, // 按缺卡次数扣款
 } as const
@@ -517,20 +517,20 @@ export const HrmInsuranceEmployeeStatus = {
   NORMAL: 1, // 正常参保
 } as const
 
-/** 薪资组默认月计薪天数（对齐后端 HrmSalaryGroupDO.DEFAULT_SALARY_STANDARD） */
+/** 薪资组默认月计薪天数 */
 export const HRM_SALARY_GROUP_DEFAULT_STANDARD = 21.75
 
-/** 薪资组默认调薪规则展示文案（对齐 PC 表单只读说明） */
+/** 薪资组默认调薪规则展示文案 */
 export const HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL = '按转正、调薪生效日前后的工资混合计算'
 
-/** 薪资计税类型枚举（对齐后端 HrmSalaryTaxTypeEnum） */
+/** 薪资计税类型枚举 */
 export const HrmSalaryTaxType = {
   SALARY: 1, // 工资薪金所得税
   REMUNERATION: 2, // 劳务报酬所得税
   NONE: 3, // 不计税
 } as const
 
-/** 薪资计税周期类型枚举（对齐后端 HrmSalaryTaxCycleTypeEnum） */
+/** 薪资计税周期类型枚举 */
 export const HrmSalaryTaxCycleType = {
   DECEMBER_TO_NOVEMBER: 1, // 上年 12 月至本年 11 月
   JANUARY_TO_DECEMBER: 2, // 本年 1 月至 12 月
@@ -548,7 +548,7 @@ export const HrmSalaryTaxCycleTypeOptions = [
   },
 ] as const
 
-/** 薪资对应社保月份类型枚举（对齐后端 HrmSalarySocialSecurityMonthTypeEnum） */
+/** 薪资对应社保月份类型枚举 */
 export const HrmSalarySocialSecurityMonthType = {
   PREVIOUS_MONTH: 0, // 上月
   CURRENT_MONTH: 1, // 当月
@@ -562,7 +562,7 @@ export const HrmSalarySocialSecurityMonthTypeOptions = [
   { label: '次月', value: HrmSalarySocialSecurityMonthType.NEXT_MONTH },
 ] as const
 
-/** 工资表员工异动分类（对齐后端 HrmSalaryEmployeeChangeTypeEnum） */
+/** 工资表员工异动分类 */
 export const HrmSalaryEmployeeChangeType = {
   ALL: 0, // 计薪人数
   ENTRY: 1, // 新入职
@@ -571,7 +571,7 @@ export const HrmSalaryEmployeeChangeType = {
   TRANSFER: 4, // 调岗
 } as const
 
-/** 工资表状态（对齐后端 HrmSalaryConstants） */
+/** 工资表状态 */
 export const HrmSalaryMonthStatus = {
   UNCOMPUTED: 5, // 未核算
   HISTORY: 10, // 已归档
@@ -584,7 +584,7 @@ export const HrmSalaryRecordType = {
   CHANGE: 2, // 调薪
 } as const
 
-/** 定薪调薪原因（对齐后端 HrmSalaryChangeReasonEnum） */
+/** 定薪调薪原因 */
 export const HrmSalaryChangeReason = {
   ENTRY_SALARY: 0, // 入职定薪
   ENTRY_CONFIRM: 1, // 入职核定
@@ -597,7 +597,7 @@ export const HrmSalaryChangeReason = {
   OTHER: 8, // 其他
 } as const
 
-/** 批量调薪方式（对齐后端 HrmSalaryBatchAdjustTypeEnum） */
+/** 批量调薪方式 */
 export const HrmSalaryBatchAdjustType = {
   PERCENT: 1, // 按比例
   AMOUNT: 2, // 按金额
@@ -616,7 +616,7 @@ export const HrmSalaryOptionCategoryCode = {
   BASIC_SALARY: 10, // 基本工资
 } as const
 
-/** 薪资项类型（对齐后端 HrmSalaryOptionTypeEnum） */
+/** 薪资项类型 */
 export const HrmSalaryOptionType = {
   MINUS: 0, // 减项
   ADD: 1, // 加项
@@ -630,7 +630,7 @@ export const HrmSalaryOptionTypeOptions = [
   { label: '计算项', value: HrmSalaryOptionType.CALCULATED },
 ] as const
 
-/** 预置薪资项编码（对齐后端 HrmSalaryOptionCodeEnum） */
+/** 预置薪资项编码 */
 export const HrmSalaryOptionCode = {
   EXPECTED_PAY: 210101, // 应发工资
   TAXABLE: 220101, // 应税工资
@@ -658,7 +658,7 @@ export const HRM_SALARY_COMPUTED_OPTION_CODES = new Set<number>([
   HrmSalaryOptionCode.CURRENT_CUMULATIVE_TAX,
 ])
 
-/** 绩效计划状态（对齐后端 HrmPerformancePlanStatusEnum） */
+/** 绩效计划状态 */
 export const HrmPerformancePlanStatus = {
   DRAFT: 1, // 草稿
   NOT_STARTED: 2, // 未开始
@@ -667,13 +667,13 @@ export const HrmPerformancePlanStatus = {
   TERMINATED: 5, // 已终止
 } as const
 
-/** 绩效申诉超期处理动作（对齐后端 HrmPerformanceAppealTimeoutActionEnum） */
+/** 绩效申诉超期处理动作 */
 export const HrmPerformanceAppealTimeoutAction = {
   REJECT: 1, // 自动拒绝
   APPROVE: 2, // 自动通过
 } as const
 
-/** 绩效考核周期类型（对齐后端 HrmPerformanceCycleTypeEnum） */
+/** 绩效考核周期类型 */
 export const HrmPerformanceCycleType = {
   MONTH: 1, // 月度
   QUARTER: 2, // 季度
@@ -693,29 +693,29 @@ export const HrmPerformanceCycleTypeOptions = [
   { label: '其他', value: HrmPerformanceCycleType.OTHER },
 ] as const
 
-/** 绩效考核范围类型（对齐后端 HrmPerformancePlanScopeTypeEnum） */
+/** 绩效考核范围类型 */
 export const HrmPerformancePlanScopeType = {
   EMPLOYEE_DEPT: 1, // 员工部门
   EMPLOYMENT: 2, // 聘用形式
 } as const
 
-/** 绩效指标制定类型（对齐后端 HrmPerformanceQuotaSettingTypeEnum） */
+/** 绩效指标制定类型 */
 export const HrmPerformanceQuotaSettingType = {
   SYSTEM: 1, // 系统制定
   EMPLOYEE: 2, // 员工制定
 } as const
 
-/** 绩效总分计算方式（对齐后端 HrmPerformanceScoreCalculationEnum） */
+/** 绩效总分计算方式 */
 export const HrmPerformanceScoreCalculation = {
   WEIGHTED: 1, // 加权计算
 } as const
 
-/** 绩效评分上限类型（对齐后端 HrmPerformanceUpperLimitTypeEnum） */
+/** 绩效评分上限类型 */
 export const HrmPerformanceUpperLimitType = {
   UNIFIED: 1, // 统一上限
 } as const
 
-/** 绩效评分人类型（对齐后端 HrmPerformanceRaterTypeEnum） */
+/** 绩效评分人类型 */
 export const HrmPerformanceRaterType = {
   SUPERIOR: 1, // 上级
   DEPT_LEADER: 2, // 部门负责人
@@ -739,19 +739,19 @@ export const HrmPerformanceRaterTypeOptions = [
 /** 绩效评分人最大层级 */
 export const HRM_PERFORMANCE_RATER_MAX_LEVEL = 10
 
-/** 绩效评分方式（对齐后端 HrmPerformanceReviewScoringTypeEnum） */
+/** 绩效评分方式 */
 export const HrmPerformanceReviewScoringType = {
   QUOTA: 1, // 按指标评分
   TOTAL: 2, // 按总分评分
 } as const
 
-/** 绩效评分内容可见范围（对齐后端 HrmPerformanceReviewVisibleContentEnum） */
+/** 绩效评分内容可见范围 */
 export const HrmPerformanceReviewVisibleContent = {
   SELF: 1, // 仅自己
   ALL: 2, // 全部评分
 } as const
 
-/** 绩效指标类型（对齐后端 HrmPerformanceQuotaTypeEnum） */
+/** 绩效指标类型 */
 export const HrmPerformanceQuotaType = {
   PERFORMANCE: 1, // 业绩指标
   BEHAVIOR: 2, // 行为态度指标
@@ -763,7 +763,7 @@ export const HrmPerformanceQuotaScoreType = {
   COMPLETION_RATE: 2, // 完成率
 } as const
 
-/** 员工绩效考核阶段状态（对齐后端 HrmPerformanceAssessmentStageStatusEnum） */
+/** 员工绩效考核阶段状态 */
 export const HrmPerformanceAssessmentStageStatus = {
   NOT_PROCESSED: 0, // 未处理
   PROCESSED: 1, // 已处理
@@ -773,7 +773,7 @@ export const HrmPerformanceAssessmentStageStatus = {
   APPEALED: 5, // 已申诉
 } as const
 
-/** 绩效业务阶段类型（对齐后端 HrmPerformanceStageTypeEnum） */
+/** 绩效业务阶段类型 */
 export const HrmPerformanceStageType = {
   NOT_STARTED: 0, // 未开始
   FILL_QUOTA: 1, // 员工填写
@@ -788,7 +788,7 @@ export const HrmPerformanceStageType = {
   END: 10, // 结束
 } as const
 
-/** 绩效申诉状态（对齐后端 HrmPerformanceAppealStatusEnum） */
+/** 绩效申诉状态 */
 export const HrmPerformanceAppealStatus = {
   NONE: 0, // 无申诉
   PENDING: 1, // 待处理
@@ -797,19 +797,19 @@ export const HrmPerformanceAppealStatus = {
   CANCEL: 4, // 已取消
 } as const
 
-/** 绩效确认结果（对齐后端 HrmPerformanceConfirmationResultEnum） */
+/** 绩效确认结果 */
 export const HrmPerformanceConfirmationResult = {
   REJECT: 0, // 驳回
   PASS: 1, // 通过
 } as const
 
-/** 工资条排序字段类型（对齐 Wukong QuerySalarySlipListBO） */
+/** 工资条排序字段类型 */
 export const HrmSalarySlipOrderType = {
   SEND_TIME: 1, // 发放时间
   REAL_PAY_SALARY: 2, // 实发工资
 } as const
 
-/** 工资条排序方向（对齐 Wukong QuerySalarySlipListBO） */
+/** 工资条排序方向 */
 export const HrmSalarySlipOrder = {
   DESC: 1, // 降序
   ASC: 2, // 升序

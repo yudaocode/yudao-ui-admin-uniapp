@@ -113,7 +113,7 @@ const templates = ref<SalarySlipTemplate[]>([]) // 模板列表
 const templateId = ref<number>() // 选中模板
 const hideEmpty = ref(true) // 隐藏空工资项
 const selectedIds = ref<number[]>([]) // 已选员工
-const queryParams = ref({ // 待发筛选，默认未发送对齐 PC
+const queryParams = ref({ // 待发筛选，默认未发送
   sent: false as boolean | undefined,
 })
 

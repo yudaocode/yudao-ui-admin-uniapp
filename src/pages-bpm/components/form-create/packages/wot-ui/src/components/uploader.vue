@@ -1,6 +1,6 @@
 <template>
   <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <!-- 统一复用封装的 yd-upload 三件套，与静态表单保持同一套组件（对齐 PC + element-plus 的做法） -->
+    <!-- 统一复用封装的 yd-upload 三件套，与静态表单保持同一套组件 -->
     <yd-upload-img
       v-if="isImage && single"
       :model-value="singleValue"
@@ -64,7 +64,7 @@ const emit = defineEmits<{
 
 const DEFAULT_MAX_NUMBER = 5 // 多文件、多图的数量默认值，与设计器一致
 
-// ===== rule → 组件 props 的映射：组件类型 FileUpload / ImageUpload / ImagesUpload，属性 accept / maxSize / maxNumber 与 PC 一致 =====
+// ===== rule → 组件 props 的映射：组件类型 FileUpload / ImageUpload / ImagesUpload，属性 accept / maxSize / maxNumber =====
 const isImage = computed(() => props.rule.type === 'ImageUpload' || props.rule.type === 'ImagesUpload')
 const configuredLimit = computed(() => {
   const maxNumber = props.rule.props?.maxNumber

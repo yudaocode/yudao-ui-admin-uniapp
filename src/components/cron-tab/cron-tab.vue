@@ -39,7 +39,7 @@ const options = computed(() => [
   { text: '每周星期日零点', value: '0 0 0 ? * 1' },
   ...props.shortcuts,
   { text: '自定义', value: 'custom' },
-]) // 生成器选项，与 PC 端相同
+]) // 生成器选项
 const actions = computed(() => options.value.map(item => ({
   name: item.text,
   description: item.value === 'custom' ? undefined : item.value,
@@ -66,7 +66,7 @@ const cronValue = reactive<Record<CronFieldKey, CronItem>>({
   month: createItem(1, 1),
   week: { type: '5', range: { start: '2', end: '3' }, loop: { start: 1, end: '2' }, last: '2', appoint: [] },
   year: createItem(currentYear, currentYear, '-1'),
-}) // 各时间单位的生成器状态，默认值与 PC 端相同
+}) // 各时间单位的生成器状态
 const weekOptions = [
   { value: '1', label: '周日' },
   { value: '2', label: '周一' },
@@ -115,7 +115,7 @@ const fields = [
   { key: 'month', label: '月', min: 1, max: 12, loopMax: 12, loopStart: '月开始，每', loopEnd: '月执行一次', types: typeOptions.base, appoints: getRange(1, 12) },
   { key: 'week', label: '周', min: 1, max: 7, loopMax: 7, loopStart: '', loopEnd: '', types: typeOptions.week, appoints: [] },
   { key: 'year', label: '年', min: 1970, max: MAX_YEAR, loopMax: Number.MAX_SAFE_INTEGER, loopStart: '年开始，每', loopEnd: '年执行一次', types: typeOptions.year, appoints: getRange(currentYear, currentYear + 10) },
-] as const // 各时间单位的取值范围（与 PC 端、Quartz 一致：间隔可为 0，年份 1970 到今年 +100，年份间隔不限）、文案和可选值
+] as const // 各时间单位的取值范围（与 Quartz 一致：间隔可为 0，年份 1970 到今年 +100，年份间隔不限）、文案和可选值
 const weekAppointOptions = computed(() => [
   ...weekOptions,
   ...cronValue.week.appoint
@@ -128,7 +128,7 @@ const expression = computed(() => {
   return year ? `${parts.join(' ')} ${year}` : parts.join(' ')
 }) // 生成器当前产出的表达式
 
-/** 生成单个时间单位的表达式片段，规则与 PC 端相同 */
+/** 生成单个时间单位的表达式片段 */
 function formatField(key: CronFieldKey): string {
   const item = cronValue[key]
   const empty = key === 'year' ? '' : '*'

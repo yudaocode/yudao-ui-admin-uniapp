@@ -80,3 +80,12 @@ export function formatCallDuration(seconds?: number) {
     ? `${hours}:${pad(minutes)}:${pad(remainSeconds)}`
     : `${pad(minutes)}:${pad(remainSeconds)}`
 }
+
+/** 接通到结束的通话时长；任一时间缺失、无法解析或时长不足 1 秒时返回空串 */
+export function resolveCallDuration(acceptTime?: Date | number | string, endTime?: Date | number | string) {
+  if (!acceptTime || !endTime) {
+    return ''
+  }
+  const seconds = Math.floor((new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000)
+  return seconds > 0 ? formatCallDuration(seconds) : ''
+}

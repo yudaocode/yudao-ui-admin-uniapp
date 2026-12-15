@@ -94,7 +94,8 @@ export const MESSAGE_MEDIA_MAX_BYTES = MESSAGE_FILE_MAX_MB * 1024 * 1024
 const MESSAGE_VOICE_MAX_MB = 5
 export const MESSAGE_VOICE_MAX_BYTES = MESSAGE_VOICE_MAX_MB * 1024 * 1024
 
-export const DANGEROUS_FILE_EXTENSIONS = [ // 禁止发送的危险文件扩展名
+/** 禁止发送的危险文件扩展名 */
+export const DANGEROUS_FILE_EXTENSIONS = [
   'exe',
   'bat',
   'cmd',

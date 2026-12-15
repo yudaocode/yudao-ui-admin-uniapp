@@ -120,6 +120,7 @@ async function handleSubmit() {
         eliminate: '长期未跟进',
         remark: `状态持续 ${formData.value.days} 天，由一键清理操作淘汰`,
       })),
+      toast,
     )
     if (!hasSuccess) {
       return

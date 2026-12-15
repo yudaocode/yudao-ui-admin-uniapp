@@ -4,13 +4,11 @@ import { computed, ref } from 'vue'
 import { getActiveCall } from '@/api/im/rtc'
 import { useUserStore } from '@/store/user'
 import {
-  CommonStatusEnum,
   getFriendDisplayName,
   getGroupDisplayName,
-  ImConversationType,
-  ImGroupMemberRole,
   isGroupQuit,
 } from '@/pages-im/utils'
+import { CommonStatusEnum, ImConversationType, ImGroupMemberRole } from '@/utils/constants'
 import { useChannelStore } from '../store/channel-store'
 import { useConversationStore } from '../store/conversation-store'
 import { useFriendStore } from '../store/friend-store'

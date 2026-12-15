@@ -3,9 +3,8 @@ import { computed, reactive, ref } from 'vue'
 
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
-import { AiSpeechStatusLabels } from '@/pages-ai1/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AiSpeechStatusLabels, DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{

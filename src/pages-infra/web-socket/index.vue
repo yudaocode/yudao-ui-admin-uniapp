@@ -51,7 +51,7 @@ interface Message {
   type?: 'single' | 'group' | 'notice' | 'system' // single、group、notice 为业务消息；system 为连接、关闭、异常等系统消息
   userId?: string
 }
-const FILTER_OPTIONS = ['全部', '业务', '系统'] // 消息筛选，与 Vue3、Vben 的事件流语义一致
+const FILTER_OPTIONS = ['全部', '业务', '系统'] // 消息筛选
 const messageList = ref<Message[]>([])
 const filter = ref('全部')
 const businessCount = computed(() => messageList.value.filter(msg => msg.type !== 'system').length) // 业务消息数量

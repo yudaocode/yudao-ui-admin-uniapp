@@ -7,18 +7,16 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import {
-  BizTypeEnum,
   createPermission,
   deletePermissionList,
   deleteSelfPermission,
   getPermissionList,
-  PermissionLevelEnum,
   updatePermission,
 } from '@/api/crm/permission'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { useUserStore } from '@/store/user'
-import { DICT_TYPE } from '@/utils/constants'
+import { BizTypeEnum, DICT_TYPE, PermissionLevelEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 

@@ -18,13 +18,13 @@ import {
   StorageKeys,
 } from '../../utils/db'
 import {
+  ImContentType,
   ImConversationType,
   ImMessageReceiptStatus,
   ImMessageStatus,
-  ImMessageType,
   isFriendChatTip,
-  isFriendNotification,
-} from '../../utils/constants'
+} from '@/utils/constants'
+import { isFriendNotification } from '../../utils/constants'
 import { maxImId, runMinIdPull } from '../../utils/pull'
 import { MESSAGE_GROUP_PULL_SIZE, MESSAGE_PRIVATE_PULL_SIZE } from '../../utils/config'
 import {
@@ -287,21 +287,28 @@ export const useMessageStore = defineStore('imMessageStore', () => {
         ? MESSAGE_PRIVATE_PULL_SIZE
         : MESSAGE_GROUP_PULL_SIZE,
       fetchPage: ({ minId }) => fetchPage(minId),
+      isActive: () => {
+        try {
+          return getDb() === db
+        } catch {
+          return false
+        }
+      },
       applyPage: async (list, nextMinId) => {
         const candidates = list
-          .filter(item => item.type !== ImMessageType.RECALL)
+          .filter(item => item.type !== ImContentType.RECALL)
           .filter((item) => {
             if (conversationType === ImConversationType.PRIVATE && isFriendNotification(item.type)) {
               return isFriendChatTip(item.type)
             }
             if (conversationType === ImConversationType.GROUP) {
-              return item.type !== ImMessageType.GROUP_MEMBER_SETTING_UPDATE
-                && item.type !== ImMessageType.GROUP_MEMBER_NICKNAME_UPDATE
+              return item.type !== ImContentType.GROUP_MEMBER_SETTING_UPDATE
+                && item.type !== ImContentType.GROUP_MEMBER_NICKNAME_UPDATE
             }
             return true
           })
           .map(item => mapper(item, currentUserId))
-        const recallSignals = list.filter(item => item.type === ImMessageType.RECALL)
+        const recallSignals = list.filter(item => item.type === ImContentType.RECALL)
         const conversationIds = [
           ...candidates.map(item => item.clientConversationId),
           ...recallSignals.map(item => mapper(item, currentUserId).clientConversationId),
@@ -347,7 +354,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
               || (!!candidate.id && terminal.recalled.has(`id:${candidate.id}`))) {
               messages.push(mergeMessageState(stored, {
                 ...candidate,
-                type: ImMessageType.RECALL,
+                type: ImContentType.RECALL,
                 content: '',
                 status: ImMessageStatus.RECALL,
               }))
@@ -379,7 +386,7 @@ export const useMessageStore = defineStore('imMessageStore', () => {
             if (original) {
               await db.put<MessageDO>('messages', {
                 ...original,
-                type: ImMessageType.RECALL,
+                type: ImContentType.RECALL,
                 content: '',
                 status: ImMessageStatus.RECALL,
               })

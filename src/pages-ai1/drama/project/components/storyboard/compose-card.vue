@@ -39,7 +39,7 @@ const transitions = [
   { label: '溶解', value: 1 },
   { label: '黑场淡入淡出', value: 2 },
   { label: '滑动', value: 3 },
-] // 转场类型，与后端 AiDramaTransitionTypeEnum 一致
+] // 转场类型
 const aspectColumns = AI_DRAMA_ASPECT_RATIOS.map(item => ({ label: item, value: item }))
 
 const project = computed(() => props.detail.project)
