@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { createDraft, createEmptyNewsItem, updateDraft } from '@/api/mp/draft'
 import MaterialPicker from '@/pages-mp/material/components/material-picker.vue'
-import { useMaterialUpload } from '@/pages-mp/utils/upload'
+import { useMaterialUpload } from '@/pages-mp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'

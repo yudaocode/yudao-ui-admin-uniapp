@@ -10,7 +10,7 @@ import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
 import AccountPicker from '@/components/mp-select/account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import MediaPreview from '@/pages-mp/components/media-preview.vue'
-import { useMaterialUpload } from '@/pages-mp/utils/upload'
+import { useMaterialUpload } from '@/pages-mp/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
