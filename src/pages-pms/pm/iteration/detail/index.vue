@@ -18,11 +18,10 @@ import {
 import { getProject } from '@/api/pms/pm/project'
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
 import {
-  getIterationStatusName,
   PmsIterationStatus,
   PmsProjectStatus,
   PmsProjectType,
@@ -389,7 +388,7 @@ onUnload(() => {
           <wd-cell-group border title="迭代信息">
             <wd-cell
               title="状态"
-              :value="getIterationStatusName(iteration.status)"
+              :value="getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)"
             />
             <wd-cell
               title="负责人"

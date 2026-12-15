@@ -20,13 +20,10 @@ import {
   updateWorkItemPlanningSort,
 } from '@/api/pms/pm/workitem'
 import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
 import {
-  getIterationStatusName,
   getPriorityColor,
-  getPriorityName,
-  getWorkItemTypeName,
   PmsIterationStatus,
   PmsProjectType,
   PmsWorkItemDefectType,
@@ -559,7 +556,7 @@ defineExpose({ reload: getPlanningData })
             <view class="flex items-center gap-16rpx text-24rpx text-[#999]">
               <text :style="{ color: getPriorityColor(item.priority) }">
                 {{
-                  getPriorityName(item.priority)
+                  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority)
                 }}
               </text>
               <text>{{ item.statusName }}</text>
@@ -589,7 +586,7 @@ defineExpose({ reload: getPlanningData })
               <view
                 class="flex items-center justify-center rounded-8rpx bg-[#f7f8fa] p-12rpx text-26rpx text-[#333]"
               >
-                {{ getWorkItemTypeName(backlogDraft.type) }}
+                {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, backlogDraft.type) }}
                 <wd-icon name="arrow-down" size="24rpx" />
               </view>
             </view>
@@ -659,7 +656,7 @@ defineExpose({ reload: getPlanningData })
               "
               plain
             >
-              {{ getIterationStatusName(iteration.status) }}
+              {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status) }}
             </wd-tag>
             <wd-icon
               v-if="editable"
@@ -704,7 +701,7 @@ defineExpose({ reload: getPlanningData })
               <view class="flex items-center gap-16rpx text-24rpx text-[#999]">
                 <text :style="{ color: getPriorityColor(item.priority) }">
                   {{
-                    getPriorityName(item.priority)
+                    getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority)
                   }}
                 </text>
                 <text>{{ item.statusName }}</text>
@@ -746,7 +743,8 @@ defineExpose({ reload: getPlanningData })
                   class="flex items-center justify-center rounded-8rpx bg-[#f7f8fa] p-12rpx text-26rpx text-[#333]"
                 >
                   {{
-                    getWorkItemTypeName(
+                    getDictLabel(
+                      DICT_TYPE.PMS_WORK_ITEM_TYPE,
                       iterationDrafts[iteration.id]?.type
                         || PmsWorkItemType.TASK,
                     )

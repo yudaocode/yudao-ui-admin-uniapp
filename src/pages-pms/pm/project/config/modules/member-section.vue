@@ -14,8 +14,8 @@ import {
 } from '@/api/pms/pm/project/member'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { formatProjectMemberLevel, PmsProjectMemberLevel } from '@/pages-pms/pm/utils'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { PmsProjectMemberLevel } from '@/pages-pms/pm/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
@@ -166,7 +166,7 @@ onMounted(() => {
               </wd-tag>
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ formatProjectMemberLevel(item.level) }}
+              {{ getDictLabel(DICT_TYPE.PMS_PROJECT_MEMBER_LEVEL, item.level) }}
             </view>
           </view>
         </view>

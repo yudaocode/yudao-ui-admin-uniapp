@@ -8,11 +8,11 @@ import { computed, onMounted, ref } from 'vue'
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getProjectOverview } from '@/api/pms/pm/project'
 import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
 import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
 import {
   formatProjectCompletionRate,
-  getIterationStatusName,
-  getWorkItemTypeName,
   PmsIterationStatus,
   PmsProjectType,
 } from '@/pages-pms/pm/utils'
@@ -172,7 +172,7 @@ defineExpose({ reload: getOverview })
           <view class="mb-8rpx flex items-center justify-between gap-16rpx">
             <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">{{ item.name }}</text>
             <wd-tag :type="item.status === PmsIterationStatus.ACTIVE ? 'primary' : 'default'" plain>
-              {{ getIterationStatusName(item.status) }}
+              {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, item.status) }}
             </wd-tag>
           </view>
           <view class="mb-8rpx text-24rpx text-[#999]">
@@ -235,7 +235,7 @@ defineExpose({ reload: getOverview })
         >
           <view class="mb-8rpx flex items-center justify-between gap-16rpx">
             <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ item.name }}</text>
-            <text class="shrink-0 text-24rpx text-[#999]">#{{ item.serialNumber }} · {{ getWorkItemTypeName(item.type) }}</text>
+            <text class="shrink-0 text-24rpx text-[#999]">#{{ item.serialNumber }} · {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}</text>
           </view>
           <wd-progress :percentage="item.progress" hide-text />
         </view>

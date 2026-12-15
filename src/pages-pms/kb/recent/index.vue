@@ -6,7 +6,9 @@ import type { PmsKnowledgeRecentListRespVO } from '@/api/pms/kb/interaction/view
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getKnowledgeRecentViewRecordList } from '@/api/pms/kb/interaction/view-record'
-import { getKnowledgeObjectTypeName, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
@@ -93,7 +95,7 @@ onMounted(getList)
               {{ item.name }}
             </view>
             <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ getKnowledgeObjectTypeName(item.type) }} · {{ item.libraryName }}
+              {{ getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE, item.type) }} · {{ item.libraryName }}
             </view>
           </view>
           <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>

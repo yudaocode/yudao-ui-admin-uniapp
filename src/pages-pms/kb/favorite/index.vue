@@ -7,11 +7,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 
 import { deleteKnowledgeFavorite, getKnowledgeFavoritePage } from '@/api/pms/kb/interaction/favorite'
-import {
-  formatKnowledgeFileSize,
-  getKnowledgeObjectTypeName,
-  PmsKnowledgeObjectType,
-} from '@/pages-pms/kb/utils'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatKnowledgeFileSize, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 
@@ -124,7 +122,7 @@ async function handleCancelFavorite(item: PmsKnowledgeInteractionItemRespVO) {
             </view>
             <view class="flex shrink-0 items-center gap-12rpx">
               <wd-tag type="primary" plain>
-                {{ getKnowledgeObjectTypeName(item.type) }}
+                {{ getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE, item.type) }}
               </wd-tag>
               <wd-icon name="star-fill" size="36rpx" color="#fa8c16" @click.stop="handleCancelFavorite(item)" />
             </view>

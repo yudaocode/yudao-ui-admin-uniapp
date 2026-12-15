@@ -11,8 +11,10 @@ import {
   getIterationPage,
 } from '@/api/pms/pm/iteration'
 import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
-import { getIterationStatusName, PmsIterationStatus } from '@/pages-pms/pm/utils'
+import { PmsIterationStatus } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate } from '@/utils/date'
 
@@ -46,7 +48,7 @@ const searchPlaceholder = computed(() => {
     conditions.push(`名称:${searchData.name}`)
   }
   if (searchData.status !== undefined) {
-    conditions.push(`状态:${getIterationStatusName(searchData.status)}`)
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, searchData.status)}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索迭代'
 })
@@ -200,7 +202,7 @@ defineExpose({ reload: () => pagingRef.value?.reload() })
             </view>
             <view class="flex shrink-0 items-center gap-12rpx">
               <wd-tag :type="item.status === PmsIterationStatus.ACTIVE ? 'primary' : item.status === PmsIterationStatus.COMPLETED ? 'success' : 'default'" plain>
-                {{ getIterationStatusName(item.status) }}
+                {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, item.status) }}
               </wd-tag>
               <wd-icon
                 v-if="editable"

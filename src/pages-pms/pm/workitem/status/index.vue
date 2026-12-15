@@ -18,13 +18,8 @@ import {
   updateWorkItemStatusConfig,
   updateWorkItemStatusSort,
 } from '@/api/pms/pm/workitem/status'
-import { getIntDictOptions } from '@/hooks/useDict'
-import {
-  getWorkItemStatusTypeName,
-  getWorkItemTypeName,
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
-} from '@/pages-pms/pm/utils'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { PmsWorkItemStatusType, PmsWorkItemType } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -404,7 +399,7 @@ onUnmounted(() => {
   <view class="yd-page-container">
     <!-- 导航栏 -->
     <wd-navbar
-      :title="`${getWorkItemTypeName(type)}状态设置`"
+      :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type)}状态设置`"
       left-arrow
       placeholder
       safe-area-inset-top
@@ -448,7 +443,7 @@ onUnmounted(() => {
                 </wd-tag>
               </view>
               <view class="mb-12rpx text-24rpx text-[#999]">
-                语义状态：{{ getWorkItemStatusTypeName(status.statusType) }}
+                语义状态：{{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE, status.statusType) }}
                 <text v-if="status.description">
                   · {{ status.description }}
                 </text>

@@ -4,7 +4,7 @@ import type { PmsProjectTemplatePageReqVO } from '@/api/pms/pm/project/template'
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
-import { formatProjectType, PmsProjectType } from '@/pages-pms/pm/utils'
+import { PmsProjectType } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
@@ -31,7 +31,7 @@ const placeholder = computed(() => {
     conditions.push(`模板名称:${formData.name}`)
   }
   if (formData.projectType !== undefined) {
-    conditions.push(`类型:${formatProjectType(formData.projectType)}`)
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, formData.projectType)}`)
   }
   if (formData.status !== undefined) {
     conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)

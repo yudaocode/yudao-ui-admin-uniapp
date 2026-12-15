@@ -16,11 +16,9 @@ import {
   getProjectTemplate,
   updateProjectTemplate,
 } from '@/api/pms/pm/project/template'
-import { getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import {
-  getWorkItemStatusTypeName,
   getWorkItemTypeCode,
-  getWorkItemTypeName,
   PmsProjectType,
   PmsWorkItemStatusType,
   PmsWorkItemType,
@@ -803,7 +801,7 @@ onUnmounted(() => {
                 </wd-tag>
               </view>
               <view class="mb-12rpx text-24rpx text-[#999]">
-                语义状态：{{ getWorkItemStatusTypeName(status.statusType) }}
+                语义状态：{{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE, status.statusType) }}
               </view>
               <view class="flex flex-wrap justify-end gap-12rpx">
                 <wd-button
@@ -880,7 +878,7 @@ onUnmounted(() => {
               {{ board.name || "未命名" }}
               <text class="text-24rpx text-[#999]">
                 （{{ board.code }} ·
-                {{ getWorkItemTypeName(board.workItemType) }}）
+                {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, board.workItemType) }}）
               </text>
             </view>
             <view class="mb-12rpx text-24rpx text-[#999]">

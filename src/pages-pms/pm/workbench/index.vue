@@ -12,11 +12,10 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getWorkbenchCount, getWorkbenchIterationPage, getWorkbenchWorkItemPage } from '@/api/pms/pm/workbench'
 import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
 import {
-  getIterationStatusName,
   getPriorityColor,
-  getPriorityName,
-  getWorkItemTypeName,
   PmsIterationStatus,
   PmsWorkbenchTab,
   PmsWorkbenchTabOptions,
@@ -198,7 +197,7 @@ onUnload(() => {
               </view>
               <view class="flex shrink-0 items-center gap-12rpx">
                 <wd-tag type="primary" plain>
-                  {{ getWorkItemTypeName(item.type) }}
+                  {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}
                 </wd-tag>
                 <wd-icon
                   v-if="item.writeStatus && hasAccessByCodes(['pms:pm:work-item:update'])"
@@ -210,7 +209,7 @@ onUnload(() => {
             <view class="mb-12rpx flex items-center gap-24rpx text-28rpx text-[#666]">
               <text>状态：{{ item.statusName }}</text>
               <text :style="{ color: getPriorityColor(item.priority) }">
-                优先级：{{ getPriorityName(item.priority) }}
+                优先级：{{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority) }}
               </text>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
@@ -236,7 +235,7 @@ onUnload(() => {
                 {{ item.name }}
               </view>
               <wd-tag :type="item.status === PmsIterationStatus.ACTIVE ? 'primary' : item.status === PmsIterationStatus.COMPLETED ? 'success' : 'default'" plain>
-                {{ getIterationStatusName(item.status) }}
+                {{ getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, item.status) }}
               </wd-tag>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">

@@ -19,11 +19,9 @@ import {
 } from '@/api/pms/pm/workitem'
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import {
   getPriorityColor,
-  getPriorityName,
-  getWorkItemTypeName,
   PmsProjectType,
   PmsWorkItemLifecycleStatus,
   PmsWorkItemStatusType,
@@ -84,7 +82,7 @@ const boardSaving = ref(false) // 看板拖拽保存中
 let boardSortables: Array<{ destroy: () => void }> = [] // 看板拖拽实例
 
 const workItemTypeName = computed(() =>
-  props.type ? getWorkItemTypeName(props.type) : '事项',
+  props.type ? getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, props.type) : '事项',
 ) // 工作项业务名称
 const isActiveLifecycle = computed(
   () =>
@@ -417,28 +415,28 @@ async function handleActionSelect({
     if (action.name === '归档') {
       await dialog.confirm({
         title: '提示',
-        msg: `确认归档${getWorkItemTypeName(item.type)}“${item.name}”吗？`,
+        msg: `确认归档${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”吗？`,
       })
       await archiveWorkItem(item.id)
       toast.success('归档成功')
     } else if (action.name === '移入回收站') {
       await dialog.confirm({
         title: '提示',
-        msg: `确认将${getWorkItemTypeName(item.type)}“${item.name}”移入回收站吗？`,
+        msg: `确认将${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”移入回收站吗？`,
       })
       await recycleWorkItem(item.id)
       toast.success('已移入回收站')
     } else if (action.name === '恢复') {
       await dialog.confirm({
         title: '提示',
-        msg: `确认恢复${getWorkItemTypeName(item.type)}“${item.name}”吗？`,
+        msg: `确认恢复${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”吗？`,
       })
       await restoreWorkItem(item.id)
       toast.success('恢复成功')
     } else if (action.name === '彻底删除') {
       await dialog.confirm({
         title: '提示',
-        msg: `确认彻底删除${getWorkItemTypeName(item.type)}“${item.name}”吗？`,
+        msg: `确认彻底删除${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”吗？`,
       })
       await deleteWorkItem(item.id)
       toast.success('删除成功')
@@ -537,7 +535,7 @@ defineExpose({ reload })
             </view>
             <view class="flex shrink-0 items-center gap-12rpx">
               <wd-tag v-if="!type" type="primary" plain>
-                {{ getWorkItemTypeName(item.type) }}
+                {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type) }}
               </wd-tag>
               <wd-tag
                 v-if="
@@ -571,7 +569,7 @@ defineExpose({ reload })
           >
             <text>状态：{{ item.statusName }}</text>
             <text :style="{ color: getPriorityColor(item.priority) }">
-              优先级：{{ getPriorityName(item.priority) }}
+              优先级：{{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, item.priority) }}
             </text>
             <text>负责人：{{ item.assigneeUserName || "未分配" }}</text>
           </view>
@@ -691,7 +689,7 @@ defineExpose({ reload })
                         class="text-22rpx"
                         :style="{ color: getPriorityColor(card.priority) }"
                       >
-                        {{ getPriorityName(card.priority) }}
+                        {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, card.priority) }}
                       </text>
                       <text class="text-22rpx text-[#999]">
                         {{

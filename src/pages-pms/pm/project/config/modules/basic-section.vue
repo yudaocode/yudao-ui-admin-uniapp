@@ -6,7 +6,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { archiveProject, recycleProject } from '@/api/pms/pm/project'
 import { useAccess } from '@/hooks/useAccess'
-import { formatProjectOpenStatus, formatProjectType } from '@/pages-pms/pm/utils'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatProjectOpenStatus } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 
@@ -67,7 +69,7 @@ async function handleRecycle() {
       </view>
       <wd-cell-group border>
         <wd-cell title="项目名称" :value="project.name" />
-        <wd-cell title="项目类型" :value="formatProjectType(project.type)" />
+        <wd-cell title="项目类型" :value="getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, project.type)" />
         <wd-cell title="项目周期" :value="`${formatDate(project.startTime) || '未设置'} 至 ${formatDate(project.endTime) || '未设置'}`" />
         <wd-cell title="可见范围" :value="formatProjectOpenStatus(project.openStatus)" />
         <wd-cell title="项目描述" :value="project.description || '暂无项目描述'" />

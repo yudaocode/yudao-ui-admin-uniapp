@@ -4,10 +4,9 @@ import type { PmsWorkbenchPageReqVO } from '@/api/pms/pm/workbench'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import IterationSearchPicker from '@/pages-pms/pm/iteration/components/iteration-search-picker.vue'
 import ProjectSearchPicker from '@/pages-pms/pm/project/components/project-search-picker.vue'
-import { getPriorityName, getWorkItemStatusTypeName } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -39,10 +38,10 @@ const placeholder = computed(() => {
     conditions.push(`事项:${formData.name}`)
   }
   if (formData.status !== undefined) {
-    conditions.push(`状态:${getWorkItemStatusTypeName(formData.status)}`)
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE, formData.status)}`)
   }
   if (formData.priority !== undefined) {
-    conditions.push(`优先级:${getPriorityName(formData.priority)}`)
+    conditions.push(`优先级:${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, formData.priority)}`)
   }
   if (formData.iterationId !== undefined) {
     conditions.push(`迭代:${iterationName.value}`)

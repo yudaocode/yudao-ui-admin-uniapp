@@ -20,12 +20,10 @@ import {
   permanentDeleteKnowledgeRecycle,
   restoreKnowledgeRecycle,
 } from '@/api/pms/kb/recycle'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
 import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
-import {
-  formatKnowledgeFileSize,
-  getKnowledgeObjectTypeName,
-  PmsKnowledgeObjectType,
-} from '@/pages-pms/kb/utils'
+import { formatKnowledgeFileSize, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { openFile } from '@/utils/download'
@@ -217,7 +215,7 @@ onMounted(async () => {
               {{ item.name }}
             </text>
             <wd-tag type="danger" plain>
-              {{ getKnowledgeObjectTypeName(item.type) }}
+              {{ getDictLabel(DICT_TYPE.PMS_KNOWLEDGE_OBJECT_TYPE, item.type) }}
             </wd-tag>
           </view>
           <view class="mb-12rpx text-24rpx text-[#999]">

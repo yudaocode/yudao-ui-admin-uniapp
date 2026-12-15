@@ -9,10 +9,10 @@ import { onMounted, ref } from 'vue'
 
 import { deleteProjectTemplate, getProjectTemplatePage } from '@/api/pms/pm/project/template'
 import { useAccess } from '@/hooks/useAccess'
-import { formatProjectType, getWorkItemTypeName } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { getDictLabel } from '@/hooks/useDict'
 
 import SearchForm from './modules/search-form.vue'
 
@@ -133,12 +133,12 @@ onUnload(() => {
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">项目类型：</text>{{ formatProjectType(item.projectType) }}
+            <text class="mr-8rpx text-[#999]">项目类型：</text>{{ getDictLabel(DICT_TYPE.PMS_PROJECT_TYPE, item.projectType) }}
           </view>
           <view class="mb-12rpx flex flex-wrap items-center gap-8rpx">
             <text class="text-28rpx text-[#999]">事项类型：</text>
             <wd-tag v-for="type in item.itemTypes" :key="type" type="primary" plain>
-              {{ getWorkItemTypeName(type) }}
+              {{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type) }}
             </wd-tag>
           </view>
           <view class="flex items-center justify-between text-28rpx text-[#666]">

@@ -12,11 +12,10 @@ import {
   getWorkItem,
   updateWorkItem,
 } from '@/api/pms/pm/workitem'
-import { getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import IterationFormPicker from '@/pages-pms/pm/iteration/components/iteration-form-picker.vue'
 import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
 import {
-  getWorkItemTypeName,
   PmsProjectType,
   PmsWorkItemDefectType,
   PmsWorkItemPriority,
@@ -51,7 +50,7 @@ const toast = useToast()
 const projectId = ref(0)
 const projectType = ref<number>(PmsProjectType.GENERAL)
 const type = ref<number>(PmsWorkItemType.TASK) // 工作项类型
-const workItemTypeName = computed(() => getWorkItemTypeName(type.value)) // 工作项业务名称
+const workItemTypeName = computed(() => getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type.value)) // 工作项业务名称
 const title = computed(
   () => `${props.id ? '编辑' : '新建'}${workItemTypeName.value}`,
 )

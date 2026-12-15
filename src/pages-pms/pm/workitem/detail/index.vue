@@ -18,14 +18,11 @@ import {
 } from '@/api/pms/pm/workitem'
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import IterationFormPicker from '@/pages-pms/pm/iteration/components/iteration-form-picker.vue'
 import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
 import {
   formatWorkHours,
-  getPriorityName,
-  getWorkItemDefectTypeName,
-  getWorkItemTypeName,
   PmsProjectStatus,
   PmsProjectType,
   PmsWorkItemLifecycleStatus,
@@ -79,7 +76,7 @@ const tabs = [
 ]
 const activeTab = computed(() => tabs[tabIndex.value].key)
 const workItemTypeName = computed(() =>
-  getWorkItemTypeName(detailData.value.type || 0),
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, detailData.value.type || 0),
 ) // 工作项业务名称
 const canUpdate = computed(
   () => editable.value && hasAccessByCodes(['pms:pm:work-item:update']),
@@ -328,7 +325,7 @@ onUnload(() => {
         />
         <wd-cell
           title="优先级"
-          :value="getPriorityName(detailData.priority)"
+          :value="getDictLabel(DICT_TYPE.PMS_WORK_ITEM_PRIORITY, detailData.priority)"
           :is-link="canUpdate"
           @click="openInlineEditor('priority')"
         />
@@ -352,7 +349,7 @@ onUnload(() => {
         <wd-cell
           v-if="detailData.type === PmsWorkItemType.DEFECT"
           title="缺陷类型"
-          :value="getWorkItemDefectTypeName(detailData.defectType)"
+          :value="getDictLabel(DICT_TYPE.PMS_WORK_ITEM_DEFECT_TYPE, detailData.defectType)"
         />
         <wd-cell
           title="完成进度"
