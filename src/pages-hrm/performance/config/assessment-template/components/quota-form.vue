@@ -117,7 +117,7 @@ const formSchema = createFormSchema({
       || isValidTargetValue(String(value)) || '完成率指标的默认目标值必须是大于 0 的数字',
   }],
 })
-const title = computed(() => editing.value ? '编辑考核指标' : '新增考核指标')
+const title = computed(() => `${editing.value ? '编辑' : '新增'}考核指标`)
 const scoreTypeColumns = [
   { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
   { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },

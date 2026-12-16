@@ -81,7 +81,7 @@ const formSchema = createFormSchema({
   maxScore: [{ required: true, message: '最高分数不能为空' }],
   coefficient: [{ required: true, message: '绩效系数不能为空' }],
 })
-const title = computed(() => editing.value ? '编辑结果等级' : '新增结果等级')
+const title = computed(() => `${editing.value ? '编辑' : '新增'}结果等级`)
 
 /** 打开弹窗 */
 function open(level?: ResultLevel) {

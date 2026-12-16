@@ -62,7 +62,7 @@ const formSchema = createFormSchema({
     { pattern: macPattern, message: 'MAC 地址格式不正确' },
   ],
 })
-const title = computed(() => editing.value ? '编辑打卡 WiFi' : '新增打卡 WiFi')
+const title = computed(() => `${editing.value ? '编辑' : '新增'}打卡 WiFi`)
 
 /** 打开弹窗 */
 function open(wifi?: AttendanceWifi) {

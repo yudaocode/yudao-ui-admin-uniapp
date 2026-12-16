@@ -87,7 +87,7 @@ const formSchema = createFormSchema({
   quotaType: [{ required: true, message: '指标类型不能为空' }],
   weight: [{ required: true, message: '维度权重不能为空' }],
 })
-const title = computed(() => editing.value ? '编辑考核维度' : '新增考核维度')
+const title = computed(() => `${editing.value ? '编辑' : '新增'}考核维度`)
 const quotaTypeColumns = [
   { label: '业绩指标', value: HrmPerformanceQuotaType.PERFORMANCE },
   { label: '行为态度指标', value: HrmPerformanceQuotaType.BEHAVIOR },

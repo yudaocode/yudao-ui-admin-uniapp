@@ -95,7 +95,7 @@ const formSchema = createFormSchema({
   latitude: [{ required: true, message: '纬度不能为空' }],
   radius: [{ required: true, message: '打卡范围不能为空' }],
 })
-const title = computed(() => editing.value ? '编辑打卡地址' : '新增打卡地址')
+const title = computed(() => `${editing.value ? '编辑' : '新增'}打卡地址`)
 
 /** 打开弹窗 */
 function open(point?: AttendancePoint) {

@@ -169,7 +169,7 @@ const formSchema = createFormSchema({
   restStartTime: [{ required: true, message: '休息开始时间不能为空' }],
   restEndTime: [{ required: true, message: '休息结束时间不能为空' }],
 })
-const title = computed(() => editing.value ? '编辑班次' : '新增班次')
+const title = computed(() => `${editing.value ? '编辑' : '新增'}班次`)
 
 /** 打开弹窗 */
 function open(shift?: AttendanceShift) {
