@@ -73,7 +73,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Announcement } from '@/api/oa/announcement'
+import type { OaAnnouncementSaveReqVO } from '@/api/oa/announcement'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createAnnouncement, getAnnouncement, updateAnnouncement } from '@/api/oa/announcement'
@@ -97,7 +97,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}公告`)
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Announcement>>({
+const formData = ref<Partial<OaAnnouncementSaveReqVO>>({
   id: undefined,
   type: OA_ANNOUNCEMENT_TYPE.ANNOUNCEMENT,
   priority: OA_PRIORITY.NORMAL,
@@ -135,12 +135,11 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = formData.value as Announcement
     if (props.id) {
-      await updateAnnouncement(data)
+      await updateAnnouncement(formData.value)
       toast.success('修改成功')
     } else {
-      await createAnnouncement(data)
+      await createAnnouncement(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('oa:announcement:reload')

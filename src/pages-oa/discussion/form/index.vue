@@ -249,7 +249,6 @@ async function handleSubmit() {
       toast.warning('投票结束时间必须晚于开始时间')
       return
     }
-    options.forEach((item, index) => (item.sort = index))
   }
 
   formLoading.value = true
@@ -260,7 +259,13 @@ async function handleSubmit() {
       voteMultiple: isVote ? formData.value.voteMultiple : undefined,
       voteStartTime: isVote ? formData.value.voteStartTime : undefined,
       voteEndTime: isVote ? formData.value.voteEndTime : undefined,
-      voteOptions: isVote ? formData.value.voteOptions : [],
+      voteOptions: isVote
+        ? formData.value.voteOptions?.map((item, index) => ({
+            title: item.title,
+            color: item.color,
+            sort: index,
+          }))
+        : [],
     } as OaDiscussionSaveReqVO
     if (props.id) {
       await updateDiscussion(data)

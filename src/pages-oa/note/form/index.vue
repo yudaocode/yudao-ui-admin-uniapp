@@ -76,7 +76,7 @@
 import { parseId } from '@/utils/id'
 
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Note } from '@/api/oa/note'
+import type { OaNoteSaveReqVO } from '@/api/oa/note'
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -103,7 +103,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}笔记`)
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Note>>({
+const formData = ref<Partial<OaNoteSaveReqVO>>({
   id: undefined,
   type: OA_NOTE_TYPE.MINE,
   priority: OA_PRIORITY.NORMAL,
@@ -150,12 +150,11 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = formData.value as Note
     if (props.id) {
-      await updateNote(data)
+      await updateNote(formData.value)
       toast.success('修改成功')
     } else {
-      await createNote(data)
+      await createNote(formData.value)
       toast.success('新增成功')
     }
     uni.$emit('oa:note:reload')

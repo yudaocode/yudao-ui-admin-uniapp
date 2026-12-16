@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Note } from '@/api/oa/note'
+import type { OaNoteRespVO } from '@/api/oa/note'
 import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createNote, getMyNotePage } from '@/api/oa/note'
@@ -59,7 +59,7 @@ const loading = ref(false) // 防止重复加载
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const notes = ref<Note[]>([]) // 最近笔记
+const notes = ref<OaNoteRespVO[]>([]) // 最近笔记
 const quickNote = ref('') // 快捷笔记内容
 const savingNote = ref(false) // 笔记保存中
 

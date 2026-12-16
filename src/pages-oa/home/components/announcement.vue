@@ -34,7 +34,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Announcement } from '@/api/oa/announcement'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import { onMounted, ref } from 'vue'
 import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
 import { DICT_TYPE } from '@/utils/constants'
@@ -43,7 +43,7 @@ import { formatDate } from '@/utils/date'
 const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载
 
-const announcements = ref<Announcement[]>([]) // 最近公告
+const announcements = ref<OaAnnouncementRespVO[]>([]) // 最近公告
 
 /** 页面跳转 */
 function handleGo(url: string) {
@@ -51,7 +51,7 @@ function handleGo(url: string) {
 }
 
 /** 公告详情 */
-function handleAnnouncementDetail(item: Announcement) {
+function handleAnnouncementDetail(item: OaAnnouncementRespVO) {
   uni.navigateTo({
     url: `/pages-oa/announcement/detail/index?id=${item.id}&scene=received`,
   })

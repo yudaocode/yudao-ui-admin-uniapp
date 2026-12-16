@@ -1,15 +1,22 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** OA 投票选项 */
-export interface VoteOption {
-  id?: number // 选项编号
+/** OA 投票选项 Response VO */
+export interface OaVoteOptionRespVO {
+  id?: number // 投票选项编号
   title: string // 选项标题
   color?: string // 选项颜色
   sort: number // 显示顺序
   voteCount?: number // 投票数
   voted?: boolean // 当前用户是否已选择
   voterUserNames?: string[] // 投票人用户昵称列表
+}
+
+/** OA 投票选项新增/修改 Request VO */
+export interface OaVoteOptionSaveReqVO {
+  title: string // 选项标题
+  color?: string // 选项颜色
+  sort: number // 显示顺序
 }
 
 /** OA 讨论新增/修改 Request VO */
@@ -22,7 +29,7 @@ export interface OaDiscussionSaveReqVO {
   voteMultiple?: boolean // 投票是否允许多选
   voteStartTime?: Date // 投票开始时间
   voteEndTime?: Date // 投票结束时间
-  voteOptions?: VoteOption[] // 投票选项列表
+  voteOptions?: OaVoteOptionSaveReqVO[] // 投票选项列表
 }
 
 /** OA 讨论 Response VO */
@@ -42,7 +49,7 @@ export interface OaDiscussionRespVO {
   voteMultiple?: boolean // 投票是否允许多选
   voteStartTime?: Date // 投票开始时间
   voteEndTime?: Date // 投票结束时间
-  voteOptions?: VoteOption[] // 投票选项列表
+  voteOptions?: OaVoteOptionRespVO[] // 投票选项列表
   createTime: Date // 创建时间
 }
 

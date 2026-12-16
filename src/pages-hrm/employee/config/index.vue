@@ -251,31 +251,31 @@ async function handleSubmit() {
   try {
     if (activeTab.value === 'create') {
       // 两组配置写同一张表，依次保存避免并发替换互相加锁；前一组失败时不再保存后一组
-      await saveEmployeeCreateFieldConfig(
-        HrmEmployeeEntryStatus.ACTIVE,
-        createList.value.map(item => ({
+      await saveEmployeeCreateFieldConfig({
+        entryStatus: HrmEmployeeEntryStatus.ACTIVE,
+        fields: createList.value.map(item => ({
           name: item.name,
           visible: item.activeVisible,
         })),
-      )
-      await saveEmployeeCreateFieldConfig(
-        HrmEmployeeEntryStatus.PENDING_ENTRY,
-        createList.value.map(item => ({
+      })
+      await saveEmployeeCreateFieldConfig({
+        entryStatus: HrmEmployeeEntryStatus.PENDING_ENTRY,
+        fields: createList.value.map(item => ({
           name: item.name,
           visible: item.pendingEntryVisible,
         })),
-      )
+      })
       toast.success('保存成功')
       await getCreateList()
       return
     }
-    await saveEmployeeArchiveFieldConfig(
-      archiveList.value.map(item => ({
+    await saveEmployeeArchiveFieldConfig({
+      fields: archiveList.value.map(item => ({
         name: item.name,
         visible: item.visible,
         editable: item.editable,
       })),
-    )
+    })
     toast.success('保存成功')
     await getArchiveList()
   } finally {

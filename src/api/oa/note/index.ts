@@ -1,8 +1,8 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** OA 笔记信息 */
-export interface Note {
+/** OA 笔记 Response VO */
+export interface OaNoteRespVO {
   id?: number // 笔记编号
   creatorUserId?: number // 创建人用户编号
   creatorUserName?: string // 创建人用户昵称
@@ -19,6 +19,17 @@ export interface Note {
   createTime?: Date // 创建时间
 }
 
+/** OA 笔记新增/修改 Request VO */
+export interface OaNoteSaveReqVO {
+  id?: number // 笔记编号
+  categoryId?: number // 目录编号
+  type: number // 笔记类型
+  priority: number // 优先级
+  title: string // 标题
+  content: string // 内容
+  fileUrls?: string[] // 附件地址列表
+}
+
 /** OA 笔记分页 Request VO */
 export interface OaNotePageReqVO extends PageParam {
   title?: string // 标题
@@ -31,26 +42,26 @@ export interface OaNotePageReqVO extends PageParam {
 
 /** 查询我的笔记分页 */
 export function getMyNotePage(params: OaNotePageReqVO) {
-  return http.get<PageResult<Note>>('/oa/note/my-page', params)
+  return http.get<PageResult<OaNoteRespVO>>('/oa/note/my-page', params)
 }
 
 /** 查询共享给我的笔记分页 */
 export function getReceivedNotePage(params: OaNotePageReqVO) {
-  return http.get<PageResult<Note>>('/oa/note/received-page', params)
+  return http.get<PageResult<OaNoteRespVO>>('/oa/note/received-page', params)
 }
 
 /** 查询笔记详情 */
 export function getNote(id: number) {
-  return http.get<Note>(`/oa/note/get?id=${id}`)
+  return http.get<OaNoteRespVO>(`/oa/note/get?id=${id}`)
 }
 
 /** 创建笔记 */
-export function createNote(data: Note) {
+export function createNote(data: Partial<OaNoteSaveReqVO>) {
   return http.post<number>('/oa/note/create', data)
 }
 
 /** 更新笔记 */
-export function updateNote(data: Note) {
+export function updateNote(data: Partial<OaNoteSaveReqVO>) {
   return http.put<boolean>('/oa/note/update', data)
 }
 

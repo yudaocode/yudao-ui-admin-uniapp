@@ -82,7 +82,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MailAccount } from '@/api/oa/mail'
+import type { OaMailAccountSaveReqVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -113,7 +113,7 @@ const isUpdate = computed(() => !!props.id) // 是否修改
 const title = computed(() => `${props.id ? '编辑' : '绑定'}邮箱账号`)
 const formLoading = ref(false) // 表单提交状态
 const providerColumns = ref<{ label: string, value: number }[]>([]) // 邮箱服务选项
-const formData = ref<Partial<MailAccount>>({
+const formData = ref<Partial<OaMailAccountSaveReqVO>>({
   providerId: undefined,
   mail: '',
   username: '',

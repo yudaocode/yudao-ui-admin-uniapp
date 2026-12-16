@@ -1,8 +1,8 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** OA 公告信息 */
-export interface Announcement {
+/** OA 公告 Response VO */
+export interface OaAnnouncementRespVO {
   id?: number // 公告编号
   publisherUserId?: number // 发布人用户编号
   publisherUserName?: string // 发布人用户昵称
@@ -21,6 +21,17 @@ export interface Announcement {
   createTime?: Date // 创建时间
 }
 
+/** OA 公告新增/修改 Request VO */
+export interface OaAnnouncementSaveReqVO {
+  id?: number // 公告编号
+  type: number // 公告类型
+  priority: number // 优先级
+  title: string // 公告标题
+  content?: string // 公告内容
+  url?: string // 相关链接
+  top: boolean // 是否置顶
+}
+
 /** OA 公告分页 Request VO */
 export interface OaAnnouncementPageReqVO extends PageParam {
   title?: string // 公告标题，模糊匹配
@@ -32,26 +43,26 @@ export interface OaAnnouncementPageReqVO extends PageParam {
 
 /** 查询我发布的公告分页 */
 export function getPublishedAnnouncementPage(params: OaAnnouncementPageReqVO) {
-  return http.get<PageResult<Announcement>>('/oa/announcement/published-page', params)
+  return http.get<PageResult<OaAnnouncementRespVO>>('/oa/announcement/published-page', params)
 }
 
 /** 查询我收到的公告分页 */
 export function getReceivedAnnouncementPage(params: OaAnnouncementPageReqVO) {
-  return http.get<PageResult<Announcement>>('/oa/announcement/received-page', params)
+  return http.get<PageResult<OaAnnouncementRespVO>>('/oa/announcement/received-page', params)
 }
 
 /** 查询公告详情 */
 export function getAnnouncement(id: number) {
-  return http.get<Announcement>(`/oa/announcement/get?id=${id}`)
+  return http.get<OaAnnouncementRespVO>(`/oa/announcement/get?id=${id}`)
 }
 
 /** 创建公告 */
-export function createAnnouncement(data: Announcement) {
+export function createAnnouncement(data: Partial<OaAnnouncementSaveReqVO>) {
   return http.post<number>('/oa/announcement/create', data)
 }
 
 /** 更新公告 */
-export function updateAnnouncement(data: Announcement) {
+export function updateAnnouncement(data: Partial<OaAnnouncementSaveReqVO>) {
   return http.put<boolean>('/oa/announcement/update', data)
 }
 

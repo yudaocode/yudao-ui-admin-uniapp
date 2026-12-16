@@ -116,7 +116,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Note } from '@/api/oa/note'
+import type { OaNoteRespVO } from '@/api/oa/note'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -152,7 +152,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Note>() // 详情数据
+const detailData = ref<OaNoteRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const scene = computed(() => props.scene || 'mine') // 当前场景
 const shareUserIds = ref<number[]>([]) // 共享选择的用户编号

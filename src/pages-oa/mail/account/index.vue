@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailAccount } from '@/api/oa/mail'
+import type { OaMailAccountRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { getMailAccountList, getSimpleMailProviderList } from '@/api/oa/mail'
@@ -61,7 +61,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MailAccount[]>([]) // 账号列表
+const list = ref<OaMailAccountRespVO[]>([]) // 账号列表
 const providerNameMap = ref(new Map<number, string>()) // 服务配置名称映射
 
 /** 返回上一页 */
@@ -87,7 +87,7 @@ function handleAdd() {
 }
 
 /** 查看邮箱账号详情 */
-function handleDetail(item: MailAccount) {
+function handleDetail(item: OaMailAccountRespVO) {
   uni.navigateTo({
     url: `/pages-oa/mail/account/detail/index?id=${item.id}`,
   })

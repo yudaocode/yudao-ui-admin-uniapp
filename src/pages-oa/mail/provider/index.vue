@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailProvider } from '@/api/oa/mail'
+import type { OaMailProviderRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { getMailProviderList } from '@/api/oa/mail'
@@ -59,7 +59,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<MailProvider[]>([]) // 服务配置列表
+const list = ref<OaMailProviderRespVO[]>([]) // 服务配置列表
 
 /** 返回上一页 */
 function handleBack() {
@@ -79,7 +79,7 @@ function handleAdd() {
 }
 
 /** 查看服务配置详情 */
-function handleDetail(item: MailProvider) {
+function handleDetail(item: OaMailProviderRespVO) {
   uni.navigateTo({
     url: `/pages-oa/mail/provider/detail/index?id=${item.id}`,
   })

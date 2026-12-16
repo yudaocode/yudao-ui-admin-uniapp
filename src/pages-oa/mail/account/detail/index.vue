@@ -48,7 +48,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailAccount } from '@/api/oa/mail'
+import type { OaMailAccountRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -73,7 +73,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<MailAccount>() // 账号详情
+const detailData = ref<OaMailAccountRespVO>() // 账号详情
 const providerName = ref('') // 邮箱服务名称
 const deleting = ref(false) // 移除绑定状态
 const operating = ref(false) // 更多操作执行状态

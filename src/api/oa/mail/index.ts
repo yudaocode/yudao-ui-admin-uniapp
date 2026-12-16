@@ -4,14 +4,24 @@ import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { getEnvBaseUrl } from '@/utils'
 
-/** OA 邮箱账号 */
-export interface MailAccount {
+/** OA 邮箱账号 Response VO */
+export interface OaMailAccountRespVO {
   id?: number // 账号编号
   providerId?: number // 服务配置编号
   mail: string // 邮箱地址
   userName?: string // 归属人姓名
   username: string // 登录用户名
-  password?: string // 密码或授权码，修改时留空表示不变
+  defaultStatus: boolean // 是否默认发件账号
+  status: number // 状态
+}
+
+/** OA 邮箱账号新增/修改 Request VO */
+export interface OaMailAccountSaveReqVO {
+  id?: number // 账号编号
+  providerId: number // 服务配置编号
+  mail: string // 邮箱地址
+  username: string // 登录用户名
+  password?: string // 密码或授权码，新增时必填，修改时留空表示不变
   defaultStatus: boolean // 是否默认发件账号
   status: number // 状态
 }
@@ -24,8 +34,17 @@ export interface MailConnectionConfig {
   starttlsEnable: boolean // 是否开启 STARTTLS
 }
 
-/** OA 邮箱服务配置 */
-export interface MailProvider {
+/** OA 邮箱服务配置 Response VO */
+export interface OaMailProviderRespVO {
+  id?: number // 服务配置编号
+  name: string // 名称
+  imap: MailConnectionConfig // 收信连接
+  smtp: MailConnectionConfig // 发信连接
+  status: number // 状态
+}
+
+/** OA 邮箱服务配置新增/修改 Request VO */
+export interface OaMailProviderSaveReqVO {
   id?: number // 服务配置编号
   name: string // 名称
   imap: MailConnectionConfig // 收信连接
@@ -90,26 +109,26 @@ export interface OaMailMessagePageReqVO extends PageParam {
 
 /** 查询本人邮箱账号列表 */
 export function getMailAccountList(status?: number) {
-  return http.get<MailAccount[]>('/oa/mail-account/list', status !== undefined ? { status } : undefined)
+  return http.get<OaMailAccountRespVO[]>('/oa/mail-account/list', status !== undefined ? { status } : undefined)
 }
 
 /** 查询当前租户启用邮箱及归属人姓名 */
 export function getSimpleMailAccountList() {
-  return http.get<MailAccount[]>('/oa/mail-account/simple-list')
+  return http.get<OaMailAccountRespVO[]>('/oa/mail-account/simple-list')
 }
 
 /** 查询本人邮箱账号 */
 export function getMailAccount(id: number) {
-  return http.get<MailAccount>(`/oa/mail-account/get?id=${id}`)
+  return http.get<OaMailAccountRespVO>(`/oa/mail-account/get?id=${id}`)
 }
 
 /** 绑定本人邮箱账号 */
-export function createMailAccount(data: Partial<MailAccount>) {
+export function createMailAccount(data: Partial<OaMailAccountSaveReqVO>) {
   return http.post<number>('/oa/mail-account/create', data)
 }
 
 /** 修改本人邮箱账号 */
-export function updateMailAccount(data: Partial<MailAccount>) {
+export function updateMailAccount(data: Partial<OaMailAccountSaveReqVO>) {
   return http.put<boolean>('/oa/mail-account/update', data)
 }
 
@@ -130,26 +149,26 @@ export function testMailAccountConnection(id: number) {
 
 /** 查询邮箱服务配置精简列表 */
 export function getSimpleMailProviderList() {
-  return http.get<MailProvider[]>('/oa/mail-provider/simple-list')
+  return http.get<OaMailProviderRespVO[]>('/oa/mail-provider/simple-list')
 }
 
 /** 查询邮箱服务配置列表 */
 export function getMailProviderList(status?: number) {
-  return http.get<MailProvider[]>('/oa/mail-provider/list', status !== undefined ? { status } : undefined)
+  return http.get<OaMailProviderRespVO[]>('/oa/mail-provider/list', status !== undefined ? { status } : undefined)
 }
 
 /** 查询邮箱服务配置 */
 export function getMailProvider(id: number) {
-  return http.get<MailProvider>(`/oa/mail-provider/get?id=${id}`)
+  return http.get<OaMailProviderRespVO>(`/oa/mail-provider/get?id=${id}`)
 }
 
 /** 新增邮箱服务配置 */
-export function createMailProvider(data: Partial<MailProvider>) {
+export function createMailProvider(data: Partial<OaMailProviderSaveReqVO>) {
   return http.post<number>('/oa/mail-provider/create', data)
 }
 
 /** 修改邮箱服务配置 */
-export function updateMailProvider(data: Partial<MailProvider>) {
+export function updateMailProvider(data: Partial<OaMailProviderSaveReqVO>) {
   return http.put<boolean>('/oa/mail-provider/update', data)
 }
 

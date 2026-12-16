@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaDiscussionRespVO, VoteOption } from '@/api/oa/discussion'
+import type { OaDiscussionRespVO, OaVoteOptionRespVO } from '@/api/oa/discussion'
 import { computed, ref, toRef, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { voteDiscussion } from '@/api/oa/discussion'
@@ -122,12 +122,12 @@ const voteCount = computed(() =>
   (detail.value?.voteOptions || []).reduce((total, item) => total + (item.voteCount || 0), 0)) // 投票总票数
 
 /** 选项是否被选中 */
-function isSelected(option: VoteOption) {
+function isSelected(option: OaVoteOptionRespVO) {
   return selectedOptionIds.value.includes(option.id!)
 }
 
 /** 选择或取消选项，进行中且未投过的选项才可选 */
-function handleSelect(option: VoteOption) {
+function handleSelect(option: OaVoteOptionRespVO) {
   if (voteStatus.value !== 'ongoing' || option.voted) {
     return
   }
@@ -144,12 +144,12 @@ function handleSelect(option: VoteOption) {
 }
 
 /** 获得投票选项百分比 */
-function getVotePercentage(option: VoteOption) {
+function getVotePercentage(option: OaVoteOptionRespVO) {
   return Number(formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0))
 }
 
 /** 查看投票人名单 */
-function handleShowVoters(option: VoteOption) {
+function handleShowVoters(option: OaVoteOptionRespVO) {
   currentVoters.value = option.voterUserNames || []
   voterPopupVisible.value = true
 }

@@ -50,7 +50,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { MailProvider } from '@/api/oa/mail'
+import type { OaMailProviderRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -75,7 +75,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<MailProvider>() // 服务配置详情
+const detailData = ref<OaMailProviderRespVO>() // 服务配置详情
 const deleting = ref(false) // 删除状态
 
 /** 返回服务配置列表 */

@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Announcement, OaAnnouncementPageReqVO } from '@/api/oa/announcement'
+import type { OaAnnouncementPageReqVO, OaAnnouncementRespVO } from '@/api/oa/announcement'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
@@ -91,7 +91,7 @@ definePage({
   },
 })
 
-const list = ref<Announcement[]>([]) // 列表数据
+const list = ref<OaAnnouncementRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
 const queryParams = ref<OaAnnouncementPageReqVO>({}) // 查询参数
 
@@ -132,7 +132,7 @@ function reload() {
 }
 
 /** 查看详情（接收人视角，打开后标记已读） */
-function handleDetail(item: Announcement) {
+function handleDetail(item: OaAnnouncementRespVO) {
   uni.navigateTo({
     url: `/pages-oa/announcement/detail/index?id=${item.id}&scene=received`,
   })

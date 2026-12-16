@@ -87,7 +87,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MailProvider } from '@/api/oa/mail'
+import type { OaMailProviderSaveReqVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -116,7 +116,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}服务配置`)
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<MailProvider>>({
+const formData = ref<Partial<OaMailProviderSaveReqVO>>({
   name: '',
   imap: { host: '', port: 993, sslEnable: true, starttlsEnable: false },
   smtp: { host: '', port: 465, sslEnable: true, starttlsEnable: false },

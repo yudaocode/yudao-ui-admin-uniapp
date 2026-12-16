@@ -86,7 +86,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Announcement } from '@/api/oa/announcement'
+import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -120,7 +120,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Announcement>() // 详情数据
+const detailData = ref<OaAnnouncementRespVO>() // 详情数据
 const deleting = ref(false) // 删除状态
 const forwarding = ref(false) // 转发状态
 const isReceived = computed(() => props.scene === 'received') // 接收人视角

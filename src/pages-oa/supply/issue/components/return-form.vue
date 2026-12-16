@@ -51,7 +51,7 @@
 
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
+import type { OaSupplyIssueRespVO, OaSupplyReturnReqVO } from '@/api/oa/supply/issue'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { returnSupplyItem } from '@/api/oa/supply/issue'
@@ -65,7 +65,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const item = ref<OaSupplyIssueRespVO>() // 当前归还明细
-const formData = ref({ quantity: undefined as number | undefined, returnRemark: '' }) // 表单数据
+const formData = ref<Partial<OaSupplyReturnReqVO>>({ returnRemark: '' }) // 表单数据
 const maxReturnQuantity = computed(() => (item.value?.issuedQuantity ?? 0) - (item.value?.returnedQuantity ?? 0)) // 最多可归还数量
 const formSchema = createFormSchema({
   quantity: [{ required: true, message: '归还数量不能为空' }],
@@ -90,12 +90,16 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
+  const { quantity, returnRemark } = formData.value
+  if (quantity === undefined) {
+    return
+  }
   formLoading.value = true
   try {
     await returnSupplyItem({
       id: item.value.id,
-      quantity: Number(formData.value.quantity),
-      returnRemark: formData.value.returnRemark || undefined,
+      quantity,
+      returnRemark: returnRemark || undefined,
     })
     toast.success('归还成功')
     visible.value = false
