@@ -256,10 +256,10 @@ async function getList() {
   contactList.value = contacts
 }
 
-defineExpose({ getList })
-
 /** 初始化 */
 onMounted(() => {
   getList()
 })
+
+defineExpose({ getList })
 </script>

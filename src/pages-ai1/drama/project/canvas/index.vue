@@ -230,15 +230,6 @@ async function handleBack() {
   }
 }
 
-/** 系统返回（App 物理键、导航栏返回）：有未保存的修改时走同一个离开确认 */
-onBackPress((options) => {
-  if (options.from === 'navigateBack' || !dirty.value) {
-    return false
-  }
-  handleBack()
-  return true
-})
-
 /** 返回分步：上一页是该项目的分步页时返回，否则（从空白画布新建进入）打开分步页 */
 async function handleBackToSteps() {
   if (!(await confirmLeave())) {
@@ -547,6 +538,15 @@ async function loadModels() {
 }
 
 let shown = false // 从镜头页、3D 导演返回时刷新项目详情
+
+/** 系统返回（App 物理键、导航栏返回）：有未保存的修改时走同一个离开确认 */
+onBackPress((options) => {
+  if (options.from === 'navigateBack' || !dirty.value) {
+    return false
+  }
+  handleBack()
+  return true
+})
 
 /** 初始化 */
 onShow(() => {

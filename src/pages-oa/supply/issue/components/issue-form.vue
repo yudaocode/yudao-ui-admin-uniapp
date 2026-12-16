@@ -77,7 +77,6 @@ function open(row: OaSupplyIssueRespVO) {
   formData.value = { issuedQuantity: row.applyQuantity, issueRemark: '' }
   visible.value = true
 }
-defineExpose({ open })
 
 /** 提交发放 */
 async function handleSubmit() {
@@ -106,4 +105,7 @@ async function handleSubmit() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

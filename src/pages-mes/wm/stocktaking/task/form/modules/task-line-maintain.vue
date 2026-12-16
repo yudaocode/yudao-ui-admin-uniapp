@@ -101,12 +101,12 @@ async function handleDeleteLine(item: MesWmStockTakingTaskLineRespVO) {
   reload()
 }
 
+watch(() => props.taskId, reload)
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:wm:stocktaking:task:reload', reload)
 })
-
-watch(() => props.taskId, reload)
 
 /** 卸载 */
 onUnmounted(() => {

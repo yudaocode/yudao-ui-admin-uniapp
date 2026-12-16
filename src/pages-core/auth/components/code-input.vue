@@ -46,14 +46,6 @@ const toast = useToast()
 const countdown = ref(0) // 验证码倒计时，单位秒
 let countdownTimer: ReturnType<typeof setInterval> | null = null // 倒计时定时器
 
-/** 页面卸载时清除倒计时定时器 */
-onUnmounted(() => {
-  if (countdownTimer) {
-    clearInterval(countdownTimer)
-    countdownTimer = null
-  }
-})
-
 /** 发送验证码 */
 async function handleSendCode() {
   // 执行前置校验
@@ -86,4 +78,12 @@ async function handleSendCode() {
     }
   }, 1000)
 }
+
+/** 页面卸载时清除倒计时定时器 */
+onUnmounted(() => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+})
 </script>

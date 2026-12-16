@@ -165,14 +165,14 @@ watch(running, (value) => {
   }
 })
 
+let shown = false
+
 /** 初始化 */
 onMounted(() => {
   if (isCreate.value) return
   if (!parseId(props.id)) return handleBack()
   loadDetail()
 })
-
-let shown = false
 
 /** 页面重新显示：从画布、镜头等页面返回时静默刷新详情，并恢复轮询 */
 onShow(() => {

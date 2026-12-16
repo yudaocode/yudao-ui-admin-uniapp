@@ -102,13 +102,14 @@ function format(value?: number) {
   return value == null ? '' : String(value)
 }
 
-defineExpose({ format })
-
 watch(
   () => props.modelValue,
   value => resolvePlan(value),
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

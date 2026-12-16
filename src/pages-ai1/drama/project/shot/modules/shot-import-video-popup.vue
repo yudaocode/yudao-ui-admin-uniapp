@@ -23,8 +23,6 @@ function open(item: AiDramaStoryboardRespVO) {
   visible.value = true
 }
 
-defineExpose({ open })
-
 /** 提交导入 */
 async function handleSubmit() {
   saving.value = true
@@ -37,6 +35,9 @@ async function handleSubmit() {
     saving.value = false
   }
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

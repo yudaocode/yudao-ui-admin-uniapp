@@ -114,10 +114,10 @@ function findFirstDeptId(departments: DeptOption[]): number | undefined {
   return undefined
 }
 
-defineExpose({ getFirstDeptId })
-
 /** 初始化 */
 onMounted(() => {
   loadDeptList()
 })
+
+defineExpose({ getFirstDeptId })
 </script>

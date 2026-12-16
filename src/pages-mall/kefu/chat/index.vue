@@ -199,17 +199,17 @@ function handleWsMessage(message: KeFuMessageRespVO) {
   markRead()
 }
 
+/** 卸载：移除本页监听，不断开 WebSocket */
+function cleanup() {
+  uni.$off('mall:kefu:message', handleWsMessage)
+}
+
 /** 初始化：连接 WebSocket + 标记已读 + 监听新消息 */
 onMounted(() => {
   connectKefuWebSocket()
   markRead()
   uni.$on('mall:kefu:message', handleWsMessage)
 })
-
-/** 卸载：移除本页监听，不断开 WebSocket */
-function cleanup() {
-  uni.$off('mall:kefu:message', handleWsMessage)
-}
 
 /** 卸载 */
 onUnmounted(cleanup)

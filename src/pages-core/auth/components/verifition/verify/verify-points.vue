@@ -135,14 +135,6 @@ function init() {
   })
 }
 
-/** 初始化 */
-onMounted(() => {
-  // 禁止拖拽
-  init()
-  proxy.$el.onselectstart = function () {
-    return false
-  }
-})
 const canvas = ref(null)
 const instance = getCurrentInstance()
 function canvasClick(e) {
@@ -202,17 +194,20 @@ function canvasClick(e) {
     }
   }).exec()
 }
+
 // 获取坐标,H5用offsetX,Y,小程序用clientX,Y,pageX,Y,x,y
 function getMousePos(obj, e) {
   const x = e?.offsetX ? e.offsetX : Math.ceil(e?.detail.clientX || e?.detail.pageX || e?.detail.x || 0) - imgLeft.value
   const y = e?.offsetY ? e.offsetY : Math.ceil(e?.detail.clientY || e?.detail.pageY || e?.detail.y || 0) - imgTop.value
   return { x, y }
 }
+
 // 创建坐标点
 function createPoint(pos) {
   tempPoints.push(Object.assign({}, pos))
   return num.value + 1
 }
+
 async function refresh() {
   tempPoints.splice(0, tempPoints.length)
   barAreaColor.value = '#000'
@@ -241,6 +236,7 @@ async function getPictrue() {
     text.value = res.repMsg
   }
 }
+
 // 坐标转换函数
 function pointTransfrom(pointArr, imgSize) {
   const newPointArr = pointArr.map((p) => {
@@ -250,4 +246,13 @@ function pointTransfrom(pointArr, imgSize) {
   })
   return newPointArr
 }
+
+/** 初始化 */
+onMounted(() => {
+  // 禁止拖拽
+  init()
+  proxy.$el.onselectstart = function () {
+    return false
+  }
+})
 </script>

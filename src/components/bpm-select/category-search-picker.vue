@@ -45,10 +45,11 @@ function format(value?: string) {
   return pickerRef.value?.format(value) || (value || '')
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleCategoryList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>

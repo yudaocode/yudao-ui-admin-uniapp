@@ -74,10 +74,10 @@ function handleClear() {
   emit('change', undefined)
 }
 
-defineExpose({ getFirstId })
-
 /** 初始化 */
 onMounted(() => {
   loadOptions()
 })
+
+defineExpose({ getFirstId })
 </script>

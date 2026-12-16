@@ -510,12 +510,6 @@ watch(
   { immediate: true },
 )
 
-/** 释放设备与时钟 */
-onUnmounted(() => {
-  stopClock()
-  stopWifi()
-})
-
 /** 标准化 WiFi MAC 地址 */
 function normalizeWifiMac(mac?: string) {
   return mac?.replace(/[:-]/g, '').toLowerCase()
@@ -557,6 +551,12 @@ function isAttendancePointMatched(
 function toRadians(value: number) {
   return (value * Math.PI) / 180
 }
+
+/** 释放设备与时钟 */
+onUnmounted(() => {
+  stopClock()
+  stopWifi()
+})
 </script>
 
 <style lang="scss" scoped>

@@ -98,6 +98,13 @@ function handleWsRefresh() {
   loadConversations()
 }
 
+/** 卸载：断开 WebSocket 与移除监听 */
+function cleanup() {
+  uni.$off('mall:kefu:message', handleWsRefresh)
+  uni.$off('mall:kefu:read', handleWsRefresh)
+  disconnectKefuWebSocket()
+}
+
 /** 初始化：加载会话 + 建立 WebSocket + 监听 */
 onMounted(() => {
   loadConversations()
@@ -105,13 +112,6 @@ onMounted(() => {
   uni.$on('mall:kefu:message', handleWsRefresh)
   uni.$on('mall:kefu:read', handleWsRefresh)
 })
-
-/** 卸载：断开 WebSocket 与移除监听 */
-function cleanup() {
-  uni.$off('mall:kefu:message', handleWsRefresh)
-  uni.$off('mall:kefu:read', handleWsRefresh)
-  disconnectKefuWebSocket()
-}
 
 /** 卸载 */
 onUnmounted(cleanup)

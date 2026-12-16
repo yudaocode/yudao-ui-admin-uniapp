@@ -353,15 +353,15 @@ async function handleSubmitDetail() {
   }
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:outsourceissue:reload', reload)
-})
-
 watch(
   () => [props.issueId, props.stockMode],
   reload,
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:outsourceissue:reload', reload)
+})
 
 /** 卸载 */
 onUnmounted(() => {

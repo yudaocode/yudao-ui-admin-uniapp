@@ -127,11 +127,14 @@ function open(data: WorkReportUserStatistics, tab: number, statisticsParams: Sta
   params.value = { ...statisticsParams }
   visible.value = true
 }
-defineExpose({ open })
+
 /** 查看汇报详情 */
 function handleReportDetail(report: OaWorkReportRespVO) {
   uni.navigateTo({
     url: `/pages-oa/workreport/detail/index?id=${report.id}`,
   })
 }
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
 </script>

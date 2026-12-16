@@ -156,10 +156,11 @@ function findFirstDeptId(departments: DeptOption[]): number | undefined {
   return undefined
 }
 
-defineExpose({ format, getFirstDeptId })
-
 /** 初始化 */
 onMounted(() => {
   loadDeptList()
 })
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, getFirstDeptId })
 </script>

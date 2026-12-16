@@ -181,12 +181,12 @@ async function handleDelete(item: MesWmMiscReceiptLineRespVO) {
   reload()
 }
 
+watch(() => props.receiptId, reload)
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:wm:miscreceipt:reload', reload)
 })
-
-watch(() => props.receiptId, reload)
 
 /** 卸载 */
 onUnmounted(() => {

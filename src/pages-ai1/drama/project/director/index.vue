@@ -228,15 +228,6 @@ async function handleBack() {
   }
 }
 
-/** 系统返回（App 物理键、导航栏返回）：有未保存的修改时走同一个离开确认 */
-onBackPress((options) => {
-  if (options.from === 'navigateBack' || !dirty.value) {
-    return false
-  }
-  handleBack()
-  return true
-})
-
 // ========== 编辑：每次修改先校验，再记入撤销 ==========
 
 function mutate(action: (next: DirectorDocument) => void) {
@@ -658,6 +649,15 @@ function handlePlay() {
     }
   }, 1000 / 24)
 }
+
+/** 系统返回（App 物理键、导航栏返回）：有未保存的修改时走同一个离开确认 */
+onBackPress((options) => {
+  if (options.from === 'navigateBack' || !dirty.value) {
+    return false
+  }
+  handleBack()
+  return true
+})
 
 /** 初始化 */
 onMounted(() => {

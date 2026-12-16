@@ -64,11 +64,6 @@ const displayValue = computed(() => {
   return path.length ? path.map(item => item.name).join(' / ') : String(value)
 })
 
-/** 初始化 */
-onMounted(() => {
-  void loadAreaList()
-})
-
 watch(visible, (value) => {
   if (value) {
     emit('open')
@@ -145,4 +140,9 @@ function normalizeValue(value: any): number | string | '' {
 function isSameValue(left: number | string, right: number | string) {
   return left === right || String(left) === String(right)
 }
+
+/** 初始化 */
+onMounted(() => {
+  void loadAreaList()
+})
 </script>

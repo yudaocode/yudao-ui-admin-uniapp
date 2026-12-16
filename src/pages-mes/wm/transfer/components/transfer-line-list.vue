@@ -353,16 +353,16 @@ async function handleDeleteDetail(line: MesWmTransferLineRespVO, detail: MesWmTr
   reload()
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:transfer:reload', reload)
-})
-
 watch(
   () => props.transferId,
   reload,
   { immediate: true },
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:transfer:reload', reload)
+})
 
 /** 卸载 */
 onUnmounted(() => {

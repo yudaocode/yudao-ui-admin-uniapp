@@ -110,8 +110,6 @@ async function loadVoiceModels() {
   generateForm.value.modelId ??= voiceModelList.value[0]?.id
 }
 
-defineExpose({ open })
-
 /** 出图按钮文案 */
 function getGenerateText(appearance: AiDramaAppearanceRespVO) {
   if (isAiDramaRunning(appearance.status)) {
@@ -312,6 +310,9 @@ async function handleDeleteAudio(id: number) {
   toast.success('删除成功')
   emit('refresh')
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

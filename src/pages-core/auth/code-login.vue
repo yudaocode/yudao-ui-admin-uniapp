@@ -87,13 +87,6 @@ const formData = reactive({
   captchaVerification: '', // 验证码校验值
 }) // 表单数据
 
-/** 页面加载时处理重定向 */
-onLoad((options) => {
-  if (options?.redirect) {
-    redirectUrl.value = ensureDecodeURIComponent(options.redirect)
-  }
-})
-
 /** 发送验证码前的校验 */
 function validateBeforeSend(): boolean {
   return tenantPickerRef.value?.validate() ?? false
@@ -159,6 +152,13 @@ function goToLogin() {
 function goToForgetPassword() {
   uni.navigateTo({ url: FORGET_PASSWORD_PAGE })
 }
+
+/** 页面加载时处理重定向 */
+onLoad((options) => {
+  if (options?.redirect) {
+    redirectUrl.value = ensureDecodeURIComponent(options.redirect)
+  }
+})
 </script>
 
 <style lang="scss" scoped>

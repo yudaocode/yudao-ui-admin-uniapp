@@ -366,12 +366,12 @@ async function handleDeleteDetail(detail: MesWmProductReceiptDetailRespVO) {
   reload()
 }
 
+watch(() => props.receiptId, reload)
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:wm:productreceipt:reload', reload)
 })
-
-watch(() => props.receiptId, reload)
 
 /** 卸载 */
 onUnmounted(() => {

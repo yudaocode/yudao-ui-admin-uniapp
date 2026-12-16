@@ -8,6 +8,11 @@ import { currRoute } from './utils'
 const themeStore = useThemeStore()
 
 const isCurrentPageTabbar = ref(true)
+
+const helloKuRoot = ref('Hello AppKuVue')
+
+const exposeRef = ref('this is form app.Ku.vue')
+
 onShow(() => {
   console.log('App.ku.vue onShow', currRoute())
   tabbarStore.syncCurIdxByCurrentPageAsync()
@@ -20,10 +25,6 @@ onShow(() => {
     isCurrentPageTabbar.value = isPageTabbar(path)
   }
 })
-
-const helloKuRoot = ref('Hello AppKuVue')
-
-const exposeRef = ref('this is form app.Ku.vue')
 
 defineExpose({
   exposeRef,

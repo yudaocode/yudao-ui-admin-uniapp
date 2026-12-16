@@ -60,18 +60,18 @@ function handleRemove(id?: number) {
   emit('update:modelValue', (props.modelValue || []).filter(item => item !== id))
 }
 
-/** 进入即加载选项：存在回显值时，已选标签需显示具体名称而非编号 */
-onMounted(() => {
-  if (props.modelValue?.length) {
-    loadOptions()
-  }
-})
-
 /** 范围切换时重置选项缓存与已选项（商品↔分类编号语义不同，避免旧 ID 当作新范围提交） */
 watch(() => props.scope, () => {
   options.value = []
   keyword.value = ''
   emit('update:modelValue', [])
+})
+
+/** 进入即加载选项：存在回显值时，已选标签需显示具体名称而非编号 */
+onMounted(() => {
+  if (props.modelValue?.length) {
+    loadOptions()
+  }
 })
 </script>
 

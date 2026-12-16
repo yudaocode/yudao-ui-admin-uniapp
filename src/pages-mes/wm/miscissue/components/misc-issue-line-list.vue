@@ -198,12 +198,12 @@ async function handleDelete(item: MesWmMiscIssueLineRespVO) {
   reload()
 }
 
+watch(() => props.issueId, reload)
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:wm:miscissue:reload', reload)
 })
-
-watch(() => props.issueId, reload)
 
 /** 卸载 */
 onUnmounted(() => {

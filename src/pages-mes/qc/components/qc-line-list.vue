@@ -229,16 +229,6 @@ function formatThresholdRange(min: unknown, max: unknown) {
   return [formatDisplayValue(min), formatDisplayValue(max)].filter(Boolean).join(' ~ ')
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on(getReloadEvent(), reloadList)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off(getReloadEvent(), reloadList)
-})
-
 watch(
   () => props.orderId,
   async () => {
@@ -249,6 +239,16 @@ watch(
   },
   { immediate: true },
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on(getReloadEvent(), reloadList)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off(getReloadEvent(), reloadList)
+})
 </script>
 
 <template>

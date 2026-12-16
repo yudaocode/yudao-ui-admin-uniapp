@@ -111,12 +111,6 @@ const { userInfo } = storeToRefs(userStore)
 const userProfile = ref<UserProfileRespVO | null>(null) // 用户详细信息
 const tenantEnabled = computed(() => import.meta.env.VITE_APP_TENANT_ENABLE === 'true') // 租户开关
 
-/** 页面加载时获取用户信息 */
-onMounted(async () => {
-  userProfile.value = await getUserProfile()
-  await userStore.fetchUserInfo()
-})
-
 /** 跳转到个人资料 */
 function handleGoProfile() {
   uni.navigateTo({ url: '/pages-core/user/profile/index' })
@@ -192,6 +186,12 @@ async function handleLogout() {
     uni.reLaunch({ url: LOGIN_PAGE })
   }, 500)
 }
+
+/** 页面加载时获取用户信息 */
+onMounted(async () => {
+  userProfile.value = await getUserProfile()
+  await userStore.fetchUserInfo()
+})
 </script>
 
 <style lang="scss" scoped>

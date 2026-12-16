@@ -175,12 +175,12 @@ async function handleDeleteLine(item: MesWmPackageLineRespVO) {
   reload()
 }
 
+watch(() => props.packageId, reload)
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:wm:packages:reload', reload)
 })
-
-watch(() => props.packageId, reload)
 
 /** 卸载 */
 onUnmounted(() => {

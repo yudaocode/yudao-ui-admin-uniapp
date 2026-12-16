@@ -142,7 +142,6 @@ function open(ids: number[]) {
   schemeType.value = undefined
   projectList.value = []
 }
-defineExpose({ open })
 
 /** 切换参保方案 */
 async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
@@ -200,4 +199,7 @@ async function handleSubmit() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

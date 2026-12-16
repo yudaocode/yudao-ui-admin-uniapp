@@ -381,11 +381,6 @@ async function handleSubmitDetail() {
   }
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:returnsales:reload', reload)
-})
-
 watch(
   () => props.returnId,
   () => {
@@ -395,6 +390,11 @@ watch(
     reload()
   },
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:returnsales:reload', reload)
+})
 
 /** 卸载 */
 onUnmounted(() => {

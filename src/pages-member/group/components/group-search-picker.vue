@@ -34,12 +34,13 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleGroupList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

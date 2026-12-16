@@ -39,8 +39,6 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   const types = props.supplier
@@ -50,6 +48,9 @@ onMounted(async () => {
       : undefined
   options.value = await getSimpleMerchantList(types ? { types } : undefined)
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

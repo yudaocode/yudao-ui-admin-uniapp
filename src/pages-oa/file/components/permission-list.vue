@@ -119,7 +119,7 @@ async function open(id: number) {
     loading.value = false
   }
 }
-defineExpose({ open })
+
 /** 查询共享权限列表 */
 async function getList() {
   loading.value = true
@@ -192,4 +192,7 @@ async function handleDelete(id: number) {
     loading.value = false
   }
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>

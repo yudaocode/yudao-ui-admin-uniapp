@@ -517,17 +517,6 @@ function onConversationCleared(clientConversationId: string) {
   resetAfterConversationClear(chatVisible.value)
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on('im:message', onIncoming)
-  uni.$on('im:event', onImEvent)
-  uni.$on('im:conversation-cleared', onConversationCleared)
-  uni.$on('im:state:resync', onStateResync)
-  const draft = getConversationDraft({ type: conversationType.value, targetId: targetId.value })
-  draftContent.value = draft?.plain || ''
-  replyTarget.value = draft?.reply
-})
-
 /** 激活聊天面板 */
 async function activate() {
   await activateConversation()
@@ -545,6 +534,17 @@ watch(() => props.active, (active) => {
     deactivate()
   }
 }, { immediate: true, flush: 'sync' })
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('im:message', onIncoming)
+  uni.$on('im:event', onImEvent)
+  uni.$on('im:conversation-cleared', onConversationCleared)
+  uni.$on('im:state:resync', onStateResync)
+  const draft = getConversationDraft({ type: conversationType.value, targetId: targetId.value })
+  draftContent.value = draft?.plain || ''
+  replyTarget.value = draft?.reply
+})
 
 /** 卸载 */
 onUnmounted(() => {

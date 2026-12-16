@@ -240,16 +240,6 @@ function formatResultValue(item: QcIndicatorResultDetail) {
   return item.value
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on(getReloadEvent(), reloadList)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off(getReloadEvent(), reloadList)
-})
-
 watch(
   () => props.qcId,
   async () => {
@@ -260,6 +250,16 @@ watch(
   },
   { immediate: true },
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on(getReloadEvent(), reloadList)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off(getReloadEvent(), reloadList)
+})
 </script>
 
 <template>

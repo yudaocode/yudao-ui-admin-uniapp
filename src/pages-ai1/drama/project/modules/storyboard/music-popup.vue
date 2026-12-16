@@ -77,8 +77,6 @@ async function open() {
   await getList()
 }
 
-defineExpose({ open })
-
 /** 停止轮询 */
 function stopPolling() {
   clearInterval(timer)
@@ -132,6 +130,9 @@ async function handleUse(item: AiMusicRespVO) {
     usingId.value = undefined
   }
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

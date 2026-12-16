@@ -238,7 +238,6 @@ async function refreshCalendar() {
     loading.value = false
   }
 }
-defineExpose({ refresh: refreshCalendar })
 
 /** 切换月份 */
 async function changeMonth(offset: number) {
@@ -314,4 +313,6 @@ function eventTagType(type: number) {
 onMounted(() => {
   refreshCalendar()
 })
+
+defineExpose({ refresh: refreshCalendar })
 </script>

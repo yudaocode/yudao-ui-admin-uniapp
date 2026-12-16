@@ -297,11 +297,6 @@ async function handleSubmit() {
   }
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:stocktaking:plan:reload', reloadList)
-})
-
 watch(() => props.planId, reloadList)
 
 watch(() => formData.value.type, (type, oldType) => {
@@ -314,6 +309,11 @@ watch(qualityStatusValue, (value) => {
   if (formData.value.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS) {
     handleQualityStatusChange(value)
   }
+})
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:stocktaking:plan:reload', reloadList)
 })
 
 /** 卸载 */

@@ -128,8 +128,9 @@ async function loadUserOptions() {
   }
 }
 
-defineExpose({ open, format })
-
 /** 初始化 */
 onMounted(loadUserOptions)
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ open, format })
 </script>

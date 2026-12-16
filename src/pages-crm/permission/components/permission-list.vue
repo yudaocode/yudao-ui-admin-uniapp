@@ -210,6 +210,11 @@ watch(
 /** 同步「可退出团队」状态，供外层底部操作显示退出按钮 */
 watch(canQuitTeam, value => emit('canQuitChange', value), { immediate: true })
 
+/** 初始化 */
+onMounted(() => {
+  getList()
+})
+
 defineExpose({
   getList,
   openAdd: handleAdd,
@@ -217,11 +222,6 @@ defineExpose({
   isPool,
   validateOwnerUser,
   validateWrite,
-})
-
-/** 初始化 */
-onMounted(() => {
-  getList()
 })
 </script>
 

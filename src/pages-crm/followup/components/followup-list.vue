@@ -73,12 +73,6 @@ async function handleDelete(id: number) {
 
 watch(() => [props.bizType, props.bizId], () => reload())
 
-defineExpose({
-  openAdd,
-  reload,
-  getList: reload,
-})
-
 /** 初始化 */
 onMounted(() => {
   uni.$on('crm:followup:reload', reload)
@@ -87,6 +81,12 @@ onMounted(() => {
 /** 卸载 */
 onUnmounted(() => {
   uni.$off('crm:followup:reload', reload)
+})
+
+defineExpose({
+  openAdd,
+  reload,
+  getList: reload,
 })
 </script>
 

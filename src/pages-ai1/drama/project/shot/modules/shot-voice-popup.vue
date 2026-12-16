@@ -58,8 +58,6 @@ async function open(item: AiDramaStoryboardRespVO) {
   await loadVoice()
 }
 
-defineExpose({ open })
-
 /** 调整发言顺序 */
 function handleMove(index: number, offset: number) {
   const [item] = speakerIds.value.splice(index, 1)
@@ -94,6 +92,9 @@ function handleAuto() {
   speakerIds.value = []
   return save(undefined)
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

@@ -400,15 +400,15 @@ async function handleSubmitDetail() {
   }
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:productsales:reload', reload)
-})
-
 watch(
   () => [props.salesId, props.stockMode],
   reload,
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:productsales:reload', reload)
+})
 
 /** 卸载 */
 onUnmounted(() => {

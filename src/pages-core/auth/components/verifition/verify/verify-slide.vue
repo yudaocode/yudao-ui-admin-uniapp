@@ -166,6 +166,7 @@ function setTimer(fn, delay) {
   }, delay)
   timers.add(timer)
 }
+
 function init() {
   if (explain.value === '') {
     text.value = '向右滑动完成验证'
@@ -182,28 +183,11 @@ function init() {
     emit('ready', proxy)
   })
 }
+
 watch(type, () => {
   init()
 })
 
-/** 初始化 */
-onMounted(() => {
-  // 禁止拖拽
-  init()
-  if (!proxy?.$el) {
-    return
-  }
-  proxy.$el.onselectstart = function () {
-    return false
-  }
-})
-
-/** 卸载 */
-onBeforeUnmount(() => {
-  unmounted = true
-  timers.forEach(timer => clearTimeout(timer))
-  timers.clear()
-})
 function getPointerX(e) {
   const touch = e?.touches?.[0] || e?.changedTouches?.[0]
   if (touch) {
@@ -211,6 +195,7 @@ function getPointerX(e) {
   }
   return e?.clientX || 0
 }
+
 // 鼠标按下
 function start(e) {
   if (isEnd.value || checking.value || refreshing.value) {
@@ -239,6 +224,7 @@ function start(e) {
   e?.stopPropagation?.()
   status.value = true
 }
+
 // 鼠标移动
 function move(e) {
   if (status.value && isEnd.value === false) {
@@ -405,4 +391,23 @@ async function getPictrue() {
     refreshing.value = false
   }
 }
+
+/** 初始化 */
+onMounted(() => {
+  // 禁止拖拽
+  init()
+  if (!proxy?.$el) {
+    return
+  }
+  proxy.$el.onselectstart = function () {
+    return false
+  }
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  unmounted = true
+  timers.forEach(timer => clearTimeout(timer))
+  timers.clear()
+})
 </script>

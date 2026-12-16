@@ -105,7 +105,6 @@ async function open(id: number) {
     loading.value = false
   }
 }
-defineExpose({ open })
 
 /** 是否已选 */
 function isSelected(id?: number) {
@@ -146,4 +145,7 @@ async function handleSubmit() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

@@ -95,12 +95,6 @@ async function handleRemoveBusinessContact(item: Record<string, any>) {
 
 watch(() => [props.customerId, props.businessId], () => reload())
 
-defineExpose({
-  reload,
-  getList: reload,
-  openAdd,
-})
-
 /** 初始化 */
 onMounted(() => {
   uni.$on('crm:contact:reload', reload)
@@ -109,6 +103,12 @@ onMounted(() => {
 /** 卸载 */
 onUnmounted(() => {
   uni.$off('crm:contact:reload', reload)
+})
+
+defineExpose({
+  reload,
+  getList: reload,
+  openAdd,
 })
 </script>
 

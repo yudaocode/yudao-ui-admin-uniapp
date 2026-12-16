@@ -77,12 +77,12 @@ async function handleDelete() {
   }
 }
 
-/** 初始化 */
-onShow(() => {
+watch(() => props.id, () => {
   getDetail()
 })
 
-watch(() => props.id, () => {
+/** 初始化 */
+onShow(() => {
   getDetail()
 })
 </script>

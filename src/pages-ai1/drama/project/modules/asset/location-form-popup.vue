@@ -51,8 +51,6 @@ function open(location?: AiDramaLocationRespVO) {
   slotsText.value = (location?.availableSlots || []).join('，')
 }
 
-defineExpose({ open })
-
 /** 删除一张候选图：删除前的候选图记为上一版，可撤销 */
 async function handleDeleteCandidate(index: number) {
   try {
@@ -90,6 +88,9 @@ async function handleSubmit() {
     saving.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

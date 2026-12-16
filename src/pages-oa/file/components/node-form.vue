@@ -157,7 +157,7 @@ async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
     formLoading.value = false
   }
 }
-defineExpose({ open })
+
 /** 选择目标目录 */
 function handleSelectDirectory(item: OaFileNodeRespVO) {
   formData.value.parentId = item.id!
@@ -206,4 +206,7 @@ async function handleSubmit() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

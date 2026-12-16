@@ -423,14 +423,6 @@ function setCheckedKeys(keys: TreeSelectValue[]) {
   draftCheckedKeys.value = normalizeInitialCheckedKeys(keys)
 }
 
-defineExpose({
-  clear,
-  getCheckedKeys,
-  getHalfCheckedKeys,
-  open,
-  setCheckedKeys,
-})
-
 /** 初始化弹窗状态 */
 function initializePopupState() {
   filterText.value = ''
@@ -680,6 +672,14 @@ function isValidValue(value: any): value is TreeSelectValue {
 function isEmptyValue(value: any) {
   return value === undefined || value === null || value === ''
 }
+
+defineExpose({
+  clear,
+  getCheckedKeys,
+  getHalfCheckedKeys,
+  open,
+  setCheckedKeys,
+})
 </script>
 
 <style lang="scss" scoped>

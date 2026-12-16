@@ -109,11 +109,6 @@ function handleReset() {
   emit('reset')
 }
 
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-})
-
 /** 账套变化时刷新选项，并完整清空已选条件，避免旧条件打到新账套 */
 watch(() => fmsStore.accountSet?.id, async () => {
   if (fmsStore.accountSet && !fmsStore.currentMonth) {
@@ -121,6 +116,11 @@ watch(() => fmsStore.accountSet?.id, async () => {
   }
   resetFormData()
 }, { immediate: true })
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+})
 </script>
 
 <template>

@@ -43,8 +43,6 @@ function open(asset?: AiDramaVisualAssetRespVO) {
   }
 }
 
-defineExpose({ open })
-
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
@@ -65,6 +63,9 @@ async function handleSubmit() {
     saving.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

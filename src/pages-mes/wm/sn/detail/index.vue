@@ -122,12 +122,12 @@ async function handleDelete() {
   }
 }
 
-/** 初始化 */
-onShow(() => {
+watch(currentUuid, () => {
   getDetail()
 })
 
-watch(currentUuid, () => {
+/** 初始化 */
+onShow(() => {
   getDetail()
 })
 </script>

@@ -131,7 +131,6 @@ async function open(recordId: number) {
     loading.value = false
   }
 }
-defineExpose({ open })
 
 /** 提交表单 */
 async function handleSubmit() {
@@ -152,4 +151,7 @@ async function handleSubmit() {
     formLoading.value = false
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

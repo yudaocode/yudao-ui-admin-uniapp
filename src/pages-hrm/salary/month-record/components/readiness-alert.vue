@@ -88,7 +88,6 @@ async function refresh() {
   }
   readiness.value = await getSalaryPayrollReadiness(props.monthRecordId)
 }
-defineExpose({ refresh })
 
 /** 打开员工列表 */
 function openEmployeeList(type: 'noSalaryGroup' | 'noSalary') {
@@ -102,4 +101,6 @@ watch(
     refresh()
   },
 )
+
+defineExpose({ refresh })
 </script>

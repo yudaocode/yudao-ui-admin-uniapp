@@ -236,7 +236,6 @@ function validate() {
   }
   return true
 }
-defineExpose({ validate })
 
 /** 格式化评分方式 */
 function formatScoreType(scoreType?: number) {
@@ -301,4 +300,6 @@ function handleQuotaConfirm(quota: AssessmentQuota) {
 function removeQuota(dimensionIndex: number, quotaIndex: number) {
   model.value.dimensions?.[dimensionIndex]?.quotas?.splice(quotaIndex, 1)
 }
+
+defineExpose({ validate })
 </script>

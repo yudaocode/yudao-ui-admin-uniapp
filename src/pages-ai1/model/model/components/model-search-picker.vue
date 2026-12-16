@@ -29,12 +29,13 @@ function format(value?: number) {
   return list.value.find(item => item.id === value)?.name || ''
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleModelList(AiModelTypeEnum.CHAT).catch(() => [])
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

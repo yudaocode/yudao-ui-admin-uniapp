@@ -257,7 +257,6 @@ async function focusReply() {
   await nextTick()
   mainReplyFocus.value = true
 }
-defineExpose({ focusReply }) // 提供正文区回复入口
 
 /** 收起主回复输入区，保留未提交的内容 */
 function handleCancelMainReply() {
@@ -415,4 +414,7 @@ async function handleDeleteReply(id: number) {
   }
   emit('success')
 }
+
+/** 提供正文区回复入口 */
+defineExpose({ focusReply })
 </script>

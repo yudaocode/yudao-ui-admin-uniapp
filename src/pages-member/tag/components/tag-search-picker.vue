@@ -33,12 +33,13 @@ function format(value?: number[]) {
   return pickerRef.value?.format(value) || (value?.join('、') || '')
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleTagList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

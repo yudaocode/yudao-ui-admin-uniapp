@@ -74,10 +74,10 @@ async function getQuitInfo() {
   quitInfo.value = await getPortalEmployeeQuitInfo()
 }
 
-defineExpose({ getQuitInfo })
-
 /** 初始化 */
 onMounted(() => {
   getQuitInfo()
 })
+
+defineExpose({ getQuitInfo })
 </script>

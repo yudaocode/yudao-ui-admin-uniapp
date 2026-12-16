@@ -157,12 +157,12 @@ async function handleDelete(item: MesWmArrivalNoticeLineRespVO) {
   reload()
 }
 
+watch(() => props.noticeId, reload)
+
 /** 初始化 */
 onMounted(() => {
   uni.$on('mes:wm:arrivalnotice:reload', reload)
 })
-
-watch(() => props.noticeId, reload)
 
 /** 卸载 */
 onUnmounted(() => {

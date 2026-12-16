@@ -589,14 +589,6 @@ async function refreshProviderFetchEffects() {
   })
 }
 
-/** 卸载 */
-onBeforeUnmount(() => {
-  if (providerFetchTimer) {
-    clearTimeout(providerFetchTimer)
-    providerFetchTimer = undefined
-  }
-})
-
 function pruneRuleStateMaps(nextRules: NormalizedFormCreateRule[]) {
   const fieldIds = new Set(nextRules.map(rule => rule.field).filter(Boolean) as string[])
   const ruleIds = new Set(nextRules.map(rule => rule.__fcId))
@@ -611,6 +603,14 @@ function pruneRuleStateMaps(nextRules: NormalizedFormCreateRule[]) {
     }
   })
 }
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  if (providerFetchTimer) {
+    clearTimeout(providerFetchTimer)
+    providerFetchTimer = undefined
+  }
+})
 
 /** 初始化 */
 onMounted(() => {

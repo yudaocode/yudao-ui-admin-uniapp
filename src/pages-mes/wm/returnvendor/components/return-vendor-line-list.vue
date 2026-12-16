@@ -419,15 +419,15 @@ async function handleSubmitDetail() {
   }
 }
 
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:returnvendor:reload', reload)
-})
-
 watch(
   () => [props.returnId, props.stockMode],
   reload,
 )
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:returnvendor:reload', reload)
+})
 
 /** 卸载 */
 onUnmounted(() => {

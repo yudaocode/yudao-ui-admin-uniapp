@@ -334,6 +334,11 @@ watch(() => call.value?.token, () => {
 
 watch(groupId, loadGroupMembers, { immediate: true })
 
+/** 页面卸载前兜底结束通话 */
+function teardown() {
+  return finishCall('page-unload')
+}
+
 /** 初始化 */
 onMounted(async () => {
   try {
@@ -360,11 +365,6 @@ onMounted(async () => {
   noAnswerTimer = setInterval(checkNoAnswer, RTC_NO_ANSWER_CALL_CHECK_INTERVAL_MS)
   uni.$on('im:rtc-ended', handleRtcEnded)
 })
-
-/** 页面卸载前兜底结束通话 */
-function teardown() {
-  return finishCall('page-unload')
-}
 
 /** 卸载 */
 onUnmounted(() => {

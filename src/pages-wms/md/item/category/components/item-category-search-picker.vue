@@ -44,12 +44,13 @@ function format(value?: number) {
   return value == null ? '' : list.value.find(item => item.id === value)?.name || String(value)
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleItemCategoryList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
