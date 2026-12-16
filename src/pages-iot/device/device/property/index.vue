@@ -41,8 +41,8 @@ const placeholder = computed(() => formData.keyword ? `关键字:${formData.keyw
 const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表（用于反查事件/服务名称与类型）
 const eventList = ref<IotDeviceMessageRespPairVO[]>([]) // 事件上报列表
 const serviceList = ref<IotDeviceMessageRespPairVO[]>([]) // 服务调用列表
-const eventPagingRef = ref<any>()
-const servicePagingRef = ref<any>()
+const eventPagingRef = ref<ZPagingRef<IotDeviceMessageRespPairVO>>()
+const servicePagingRef = ref<ZPagingRef<IotDeviceMessageRespPairVO>>()
 const messageSearchVisible = ref(false) // 事件/服务搜索弹窗显示状态
 const messageSearchData = reactive({
   identifier: undefined as string | undefined,

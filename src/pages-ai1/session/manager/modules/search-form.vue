@@ -19,7 +19,7 @@ const emit = defineEmits<{
 
 const visible = ref(false)
 const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>()
-const userPickerRef = ref<any>()
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive({
   agentId: props.agentId as number | undefined,
   title: undefined as string | undefined,

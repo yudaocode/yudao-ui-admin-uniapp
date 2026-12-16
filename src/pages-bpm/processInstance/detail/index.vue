@@ -47,7 +47,7 @@ const tabIndex = ref(0)
 const tabTypes = ['detail', 'progress', 'comment', 'diagram'] as const
 const tabType = computed(() => tabTypes[tabIndex.value] || 'detail')
 
-const operationButtonRef = ref()
+const operationButtonRef = ref<InstanceType<typeof ProcessInstanceOperationButton>>()
 const formDetailRef = ref<InstanceType<typeof FormDetail>>() // 流程表单 ref
 const commentListRef = ref<InstanceType<typeof ProcessInstanceCommentList>>()
 

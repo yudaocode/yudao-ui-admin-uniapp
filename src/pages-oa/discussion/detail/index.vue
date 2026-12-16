@@ -160,7 +160,7 @@ const toast = useToast()
 const detailData = ref<OaDiscussionRespVO>()
 const likeLoading = ref(false) // 点赞提交中
 const deleting = ref(false) // 删除状态
-const replyListRef = ref<any>() // 回复楼层引用
+const replyListRef = ref<InstanceType<typeof ReplyList>>() // 回复楼层引用
 const likePopupVisible = ref(false) // 点赞人名单弹窗状态
 const isManageScene = computed(() => props.scene === 'manage') // 是否讨论管理场景
 const isOwner = computed(() => detailData.value?.userId === parseId(userStore.userInfo?.userId)) // 是否本人发布

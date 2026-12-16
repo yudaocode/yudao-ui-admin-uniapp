@@ -103,8 +103,8 @@ const { hasAccessByCodes } = useAccess()
 const list = ref<OaSupplyIssueRespVO[]>([])
 const pagingRef = ref<any>()
 const queryParams = ref<OaSupplyIssuePageReqVO>({})
-const issueFormRef = ref() // 发放弹窗引用
-const returnFormRef = ref() // 归还弹窗引用
+const issueFormRef = ref<InstanceType<typeof IssueForm>>() // 发放弹窗引用
+const returnFormRef = ref<InstanceType<typeof ReturnForm>>() // 归还弹窗引用
 
 /** 返回上一页 */
 function handleBack() {

@@ -35,7 +35,7 @@ const bindQueryParams = ref<IotDevicePageReqVO>({
   productId: undefined,
   deviceName: '',
 })
-const bindPagingRef = ref<any>()
+const bindPagingRef = ref<ZPagingRef<IotDeviceRespVO>>()
 const bindList = ref<IotDeviceRespVO[]>([]) // 可绑定子设备
 const bindSelectedIds = ref<number[]>([])
 const bindTotal = ref(0)

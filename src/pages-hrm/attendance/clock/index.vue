@@ -201,7 +201,7 @@ const tabIndex = ref(0) // 当前页签
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'overview')
 
 const overviewList = ref<HrmAttendanceMonthDailyOverviewRespVO[]>([]) // 概况列表
-const overviewPagingRef = ref<any>() // 概况分页引用
+const overviewPagingRef = ref<ZPagingRef<HrmAttendanceMonthDailyOverviewRespVO>>() // 概况分页引用
 const overviewQueryParams = ref<HrmAttendanceMonthRecordPageReqVO>({
   ...getAttendanceYearMonth(),
 }) // 概况查询参数；默认当前月

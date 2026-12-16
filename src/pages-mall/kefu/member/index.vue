@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { MemberUserRespVO } from '@/api/member/user'
 import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
-import type { TradeOrderDetailRespVO } from '@/api/mall/trade/order'
+import type { TradeOrderPageItemRespVO } from '@/api/mall/trade/order'
 
 import { computed, ref } from 'vue'
 
@@ -34,9 +34,9 @@ const wallet = ref<Partial<PayWalletRespVO>>({})
 
 interface BrowseRow { id?: number, spuId?: number, spuName?: string, picUrl?: string, price: string, createTime?: string }
 const browseList = ref<BrowseRow[]>([]) // 最近浏览
-const browsePaging = ref<any>() // 最近浏览分页引用
-const orderList = ref<TradeOrderDetailRespVO[]>([])
-const orderPaging = ref<any>()
+const browsePaging = ref<ZPagingRef<BrowseRow>>() // 最近浏览分页引用
+const orderList = ref<TradeOrderPageItemRespVO[]>([])
+const orderPaging = ref<ZPagingRef<TradeOrderPageItemRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

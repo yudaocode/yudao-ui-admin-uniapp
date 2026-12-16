@@ -181,8 +181,8 @@ const paths = ref<{ id: number, name: string, level: number }[]>([{ id: OA_FILE_
 const moreVisible = ref(false) // 更多操作显示状态
 const moreRow = ref<OaFileNodeRespVO>() // 更多操作的当前行
 const moreCommands = ref<string[]>([]) // 更多操作命令，与 moreActions 顺序一致
-const nodeFormRef = ref<any>() // 节点表单引用
-const permissionRef = ref<any>() // 共享设置引用
+const nodeFormRef = ref<InstanceType<typeof NodeForm>>() // 节点表单引用
+const permissionRef = ref<InstanceType<typeof PermissionList>>() // 共享设置引用
 const canCreate = computed(() => // 回收站、分类筛选和只读目录下不可新建
   scope.value !== OA_FILE_SCOPE.RECYCLE
   && !queryParams.value.category
