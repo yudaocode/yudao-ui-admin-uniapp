@@ -52,9 +52,7 @@
           <text
             class="mt-16rpx min-w-0 flex-1 text-right text-28rpx text-[#333]"
           >
-            {{
-              clockDetail?.shiftTitle || (clockDetail?.restDay ? "休息" : "")
-            }}
+            {{ clockDetail?.shiftTitle || (clockDetail?.restDay ? "休息" : "") }}
           </text>
         </view>
       </view>
@@ -110,11 +108,7 @@
           <view class="min-w-0 flex-1">
             <template v-if="clockDetail?.openPointCard">
               <view class="text-28rpx text-[#333]">
-                {{
-                  clockDetail.points?.[0]?.name
-                    ? `考勤地点：${clockDetail.points[0].name}`
-                    : "已启用定位打卡"
-                }}
+                {{ clockDetail.points?.[0]?.name ? `考勤地点：${clockDetail.points[0].name}` : "已启用定位打卡" }}
               </view>
               <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
                 {{ attendanceLocationText }}
@@ -149,12 +143,8 @@
           :class="[clockButtonClass, clockLoading ? 'opacity-75' : '']"
           @click="handleClock"
         >
-          <text class="text-40rpx font-semibold">
-            {{ clockButtonText }}
-          </text>
-          <text class="mt-12rpx text-48rpx font-semibold tracking-wide">
-            {{ currentTimeText }}
-          </text>
+          <text class="text-40rpx font-semibold">{{ clockButtonText }}</text>
+          <text class="mt-12rpx text-48rpx font-semibold tracking-wide">{{ currentTimeText }}</text>
         </view>
         <view
           class="mt-24rpx px-48rpx text-center text-24rpx text-[#999] leading-36rpx"
@@ -209,21 +199,13 @@
           <view class="min-w-0 flex-1">
             <view class="flex items-center justify-between gap-16rpx">
               <text class="text-28rpx text-[#333] font-medium">
-                {{
-                  item.type === HrmAttendanceClockType.OFF_DUTY
-                    ? "下班打卡"
-                    : "上班打卡"
-                }}
+                {{ item.type === HrmAttendanceClockType.OFF_DUTY ? "下班打卡" : "上班打卡" }}
               </text>
               <text
                 class="text-26rpx"
                 :class="item.missCard ? 'text-[#ff4d4f]' : 'text-[#333]'"
               >
-                {{
-                  item.missCard
-                    ? "缺卡"
-                    : formatDate(item.clockTime, "HH:mm:ss") || "--:--"
-                }}
+                {{ item.missCard ? "缺卡" : formatDate(item.clockTime, "HH:mm:ss") || "--:--" }}
               </text>
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
@@ -233,12 +215,7 @@
                 class="ml-12rpx"
               >
                 ·
-                {{
-                  getDictLabel(
-                    DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS,
-                    item.status,
-                  )
-                }}
+                {{ getDictLabel(DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS, item.status) }}
               </text>
             </view>
             <view v-if="item.address" class="mt-6rpx text-24rpx text-[#999]">

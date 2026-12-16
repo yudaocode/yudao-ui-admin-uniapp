@@ -70,12 +70,8 @@
             :key="getOptionKey(child)"
             class="mt-16rpx flex items-center justify-between border-t border-[#f0f0f0] pt-16rpx"
           >
-            <text class="min-w-0 flex-1 truncate pl-16rpx text-28rpx text-[#333]">
-              {{ child.name }}
-            </text>
-            <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">
-              {{ formatYuan(child.value) }}
-            </text>
+            <text class="min-w-0 flex-1 truncate pl-16rpx text-28rpx text-[#333]">{{ child.name }}</text>
+            <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">{{ formatYuan(child.value) }}</text>
           </view>
         </view>
         <view

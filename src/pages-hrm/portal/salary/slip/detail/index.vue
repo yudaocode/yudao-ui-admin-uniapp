@@ -72,16 +72,12 @@
               class="mt-16rpx flex items-center justify-between border-t border-[#f0f0f0] pt-16rpx"
             >
               <view class="min-w-0 flex-1 pl-16rpx">
-                <text class="text-28rpx text-[#333]">
-                  {{ child.name }}
-                </text>
+                <text class="text-28rpx text-[#333]">{{ child.name }}</text>
                 <view v-if="child.remark" class="mt-8rpx text-24rpx text-[#999]">
                   {{ child.remark }}
                 </view>
               </view>
-              <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">
-                {{ formatYuan(child.value) }}
-              </text>
+              <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">{{ formatYuan(child.value) }}</text>
             </view>
           </view>
           <view

@@ -115,9 +115,7 @@
               :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
               :value="clock.type"
             />
-            <text class="flex-1 text-right">
-              {{ formatDate(clock.clockTime, 'HH:mm') }}
-            </text>
+            <text class="flex-1 text-right">{{ formatDate(clock.clockTime, 'HH:mm') }}</text>
             <dict-tag
               v-if="clock.status != null"
               :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"

@@ -326,11 +326,7 @@ onMounted(async () => {
       }}
     </view>
     <view v-else-if="id && (subjectUsage.used || subjectUsage.childCount > 0)" class="m-24rpx mb-0 rounded-12rpx bg-[#fffbe6] p-24rpx text-26rpx text-[#d48806]">
-      {{
-        subjectUsage.used
-          ? '该科目已有业务数据，余额方向和辅助核算不能修改'
-          : '该科目已有下级，科目类别、编码和辅助核算不能修改'
-      }}
+      {{ subjectUsage.used ? '该科目已有业务数据，余额方向和辅助核算不能修改' : '该科目已有下级，科目类别、编码和辅助核算不能修改' }}
     </view>
 
     <!-- 表单区域 -->
