@@ -1,8 +1,7 @@
 // IM 本地数据库：表结构、存储 key 与记录类型
 // 平台无关定义，H5(IndexedDB)、小程序(storage) 与 App(sqlite) 适配层共用
 
-/** DB schema 版本（各端独立演进） */
-export const DB_SCHEMA_VERSION = 2
+export const DB_SCHEMA_VERSION = 2 // DB schema 版本（各端独立演进）
 
 /** 数据表名 */
 export type DbStoreName

@@ -12,41 +12,35 @@ export interface BacklogFilter {
   options: BacklogFilterOption[]
 }
 
-/** 归属范围（复用全局 CRM 归属场景选项） */
-export const SCENE_TYPES: BacklogFilterOption[] = CRM_SCENE_TYPES
+export const SCENE_TYPES: BacklogFilterOption[] = CRM_SCENE_TYPES // 归属范围（复用全局 CRM 归属场景选项）
 
-/** 联系状态 */
 export const CONTACT_STATUS: BacklogFilterOption[] = [
   { label: '今日需联系', value: 1 },
   { label: '已逾期', value: 2 },
   { label: '已联系', value: 3 },
-]
+] // 联系状态
 
-/** 跟进状态 */
 export const FOLLOWUP_STATUS: BacklogFilterOption[] = [
   { label: '待跟进', value: false },
   { label: '已跟进', value: true },
-]
+] // 跟进状态
 
-/** 审批状态 */
 export const AUDIT_STATUS: BacklogFilterOption[] = [
   { label: '待审批', value: 10 },
   { label: '审核通过', value: 20 },
   { label: '审核不通过', value: 30 },
-]
+] // 审批状态
 
-/** 合同到期状态 */
 export const CONTRACT_EXPIRY_TYPE: BacklogFilterOption[] = [
   { label: '即将过期', value: 1 },
   { label: '已过期', value: 2 },
-]
+] // 合同到期状态
 
-/** 回款提醒类型 */
 export const RECEIVABLE_REMIND_TYPE: BacklogFilterOption[] = [
   { label: '待回款', value: 1 },
   { label: '已逾期', value: 2 },
   { label: '已回款', value: 3 },
-]
+] // 回款提醒类型
 
 /** 构建筛选默认值（取每项第一个选项） */
 export function buildDefaultFilters(filters: BacklogFilter[]) {

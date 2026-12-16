@@ -29,8 +29,7 @@ export const AJ_REPORT_TYPE = {
   PRINT: 'print',
 } as const
 
-/** 数据报表（文档域）的类型：Excel、Word、PDF */
-export const AJ_DOCUMENT_TYPES: string[] = [AJ_REPORT_TYPE.EXCEL, AJ_REPORT_TYPE.WORD, AJ_REPORT_TYPE.PDF]
+export const AJ_DOCUMENT_TYPES: string[] = [AJ_REPORT_TYPE.EXCEL, AJ_REPORT_TYPE.WORD, AJ_REPORT_TYPE.PDF] // 数据报表（文档域）的类型：Excel、Word、PDF
 
 /** 报表可见范围：0 全部；1 指定用户、角色（创建人始终可见） */
 export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const

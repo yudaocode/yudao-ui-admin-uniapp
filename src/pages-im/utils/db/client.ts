@@ -20,37 +20,23 @@ export interface MessageDOPageResult {
 export interface ImDbClient {
   /** 当前数据库所属用户 */
   readonly userId: number
-  /** 打开/切换到某账号的库 */
-  open: (userId: number) => Promise<void>
-  /** 关闭连接 */
-  close: () => Promise<void>
-  /** 按主键取单条 */
-  get: <T>(store: DbStoreName, key: string | number) => Promise<T | undefined>
-  /** 取整表 */
-  getAll: <T>(store: DbStoreName) => Promise<T[]>
-  /** 写入单条 */
-  put: <T>(store: DbStoreName, value: T) => Promise<void>
-  /** 批量写入 */
-  bulkPut: <T>(store: DbStoreName, values: T[]) => Promise<void>
-  /** 按主键删除 */
-  delete: (store: DbStoreName, key: string | number) => Promise<void>
-  /** 清空整表 */
-  clearStore: (store: DbStoreName) => Promise<void>
-  /** 条件过滤（两端都用 JS 过滤，避免索引语义跨端不一致） */
-  filter: <T>(store: DbStoreName, predicate: (record: T) => boolean) => Promise<T[]>
-  /** 条件删除 */
-  removeWhere: <T>(store: DbStoreName, predicate: (record: T) => boolean) => Promise<void>
-  /** 按会话分页取消息 */
+  open: (userId: number) => Promise<void> // 打开/切换到某账号的库
+  close: () => Promise<void> // 关闭连接
+  get: <T>(store: DbStoreName, key: string | number) => Promise<T | undefined> // 按主键取单条
+  getAll: <T>(store: DbStoreName) => Promise<T[]> // 取整表
+  put: <T>(store: DbStoreName, value: T) => Promise<void> // 写入单条
+  bulkPut: <T>(store: DbStoreName, values: T[]) => Promise<void> // 批量写入
+  delete: (store: DbStoreName, key: string | number) => Promise<void> // 按主键删除
+  clearStore: (store: DbStoreName) => Promise<void> // 清空整表
+  filter: <T>(store: DbStoreName, predicate: (record: T) => boolean) => Promise<T[]> // 条件过滤（两端都用 JS 过滤，避免索引语义跨端不一致）
+  removeWhere: <T>(store: DbStoreName, predicate: (record: T) => boolean) => Promise<void> // 条件删除
   getMessageListByConversation: (
     clientConversationId: string,
     options?: { before?: MessageDOPageCursor, limit?: number }
-  ) => Promise<MessageDOPageResult>
-  /** 读取设置 */
-  getSetting: <T>(key: string) => Promise<T | undefined>
-  /** 写入设置 */
-  setSetting: <T>(key: string, value: T) => Promise<void>
-  /** 单调递增写入数值设置 */
-  setSettingMax: (key: string, value: number) => Promise<void>
+  ) => Promise<MessageDOPageResult> // 按会话分页取消息
+  getSetting: <T>(key: string) => Promise<T | undefined> // 读取设置
+  setSetting: <T>(key: string, value: T) => Promise<void> // 写入设置
+  setSettingMax: (key: string, value: number) => Promise<void> // 单调递增写入数值设置
 }
 
 /** 会话主键：`${type}:${targetId}` */

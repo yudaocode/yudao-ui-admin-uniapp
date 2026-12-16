@@ -31,12 +31,11 @@ export interface CrmPermissionUpdateReqVO {
   level: number // 权限级别，参见 CrmPermissionLevelEnum 枚举
 }
 
-/** CRM 归属场景选项（列表归属 tab 与待办筛选共用） */
 export const CRM_SCENE_TYPES: { label: string, value: number }[] = [
   { label: '我负责的', value: CrmSceneTypeEnum.OWNER },
   { label: '我参与的', value: CrmSceneTypeEnum.INVOLVED },
   { label: '下属负责的', value: CrmSceneTypeEnum.SUBORDINATE },
-]
+] // CRM 归属场景选项（列表归属 tab 与待办筛选共用）
 
 /** 查询数据权限列表（团队成员） */
 export function getPermissionList(params: { bizType: number, bizId: number }) {

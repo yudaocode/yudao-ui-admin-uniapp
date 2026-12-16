@@ -44,12 +44,11 @@ export const AiSpeechStatusEnum = {
   FAIL: 30, // 已失败
 }
 
-/** AI 语音的状态名字 */
 export const AiSpeechStatusLabels: Record<number, string> = {
   [AiSpeechStatusEnum.IN_PROGRESS]: '生成中',
   [AiSpeechStatusEnum.SUCCESS]: '已完成',
   [AiSpeechStatusEnum.FAIL]: '已失败',
-}
+} // AI 语音的状态名字
 
 /** AI 思考配置的预设 */
 export interface AiReasoningPreset {
@@ -268,14 +267,12 @@ export const AiModelInputModalityEnum = {
   VIDEO: 'video', // 视频
 } as const
 
-/** AI 模型输入模态的选项：text 必选 */
 export const AI_MODEL_INPUT_MODALITY_OPTIONS = [
   { label: '文本', value: AiModelInputModalityEnum.TEXT, disabled: true },
   { label: '图片', value: AiModelInputModalityEnum.IMAGE },
   { label: '视频', value: AiModelInputModalityEnum.VIDEO },
-]
+] // AI 模型输入模态的选项：text 必选
 
-/** AI 思考档位的展示名，未列出的档位直接展示档位值 */
 export const AI_REASONING_LEVEL_LABELS: Record<string, string> = {
   off: '关闭',
   on: '开启',
@@ -285,7 +282,7 @@ export const AI_REASONING_LEVEL_LABELS: Record<string, string> = {
   high: '高',
   xhigh: '很高',
   max: '最高',
-}
+} // AI 思考档位的展示名，未列出的档位直接展示档位值
 
 /** AI 技能文件类型枚举 */
 export const AiSkillFileTypeEnum = {
@@ -323,7 +320,6 @@ export const AiImageInputRoleEnum = {
   MASK: 'mask', // 局部重绘蒙版
 } as const
 
-/** AI 绘图输入图片角色的展示名 */
 export const AI_IMAGE_INPUT_ROLE_LABELS: Record<string, string> = {
   reference: '参考图',
   blend: '融图',
@@ -332,7 +328,7 @@ export const AI_IMAGE_INPUT_ROLE_LABELS: Record<string, string> = {
   cref: '角色参考',
   sref: '风格参考',
   mask: '蒙版',
-}
+} // AI 绘图输入图片角色的展示名
 
 /** AI 音乐状态枚举 */
 export const AiMusicStatusEnum = {
@@ -359,7 +355,6 @@ export const AiMusicGenerateModeEnum = {
   UPLOAD: 5, // 上传
 } as const
 
-/** AI 音乐预置风格：中文显示，英文写入 */
 export const AI_MUSIC_PRESET_TAGS = [
   { label: '女声', value: 'female vocals' },
   { label: '男声', value: 'male vocals' },
@@ -377,7 +372,7 @@ export const AI_MUSIC_PRESET_TAGS = [
   { label: '小提琴', value: 'violin' },
   { label: '贝斯', value: 'bass' },
   { label: '嘻哈', value: 'hip hop' },
-]
+] // AI 音乐预置风格：中文显示，英文写入
 
 /** AI PPT 状态枚举：任务、每页共用；每页的状态为空表示待生成 */
 export const AiPptStatusEnum = {
@@ -410,21 +405,18 @@ export const AiPptExportFormatEnum = {
   PDF: 'pdf',
 } as const
 
-/** AI PPT 导出选项：用于 wd-action-sheet */
 export const AI_PPT_EXPORT_ACTIONS = [
   { name: '导出 PPTX（16:9，每页一张图）', value: AiPptExportFormatEnum.PPTX },
   { name: '导出 PDF（16:9，每页一张图）', value: AiPptExportFormatEnum.PDF },
-]
+] // AI PPT 导出选项：用于 wd-action-sheet
 
-/** AI PPT 支持的绘图平台 */
 export const AI_PPT_IMAGE_PLATFORMS: string[] = [
   AiPlatformEnum.OPENAI,
   AiPlatformEnum.SILICONFLOW,
   AiPlatformEnum.ALIBABA,
-]
+] // AI PPT 支持的绘图平台
 
-/** AI PPT 材料支持的格式 */
-export const AI_PPT_FILE_TYPES = ['pdf', 'doc', 'docx', 'txt', 'md', 'markdown']
+export const AI_PPT_FILE_TYPES = ['pdf', 'doc', 'docx', 'txt', 'md', 'markdown'] // AI PPT 材料支持的格式
 
 /** AI 文字识别状态枚举 */
 export const AiOcrStatusEnum = {
@@ -470,11 +462,9 @@ export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = { // 各�
   [AiWriteTypeEnum.TRANSLATE]: '术语 / 补充说明',
 }
 
-/** 图片热词 */
-export const ImageHotWords = ['中国旗袍', '古装美女', '卡通头像', '机甲战士', '童话小屋', '中国长城']
+export const ImageHotWords = ['中国旗袍', '古装美女', '卡通头像', '机甲战士', '童话小屋', '中国长城'] // 图片热词
 
-/** 图片英文热词 */
-export const ImageHotEnglishWords = ['Chinese Cheongsam', 'Ancient Beauty', 'Cartoon Avatar', 'Mech Warrior', 'Fairy Tale Cottage', 'The Great Wall of China']
+export const ImageHotEnglishWords = ['Chinese Cheongsam', 'Ancient Beauty', 'Cartoon Avatar', 'Mech Warrior', 'Fairy Tale Cottage', 'The Great Wall of China'] // 图片英文热词
 
 // ========== AI 绘图：模型能力 ==========
 // 1. 能力只在代码中维护，新模型上线 = 在这里加一项
@@ -659,8 +649,7 @@ const IMAGE_PLATFORM_FALLBACK: Record<string, ImageModelCapability | null> = { /
   [AiPlatformEnum.BYTEDANCE]: null,
 }
 
-/** 未登记的豆包模型的不可用说明 */
-export const DOU_BAO_UNREGISTERED = '未登记的豆包图片模型：只有登记的 Seedream 版本可用'
+export const DOU_BAO_UNREGISTERED = '未登记的豆包图片模型：只有登记的 Seedream 版本可用' // 未登记的豆包模型的不可用说明
 
 /** 获得绘图模型的能力；null 表示不可选 */
 export function getImageModelCapability(platform?: string, model?: string): ImageModelCapability | null {
@@ -747,7 +736,6 @@ export interface MjVersion {
   why?: Record<string, string> // 不显示的原因
 }
 
-/** Midjourney 版本 */
 export const MJ_VERSIONS: MjVersion[] = [
   {
     key: 'v8.2',
@@ -845,10 +833,9 @@ export const MJ_VERSIONS: MjVersion[] = [
       quality: '官方画质表未列 Niji：暂不暴露',
     },
   },
-]
+] // Midjourney 版本
 
-/** Midjourney 应用默认版本；官方默认 V8.2，改默认需真实中转验收 */
-export const MJ_DEFAULT_VERSION = 'v7'
+export const MJ_DEFAULT_VERSION = 'v7' // Midjourney 应用默认版本；官方默认 V8.2，改默认需真实中转验收
 
 /** 获得 Midjourney 版本；找不到时使用默认版本 */
 export function getMjVersion(key?: string) {
@@ -866,24 +853,21 @@ export const MJ_ADAPTER = {
   edit: { enabled: false, reason: 'V8 Edit 是独立的编辑流程（--edit，最多 4 张），与局部重绘、换脸不同；中转适配未实现' },
 }
 
-/** Midjourney 子模式 */
 export const MJ_MODES = [
   { mode: AiImageModeEnum.MIDJOURNEY_IMAGINE, name: '文生图' },
   { mode: AiImageModeEnum.MIDJOURNEY_IMAGE, name: '图生图' },
   { mode: AiImageModeEnum.MIDJOURNEY_BLEND, name: '融图' },
   { mode: AiImageModeEnum.MIDJOURNEY_SWAP_FACE, name: '换脸' },
   { mode: AiImageModeEnum.MIDJOURNEY_CONSISTENCY, name: '一致性' },
-]
+] // Midjourney 子模式
 
-/** Midjourney 比例 */
-export const MJ_RATIOS = ['1:1', '1:2', '2:1', '2:3', '3:2', '3:4', '4:3', '16:9', '9:16']
+export const MJ_RATIOS = ['1:1', '1:2', '2:1', '2:3', '3:2', '3:4', '4:3', '16:9', '9:16'] // Midjourney 比例
 
-/** Midjourney 融图尺寸 */
 export const MJ_BLEND_DIMENSIONS = [
   { value: 'PORTRAIT', label: '竖图 2:3' },
   { value: 'SQUARE', label: '方图 1:1' },
   { value: 'LANDSCAPE', label: '横图 3:2' },
-]
+] // Midjourney 融图尺寸
 
 export const MJ_IMAGE_MAX_MB = 10 // Midjourney 输入图片的单张上限
 export const MJ_IMAGE_ACCEPT = ['png', 'jpg', 'jpeg', 'webp'] // Midjourney 输入图片格式
@@ -903,7 +887,6 @@ export function isMjInpaintButton(customId: string) {
   return customId.includes('Inpaint')
 }
 
-/** 思维导图示例内容 */
 export const MindMapContentExample = `# Java 技术栈
 
 ## 核心技术
@@ -963,7 +946,7 @@ export const MindMapContentExample = `# Java 技术栈
 ## 开发工具
 ### IntelliJ IDEA
 ### Eclipse
-### Visual Studio Code`
+### Visual Studio Code` // 思维导图示例内容
 
 // ========== AI 视频 ==========
 
@@ -998,42 +981,36 @@ export const AiVideoModeEnum = {
   REFERENCE: 'reference', // 参考生视频
 } as const
 
-/** AI 视频生成方式的选项：创作面板使用的短名称 */
 export const AI_VIDEO_MODE_OPTIONS = [
   { label: '文生', value: AiVideoModeEnum.TEXT },
   { label: '图生', value: AiVideoModeEnum.IMAGE },
   { label: '首尾帧', value: AiVideoModeEnum.FIRST_LAST },
   { label: '参考', value: AiVideoModeEnum.REFERENCE },
-]
+] // AI 视频生成方式的选项：创作面板使用的短名称
 
-/** AI 视频生成模式（quality）的选项：可灵旧版接口 */
 export const AI_VIDEO_QUALITY_OPTIONS = [
   { label: '标准', value: 'std' },
   { label: '高品质', value: 'pro' },
-]
+] // AI 视频生成模式（quality）的选项：可灵旧版接口
 
-/** AI 视频提示词扩写（promptExpansionMode）的选项：MiniMax H3 */
 export const AI_VIDEO_PROMPT_EXPANSION_MODE_OPTIONS = [
   { label: '关闭', value: 'disabled' },
   { label: '均衡', value: 'balanced' },
   { label: '质量', value: 'quality' },
-]
+] // AI 视频提示词扩写（promptExpansionMode）的选项：MiniMax H3
 
-/** AI 视频镜头类型（shotType）的选项：通义万相 */
 export const AI_VIDEO_SHOT_TYPE_OPTIONS = [
   { label: '单镜头', value: 'single' },
   { label: '多镜头', value: 'multi' },
-]
+] // AI 视频镜头类型（shotType）的选项：通义万相
 
-/** AI 视频生成方式的名称 */
 export const AI_VIDEO_MODE_LABELS: Record<string, string> = {
   text: '文生视频',
   image: '图生视频',
   first_last: '首尾帧',
   reference: '参考生视频',
-}
+} // AI 视频生成方式的名称
 
-/** AI 视频输入文件角色的名称 */
 export const AI_VIDEO_ROLE_LABELS: Record<string, string> = {
   first_frame: '首帧',
   last_frame: '尾帧',
@@ -1043,9 +1020,8 @@ export const AI_VIDEO_ROLE_LABELS: Record<string, string> = {
   image: '人物图片',
   audio: '驱动音频',
   video: '动作视频',
-}
+} // AI 视频输入文件角色的名称
 
-/** AI 视频生成参数的名称 */
 export const AI_VIDEO_OPTION_LABELS: Record<string, string> = {
   resolution: '分辨率',
   ratio: '比例',
@@ -1061,7 +1037,7 @@ export const AI_VIDEO_OPTION_LABELS: Record<string, string> = {
   quality: '生成模式',
   shotType: '镜头类型',
   outputResolution: '输出分辨率',
-}
+} // AI 视频生成参数的名称
 
 /** AI 视频模型的表单能力：决定可选的生成方式、参数；只用于表单展示，最终以服务端校验为准 */
 export interface VideoModelCapability {
@@ -1462,15 +1438,13 @@ export const AiDramaVisualAssetKindEnum = {
   ARCHIVED_SHOT_FRAME: 4, // 关键帧历史版本
 } as const
 
-/** AI 短剧画幅选项 */
-export const AI_DRAMA_ASPECT_RATIOS = ['9:16', '16:9', '4:3', '3:4', '1:1', '21:9']
+export const AI_DRAMA_ASPECT_RATIOS = ['9:16', '16:9', '4:3', '3:4', '1:1', '21:9'] // AI 短剧画幅选项
 
-/** AI 短剧公开广场的时长筛选 */
 export const AI_DRAMA_DURATION_TYPE_OPTIONS = [
   { label: '30 秒内', value: 1 },
   { label: '30-60 秒', value: 2 },
   { label: '1 分钟以上', value: 3 },
-]
+] // AI 短剧公开广场的时长筛选
 
 /** AI 短剧任务类型枚举 */
 export const AiDramaTaskTypeEnum = {

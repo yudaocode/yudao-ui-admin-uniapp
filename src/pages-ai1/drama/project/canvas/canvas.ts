@@ -75,8 +75,7 @@ export const DRAMA_CANVAS_LABELS: Record<DramaCanvasKind, string> = {
   group: '分组',
 }
 
-/** 可添加的节点：分组由「成组」产生 */
-export const DRAMA_CANVAS_ADD_KINDS: DramaCanvasKind[] = ['text', 'script', 'image', 'video', 'audio', 'previs']
+export const DRAMA_CANVAS_ADD_KINDS: DramaCanvasKind[] = ['text', 'script', 'image', 'video', 'audio', 'previs'] // 可添加的节点：分组由「成组」产生
 
 export const DRAMA_IMAGE_PURPOSES: { label: string, value: DramaImagePurpose }[] = [
   { label: '角色', value: 'character' },

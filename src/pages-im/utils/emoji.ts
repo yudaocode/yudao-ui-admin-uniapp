@@ -1,4 +1,3 @@
-/** IM 常用 Unicode emoji 列表 */
 export const IM_EMOJI_LIST: string[] = [
   '😀',
   '😁',
@@ -130,4 +129,4 @@ export const IM_EMOJI_LIST: string[] = [
   '❌',
   '⚠️',
   '❓',
-]
+] // IM 常用 Unicode emoji 列表

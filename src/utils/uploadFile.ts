@@ -139,8 +139,7 @@ const MIME_SUBTYPE_EXTENSIONS: Record<string, string[]> = {
   'x-icon': ['ico'],
 }
 
-/** 默认图片扩展名：拿不到 MIME 时 image/* 按此匹配；图片上传的 accept 为空数组时也按此限制 */
-export const DEFAULT_IMAGE_EXTENSIONS = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp']
+export const DEFAULT_IMAGE_EXTENSIONS = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'] // 默认图片扩展名：拿不到 MIME 时 image/* 按此匹配；图片上传的 accept 为空数组时也按此限制
 
 /**
  * 判断文件是否为指定类型

@@ -17,7 +17,6 @@ export interface FaqCategory {
   childList: FaqItem[]
 }
 
-/** FAQ 数据列表 */
 export const faqList: FaqCategory[] = [
   {
     icon: 'github-filled',
@@ -63,4 +62,4 @@ export const faqList: FaqCategory[] = [
       },
     ],
   },
-]
+] // FAQ 数据列表

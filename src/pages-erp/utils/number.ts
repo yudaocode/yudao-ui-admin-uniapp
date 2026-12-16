@@ -1,10 +1,8 @@
 import type { DecimalValue } from '@/utils/number'
 import { calculatePercentValue, multiplyDecimalValue, roundDecimalValue } from '@/utils/number'
 
-/** 数量小数位 */
-export const ERP_COUNT_PRECISION = 3
-/** 金额小数位 */
-export const ERP_PRICE_PRECISION = 2
+export const ERP_COUNT_PRECISION = 3 // 数量小数位
+export const ERP_PRICE_PRECISION = 2 // 金额小数位
 /** 四舍五入金额 */
 export function roundPrice(value: DecimalValue) {
   return roundDecimalValue(value, ERP_PRICE_PRECISION)

@@ -42,12 +42,11 @@ export interface BusinessStatusOption {
   key?: string
 }
 
-/** 默认结束阶段 */
 export const DEFAULT_STATUSES: BusinessStatusOption[] = [
   { endStatus: 1, key: '结束', name: '赢单', percent: 100 },
   { endStatus: 2, key: '结束', name: '输单', percent: 0 },
   { endStatus: 3, key: '结束', name: '无效', percent: 0 },
-]
+] // 默认结束阶段
 
 /** 查询商机状态分页 */
 export function getBusinessStatusPage(params: PageParam) {

@@ -38,8 +38,7 @@ export enum SerializeTypeEnum {
   BINARY = 'binary',
 }
 
-/** IoT 设备编号 - 全部设备 */
-export const IOT_DEVICE_ID_ALL = 0
+export const IOT_DEVICE_ID_ALL = 0 // IoT 设备编号 - 全部设备
 
 /** IoT 设备选择器 - 全部设备选项 */
 export const IOT_ALL_DEVICE_OPTION = {
@@ -156,22 +155,20 @@ export const IotRuleSceneActionTypeEnum = {
   ALERT_RECOVER: 101,
 } as const
 
-/** 场景联动触发器类型选项 */
 export const triggerTypeOptions = [ // 触发器类型选项
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE, label: '设备状态变更' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST, label: '设备属性上报' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST, label: '设备事件上报' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE, label: '设备服务调用' },
   { value: IotRuleSceneTriggerTypeEnum.TIMER, label: '定时触发' },
-]
+] // 场景联动触发器类型选项
 
-/** 场景联动执行器类型选项 */
 export const actionTypeOptions = [ // 执行器类型选项
   { value: IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET, label: '设备属性设置' },
   { value: IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE, label: '设备服务调用' },
   { value: IotRuleSceneActionTypeEnum.ALERT_TRIGGER, label: '触发告警' },
   { value: IotRuleSceneActionTypeEnum.ALERT_RECOVER, label: '恢复告警' },
-]
+] // 场景联动执行器类型选项
 
 /** 判断是否为设备类触发器 */
 export function isDeviceTrigger(type?: number) {
@@ -241,11 +238,10 @@ export const statusOperatorOptions = [ // 设备状态操作符
   { label: IotRuleSceneTriggerConditionParameterOperatorEnum.NOT_EQUALS.name, value: IotRuleSceneTriggerConditionParameterOperatorEnum.NOT_EQUALS.value },
 ]
 
-/** 设备在线状态选项（设备状态变更触发器的比较值） */
 export const deviceStatusOptions = [ // 设备在线状态
   { label: '在线', value: '1' },
   { label: '离线', value: '2' },
-]
+] // 设备在线状态选项（设备状态变更触发器的比较值）
 
 /** 获取数据类型选项 */
 export function getDataTypeOptions() {
@@ -305,13 +301,12 @@ export const ModbusFunctionCodeEnum = {
   READ_INPUT_REGISTERS: 4, // 读输入寄存器
 } as const
 
-/** Modbus 功能码选项 */
 export const ModbusFunctionCodeOptions = [
   { value: 1, label: '01 - 读线圈' },
   { value: 2, label: '02 - 读离散输入' },
   { value: 3, label: '03 - 读保持寄存器' },
   { value: 4, label: '04 - 读输入寄存器' },
-]
+] // Modbus 功能码选项
 
 /** 获取 Modbus 功能码名称 */
 export function getModbusFunctionCodeLabel(code?: number) {
@@ -333,7 +328,6 @@ export const ModbusRawDataTypeEnum = {
   STRING: 'STRING',
 } as const
 
-/** Modbus 原始数据类型选项 */
 export const ModbusRawDataTypeOptions = [
   { value: 'INT16', label: 'INT16', description: '有符号16位整数', registerCount: 1 },
   { value: 'UINT16', label: 'UINT16', description: '无符号16位整数', registerCount: 1 },
@@ -343,21 +337,19 @@ export const ModbusRawDataTypeOptions = [
   { value: 'DOUBLE', label: 'DOUBLE', description: '64位浮点数', registerCount: 4 },
   { value: 'BOOLEAN', label: 'BOOLEAN', description: '布尔值', registerCount: 1 },
   { value: 'STRING', label: 'STRING', description: '字符串', registerCount: 0 },
-]
+] // Modbus 原始数据类型选项
 
-/** Modbus 字节序选项 - 16位 */
 export const ModbusByteOrder16Options = [
   { value: 'AB', label: 'AB', description: '大端序' },
   { value: 'BA', label: 'BA', description: '小端序' },
-]
+] // Modbus 字节序选项 - 16位
 
-/** Modbus 字节序选项 - 32位 */
 export const ModbusByteOrder32Options = [
   { value: 'ABCD', label: 'ABCD', description: '大端序' },
   { value: 'CDAB', label: 'CDAB', description: '大端字交换' },
   { value: 'DCBA', label: 'DCBA', description: '小端序' },
   { value: 'BADC', label: 'BADC', description: '小端字交换' },
-]
+] // Modbus 字节序选项 - 32位
 
 /** 根据数据类型获取字节序选项 */
 export function getByteOrderOptions(rawDataType?: string) {

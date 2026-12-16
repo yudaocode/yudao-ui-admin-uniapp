@@ -6,7 +6,6 @@ export const PmsKnowledgeDocumentType = {
   FILE: 4,
 } as const
 
-/** PMS 知识库允许上传的文件扩展名 */
 export const PmsKnowledgeUploadFileTypes = [
   'doc',
   'docx',
@@ -21,10 +20,9 @@ export const PmsKnowledgeUploadFileTypes = [
   'png',
   'jpg',
   'jpeg',
-] as const
+] as const // PMS 知识库允许上传的文件扩展名
 
-/** PMS 知识库单文件上传上限，单位：MB */
-export const PmsKnowledgeUploadFileSize = 100
+export const PmsKnowledgeUploadFileSize = 100 // PMS 知识库单文件上传上限，单位：MB
 
 /** PMS 知识对象类型 */
 export const PmsKnowledgeObjectType = {
@@ -34,8 +32,7 @@ export const PmsKnowledgeObjectType = {
   FILE: 4,
 } as const
 
-/** PMS 知识内容根节点编号 */
-export const PmsKnowledgeRootId = 0
+export const PmsKnowledgeRootId = 0 // PMS 知识内容根节点编号
 
 /** PMS 知识库文档状态 */
 export const PmsKnowledgeDocumentStatus = {

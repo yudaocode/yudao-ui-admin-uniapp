@@ -59,7 +59,6 @@ export interface WorkflowRefOption {
   value: string // 引用值：节点编号.参数名
 }
 
-/** Tinyflow 节点类型定义 */
 export const WORKFLOW_NODE_TYPES = [
   { type: 'startNode', title: '开始节点', description: '开始定义输入参数' },
   { type: 'loopNode', title: '循环', description: '用于循环执行任务' },
@@ -71,25 +70,21 @@ export const WORKFLOW_NODE_TYPES = [
   { type: 'templateNode', title: '内容模板', description: '通过模板引擎生成内容' },
   { type: 'internalNode', title: '内部接口', description: '执行内部提供接口' },
   { type: 'endNode', title: '结束节点', description: '结束定义输出参数' },
-] as const
+] as const // Tinyflow 节点类型定义
 
-/** 参数类型选项 */
-export const WORKFLOW_DATA_TYPES = ['String', 'Number', 'Boolean', 'File', 'Object', 'Array'].map(value => ({ label: value, value }))
+export const WORKFLOW_DATA_TYPES = ['String', 'Number', 'Boolean', 'File', 'Object', 'Array'].map(value => ({ label: value, value })) // 参数类型选项
 
-/** 输入参数数据来源 */
 export const WORKFLOW_REF_TYPES = [
   { label: '引用', value: 'ref' },
   { label: '固定值', value: 'input' },
-]
+] // 输入参数数据来源
 
-/** 动态代码引擎 */
 export const WORKFLOW_CODE_ENGINES = [
   { label: 'QLExpress', value: 'qlexpress' },
   { label: 'Groovy', value: 'groovy' },
   { label: 'JavaScript', value: 'js' },
-]
+] // 动态代码引擎
 
-/** HTTP 请求方式 */
 export const WORKFLOW_HTTP_METHODS = [
   { label: 'GET', value: 'get' },
   { label: 'POST', value: 'post' },
@@ -97,16 +92,15 @@ export const WORKFLOW_HTTP_METHODS = [
   { label: 'DELETE', value: 'delete' },
   { label: 'HEAD', value: 'head' },
   { label: 'PATCH', value: 'patch' },
-]
+] // HTTP 请求方式
 
-/** HTTP Body 类型 */
 export const WORKFLOW_HTTP_BODY_TYPES = [
   { label: 'none', value: '' },
   { label: 'form-data', value: 'form-data' },
   { label: 'x-www-form-urlencoded', value: 'x-www-form-urlencoded' },
   { label: 'json', value: 'json' },
   { label: 'raw', value: 'raw' },
-]
+] // HTTP Body 类型
 
 const ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
 

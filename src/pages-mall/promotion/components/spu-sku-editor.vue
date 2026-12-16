@@ -24,10 +24,8 @@ const props = defineProps<{
   // 单选模式：只取第一个 SKU（砍价活动）
   single?: boolean
   disabled?: boolean
-  // 创建每个 SKU 的活动配置默认值（元）；row 提供 sku 基础信息
-  createConfig: (sku: ProductSkuRespVO) => Record<string, any>
-  // 加载详情时，把后端 product（分）合并进配置（自行 fenToYuan 需要的字段）
-  mergeConfig?: (config: Record<string, any>, product: Record<string, any>) => Record<string, any>
+  createConfig: (sku: ProductSkuRespVO) => Record<string, any> // 创建每个 SKU 的活动配置默认值（元）；row 提供 sku 基础信息
+  mergeConfig?: (config: Record<string, any>, product: Record<string, any>) => Record<string, any> // 加载详情时，把后端 product（分）合并进配置（自行 fenToYuan 需要的字段）
 }>()
 
 const emit = defineEmits<{

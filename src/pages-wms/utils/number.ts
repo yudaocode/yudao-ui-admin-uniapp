@@ -3,14 +3,10 @@ import { formatCount, formatDecimal, formatYuan, sumNumberValue, toFiniteNumber 
 
 export type InputNumberValue = number | string | undefined
 
-/** 数量小数位 */
-export const QUANTITY_PRECISION = 2
-/** 金额小数位 */
-export const PRICE_PRECISION = 2
-/** 重量小数位 */
-export const WEIGHT_PRECISION = 3
-/** 长宽高小数位 */
-export const DIMENSION_PRECISION = 1
+export const QUANTITY_PRECISION = 2 // 数量小数位
+export const PRICE_PRECISION = 2 // 金额小数位
+export const WEIGHT_PRECISION = 3 // 重量小数位
+export const DIMENSION_PRECISION = 1 // 长宽高小数位
 
 function isNullOrUndefined(value: unknown) {
   return value === null || value === undefined

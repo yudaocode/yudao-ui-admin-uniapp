@@ -43,11 +43,9 @@ export const KnowledgeRegexPresets = [ // 正则预设（RE2 语法，不含反�
   { label: '数字编号', value: '(?m)^\\d+\\.\\s' },
 ]
 
-/** 文档支持的文件类型 */
-export const KnowledgeSupportedFileTypes = ['TXT', 'MARKDOWN', 'MDX', 'PDF', 'HTML', 'XLSX', 'XLS', 'DOC', 'DOCX', 'CSV', 'EML', 'MSG', 'PPTX', 'XML', 'EPUB', 'PPT', 'MD', 'HTM']
+export const KnowledgeSupportedFileTypes = ['TXT', 'MARKDOWN', 'MDX', 'PDF', 'HTML', 'XLSX', 'XLS', 'DOC', 'DOCX', 'CSV', 'EML', 'MSG', 'PPTX', 'XML', 'EPUB', 'PPT', 'MD', 'HTM'] // 文档支持的文件类型
 
-/** 文档单文件大小上限（MB） */
-export const KnowledgeMaxFileSize = 15
+export const KnowledgeMaxFileSize = 15 // 文档单文件大小上限（MB）
 
 /** 默认的检索配置（后端缺省值） */
 export function getDefaultSearchConfig() {

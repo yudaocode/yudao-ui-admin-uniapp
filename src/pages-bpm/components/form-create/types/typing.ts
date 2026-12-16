@@ -178,8 +178,7 @@ export interface FormCreateApi {
   changeStatus: () => boolean
   clearChangeStatus: () => void
   hideForm: (status?: boolean) => void
-  /** 导出当前运行期规则快照；函数会序列化为 form-create marker 字符串，可由 parseJson 还原。 */
-  toJson: (space?: number) => string | undefined
+  toJson: (space?: number) => string | undefined // 导出当前运行期规则快照；函数会序列化为 form-create marker 字符串，可由 parseJson 还原。
   resetFields: (fields?: string | string[]) => void
   formData: () => Record<string, any>
   getFormData: () => Record<string, any>
@@ -190,8 +189,7 @@ export interface FormCreateApi {
   mergeRule: (field: string, rule: Partial<FormCreateRule>) => void
   refresh: () => void
   sync: (field?: string | string[]) => void
-  /** 发起设计器请求并返回完整后端响应；登录态由项目请求拦截器自动携带。 */
-  fetch: (option: FormCreateFetchOption) => Promise<any>
+  fetch: (option: FormCreateFetchOption) => Promise<any> // 发起设计器请求并返回完整后端响应；登录态由项目请求拦截器自动携带。
   getData: (id: string, defaultValue?: any) => any
   getGlobalData: (name: string) => Promise<any>
   setGlobalData: (name: string, value: any) => void

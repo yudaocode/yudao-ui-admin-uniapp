@@ -46,13 +46,11 @@ export interface MenuGroup {
 /** 工作台菜单布局：section=小标题分组 / accordion=折叠 / sidebar=纵向分类 / tabs=横向分类 */
 export type MenuLayout = 'section' | 'accordion' | 'sidebar' | 'tabs'
 
-/** 分类布局（sidebar/tabs）中「我的常用」标签页的标识 */
-export const FAVORITE_TAB_KEY = '__fav'
+export const FAVORITE_TAB_KEY = '__fav' // 分类布局（sidebar/tabs）中「我的常用」标签页的标识
 
 const LAYOUT_STORAGE_KEY = 'workbenchMenuLayout'
 
-/** 当前菜单布局（全局共享 + 本地持久化） */
-export const menuLayout = ref<MenuLayout>((uni.getStorageSync(LAYOUT_STORAGE_KEY) as MenuLayout) || 'sidebar')
+export const menuLayout = ref<MenuLayout>((uni.getStorageSync(LAYOUT_STORAGE_KEY) as MenuLayout) || 'sidebar') // 当前菜单布局（全局共享 + 本地持久化）
 
 /** 切换菜单布局 */
 export function setMenuLayout(layout: MenuLayout) {
