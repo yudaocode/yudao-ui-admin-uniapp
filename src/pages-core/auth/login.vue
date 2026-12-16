@@ -115,7 +115,7 @@ const loading = ref(false) // 表单提交状态
 const redirectUrl = ref(pageProps.redirect ? ensureDecodeURIComponent(pageProps.redirect) : undefined) // 重定向地址
 const tenantPickerRef = ref<InstanceType<typeof TenantPicker>>() // 租户选择器引用
 const captchaEnabled = import.meta.env.VITE_APP_CAPTCHA_ENABLE === 'true' // 验证码开关
-const verifyRef = ref()
+const verifyRef = ref<InstanceType<typeof Verify>>()
 const captchaType = ref('blockPuzzle') // 滑块验证码 blockPuzzle|clickWord
 
 const formData = reactive({
