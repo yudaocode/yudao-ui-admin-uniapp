@@ -179,7 +179,6 @@ function open(shift?: AttendanceShift) {
     : createDefaultShift()
   visible.value = true
 }
-defineExpose({ open })
 
 /** 打开时间选择 */
 function openTimePicker(field: TimeField) {
@@ -221,4 +220,7 @@ function createDefaultShift(): AttendanceShift {
     excludeRestTime: false,
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

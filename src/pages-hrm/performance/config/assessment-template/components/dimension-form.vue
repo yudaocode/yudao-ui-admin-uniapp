@@ -105,7 +105,6 @@ function open(dimension?: AssessmentDimension) {
     : createDefaultDimension()
   visible.value = true
 }
-defineExpose({ open })
 
 /** 确认 */
 async function handleConfirm() {
@@ -132,4 +131,7 @@ function createDefaultDimension(): AssessmentDimension {
     quotas: [],
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

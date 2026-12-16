@@ -103,7 +103,6 @@ function open(point?: AttendancePoint) {
   formData.value = point ? { ...point } : createDefaultPoint()
   visible.value = true
 }
-defineExpose({ open })
 
 /** 确认 */
 async function handleConfirm() {
@@ -125,4 +124,7 @@ function createDefaultPoint(): AttendancePoint {
     radius: 300,
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

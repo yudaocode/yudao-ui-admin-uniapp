@@ -83,7 +83,6 @@ function open(specialDate?: NonNullable<HrmAttendanceGroupSaveReqVO['specialDate
     : createDefaultSpecialDate()
   visible.value = true
 }
-defineExpose({ open })
 
 /** 确认 */
 async function handleConfirm() {
@@ -102,4 +101,7 @@ function createDefaultSpecialDate(): NonNullable<HrmAttendanceGroupSaveReqVO['sp
     date: undefined,
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

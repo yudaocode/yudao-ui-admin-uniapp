@@ -92,8 +92,6 @@ function handleCheckAll() {
     : orderedStoryboards.value.map(item => item.id)
 }
 
-defineExpose({ open })
-
 /** 提交合成 */
 async function handleSubmit() {
   if (formData.storyboardIds.length < 2) {
@@ -120,6 +118,9 @@ async function handleSubmit() {
     submitting.value = false
   }
 }
+
+/** 供父组件打开弹窗 */
+defineExpose({ open })
 </script>
 
 <template>

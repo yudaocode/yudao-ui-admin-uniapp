@@ -70,7 +70,6 @@ function open(wifi?: AttendanceWifi) {
   formData.value = wifi ? { ...wifi } : createDefaultWifi()
   visible.value = true
 }
-defineExpose({ open })
 
 /** 确认 */
 async function handleConfirm() {
@@ -89,4 +88,7 @@ function createDefaultWifi(): AttendanceWifi {
     mac: '',
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>

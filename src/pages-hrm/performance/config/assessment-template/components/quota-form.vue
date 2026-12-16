@@ -129,7 +129,6 @@ function open(quota?: AssessmentQuota) {
   formData.value = quota ? { ...quota } : createDefaultQuota()
   visible.value = true
 }
-defineExpose({ open })
 
 /** 确认 */
 async function handleConfirm() {
@@ -158,4 +157,7 @@ function createDefaultQuota(): AssessmentQuota {
     targetValue: '',
   }
 }
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
 </script>
