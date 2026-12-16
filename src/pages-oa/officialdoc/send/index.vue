@@ -65,7 +65,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocSendPageReqVO, OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getOfficialDocSendPage } from '@/api/oa/officialdoc/send'
@@ -84,7 +84,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaOfficialDocSendRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaOfficialDocSendPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -106,7 +106,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaOfficialDocSendPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

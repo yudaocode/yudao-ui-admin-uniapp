@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 费用报销新增/修改 Request VO */
 export interface OaReimbursementSaveReqVO {
@@ -46,8 +46,14 @@ export interface OaReimbursementRespVO {
   createTime?: Date // 申请时间
 }
 
+/** OA 费用报销分页 Request VO */
+export interface OaReimbursementPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 获得本人费用报销分页 */
-export function getReimbursementPage(params: Record<string, any>) {
+export function getReimbursementPage(params: OaReimbursementPageReqVO) {
   return http.get<PageResult<OaReimbursementRespVO>>('/oa/reimbursement/page', params)
 }
 

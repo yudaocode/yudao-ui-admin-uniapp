@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { MesMdItemPageReqVO } from '@/api/mes/md/item'
 import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -7,10 +8,11 @@ import { getItemTypeList } from '@/api/mes/md/item/type'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: MesMdItemPageReqVO]
   reset: []
 }>()
 
@@ -60,7 +62,7 @@ function handleSearch() {
   emit('search', {
     code: formData.code || undefined,
     name: formData.name || undefined,
-    itemTypeId: formData.itemTypeId || undefined,
+    itemTypeId: parseId(formData.itemTypeId),
     status: formData.status,
   })
 }

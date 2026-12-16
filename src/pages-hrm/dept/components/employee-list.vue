@@ -49,7 +49,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeePageReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { ref, watch } from 'vue'
 import { getEmployeePage } from '@/api/hrm/employee'
 import { DICT_TYPE, HrmEmployeeStatusTab } from '@/utils/constants'
@@ -62,7 +62,7 @@ const props = defineProps<{
 
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<HrmEmployeePageReqVO>({}) // 查询参数
 
 /** 查询员工列表 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -90,7 +90,7 @@ function reload() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmEmployeePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

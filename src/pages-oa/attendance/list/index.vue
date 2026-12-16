@@ -53,7 +53,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Attendance } from '@/api/oa/attendance'
+import type { Attendance, OaAttendancePageReqVO } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getAttendancePage } from '@/api/oa/attendance'
@@ -71,7 +71,7 @@ definePage({
 
 const list = ref<Attendance[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaAttendancePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -93,7 +93,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaAttendancePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

@@ -261,7 +261,7 @@
 <script lang="ts" setup>
 import { parseId } from '@/utils/id'
 
-import type { PerformanceAssessment, PerformanceStageCount } from '@/api/hrm/performance/assessment'
+import type { HrmPerformanceAssessmentPageReqVO, PerformanceAssessment, PerformanceStageCount } from '@/api/hrm/performance/assessment'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -317,7 +317,7 @@ const toast = useToast()
 const plan = ref<HrmPerformancePlanRespVO>({ name: '' }) // 绩效计划
 const employeeList = ref<PerformanceAssessment[]>([]) // 参评员工
 const employeePagingRef = ref<any>() // 员工分页引用
-const employeeQuery = ref<Record<string, any>>({}) // 员工查询参数
+const employeeQuery = ref<HrmPerformanceAssessmentPageReqVO>({}) // 员工查询参数
 const levelList = ref<string[]>([]) // 结果等级列表
 const stageCountList = ref<PerformanceStageCount[]>([]) // 阶段统计
 const selectedEmployeeIds = ref<number[]>([]) // 选中的员工编号
@@ -439,7 +439,7 @@ async function refreshAll() {
 }
 
 /** 搜索参评员工 */
-function handleEmployeeQuery(data?: Record<string, any>) {
+function handleEmployeeQuery(data?: HrmPerformanceAssessmentPageReqVO) {
   employeeQuery.value = { ...data }
   employeePagingRef.value?.reload()
 }

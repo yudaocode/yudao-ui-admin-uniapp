@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiWritePageReqVO } from '@/api/ai1/write'
+
 import { computed, reactive, ref } from 'vue'
 
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
@@ -8,7 +10,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiWritePageReqVO]
   reset: []
 }>()
 

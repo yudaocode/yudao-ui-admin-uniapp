@@ -48,7 +48,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: IotThingModelPageReqVO) {
   queryParams.value = {
     ...data,
     productId: data?.productId ?? defaultProductId ?? -1,

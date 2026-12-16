@@ -1,6 +1,6 @@
 <!-- PPT 列表页 -->
 <script lang="ts" setup>
-import type { AiPptRespVO } from '@/api/ai1/ppt'
+import type { AiPptPageReqVO, AiPptRespVO } from '@/api/ai1/ppt'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -22,7 +22,7 @@ definePage({
 
 const list = ref<AiPptRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiPptPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -50,7 +50,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiPptPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

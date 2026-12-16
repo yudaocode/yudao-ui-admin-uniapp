@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiDramaProjectRespVO } from '@/api/ai1/drama/project'
+import type { AiDramaProjectPageReqVO, AiDramaProjectRespVO } from '@/api/ai1/drama/project'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -18,7 +18,7 @@ const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiDramaProjectRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiDramaProjectPageReqVO>({})
 
 /** 查询项目列表 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -35,7 +35,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiDramaProjectPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

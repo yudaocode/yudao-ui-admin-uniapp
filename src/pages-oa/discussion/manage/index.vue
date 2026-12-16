@@ -59,7 +59,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { OaDiscussionPageReqVO, OaDiscussionRespVO } from '@/api/oa/discussion'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { getDiscussionManagePage } from '@/api/oa/discussion'
@@ -82,7 +82,7 @@ const userStore = useUserStore() // 用户信息
 const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 管理员可按发布人筛选
 const list = ref<OaDiscussionRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaDiscussionPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -105,7 +105,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaDiscussionPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

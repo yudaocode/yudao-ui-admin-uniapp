@@ -61,6 +61,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaSchedulePageReqVO } from '@/api/oa/schedule'
 import { computed, reactive, ref } from 'vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -74,7 +75,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaSchedulePageReqVO]
   reset: []
 }>()
 

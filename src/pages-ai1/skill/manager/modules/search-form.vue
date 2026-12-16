@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiSkillPageReqVO } from '@/api/ai1/skill'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getBoolDictOptions, getDictLabel } from '@/hooks/useDict'
@@ -6,7 +8,7 @@ import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiSkillPageReqVO]
   reset: []
 }>()
 

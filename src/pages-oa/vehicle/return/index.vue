@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
+import type { OaVehicleReturnPageReqVO, OaVehicleReturnRespVO } from '@/api/oa/vehicle/return'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getVehicleReturnPage } from '@/api/oa/vehicle/return'
@@ -80,7 +80,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaVehicleReturnRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaVehicleReturnPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -102,7 +102,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaVehicleReturnPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

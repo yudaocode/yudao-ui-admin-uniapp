@@ -32,11 +32,12 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmPerformanceAssessmentTemplatePageReqVO } from '@/api/hrm/performance/config/assessment-template'
 import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmPerformanceAssessmentTemplatePageReqVO]
   reset: []
 }>()
 

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiAgentMemoryPageReqVO } from '@/api/ai1/memory'
+
 import { computed, reactive, ref } from 'vue'
 
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
@@ -6,7 +8,7 @@ import AgentSearchPicker from '@/pages-ai1/agent/components/agent-search-picker.
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiAgentMemoryPageReqVO]
   reset: []
 }>()
 

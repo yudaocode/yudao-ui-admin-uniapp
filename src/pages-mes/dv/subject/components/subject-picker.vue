@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
+import type { MesDvSubjectPageReqVO, MesDvSubjectRespVO } from '@/api/mes/dv/subject'
 
 import { ref } from 'vue'
 
@@ -23,7 +23,7 @@ const visible = ref(false)
 const list = ref<MesDvSubjectRespVO[]>([])
 const selected = ref<MesDvSubjectRespVO>() // 当前选择项目
 const pagingRef = ref<ZPagingRef<MesDvSubjectRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesDvSubjectPageReqVO>({
   code: '',
   name: '',
 })

@@ -3,6 +3,7 @@
 import type { ProductCommentPageReqVO, ProductCommentRespVO } from '@/api/mall/product/comment'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 
 import { getCommentPage } from '@/api/mall/product/comment'
@@ -18,6 +19,7 @@ definePage({
   },
 })
 
+useToast() // 页面级提供 toast，搜索弹层的提示与全局 wd-toast 共用
 const { hasAccessByCodes } = useAccess()
 const list = ref<ProductCommentRespVO[]>([])
 const pagingRef = ref<ZPagingRef<ProductCommentRespVO>>()

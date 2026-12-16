@@ -103,7 +103,7 @@
 <script lang="ts" setup>
 import { isPositiveId, parseId } from '@/utils/id'
 
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeePageReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import { getEmployeePage, getEmployeeStatusCount } from '@/api/hrm/employee'
@@ -140,7 +140,7 @@ const pagingRef = ref<any>() // 分页组件引用
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME)) // 当前状态页签
 const entryTotal = ref(0) // 本月入职筛选结果总数
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<HrmEmployeePageReqVO>({
   statusCategory: HrmEmployeeStatusTab.FULL_TIME,
 }) // 查询参数
 
@@ -210,7 +210,7 @@ function reload() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmEmployeePageReqVO) {
   queryParams.value = {
     ...data,
     statusCategory: queryParams.value.statusCategory,

@@ -115,6 +115,7 @@ import { parseId } from '@/utils/id'
 
 import type {
   HrmPerformanceArchiveEmployeeRespVO,
+  HrmPerformanceArchivePageReqVO,
   PerformanceAssessment,
 } from '@/api/hrm/performance/assessment'
 import { onUnload } from '@dcloudio/uni-app'
@@ -147,7 +148,7 @@ const dialog = useDialog()
 const toast = useToast()
 const list = ref<PerformanceAssessment[]>([]) // 归档考核列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<HrmPerformanceArchivePageReqVO>({}) // 查询参数
 const selectedIds = ref<number[]>([]) // 选中的考核编号
 const canSelect = computed(() => hasAccessByCodes(['hrm:performance:archive:delete'])) // 可批量删除
 const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
@@ -227,7 +228,7 @@ function reload() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmPerformanceArchivePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

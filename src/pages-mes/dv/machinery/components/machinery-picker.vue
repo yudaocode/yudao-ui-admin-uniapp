@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesDvMachineryPageReqVO, MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 
 import { ref } from 'vue'
 
@@ -20,7 +20,7 @@ const visible = ref(false)
 const list = ref<MesDvMachineryRespVO[]>([])
 const selected = ref<MesDvMachineryRespVO>() // 当前选择设备
 const pagingRef = ref<ZPagingRef<MesDvMachineryRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesDvMachineryPageReqVO>({
   code: '',
   name: '',
 })

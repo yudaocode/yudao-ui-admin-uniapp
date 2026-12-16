@@ -3,7 +3,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotDeviceModbusConfigRespVO, IotDeviceModbusConfigSaveReqVO } from '@/api/iot/device/modbus/config'
-import type { IotDeviceModbusPointRespVO, IotDeviceModbusPointSaveReqVO } from '@/api/iot/device/modbus/point'
+import type { IotDeviceModbusPointPageReqVO, IotDeviceModbusPointRespVO, IotDeviceModbusPointSaveReqVO } from '@/api/iot/device/modbus/point'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
@@ -46,7 +46,7 @@ const pagingRef = ref<any>()
 const visible = ref(false)
 const functionCodeSearchPickerRef = ref<YdSearchPickerExpose>()
 const statusSearchPickerRef = ref<YdSearchPickerExpose>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<IotDeviceModbusPointPageReqVO>({})
 const formData = reactive({
   name: undefined as string | undefined,
   identifier: undefined as string | undefined,

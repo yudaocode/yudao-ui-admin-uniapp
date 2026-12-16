@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import type { MesWmBatchPageReqVO, MesWmBatchRespVO } from '@/api/mes/wm/batch'
 
 import { ref } from 'vue'
 
@@ -14,7 +14,7 @@ const visible = ref(false)
 const list = ref<MesWmBatchRespVO[]>([])
 const selected = ref<MesWmBatchRespVO>() // 当前选择批次
 const pagingRef = ref<ZPagingRef<MesWmBatchRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesWmBatchPageReqVO>({
   code: '',
   lotNumber: '',
 })

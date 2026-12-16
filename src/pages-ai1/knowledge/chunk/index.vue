@@ -1,6 +1,6 @@
 <!-- 知识库分段列表页 -->
 <script lang="ts" setup>
-import type { AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
+import type { AiKnowledgeChunkPageReqVO, AiKnowledgeChunkRespVO } from '@/api/ai1/knowledge/chunk'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -33,7 +33,7 @@ const dialog = useDialog()
 const documentId = props.documentId ? parseId(props.documentId) : undefined
 const initialChunkId = props.chunkId ? parseId(props.chunkId) : undefined
 const list = ref<AiKnowledgeChunkRespVO[]>([])
-const queryParams = ref<Record<string, any>>({ id: initialChunkId })
+const queryParams = ref<Omit<AiKnowledgeChunkPageReqVO, 'documentId'>>({ id: initialChunkId }) // 文档编号查询时注入
 const pagingRef = ref<ZPagingRef<AiKnowledgeChunkRespVO>>()
 const documentName = ref('')
 const knowledgeId = ref<number>() // 所属知识库编号，用于返回
@@ -54,7 +54,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<AiKnowledgeChunkPageReqVO, 'documentId'>) {
   queryParams.value = { ...data }
   handleRefresh()
 }

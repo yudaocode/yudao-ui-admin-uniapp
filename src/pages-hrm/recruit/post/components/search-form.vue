@@ -77,6 +77,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmRecruitPostPageReqVO } from '@/api/hrm/recruit/post'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getAreaTree } from '@/api/system/area'
@@ -87,7 +88,7 @@ import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import EmployeeSearchPicker from '@/pages-hrm/employee/components/employee-search-picker.vue'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmRecruitPostPageReqVO]
   reset: []
 }>()
 

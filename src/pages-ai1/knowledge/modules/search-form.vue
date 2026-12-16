@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiKnowledgePageReqVO } from '@/api/ai1/knowledge/knowledge'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
@@ -6,7 +8,7 @@ import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiKnowledgePageReqVO]
   reset: []
 }>()
 

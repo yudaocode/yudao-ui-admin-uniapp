@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 出差报销新增/修改 Request VO */
 export interface OaTravelReimbursementSaveReqVO {
@@ -50,8 +50,17 @@ export interface OaTravelReimbursementRespVO {
   fileUrls?: string[] // 附件地址列表
 }
 
+/** OA 差旅报销分页 Request VO */
+export interface OaTravelReimbursementPageReqVO extends PageParam {
+  no?: string // 单据编号
+  status?: number // 审批状态
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间范围
+  payStatus?: boolean // 支付状态
+}
+
 /** 获得本人出差报销分页 */
-export function getTravelReimbursementPage(params: Record<string, any>) {
+export function getTravelReimbursementPage(params: OaTravelReimbursementPageReqVO) {
   return http.get<PageResult<OaTravelReimbursementRespVO>>('/oa/travel-reimbursement/page', params)
 }
 

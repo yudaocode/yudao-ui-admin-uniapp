@@ -90,7 +90,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostPageReqVO, HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import type { HrmRecruitPostStatusValue } from '@/utils/constants'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -115,7 +115,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmRecruitPostRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数（不含状态）
+const queryParams = ref<HrmRecruitPostPageReqVO>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 
 const statusTabs = computed(() => { // 状态页签（无「全部」）
@@ -170,7 +170,7 @@ async function loadStatusCounts() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmRecruitPostPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

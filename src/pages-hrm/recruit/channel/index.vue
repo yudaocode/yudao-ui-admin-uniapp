@@ -68,7 +68,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelPageReqVO, HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getRecruitChannelPage } from '@/api/hrm/recruit/channel'
@@ -88,7 +88,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmRecruitChannelRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<HrmRecruitChannelPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -110,7 +110,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmRecruitChannelPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

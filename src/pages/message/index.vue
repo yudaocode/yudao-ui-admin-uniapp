@@ -75,7 +75,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { NotifyMessageRespVO } from '@/api/system/notify/message'
+import type { NotifyMessageMyPageReqVO, NotifyMessageRespVO } from '@/api/system/notify/message'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
@@ -101,7 +101,7 @@ const toast = useToast()
 const dialog = useDialog()
 const list = ref<NotifyMessageRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<NotifyMessageMyPageReqVO>({})
 const detailPopupRef = ref<InstanceType<typeof DetailPopup>>()
 
 /** 查询消息列表 */
@@ -120,7 +120,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: NotifyMessageMyPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

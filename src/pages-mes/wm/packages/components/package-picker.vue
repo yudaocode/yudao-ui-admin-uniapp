@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
+import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/packages'
 
 import { ref } from 'vue'
 
@@ -28,7 +28,7 @@ const list = ref<MesWmPackageRespVO[]>([])
 const tempSelected = ref<MesWmPackageRespVO>() // 临时选择装箱单
 const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesWmPackagePageReqVO>({
   code: '',
   salesOrderCode: '',
 })

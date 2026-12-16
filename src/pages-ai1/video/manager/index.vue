@@ -1,6 +1,6 @@
 <!-- 视频列表页 -->
 <script lang="ts" setup>
-import type { AiVideoRespVO } from '@/api/ai1/video'
+import type { AiVideoPageReqVO, AiVideoRespVO } from '@/api/ai1/video'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -28,7 +28,7 @@ const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiVideoRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiVideoPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -56,7 +56,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiVideoPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

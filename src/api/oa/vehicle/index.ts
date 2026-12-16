@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 车辆信息新增/修改 Request VO */
 export interface OaVehicleSaveReqVO {
@@ -43,6 +43,20 @@ export interface OaVehicleRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 车辆分页 Request VO */
+export interface OaVehiclePageReqVO extends PageParam {
+  no?: string // 车牌号
+  name?: string // 车辆名称
+  deptId?: number // 所属部门编号
+  category?: string // 分类
+  status?: number // 状态
+  type?: string // 车型
+  brandModel?: string // 品牌型号
+  compulsoryInsuranceExpireTime?: string[] // 交强险到期时间范围
+  commercialInsuranceExpireTime?: string[] // 商业险到期时间范围
+  inspectionExpireTime?: string[] // 年检到期时间范围
+}
+
 /** 创建车辆 */
 export function createVehicle(data: Partial<OaVehicleSaveReqVO>) {
   return http.post<number>('/oa/vehicle/create', data)
@@ -64,6 +78,6 @@ export function getVehicle(id: number) {
 }
 
 /** 获得车辆分页 */
-export function getVehiclePage(params: Record<string, any>) {
+export function getVehiclePage(params: OaVehiclePageReqVO) {
   return http.get<PageResult<OaVehicleRespVO>>('/oa/vehicle/page', params)
 }

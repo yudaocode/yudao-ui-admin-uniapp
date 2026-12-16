@@ -48,13 +48,14 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaResignApplyPageReqVO } from '@/api/oa/resign'
 import { reactive, ref } from 'vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaResignApplyPageReqVO]
   reset: []
 }>()
 

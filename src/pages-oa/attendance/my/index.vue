@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Attendance } from '@/api/oa/attendance'
+import type { Attendance, OaAttendancePageReqVO } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -101,7 +101,7 @@ const todayList = ref<Attendance[]>([]) // 今日考勤列表
 const clocking = ref(false) // 打卡状态
 const list = ref<Attendance[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaAttendancePageReqVO>({}) // 查询参数
 const todayClockIn = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_IN)) // 今日上班打卡
 const todayClockOut = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_OUT)) // 今日下班打卡
 const clockButtonText = computed(() => { // 打卡按钮文案：首次上班，其后下班，重复下班为更新时间
@@ -155,7 +155,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaAttendancePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

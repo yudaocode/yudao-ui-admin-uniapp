@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiAgentPageReqVO } from '@/api/ai1/agent'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
@@ -14,7 +16,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiAgentPageReqVO]
   reset: []
 }>()
 

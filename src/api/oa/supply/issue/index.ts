@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 用品领用发放明细 Response VO */
 export interface OaSupplyIssueRespVO {
@@ -26,8 +26,18 @@ export interface OaSupplyIssueRespVO {
   createTime?: Date // 申请时间
 }
 
+/** OA 办公用品发放分页 Request VO */
+export interface OaSupplyIssuePageReqVO extends PageParam {
+  itemName?: string // 物品名称
+  creatorName?: string // 申请人
+  manageType?: number // 管理类型
+  useType?: number // 使用类型
+  status?: number // 明细状态
+  createTime?: string[] // 申请时间范围
+}
+
 /** 获得用品领用发放分页 */
-export function getSupplyIssuePage(params: Record<string, any>) {
+export function getSupplyIssuePage(params: OaSupplyIssuePageReqVO) {
   return http.get<PageResult<OaSupplyIssueRespVO>>('/oa/supply-issue/page', params)
 }
 

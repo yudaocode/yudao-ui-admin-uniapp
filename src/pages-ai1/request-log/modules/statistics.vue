@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiRequestLogStatisticsRespVO } from '@/api/ai1/request-log'
+import type { AiRequestLogPageReqVO, AiRequestLogStatisticsRespVO } from '@/api/ai1/request-log'
 
 import { ref } from 'vue'
 
@@ -11,7 +11,7 @@ const loading = ref(false)
 const statistics = ref<AiRequestLogStatisticsRespVO>() // 筛选结果统计；未加载或加载失败时为空，不展示 0
 
 /** 查询筛选结果统计 */
-async function getStatistics(params: Record<string, any>) {
+async function getStatistics(params: AiRequestLogPageReqVO) {
   if (loading.value) {
     return
   }

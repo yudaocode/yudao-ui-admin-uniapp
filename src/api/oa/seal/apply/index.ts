@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 import type { OaSealRespVO } from '@/api/oa/seal'
 
 /** OA 用印申请新增/修改 Request VO */
@@ -59,8 +59,23 @@ export interface OaSealApplyRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 用印申请分页 Request VO */
+export interface OaSealApplyPageReqVO extends PageParam {
+  no?: string // 申请单号
+  sealId?: number // 印章编号
+  sealName?: string // 印章名称
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间范围
+  expectedUseTime?: string[] // 预计用印时间范围
+  status?: number // 审批状态
+  useStatus?: number // 用印状态
+  type?: number // 用印类型
+  mode?: number // 用印方式
+  urgent?: boolean // 紧急
+}
+
 /** 获得本人用印申请分页 */
-export function getSealApplyPage(params: Record<string, any>) {
+export function getSealApplyPage(params: OaSealApplyPageReqVO) {
   return http.get<PageResult<OaSealApplyRespVO>>('/oa/seal-apply/page', params)
 }
 

@@ -77,6 +77,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaAnnouncementPageReqVO } from '@/api/oa/announcement'
 import { computed, reactive, ref } from 'vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -88,7 +89,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaAnnouncementPageReqVO]
   reset: []
 }>()
 

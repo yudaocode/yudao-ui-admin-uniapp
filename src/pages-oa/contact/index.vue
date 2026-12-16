@@ -124,7 +124,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaContactRespVO } from '@/api/oa/contact'
+import type { OaContactPageReqVO, OaContactRespVO } from '@/api/oa/contact'
 import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -152,7 +152,7 @@ const tabIndex = ref(0) // 当前页签下标
 const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我 / sent 我共享的
 const list = ref<OaContactRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaContactPageReqVO>({}) // 查询参数
 const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
 const categoryId = ref<number | undefined>() // 当前选中的分类编号
 
@@ -197,7 +197,7 @@ function handleCategoryChange(id?: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaContactPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

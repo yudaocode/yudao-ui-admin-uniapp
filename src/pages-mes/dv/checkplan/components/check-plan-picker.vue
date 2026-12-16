@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
+import type { MesDvCheckPlanPageReqVO, MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 
 import { ref } from 'vue'
 
@@ -25,7 +25,7 @@ const visible = ref(false)
 const list = ref<MesDvCheckPlanRespVO[]>([])
 const selected = ref<MesDvCheckPlanRespVO>() // 当前选择方案
 const pagingRef = ref<ZPagingRef<MesDvCheckPlanRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesDvCheckPlanPageReqVO>({
   code: '',
   name: '',
 })

@@ -74,7 +74,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
+import type { OaTravelReimbursementPageReqVO, OaTravelReimbursementRespVO } from '@/api/oa/travel/reimbursement'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getTravelReimbursementPage } from '@/api/oa/travel/reimbursement'
@@ -94,7 +94,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaTravelReimbursementRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaTravelReimbursementPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -116,7 +116,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaTravelReimbursementPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

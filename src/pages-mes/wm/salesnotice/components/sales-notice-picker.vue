@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmSalesNoticeRespVO } from '@/api/mes/wm/sales-notice'
+import type { MesWmSalesNoticePageReqVO, MesWmSalesNoticeRespVO } from '@/api/mes/wm/sales-notice'
 
 import { ref } from 'vue'
 
@@ -23,7 +23,7 @@ const visible = ref(false)
 const noticeList = ref<MesWmSalesNoticeRespVO[]>([])
 const selectedNotice = ref<MesWmSalesNoticeRespVO>()
 const pagingRef = ref<ZPagingRef<MesWmSalesNoticeRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesWmSalesNoticePageReqVO>({
   code: '',
   name: '',
   salesOrderCode: '',

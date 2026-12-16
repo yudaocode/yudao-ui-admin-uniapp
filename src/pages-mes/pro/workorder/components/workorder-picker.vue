@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+import type { MesProWorkOrderPageReqVO, MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
 
 import { computed, ref, watch } from 'vue'
 
@@ -35,7 +35,7 @@ const selectedItem = ref<MesProWorkOrderRespVO>() // 当前选中工单
 const tempSelected = ref<MesProWorkOrderRespVO>() // 临时选择工单
 const pagingRef = ref<ZPagingRef<MesProWorkOrderRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesProWorkOrderPageReqVO>({
   code: '',
   name: '',
 })

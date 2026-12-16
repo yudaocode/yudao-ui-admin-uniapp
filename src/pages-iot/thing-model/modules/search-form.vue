@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { IotThingModelPageReqVO } from '@/api/iot/thing-model'
 import { computed, reactive, ref } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -8,7 +9,7 @@ import ProductSearchPicker from '@/pages-iot/product/product/components/product-
 
 const props = defineProps<{ defaultProductId?: number | any }>()
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: IotThingModelPageReqVO]
   reset: []
 }>()
 const visible = ref(false)

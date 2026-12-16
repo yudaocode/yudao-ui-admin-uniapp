@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+import type { AiRequestLogPageReqVO } from '@/api/ai1/request-log'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
@@ -8,16 +11,18 @@ import ModelSearchPicker from '@/pages-ai1/model/model/components/model-search-p
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   disabled?: boolean // 查询期间禁用重新提交筛选
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiRequestLogPageReqVO]
   reset: []
 }>()
 
+const toast = useToast()
 const visible = ref(false)
 const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const agentPickerRef = ref<InstanceType<typeof AgentSearchPicker>>()
@@ -75,13 +80,19 @@ function handleSearch() {
   if (props.disabled) {
     return
   }
+  const sessionIdText = formData.sessionId?.trim()
+  const sessionId = sessionIdText ? parseId(sessionIdText.replace(/^0+(?=\d)/, '')) : undefined // 去掉前导零，0 是合法编号
+  if (sessionIdText && sessionId === undefined) {
+    toast.warning('请输入正确的会话编号')
+    return
+  }
   visible.value = false
   emit('search', {
     requestId: formData.requestId || undefined,
     userId: formData.userId,
     bizType: formData.bizType,
     agentId: formData.agentId,
-    sessionId: formData.sessionId || undefined,
+    sessionId,
     platform: formData.platform || undefined,
     modelId: formData.modelId,
     model: formData.model || undefined,

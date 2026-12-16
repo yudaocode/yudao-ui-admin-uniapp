@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthRecordPageReqVO, HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import { ref } from 'vue'
 import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
@@ -75,7 +75,7 @@ definePage({
 
 const list = ref<HrmSalaryMonthRecordRespVO[]>([]) // 历史工资表列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<HrmSalaryMonthRecordPageReqVO>({
   year: new Date().getFullYear(),
 }) // 查询参数
 
@@ -100,7 +100,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmSalaryMonthRecordPageReqVO) {
   queryParams.value = {
     year: data?.year ?? new Date().getFullYear(),
   }

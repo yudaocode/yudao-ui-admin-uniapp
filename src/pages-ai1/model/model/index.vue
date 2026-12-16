@@ -1,6 +1,6 @@
 <!-- 模型列表页 -->
 <script lang="ts" setup>
-import type { AiModelRespVO } from '@/api/ai1/model/model'
+import type { AiModelPageReqVO, AiModelRespVO } from '@/api/ai1/model/model'
 import type { AiModelProviderRespVO } from '@/api/ai1/model/provider'
 
 import { onUnload } from '@dcloudio/uni-app'
@@ -34,7 +34,7 @@ const providerList = ref<AiModelProviderRespVO[]>([]) // 模型供应商列表�
 const selectedProvider = ref<AiModelProviderRespVO>()
 const isSelectedProviderEnabled = computed(() => selectedProvider.value?.status === CommonStatusEnum.ENABLE) // 选中的供应商是否启用
 const list = ref<AiModelRespVO[]>([])
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiModelPageReqVO>({})
 const pagingRef = ref<ZPagingRef<AiModelRespVO>>()
 const testingId = ref<number>()
 
@@ -91,7 +91,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiModelPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

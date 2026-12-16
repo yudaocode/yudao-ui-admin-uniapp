@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 离职申请新增/修改 Request VO */
 export interface OaResignApplySaveReqVO {
@@ -28,6 +28,12 @@ export interface OaResignApplyRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 离职申请分页 Request VO */
+export interface OaResignApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建离职申请草稿 */
 export function createResignApply(data: OaResignApplySaveReqVO) {
   return http.post<number>('/oa/resign-apply/create', data)
@@ -44,7 +50,7 @@ export function submitResignApply(id: number) {
 }
 
 /** 获得本人离职申请分页 */
-export function getResignApplyPage(params: { title?: string, status?: number, pageNo: number, pageSize: number }) {
+export function getResignApplyPage(params: OaResignApplyPageReqVO) {
   return http.get<PageResult<OaResignApplyRespVO>>('/oa/resign-apply/page', params)
 }
 

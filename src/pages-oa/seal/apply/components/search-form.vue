@@ -114,6 +114,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaSealApplyPageReqVO } from '@/api/oa/seal/apply'
 import { reactive, ref } from 'vue'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
@@ -122,7 +123,7 @@ import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaSealApplyPageReqVO]
   reset: []
 }>()
 

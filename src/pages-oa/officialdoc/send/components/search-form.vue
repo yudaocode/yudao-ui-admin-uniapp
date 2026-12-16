@@ -58,13 +58,14 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaOfficialDocSendPageReqVO } from '@/api/oa/officialdoc/send'
 import { reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaOfficialDocSendPageReqVO]
   reset: []
 }>()
 

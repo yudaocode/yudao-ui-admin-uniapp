@@ -1,6 +1,6 @@
 <!-- 音乐列表页 -->
 <script lang="ts" setup>
-import type { AiMusicRespVO } from '@/api/ai1/music'
+import type { AiMusicPageReqVO, AiMusicRespVO } from '@/api/ai1/music'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -28,7 +28,7 @@ const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiMusicRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiMusicPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -56,7 +56,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiMusicPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

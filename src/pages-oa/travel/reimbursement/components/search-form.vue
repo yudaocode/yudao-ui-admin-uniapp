@@ -67,6 +67,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaTravelReimbursementPageReqVO } from '@/api/oa/travel/reimbursement'
 import { reactive, ref } from 'vue'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
@@ -75,7 +76,7 @@ import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaTravelReimbursementPageReqVO]
   reset: []
 }>()
 

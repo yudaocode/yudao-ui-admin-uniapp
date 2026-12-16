@@ -105,6 +105,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaMeetingRoomBookingPageReqVO } from '@/api/oa/meetingroom/booking'
 import { reactive, ref } from 'vue'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
@@ -114,7 +115,7 @@ import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaMeetingRoomBookingPageReqVO]
   reset: []
 }>()
 

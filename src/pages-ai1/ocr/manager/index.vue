@@ -1,6 +1,6 @@
 <!-- 图片识别记录列表页 -->
 <script lang="ts" setup>
-import type { AiOcrRespVO } from '@/api/ai1/ocr'
+import type { AiOcrPageReqVO, AiOcrRespVO } from '@/api/ai1/ocr'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -22,7 +22,7 @@ definePage({
 
 const list = ref<AiOcrRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiOcrPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -50,7 +50,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiOcrPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

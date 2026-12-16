@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { IotAlertRecordPageReqVO } from '@/api/iot/alert/record'
+
 import { computed, reactive, ref, watch } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
@@ -10,7 +12,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: IotAlertRecordPageReqVO]
   reset: []
 }>()
 

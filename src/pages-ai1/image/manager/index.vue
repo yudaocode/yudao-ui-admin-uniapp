@@ -1,6 +1,6 @@
 <!-- 绘图列表页 -->
 <script lang="ts" setup>
-import type { AiImageRespVO } from '@/api/ai1/image'
+import type { AiImagePageReqVO, AiImageRespVO } from '@/api/ai1/image'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { onUnload } from '@dcloudio/uni-app'
@@ -30,7 +30,7 @@ const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiImageRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiImagePageReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([])
 
 /** 返回上一页 */
@@ -59,7 +59,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiImagePageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

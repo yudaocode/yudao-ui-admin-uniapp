@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 会议室新增/修改 Request VO */
 export interface OaMeetingRoomSaveReqVO {
@@ -44,6 +44,15 @@ export interface OaMeetingRoomRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 会议室分页 Request VO */
+export interface OaMeetingRoomPageReqVO extends PageParam {
+  name?: string // 会议室名称
+  location?: string // 位置
+  type?: number // 类型
+  status?: number // 可用状态
+  managerName?: string // 负责人姓名
+}
+
 /** 创建会议室 */
 export function createMeetingRoom(data: Partial<OaMeetingRoomSaveReqVO>) {
   return http.post<number>('/oa/meeting-room/create', data)
@@ -65,7 +74,7 @@ export function getMeetingRoom(id: number) {
 }
 
 /** 获得会议室分页 */
-export function getMeetingRoomPage(params: Record<string, any>) {
+export function getMeetingRoomPage(params: OaMeetingRoomPageReqVO) {
   return http.get<PageResult<OaMeetingRoomRespVO>>('/oa/meeting-room/page', params)
 }
 

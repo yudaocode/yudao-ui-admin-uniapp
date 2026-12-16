@@ -1,6 +1,6 @@
 <!-- 思维导图列表页 -->
 <script lang="ts" setup>
-import type { AiMindMapRespVO } from '@/api/ai1/mindmap'
+import type { AiMindMapPageReqVO, AiMindMapRespVO } from '@/api/ai1/mindmap'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { onUnload } from '@dcloudio/uni-app'
@@ -23,7 +23,7 @@ definePage({
 
 const list = ref<AiMindMapRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiMindMapPageReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([])
 
 /** 返回上一页 */
@@ -52,7 +52,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiMindMapPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

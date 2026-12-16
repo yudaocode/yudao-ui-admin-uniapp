@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiSessionPageReqVO } from '@/api/ai1/session'
+
 import { computed, reactive, ref } from 'vue'
 
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
@@ -11,7 +13,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiSessionPageReqVO]
   reset: []
 }>()
 

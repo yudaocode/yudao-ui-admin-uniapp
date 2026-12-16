@@ -55,6 +55,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaDiscussionPageReqVO } from '@/api/oa/discussion'
 import { computed, reactive, ref } from 'vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
@@ -67,7 +68,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaDiscussionPageReqVO]
   reset: []
 }>()
 

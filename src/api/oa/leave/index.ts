@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 请假申请新增/修改 Request VO */
 export interface OaLeaveApplySaveReqVO {
@@ -31,6 +31,12 @@ export interface OaLeaveApplyRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 请假申请分页 Request VO */
+export interface OaLeaveApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建请假申请草稿 */
 export function createLeaveApply(data: OaLeaveApplySaveReqVO) {
   return http.post<number>('/oa/leave-apply/create', data)
@@ -47,7 +53,7 @@ export function submitLeaveApply(id: number) {
 }
 
 /** 获得本人请假申请分页 */
-export function getLeaveApplyPage(params: { title?: string, status?: number, pageNo: number, pageSize: number }) {
+export function getLeaveApplyPage(params: OaLeaveApplyPageReqVO) {
   return http.get<PageResult<OaLeaveApplyRespVO>>('/oa/leave-apply/page', params)
 }
 

@@ -1,14 +1,19 @@
 <script lang="ts" setup>
+import type { ProductCommentPageReqVO } from '@/api/mall/product/comment'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: ProductCommentPageReqVO]
   reset: []
 }>()
 
+const toast = useToast()
 const visible = ref(false)
 const formData = reactive({
   userNickname: undefined as string | undefined,
@@ -40,11 +45,17 @@ const placeholder = computed(() => {
 
 /** 提交搜索条件 */
 function handleSearch() {
+  const orderIdText = formData.orderId?.trim()
+  const orderId = orderIdText ? parseId(orderIdText.replace(/^0+(?=\d)/, '')) : undefined // 去掉前导零，0 是合法编号
+  if (orderIdText && orderId === undefined) {
+    toast.warning('请输入正确的订单编号')
+    return
+  }
   visible.value = false
   emit('search', {
     userNickname: formData.userNickname || undefined,
     spuName: formData.spuName || undefined,
-    orderId: formData.orderId || undefined,
+    orderId,
     replyStatus: formData.replyStatus === -1 ? undefined : formData.replyStatus === 1,
     createTime: formatDateRange(formData.createTime),
   })

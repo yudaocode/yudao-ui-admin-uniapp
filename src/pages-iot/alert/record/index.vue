@@ -1,6 +1,6 @@
 <!-- 告警记录列表页 -->
 <script lang="ts" setup>
-import type { IotAlertRecordRespVO } from '@/api/iot/alert/record'
+import type { IotAlertRecordPageReqVO, IotAlertRecordRespVO } from '@/api/iot/alert/record'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -22,7 +22,7 @@ definePage({
 })
 const list = ref<IotAlertRecordRespVO[]>([])
 const pagingRef = ref<ZPagingRef<IotAlertRecordRespVO>>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<IotAlertRecordPageReqVO>({})
 const productMap = ref<Record<string, string>>({}) // 产品 ID→名称
 const deviceMap = ref<Record<string, string>>({}) // 设备 ID→名称
 
@@ -57,7 +57,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: IotAlertRecordPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

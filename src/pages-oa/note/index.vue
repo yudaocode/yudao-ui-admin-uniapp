@@ -109,7 +109,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { Note } from '@/api/oa/note'
+import type { Note, OaNotePageReqVO } from '@/api/oa/note'
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -137,7 +137,7 @@ const tabIndex = ref(0) // 当前页签下标
 const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我
 const list = ref<Note[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaNotePageReqVO>({}) // 查询参数
 const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
 const categoryId = ref<number | undefined>() // 当前选中的目录编号
 
@@ -181,7 +181,7 @@ function handleCategoryChange(id?: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaNotePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

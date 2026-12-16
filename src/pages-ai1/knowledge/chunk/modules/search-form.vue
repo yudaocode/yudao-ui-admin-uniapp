@@ -1,19 +1,24 @@
 <script lang="ts" setup>
+import type { AiKnowledgeChunkPageReqVO } from '@/api/ai1/knowledge/chunk'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref, watch } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   chunkId?: number // 初始分段编号：来自召回测试等页面，用于定位到该分段
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Omit<AiKnowledgeChunkPageReqVO, 'documentId'>] // 文档编号由列表页注入
   reset: []
 }>()
 
+const toast = useToast()
 const visible = ref(false)
 const formData = reactive({
   id: undefined as number | string | undefined,
@@ -42,9 +47,15 @@ const placeholder = computed(() => {
 
 /** 搜索按钮操作 */
 function handleSearch() {
+  const idText = String(formData.id ?? '').trim()
+  const id = idText ? parseId(idText.replace(/^0+(?=\d)/, '')) : undefined // 去掉前导零，0 是合法编号
+  if (idText && id === undefined) {
+    toast.warning('请输入正确的分段编号')
+    return
+  }
   visible.value = false
   emit('search', {
-    id: formData.id !== undefined && formData.id !== '' ? Number(formData.id) : undefined,
+    id,
     content: formData.content || undefined,
     status: formData.status,
   })

@@ -37,13 +37,13 @@
 </template>
 
 <script lang="ts" setup>
-import type { PerformanceArchivePlan } from '@/api/hrm/performance/assessment'
+import type { HrmPerformanceArchivePageReqVO, PerformanceArchivePlan } from '@/api/hrm/performance/assessment'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { getPerformanceArchivePlanSimpleList } from '@/api/hrm/performance/assessment'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmPerformanceArchivePageReqVO]
   reset: []
 }>()
 

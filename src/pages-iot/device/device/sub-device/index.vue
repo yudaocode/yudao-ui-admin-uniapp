@@ -1,6 +1,6 @@
 <!-- 子设备管理页 -->
 <script lang="ts" setup>
-import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotDevicePageReqVO, IotDeviceRespVO } from '@/api/iot/device/device'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -31,7 +31,7 @@ const selectedIds = ref<number[]>([]) // 选中的子设备编号
 const unbindingId = ref<number>()
 const unbindingBatch = ref(false)
 const bindVisible = ref(false)
-const bindQueryParams = ref<Record<string, any>>({
+const bindQueryParams = ref<IotDevicePageReqVO>({
   productId: undefined,
   deviceName: '',
 })

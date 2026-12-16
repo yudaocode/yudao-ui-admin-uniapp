@@ -52,6 +52,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaAttendancePageReqVO } from '@/api/oa/attendance'
 import { computed, reactive, ref } from 'vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
@@ -60,7 +61,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaAttendancePageReqVO]
   reset: []
 }>()
 

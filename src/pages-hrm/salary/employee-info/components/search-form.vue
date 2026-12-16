@@ -45,6 +45,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmSalaryEmployeeInfoPageReqVO } from '@/api/hrm/salary/employee-info'
 import { computed, reactive, ref } from 'vue'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
@@ -52,7 +53,7 @@ import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmSalaryEmployeeInfoPageReqVO]
   reset: []
 }>()
 

@@ -79,7 +79,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import type { OaSchedulePageReqVO, OaScheduleRespVO } from '@/api/oa/schedule'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSchedulePage } from '@/api/oa/schedule'
@@ -105,7 +105,7 @@ const tabs = [ // 范围页签，对应 PC 日程范围的 includeMine / include
 const tabIndex = ref(0) // 当前页签下标
 const list = ref<OaScheduleRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaSchedulePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -137,7 +137,7 @@ function handleTabChange({ index }: { index: number }) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaSchedulePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

@@ -119,7 +119,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmAttendanceMonthRecordPageReqVO) {
   queryParams.value = {
     ...getAttendanceYearMonth(),
     ...data,

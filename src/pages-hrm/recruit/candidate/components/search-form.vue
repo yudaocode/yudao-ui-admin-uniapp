@@ -78,6 +78,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmRecruitCandidatePageReqVO } from '@/api/hrm/recruit/candidate'
 import { computed, reactive, ref } from 'vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -88,7 +89,7 @@ import PostSearchPicker from '@/pages-hrm/recruit/post/components/post-search-pi
 import EmployeeSearchPicker from '@/pages-hrm/employee/components/employee-search-picker.vue'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmRecruitCandidatePageReqVO]
   reset: []
 }>()
 

@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiWorkflowPageReqVO } from '@/api/ai1/workflow'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
@@ -7,7 +9,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiWorkflowPageReqVO]
   reset: []
 }>()
 

@@ -98,7 +98,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryEmployeeInfoPageReqVO, HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import {
@@ -125,7 +125,7 @@ const list = ref<HrmSalaryEmployeeInfoRespVO[]>([]) // 薪资档案列表
 const pagingRef = ref<any>() // 分页组件引用
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const tabIndex = ref(0) // 默认在职页签
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<HrmSalaryEmployeeInfoPageReqVO>({
   statusCategory: HrmEmployeeStatusTab.ACTIVE,
 }) // 查询参数
 
@@ -189,7 +189,7 @@ function reload() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmSalaryEmployeeInfoPageReqVO) {
   queryParams.value = {
     ...data,
     statusCategory: queryParams.value.statusCategory,

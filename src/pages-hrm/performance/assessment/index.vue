@@ -69,7 +69,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmPerformanceArchiveEmployeeRespVO } from '@/api/hrm/performance/assessment'
+import type { HrmPerformanceArchiveEmployeePageReqVO, HrmPerformanceArchiveEmployeeRespVO } from '@/api/hrm/performance/assessment'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getPerformanceArchiveEmployeePage } from '@/api/hrm/performance/assessment'
@@ -86,7 +86,7 @@ definePage({
 
 const list = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 员工绩效档案列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<HrmPerformanceArchiveEmployeePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -113,7 +113,7 @@ function reload() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmPerformanceArchiveEmployeePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

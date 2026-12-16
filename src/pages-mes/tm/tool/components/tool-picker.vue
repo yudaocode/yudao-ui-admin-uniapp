@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
+import type { MesTmToolPageReqVO, MesTmToolRespVO } from '@/api/mes/tm/tool'
 
 import { ref } from 'vue'
 
@@ -14,7 +14,7 @@ const visible = ref(false)
 const list = ref<MesTmToolRespVO[]>([])
 const selected = ref<MesTmToolRespVO>() // 当前选择工具
 const pagingRef = ref<ZPagingRef<MesTmToolRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesTmToolPageReqVO>({
   code: '',
   name: '',
 })

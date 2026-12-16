@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 公文套红模板新增/修改 Request VO */
 export interface OaOfficialDocTemplateSaveReqVO {
@@ -30,8 +30,14 @@ export interface OaOfficialDocTemplateRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 套红模板分页 Request VO */
+export interface OaOfficialDocTemplatePageReqVO extends PageParam {
+  name?: string // 模板名称
+  status?: number // 状态
+}
+
 /** 获得套红模板分页 */
-export function getOfficialDocTemplatePage(params: Record<string, any>) {
+export function getOfficialDocTemplatePage(params: OaOfficialDocTemplatePageReqVO) {
   return http.get<PageResult<OaOfficialDocTemplateRespVO>>('/oa/officialdoc-template/page', params)
 }
 

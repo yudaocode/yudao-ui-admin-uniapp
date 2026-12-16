@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import type { OaMeetingRoomPageReqVO, OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -118,7 +118,7 @@ const dialog = useDialog()
 const toast = useToast()
 const list = ref<OaMeetingRoomRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaMeetingRoomPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -140,7 +140,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaMeetingRoomPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

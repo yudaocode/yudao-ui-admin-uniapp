@@ -1,6 +1,6 @@
 <!-- 工作流管理列表页 -->
 <script lang="ts" setup>
-import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
+import type { AiWorkflowPageReqVO, AiWorkflowRespVO } from '@/api/ai1/workflow'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -24,7 +24,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<AiWorkflowRespVO[]>([])
 const pagingRef = ref<ZPagingRef<AiWorkflowRespVO>>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiWorkflowPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -47,7 +47,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiWorkflowPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

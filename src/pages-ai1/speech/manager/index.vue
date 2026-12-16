@@ -1,6 +1,6 @@
 <!-- 语音列表页 -->
 <script lang="ts" setup>
-import type { AiSpeechRespVO } from '@/api/ai1/speech'
+import type { AiSpeechPageReqVO, AiSpeechRespVO } from '@/api/ai1/speech'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -35,7 +35,7 @@ const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiSpeechRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiSpeechPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -63,7 +63,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiSpeechPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

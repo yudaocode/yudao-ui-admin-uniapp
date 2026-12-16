@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingPlanPageReqVO, MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 
 import { ref } from 'vue'
 
@@ -15,7 +15,7 @@ const visible = ref(false)
 const list = ref<MesWmStockTakingPlanRespVO[]>([])
 const selected = ref<MesWmStockTakingPlanRespVO>() // 当前选择方案
 const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesWmStockTakingPlanPageReqVO>({
   code: '',
   name: '',
 })

@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 公文收文新增/修改 Request VO */
 export interface OaOfficialDocReceiveSaveReqVO {
@@ -54,8 +54,15 @@ export interface OaOfficialDocReceiveRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 公文收文分页 Request VO */
+export interface OaOfficialDocReceivePageReqVO extends PageParam {
+  title?: string // 公文标题
+  documentNo?: string // 来文字号
+  status?: number // 流程状态
+}
+
 /** 获得公文收文分页 */
-export function getOfficialDocReceivePage(params: Record<string, any>) {
+export function getOfficialDocReceivePage(params: OaOfficialDocReceivePageReqVO) {
   return http.get<PageResult<OaOfficialDocReceiveRespVO>>('/oa/officialdoc-receive/page', params)
 }
 

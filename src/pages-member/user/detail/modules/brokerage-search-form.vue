@@ -1,28 +1,30 @@
 <script lang="ts" setup>
+import type { BrokerageUserPageReqVO } from '@/api/mall/trade/brokerage/user'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: BrokerageUserPageReqVO]
   reset: []
 }>()
 
 const visible = ref(false)
 const levelOptions = [
-  { label: '一级', value: '1' },
-  { label: '二级', value: '2' },
+  { label: '一级', value: 1 },
+  { label: '二级', value: 2 },
 ]
 const formData = reactive({
-  level: undefined as string | undefined,
+  level: undefined as number | undefined,
   bindUserTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.level !== undefined) {
-    conditions.push(`层级:${formData.level === '1' ? '一级' : '二级'}`)
+    conditions.push(`层级:${formData.level === 1 ? '一级' : '二级'}`)
   }
   if (formData.bindUserTime[0] && formData.bindUserTime[1]) {
     conditions.push(`绑定:${formatDate(formData.bindUserTime[0])}~${formatDate(formData.bindUserTime[1])}`)

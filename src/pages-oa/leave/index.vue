@@ -72,7 +72,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaLeaveApplyRespVO } from '@/api/oa/leave'
+import type { OaLeaveApplyPageReqVO, OaLeaveApplyRespVO } from '@/api/oa/leave'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getLeaveApplyPage } from '@/api/oa/leave'
@@ -92,7 +92,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaLeaveApplyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaLeaveApplyPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -114,7 +114,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaLeaveApplyPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

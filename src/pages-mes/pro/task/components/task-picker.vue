@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+import type { MesProTaskPageReqVO, MesProTaskRespVO } from '@/api/mes/pro/task'
 
 import { computed, reactive, ref, watch } from 'vue'
 
@@ -34,7 +34,7 @@ const selectedItem = ref<MesProTaskRespVO>() // 当前选中任务
 const selected = ref<MesProTaskRespVO>()
 const pagingRef = ref<ZPagingRef<MesProTaskRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = reactive<Record<string, any>>({
+const queryParams = reactive<MesProTaskPageReqVO>({
   code: undefined,
   name: undefined,
 })

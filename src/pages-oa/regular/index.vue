@@ -68,7 +68,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaRegularApplyRespVO } from '@/api/oa/regular'
+import type { OaRegularApplyPageReqVO, OaRegularApplyRespVO } from '@/api/oa/regular'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getRegularApplyPage } from '@/api/oa/regular'
@@ -88,7 +88,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaRegularApplyRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaRegularApplyPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -110,7 +110,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaRegularApplyPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

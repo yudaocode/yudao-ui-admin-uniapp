@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+import type { IotOtaFirmwarePageReqVO, IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 
 import { computed, ref } from 'vue'
 
@@ -23,7 +23,7 @@ const list = ref<IotOtaFirmwareRespVO[]>([])
 const selected = ref<IotOtaFirmwareRespVO>() // 当前选择固件
 const currentId = ref<number>() // 当前固件编号
 const pagingRef = ref<ZPagingRef<IotOtaFirmwareRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<IotOtaFirmwarePageReqVO>({
   name: '',
 })
 const canClear = computed(() => selected.value != null || currentId.value != null)

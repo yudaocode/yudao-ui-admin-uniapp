@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProCardRespVO } from '@/api/mes/pro/card'
+import type { MesProCardPageReqVO, MesProCardRespVO } from '@/api/mes/pro/card'
 
 import { computed, ref, watch } from 'vue'
 
@@ -27,7 +27,7 @@ const list = ref<MesProCardRespVO[]>([])
 const selectedItem = ref<MesProCardRespVO>() // 当前选中流转卡
 const selected = ref<MesProCardRespVO>() // 当前选择流转卡
 const pagingRef = ref<ZPagingRef<MesProCardRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesProCardPageReqVO>({
   code: '',
   batchCode: '',
 })

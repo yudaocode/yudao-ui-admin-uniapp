@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesProProcessRespVO } from '@/api/mes/pro/process'
+import type { MesProProcessPageReqVO, MesProProcessRespVO } from '@/api/mes/pro/process'
 
 import { computed, reactive, ref, watch } from 'vue'
 
@@ -28,7 +28,7 @@ const selectedItem = ref<MesProProcessRespVO>() // 当前选中工序
 const selected = ref<MesProProcessRespVO>()
 const pagingRef = ref<ZPagingRef<MesProProcessRespVO>>()
 const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = reactive<Record<string, any>>({
+const queryParams = reactive<MesProProcessPageReqVO>({
   code: undefined,
   name: undefined,
 })

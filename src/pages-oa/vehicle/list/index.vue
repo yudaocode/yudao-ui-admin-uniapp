@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaVehicleRespVO } from '@/api/oa/vehicle'
+import type { OaVehiclePageReqVO, OaVehicleRespVO } from '@/api/oa/vehicle'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getVehiclePage } from '@/api/oa/vehicle'
@@ -83,7 +83,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaVehicleRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaVehiclePageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -105,7 +105,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaVehiclePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

@@ -66,7 +66,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaWorkReportRespVO } from '@/api/oa/workreport'
+import type { OaWorkReportPageReqVO, OaWorkReportRespVO } from '@/api/oa/workreport'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getWorkReportPage } from '@/api/oa/workreport'
@@ -87,7 +87,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaWorkReportRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaWorkReportPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -109,7 +109,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaWorkReportPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

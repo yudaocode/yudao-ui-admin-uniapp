@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesMdItemPageReqVO, MesMdItemRespVO } from '@/api/mes/md/item'
 import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 
 import { ref } from 'vue'
@@ -31,7 +31,7 @@ const visible = ref(false)
 const itemList = ref<MesMdItemRespVO[]>([])
 const tempSelected = ref<MesMdItemRespVO[]>([]) // 临时选中物料
 const pagingRef = ref<ZPagingRef<MesMdItemRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<MesMdItemPageReqVO>({
   code: '',
   name: '',
   itemTypeId: undefined,

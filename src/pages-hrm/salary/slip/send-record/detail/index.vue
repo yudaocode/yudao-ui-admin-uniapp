@@ -151,7 +151,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
+import type { HrmSalarySlipPageReqVO, HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
 import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -189,7 +189,7 @@ const pagingRef = ref<any>() // 分页组件引用
 const selectedIds = ref<number[]>([]) // 已选工资条编号
 const batchActionVisible = ref(false) // 批量操作菜单
 const deleting = ref(false) // 删除中
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<HrmSalarySlipPageReqVO>({
   search: undefined,
   deptId: undefined,
   readStatus: undefined,
@@ -286,7 +286,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmSalarySlipPageReqVO) {
   queryParams.value = {
     search: data?.search,
     deptId: data?.deptId,

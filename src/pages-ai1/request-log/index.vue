@@ -1,7 +1,8 @@
 <!-- 请求日志列表页 -->
 <script lang="ts" setup>
-import type { AiRequestLogRespVO } from '@/api/ai1/request-log'
+import type { AiRequestLogPageReqVO, AiRequestLogRespVO } from '@/api/ai1/request-log'
 
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, ref } from 'vue'
 
 import { getRequestLogPage } from '@/api/ai1/request-log'
@@ -21,9 +22,10 @@ definePage({
   },
 })
 
+useToast() // 页面级提供 toast，搜索弹层的提示与全局 wd-toast 共用
 const list = ref<AiRequestLogRespVO[]>([])
 const pagingRef = ref<ZPagingRef<AiRequestLogRespVO>>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiRequestLogPageReqVO>({})
 const querying = ref(false) // 查询中（防止筛选切换与分页并发）
 const statisticsRef = ref<InstanceType<typeof Statistics>>()
 
@@ -56,7 +58,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiRequestLogPageReqVO) {
   if (querying.value) {
     return
   }

@@ -99,7 +99,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformancePlanPageReqVO, HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -123,7 +123,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmPerformancePlanRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数（不含状态）
+const queryParams = ref<HrmPerformancePlanPageReqVO>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 const tabIndex = ref(0) // 当前 tab 下标（默认未开始）
 
@@ -192,7 +192,7 @@ async function loadStatusCounts() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmPerformancePlanPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

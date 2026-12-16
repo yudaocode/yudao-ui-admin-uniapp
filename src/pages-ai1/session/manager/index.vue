@@ -1,6 +1,6 @@
 <!-- Agent 会话管理列表页 -->
 <script lang="ts" setup>
-import type { AiSessionRespVO } from '@/api/ai1/session'
+import type { AiSessionPageReqVO, AiSessionRespVO } from '@/api/ai1/session'
 
 import { nextTick, ref } from 'vue'
 
@@ -28,7 +28,7 @@ const { hasAccessByCodes } = useAccess()
 const initialAgentId = parseId(props.agentId) || undefined // 预选的 Agent 编号
 const list = ref<AiSessionRespVO[]>([])
 const pagingRef = ref<ZPagingRef<AiSessionRespVO>>()
-const queryParams = ref<Record<string, any>>({ agentId: initialAgentId })
+const queryParams = ref<AiSessionPageReqVO>({ agentId: initialAgentId })
 const querying = ref(false) // 查询中（防止筛选切换与分页并发）
 
 /** 返回上一页 */
@@ -58,7 +58,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiSessionPageReqVO) {
   if (querying.value) {
     return
   }

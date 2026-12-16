@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 用车申请新增/修改 Request VO */
 export interface OaVehicleApplySaveReqVO {
@@ -39,8 +39,18 @@ export interface OaVehicleApplyRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 用车申请分页 Request VO */
+export interface OaVehicleApplyPageReqVO extends PageParam {
+  no?: string // 申请单号
+  vehicleNo?: string // 车牌号
+  status?: number // 审批状态
+  returnStatus?: number // 还车状态
+  deptId?: number // 申请部门编号
+  createTime?: string[] // 创建时间范围
+}
+
 /** 获得本人用车申请分页 */
-export function getVehicleApplyPage(params: Record<string, any>) {
+export function getVehicleApplyPage(params: OaVehicleApplyPageReqVO) {
   return http.get<PageResult<OaVehicleApplyRespVO>>('/oa/vehicle-apply/page', params)
 }
 

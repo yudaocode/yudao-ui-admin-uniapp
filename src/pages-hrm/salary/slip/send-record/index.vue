@@ -57,7 +57,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
+import type { HrmSalarySlipSendRecordPageReqVO, HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { ref } from 'vue'
 import { getSalarySlipSendRecordPage } from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth, getAttendanceYearMonth } from '@/pages-hrm/utils'
@@ -74,7 +74,7 @@ definePage({
 
 const list = ref<HrmSalarySlipSendRecordRespVO[]>([]) // 发放记录列表
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<HrmSalarySlipSendRecordPageReqVO>({
   ...getAttendanceYearMonth(),
 }) // 查询参数；默认当前月
 
@@ -98,7 +98,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmSalarySlipSendRecordPageReqVO) {
   queryParams.value = {
     year: data?.year,
     month: data?.month,

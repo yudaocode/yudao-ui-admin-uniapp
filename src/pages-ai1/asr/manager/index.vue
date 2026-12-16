@@ -1,6 +1,6 @@
 <!-- 语音识别记录列表页 -->
 <script lang="ts" setup>
-import type { AiAsrRespVO } from '@/api/ai1/asr'
+import type { AiAsrPageReqVO, AiAsrRespVO } from '@/api/ai1/asr'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -22,7 +22,7 @@ definePage({
 
 const list = ref<AiAsrRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiAsrPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -50,7 +50,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiAsrPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

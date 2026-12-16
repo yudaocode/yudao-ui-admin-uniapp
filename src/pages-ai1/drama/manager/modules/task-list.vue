@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AiDramaTaskRespVO } from '@/api/ai1/drama/task'
+import type { AiDramaTaskPageReqVO, AiDramaTaskRespVO } from '@/api/ai1/drama/task'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -27,7 +27,7 @@ const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiDramaTaskRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiDramaTaskPageReqVO>({})
 const modelList = ref<AiModelRespVO[]>([]) // 模型选项：搜索与展示模型名
 
 /** 获得模型名称 */
@@ -56,7 +56,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiDramaTaskPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

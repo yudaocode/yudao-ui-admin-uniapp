@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 加班申请新增/修改 Request VO */
 export interface OaOvertimeApplySaveReqVO {
@@ -29,6 +29,12 @@ export interface OaOvertimeApplyRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 加班申请分页 Request VO */
+export interface OaOvertimeApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建加班申请草稿 */
 export function createOvertimeApply(data: OaOvertimeApplySaveReqVO) {
   return http.post<number>('/oa/overtime-apply/create', data)
@@ -45,7 +51,7 @@ export function submitOvertimeApply(id: number) {
 }
 
 /** 获得本人加班申请分页 */
-export function getOvertimeApplyPage(params: { title?: string, status?: number, pageNo: number, pageSize: number }) {
+export function getOvertimeApplyPage(params: OaOvertimeApplyPageReqVO) {
   return http.get<PageResult<OaOvertimeApplyRespVO>>('/oa/overtime-apply/page', params)
 }
 

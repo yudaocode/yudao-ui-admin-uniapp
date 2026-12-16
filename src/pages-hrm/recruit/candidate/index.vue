@@ -158,7 +158,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidatePageReqVO, HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -200,7 +200,7 @@ const dialog = useDialog()
 const toast = useToast()
 const list = ref<HrmRecruitCandidateRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<HrmRecruitCandidatePageReqVO>({}) // 查询参数
 const tabIndex = ref(0) // 当前 tab 下标
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 const selectedIds = ref<number[]>([]) // 选中的候选人编号
@@ -338,7 +338,7 @@ async function loadStatusCounts() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmRecruitCandidatePageReqVO) {
   queryParams.value = { ...data }
   selectedIds.value = []
   reload()

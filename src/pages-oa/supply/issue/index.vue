@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
+import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSupplyIssuePage } from '@/api/oa/supply/issue'
@@ -102,7 +102,7 @@ const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaSupplyIssueRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaSupplyIssuePageReqVO>({}) // 查询参数
 const issueFormRef = ref() // 发放弹窗引用
 const returnFormRef = ref() // 归还弹窗引用
 
@@ -126,7 +126,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaSupplyIssuePageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

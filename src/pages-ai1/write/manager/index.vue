@@ -1,6 +1,6 @@
 <!-- 写作列表页 -->
 <script lang="ts" setup>
-import type { AiWriteRespVO } from '@/api/ai1/write'
+import type { AiWritePageReqVO, AiWriteRespVO } from '@/api/ai1/write'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
 import { onUnload } from '@dcloudio/uni-app'
@@ -24,7 +24,7 @@ definePage({
 
 const list = ref<AiWriteRespVO[]>([])
 const pagingRef = ref<any>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<AiWritePageReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([])
 
 /** 返回上一页 */
@@ -53,7 +53,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiWritePageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

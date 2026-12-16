@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 印章新增/修改 Request VO */
 export interface OaSealSaveReqVO {
@@ -42,8 +42,22 @@ export interface OaSealRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 印章分页 Request VO */
+export interface OaSealPageReqVO extends PageParam {
+  no?: string // 编号
+  name?: string // 名称
+  category?: number // 分类
+  type?: number // 类型
+  keeperUserId?: number // 保管人编号
+  deptId?: number // 所属部门编号
+  status?: number // 状态
+  purchaseTime?: string[] // 购买时间范围
+  enableTime?: string[] // 启用时间范围
+  disableTime?: string[] // 停用时间范围
+}
+
 /** 获得印章分页 */
-export function getSealPage(params: Record<string, any>) {
+export function getSealPage(params: OaSealPageReqVO) {
   return http.get<PageResult<OaSealRespVO>>('/oa/seal/page', params)
 }
 

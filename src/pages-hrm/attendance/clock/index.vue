@@ -166,7 +166,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceClockPageReqVO, HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type {
   AttendanceDailyOverview,
   HrmAttendanceMonthDailyOverviewRespVO,
@@ -208,7 +208,7 @@ const overviewQueryParams = ref<HrmAttendanceMonthRecordPageReqVO>({ // 概况�
 
 const list = ref<HrmAttendanceClockRespVO[]>([]) // 明细列表
 const pagingRef = ref<any>() // 明细分页引用
-const queryParams = ref<Record<string, any>>({ // 明细查询参数；默认当前月
+const queryParams = ref<HrmAttendanceClockPageReqVO>({ // 明细查询参数；默认当前月
   attendanceTime: getAttendanceMonthRange(),
 })
 
@@ -232,7 +232,7 @@ async function queryOverviewList(pageNo: number, pageSize: number) {
 }
 
 /** 概况搜索按钮操作 */
-function handleOverviewQuery(data?: Record<string, any>) {
+function handleOverviewQuery(data?: HrmAttendanceMonthRecordPageReqVO) {
   overviewQueryParams.value = {
     ...getAttendanceYearMonth(),
     ...data,
@@ -306,7 +306,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmAttendanceClockPageReqVO) {
   queryParams.value = {
     attendanceTime: getAttendanceMonthRange(),
     ...data,

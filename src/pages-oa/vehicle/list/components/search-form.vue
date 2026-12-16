@@ -99,6 +99,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaVehiclePageReqVO } from '@/api/oa/vehicle'
 import { reactive, ref } from 'vue'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
@@ -107,7 +108,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: OaVehiclePageReqVO]
   reset: []
 }>()
 

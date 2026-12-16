@@ -51,13 +51,14 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmSalarySlipSendRecordPageReqVO } from '@/api/hrm/salary/slip/send-record'
 import { computed, reactive, ref } from 'vue'
 import { getAttendanceYearMonth } from '@/pages-hrm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmSalarySlipSendRecordPageReqVO]
   reset: []
 }>()
 

@@ -32,11 +32,12 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmAttendanceGroupPageReqVO } from '@/api/hrm/attendance/group'
 import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmAttendanceGroupPageReqVO]
   reset: []
 }>()
 

@@ -1,5 +1,5 @@
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
+import type { PageParam, PageResult } from '@/http/types'
 
 /** OA 转正申请新增/修改 Request VO */
 export interface OaRegularApplySaveReqVO {
@@ -37,6 +37,12 @@ export interface OaRegularApplyRespVO {
   createTime?: Date // 创建时间
 }
 
+/** OA 转正申请分页 Request VO */
+export interface OaRegularApplyPageReqVO extends PageParam {
+  title?: string // 标题
+  status?: number // 审批状态
+}
+
 /** 创建转正申请草稿 */
 export function createRegularApply(data: OaRegularApplySaveReqVO) {
   return http.post<number>('/oa/regular-apply/create', data)
@@ -53,7 +59,7 @@ export function submitRegularApply(id: number) {
 }
 
 /** 获得本人转正申请分页 */
-export function getRegularApplyPage(params: { title?: string, status?: number, pageNo: number, pageSize: number }) {
+export function getRegularApplyPage(params: OaRegularApplyPageReqVO) {
   return http.get<PageResult<OaRegularApplyRespVO>>('/oa/regular-apply/page', params)
 }
 

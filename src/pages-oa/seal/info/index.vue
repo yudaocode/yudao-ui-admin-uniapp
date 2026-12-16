@@ -64,7 +64,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaSealRespVO } from '@/api/oa/seal'
+import type { OaSealPageReqVO, OaSealRespVO } from '@/api/oa/seal'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 import { getSealPage } from '@/api/oa/seal'
@@ -83,7 +83,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaSealRespVO[]>([]) // 列表数据
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<OaSealPageReqVO>({}) // 查询参数
 
 /** 返回上一页 */
 function handleBack() {
@@ -105,7 +105,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaSealPageReqVO) {
   queryParams.value = { ...data }
   reload()
 }

@@ -78,7 +78,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeePageReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref, watch } from 'vue'
 import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
 
@@ -106,7 +106,7 @@ const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
 const selectedEmployees = ref<HrmEmployeeRespVO[]>([]) // 已确认选中
 const tempSelected = ref<HrmEmployeeRespVO[]>([]) // 临时选中
 const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<HrmEmployeePageReqVO>({
   name: '',
   jobNumber: '',
 }) // 查询参数

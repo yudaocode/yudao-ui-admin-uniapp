@@ -113,7 +113,7 @@
 
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs'
-import type { OaScheduleRespVO } from '@/api/oa/schedule'
+import type { OaSchedulePageReqVO, OaScheduleRespVO } from '@/api/oa/schedule'
 import { onUnload } from '@dcloudio/uni-app'
 import dayjs from 'dayjs'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -262,7 +262,7 @@ function handleToday() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: OaSchedulePageReqVO) {
   queryParams.title = data?.title
   queryParams.type = data?.type
   queryParams.priority = data?.priority

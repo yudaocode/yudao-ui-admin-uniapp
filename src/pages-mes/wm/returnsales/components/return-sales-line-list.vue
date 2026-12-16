@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
-import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import type { MesWmBatchPageReqVO, MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import type { MesWmReturnSalesDetailRespVO, MesWmReturnSalesDetailSaveReqVO } from '@/api/mes/wm/return-sales/detail'
 import type { MesWmReturnSalesLineRespVO, MesWmReturnSalesLineSaveReqVO } from '@/api/mes/wm/return-sales/line'
 
@@ -59,7 +59,7 @@ const batchPickerVisible = ref(false)
 const batchList = ref<MesWmBatchRespVO[]>([])
 const batchPagingRef = ref<ZPagingRef<MesWmBatchRespVO>>()
 const selectedBatch = ref<MesWmBatchRespVO>() // 当前临时选择批次
-const batchQueryParams = ref<Record<string, any>>({ code: '' })
+const batchQueryParams = ref<MesWmBatchPageReqVO>({ code: '' })
 const detailListMap = ref<Record<number, MesWmReturnSalesDetailRespVO[]>>({})
 const detailLoadingMap = ref<Record<number, boolean>>({})
 const formSchema = createFormSchema({

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { AiDramaTaskPageReqVO } from '@/api/ai1/drama/task'
 import type { AiModelRespVO } from '@/api/ai1/model/model'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -16,7 +17,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiDramaTaskPageReqVO]
   reset: []
 }>()
 
