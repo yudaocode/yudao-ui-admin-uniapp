@@ -236,12 +236,13 @@ async function handleDelete() {
   }
 }
 
+// TODO @AI：这种一般是放到前面，还是放在这里噢？
+let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
+
 /** 初始化 */
 onMounted(() => {
   getDetail(true)
 })
-
-let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
 
 /** 从编辑页返回时刷新详情 */
 onShow(() => {

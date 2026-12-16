@@ -238,14 +238,15 @@ function handleDetail(item: OaContactRespVO) {
   })
 }
 
+// TODO @AI：这种一般是放到前面，还是放在这里噢？
+let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
+
 /** 初始化 */
 onMounted(() => {
   loadCategories()
   uni.$on('oa:contact:reload', reload)
   uni.$on('oa:contact-category:reload', loadCategories)
 })
-
-let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
 
 /** 返回时刷新分类，分类管理页返回后不触发 reload 事件 */
 onShow(() => {
