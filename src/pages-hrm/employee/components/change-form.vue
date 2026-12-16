@@ -114,6 +114,7 @@
 
 <script lang="ts" setup>
 import type { EmployeeTransferReq, HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -145,7 +146,7 @@ const formLoading = ref(false) // 提交状态
 const changeType = ref<number>(HrmEmployeeChangeType.TRANSFER) // 异动类型
 const employee = ref<HrmEmployeeRespVO>() // 当前员工
 const effectTimeVisible = ref(false) // 生效日期选择
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const formData = ref<EmployeeTransferReq & { probation?: number }>({})
 
 const titleMap: Record<number, string> = {
@@ -209,10 +210,9 @@ function open(row: HrmEmployeeRespVO, type: number) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     const payload = { ...formData.value }

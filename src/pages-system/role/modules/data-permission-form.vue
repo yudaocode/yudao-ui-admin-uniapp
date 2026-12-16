@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { RoleRespVO } from '@/api/system/role'
+import type { YdTreeSelectExpose } from '@/components/yudao-ui'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
@@ -32,7 +33,7 @@ const loading = ref(false)
 const dataLoaded = ref(false) // 角色数据权限是否已回填
 const deptLoaded = ref(false) // 部门列表是否加载成功
 const deptList = ref<DeptSimpleRespVO[]>([])
-const deptTreeRef = ref<any>()
+const deptTreeRef = ref<YdTreeSelectExpose>()
 const pickerVisible = ref({
   dataScope: false,
 })
@@ -62,9 +63,7 @@ const canSubmit = computed(() => {
 watch(
   () => props.modelValue,
   async (val) => {
-    if (!val || !props.role?.id) {
-      return
-    }
+    if (!val || !props.role?.id) return
     await loadData()
   },
 )
@@ -105,9 +104,9 @@ function handleDataScopeConfirm({ value }: { value: number[] }) {
 
 /** 提交数据权限 */
 async function handleConfirm() {
-  if (!props.role?.id || !canSubmit.value) {
-    return
-  }
+  if (!props.role?.id || !canSubmit.value) return
+  // 指定部门范围要从部门树取勾选结果，树未挂载时不提交
+  if (formData.value.dataScope === SystemDataScopeEnum.DEPT_CUSTOM && !deptTreeRef.value) return
   loading.value = true
   try {
     // 提交请求：只有指定部门范围才提交部门编号

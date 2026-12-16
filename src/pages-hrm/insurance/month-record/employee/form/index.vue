@@ -105,6 +105,7 @@
 <script lang="ts" setup>
 import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import {
@@ -131,7 +132,7 @@ definePage({
 
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const projectList = ref<InsuranceMonthEmployeeProject[]>([]) // 参保项目列表
 const formData = ref({
   id: undefined as number | undefined,
@@ -153,9 +154,7 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const detail = await getInsuranceMonthEmployeeRecord(props.id)
   formData.value = {
     id: detail.id,
@@ -200,10 +199,9 @@ function buildProjectUpdateList() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.id || !formData.value.schemeId) {
-    return
-  }
+  if (!valid || !formData.value.id || !formData.value.schemeId) return
   formLoading.value = true
   try {
     await updateInsuranceMonthEmployeeRecord({

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { MenuSimpleRespVO } from '@/api/system/menu'
 import type { RoleRespVO } from '@/api/system/role'
+import type { YdTreeSelectExpose } from '@/components/yudao-ui'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
@@ -29,7 +30,7 @@ const loading = ref(false)
 const loadSucceeded = ref(false) // 菜单和已有权限是否加载成功
 const menuList = ref<MenuSimpleRespVO[]>([])
 const selectedMenuIds = ref<number[]>([])
-const menuTreeRef = ref<any>()
+const menuTreeRef = ref<YdTreeSelectExpose>()
 const treeProps = {
   children: 'children',
   label: 'name',
@@ -42,9 +43,7 @@ const canSubmit = computed(() => loadSucceeded.value && menuOptions.value.length
 watch(
   () => props.modelValue,
   async (val) => {
-    if (!val || !props.role?.id) {
-      return
-    }
+    if (!val || !props.role?.id) return
     await loadData()
   },
 )
@@ -76,9 +75,7 @@ function handleClose() {
 
 /** 提交菜单权限 */
 async function handleConfirm() {
-  if (!props.role?.id || !canSubmit.value) {
-    return
-  }
+  if (!props.role?.id || !canSubmit.value || !menuTreeRef.value) return
   loading.value = true
   try {
     // 提交请求：全选和半选的父节点都要提交

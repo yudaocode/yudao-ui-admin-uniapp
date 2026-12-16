@@ -117,6 +117,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { YdTreeSelectExpose } from './types'
 import { computed, ref, watch } from 'vue'
 
 type TreeSelectValue = string | number
@@ -260,9 +261,7 @@ watch(visible, (value) => {
 
 /** 打开选择弹窗 */
 function open() {
-  if (componentProps.disabled) {
-    return
-  }
+  if (componentProps.disabled) return
   visible.value = true
 }
 
@@ -319,9 +318,7 @@ function handleNodeClick(item: TreeFlatNode) {
 
 /** 展开或折叠节点 */
 function handleExpand(item: TreeFlatNode) {
-  if (!item.hasChildren) {
-    return
-  }
+  if (!item.hasChildren) return
   const next = new Set(expandedKeys.value)
   if (next.has(item.value)) {
     next.delete(item.value)
@@ -333,9 +330,7 @@ function handleExpand(item: TreeFlatNode) {
 
 /** 勾选节点 */
 function handleCheck(item: TreeFlatNode) {
-  if (item.disabled) {
-    return
-  }
+  if (item.disabled) return
   const next = new Set(draftCheckedKeys.value)
   if (componentProps.checkStrictly) {
     if (next.has(item.value)) {
@@ -673,7 +668,7 @@ function isEmptyValue(value: any) {
   return value === undefined || value === null || value === ''
 }
 
-defineExpose({
+defineExpose<YdTreeSelectExpose>({
   clear,
   getCheckedKeys,
   getHalfCheckedKeys,

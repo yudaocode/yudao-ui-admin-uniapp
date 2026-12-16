@@ -102,6 +102,7 @@
 
 <script lang="ts" setup>
 import type { HrmPortalEmployeeUpdateReqVO } from '@/api/hrm/portal/employee'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getPortalEmployee, updatePortalEmployee } from '@/api/hrm/portal/employee'
@@ -120,7 +121,7 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
 const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
@@ -177,10 +178,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     await updatePortalEmployee(formData.value)

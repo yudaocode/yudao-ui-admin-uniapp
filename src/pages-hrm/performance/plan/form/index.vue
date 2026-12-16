@@ -51,6 +51,7 @@ import type {
   PerformanceReviewStage,
   PerformanceScope,
 } from '@/api/hrm/performance/plan'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -97,7 +98,7 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const formData = ref<HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>>(createDefaultFormData())
 const assessmentTemplates = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 考核模板
@@ -209,10 +210,9 @@ function fillCycleDates() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   if (!(formData.value.reviewStages || []).length) {
     toast.show('请至少配置一个评分阶段')
     return
@@ -373,9 +373,7 @@ function createDefaultFormData(): HrmPerformancePlanSaveReqVO {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const data = await getPerformancePlan(props.id as number)
   if (
     !viewMode.value

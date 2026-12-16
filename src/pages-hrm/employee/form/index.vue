@@ -262,6 +262,7 @@ import { parseId } from '@/utils/id'
 
 import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
 import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
@@ -311,7 +312,7 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
 const entryTimeVisible = ref(false) // 入职时间选择
@@ -529,9 +530,7 @@ function fillFromCandidate(candidate: HrmRecruitCandidateRespVO) {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   formData.value = await getEmployee(props.id)
   if (formMode.value === 'confirm') {
     formData.value.entryStatus = HrmEmployeeEntryStatus.ACTIVE
@@ -563,10 +562,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     const submitData = buildSubmitData()

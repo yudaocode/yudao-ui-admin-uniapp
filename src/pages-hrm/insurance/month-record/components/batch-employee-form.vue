@@ -101,6 +101,7 @@
 <script lang="ts" setup>
 import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import {
@@ -120,7 +121,7 @@ const emit = defineEmits<{
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const schemeType = ref<number>() // 参保方案类型
 const projectList = ref<InsuranceMonthEmployeeProject[]>([]) // 参保项目列表
 const formData = ref({
@@ -134,9 +135,7 @@ const formSchema = createFormSchema({
 
 /** 打开弹窗 */
 function open(ids: number[]) {
-  if (!ids.length) {
-    return
-  }
+  if (!ids.length) return
   visible.value = true
   formData.value = { ids: [...ids], schemeId: undefined }
   schemeType.value = undefined
@@ -173,10 +172,9 @@ function buildProjectUpdateList() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.schemeId) {
-    return
-  }
+  if (!valid || !formData.value.schemeId) return
   formLoading.value = true
   try {
     const schemeId = formData.value.schemeId

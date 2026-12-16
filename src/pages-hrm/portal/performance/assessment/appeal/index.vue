@@ -69,6 +69,7 @@
 import { parseId } from '@/utils/id'
 
 import type { PerformanceAssessmentStage } from '@/api/hrm/performance/assessment'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import {
@@ -95,7 +96,7 @@ const toast = useToast()
 const accessible = ref(false) // 是否可访问
 const loading = ref(false)
 const formLoading = ref(false) // 表单提交状态
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const completedReviewStages = ref<PerformanceAssessmentStage[]>([]) // 已完成的评分阶段
 const formData = ref({
   assessmentId: undefined as number | undefined,
@@ -115,10 +116,9 @@ function handleBack() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.assessmentId) {
-    return
-  }
+  if (!valid || !formData.value.assessmentId) return
   formLoading.value = true
   try {
     await submitPortalPerformanceAssessmentAppeal({
@@ -136,9 +136,7 @@ async function handleSubmit() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   loading.value = true
   formData.value.assessmentId = parseId(props.id) as number
   try {
@@ -156,9 +154,7 @@ async function getDetail() {
 /** 初始化 */
 onMounted(async () => {
   accessible.value = await checkHrmPortalAccess()
-  if (!accessible.value) {
-    return
-  }
+  if (!accessible.value) return
   await getDetail()
 })
 </script>

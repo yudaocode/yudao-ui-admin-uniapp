@@ -40,6 +40,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 import { ref } from 'vue'
@@ -55,7 +56,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const monthVisible = ref(false) // 月份选择器显隐
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const formData = ref({
   yearMonth: '' as string | number,
 }) // 表单数据
@@ -72,10 +73,9 @@ function open() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     const monthDate = dayjs(formData.value.yearMonth)

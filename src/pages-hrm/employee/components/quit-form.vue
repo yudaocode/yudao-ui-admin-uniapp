@@ -105,6 +105,7 @@
 
 <script lang="ts" setup>
 import type { HrmEmployeeQuitReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { computed, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { quitEmployee } from '@/api/hrm/employee'
@@ -129,7 +130,7 @@ const employee = ref<HrmEmployeeRespVO>() // 当前员工
 const planQuitVisible = ref(false) // 计划离职时间选择
 const applyQuitVisible = ref(false) // 申请离职日期选择
 const salarySettlementVisible = ref(false) // 薪资结算日期选择
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const formData = ref<HrmEmployeeQuitReqVO>({})
 
 const title = computed(() => // 弹窗标题
@@ -170,9 +171,7 @@ async function open(row: HrmEmployeeRespVO) {
     reason: undefined,
     remark: '',
   }
-  if (!row.id) {
-    return
-  }
+  if (!row.id) return
   formLoading.value = true
   try {
     const quitInfo = await getEmployeeQuitInfo(row.id)
@@ -199,10 +198,9 @@ function handleQuitTypeChange() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     await quitEmployee({
