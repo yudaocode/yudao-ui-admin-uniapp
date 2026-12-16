@@ -112,7 +112,7 @@ const contactActions = ref<Array<{ name: string, value: 'mobile' | 'email' }>>([
 
 const currentDeptList = computed(() => {
   if (currentDeptId.value === 0) {
-    return deptList.value.filter(item => item.parentId === 0)
+    return deptList.value
   }
   return findChildren(deptList.value, currentDeptId.value)
 })

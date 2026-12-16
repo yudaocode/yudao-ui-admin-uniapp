@@ -63,7 +63,6 @@ async function handleRefresh() {
 /** 搜索列表 */
 function handleQuery(data?: MesMdItemTypeListReqVO) {
   queryParams.value = { ...data }
-  // 重置面包屑
   currentParentId.value = 0
   breadcrumbRef.value?.reset()
   handleRefresh()

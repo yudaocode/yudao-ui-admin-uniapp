@@ -9,7 +9,7 @@ import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIndicatorResult, deleteIndicatorResult, getIndicatorResultDetail, getIndicatorResultPage, updateIndicatorResult } from '@/api/mes/qc/indicator-result'
 import { useAccess } from '@/hooks/useAccess'
-import { getDictLabel, getStrDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getStringDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueTypeEnum, MesQcTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { toFiniteNumber } from '@/utils/number'
@@ -464,11 +464,11 @@ watch(
                       clearable
                     />
                     <wd-radio-group
-                      v-else-if="item.valueType === MesQcResultValueTypeEnum.DICT && getStrDictOptions(item.valueSpecification || '').length > 0"
+                      v-else-if="item.valueType === MesQcResultValueTypeEnum.DICT && getStringDictOptions(item.valueSpecification || '').length > 0"
                       v-model="item.value"
                       type="button"
                     >
-                      <wd-radio v-for="dict in getStrDictOptions(item.valueSpecification || '')" :key="dict.value" :name="dict.value">
+                      <wd-radio v-for="dict in getStringDictOptions(item.valueSpecification || '')" :key="dict.value" :name="dict.value">
                         {{ dict.label }}
                       </wd-radio>
                     </wd-radio-group>

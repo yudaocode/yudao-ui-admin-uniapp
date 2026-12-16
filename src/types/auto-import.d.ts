@@ -21,7 +21,7 @@ declare global {
   const getDictObj: typeof import('../hooks/useDict')['getDictObj']
   const getDictOptions: typeof import('../hooks/useDict')['getDictOptions']
   const getIntDictOptions: typeof import('../hooks/useDict')['getIntDictOptions']
-  const getStrDictOptions: typeof import('../hooks/useDict')['getStrDictOptions']
+  const getStringDictOptions: typeof import('../hooks/useDict')['getStringDictOptions']
   const h: typeof import('vue')['h']
   const inject: typeof import('vue')['inject']
   const isProxy: typeof import('vue')['isProxy']
@@ -129,7 +129,7 @@ declare module 'vue' {
     readonly getDictObj: UnwrapRef<typeof import('../hooks/useDict')['getDictObj']>
     readonly getDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getDictOptions']>
     readonly getIntDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getIntDictOptions']>
-    readonly getStrDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getStrDictOptions']>
+    readonly getStringDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getStringDictOptions']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>

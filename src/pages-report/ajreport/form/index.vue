@@ -10,7 +10,7 @@ import { createDocument, getDocument, updateDocument } from '@/api/report/ajrepo
 import { getSimpleRoleList } from '@/api/system/role'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { AJ_DOCUMENT_TYPES, AJ_REPORT_TYPE, AJ_VIEW_SCOPE, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -43,7 +43,7 @@ const domain = computed(() => {
 const config = computed(() => domain.value ? AJ_DOMAIN_CONFIG[domain.value] : undefined)
 const permission = computed(() => props.id ? config.value?.permissions.update : config.value?.permissions.create)
 const title = computed(() => `${props.id ? '编辑' : '新增'}${config.value?.name || ''}`)
-const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
+const typeColumns = computed(() => getStringDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
   .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
   .map(dict => ({ label: dict.label, value: dict.value }))) // 类型下拉：只列 Excel、Word、PDF
 const roleOptions = ref<RoleRespVO[]>([])

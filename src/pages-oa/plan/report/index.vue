@@ -224,7 +224,7 @@ import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
 import { useAccess } from '@/hooks/useAccess'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateEndTime, formatDateStartTime } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { OA_PLAN_TYPE } from '@/pages-oa/utils'
 
@@ -290,8 +290,11 @@ async function queryList(pageNo: number, pageSize: number) {
     const data = await getPlanReportPage({
       userName: searchName.value || undefined,
       type: tabs[tabIndex.value]!.type,
-      // 查询时间覆盖整个自然周期，包含结束日的最后一秒
-      createTime: [formatDateStartTime(begin.toDate()), formatDateEndTime(end.toDate())],
+      // 查询时间覆盖整个自然周期，从开始日 00:00:00.000 到结束日 23:59:59.999
+      createTime: [
+        formatDate(begin.startOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS'),
+        formatDate(end.endOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS'),
+      ],
       pageNo,
       pageSize,
     })

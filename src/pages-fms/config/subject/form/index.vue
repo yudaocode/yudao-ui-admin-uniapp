@@ -18,7 +18,7 @@ import {
   getSubjectUsage,
   updateSubject,
 } from '@/api/fms/config/subject'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_PARENT_ID_ROOT, FMS_SUBJECT_TYPE } from '@/utils/constants'
@@ -92,10 +92,10 @@ const parentOptions = computed(() => [
   },
 ]) // 上级科目选项（含根节点）
 const categoryOptions = computed(() => {
-  return getStrDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
+  return getStringDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
     .filter(dict => dict.value.startsWith(`${formData.value.type}-`))
     .map(dict => ({ label: dict.label, value: Number(dict.value.split('-')[1]) }))
-}) // 当前科目类型的类别选项（字典值为 科目类型-类别，复合字符串必须用 getStrDictOptions）
+}) // 当前科目类型的类别选项（字典值为 科目类型-类别，复合字符串必须用 getStringDictOptions）
 const parentSubject = computed(() =>
   formData.value.parentId && formData.value.parentId !== FMS_SUBJECT_PARENT_ID_ROOT
     ? subjectList.value.find(item => item.id === formData.value.parentId)

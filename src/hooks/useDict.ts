@@ -60,11 +60,11 @@ export function getIntDictOptions(dictType: string): NumberDictDataType[] {
   return dictOption
 }
 
-export function getStrDictOptions(dictType: string) {
+export function getStringDictOptions(dictType: string) {
   // 获得通用的 DictDataType 列表
   const dictOptions: DictDataType[] = getDictOptions(dictType)
   // 转换成 string 类型的 StringDictDataType 类型
-  // why 需要特殊转换：避免 IDEA 在 v-for="dict in getStrDictOptions(...)" 时，el-option 的 key 会告警
+  // why 需要特殊转换：避免 IDEA 在 v-for="dict in getStringDictOptions(...)" 时，el-option 的 key 会告警
   const dictOption: StringDictDataType[] = []
   dictOptions.forEach((dict: DictDataType) => {
     dictOption.push({

@@ -7,7 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { createProcessListener, getProcessListener, updateProcessListener } from '@/api/bpm/process-listener'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS, BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -139,7 +139,7 @@ onMounted(getDetail)
           <wd-form-item title="监听器类型" title-width="180rpx" prop="type" center>
             <wd-radio-group v-model="formData.type" type="button" @change="handleTypeChange">
               <wd-radio
-                v-for="dict in getStrDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_TYPE)"
                 :key="dict.value"
                 :value="dict.value"
               >
@@ -161,7 +161,7 @@ onMounted(getDetail)
           <wd-form-item title="值类型" title-width="180rpx" prop="valueType" center>
             <wd-radio-group v-model="formData.valueType" type="button" @change="handleValueTypeChange">
               <wd-radio
-                v-for="dict in getStrDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.BPM_PROCESS_LISTENER_VALUE_TYPE)"
                 :key="dict.value"
                 :value="dict.value"
               >

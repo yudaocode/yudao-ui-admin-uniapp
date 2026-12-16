@@ -7,7 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { createOAuth2Client, getOAuth2Client, updateOAuth2Client } from '@/api/system/oauth2/client'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { arrayToLines, delay, linesToArray, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -200,7 +200,7 @@ onMounted(getDetail)
           <wd-form-item title="授权类型" title-width="220rpx" prop="authorizedGrantTypes">
             <wd-checkbox-group v-model="formData.authorizedGrantTypes" type="button">
               <wd-checkbox
-                v-for="dict in getStrDictOptions(DICT_TYPE.SYSTEM_OAUTH2_GRANT_TYPE)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.SYSTEM_OAUTH2_GRANT_TYPE)"
                 :key="dict.value"
                 :name="dict.value"
               >

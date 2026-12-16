@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { createProduct, getProduct, updateProduct } from '@/api/iot/product/product'
 import ProductCategoryFormPicker from '@/pages-iot/product/category/components/product-category-form-picker.vue'
-import { getStrDictOptions } from '@/hooks/useDict'
+import { getStringDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DeviceTypeEnum, DICT_TYPE, ProtocolTypeEnum, SerializeTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -165,7 +165,7 @@ onMounted(async () => {
           <wd-form-item title="序列化类型" title-width="220rpx" center prop="serializeType">
             <wd-radio-group v-model="formData.serializeType" type="button">
               <wd-radio
-                v-for="dict in getStrDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE)"
+                v-for="dict in getStringDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE)"
                 :key="dict.value"
                 :name="dict.value"
                 :value="dict.value"

@@ -41,7 +41,7 @@ import type { PickerInstance } from '@wot-ui/ui/components/wd-picker/types'
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { WotPickerValue } from '@/utils/wot'
 import { computed, ref } from 'vue'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { hasWotPickerBooleanValue } from '@/utils/wot'
 
 type SearchPickerColumn = WotPickerValue | Record<string, any>
@@ -100,7 +100,7 @@ const hasAllOption = computed(() => { // 「全部」仅支持单选
 })
 const rawColumns = computed<SearchPickerColumn[]>(() => // 选项：优先 columns，其次按字典生成
   props.columns
-  ?? (props.dictType ? (props.dictKind === 'str' ? getStrDictOptions(props.dictType) : getIntDictOptions(props.dictType)) : []),
+  ?? (props.dictType ? (props.dictKind === 'str' ? getStringDictOptions(props.dictType) : getIntDictOptions(props.dictType)) : []),
 )
 const baseColumns = computed(() => rawColumns.value.map(normalizeColumn)) // 按 Wot 单列规则归一为对象选项
 const radioModelValue = computed(() => { // radio 业务值必须是标量

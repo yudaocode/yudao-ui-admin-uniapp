@@ -39,7 +39,7 @@
         </view>
         <yd-search-picker
           v-model="formData.category"
-          :columns="getStrDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
+          :columns="getStringDictOptions(DICT_TYPE.OA_VEHICLE_CATEGORY)"
           all-option
           all-label="全部分类"
           placeholder="请选择车辆分类"
@@ -102,7 +102,7 @@
 import type { OaVehiclePageReqVO } from '@/api/oa/vehicle'
 import { reactive, ref } from 'vue'
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'

@@ -46,24 +46,29 @@ async function handleSubmit() {
   if (formLoading.value) {
     return
   }
-  // 校验表单
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  // 提交成功后保持锁定直到返回，避免重复取消
   formLoading.value = true
+  let submitted = false
   try {
+    // 校验表单
+    const { valid } = await formRef.value!.validate()
+    if (!valid) {
+      return
+    }
     // 提交请求
     await cancelProcessInstanceByStartUser(
       processInstanceId.value,
       formData.cancelReason,
     )
+    submitted = true
     toast.success('流程取消成功')
     uni.$emit('bpm:processInstance:reload')
     uni.$emit('bpm:task:reload')
     delay(handleBack)
   } finally {
-    formLoading.value = false
+    if (!submitted) {
+      formLoading.value = false
+    }
   }
 }
 

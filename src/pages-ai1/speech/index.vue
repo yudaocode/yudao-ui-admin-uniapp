@@ -59,17 +59,22 @@ function handleAgain(item: AiSpeechRespVO) {
   tabIndex.value = 0
 }
 
+/** 刷新我的语音 */
+function handleReload() {
+  listRef.value?.reload()
+}
+
 /** 初始化 */
 onMounted(() => {
   getModels()
   uni.$on('ai1:speech:again', handleAgain)
-  uni.$on('ai1:speech:reload', () => listRef.value?.reload())
+  uni.$on('ai1:speech:reload', handleReload)
 })
 
 /** 卸载 */
 onUnload(() => {
   uni.$off('ai1:speech:again', handleAgain)
-  uni.$off('ai1:speech:reload')
+  uni.$off('ai1:speech:reload', handleReload)
 })
 </script>
 

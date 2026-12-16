@@ -237,7 +237,6 @@ async function getList() {
 /** 搜索按钮操作 */
 function handleQuery(data?: DeptListReqVO) {
   appliedName.value = data?.name
-  // 重置面包屑
   currentParentId.value = 0
   breadcrumbRef.value?.reset()
 }

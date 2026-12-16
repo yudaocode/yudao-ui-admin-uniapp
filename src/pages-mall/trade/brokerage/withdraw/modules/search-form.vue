@@ -4,7 +4,7 @@ import type { BrokerageWithdrawPageReqVO } from '@/api/mall/trade/brokerage/with
 import { computed, reactive, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
-import { getDictLabel, getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -138,7 +138,7 @@ function handleReset() {
             全部
           </wd-radio>
           <wd-radio
-            v-for="dict in getStrDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME)"
             :key="dict.value"
             :value="dict.value"
           >

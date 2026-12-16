@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { createAutoReply, getAutoReply, updateAutoReply } from '@/api/mp/auto-reply'
-import { getStrDictOptions } from '@/hooks/useDict'
+import { getStringDictOptions } from '@/hooks/useDict'
 import MediaPreview from '@/pages-mp/components/media-preview.vue'
 import NewsCard from '@/pages-mp/components/news-card.vue'
 import MaterialPicker from '@/pages-mp/material/components/material-picker.vue'
@@ -76,8 +76,8 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>()
 
-const requestMessageOptions = computed(() => getStrDictOptions(DICT_TYPE.MP_MESSAGE_TYPE).filter(item => requestMessageTypes.includes(String(item.value))))
-const responseMessageOptions = computed(() => getStrDictOptions(DICT_TYPE.MP_MESSAGE_TYPE).filter(item => responseMessageTypes.includes(String(item.value))))
+const requestMessageOptions = computed(() => getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE).filter(item => requestMessageTypes.includes(String(item.value))))
+const responseMessageOptions = computed(() => getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE).filter(item => responseMessageTypes.includes(String(item.value))))
 const materialPickerType = computed<'image' | 'voice' | 'video' | 'news'>(() => {
   const type = formData.value.responseMessageType
   return type === 'voice' || type === 'video' || type === 'news' ? type : 'image'

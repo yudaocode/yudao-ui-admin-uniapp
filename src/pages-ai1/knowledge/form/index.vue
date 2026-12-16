@@ -7,7 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai1/knowledge/knowledge'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai1/model/model/components/model-form-picker.vue'
 import { getDefaultDedupConfig, getDefaultParseConfig, getDefaultSearchConfig } from '@/pages-ai1/utils'
 import { delay, navigateBackPlus } from '@/utils'
@@ -199,7 +199,7 @@ onMounted(() => {
             <wd-form-item title="检索模式" title-width="220rpx" prop="retrievalMode">
               <wd-radio-group v-model="formData.retrievalMode" type="button">
                 <wd-radio
-                  v-for="item in getStrDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE)"
+                  v-for="item in getStringDictOptions(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE)"
                   :key="item.value"
                   :value="item.value"
                 >

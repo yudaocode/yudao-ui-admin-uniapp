@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
-import { getStrDictOptions } from '@/hooks/useDict'
+import { getStringDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{ target: Record<string, any>, titleWidth?: string }>(), { titleWidth: '200rpx' })
 const emit = defineEmits<{ (e: 'update:target', value: Record<string, any>): void }>()
 
-const unitOptions = getStrDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT) // 单位字典选项
+const unitOptions = getStringDictOptions(DICT_TYPE.IOT_THING_MODEL_UNIT) // 单位字典选项
 const targetData = ref<Record<string, any>>(cloneTarget(props.target)) // 本地数据定义
 const isNumber = computed(() => [IoTDataSpecsDataTypeEnum.INT, IoTDataSpecsDataTypeEnum.FLOAT, IoTDataSpecsDataTypeEnum.DOUBLE].includes(targetData.value.dataType))
 const isText = computed(() => targetData.value.dataType === IoTDataSpecsDataTypeEnum.TEXT)

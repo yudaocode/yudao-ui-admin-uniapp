@@ -33,7 +33,7 @@ const queryParams = ref<ProductCategoryListReqVO>({})
 const currentParentId = ref(0)
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 const currentList = computed(() => currentParentId.value === 0
-  ? list.value.filter(item => item.parentId === 0)
+  ? list.value
   : findChildren(list.value, currentParentId.value)) // 当前层级分类
 
 /** 返回上一页或上一层级 */

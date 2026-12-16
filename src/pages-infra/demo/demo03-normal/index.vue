@@ -1,6 +1,6 @@
 <!-- 学生列表页 -->
 <script lang="ts" setup>
-import type { Demo03StudentNormalRespVO } from '@/api/infra/demo/demo03/normal'
+import type { Demo03StudentNormalPageReqVO, Demo03StudentNormalRespVO } from '@/api/infra/demo/demo03/normal'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -10,6 +10,8 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -21,6 +23,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<Demo03StudentNormalRespVO[]>([])
 const pagingRef = ref<ZPagingRef<Demo03StudentNormalRespVO>>()
+const queryParams = ref<Demo03StudentNormalPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -30,7 +33,7 @@ function handleBack() {
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getDemo03StudentPage({ pageNo, pageSize })
+    const data = await getDemo03StudentPage({ ...queryParams.value, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -40,6 +43,17 @@ async function queryList(pageNo: number, pageSize: number) {
 /** 刷新列表 */
 function handleRefresh() {
   pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Demo03StudentNormalPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
 }
 
 /** 新增学生 */
@@ -75,6 +89,9 @@ onUnload(() => {
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 列表 -->
     <z-paging

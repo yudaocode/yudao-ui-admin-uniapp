@@ -3,7 +3,7 @@ import type { MpMessagePageReqVO } from '@/api/mp/message'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getStrDictOptions } from '@/hooks/useDict'
+import { getDictLabel, getStringDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -78,7 +78,7 @@ function handleReset() {
             全部
           </wd-radio>
           <wd-radio
-            v-for="dict in getStrDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
+            v-for="dict in getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
             :key="dict.value"
             :value="dict.value"
           >

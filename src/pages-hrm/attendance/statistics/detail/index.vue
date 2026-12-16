@@ -185,7 +185,7 @@ import type { AttendanceMonthDetail, HrmAttendanceDailyDetailRespVO, HrmAttendan
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { computed, onMounted, ref } from 'vue'
 import { getAttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
-import { getStrDictOptions } from '@/hooks/useDict'
+import { getStringDictOptions } from '@/hooks/useDict'
 import { formatHrmDays } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -224,7 +224,7 @@ const dailyStatusOptions = [ // 每日状态筛选
 ] as const
 const leaveTypeOptions = computed(() => [ // 请假类型筛选
   { label: '全部', value: 'all' },
-  ...getStrDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE).map(item => ({
+  ...getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE).map(item => ({
     label: item.label,
     value: item.value,
   })),

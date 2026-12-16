@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { AjReportPageReqVO } from '@/api/report/ajreport/report'
 import { computed, reactive, ref } from 'vue'
-import { getStrDictOptions } from '@/hooks/useDict'
+import { getStringDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { AJ_DOCUMENT_TYPES, DICT_TYPE } from '@/utils/constants'
 
@@ -18,7 +18,7 @@ const formData = reactive({
   author: undefined as string | undefined,
 }) // 搜索表单数据：弹窗内的草稿
 const appliedData = ref({ ...formData }) // 已生效的筛选：搜索或重置后才更新
-const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
+const typeColumns = computed(() => getStringDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
   .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
   .map(dict => ({ label: dict.label, value: dict.value }))) // 类型筛选：字典里还有大屏、打印，只列数据报表
 

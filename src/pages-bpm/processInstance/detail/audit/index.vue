@@ -1,6 +1,7 @@
 <!-- 流程审批页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { SignatureResult } from '@wot-ui/ui/components/wd-signature/types'
 import type { UploadFileItem, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
 import type { BpmApprovalDetailActivityNode } from '@/api/bpm/process-instance'
 import type { BpmTaskRespVO } from '@/api/bpm/task'
@@ -232,26 +233,20 @@ function openSignatureModal() {
 }
 
 /** 签名确认 */
-async function handleSignatureConfirm(result: { tempFilePath: string, base64: string }) {
+async function handleSignatureConfirm(result: SignatureResult) {
+  if (!result.success || !result.tempFilePath) {
+    toast.show('签名生成失败，请重试')
+    return
+  }
   toast.loading('上传中...')
   try {
-    // 上传签名图片
-    formData.signPicUrl = await uploadSignatureFile(result.tempFilePath)
+    // 上传签名图片；失败时保留弹窗和画布，可直接再次确认
+    formData.signPicUrl = await uploadFileToServer(result.tempFilePath)
     showSignatureModal.value = false
     toast.success('签名成功')
-  } catch (err) {
+  } catch (err: any) {
     console.error('上传失败：', err)
-    toast.show('上传失败')
-  }
-}
-
-/** 上传签名文件 */
-async function uploadSignatureFile(tempFilePath: string): Promise<string> {
-  try {
-    return await uploadFileToServer(tempFilePath)
-  } catch (err) {
-    console.error('上传失败:', err)
-    throw err
+    toast.show(err?.message || err?.errMsg || '上传失败')
   }
 }
 
@@ -271,7 +266,7 @@ const attachmentUploadMethod: UploadMethod = (file, formData, options) => {
   return uploadFileToServer(filePath)
     .then((url) => {
       options.onSuccess({
-        data: JSON.stringify({ code: 0, data: url }),
+        data: url,
         errMsg: 'uploadFile:ok',
         statusCode: 200,
       } as UniApp.UploadFileSuccessCallbackResult, file, formData)
@@ -283,28 +278,11 @@ const attachmentUploadMethod: UploadMethod = (file, formData, options) => {
     })
 }
 
-/** 获取已上传附件 URL */
-function getUploadedUrl(item: UploadFileItem) {
-  const response = parseUploadResponse(item.response)
-  if (typeof response === 'string') {
-    return response
-  }
-  if (response?.code !== undefined) {
-    if (response.code === 0) {
-      return extractUploadedUrl(response.data) || response.url
-    }
-    toast.show(response.msg || response.message || '上传失败')
-    return undefined
-  }
-  return extractUploadedUrl(response?.data) || response?.url || item.url
-}
-
-/** 获取提交附件列表 */
+/** 获取提交附件列表：上传成功时 response 即文件 URL */
 function getSubmitAttachments() {
   return attachmentFiles.value
-    .filter(file => file.status === 'success')
-    .map(file => getUploadedUrl(file))
-    .filter(Boolean) as string[]
+    .filter(file => file.status === 'success' && typeof file.response === 'string' && file.response)
+    .map(file => file.response as string)
 }
 
 /** 校验附件上传状态 */
@@ -324,78 +302,54 @@ function validateAttachmentFiles() {
   return true
 }
 
-/** 从上传结果中提取文件 URL */
-function extractUploadedUrl(data: any) {
-  if (typeof data === 'string') {
-    return data
-  }
-  if (data && typeof data === 'object') {
-    return data.url || data.fileUrl || data.path
-  }
-}
-
-/** 解析上传响应 */
-function parseUploadResponse(response?: string | Record<string, any>) {
-  if (!response) {
-    return undefined
-  }
-  if (typeof response !== 'string') {
-    return response
-  }
-  try {
-    return JSON.parse(response)
-  } catch {
-    return response
-  }
-}
-
 /** 提交表单 */
 async function handleSubmit() {
   if (formLoading.value) {
     return
   }
-
-  // 校验表单
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  // 验证签名
-  if (isApprove.value && taskInfo.value?.signEnable && !formData.signPicUrl) {
-    toast.show('请先进行签名')
-    return
-  }
-  if (isApprove.value && approveForm.value.rule.length > 0) {
-    const { valid } = await (approveFormApi.value?.validate() || Promise.resolve({ valid: true, errors: [] }))
+  // 校验期间要等待下一节点审批人接口，先锁定；提交成功后保持锁定直到返回，避免重复审批
+  formLoading.value = true
+  let submitted = false
+  try {
+    // 校验表单
+    const { valid } = await formRef.value!.validate()
     if (!valid) {
       return
     }
-  }
-
-  // 提交前等待下一节点审批人，失败则阻断
-  if (isApprove.value) {
-    const nodesOk = await flushNextApproveNodes()
-    if (!nodesOk) {
-      toast.show('下一节点审批人加载失败，请重试')
+    // 验证签名
+    if (isApprove.value && taskInfo.value?.signEnable && !formData.signPicUrl) {
+      toast.show('请先进行签名')
       return
     }
-  }
-
-  // 验证审批人选择
-  if (isApprove.value && approveUserSelectTasks.value.length > 0) {
-    for (const task of approveUserSelectTasks.value) {
-      if (!approveUserSelectAssignees.value[task.id] || approveUserSelectAssignees.value[task.id].length === 0) {
-        toast.show(`请选择「${task.name}」的审批人`)
+    if (isApprove.value && approveForm.value.rule.length > 0) {
+      const { valid } = await (approveFormApi.value?.validate() || Promise.resolve({ valid: true, errors: [] }))
+      if (!valid) {
         return
       }
     }
-  }
-  if (!validateAttachmentFiles()) {
-    return
-  }
 
-  formLoading.value = true
-  try {
+    // 提交前等待下一节点审批人，失败则阻断
+    if (isApprove.value) {
+      const nodesOk = await flushNextApproveNodes()
+      if (!nodesOk) {
+        toast.show('下一节点审批人加载失败，请重试')
+        return
+      }
+    }
+
+    // 验证审批人选择
+    if (isApprove.value && approveUserSelectTasks.value.length > 0) {
+      for (const task of approveUserSelectTasks.value) {
+        if (!approveUserSelectAssignees.value[task.id] || approveUserSelectAssignees.value[task.id].length === 0) {
+          toast.show(`请选择「${task.name}」的审批人`)
+          return
+        }
+      }
+    }
+    if (!validateAttachmentFiles()) {
+      return
+    }
+
     // 提交请求
     const attachments = getSubmitAttachments()
     if (isApprove.value) {
@@ -421,13 +375,16 @@ async function handleSubmit() {
         revisionId: revisionId.value, // 退回修改的批次，避免使用修改前的页面审批
       })
     }
+    submitted = true
     clearCachedNormalFormVariables()
     toast.success('审批成功')
     uni.$emit('bpm:processInstance:reload')
     uni.$emit('bpm:task:reload')
     delay(handleBack)
   } finally {
-    formLoading.value = false
+    if (!submitted) {
+      formLoading.value = false
+    }
   }
 }
 

@@ -14,21 +14,19 @@ type Format
     | 'YYYY-MM-DD HH:mm:ss'
     | (string & {})
 
-/** 格式化日期 */
-export function formatDate(time?: FormatDate, format: Format = 'YYYY-MM-DD') {
-  if (!time) {
-    return ''
+/**
+ * 格式化日期，默认只展示日期
+ *
+ * @param time 时间；数字 0 是合法时间戳
+ * @param format 格式
+ * @param emptyText 空值、空串和无法解析的输入返回的文案
+ */
+export function formatDate(time?: FormatDate | null, format: Format = 'YYYY-MM-DD', emptyText = '') {
+  if (time === undefined || time === null || time === '') {
+    return emptyText
   }
-  try {
-    const date = dayjs.isDayjs(time) ? time : dayjs(time)
-    if (!date.isValid()) {
-      throw new Error('Invalid date')
-    }
-    return date.format(format)
-  } catch (error) {
-    console.error(`Error formatting date: ${error}`)
-    return String(time ?? '')
-  }
+  const date = dayjs.isDayjs(time) ? time : dayjs(time)
+  return date.isValid() ? date.format(format) : emptyText
 }
 
 /** 格式化可选日期 */
@@ -36,9 +34,9 @@ export function formatOptionalDate(time?: FormatDate, format: Format = 'YYYY-MM-
   return formatDate(time, format) || undefined
 }
 
-/** 格式化日期时间 */
-export function formatDateTime(time?: FormatDate) {
-  return formatDate(time, 'YYYY-MM-DD HH:mm:ss')
+/** 格式化日期时间，展示到秒；规则同 formatDate */
+export function formatDateTime(time?: FormatDate | null, emptyText = '') {
+  return formatDate(time, 'YYYY-MM-DD HH:mm:ss', emptyText)
 }
 
 /** 格式化可选日期时间 */
