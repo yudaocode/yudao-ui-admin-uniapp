@@ -30,7 +30,7 @@ export const useDictStore = defineStore(
     }
 
     /** 通过 API 加载字典数据 */
-    const loadDictCache = async (force = false) => {
+    const loadDictCache = async (force = false, hideErrorToast = false) => {
       if (!force && isLoaded.value) {
         return
       }
@@ -39,7 +39,7 @@ export const useDictStore = defineStore(
       }
 
       const promise: Promise<void> = (async () => {
-        const dicts = (await getSimpleDictDataList()) || []
+        const dicts = (await getSimpleDictDataList(hideErrorToast)) || []
         if (loadingPromise !== promise) {
           // 已被清空或被更新的加载取代：不回写旧数据，等待新加载的结果
           await loadingPromise
@@ -75,7 +75,7 @@ export const useDictStore = defineStore(
     const loadDictCacheWithRetry = async (maxRetry = 3) => {
       for (let i = 0; i <= maxRetry; i++) {
         try {
-          await loadDictCache()
+          await loadDictCache(false, i < maxRetry)
           return
         } catch (error) {
           console.error(`加载字典数据失败，第 ${i + 1} 次`, error)

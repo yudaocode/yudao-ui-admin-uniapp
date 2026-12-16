@@ -44,9 +44,9 @@ export interface DictDataSimpleRespVO {
   cssClass?: string // css 样式
 }
 
-/** 查询字典数据精简列表 */
-export function getSimpleDictDataList() {
-  return http.get<DictDataSimpleRespVO[]>('/system/dict-data/simple-list')
+/** 查询字典数据精简列表；hideErrorToast 为 true 时失败不弹提示，由调用方负责反馈 */
+export function getSimpleDictDataList(hideErrorToast = false) {
+  return http.get<DictDataSimpleRespVO[]>('/system/dict-data/simple-list', undefined, undefined, { hideErrorToast })
 }
 
 /** 查询字典数据分页 */
