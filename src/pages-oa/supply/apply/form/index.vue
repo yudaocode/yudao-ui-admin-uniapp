@@ -249,10 +249,16 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    const data = {
-      ...formData.value,
+    const data: OaSupplyApplySaveReqVO = {
+      id: formData.value.id,
+      applyTime: formData.value.applyTime,
+      useType: formData.value.useType,
+      pickupMethod: formData.value.pickupMethod,
+      reason: formData.value.reason,
+      fileUrls: formData.value.fileUrls,
+      remark: formData.value.remark,
       items: items.value.map(row => ({ itemId: row.itemId, applyQuantity: row.applyQuantity })),
-    } as OaSupplyApplySaveReqVO
+    }
     if (props.id) {
       await updateSupplyApply(data)
       toast.success('修改成功')
