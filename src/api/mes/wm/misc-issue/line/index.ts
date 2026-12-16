@@ -51,11 +51,6 @@ export function getMiscIssueLinePage(params: MesWmMiscIssueLinePageReqVO) {
   return http.get<PageResult<MesWmMiscIssueLineRespVO>>('/mes/wm/misc-issue-line/page', params)
 }
 
-/** 查询杂项出库单行列表 */
-export function getMiscIssueLineListByIssueId(issueId: number) {
-  return http.get<MesWmMiscIssueLineRespVO[]>(`/mes/wm/misc-issue-line/list-by-issue-id?issueId=${issueId}`)
-}
-
 /** 查询杂项出库单行 */
 export function getMiscIssueLine(id: number) {
   return http.get<MesWmMiscIssueLineRespVO>(`/mes/wm/misc-issue-line/get?id=${id}`)
