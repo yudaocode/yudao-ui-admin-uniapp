@@ -65,9 +65,6 @@
               >
                 {{ formatYuan(option.value) }}
               </text>
-              <text v-else class="ml-16rpx shrink-0 text-28rpx text-[#999]">
-                -
-              </text>
             </view>
             <view
               v-for="child in option.children || []"

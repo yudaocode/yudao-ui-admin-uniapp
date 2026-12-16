@@ -77,9 +77,6 @@
                     </view>
                   </view>
                 </template>
-                <view v-else class="py-8rpx text-center text-22rpx text-[#ccc]">
-                  -
-                </view>
               </view>
             </scroll-view>
           </view>

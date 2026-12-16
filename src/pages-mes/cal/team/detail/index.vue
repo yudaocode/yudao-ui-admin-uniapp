@@ -99,14 +99,7 @@ watch(() => props.id, () => {
         <wd-cell title="班组编码" :value="detailData?.code" />
         <wd-cell title="班组名称" :value="detailData?.name" />
         <wd-cell title="班组类型">
-          <dict-tag
-            v-if="detailData?.calendarType != null"
-            :type="DICT_TYPE.MES_CAL_CALENDAR_TYPE"
-            :value="detailData.calendarType"
-          />
-          <text v-else>
-            -
-          </text>
+          <dict-tag :type="DICT_TYPE.MES_CAL_CALENDAR_TYPE" :value="detailData?.calendarType" />
         </wd-cell>
         <wd-cell title="备注" :value="detailData?.remark" />
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
