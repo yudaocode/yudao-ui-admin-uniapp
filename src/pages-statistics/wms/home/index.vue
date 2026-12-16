@@ -292,23 +292,19 @@ const trendDayOptions = [
   { label: '近30天', value: 30 },
 ]
 
-const orderSummaryCards = computed(() => {
-  return orderDefinitions.map((definition) => {
-    const summary = orderSummary.value.find(item => item.type === definition.type)
-    const statusCounts = (summary?.statuses || []).reduce<Record<number, number>>((result, item) => {
-      result[item.status] = item.count
-      return result
-    }, {})
-    return {
-      ...definition,
-      total: summary?.total || 0,
-      statusCounts,
-    }
-  })
-})
-const trendMax = computed(() => {
-  return Math.max(...orderTrend.value.flatMap(item => getTrendValues(item)), 0)
-})
+const orderSummaryCards = computed(() => orderDefinitions.map((definition) => {
+  const summary = orderSummary.value.find(item => item.type === definition.type)
+  const statusCounts = (summary?.statuses || []).reduce<Record<number, number>>((result, item) => {
+    result[item.status] = item.count
+    return result
+  }, {})
+  return {
+    ...definition,
+    total: summary?.total || 0,
+    statusCounts,
+  }
+}))
+const trendMax = computed(() => Math.max(...orderTrend.value.flatMap(item => getTrendValues(item)), 0))
 const goodsShareItems = computed(() => {
   const list = inventorySummary.value?.goodsShareList || []
   const filteredList = list.filter(item => Number(item.quantity || 0) > 0)

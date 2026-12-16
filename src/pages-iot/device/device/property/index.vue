@@ -51,13 +51,9 @@ const messageSearchData = reactive({
 const eventQueryParams = ref<Record<string, any>>({})
 const serviceQueryParams = ref<Record<string, any>>({})
 
-const eventThingModels = computed(() => {
-  return thingModelList.value.filter(item => item.type === IoTThingModelTypeEnum.EVENT)
-})
+const eventThingModels = computed(() => thingModelList.value.filter(item => item.type === IoTThingModelTypeEnum.EVENT))
 
-const serviceThingModels = computed(() => {
-  return thingModelList.value.filter(item => item.type === IoTThingModelTypeEnum.SERVICE)
-})
+const serviceThingModels = computed(() => thingModelList.value.filter(item => item.type === IoTThingModelTypeEnum.SERVICE))
 const currentMessageIdentifierOptions = computed(() => {
   const options = activeTab.value === 1 ? eventThingModels.value : serviceThingModels.value
   return options
@@ -95,9 +91,7 @@ function handleFilter() {
     list.value = allList.value
     return
   }
-  list.value = allList.value.filter((item) => {
-    return item.identifier?.toLowerCase().includes(keyword) || item.name?.toLowerCase().includes(keyword)
-  })
+  list.value = allList.value.filter(item => item.identifier?.toLowerCase().includes(keyword) || item.name?.toLowerCase().includes(keyword))
 }
 
 /** 格式化属性值 */

@@ -44,9 +44,7 @@ const activeProcessName = computed(() => {
   const process = processList.value.find(item => item.processId === activeProcessId.value)
   return process?.processName || process?.processCode
 })
-const existingBomItemIds = computed(() => {
-  return bomList.value.map(item => item.itemId).filter((id): id is number => id != null)
-})
+const existingBomItemIds = computed(() => bomList.value.map(item => item.itemId).filter((id): id is number => id != null))
 const bomDisplayValue = computed(() => {
   if (formData.value.itemName || formData.value.itemCode) {
     return `${formData.value.itemName || ''} (${formData.value.itemCode || ''})`

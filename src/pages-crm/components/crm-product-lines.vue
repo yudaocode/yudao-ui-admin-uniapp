@@ -34,9 +34,7 @@ const emit = defineEmits<{
 const products = defineModel<ProductLine[]>({ default: () => [] }) // 产品明细
 const priceLabel = computed(() => props.priceProp === 'businessPrice' ? '售价' : '合同价')
 
-const totalProductPrice = computed(() => {
-  return round2(products.value.reduce((total, row) => total + Number(row.totalPrice || 0), 0))
-}) // 产品总金额：各行小计之和
+const totalProductPrice = computed(() => round2(products.value.reduce((total, row) => total + Number(row.totalPrice || 0), 0))) // 产品总金额：各行小计之和
 
 const totalPrice = computed(() => {
   const discountPercent = Number(props.discountPercent || 0)

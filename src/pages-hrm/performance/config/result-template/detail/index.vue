@@ -106,12 +106,10 @@ const detailData = ref<HrmPerformanceResultTemplateRespVO>({
   levels: [],
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => {
-  return hasAccessByCodes([
-    'hrm:performance:result-template:update',
-    'hrm:performance:result-template:delete',
-  ])
-}) // 底部操作区
+const hasFooter = computed(() => hasAccessByCodes([
+  'hrm:performance:result-template:update',
+  'hrm:performance:result-template:delete',
+])) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

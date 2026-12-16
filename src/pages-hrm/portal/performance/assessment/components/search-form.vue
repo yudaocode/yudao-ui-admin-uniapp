@@ -49,9 +49,7 @@ const formData = reactive({
   search: undefined as string | undefined,
 }) // 搜索表单数据
 
-const placeholder = computed(() => {
-  return formData.search?.trim() ? `关键字:${formData.search.trim()}` : '搜索绩效任务'
-})
+const placeholder = computed(() => formData.search?.trim() ? `关键字:${formData.search.trim()}` : '搜索绩效任务')
 
 /** 搜索按钮操作 */
 function handleSearch() {

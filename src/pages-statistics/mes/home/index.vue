@@ -249,9 +249,7 @@ interface MesHomeShortcut {
   permission: string
 }
 
-const hasQualityData = computed(() => {
-  return summary.value.todayQualifiedQuantity + summary.value.todayUnqualifiedQuantity > 0
-})
+const hasQualityData = computed(() => summary.value.todayQualifiedQuantity + summary.value.todayUnqualifiedQuantity > 0)
 const qualityRateText = computed(() => {
   const total = summary.value.todayQualifiedQuantity + summary.value.todayUnqualifiedQuantity
   if (total <= 0) {
@@ -494,9 +492,7 @@ const shortcuts: MesHomeShortcut[] = [
     permission: 'mes:pro-card:query',
   },
 ]
-const accessibleShortcuts = computed(() => {
-  return shortcuts.filter(item => hasAccessByCodes([item.permission]))
-})
+const accessibleShortcuts = computed(() => shortcuts.filter(item => hasAccessByCodes([item.permission])))
 
 /** 返回上一页 */
 function handleBack() {

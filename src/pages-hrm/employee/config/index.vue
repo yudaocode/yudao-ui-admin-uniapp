@@ -176,12 +176,8 @@ const tabs = [
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'create') // 当前页签 key
 
-const createGroups = computed(() => {
-  return groupFields(createList.value)
-}) // 新建字段按分组展示
-const archiveGroups = computed(() => {
-  return groupFields(archiveList.value)
-}) // 档案字段按分组展示
+const createGroups = computed(() => groupFields(createList.value)) // 新建字段按分组展示
+const archiveGroups = computed(() => groupFields(archiveList.value)) // 档案字段按分组展示
 
 /** 按字段分组 */
 function groupFields<T extends { groupName: string }>(list: T[]) {

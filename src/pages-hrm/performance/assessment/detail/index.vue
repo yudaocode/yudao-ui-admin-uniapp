@@ -235,9 +235,7 @@ const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程
 const tabIndex = ref(0) // 当前 tab
 const deleting = ref(false) // 删除中
 
-const stageList = computed(() => {
-  return [...(detail.value.stages || [])].sort((a, b) => (a.sort || 0) - (b.sort || 0))
-})
+const stageList = computed(() => [...(detail.value.stages || [])].sort((a, b) => (a.sort || 0) - (b.sort || 0)))
 const activeStage = computed(() => {
   if (detail.value.status === HrmPerformancePlanStatus.ARCHIVED) {
     return stageList.value.length
@@ -247,19 +245,11 @@ const activeStage = computed(() => {
   )
   return index >= 0 ? index : stageList.value.length
 })
-const scoreRows = computed(() => {
-  return (detail.value.quotas || []).flatMap(quota => buildQuotaScoreRows(quota))
-})
-const hasAssessmentComment = computed(() => {
-  return !!detail.value.selfComment || !!detail.value.reviewerComment || !!detail.value.resultComment
-})
+const scoreRows = computed(() => (detail.value.quotas || []).flatMap(quota => buildQuotaScoreRows(quota)))
+const hasAssessmentComment = computed(() => !!detail.value.selfComment || !!detail.value.reviewerComment || !!detail.value.resultComment)
 
-const isArchived = computed(() => {
-  return props.archived === true || props.archived === 'true'
-}) // 是否归档详情
-const canDelete = computed(() => {
-  return isArchived.value && hasAccessByCodes(['hrm:performance:archive:delete'])
-}) // 归档详情可删
+const isArchived = computed(() => props.archived === true || props.archived === 'true') // 是否归档详情
+const canDelete = computed(() => isArchived.value && hasAccessByCodes(['hrm:performance:archive:delete'])) // 归档详情可删
 
 /** 返回上一页 */
 function handleBack() {

@@ -75,9 +75,7 @@ const canSubmit = computed(() => (
   && formData.value.id
   && formData.value.status === MesWmItemReceiptStatusEnum.PREPARE
 ))
-const selectedNoticeText = computed(() => {
-  return formData.value.noticeCode || ''
-})
+const selectedNoticeText = computed(() => formData.value.noticeCode || '')
 
 /** 默认表单数据 */
 function getDefaultFormData(): MesWmItemReceiptFormData {

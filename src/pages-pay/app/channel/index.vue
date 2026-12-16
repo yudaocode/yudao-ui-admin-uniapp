@@ -53,14 +53,12 @@ const channelGroups = [
     ],
   },
 ]
-const channelMap = computed(() => {
-  return list.value.reduce<Record<string, PayChannelRespVO>>((map, item) => {
-    if (item.code) {
-      map[item.code] = item
-    }
-    return map
-  }, {})
-}) // 渠道编码到已配置渠道的映射
+const channelMap = computed(() => list.value.reduce<Record<string, PayChannelRespVO>>((map, item) => {
+  if (item.code) {
+    map[item.code] = item
+  }
+  return map
+}, {})) // 渠道编码到已配置渠道的映射
 
 /** 返回上一页 */
 function handleBack() {

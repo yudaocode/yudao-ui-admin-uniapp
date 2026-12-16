@@ -84,9 +84,7 @@ const filteredList = computed(() => {
   if (!text) {
     return employeeList.value
   }
-  return employeeList.value.filter((item) => {
-    return [item.name, item.jobNumber, item.mobile].some(field => field?.includes(text))
-  })
+  return employeeList.value.filter(item => [item.name, item.jobNumber, item.mobile].some(field => field?.includes(text)))
 }) // 本地过滤后的员工
 
 /** 打开弹窗 */

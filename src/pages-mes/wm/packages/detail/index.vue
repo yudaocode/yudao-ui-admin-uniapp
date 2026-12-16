@@ -35,12 +35,8 @@ const deleting = ref(false)
 const finishLoading = ref(false)
 const packageId = computed(() => props.id ? props.id as number : undefined)
 const tabType = ref('basic')
-const canUpdate = computed(() => {
-  return detailData.value?.status === MesWmPackageStatusEnum.PREPARE && hasAccessByCodes(['mes:wm-package:update'])
-})
-const canDelete = computed(() => {
-  return detailData.value?.status === MesWmPackageStatusEnum.PREPARE && hasAccessByCodes(['mes:wm-package:delete'])
-})
+const canUpdate = computed(() => detailData.value?.status === MesWmPackageStatusEnum.PREPARE && hasAccessByCodes(['mes:wm-package:update']))
+const canDelete = computed(() => detailData.value?.status === MesWmPackageStatusEnum.PREPARE && hasAccessByCodes(['mes:wm-package:delete']))
 const canOperate = computed(() => canUpdate.value || canDelete.value)
 
 /** 返回上一页 */

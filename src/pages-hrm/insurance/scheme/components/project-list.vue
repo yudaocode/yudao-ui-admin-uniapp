@@ -258,9 +258,7 @@ const projectSections = computed(() => [
   },
 ]) // 社保 / 公积金分区
 
-const currentSection = computed(() => {
-  return projectSections.value.find(item => item.key === currentSectionKey.value)
-}) // 当前添加分区
+const currentSection = computed(() => projectSections.value.find(item => item.key === currentSectionKey.value)) // 当前添加分区
 
 /** 获得标准项目选项 */
 function getProjectOptions(types: number[]) {

@@ -150,9 +150,7 @@ const statusTabs = computed(() => [
   },
 ]) // 状态页签（无「全部」）
 
-const activeStatusValue = computed(() => {
-  return statusTabs.value[tabIndex.value]?.value ?? HrmPerformancePlanStatus.NOT_STARTED
-})
+const activeStatusValue = computed(() => statusTabs.value[tabIndex.value]?.value ?? HrmPerformancePlanStatus.NOT_STARTED)
 
 /** 返回上一页 */
 function handleBack() {

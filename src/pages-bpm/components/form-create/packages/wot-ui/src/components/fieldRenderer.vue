@@ -265,9 +265,7 @@ const emit = defineEmits<{
   'rule-event': [eventName: string, ...args: any[]]
 }>()
 
-const inputNumberValue = computed(() => {
-  return props.modelValue === undefined || props.modelValue === null ? '' : props.modelValue
-})
+const inputNumberValue = computed(() => props.modelValue === undefined || props.modelValue === null ? '' : props.modelValue)
 
 function emitUpdate(value: any) {
   emit('update:modelValue', value)

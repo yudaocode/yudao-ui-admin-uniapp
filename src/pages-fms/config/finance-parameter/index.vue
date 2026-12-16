@@ -50,12 +50,10 @@ const canUpdate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCod
 
 const currencyText = computed(() => (currency.value ? `${currency.value.code} ${currency.value.name}` : '')) // 本位币展示文案
 
-const levelOptions = computed(() => {
-  return Array.from(
-    { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
-    (_, index) => originalLevel.value + index,
-  )
-}) // 科目级次选项：只能调大不能调小
+const levelOptions = computed(() => Array.from(
+  { length: FMS_SUBJECT_LEVEL_MAX - originalLevel.value + 1 },
+  (_, index) => originalLevel.value + index,
+)) // 科目级次选项：只能调大不能调小
 
 const formSchema = createFormSchema({
   standard: [{ required: true, message: '请选择会计制度' }],

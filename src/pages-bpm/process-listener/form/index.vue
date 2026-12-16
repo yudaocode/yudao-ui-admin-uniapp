@@ -49,13 +49,9 @@ const eventOptions = computed(() => {
   return formData.value.type === 'execution' ? BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS : BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS
 })
 
-const valueLabel = computed(() => {
-  return formData.value.valueType === 'class' ? '类路径' : '表达式'
-})
+const valueLabel = computed(() => formData.value.valueType === 'class' ? '类路径' : '表达式')
 
-const valuePlaceholder = computed(() => {
-  return formData.value.valueType === 'class' ? '请输入类路径' : '请输入表达式'
-})
+const valuePlaceholder = computed(() => formData.value.valueType === 'class' ? '请输入类路径' : '请输入表达式')
 
 /** 返回上一页 */
 function handleBack() {

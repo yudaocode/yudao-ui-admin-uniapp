@@ -140,15 +140,11 @@ const detailData = ref<Partial<HrmInsuranceSchemeRespVO>>({
   name: '',
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => {
-  return hasAccessByCodes([
-    'hrm:insurance:scheme:update',
-    'hrm:insurance:scheme:delete',
-  ])
-}) // 底部操作区
-const householdTypeLabel = computed(() => {
-  return detailData.value.householdType
-}) // 可选参保方案展示
+const hasFooter = computed(() => hasAccessByCodes([
+  'hrm:insurance:scheme:update',
+  'hrm:insurance:scheme:delete',
+])) // 底部操作区
+const householdTypeLabel = computed(() => detailData.value.householdType) // 可选参保方案展示
 const projectSections = computed(() => {
   const projects = detailData.value.projectList || []
   return [

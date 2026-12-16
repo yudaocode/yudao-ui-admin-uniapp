@@ -138,16 +138,12 @@ const visibleContentColumns = [
   { label: '全部评分', value: HrmPerformanceReviewVisibleContent.ALL },
   { label: '仅自己', value: HrmPerformanceReviewVisibleContent.SELF },
 ]
-const weightTotal = computed(() => {
-  return Number(
-    (model.value || [])
-      .reduce((total, stage) => total + Number(stage.weight || 0), 0)
-      .toFixed(2),
-  )
-})
-const hasSelfStage = computed(() => {
-  return (model.value || []).some(stage => stage.rater?.type === HrmPerformanceRaterType.SELF)
-})
+const weightTotal = computed(() => Number(
+  (model.value || [])
+    .reduce((total, stage) => total + Number(stage.weight || 0), 0)
+    .toFixed(2),
+))
+const hasSelfStage = computed(() => (model.value || []).some(stage => stage.rater?.type === HrmPerformanceRaterType.SELF))
 
 /** 是否层级型评分人 */
 function isLevelType(type?: number) {

@@ -66,9 +66,7 @@ const validateOwnerUser = computed(() => {
 }) // 负责人权限
 const validateWrite = computed(() => {
   const currentUserId = userStore.userInfo.userId
-  return list.value.some((item) => {
-    return item.userId === currentUserId && [PermissionLevelEnum.OWNER, PermissionLevelEnum.WRITE].includes(item.level)
-  })
+  return list.value.some(item => item.userId === currentUserId && [PermissionLevelEnum.OWNER, PermissionLevelEnum.WRITE].includes(item.level))
 }) // 编辑权限
 const formSchema = createFormSchema({
   userId: [{ required: () => formMode.value === 'create', message: '人员不能为空' }],

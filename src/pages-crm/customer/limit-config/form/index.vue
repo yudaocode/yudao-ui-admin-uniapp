@@ -44,9 +44,7 @@ const formData = ref<CrmCustomerLimitConfigSaveReqVO>({
   maxCount: undefined,
   dealCountEnabled: false,
 })
-const maxCountLabel = computed(() => {
-  return formData.value.type === LimitConfType.CUSTOMER_QUANTITY_LIMIT ? '拥有客户数上限' : '锁定客户数上限'
-})
+const maxCountLabel = computed(() => formData.value.type === LimitConfType.CUSTOMER_QUANTITY_LIMIT ? '拥有客户数上限' : '锁定客户数上限')
 const formSchema = createFormSchema({
   maxCount: [{ required: true, message: '数量上限不能为空' }],
 })

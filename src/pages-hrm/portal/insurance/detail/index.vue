@@ -149,19 +149,17 @@ const corporateTotal = computed(() => // 公司缴纳合计
 
 const projects = computed(() => detailData.value.projects || [])
 
-const projectSummary = computed(() => {
-  return projects.value.reduce(
-    (summary, project) => ({
-      personalAmount: summary.personalAmount + Number(project.personalAmount || 0),
-      corporateAmount: summary.corporateAmount + Number(project.corporateAmount || 0),
-      totalAmount:
-        summary.totalAmount
-        + Number(project.personalAmount || 0)
-        + Number(project.corporateAmount || 0),
-    }),
-    { personalAmount: 0, corporateAmount: 0, totalAmount: 0 },
-  )
-})
+const projectSummary = computed(() => projects.value.reduce(
+  (summary, project) => ({
+    personalAmount: summary.personalAmount + Number(project.personalAmount || 0),
+    corporateAmount: summary.corporateAmount + Number(project.corporateAmount || 0),
+    totalAmount:
+      summary.totalAmount
+      + Number(project.personalAmount || 0)
+      + Number(project.corporateAmount || 0),
+  }),
+  { personalAmount: 0, corporateAmount: 0, totalAmount: 0 },
+))
 
 /** 返回上一页 */
 function handleBack() {

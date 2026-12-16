@@ -80,9 +80,7 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '工资项名称不能为空' }],
 })
 
-const parentCodeValue = computed(() => {
-  return props.parentCode ? Number(props.parentCode) : undefined
-}) // 分类编码
+const parentCodeValue = computed(() => props.parentCode ? Number(props.parentCode) : undefined) // 分类编码
 
 /** 返回上一页 */
 function handleBack() {

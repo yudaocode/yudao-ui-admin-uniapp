@@ -44,9 +44,7 @@ const expirePickerVisible = ref(false)
 const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const lineFormTitle = computed(() => lineFormData.value.id ? '编辑装箱明细' : '添加装箱明细')
-const workOrderDisplayValue = computed(() => {
-  return lineFormData.value.workOrderCode || ''
-})
+const workOrderDisplayValue = computed(() => lineFormData.value.workOrderCode || '')
 const itemDisplayValue = computed(() => {
   const code = lineFormData.value.itemCode || ''
   const name = lineFormData.value.itemName || ''

@@ -43,12 +43,10 @@ const deleting = ref(false)
 const actionLoading = ref(false)
 const moreActionVisible = ref(false)
 
-const detailRows = computed<DetailRow[]>(() => {
-  return (detailData.value?.details || []).map(detail => ({
-    ...detail,
-    totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price),
-  }))
-})
+const detailRows = computed<DetailRow[]>(() => (detailData.value?.details || []).map(detail => ({
+  ...detail,
+  totalPrice: detail.totalPrice ?? multiplyPrice(detail.quantity, detail.price),
+})))
 const canUpdate = computed(() => detailData.value?.status !== undefined && WmsOrderUpdateStatusList.includes(detailData.value.status))
 const canDelete = computed(() => detailData.value?.status !== undefined && WmsOrderDeleteStatusList.includes(detailData.value.status))
 const moreActions = computed(() => {

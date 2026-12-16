@@ -95,9 +95,7 @@ const detailData = ref<HrmRecruitChannelRespVO>({
 const deleteFormVisible = ref(false) // 删除弹窗
 const deleting = ref(false) // 删除中（阻止详情刷新）
 const canDelete = computed(() => !detailData.value.systemFlag && hasAccessByCodes(['hrm:recruit:channel:delete'])) // 非系统内置可删
-const hasFooter = computed(() => {
-  return hasAccessByCodes(['hrm:recruit:channel:update']) || canDelete.value
-}) // 底部操作区
+const hasFooter = computed(() => hasAccessByCodes(['hrm:recruit:channel:update']) || canDelete.value) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

@@ -26,12 +26,10 @@ const previewTip = computed(() => {
   return '移动端当前提供标签预览、内容复制和 H5 预览下载；正式打印和真实条码图像归入报表/打印专项。'
 })
 const qrDots = computed(() => buildPreviewBits(props.content || '', 121))
-const barcodeBars = computed(() => {
-  return buildPreviewBits(props.content || '', 32).map((active, index) => ({
-    active,
-    width: active ? (index % 3 === 0 ? 8 : 4) : 3,
-  }))
-})
+const barcodeBars = computed(() => buildPreviewBits(props.content || '', 32).map((active, index) => ({
+  active,
+  width: active ? (index % 3 === 0 ? 8 : 4) : 3,
+})))
 
 /** 根据条码内容生成稳定的预览点阵 */
 function buildPreviewBits(content: string, count: number) {

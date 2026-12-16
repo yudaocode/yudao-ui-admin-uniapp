@@ -211,14 +211,12 @@ const filterText = ref('') // 树过滤关键字
 const draftCheckedKeys = ref<Set<TreeSelectValue>>(new Set()) // 复选草稿值
 const expandedKeys = ref<Set<TreeSelectValue>>(new Set()) // 展开的节点
 
-const fieldNames = computed(() => {
-  return {
-    children: componentProps.props?.children || 'children',
-    disabled: componentProps.props?.disabled || 'disabled',
-    label: componentProps.props?.label || 'name',
-    value: componentProps.props?.value || componentProps.valueKey || componentProps.nodeKey || 'id',
-  }
-}) // 字段映射配置
+const fieldNames = computed(() => ({
+  children: componentProps.props?.children || 'children',
+  disabled: componentProps.props?.disabled || 'disabled',
+  label: componentProps.props?.label || 'name',
+  value: componentProps.props?.value || componentProps.valueKey || componentProps.nodeKey || 'id',
+})) // 字段映射配置
 const isCheckboxMode = computed(() => componentProps.multiple || componentProps.showCheckbox) // 是否复选模式
 const popupTitle = computed(() => componentProps.title || componentProps.label || componentProps.placeholder) // 弹窗标题
 const singleValue = computed(() => normalizeSingleValue(componentProps.modelValue)) // 单选值

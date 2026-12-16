@@ -47,9 +47,7 @@ const canSubmit = computed(() => hasAccessByCodes(['mes:wm-stock-taking-task:upd
 const canExecute = computed(() => hasAccessByCodes(['mes:wm-stock-taking-task:finish']) && isApproving.value)
 const canCancel = computed(() => hasAccessByCodes(['mes:wm-stock-taking-task:update']) && isApproving.value)
 const canDelete = computed(() => hasAccessByCodes(['mes:wm-stock-taking-task:delete']) && isPrepare.value)
-const hasFooterActions = computed(() => {
-  return canUpdate.value || canSubmit.value || canExecute.value || canCancel.value || canDelete.value
-})
+const hasFooterActions = computed(() => canUpdate.value || canSubmit.value || canExecute.value || canCancel.value || canDelete.value)
 
 /** 返回上一页 */
 function handleBack() {

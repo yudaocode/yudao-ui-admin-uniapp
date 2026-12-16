@@ -29,9 +29,7 @@ const actionVisible = ref(false)
 const actionConversation = ref<ConversationDO>()
 const conversationActions = ref<Array<{ name: string, value: 'top' | 'silent' | 'delete', color?: string }>>([])
 
-const filteredConversations = computed(() => {
-  return filterConversationsByKeyword(conversations.value, keyword.value)
-})
+const filteredConversations = computed(() => filterConversationsByKeyword(conversations.value, keyword.value))
 const topConversations = computed(() => filteredConversations.value.filter(item => item.top))
 const normalConversations = computed(() => filteredConversations.value.filter(item => !item.top))
 const visibleTopConversations = computed(() => topConversations.value.filter(item => !item.silent

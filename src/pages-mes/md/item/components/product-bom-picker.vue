@@ -35,9 +35,7 @@ async function open(selectedBomItemId?: number) {
   loading.value = true
   try {
     const data = await getProductBomListByItemId(props.itemId)
-    list.value = (data || []).filter((item) => {
-      return item.bomItemId === selectedBomItemId || !props.existingIds.includes(item.bomItemId)
-    })
+    list.value = (data || []).filter(item => item.bomItemId === selectedBomItemId || !props.existingIds.includes(item.bomItemId))
     selectedBom.value = list.value.find(item => item.bomItemId === selectedBomItemId)
   } finally {
     loading.value = false

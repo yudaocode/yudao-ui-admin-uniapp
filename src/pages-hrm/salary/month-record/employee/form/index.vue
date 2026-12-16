@@ -91,9 +91,7 @@ const formLoading = ref(false) // 表单提交状态
 const formData = ref<HrmSalaryMonthEmployeeRecordRespVO>({}) // 员工工资
 const leafOptions = ref<SalaryOption[]>([]) // 叶子薪资项
 
-const editableOptions = computed(() => {
-  return leafOptions.value.filter(option => !HRM_SALARY_COMPUTED_OPTION_CODES.has(option.code))
-}) // 可编辑薪资项
+const editableOptions = computed(() => leafOptions.value.filter(option => !HRM_SALARY_COMPUTED_OPTION_CODES.has(option.code))) // 可编辑薪资项
 
 /** 返回上一页 */
 function handleBack() {

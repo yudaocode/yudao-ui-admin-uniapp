@@ -53,9 +53,7 @@ const formData = ref<Partial<MesQcTemplateIndicatorSaveReqVO & Pick<MesQcTemplat
 const formSchema = createFormSchema({
   indicatorId: [{ required: true, message: '质检指标不能为空' }],
 })
-const canLoadMore = computed(() => {
-  return loadFailed.value || pageNo.value * PAGE_SIZE < total.value
-})
+const canLoadMore = computed(() => loadFailed.value || pageNo.value * PAGE_SIZE < total.value)
 
 const indicatorDisplay = computed(() => {
   return selectedIndicator.value
@@ -65,9 +63,7 @@ const indicatorDisplay = computed(() => {
       : ''
 })
 
-const unitDisplay = computed(() => {
-  return selectedUnit.value?.name || formData.value.unitMeasureName || ''
-})
+const unitDisplay = computed(() => selectedUnit.value?.name || formData.value.unitMeasureName || '')
 
 /** 重置检测指标项分页 */
 function resetList() {

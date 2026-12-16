@@ -32,9 +32,7 @@ const emit = defineEmits<{
 const options = ref<CrmContractRespVO[]>([])
 let requestId = 0 // 请求序号：切换客户后只采用最后一次请求的结果
 
-const pickerOptions = computed(() => {
-  return props.optionFilter ? options.value.filter(props.optionFilter) : options.value
-}) // 过滤后的合同选项
+const pickerOptions = computed(() => props.optionFilter ? options.value.filter(props.optionFilter) : options.value) // 过滤后的合同选项
 
 /** 加载客户下的合同选项 */
 async function loadOptions(customerId?: number | null) {

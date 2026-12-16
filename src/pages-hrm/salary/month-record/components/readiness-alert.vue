@@ -71,9 +71,7 @@ const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
 const listVisible = ref(false) // 员工列表弹窗
 const listType = ref<'noSalaryGroup' | 'noSalary'>('noSalaryGroup') // 当前查看类型
 
-const listTitle = computed(() => {
-  return listType.value === 'noSalaryGroup' ? '未加入薪资组的员工' : '未设置薪资档案的员工'
-}) // 弹窗标题
+const listTitle = computed(() => listType.value === 'noSalaryGroup' ? '未加入薪资组的员工' : '未设置薪资档案的员工') // 弹窗标题
 
 const currentEmployees = computed<SalaryPayrollReadinessEmployee[]>(() => {
   if (listType.value === 'noSalaryGroup') {

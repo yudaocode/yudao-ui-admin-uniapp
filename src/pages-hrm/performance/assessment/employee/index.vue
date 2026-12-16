@@ -156,9 +156,7 @@ const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
   employeeName: '',
   assessmentCount: 0,
 }) // 员工摘要
-const navbarTitle = computed(() => {
-  return employee.value.employeeName ? `${employee.value.employeeName}的绩效档案` : '员工绩效档案'
-}) // 导航标题
+const navbarTitle = computed(() => employee.value.employeeName ? `${employee.value.employeeName}的绩效档案` : '员工绩效档案') // 导航标题
 
 /** 返回上一页 */
 function handleBack() {

@@ -55,9 +55,7 @@ const formSchema = createFormSchema({
   itemId: [{ required: true, message: '产品物料不能为空' }],
   quantityCheck: [{ required: true, message: '最低检测数不能为空' }],
 })
-const canLoadMore = computed(() => {
-  return loadFailed.value || pageNo.value * PAGE_SIZE < total.value
-})
+const canLoadMore = computed(() => loadFailed.value || pageNo.value * PAGE_SIZE < total.value)
 
 const itemDisplay = computed(() => {
   return selectedItem.value

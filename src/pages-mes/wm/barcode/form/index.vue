@@ -135,9 +135,7 @@ const supportedBizTypes: number[] = [
   BarcodeBizTypeEnum.WORKSHOP,
   BarcodeBizTypeEnum.USER,
 ] // 已接入移动端选择器的业务类型
-const isSupportedBizType = computed(() => {
-  return formData.value.bizType !== undefined && supportedBizTypes.includes(formData.value.bizType)
-})
+const isSupportedBizType = computed(() => formData.value.bizType !== undefined && supportedBizTypes.includes(formData.value.bizType))
 const isWarehouseBizType = computed(() => {
   return formData.value.bizType === BarcodeBizTypeEnum.WAREHOUSE
     || formData.value.bizType === BarcodeBizTypeEnum.LOCATION

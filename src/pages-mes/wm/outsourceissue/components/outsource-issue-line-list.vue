@@ -56,9 +56,7 @@ const selectedStock = ref<MesWmMaterialStockRespVO>()
 const quantityMax = ref<number>() // 当前库存数量上限
 const formTitle = computed(() => formData.value.id ? '编辑发料物料' : '添加发料物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑拣货明细' : '添加拣货明细')
-const selectedItemText = computed(() => {
-  return formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : ''
-})
+const selectedItemText = computed(() => formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : '')
 const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
     return `${currentDetailLine.value.itemCode || ''} ${currentDetailLine.value.itemName || ''}`.trim()

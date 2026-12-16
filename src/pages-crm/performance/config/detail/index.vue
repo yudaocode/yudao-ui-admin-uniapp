@@ -32,9 +32,7 @@ const toast = useToast()
 const detailData = ref<Partial<CrmPerformanceConfigRespVO>>({})
 const deleting = ref(false)
 const configId = computed(() => props.id) // 业绩目标编号
-const hasFooter = computed(() => {
-  return hasAccessByCodes(['crm:performance-config:update']) || hasAccessByCodes(['crm:performance-config:delete'])
-})
+const hasFooter = computed(() => hasAccessByCodes(['crm:performance-config:update']) || hasAccessByCodes(['crm:performance-config:delete']))
 
 const bizTypeColumns = [
   { label: '销售目标', value: BizTypeEnum.CRM_CONTRACT },

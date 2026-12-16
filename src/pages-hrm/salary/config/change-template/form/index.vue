@@ -98,12 +98,10 @@ const optionList = ref<SalaryOption[]>([]) // 可调薪项列表
 const selectedCodes = ref<number[]>([]) // 已选调薪项编码
 const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
 
-const optionColumns = computed(() => {
-  return optionList.value.map(item => ({
-    label: `${item.name} / ${item.code}`,
-    value: item.code,
-  }))
-}) // 调薪项选择列
+const optionColumns = computed(() => optionList.value.map(item => ({
+  label: `${item.name} / ${item.code}`,
+  value: item.code,
+}))) // 调薪项选择列
 
 const formSchema = createFormSchema({
   name: [{ required: true, message: '模板名称不能为空' }],

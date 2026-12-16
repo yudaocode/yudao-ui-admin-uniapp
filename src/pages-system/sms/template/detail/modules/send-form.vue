@@ -34,17 +34,15 @@ const sendFormData = ref({
   mobile: '',
   templateParams: {} as Record<string, string>,
 })
-const sendFormSchema = createFormSchema(() => {
-  return {
-    mobile: [{ required: true, message: '手机号码不能为空' }],
-    ...Object.fromEntries(
-      (props.template?.params || []).map(param => [
-        `templateParams.${param}`,
-        [{ required: true, message: `参数 ${param} 不能为空` }],
-      ]),
-    ),
-  }
-})
+const sendFormSchema = createFormSchema(() => ({
+  mobile: [{ required: true, message: '手机号码不能为空' }],
+  ...Object.fromEntries(
+    (props.template?.params || []).map(param => [
+      `templateParams.${param}`,
+      [{ required: true, message: `参数 ${param} 不能为空` }],
+    ]),
+  ),
+}))
 
 /** 初始化发送表单 */
 function initSendForm() {

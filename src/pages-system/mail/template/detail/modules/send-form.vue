@@ -37,17 +37,15 @@ const sendFormData = ref({
   bccMails: '',
   templateParams: {} as Record<string, string>,
 })
-const sendFormSchema = createFormSchema(() => {
-  return {
-    toMails: [{ required: true, message: '收件邮箱不能为空' }],
-    ...Object.fromEntries(
-      (props.template?.params || []).map(param => [
-        `templateParams.${param}`,
-        [{ required: true, message: `参数 ${param} 不能为空` }],
-      ]),
-    ),
-  }
-})
+const sendFormSchema = createFormSchema(() => ({
+  toMails: [{ required: true, message: '收件邮箱不能为空' }],
+  ...Object.fromEntries(
+    (props.template?.params || []).map(param => [
+      `templateParams.${param}`,
+      [{ required: true, message: `参数 ${param} 不能为空` }],
+    ]),
+  ),
+}))
 
 /** 拆分并校验邮箱列表，格式错误时返回 null */
 function normalizeMailList(text: string) {

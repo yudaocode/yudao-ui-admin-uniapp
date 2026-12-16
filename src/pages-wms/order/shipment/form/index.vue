@@ -139,9 +139,7 @@ function handleSelectInventory(inventories: InventoryPickerRow[]) {
 
 /** 判断库存是否已选择 */
 function isInventorySelected(inventory: InventoryPickerRow) {
-  return (formData.value.details || []).some((detail) => {
-    return detail.skuId === inventory.skuId && detail.warehouseId === inventory.warehouseId
-  })
+  return (formData.value.details || []).some(detail => detail.skuId === inventory.skuId && detail.warehouseId === inventory.warehouseId)
 }
 
 /** 获取已选库存标识 */

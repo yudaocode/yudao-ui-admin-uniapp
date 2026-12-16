@@ -123,12 +123,10 @@ const formSchema = createFormSchema({
   areaId: [{ required: true, message: '参保城市不能为空' }],
   type: [{ required: true, message: '方案类型不能为空' }],
 })
-const householdTypeColumns = computed(() => {
-  return insuranceTypeList.value.map(item => ({
-    label: item.name,
-    value: item.code,
-  }))
-}) // 可选参保方案
+const householdTypeColumns = computed(() => insuranceTypeList.value.map(item => ({
+  label: item.name,
+  value: item.code,
+}))) // 可选参保方案
 
 /** 创建参保项目 */
 function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {

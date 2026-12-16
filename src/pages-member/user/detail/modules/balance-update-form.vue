@@ -32,9 +32,7 @@ const formData = ref({
   changeBalance: 0,
   changeType: 1,
 })
-const balanceResult = computed(() => {
-  return formData.value.balance + yuanToFen(formData.value.changeBalance) * formData.value.changeType
-}) // 变动后余额
+const balanceResult = computed(() => formData.value.balance + yuanToFen(formData.value.changeBalance) * formData.value.changeType) // 变动后余额
 const formSchema = createFormSchema({
   changeBalance: [
     { required: true, message: '变动余额不能为空' },

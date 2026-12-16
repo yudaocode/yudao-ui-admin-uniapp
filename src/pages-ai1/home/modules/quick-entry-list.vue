@@ -37,9 +37,7 @@ const MARKET_ENTRIES = [
 
 const resourceCounts = reactive<Record<string, number | undefined>>({}) // 我的资源数量，取自个人分页的 total
 
-const accessibleUrls = computed(() => {
-  return new Set(getAllMenuItems().map(item => item.url).filter((url): url is string => !!url))
-}) // 当前登录用户有权限访问的本地菜单路径集合
+const accessibleUrls = computed(() => new Set(getAllMenuItems().map(item => item.url).filter((url): url is string => !!url))) // 当前登录用户有权限访问的本地菜单路径集合
 
 const creationUrl = computed(() => {
   for (const name of CREATION_ORDER) {

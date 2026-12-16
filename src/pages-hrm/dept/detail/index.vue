@@ -146,9 +146,7 @@ const statistics = ref({
 }) // 部门直属员工统计
 const tabIndex = ref(0)
 const activeTab = computed(() => tabs[tabIndex.value]?.key)
-const hasFooter = computed(() => {
-  return hasAccessByCodes(['system:dept:update']) || hasAccessByCodes(['system:dept:delete'])
-})
+const hasFooter = computed(() => hasAccessByCodes(['system:dept:update']) || hasAccessByCodes(['system:dept:delete']))
 
 /** 返回上一页 */
 function handleBack() {

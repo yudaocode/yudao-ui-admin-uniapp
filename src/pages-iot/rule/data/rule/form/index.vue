@@ -50,9 +50,7 @@ const formSchema = createFormSchema({
   sourceConfigs: [{ required: true, message: '数据源不能为空' }],
 })
 const formRef = ref<FormInstance>()
-const upstreamMethodOptions = computed(() => {
-  return Object.values(IotDeviceMessageMethodEnum).filter(item => item.upstream)
-})
+const upstreamMethodOptions = computed(() => Object.values(IotDeviceMessageMethodEnum).filter(item => item.upstream))
 
 watch(
   sourceConfigs,

@@ -156,16 +156,14 @@ const projects = computed(() => {
   }))
 })
 
-const projectSummary = computed(() => {
-  return projects.value.reduce(
-    (summary, project) => ({
-      personalAmount: summary.personalAmount + Number(project.personalAmount || 0),
-      corporateAmount: summary.corporateAmount + Number(project.corporateAmount || 0),
-      totalAmount: summary.totalAmount + Number(project.totalAmount || 0),
-    }),
-    { personalAmount: 0, corporateAmount: 0, totalAmount: 0 },
-  )
-})
+const projectSummary = computed(() => projects.value.reduce(
+  (summary, project) => ({
+    personalAmount: summary.personalAmount + Number(project.personalAmount || 0),
+    corporateAmount: summary.corporateAmount + Number(project.corporateAmount || 0),
+    totalAmount: summary.totalAmount + Number(project.totalAmount || 0),
+  }),
+  { personalAmount: 0, corporateAmount: 0, totalAmount: 0 },
+))
 
 const canEdit = computed(() => // 未归档月表且有更新权限
   String(props.editable) === '1'

@@ -35,9 +35,7 @@ const statusLoading = ref(false)
 const secretVisible = ref(false)
 const tabIndex = ref(0) // 当前页签：产品信息 / 数据解析
 const isPublished = computed(() => detailData.value?.status === ProductStatusEnum.PUBLISHED)
-const showNetType = computed(() => {
-  return [DeviceTypeEnum.DEVICE, DeviceTypeEnum.GATEWAY].includes(detailData.value?.deviceType as number)
-}) // 仅直连/网关展示联网方式
+const showNetType = computed(() => [DeviceTypeEnum.DEVICE, DeviceTypeEnum.GATEWAY].includes(detailData.value?.deviceType as number)) // 仅直连/网关展示联网方式
 const productSecretText = computed(() => {
   if (!detailData.value?.productSecret) {
     return ''

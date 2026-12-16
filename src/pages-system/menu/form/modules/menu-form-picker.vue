@@ -35,12 +35,10 @@ const treeProps = {
   value: 'id',
 }
 
-const menuOptions = computed(() => {
-  return [
-    { id: 0, name: '主类目' },
-    ...handleTree(menuList.value),
-  ]
-})
+const menuOptions = computed(() => [
+  { id: 0, name: '主类目' },
+  ...handleTree(menuList.value),
+])
 
 watch(
   () => props.modelValue,

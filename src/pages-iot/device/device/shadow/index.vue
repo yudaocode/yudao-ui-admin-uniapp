@@ -52,16 +52,14 @@ const dateVisible = ref(false)
 const dateValue = ref<number | ''>('')
 const dateIdentifier = ref('') // 正在选择时间的属性标识符
 const isDisabled = computed(() => shadow.value.status === CommonStatusEnum.DISABLE) // 影子是否已关闭
-const writableProperties = computed(() => {
-  return thingModelList.value.filter((item): item is WritableProperty => {
-    if (item.type !== IoTThingModelTypeEnum.PROPERTY || !item.identifier) {
-      return false
-    }
-    const accessMode = item.property?.accessMode
-    return accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value
-      || accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
-  })
-}) // 可写属性列表，引导填写 desired
+const writableProperties = computed(() => thingModelList.value.filter((item): item is WritableProperty => {
+  if (item.type !== IoTThingModelTypeEnum.PROPERTY || !item.identifier) {
+    return false
+  }
+  const accessMode = item.property?.accessMode
+  return accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value
+    || accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
+})) // 可写属性列表，引导填写 desired
 const rawJson = computed(() => JSON.stringify({
   state: { desired: shadow.value.desired, reported: shadow.value.reported },
   metadata: shadow.value.metadata,

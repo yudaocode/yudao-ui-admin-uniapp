@@ -229,9 +229,7 @@ const enterpriseOptionList = computed(() => {
     }))
 }) // 企业可选项
 const systemOptionList = computed(() => list.value.filter(item => item.systemFlag)) // 系统默认项
-const activeList = computed(() => {
-  return activeTab.value === 'enterprise' ? enterpriseOptionList.value : systemOptionList.value
-}) // 当前工资项树
+const activeList = computed(() => activeTab.value === 'enterprise' ? enterpriseOptionList.value : systemOptionList.value) // 当前工资项树
 
 const inactiveStandardOptions = computed(() => {
   if (!currentCategory.value) {

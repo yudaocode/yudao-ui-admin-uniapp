@@ -38,9 +38,7 @@ const recentForwardConversations = computed(() => recentForwardConversationKeys.
   .map(key => forwardCandidates.value.find(item => item.clientConversationId === key))
   .filter((item): item is ConversationDO => !!item))
 
-const filteredConversations = computed(() => {
-  return filterConversationsByKeyword(forwardCandidates.value, keyword.value)
-})
+const filteredConversations = computed(() => filterConversationsByKeyword(forwardCandidates.value, keyword.value))
 
 /** 切换选中 */
 function toggle(item: ConversationDO) {

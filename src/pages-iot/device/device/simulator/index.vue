@@ -63,9 +63,7 @@ const showPropertyPanel = computed(() => {
 const propertySendText = computed(() => tabType.value === 'upstream' ? '发送属性上报' : '发送属性设置') // 属性调试主操作
 const isModbusProduct = computed(() => isModbusProtocol(productData.value?.protocolType))
 const rawSupported = computed(() => isRawPushSupported(productData.value?.protocolType)) // 是否支持透传下发，产品协议未获取到时也禁发
-const rawUnsupportedText = computed(() => {
-  return productData.value?.protocolType ? 'HTTP / CoAP / OPC UA 产品不支持透传下发' : '未获取到产品协议，暂不能透传下发'
-}) // 不支持透传下发的提示
+const rawUnsupportedText = computed(() => productData.value?.protocolType ? 'HTTP / CoAP / OPC UA 产品不支持透传下发' : '未获取到产品协议，暂不能透传下发') // 不支持透传下发的提示
 const rawPayloadHint = computed(() => {
   if (isModbusProduct.value) {
     return `Modbus 产品填写 PDU（功能码 + 数据，不含从站地址和 CRC），${MODBUS_PDU_MIN_BYTES}~${MODBUS_PDU_MAX_BYTES} 字节；写功能码 05/06/0F/10 需要二次确认`

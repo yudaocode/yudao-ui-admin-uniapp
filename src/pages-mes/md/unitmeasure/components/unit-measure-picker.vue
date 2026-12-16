@@ -25,9 +25,7 @@ const filteredList = computed(() => {
     item.name.toLowerCase().includes(value) || item.code.toLowerCase().includes(value),
   )
 })
-const canConfirm = computed(() => {
-  return selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)
-}) // 当前选中项是否仍在搜索结果中
+const canConfirm = computed(() => selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)) // 当前选中项是否仍在搜索结果中
 
 /** 打开选择器 */
 function open(currentId?: number) {

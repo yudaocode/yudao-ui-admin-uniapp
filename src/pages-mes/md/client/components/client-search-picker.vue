@@ -31,9 +31,7 @@ const emit = defineEmits<{
 
 const pickerRef = ref<InstanceType<typeof ClientPicker>>()
 const selectedItem = ref<MesMdClientRespVO>() // 当前客户
-const displayValue = computed(() => {
-  return format(props.modelValue)
-})
+const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
 function handleOpen() {

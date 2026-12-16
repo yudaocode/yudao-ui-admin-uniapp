@@ -24,13 +24,9 @@ const selectedTrendIndex = ref<number>() // 当前点击查看的趋势点下标
 
 const trends = computed(() => usage.value?.trends || []) // 按日趋势列表
 
-const trendEmpty = computed(() => {
-  return !usage.value || trends.value.every(item => !item.messageCount)
-})
+const trendEmpty = computed(() => !usage.value || trends.value.every(item => !item.messageCount))
 
-const maxTrendMessages = computed(() => {
-  return Math.max(0, ...trends.value.map(item => item.messageCount))
-})
+const maxTrendMessages = computed(() => Math.max(0, ...trends.value.map(item => item.messageCount)))
 
 const activeTrendIndex = computed(() => {
   if (selectedTrendIndex.value !== undefined && trends.value[selectedTrendIndex.value]) {
@@ -107,9 +103,7 @@ const agentShares = computed(() => {
   })
 }) // Agent 消息占比：前几个单独展示，其余合并为「其他」
 
-const shareTotal = computed(() => {
-  return agentShares.value.reduce((sum, item) => sum + item.messageCount, 0)
-}) // 占比消息合计
+const shareTotal = computed(() => agentShares.value.reduce((sum, item) => sum + item.messageCount, 0)) // 占比消息合计
 
 /** 计算趋势柱高度百分比 */
 function getTrendBarHeight(value: number) {

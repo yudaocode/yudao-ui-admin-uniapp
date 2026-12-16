@@ -39,18 +39,16 @@ const sendFormData = ref({
   userId: undefined as number | string | undefined,
   templateParams: {} as Record<string, string>,
 })
-const sendFormSchema = createFormSchema(() => {
-  return {
-    userType: [{ required: true, message: '用户类型不能为空' }],
-    userId: [{ required: true, message: '接收人不能为空' }],
-    ...Object.fromEntries(
-      (props.template?.params || []).map(param => [
-        `templateParams.${param}`,
-        [{ required: true, message: `参数 ${param} 不能为空` }],
-      ]),
-    ),
-  }
-})
+const sendFormSchema = createFormSchema(() => ({
+  userType: [{ required: true, message: '用户类型不能为空' }],
+  userId: [{ required: true, message: '接收人不能为空' }],
+  ...Object.fromEntries(
+    (props.template?.params || []).map(param => [
+      `templateParams.${param}`,
+      [{ required: true, message: `参数 ${param} 不能为空` }],
+    ]),
+  ),
+}))
 const sendFormRef = ref<FormInstance>()
 const adminUserId = computed<number | undefined>({
   get: () => parseId(sendFormData.value.userId) as number,

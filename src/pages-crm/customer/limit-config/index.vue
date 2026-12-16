@@ -29,9 +29,7 @@ const tabIndex = ref(0) // 当前配置类型
 const list = ref<CrmCustomerLimitConfigRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CrmCustomerLimitConfigRespVO>>()
 const deletingId = ref<number>()
-const activeType = computed(() => {
-  return tabIndex.value === 0 ? LimitConfType.CUSTOMER_QUANTITY_LIMIT : LimitConfType.CUSTOMER_LOCK_LIMIT
-})
+const activeType = computed(() => tabIndex.value === 0 ? LimitConfType.CUSTOMER_QUANTITY_LIMIT : LimitConfType.CUSTOMER_LOCK_LIMIT)
 
 /** 返回上一页 */
 function handleBack() {

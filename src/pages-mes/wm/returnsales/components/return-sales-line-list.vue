@@ -81,9 +81,7 @@ const detailFormSchema = createFormSchema({
 })
 const formTitle = computed(() => formData.value.id ? '修改销售退货单行' : '添加销售退货单行')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
-const selectedItemText = computed(() => {
-  return formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : ''
-})
+const selectedItemText = computed(() => formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : '')
 const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
     return `${currentDetailLine.value.itemCode || ''} ${currentDetailLine.value.itemName || ''}`.trim()
@@ -93,9 +91,7 @@ const detailSelectedItemText = computed(() => {
   }
   return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
 })
-const selectedBatchText = computed(() => {
-  return formData.value.batchCode || selectedBatch.value?.code || ''
-})
+const selectedBatchText = computed(() => formData.value.batchCode || selectedBatch.value?.code || '')
 /** 默认表单数据 */
 function getDefaultFormData(): MesWmReturnSalesLineFormData {
   return {

@@ -166,18 +166,14 @@ const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({
   dimensions: [],
 })
 const deleting = ref(false) // 删除中
-const quotaCount = computed(() => {
-  return (detailData.value.dimensions || []).reduce(
-    (total, dimension) => total + (dimension.quotas?.length || 0),
-    0,
-  )
-}) // 指标数量兜底
-const hasFooter = computed(() => {
-  return hasAccessByCodes([
-    'hrm:performance:assessment-template:update',
-    'hrm:performance:assessment-template:delete',
-  ])
-}) // 底部操作区
+const quotaCount = computed(() => (detailData.value.dimensions || []).reduce(
+  (total, dimension) => total + (dimension.quotas?.length || 0),
+  0,
+)) // 指标数量兜底
+const hasFooter = computed(() => hasAccessByCodes([
+  'hrm:performance:assessment-template:update',
+  'hrm:performance:assessment-template:delete',
+])) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

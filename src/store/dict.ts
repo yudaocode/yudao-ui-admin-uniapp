@@ -97,9 +97,7 @@ export const useDictStore = defineStore(
     }
 
     /** 获取字典选项列表 */
-    const getDictOptions = (dictType: string): DictItem[] => {
-      return dictCache.value[dictType] || []
-    }
+    const getDictOptions = (dictType: string): DictItem[] => dictCache.value[dictType] || []
 
     /** 获取字典数据对象 */
     const getDictData = (dictType: string, value: any): DictItem | undefined => {

@@ -36,9 +36,7 @@ const emit = defineEmits<{
 
 const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
 const selectedItem = ref<MesProWorkOrderRespVO>() // 当前工单
-const displayValue = computed(() => {
-  return format(props.modelValue)
-})
+const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
 function handleOpen() {

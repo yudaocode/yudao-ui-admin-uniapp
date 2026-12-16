@@ -49,9 +49,7 @@ const formSchema = createFormSchema({
   serializeType: [{ required: true, message: '序列化类型不能为空' }],
 })
 const formRef = ref<FormInstance>()
-const showNetType = computed(() => {
-  return [DeviceTypeEnum.DEVICE, DeviceTypeEnum.GATEWAY].includes(formData.value.deviceType as number)
-}) // 仅直连/网关需要联网方式
+const showNetType = computed(() => [DeviceTypeEnum.DEVICE, DeviceTypeEnum.GATEWAY].includes(formData.value.deviceType as number)) // 仅直连/网关需要联网方式
 
 /** 返回上一页 */
 function handleBack() {

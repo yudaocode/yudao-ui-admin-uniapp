@@ -30,14 +30,12 @@ const emit = defineEmits<{
 }>()
 
 const options = ref<CrmContactRespVO[]>([])
-const pickerOptions = computed(() => {
-  return options.value.filter((item) => {
-    if (props.customerId && item.customerId !== props.customerId) {
-      return false
-    }
-    return !props.optionFilter || props.optionFilter(item)
-  })
-}) // 当前客户下的可选联系人
+const pickerOptions = computed(() => options.value.filter((item) => {
+  if (props.customerId && item.customerId !== props.customerId) {
+    return false
+  }
+  return !props.optionFilter || props.optionFilter(item)
+})) // 当前客户下的可选联系人
 
 /** 加载联系人选项 */
 async function loadOptions() {

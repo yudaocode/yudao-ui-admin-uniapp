@@ -118,13 +118,11 @@ const pagingRef = ref<any>()
 const queryParams = ref<HrmRecruitPostPageReqVO>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 
-const statusTabs = computed(() => {
-  return getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS).map(item => ({
-    label: item.label,
-    value: item.value as HrmRecruitPostStatusValue,
-    count: statusCounts.value[item.value] ?? 0,
-  }))
-}) // 状态页签（无「全部」）
+const statusTabs = computed(() => getIntDictOptions(DICT_TYPE.HRM_RECRUIT_POST_STATUS).map(item => ({
+  label: item.label,
+  value: item.value as HrmRecruitPostStatusValue,
+  count: statusCounts.value[item.value] ?? 0,
+}))) // 状态页签（无「全部」）
 
 /** 默认定位「招聘中」页签 */
 function getRecruitingTabIndex() {

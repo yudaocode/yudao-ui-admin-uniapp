@@ -229,12 +229,8 @@ const detailData = ref<HrmAttendanceGroupRespVO>({
   name: '',
 })
 const deleting = ref(false) // 删除中
-const canDelete = computed(() => {
-  return !detailData.value.defaultStatus && hasAccessByCodes(['hrm:attendance:group:delete'])
-}) // 非默认组可删
-const hasFooter = computed(() => {
-  return hasAccessByCodes(['hrm:attendance:group:update']) || canDelete.value
-}) // 底部操作区
+const canDelete = computed(() => !detailData.value.defaultStatus && hasAccessByCodes(['hrm:attendance:group:delete'])) // 非默认组可删
+const hasFooter = computed(() => hasAccessByCodes(['hrm:attendance:group:update']) || canDelete.value) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

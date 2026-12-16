@@ -82,12 +82,8 @@ const detailFormSchema = createFormSchema({
 })
 const formTitle = computed(() => formData.value.id ? '修改供应商退货单行' : '添加供应商退货单行')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑拣货明细' : '添加拣货明细')
-const selectedItemText = computed(() => {
-  return formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : ''
-})
-const selectedBatchText = computed(() => {
-  return formData.value.batchCode || selectedBatch.value?.code || ''
-})
+const selectedItemText = computed(() => formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : '')
+const selectedBatchText = computed(() => formData.value.batchCode || selectedBatch.value?.code || '')
 const detailSelectedItemText = computed(() => {
   if (currentDetailLine.value) {
     return `${currentDetailLine.value.itemCode || ''} ${currentDetailLine.value.itemName || ''}`.trim()

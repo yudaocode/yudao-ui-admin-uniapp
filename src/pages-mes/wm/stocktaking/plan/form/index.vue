@@ -38,9 +38,7 @@ const formData = ref<MesWmStockTakingPlanFormData>(getDefaultFormData())
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isDynamicType = computed(() => formData.value.type === MesWmStockTakingTypeEnum.DYNAMIC)
-const canMaintainParams = computed(() => {
-  return currentId.value !== undefined && formData.value.status === CommonStatusEnum.DISABLE
-})
+const canMaintainParams = computed(() => currentId.value !== undefined && formData.value.status === CommonStatusEnum.DISABLE)
 const formSchema = createFormSchema({
   code: [{ required: true, message: '方案编码不能为空' }],
   name: [{ required: true, message: '方案名称不能为空' }],

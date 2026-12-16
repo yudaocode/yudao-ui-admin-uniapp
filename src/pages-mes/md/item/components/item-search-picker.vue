@@ -33,9 +33,7 @@ const emit = defineEmits<{
 
 const pickerRef = ref<InstanceType<typeof ItemPicker>>()
 const selectedItem = ref<MesMdItemRespVO>() // 当前物料
-const displayValue = computed(() => {
-  return format(props.modelValue)
-})
+const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
 function handleOpen() {
