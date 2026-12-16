@@ -1,16 +1,13 @@
 <script lang="ts" setup>
 import type { AiModelRespVO } from '@/api/ai1/model/model'
-import type { WorkflowGraphNode, WorkflowRefOption } from '@/pages-ai1/workflow/utils'
+import type { WorkflowGraphNode } from '@/pages-ai1/workflow/utils'
 
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, inject, ref, watch } from 'vue'
 
-import {
-  getNodeTypeTitle,
-  WORKFLOW_CODE_ENGINES,
-  WORKFLOW_GRAPH_EDITOR_KEY,
-  WORKFLOW_HTTP_BODY_TYPES,
-  WORKFLOW_HTTP_METHODS,
-} from '@/pages-ai1/workflow/utils'
+import { getGraphNodeLabel, getNodeTypeTitle, WORKFLOW_FORM_NODE_TYPES, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_REF_PLACEHOLDER } from '@/pages-ai1/workflow/utils'
+import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { formatJson } from '@/utils/format'
 import { toFiniteNumber } from '@/utils/number'
 
 import GraphParamList from './graph-param-list.vue'
@@ -18,41 +15,131 @@ import GraphParamList from './graph-param-list.vue'
 const props = withDefaults(defineProps<{
   modelValue: boolean
   node?: WorkflowGraphNode // 编辑中的节点
-  refOptions?: WorkflowRefOption[] // 可引用的上游输出
+  references?: Array<{ label: string, value: string }> // 可插入的上游引用
   models?: AiModelRespVO[] // 对话模型
 }>(), {
-  refOptions: () => [],
+  references: () => [],
   models: () => [],
 })
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
 }>()
 
+const START_REF_HINT = '引用方式：{{start.参数名}}；参数名只能包含字母、数字、下划线、中划线' // 开始节点参数的引用说明
+
+const toast = useToast()
 const editor = inject(WORKFLOW_GRAPH_EDITOR_KEY)
 const visible = ref(false)
+const refVisible = ref(false) // 引用选择
+let applyRef: ((value: string) => void) | undefined // 选中引用后的写入方式
+const jsonVisible = ref(false) // 配置 JSON 是否展开
+const configText = ref('') // 配置 JSON 文本
+const configDirty = ref(false) // 配置 JSON 已修改未应用
+
+const config = computed(() => props.node?.data?.config || {})
+const hasForm = computed(() => !!props.node && WORKFLOW_FORM_NODE_TYPES.includes(props.node.type))
+const refActions = computed(() => props.references.map(item => ({ name: item.value, description: item.label })))
 const modelColumns = computed(() => {
   const columns = props.models.map(model => ({ label: model.name || String(model.id), value: model.id }))
-  const llmId = props.node?.data?.llmId
-  if (llmId != null && !columns.some(item => item.value === llmId)) {
-    columns.unshift({ label: `模型 #${llmId}（不在可用列表）`, value: llmId })
+  const modelId = config.value.modelId
+  if (modelId != null && !columns.some(item => item.value === modelId)) {
+    columns.unshift({ label: `模型 #${modelId}（不在可用列表）`, value: modelId })
   }
   return columns
 }) // 模型选项；已选模型不在列表时保留编号
 
-/** 修改节点字段 */
-function setData(key: string, value: unknown) {
+/** 修改配置字段 */
+function setConfig(key: string, value: unknown) {
   if (props.node) {
-    editor?.setData(props.node.id, key, value)
+    editor?.setConfig(props.node.id, key, value)
   }
 }
 
+/** 打开引用选择，选中后追加到文本末尾 */
+function openRefPicker(getText: () => unknown, setText: (value: string) => void) {
+  if (refActions.value.length === 0) {
+    toast.warning('暂无可引用的上游输出，请先连线')
+    return
+  }
+  applyRef = value => setText(`${getText() ?? ''}${value}`)
+  refVisible.value = true
+}
+
+/** 为配置字段插入引用 */
+function pickConfigRef(key: string) {
+  openRefPicker(() => config.value[key], value => setConfig(key, value))
+}
+
+/** 为结束节点的输出值插入引用 */
+function pickOutputRef(index: number) {
+  const nodeId = props.node?.id
+  if (!nodeId) {
+    return
+  }
+  openRefPicker(() => config.value.outputs?.[index]?.value, value => editor?.setItem(nodeId, 'outputs', index, 'value', value))
+}
+
+/** 选中引用 */
+function handleSelectRef({ item }: { item: { name: string } }) {
+  applyRef?.(item.name)
+}
+
+/** 同步配置 JSON：未修改时跟随结构化编辑 */
+function syncConfigText() {
+  configText.value = formatJson(props.node?.data?.config ?? {}, '{}')
+  configDirty.value = false
+}
+
+/** 应用配置 JSON：必须是对象，整体替换 data.config */
+function handleApplyConfig() {
+  if (!props.node) {
+    return
+  }
+  let value: unknown
+  try {
+    value = JSON.parse(configText.value || '{}')
+  } catch {
+    toast.warning('配置不是合法 JSON')
+    return
+  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    toast.warning('配置必须是 JSON 对象')
+    return
+  }
+  editor?.replaceConfig(props.node.id, value as Record<string, any>)
+  syncConfigText()
+  toast.success('配置已应用')
+}
+
+/** 关闭弹窗；配置 JSON 未应用时提示 */
+function handleDone() {
+  if (configDirty.value) {
+    toast.warning('配置 JSON 已修改，请先点击「应用」或「还原」')
+    return
+  }
+  visible.value = false
+}
+
+/** 同步弹窗状态；打开时没有表单的节点直接展开配置 JSON */
 watch(() => props.modelValue, (value) => {
   visible.value = value
+  if (value) {
+    jsonVisible.value = !hasForm.value
+    syncConfigText()
+  }
 }, { immediate: true })
 
+/** 弹窗关闭时通知父组件 */
 watch(visible, (value) => {
   if (!value) {
     emit('update:modelValue', false)
+  }
+})
+
+/** 切换节点或结构化编辑后，未修改的配置 JSON 跟随更新 */
+watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], () => {
+  if (!configDirty.value) {
+    syncConfigText()
   }
 })
 </script>
@@ -64,6 +151,7 @@ watch(visible, (value) => {
     position="bottom"
     root-portal
     safe-area-inset-bottom
+    :close-on-click-modal="!configDirty"
     custom-style="border-radius: 32rpx 32rpx 0 0; max-height: 86vh; overflow-y: auto;"
     @close="emit('update:modelValue', false)"
   >
@@ -71,142 +159,139 @@ watch(visible, (value) => {
       <view class="mb-20rpx flex items-center justify-between">
         <view class="min-w-0 flex-1">
           <view class="truncate text-32rpx text-[#222] font-semibold">
-            {{ node.data?.title || getNodeTypeTitle(node.type) }}
+            {{ getGraphNodeLabel(node) }}
           </view>
           <view class="mt-4rpx text-22rpx text-[#999]">
-            {{ getNodeTypeTitle(node.type) }} · {{ node.id }}
+            {{ getNodeTypeTitle(node.type) }} · {{ node.id }}{{ node.parentNode ? ` · 位于循环 ${node.parentNode}` : '' }}
           </view>
         </view>
-        <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
+        <wd-icon name="close" size="36rpx" color="#999" @click="handleDone" />
       </view>
 
       <!-- 基础信息 -->
       <view class="overflow-hidden rounded-12rpx">
         <wd-cell-group border>
           <wd-form-item title="节点名称" title-width="170rpx">
-            <wd-input :model-value="node.data?.title ?? ''" placeholder="请输入节点名称" @update:model-value="value => setData('title', value)" />
-          </wd-form-item>
-          <wd-form-item title="节点描述" title-width="170rpx">
-            <wd-input :model-value="node.data?.description ?? ''" placeholder="选填" @update:model-value="value => setData('description', value)" />
+            <wd-input :model-value="node.data?.name ?? ''" :placeholder="`选填，默认「${getNodeTypeTitle(node.type)}」`" @update:model-value="value => editor?.setName(node.id, value)" />
           </wd-form-item>
         </wd-cell-group>
+      </view>
+
+      <!-- 开始 -->
+      <template v-if="node.type === AiWorkflowNodeTypeEnum.START">
+        <view class="mt-12rpx px-8rpx text-22rpx text-[#999] leading-34rpx">
+          {{ START_REF_HINT }}
+        </view>
+        <GraphParamList :node="node" data-key="parameters" mode="start" title="输入参数" empty-text="无输入参数" />
+      </template>
+
+      <!-- 内容模板 -->
+      <view v-else-if="node.type === AiWorkflowNodeTypeEnum.TEMPLATE" class="mt-24rpx overflow-hidden rounded-12rpx">
+        <wd-cell-group border>
+          <wd-form-item title="模板内容" title-width="170rpx">
+            <wd-textarea :model-value="config.template ?? ''" :placeholder="WORKFLOW_REF_PLACEHOLDER" auto-height @update:model-value="value => setConfig('template', value)" />
+          </wd-form-item>
+        </wd-cell-group>
+        <view class="flex justify-end bg-white px-24rpx py-12rpx">
+          <wd-button size="small" variant="plain" @click="pickConfigRef('template')">
+            插入引用
+          </wd-button>
+        </view>
       </view>
 
       <!-- 大模型 -->
-      <template v-if="node.type === 'llmNode'">
-        <view class="mt-24rpx overflow-hidden rounded-12rpx">
-          <wd-cell-group border>
-            <yd-form-picker
-              :model-value="node.data?.llmId"
-              label="模型"
-              label-width="170rpx"
-              :columns="modelColumns"
-              filterable
-              placeholder="请选择对话模型"
-              @update:model-value="value => setData('llmId', value)"
-            />
-            <wd-form-item title="Temperature" title-width="170rpx">
-              <wd-input-number :model-value="node.data?.temperature ?? ''" allow-null :min="0" :max="1" :step="0.1" :precision="1" placeholder="默认 0.5" @update:model-value="value => setData('temperature', toFiniteNumber(value))" />
-            </wd-form-item>
-            <wd-form-item title="Top P" title-width="170rpx">
-              <wd-input-number :model-value="node.data?.topP ?? ''" allow-null :min="0" :max="1" :step="0.1" :precision="1" placeholder="默认 0.9" @update:model-value="value => setData('topP', toFiniteNumber(value))" />
-            </wd-form-item>
-            <wd-form-item title="Top K" title-width="170rpx">
-              <wd-input-number :model-value="node.data?.topK ?? ''" allow-null :min="0" :max="100" :step="1" :precision="0" placeholder="默认 50" @update:model-value="value => setData('topK', toFiniteNumber(value))" />
-            </wd-form-item>
-            <wd-form-item title="系统提示词" title-width="170rpx">
-              <wd-textarea :model-value="node.data?.systemPrompt ?? ''" placeholder="请输入系统提示词" auto-height @update:model-value="value => setData('systemPrompt', value)" />
-            </wd-form-item>
-            <wd-form-item title="用户提示词" title-width="170rpx">
-              <wd-textarea :model-value="node.data?.userPrompt ?? ''" placeholder="可用 ${参数名} 引用输入参数" auto-height @update:model-value="value => setData('userPrompt', value)" />
-            </wd-form-item>
-          </wd-cell-group>
-        </view>
-      </template>
-
-      <!-- 知识库：PC 端知识库选项为空，保留已有值只读展示 -->
-      <view v-if="node.type === 'knowledgeNode'" class="mt-24rpx overflow-hidden rounded-12rpx">
-        <wd-cell-group border>
-          <wd-cell title="知识库" title-width="170rpx" :value="node.data?.knowledgeId ?? '未选择'" />
-        </wd-cell-group>
-        <view class="mt-8rpx px-8rpx text-22rpx text-[#999]">
-          PC 端 Tinyflow 当前未提供知识库选项，移动端同样只展示已有值
-        </view>
-      </view>
-
-      <!-- 动态代码 -->
-      <view v-if="node.type === 'codeNode'" class="mt-24rpx overflow-hidden rounded-12rpx">
+      <view v-else-if="node.type === AiWorkflowNodeTypeEnum.LLM" class="mt-24rpx overflow-hidden rounded-12rpx">
         <wd-cell-group border>
           <yd-form-picker
-            :model-value="node.data?.engine || 'qlexpress'"
-            label="执行引擎"
+            :model-value="config.modelId"
+            label="模型"
             label-width="170rpx"
-            :columns="WORKFLOW_CODE_ENGINES"
-            @update:model-value="value => setData('engine', value)"
+            :columns="modelColumns"
+            filterable
+            placeholder="请选择对话模型"
+            @update:model-value="value => setConfig('modelId', value)"
           />
-          <wd-form-item title="执行代码" title-width="170rpx">
-            <wd-textarea :model-value="node.data?.code ?? ''" placeholder="请输入执行代码" auto-height @update:model-value="value => setData('code', value)" />
+          <wd-form-item title="温度" title-width="170rpx">
+            <wd-input-number :model-value="config.temperature ?? ''" allow-null :min="0" :max="2" :step="0.1" :precision="1" placeholder="空则用模型配置" @update:model-value="value => setConfig('temperature', toFiniteNumber(value))" />
+          </wd-form-item>
+          <wd-form-item title="最大 Token" title-width="170rpx">
+            <wd-input-number :model-value="config.maxTokens ?? ''" allow-null :min="1" :step="1" :precision="0" placeholder="空则用模型配置" @update:model-value="value => setConfig('maxTokens', toFiniteNumber(value))" />
+          </wd-form-item>
+          <wd-form-item title="系统提示词" title-width="170rpx">
+            <wd-textarea :model-value="config.systemPrompt ?? ''" placeholder="选填" auto-height @update:model-value="value => setConfig('systemPrompt', value)" />
+          </wd-form-item>
+          <wd-form-item title="用户提示词" title-width="170rpx">
+            <wd-textarea :model-value="config.userPrompt ?? ''" :placeholder="WORKFLOW_REF_PLACEHOLDER" auto-height @update:model-value="value => setConfig('userPrompt', value)" />
           </wd-form-item>
         </wd-cell-group>
-      </view>
-
-      <!-- 内容模板 -->
-      <view v-if="node.type === 'templateNode'" class="mt-24rpx overflow-hidden rounded-12rpx">
-        <wd-cell-group border>
-          <wd-form-item title="模板内容" title-width="170rpx">
-            <wd-textarea :model-value="node.data?.template ?? ''" placeholder="请输入模板内容" auto-height @update:model-value="value => setData('template', value)" />
-          </wd-form-item>
-        </wd-cell-group>
-      </view>
-
-      <!-- Http 请求 -->
-      <template v-if="node.type === 'httpNode'">
-        <view class="mt-24rpx overflow-hidden rounded-12rpx">
-          <wd-cell-group border>
-            <yd-form-picker
-              :model-value="node.data?.method || 'get'"
-              label="请求方式"
-              label-width="170rpx"
-              :columns="WORKFLOW_HTTP_METHODS"
-              @update:model-value="value => setData('method', value)"
-            />
-            <wd-form-item title="URL" title-width="170rpx">
-              <wd-input :model-value="node.data?.url ?? ''" placeholder="请输入请求地址" @update:model-value="value => setData('url', value)" />
-            </wd-form-item>
-            <wd-form-item title="Body" title-width="170rpx">
-              <wd-radio-group :model-value="node.data?.bodyType ?? ''" type="button" @update:model-value="value => setData('bodyType', value)">
-                <wd-radio v-for="item in WORKFLOW_HTTP_BODY_TYPES" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-            <wd-form-item v-if="node.data?.bodyType === 'json'" title="JSON" title-width="170rpx">
-              <wd-textarea :model-value="node.data?.bodyJson ?? ''" placeholder="请输入 JSON" auto-height @update:model-value="value => setData('bodyJson', value)" />
-            </wd-form-item>
-            <wd-form-item v-if="node.data?.bodyType === 'raw'" title="Raw" title-width="170rpx">
-              <wd-textarea :model-value="node.data?.bodyRaw ?? ''" placeholder="请输入请求体" auto-height @update:model-value="value => setData('bodyRaw', value)" />
-            </wd-form-item>
-          </wd-cell-group>
+        <view class="flex justify-end gap-16rpx bg-white px-24rpx py-12rpx">
+          <wd-button size="small" variant="plain" @click="pickConfigRef('systemPrompt')">
+            系统提示词插入引用
+          </wd-button>
+          <wd-button size="small" variant="plain" @click="pickConfigRef('userPrompt')">
+            用户提示词插入引用
+          </wd-button>
         </view>
-        <GraphParamList :node="node" data-key="headers" mode="input" title="Http 头信息" empty-text="无 Http 头信息" :ref-options="refOptions" />
-        <GraphParamList :node="node" data-key="urlParameters" mode="input" title="URL 参数" empty-text="无 URL 参数" :ref-options="refOptions" />
-        <GraphParamList v-if="node.data?.bodyType === 'form-data'" :node="node" data-key="fromData" mode="input" title="Body 参数" :ref-options="refOptions" />
-        <GraphParamList v-if="node.data?.bodyType === 'x-www-form-urlencoded'" :node="node" data-key="fromUrlencoded" mode="input" title="Body 参数" :ref-options="refOptions" />
-      </template>
+      </view>
 
-      <!-- 参数：开始节点定义输入；结束节点引用上游作为输出；Http 节点只有输出；其余节点有输入、输出 -->
-      <GraphParamList v-if="node.type === 'startNode'" :node="node" data-key="parameters" mode="start" title="输入参数" empty-text="无输入参数" />
-      <GraphParamList v-else-if="node.type === 'endNode'" :node="node" data-key="outputDefs" mode="input" title="输出参数" empty-text="无输出参数" :ref-options="refOptions" />
-      <template v-else>
-        <GraphParamList v-if="node.type !== 'httpNode'" :node="node" data-key="parameters" mode="input" title="输入参数" empty-text="无输入参数" :ref-options="refOptions" />
-        <GraphParamList :node="node" data-key="outputDefs" mode="output" title="输出参数" empty-text="无输出参数" />
-      </template>
+      <!-- 结束 -->
+      <GraphParamList
+        v-else-if="node.type === AiWorkflowNodeTypeEnum.END"
+        :node="node"
+        data-key="outputs"
+        mode="output"
+        title="输出"
+        empty-text="至少需要一个输出"
+        @pick-ref="pickOutputRef"
+      />
+
+      <!-- 其余节点：表单在 PC 端编辑，移动端编辑配置 JSON -->
+      <view v-else class="mt-16rpx rounded-12rpx bg-[#fffbe6] p-20rpx text-24rpx text-[#ad6800] leading-36rpx">
+        {{ node.type === AiWorkflowNodeTypeEnum.LOOP ? '循环体内的节点在节点列表中缩进展示；' : '' }}该节点的配置请在下方 JSON 中编辑，未修改的字段原样保留
+      </view>
+
+      <!-- 配置 JSON -->
+      <view class="mt-24rpx overflow-hidden rounded-12rpx bg-white">
+        <view class="flex items-center justify-between px-24rpx py-20rpx" @click="jsonVisible = !jsonVisible">
+          <text class="text-28rpx text-[#333] font-semibold">配置 JSON（data.config）{{ configDirty ? ' · 未应用' : '' }}</text>
+          <wd-icon :name="jsonVisible ? 'arrow-up' : 'arrow-down'" size="28rpx" color="#999" />
+        </view>
+        <template v-if="jsonVisible">
+          <view class="px-24rpx">
+            <wd-textarea
+              v-model="configText"
+              placeholder="请输入 JSON 对象"
+              :maxlength="-1"
+              auto-height
+              @update:model-value="configDirty = true"
+            />
+          </view>
+          <view class="flex justify-end gap-16rpx px-24rpx py-12rpx">
+            <wd-button size="small" variant="plain" :disabled="!configDirty" @click="syncConfigText">
+              还原
+            </wd-button>
+            <wd-button size="small" type="primary" :disabled="!configDirty" @click="handleApplyConfig">
+              应用
+            </wd-button>
+          </view>
+        </template>
+      </view>
 
       <view class="mt-28rpx">
-        <wd-button block type="primary" @click="visible = false">
+        <wd-button block type="primary" @click="handleDone">
           完成
         </wd-button>
       </view>
     </view>
+
+    <!-- 选择引用 -->
+    <wd-action-sheet
+      v-model="refVisible"
+      title="插入引用"
+      :actions="refActions"
+      cancel-text="取消"
+      root-portal
+      @select="handleSelectRef"
+    />
   </wd-popup>
 </template>

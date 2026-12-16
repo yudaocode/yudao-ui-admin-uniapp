@@ -467,6 +467,7 @@ export const ImageHotWords = ['中国旗袍', '古装美女', '卡通头像', '�
 export const ImageHotEnglishWords = ['Chinese Cheongsam', 'Ancient Beauty', 'Cartoon Avatar', 'Mech Warrior', 'Fairy Tale Cottage', 'The Great Wall of China'] // 图片英文热词
 
 // ========== AI 绘图：模型能力 ==========
+
 // 1. 能力只在代码中维护，新模型上线 = 在这里加一项
 // 2. 只按 `${platform}:${model}` 精确匹配，不做子串、前缀猜测
 // 3. 决定表单显示哪些字段、可选值与上限；后端只做 VO 的必要校验
@@ -1471,4 +1472,36 @@ export const AiUsageDimensionEnum = {
 export const AiUsageGranularityEnum = {
   DAY: 'day', // 按日
   HOUR: 'hour', // 按小时
+} as const
+
+/** AI 工作流节点类型的枚举，对应图 JSON 中节点的 type */
+export const AiWorkflowNodeTypeEnum = {
+  START: 'start', // 开始
+  TEMPLATE: 'template', // 内容模板
+  LLM: 'llm', // 大模型
+  KNOWLEDGE: 'knowledge', // 知识检索
+  CONDITION: 'condition', // 条件分支
+  HTTP: 'http', // HTTP 请求
+  CODE: 'code', // JS 代码
+  AGENT: 'agent', // Agent
+  SEARCH: 'search', // 联网搜索
+  LOOP: 'loop', // 循环
+  CONFIRM: 'confirm', // 人工确认
+  IMAGE: 'image', // 生图
+  OCR: 'ocr', // 文字识别
+  ASR: 'asr', // 语音识别
+  SPEECH: 'speech', // 语音合成
+  VIDEO: 'video', // 生成视频
+  MUSIC: 'music', // 生成音乐
+  MINDMAP: 'mindmap', // 思维导图
+  END: 'end', // 结束
+} as const
+
+/** AI 工作流运行状态的枚举，对应字典 ai1_workflow_run_status */
+export const AiWorkflowRunStatusEnum = {
+  RUNNING: 10, // 运行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  CANCELED: 40, // 已取消
+  WAITING: 50, // 等待确认：执行到人工确认节点时挂起，提交确认后继续
 } as const

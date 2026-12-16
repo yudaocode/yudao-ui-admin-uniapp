@@ -9,7 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { createWorkflow, getWorkflow, updateWorkflow } from '@/api/ai1/workflow'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { parseWorkflowGraph } from '@/pages-ai1/workflow/utils'
+import { createDefaultWorkflowGraph, parseWorkflowGraph, stringifyWorkflowGraph, validateWorkflowGraph } from '@/pages-ai1/workflow/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -31,7 +31,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const testVisible = ref(false)
-const title = computed(() => props.id ? '编辑工作流' : '新增工作流')
+const title = computed(() => `${props.id ? '编辑' : '新增'}工作流`)
 const formRef = ref<FormInstance>()
 const formData = ref<AiWorkflowSaveReqVO>(createDefaultForm())
 const formLoading = ref(false)
@@ -88,16 +88,24 @@ function handleGraphModeChange() {
   }
 }
 
-/** 测试编辑中的编排：先校验编排 JSON */
+/** 校验编排：JSON 合法，且开始、结束等节点通过基础校验；不通过时提示并返回 false */
+function checkGraph() {
+  const { graph, error } = parseWorkflowGraph(formData.value.graph)
+  const message = error || validateWorkflowGraph(graph)
+  if (message) {
+    toast.warning(message)
+    return false
+  }
+  return true
+}
+
+/** 测试编辑中的编排：运行记录关联已保存的工作流，调试当前编排 */
 async function handleTest() {
-  try {
-    const graph = JSON.parse(formData.value.graph || '')
-    if (!graph || typeof graph !== 'object' || Array.isArray(graph)) {
-      toast.warning('工作流编排必须是 JSON 对象')
-      return
-    }
-  } catch {
-    toast.warning('工作流编排必须是合法 JSON')
+  if (!formData.value.id) {
+    toast.warning('请先保存工作流，再调试')
+    return
+  }
+  if (!checkGraph()) {
     return
   }
   testVisible.value = true
@@ -107,7 +115,7 @@ async function handleTest() {
 async function handleSubmit() {
   ensureGraphModeValid() // 编排不合法时切到 JSON，便于看到校验提示
   const { valid } = await formRef.value.validate()
-  if (!valid) {
+  if (!valid || !checkGraph()) {
     return
   }
   formLoading.value = true
@@ -132,7 +140,7 @@ function createDefaultForm(): AiWorkflowSaveReqVO {
     code: '',
     name: '',
     remark: '',
-    graph: '{}',
+    graph: stringifyWorkflowGraph(createDefaultWorkflowGraph()), // 默认开始 → 内容模板 → 结束，可直接运行
     status: CommonStatusEnum.ENABLE,
   }
 }
@@ -169,7 +177,7 @@ onMounted(() => {
             <wd-segmented v-model:value="graphMode" :options="GRAPH_MODES" @change="handleGraphModeChange" />
           </wd-form-item>
           <view class="px-32rpx pt-16rpx text-22rpx text-[#999] leading-36rpx">
-            结构化模式以节点列表、选择连线替代画布拖拽，未编辑的字段原样保留
+            结构化模式以节点列表、选择连线替代画布拖拽；开始、内容模板、大模型、结束节点有表单，其余节点编辑配置 JSON，未编辑的字段原样保留
           </view>
           <view v-show="graphMode === GRAPH_MODES[0]" class="bg-[#f5f6f7]">
             <GraphEditor v-model="formData.graph" />
@@ -211,9 +219,10 @@ onMounted(() => {
       </view>
     </view>
 
-    <!-- 工作流测试：按编辑中的编排运行 -->
+    <!-- 工作流测试：调试编辑中的编排 -->
     <TestForm
       v-model="testVisible"
+      :workflow-id="formData.id"
       :graph="formData.graph"
       :name="formData.name"
       :code="formData.code"

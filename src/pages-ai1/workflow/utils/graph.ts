@@ -1,129 +1,182 @@
 import type { InjectionKey } from 'vue'
 
+import {
+  AiMusicGenerateModeEnum,
+  AiVideoModeEnum,
+  AiVideoTypeEnum,
+  AiWorkflowNodeTypeEnum,
+} from '@/utils/constants'
+
 /**
- * 工作流编排 graph 工具：读写 Tinyflow 保存的 JSON 协议
+ * 工作流图工具：读写 Vue Flow 图的 JSON 协议，与 PC 端、后端 AiWorkflowGraphParser 一致
  *
- * 所有修改都在解析后的原对象上就地进行，未识别的字段（measured、selected、viewport 等）原样保留
+ * 1. 节点 type 见 AiWorkflowNodeTypeEnum，配置放在 data.config，自定义名称放在 data.name；循环体内的节点用 parentNode 指向所在循环
+ * 2. 引用格式为 {{节点编号.字段}}；开始节点的字段为参数名，模板节点的字段为 output
+ * 3. 条件节点的出边用 sourceHandle 区分出口：case:<分支编号> 或 default
+ * 4. 所有修改都在解析后的原对象上就地进行，未识别的字段（width、height、viewport 等）原样保留
  */
 
-/** 编排节点 */
+/** 图中的节点 */
 export interface WorkflowGraphNode {
-  id: string
-  type: string
-  position?: { x: number, y: number }
-  parentId?: string
-  data: Record<string, any>
+  id: string // 节点编号，在图内唯一，也是引用中的节点编号
+  type: string // 节点类型，见 AiWorkflowNodeTypeEnum
+  position?: { x: number, y: number } // 画布坐标，只影响展示；循环体内的节点相对所在循环
+  data: { name?: string, config: Record<string, any>, [key: string]: any } // name 为自定义名称；config 为节点配置
+  parentNode?: string // 所在的循环节点编号
   [key: string]: any
 }
 
-/** 编排连线 */
+/** 图中的连线 */
 export interface WorkflowGraphEdge {
-  id: string
-  source: string
-  target: string
-  sourceHandle?: string | null
-  targetHandle?: string | null
+  id: string // 连线编号：edge_N
+  source: string // 起点节点编号
+  target: string // 终点节点编号
+  sourceHandle?: string | null // 条件节点的出口：case:分支编号 或 default；普通节点为空
   [key: string]: any
 }
 
-/** 编排 graph */
+/** 工作流图：保存时序列化为 JSON 字符串，即工作流的 graph 字段 */
 export interface WorkflowGraph {
   nodes?: WorkflowGraphNode[]
   edges?: WorkflowGraphEdge[]
-  viewport?: Record<string, any>
   [key: string]: any
 }
 
-/** 参数项：parameters、outputDefs、headers 等列表的元素 */
-export interface WorkflowGraphParam {
-  id?: string
-  name?: string
-  dataType?: string
-  ref?: string
-  refType?: string
-  value?: string
-  defaultValue?: string
-  description?: string
-  required?: boolean
-  children?: WorkflowGraphParam[]
-  nameDisabled?: boolean
-  dataTypeDisabled?: boolean
-  addChildDisabled?: boolean
-  deleteDisabled?: boolean
+/** 开始节点的参数（data.config.parameters），运行时作为调用参数填写 */
+export interface WorkflowStartParameter {
+  name: string // 参数名，引用为 {{start.参数名}}
+  required?: boolean // 是否必填
   [key: string]: any
 }
 
-/** 引用候选：上游节点的输出 */
-export interface WorkflowRefOption {
-  label: string // 展示名：节点标题 / 参数名 (类型)
-  value: string // 引用值：节点编号.参数名
+/** 名称、值对：结束节点的输出（data.config.outputs）等 */
+export interface WorkflowNameValue {
+  name: string
+  value?: string // 可以包含引用
+  [key: string]: any
 }
 
-export const WORKFLOW_NODE_TYPES = [
-  { type: 'startNode', title: '开始节点', description: '开始定义输入参数' },
-  { type: 'loopNode', title: '循环', description: '用于循环执行任务' },
-  { type: 'llmNode', title: '大模型', description: '使用大模型处理问题' },
-  { type: 'knowledgeNode', title: '知识库', description: '通过知识库获取内容' },
-  { type: 'searchEngineNode', title: '搜索引擎', description: '通过搜索引擎搜索内容' },
-  { type: 'httpNode', title: 'Http 请求', description: '通过 HTTP 请求获取数据' },
-  { type: 'codeNode', title: '动态代码', description: '动态执行代码' },
-  { type: 'templateNode', title: '内容模板', description: '通过模板引擎生成内容' },
-  { type: 'internalNode', title: '内部接口', description: '执行内部提供接口' },
-  { type: 'endNode', title: '结束节点', description: '结束定义输出参数' },
-] as const // Tinyflow 节点类型定义
+export const WORKFLOW_NODE_TYPE_LABELS: Record<string, string> = {
+  [AiWorkflowNodeTypeEnum.START]: '开始',
+  [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
+  [AiWorkflowNodeTypeEnum.LLM]: '大模型',
+  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '知识检索',
+  [AiWorkflowNodeTypeEnum.CONDITION]: '条件分支',
+  [AiWorkflowNodeTypeEnum.HTTP]: 'HTTP 请求',
+  [AiWorkflowNodeTypeEnum.CODE]: 'JS 代码',
+  [AiWorkflowNodeTypeEnum.AGENT]: 'Agent',
+  [AiWorkflowNodeTypeEnum.SEARCH]: '联网搜索',
+  [AiWorkflowNodeTypeEnum.LOOP]: '循环',
+  [AiWorkflowNodeTypeEnum.CONFIRM]: '人工确认',
+  [AiWorkflowNodeTypeEnum.IMAGE]: '生图',
+  [AiWorkflowNodeTypeEnum.OCR]: '文字识别',
+  [AiWorkflowNodeTypeEnum.ASR]: '语音识别',
+  [AiWorkflowNodeTypeEnum.SPEECH]: '语音合成',
+  [AiWorkflowNodeTypeEnum.VIDEO]: '生成视频',
+  [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
+  [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
+  [AiWorkflowNodeTypeEnum.END]: '结束',
+} // 节点类型的名称
 
-export const WORKFLOW_DATA_TYPES = ['String', 'Number', 'Boolean', 'File', 'Object', 'Array'].map(value => ({ label: value, value })) // 参数类型选项
+export const WORKFLOW_ADDABLE_NODE_TYPES: string[] = [
+  AiWorkflowNodeTypeEnum.LLM,
+  AiWorkflowNodeTypeEnum.KNOWLEDGE,
+  AiWorkflowNodeTypeEnum.CONDITION,
+  AiWorkflowNodeTypeEnum.TEMPLATE,
+  AiWorkflowNodeTypeEnum.AGENT,
+  AiWorkflowNodeTypeEnum.SEARCH,
+  AiWorkflowNodeTypeEnum.IMAGE,
+  AiWorkflowNodeTypeEnum.VIDEO,
+  AiWorkflowNodeTypeEnum.MUSIC,
+  AiWorkflowNodeTypeEnum.SPEECH,
+  AiWorkflowNodeTypeEnum.ASR,
+  AiWorkflowNodeTypeEnum.OCR,
+  AiWorkflowNodeTypeEnum.MINDMAP,
+  AiWorkflowNodeTypeEnum.LOOP,
+  AiWorkflowNodeTypeEnum.CONFIRM,
+  AiWorkflowNodeTypeEnum.HTTP,
+  AiWorkflowNodeTypeEnum.CODE,
+] // 可添加、删除的节点，按此顺序列出；开始、结束节点固定各一个
 
-export const WORKFLOW_REF_TYPES = [
-  { label: '引用', value: 'ref' },
-  { label: '固定值', value: 'input' },
-] // 输入参数数据来源
+export const WORKFLOW_FORM_NODE_TYPES: string[] = [
+  AiWorkflowNodeTypeEnum.START,
+  AiWorkflowNodeTypeEnum.TEMPLATE,
+  AiWorkflowNodeTypeEnum.LLM,
+  AiWorkflowNodeTypeEnum.END,
+] // 移动端提供表单的节点；其余节点通过配置 JSON 编辑
 
-export const WORKFLOW_CODE_ENGINES = [
-  { label: 'QLExpress', value: 'qlexpress' },
-  { label: 'Groovy', value: 'groovy' },
-  { label: 'JavaScript', value: 'js' },
-] // 动态代码引擎
+export const WORKFLOW_TEMPLATE_OUTPUT_KEY = 'output' // 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE
 
-export const WORKFLOW_HTTP_METHODS = [
-  { label: 'GET', value: 'get' },
-  { label: 'POST', value: 'post' },
-  { label: 'PUT', value: 'put' },
-  { label: 'DELETE', value: 'delete' },
-  { label: 'HEAD', value: 'head' },
-  { label: 'PATCH', value: 'patch' },
-] // HTTP 请求方式
+export const WORKFLOW_CONDITION_DEFAULT_HANDLE = 'default' // 条件节点默认出口的 sourceHandle
 
-export const WORKFLOW_HTTP_BODY_TYPES = [
-  { label: 'none', value: '' },
-  { label: 'form-data', value: 'form-data' },
-  { label: 'x-www-form-urlencoded', value: 'x-www-form-urlencoded' },
-  { label: 'json', value: 'json' },
-  { label: 'raw', value: 'raw' },
-] // HTTP Body 类型
+export const WORKFLOW_LOOP_ITEM_FIELDS = ['item', 'index'] // 循环体内可引用的循环字段：当前元素、当前轮次（从 0 开始）
 
-const ID_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'
+export const WORKFLOW_LOOP_BODY_OFFSET = { x: 30, y: 90 } // 循环体内新节点的起始位置，相对循环
 
-/** 生成 16 位随机编号；小程序没有 crypto 时退化为 Math.random */
-export function randomGraphId(length = 16) {
-  const bytes = new Uint8Array(length)
-  const cryptoApi = (globalThis as any).crypto
-  if (cryptoApi?.getRandomValues) {
-    cryptoApi.getRandomValues(bytes)
-  } else {
-    for (let i = 0; i < length; i++) {
-      bytes[i] = Math.floor(Math.random() * 256)
-    }
-  }
-  return Array.from(bytes, byte => ID_CHARS[byte % ID_CHARS.length]).join('')
-}
+export const WORKFLOW_REF_PLACEHOLDER = '可用 {{节点编号.字段}} 引用上游输出' // 可引用文本的占位提示；须用动态绑定，小程序模板会解析静态属性里的 {{}}
 
-/** 获取节点类型名称 */
+export const WORKFLOW_START_PARAMETER_NAME_PATTERN = /^[\w-]+$/ // 开始节点的参数名：字母、数字、下划线、中划线（引用表达式的字段规则）
+
+const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
+  [AiWorkflowNodeTypeEnum.LLM]: ['text', 'usage.totalTokens'],
+  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: ['text', 'chunks', 'degraded'],
+  [AiWorkflowNodeTypeEnum.CONDITION]: ['branch'],
+  [AiWorkflowNodeTypeEnum.HTTP]: ['statusCode', 'contentType', 'body'],
+  [AiWorkflowNodeTypeEnum.AGENT]: ['text', 'usage.totalTokens'],
+  [AiWorkflowNodeTypeEnum.SEARCH]: ['text', 'results', 'total'],
+  [AiWorkflowNodeTypeEnum.IMAGE]: ['url', 'urls', 'imageId', 'width', 'height'],
+  [AiWorkflowNodeTypeEnum.OCR]: ['text', 'ocrId'],
+  [AiWorkflowNodeTypeEnum.ASR]: ['text', 'asrId'],
+  [AiWorkflowNodeTypeEnum.SPEECH]: ['url', 'speechId', 'format'],
+  [AiWorkflowNodeTypeEnum.VIDEO]: ['url', 'videoId', 'duration'],
+  [AiWorkflowNodeTypeEnum.MUSIC]: ['url', 'urls', 'musicId', 'musicIds', 'title', 'coverUrl', 'duration'],
+  [AiWorkflowNodeTypeEnum.MINDMAP]: ['text', 'mindMapId', 'usage.totalTokens'],
+} // 固定输出的节点可被引用的字段；JS 代码、循环、人工确认的字段由配置决定
+
+const WORKFLOW_CODE_DEFAULT = 'function main(input) {\n  // input 为输入变量组成的对象，返回对象的字段即节点输出\n  return { result: input.text }\n}' // JS 代码节点默认的代码
+
+/** 获取节点类型名称；未知类型显示类型本身 */
 export function getNodeTypeTitle(type?: string) {
-  return WORKFLOW_NODE_TYPES.find(item => item.type === type)?.title || type || '未知节点'
+  return (type && WORKFLOW_NODE_TYPE_LABELS[type]) || type || '未知节点'
 }
 
-/** 解析编排 JSON；不是对象时返回错误原因 */
+/** 获取节点展示名：自定义名称优先，否则为类型名称 */
+export function getGraphNodeLabel(node: WorkflowGraphNode) {
+  const name = node.data?.name
+  return (typeof name === 'string' && name.trim()) || getNodeTypeTitle(node.type)
+}
+
+/** 新建工作流的默认图：开始 → 内容模板 → 结束，可直接运行 */
+export function createDefaultWorkflowGraph(): WorkflowGraph {
+  return {
+    nodes: [
+      {
+        id: 'start',
+        type: AiWorkflowNodeTypeEnum.START,
+        position: { x: 80, y: 200 },
+        data: { config: { parameters: [{ name: 'name', required: true }] } },
+      },
+      {
+        id: 'template_1',
+        type: AiWorkflowNodeTypeEnum.TEMPLATE,
+        position: { x: 400, y: 200 },
+        data: { config: { template: '你好，{{start.name}}' } },
+      },
+      {
+        id: 'end',
+        type: AiWorkflowNodeTypeEnum.END,
+        position: { x: 720, y: 200 },
+        data: { config: { outputs: [{ name: 'text', value: `{{template_1.${WORKFLOW_TEMPLATE_OUTPUT_KEY}}}` }] } },
+      },
+    ],
+    edges: [
+      { id: 'edge_1', source: 'start', target: 'template_1' },
+      { id: 'edge_2', source: 'template_1', target: 'end' },
+    ],
+  }
+}
+
+/** 解析图 JSON；不是对象时返回错误原因 */
 export function parseWorkflowGraph(text?: string): { graph?: WorkflowGraph, error?: string } {
   try {
     const graph = JSON.parse(text || '{}')
@@ -139,125 +192,161 @@ export function parseWorkflowGraph(text?: string): { graph?: WorkflowGraph, erro
   }
 }
 
-/** 序列化编排：输出 Tinyflow 保存用的紧凑 JSON */
+/** 序列化图：紧凑 JSON */
 export function stringifyWorkflowGraph(graph: WorkflowGraph) {
   return JSON.stringify(graph)
 }
 
-/** 结构编辑前确保 nodes、edges 为数组；只在首次结构编辑时写入 */
-export function ensureGraphArrays(graph: WorkflowGraph) {
-  if (!Array.isArray(graph.nodes)) {
-    graph.nodes = []
-  }
-  if (!Array.isArray(graph.edges)) {
-    graph.edges = []
-  }
-  return graph as Required<Pick<WorkflowGraph, 'nodes' | 'edges'>> & WorkflowGraph
+/** 是否为旧版 Tinyflow 图：有节点，但没有一个节点的 data.config 是对象 */
+export function isLegacyWorkflowGraph(graph?: WorkflowGraph) {
+  const nodes = graph?.nodes || []
+  return nodes.length > 0 && !nodes.some((node) => {
+    const config = node?.data?.config
+    return config !== null && typeof config === 'object' && !Array.isArray(config)
+  })
 }
 
 /** 获取节点 */
 export function findGraphNode(graph: WorkflowGraph, id?: string) {
-  return graph.nodes?.find(node => node.id === id)
+  return id ? graph.nodes?.find(node => node.id === id) : undefined
 }
 
-/** 给参数树补齐编号，同 Tinyflow addParameter */
-function fillParamIds(params?: WorkflowGraphParam[]) {
-  params?.forEach((param) => {
-    if (!param.id) {
-      param.id = randomGraphId()
+/** 获取节点配置；缺省时补齐为空对象，便于就地编辑 */
+export function getGraphNodeConfig(node: WorkflowGraphNode): Record<string, any> {
+  if (!node.data || typeof node.data !== 'object') {
+    node.data = { config: {} }
+  }
+  const config = node.data.config
+  if (!config || typeof config !== 'object' || Array.isArray(config)) {
+    node.data.config = {}
+  }
+  return node.data.config
+}
+
+/** 生成编号：{prefix}_N，N 取当前最大值 + 1 */
+function nextSequenceId(prefix: string, ids: string[]) {
+  const pattern = new RegExp(`^${prefix}_(\\d+)$`)
+  let max = 0
+  ids.forEach((id) => {
+    const match = pattern.exec(id)
+    if (match) {
+      max = Math.max(max, Number(match[1]))
     }
-    fillParamIds(param.children)
   })
+  return `${prefix}_${max + 1}`
 }
 
-/** 创建参数项：只带编号，同 Tinyflow addParameter */
-export function createGraphParam(base?: WorkflowGraphParam): WorkflowGraphParam {
-  fillParamIds(base?.children)
-  return { ...base, id: randomGraphId() }
-}
-
-/** 知识库、搜索引擎节点挂载时补齐的默认输出 */
-function createDocumentsOutput(): WorkflowGraphParam {
-  return createGraphParam({
-    name: 'documents',
-    dataType: 'Array',
-    nameDisabled: true,
-    dataTypeDisabled: true,
-    addChildDisabled: true,
-    children: [
-      { name: 'title', dataType: 'String', nameDisabled: true, dataTypeDisabled: true },
-      { name: 'content', dataType: 'String', nameDisabled: true, dataTypeDisabled: true },
-      { name: 'documentId', dataType: 'Number', nameDisabled: true, dataTypeDisabled: true },
-      { name: 'knowledgeId', dataType: 'Number', nameDisabled: true, dataTypeDisabled: true },
-    ],
-  })
+/** 新节点的默认配置，同 PC 端节点面板 */
+export function createWorkflowNodeConfig(type: string): Record<string, any> {
+  switch (type) {
+    case AiWorkflowNodeTypeEnum.START:
+      return { parameters: [] }
+    case AiWorkflowNodeTypeEnum.END:
+      return { outputs: [] }
+    case AiWorkflowNodeTypeEnum.TEMPLATE:
+      return { template: '' }
+    case AiWorkflowNodeTypeEnum.LLM:
+      return { modelId: undefined, systemPrompt: '', userPrompt: '' }
+    case AiWorkflowNodeTypeEnum.KNOWLEDGE:
+      return { knowledgeId: undefined, query: '' }
+    case AiWorkflowNodeTypeEnum.CONDITION:
+      return { cases: [{ id: 'case_1', logic: 'AND', conditions: [{ left: '', operator: 'EQ', right: '' }] }] }
+    case AiWorkflowNodeTypeEnum.HTTP:
+      return { method: 'GET', url: '', params: [], headers: [], bodyType: 'none', body: '' }
+    case AiWorkflowNodeTypeEnum.CODE:
+      return { inputs: [{ name: 'text', value: '' }], code: WORKFLOW_CODE_DEFAULT }
+    case AiWorkflowNodeTypeEnum.AGENT:
+      return { agentId: undefined, prompt: '' }
+    case AiWorkflowNodeTypeEnum.SEARCH:
+      return { query: '', count: 5 }
+    case AiWorkflowNodeTypeEnum.LOOP:
+      return { mode: 'ARRAY', items: '', maxIterations: 20, outputs: [] }
+    case AiWorkflowNodeTypeEnum.CONFIRM:
+      return { message: '', fields: [{ name: 'approved', label: '是否通过', type: 'boolean', required: true }] }
+    case AiWorkflowNodeTypeEnum.IMAGE:
+      return { modelId: undefined, prompt: '', referenceImageUrls: [] }
+    case AiWorkflowNodeTypeEnum.OCR:
+    case AiWorkflowNodeTypeEnum.ASR:
+      return { modelId: undefined, fileUrl: '' }
+    case AiWorkflowNodeTypeEnum.SPEECH:
+      return { modelId: undefined, inputText: '', voice: '', format: '' }
+    case AiWorkflowNodeTypeEnum.VIDEO:
+      return { modelId: undefined, type: AiVideoTypeEnum.GENERATE, mode: AiVideoModeEnum.TEXT, prompt: '', options: {}, inputUrls: {} }
+    case AiWorkflowNodeTypeEnum.MUSIC:
+      return { modelId: undefined, generateMode: AiMusicGenerateModeEnum.INSPIRATION, prompt: '', makeInstrumental: false }
+    case AiWorkflowNodeTypeEnum.MINDMAP:
+      return { modelId: undefined, prompt: '' }
+    default:
+      return {}
+  }
 }
 
 /**
- * 创建节点：结构同 Tinyflow 拖入节点
+ * 创建节点：编号为 {type}_N，开始、结束节点固定为 start、end（已被占用时同样按序号）
  *
- * @param graph 编排
+ * @param graph 工作流图
  * @param type 节点类型
- * @param anchor 接在该节点之后；循环体内的节点会让新节点进入同一循环体（同 Tinyflow 连线后的父级处理）
+ * @param anchor 接在该节点之后：放在其右侧，并进入同一循环体
+ * @param loopId 放进该循环体，排在已有体内节点右侧；优先于 anchor
  */
-export function createGraphNode(graph: WorkflowGraph, type: string, anchor?: WorkflowGraphNode): WorkflowGraphNode {
-  const definition = WORKFLOW_NODE_TYPES.find(item => item.type === type)
-  const data: Record<string, any> = {
-    title: definition?.title || type,
-    description: definition?.description || '',
-    systemPrompt: '',
-    userPrompt: '',
-  }
-  // Tinyflow 节点组件挂载时，对没有输出参数的节点补齐默认输出
-  if (type === 'templateNode') {
-    data.outputDefs = [createGraphParam({ name: 'output', dataType: 'String', dataTypeDisabled: true, deleteDisabled: true })]
-  } else if (type === 'knowledgeNode' || type === 'searchEngineNode') {
-    data.outputDefs = [createDocumentsOutput()]
-  }
+export function createGraphNode(graph: WorkflowGraph, type: string, anchor?: WorkflowGraphNode, loopId?: string): WorkflowGraphNode {
+  const ids = (graph.nodes || []).map(node => node.id)
+  const fixedId = type === AiWorkflowNodeTypeEnum.START || type === AiWorkflowNodeTypeEnum.END ? type : undefined
   const node: WorkflowGraphNode = {
-    id: `node_${randomGraphId()}`,
-    position: { x: 0, y: 0 },
-    data,
+    id: fixedId && !ids.includes(fixedId) ? fixedId : nextSequenceId(type, ids),
     type,
+    position: { x: 0, y: 0 },
+    data: { config: createWorkflowNodeConfig(type) },
   }
-  if (anchor) {
-    node.position = { x: (anchor.position?.x ?? 0) + 400, y: anchor.position?.y ?? 0 }
-    if (anchor.parentId) {
-      node.parentId = anchor.parentId
-    }
+  const parentNode = loopId || anchor?.parentNode
+  if (parentNode && type !== AiWorkflowNodeTypeEnum.LOOP) {
+    node.parentNode = parentNode
+  }
+  if (loopId) {
+    const children = (graph.nodes || []).filter(item => item.parentNode === loopId)
+    const maxX = Math.max(WORKFLOW_LOOP_BODY_OFFSET.x - 260, ...children.map(item => item.position?.x ?? 0))
+    node.position = { x: maxX + 260, y: WORKFLOW_LOOP_BODY_OFFSET.y }
+  } else if (anchor) {
+    node.position = { x: (anchor.position?.x ?? 0) + 320, y: anchor.position?.y ?? 0 }
   } else {
-    // 放在当前最右侧节点的同一行
-    let rightmost: WorkflowGraphNode | undefined
-    for (const item of graph.nodes || []) {
-      if (!item.parentId && (!rightmost || (item.position?.x ?? 0) > (rightmost.position?.x ?? 0))) {
-        rightmost = item
-      }
-    }
-    if (rightmost) {
-      node.position = { x: (rightmost.position?.x ?? 0) + 400, y: rightmost.position?.y ?? 0 }
-    }
+    // 放在顶层节点下方，由用户连线
+    const maxY = Math.max(0, ...(graph.nodes || []).filter(item => !item.parentNode).map(item => item.position?.y ?? 0))
+    node.position = { x: 400, y: maxY + 160 }
   }
   return node
 }
 
 /** 添加节点 */
 export function addGraphNode(graph: WorkflowGraph, node: WorkflowGraphNode) {
-  ensureGraphArrays(graph).nodes.push(node)
-}
-
-/** 创建连线：结构同 Tinyflow 默认连线 */
-export function createGraphEdge(source: string, target: string): WorkflowGraphEdge {
-  return {
-    markerEnd: { type: 'arrowclosed', width: 20, height: 20 },
-    source,
-    target,
-    id: `xy-edge__${source}-${target}`,
-    selected: false,
+  if (!Array.isArray(graph.nodes)) {
+    graph.nodes = []
   }
+  graph.nodes.push(node)
 }
 
-/** 校验连线；返回空字符串表示可以连接 */
-export function validateGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string) {
+/** 条件节点的出口：各分支 + 默认 */
+export function getConditionHandles(node?: WorkflowGraphNode) {
+  const cases = node?.data?.config?.cases
+  return [
+    ...(Array.isArray(cases) ? cases : []).map((item: { id?: string }, index: number) => ({
+      label: `分支 ${index + 1}（${item?.id}）`,
+      value: `case:${item?.id}`,
+    })),
+    { label: '默认', value: WORKFLOW_CONDITION_DEFAULT_HANDLE },
+  ]
+}
+
+/** 获取出口名称：条件节点的分支、默认出口 */
+export function getGraphHandleLabel(graph: WorkflowGraph, edge: WorkflowGraphEdge) {
+  if (!edge.sourceHandle) {
+    return ''
+  }
+  const source = findGraphNode(graph, edge.source)
+  return getConditionHandles(source).find(item => item.value === edge.sourceHandle)?.label || edge.sourceHandle
+}
+
+/** 校验连线；返回空字符串表示可以连接。只做明确非法的提前拦截，分叉、汇合等由后端完整校验 */
+export function validateGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string, sourceHandle?: string) {
   const source = findGraphNode(graph, sourceId)
   const target = findGraphNode(graph, targetId)
   if (!source || !target) {
@@ -266,60 +355,61 @@ export function validateGraphEdge(graph: WorkflowGraph, sourceId: string, target
   if (sourceId === targetId) {
     return '不能连接节点自身'
   }
-  if (source.type === 'endNode') {
-    return '结束节点没有输出连接点'
+  if (source.type === AiWorkflowNodeTypeEnum.END) {
+    return '结束节点不能有出边'
   }
-  if (target.type === 'startNode') {
-    return '开始节点没有输入连接点'
+  if (target.type === AiWorkflowNodeTypeEnum.START) {
+    return '开始节点不能有入边'
   }
-  if ((source.parentId || '') !== (target.parentId || '')) {
-    return '只能连接同一层级的节点（循环体内外不能直连）'
+  if ((source.parentNode || '') !== (target.parentNode || '')) {
+    return '循环体内的节点只能与同一循环内的节点连线'
   }
-  const exists = (graph.edges || []).some(edge => edge.source === sourceId && edge.target === targetId
-    && !edge.sourceHandle && !edge.targetHandle)
-  if (exists) {
-    return '这两个节点之间已有连线'
+  const edges = graph.edges || []
+  if (source.type === AiWorkflowNodeTypeEnum.CONDITION) {
+    if (!sourceHandle) {
+      return '请选择条件分支的出口'
+    }
+    return edges.some(edge => edge.source === sourceId && edge.sourceHandle === sourceHandle)
+      ? '条件分支的每个出口只能连一条线'
+      : ''
   }
-  return ''
+  return edges.some(edge => edge.source === sourceId && edge.target === targetId && !edge.sourceHandle)
+    ? '这两个节点之间已有连线'
+    : ''
 }
 
-/** 添加连线；校验不通过时返回原因 */
-export function addGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string) {
-  const error = validateGraphEdge(graph, sourceId, targetId)
+/** 添加连线：编号使用 edge_N；校验不通过时返回原因 */
+export function addGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string, sourceHandle?: string) {
+  const error = validateGraphEdge(graph, sourceId, targetId, sourceHandle)
   if (error) {
     return error
   }
-  ensureGraphArrays(graph).edges.push(createGraphEdge(sourceId, targetId))
+  if (!Array.isArray(graph.edges)) {
+    graph.edges = []
+  }
+  const source = findGraphNode(graph, sourceId)
+  const edge: WorkflowGraphEdge = {
+    id: nextSequenceId('edge', graph.edges.map(item => item.id)),
+    source: sourceId,
+    target: targetId,
+  }
+  if (source?.type === AiWorkflowNodeTypeEnum.CONDITION && sourceHandle) {
+    edge.sourceHandle = sourceHandle
+  }
+  graph.edges.push(edge)
   return ''
 }
 
-/**
- * 删除连线
- *
- * 同 Tinyflow：循环体内的节点失去来自循环（或循环体内节点）的输入后，移出循环体并换算为绝对坐标
- */
-export function removeGraphEdge(graph: WorkflowGraph, edgeId: string) {
-  const edge = graph.edges?.find(item => item.id === edgeId)
-  if (!edge || !graph.edges) {
-    return
-  }
-  graph.edges = graph.edges.filter(item => item.id !== edgeId)
-  const target = findGraphNode(graph, edge.target)
-  const parent = findGraphNode(graph, target?.parentId)
-  if (!target || !parent) {
-    return
-  }
-  const inEdges = graph.edges.filter(item => item.target === target.id)
-  const keepInLoop = inEdges.some((item) => {
-    const source = findGraphNode(graph, item.source)
-    return source?.parentId || source?.type === 'loopNode'
-  })
-  if (!keepInLoop) {
-    delete target.parentId
-    target.position = {
-      x: (target.position?.x ?? 0) + (parent.position?.x ?? 0),
-      y: (target.position?.y ?? 0) + (parent.position?.y ?? 0),
-    }
+/** 条件节点第一个未连线的出口；全部已连线时返回空 */
+export function getFreeConditionHandle(graph: WorkflowGraph, node: WorkflowGraphNode) {
+  const used = new Set((graph.edges || []).filter(edge => edge.source === node.id).map(edge => edge.sourceHandle))
+  return getConditionHandles(node).find(item => !used.has(item.value))?.value
+}
+
+/** 删除连线 */
+export function removeGraphEdge(graph: WorkflowGraph, edge: WorkflowGraphEdge) {
+  if (graph.edges) {
+    graph.edges = graph.edges.filter(item => item !== edge)
   }
 }
 
@@ -330,7 +420,7 @@ export function removeGraphNode(graph: WorkflowGraph, nodeId: string) {
   while (added) {
     added = false
     for (const node of graph.nodes || []) {
-      if (node.parentId && ids.has(node.parentId) && !ids.has(node.id)) {
+      if (node.parentNode && ids.has(node.parentNode) && !ids.has(node.id)) {
         ids.add(node.id)
         added = true
       }
@@ -374,7 +464,7 @@ export function getOrderedGraphNodes(graph: WorkflowGraph) {
   const nodeIds = new Set(nodes.map(node => node.id))
   const result: Array<{ node: WorkflowGraphNode, depth: number }> = []
   const visit = (parentId: string | undefined, depth: number) => {
-    const siblings = nodes.filter(node => parentId ? node.parentId === parentId : (!node.parentId || !nodeIds.has(node.parentId)))
+    const siblings = nodes.filter(node => parentId ? node.parentNode === parentId : (!node.parentNode || !nodeIds.has(node.parentNode)))
     for (const node of sortSiblings(siblings, edges)) {
       result.push({ node, depth })
       if (depth < 8) {
@@ -386,136 +476,184 @@ export function getOrderedGraphNodes(graph: WorkflowGraph) {
   return result
 }
 
-/** 递归收集上游节点，同 Tinyflow 引用下拉的取值范围 */
-function collectAncestors(result: string[], nodeId: string, edges: WorkflowGraphEdge[]) {
-  for (const edge of edges) {
-    if (edge.target === nodeId && edge.source && !result.includes(edge.source)) {
-      result.push(edge.source)
-      collectAncestors(result, edge.source, edges)
+/** JS 代码节点的输出字段：取最后一个 return { ... } 的第一层字段名，只用于提示 */
+function getCodeOutputFields(code?: string): string[] {
+  const pattern = /return\s*\{([^{}]*)\}/g
+  let body = ''
+  let match = pattern.exec(String(code || ''))
+  while (match) {
+    body = match[1]
+    match = pattern.exec(String(code || ''))
+  }
+  const fields = new Set<string>()
+  body.split(',').forEach((part) => {
+    const fieldMatch = /^\s*['"]?([A-Z_$][\w$]*)['"]?\s*(?::|$)/i.exec(part)
+    if (fieldMatch) {
+      fields.add(fieldMatch[1])
     }
+  })
+  return Array.from(fields)
+}
+
+/** 取名称列表中非空的名称 */
+function getNames(list: unknown): string[] {
+  return (Array.isArray(list) ? list : [])
+    .map(item => typeof item?.name === 'string' ? item.name.trim() : '')
+    .filter(Boolean)
+}
+
+/** 节点可被引用的输出字段 */
+function getNodeOutputFields(node: WorkflowGraphNode, insideLoop: boolean): string[] {
+  const config = node.data?.config || {}
+  switch (node.type) {
+    case AiWorkflowNodeTypeEnum.START:
+      return getNames(config.parameters)
+    case AiWorkflowNodeTypeEnum.TEMPLATE:
+      return [WORKFLOW_TEMPLATE_OUTPUT_KEY]
+    case AiWorkflowNodeTypeEnum.CODE:
+      return getCodeOutputFields(config.code)
+    case AiWorkflowNodeTypeEnum.LOOP:
+      return insideLoop ? WORKFLOW_LOOP_ITEM_FIELDS : [...getNames(config.outputs), 'count']
+    case AiWorkflowNodeTypeEnum.CONFIRM:
+      return [...getNames(config.fields), 'confirmUserId', 'confirmTime']
+    default:
+      return WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS[node.type] || []
   }
 }
 
-/** 节点可被引用的输出 */
-function getNodeRefOptions(node: WorkflowGraphNode, inLoop: boolean): WorkflowRefOption[] {
-  const title = node.data?.title || getNodeTypeTitle(node.type)
-  const typeLabel = (dataType?: string) => inLoop ? `Array<${dataType || 'String'}>` : (dataType || 'String')
-  if (node.type === 'startNode') {
-    return ((node.data?.parameters || []) as WorkflowGraphParam[])
-      .filter(param => param.name)
-      .map(param => ({ label: `${title} / ${param.name} (${typeLabel(param.dataType)})`, value: `${node.id}.${param.name}` }))
-  }
-  if (node.type === 'loopNode' && inLoop) {
-    return [
-      { label: `${title} / loopItem`, value: `${node.id}.loop` },
-      { label: `${title} / index (Number)`, value: `${node.id}.index` },
-    ]
-  }
-  const result: WorkflowRefOption[] = []
-  const walk = (params: WorkflowGraphParam[] | undefined, prefix: string, labelPrefix: string) => {
-    for (const param of params || []) {
-      if (!param.name) {
-        continue
-      }
-      result.push({ label: `${labelPrefix} / ${param.name} (${typeLabel(param.dataType)})`, value: `${prefix}.${param.name}` })
-      walk(param.children, `${prefix}.${param.name}`, `${labelPrefix} / ${param.name}`)
-    }
-  }
-  walk(node.data?.outputDefs, node.id, title)
-  return result
-}
-
-/** 获取节点可引用的上游输出；循环体内节点还可引用所在循环的 loopItem、index */
-export function getGraphRefOptions(graph: WorkflowGraph, nodeId: string): WorkflowRefOption[] {
+/**
+ * 节点可插入的引用 {{节点编号.字段}}：取沿连线逆向可达的上游节点
+ *
+ * 循环体内的节点另含所在循环（item、index）与循环之前的节点；循环节点另含体内节点和自身的 item、index（用于输出）
+ */
+export function getGraphReferences(graph: WorkflowGraph, nodeId: string): Array<{ label: string, value: string }> {
   const current = findGraphNode(graph, nodeId)
   if (!current) {
     return []
   }
-  const ancestors: string[] = []
-  collectAncestors(ancestors, nodeId, graph.edges || [])
-  const result: WorkflowRefOption[] = []
-  for (const node of graph.nodes || []) {
-    if (ancestors.includes(node.id)) {
-      result.push(...getNodeRefOptions(node, node.parentId === current.id))
+  const edges = graph.edges || []
+  const visited = new Set<string>()
+  const collect = (id: string) => {
+    const queue = [id]
+    while (queue.length > 0) {
+      const target = queue.shift()
+      edges.forEach((edge) => {
+        if (edge.target === target && !visited.has(edge.source)) {
+          visited.add(edge.source)
+          queue.push(edge.source)
+        }
+      })
     }
   }
-  const parent = findGraphNode(graph, current.parentId)
-  if (parent?.type === 'loopNode' && !result.some(item => item.value === `${parent.id}.loop`)) {
-    result.push(...getNodeRefOptions(parent, true))
+  collect(nodeId)
+  if (current.parentNode) {
+    visited.add(current.parentNode)
+    collect(current.parentNode)
+  } else if (current.type === AiWorkflowNodeTypeEnum.LOOP) {
+    (graph.nodes || []).filter(node => node.parentNode === nodeId).forEach(node => visited.add(node.id))
   }
-  return result
-}
-
-/** 展开参数树，用于移动端逐行编辑 */
-export function flattenGraphParams(params?: WorkflowGraphParam[], parentPath: number[] = []) {
-  const result: Array<{ param: WorkflowGraphParam, path: number[], depth: number }> = []
-  ;(params || []).forEach((param, index) => {
-    const path = [...parentPath, index]
-    result.push({ param, path, depth: parentPath.length })
-    result.push(...flattenGraphParams(param.children, path))
-  })
-  return result
-}
-
-/** 按路径获取参数项 */
-function getGraphParamAt(node: WorkflowGraphNode, key: string, path: number[]) {
-  let list: WorkflowGraphParam[] | undefined = node.data?.[key]
-  let item: WorkflowGraphParam | undefined
-  for (const index of path) {
-    item = list?.[index]
-    list = item?.children
-  }
-  return item
-}
-
-/** 修改节点数据的单个字段；未编辑的字段保持不变 */
-export function setGraphNodeData(node: WorkflowGraphNode, key: string, value: unknown) {
-  if (!node.data) {
-    node.data = {}
-  }
-  node.data[key] = value
-}
-
-/** 修改参数项的单个字段，同 Tinyflow 参数编辑 */
-export function updateGraphParam(node: WorkflowGraphNode, key: string, path: number[], field: string, value: unknown) {
-  const item = getGraphParamAt(node, key, path)
-  if (item) {
-    item[field] = value
-  }
-}
-
-/** 新增参数项；传入父路径时作为子参数追加 */
-export function addGraphParam(node: WorkflowGraphNode, key: string, parentPath?: number[]) {
-  const param = createGraphParam()
-  if (parentPath?.length) {
-    const parent = getGraphParamAt(node, key, parentPath)
-    if (parent) {
-      parent.children = [...(parent.children || []), param]
-    }
-    return
-  }
-  const list = node.data?.[key]
-  if (Array.isArray(list)) {
-    list.push(param)
+  if (current.type === AiWorkflowNodeTypeEnum.LOOP) {
+    visited.add(nodeId)
   } else {
-    setGraphNodeData(node, key, [param])
+    visited.delete(nodeId)
+  }
+  const result: Array<{ label: string, value: string }> = []
+  for (const node of graph.nodes || []) {
+    if (!visited.has(node.id)) {
+      continue
+    }
+    const insideLoop = node.type === AiWorkflowNodeTypeEnum.LOOP && (current.parentNode === node.id || current.id === node.id)
+    for (const field of getNodeOutputFields(node, insideLoop)) {
+      const value = `{{${node.id}.${field}}}`
+      result.push({ label: `${getGraphNodeLabel(node)} / ${field}`, value })
+    }
+  }
+  return result
+}
+
+/** 节点卡片上的配置摘要 */
+export function getGraphNodeSummary(node: WorkflowGraphNode): string[] {
+  const config = node.data?.config
+  if (!config || typeof config !== 'object' || Array.isArray(config)) {
+    return ['缺少 data.config，请在配置 JSON 中补齐']
+  }
+  const text = (value: unknown, max = 40) => String(value ?? '').slice(0, max)
+  switch (node.type) {
+    case AiWorkflowNodeTypeEnum.START: {
+      const names = getNames(config.parameters)
+      return [names.length > 0 ? `参数：${names.join('、')}` : '无参数']
+    }
+    case AiWorkflowNodeTypeEnum.TEMPLATE:
+      return [config.template ? `模板：${text(config.template)}` : '未填写模板']
+    case AiWorkflowNodeTypeEnum.END: {
+      const names = getNames(config.outputs)
+      return [names.length > 0 ? `输出：${names.join('、')}` : '未配置输出']
+    }
+    case AiWorkflowNodeTypeEnum.LLM:
+      return [config.userPrompt ? `提示词：${text(config.userPrompt)}` : '未填写用户提示词']
+    case AiWorkflowNodeTypeEnum.CONDITION:
+      return [`${Array.isArray(config.cases) ? config.cases.length : 0} 个分支 + 默认`]
+    case AiWorkflowNodeTypeEnum.HTTP:
+      return [`${config.method || 'GET'} ${config.url || '未填写 URL'}`]
+    default:
+      return WORKFLOW_FORM_NODE_TYPES.includes(node.type) ? [] : ['配置请在 JSON 中编辑']
   }
 }
 
-/** 删除参数项 */
-export function removeGraphParam(node: WorkflowGraphNode, key: string, path: number[]) {
-  const container = path.length > 1 ? getGraphParamAt(node, key, path.slice(0, -1))?.children : node.data?.[key]
-  if (Array.isArray(container)) {
-    container.splice(path[path.length - 1], 1)
+/** 保存、调试前的基础校验；引用、连线等完整校验由后端负责。通过时返回空 */
+export function validateWorkflowGraph(graph?: WorkflowGraph): string | undefined {
+  const nodes = graph?.nodes || []
+  const countOf = (type: string) => nodes.filter(node => node.type === type).length
+  if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) {
+    return '必须有且只有一个开始节点'
   }
+  if (countOf(AiWorkflowNodeTypeEnum.END) !== 1) {
+    return '必须有且只有一个结束节点'
+  }
+  for (const node of nodes) {
+    const config = node.data?.config
+    if (!config || typeof config !== 'object' || Array.isArray(config)) {
+      return `节点(${node.id})缺少 data.config 配置对象`
+    }
+    if (node.type === AiWorkflowNodeTypeEnum.START) {
+      const names = (Array.isArray(config.parameters) ? config.parameters : [])
+        .map((item: WorkflowStartParameter) => typeof item?.name === 'string' ? item.name.trim() : '')
+      if (names.some((name: string) => !name)) {
+        return '开始节点的参数名不能为空'
+      }
+      const invalid = names.find((name: string) => !WORKFLOW_START_PARAMETER_NAME_PATTERN.test(name))
+      if (invalid) {
+        return `开始节点的参数名(${invalid})只能包含字母、数字、下划线、中划线`
+      }
+      const duplicate = names.find((name: string, index: number) => names.indexOf(name) !== index)
+      if (duplicate) {
+        return `开始节点的参数名(${duplicate})重复`
+      }
+    } else if (node.type === AiWorkflowNodeTypeEnum.TEMPLATE) {
+      if (!String(config.template ?? '').trim()) {
+        return `模板节点(${node.id})的模板内容不能为空`
+      }
+    } else if (node.type === AiWorkflowNodeTypeEnum.END) {
+      const outputs: WorkflowNameValue[] = Array.isArray(config.outputs) ? config.outputs : []
+      if (outputs.length === 0) {
+        return '结束节点至少需要一个输出'
+      }
+      if (outputs.some(item => !String(item?.name ?? '').trim())) {
+        return '结束节点的输出名称不能为空'
+      }
+    }
+  }
+  return undefined
 }
 
-/** 结构化编辑上下文：由 graph-editor 提供，子组件只通过它修改编排 */
+/** 结构化编辑上下文：由 graph-editor 提供，子组件只通过它修改图 */
 export interface WorkflowGraphEditorContext {
-  setData: (nodeId: string, key: string, value: unknown) => void
-  setParam: (nodeId: string, key: string, path: number[], field: string, value: unknown) => void
-  addParam: (nodeId: string, key: string, parentPath?: number[]) => void
-  removeParam: (nodeId: string, key: string, path: number[]) => void
+  setName: (nodeId: string, value: string) => void // 修改节点自定义名称；为空时删除
+  setConfig: (nodeId: string, key: string, value: unknown) => void // 修改 data.config 的单个字段
+  replaceConfig: (nodeId: string, config: Record<string, any>) => void // 整体替换 data.config，用于配置 JSON 编辑
+  addItem: (nodeId: string, key: string, item: Record<string, any>) => void // 向 data.config 的列表追加一项
+  setItem: (nodeId: string, key: string, index: number, field: string, value: unknown) => void // 修改列表项的单个字段
+  removeItem: (nodeId: string, key: string, index: number) => void // 删除列表项
 }
 
 export const WORKFLOW_GRAPH_EDITOR_KEY: InjectionKey<WorkflowGraphEditorContext> = Symbol('workflowGraphEditor')

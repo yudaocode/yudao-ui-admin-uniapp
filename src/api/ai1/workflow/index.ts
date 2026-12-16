@@ -30,13 +30,6 @@ export interface AiWorkflowRespVO {
   createTime: Date // 创建时间
 }
 
-/** AI 工作流测试请求 */
-export interface WorkflowTestReq {
-  id?: number // 工作流编号
-  graph?: string // 工作流模型
-  params: Record<string, any> // 调用参数
-}
-
 /** 查询 AI 工作流分页 */
 export function getWorkflowPage(params: AiWorkflowPageReqVO) {
   return http.get<PageResult<AiWorkflowRespVO>>('/ai1/workflow/page', params)
@@ -60,9 +53,4 @@ export function updateWorkflow(data: AiWorkflowSaveReqVO) {
 /** 删除 AI 工作流 */
 export function deleteWorkflow(id: number) {
   return http.delete<boolean>(`/ai1/workflow/delete?id=${id}`)
-}
-
-/** 测试工作流 */
-export function testWorkflow(data: WorkflowTestReq) {
-  return http.post<unknown>('/ai1/workflow/test', data)
 }
