@@ -37,7 +37,7 @@ interface ReasoningRow extends AiReasoningFormRow {
 }
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑模型' : '新增模型')
+const title = computed(() => `${props.id ? '编辑' : '新增'}模型`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiModelSaveReqVO>>({
   providerId: parseId(props.providerId),

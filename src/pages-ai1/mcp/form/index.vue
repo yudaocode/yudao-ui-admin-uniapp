@@ -30,7 +30,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const title = computed(() => props.id ? '编辑 MCP' : '新增 MCP')
+const title = computed(() => `${props.id ? '编辑' : '新增'} MCP`)
 const formLoading = ref(false)
 const formData = ref({
   id: undefined as number | undefined,

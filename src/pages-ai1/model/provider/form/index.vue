@@ -25,7 +25,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑模型供应商' : '新增模型供应商')
+const title = computed(() => `${props.id ? '编辑' : '新增'}模型供应商`)
 const formLoading = ref(false)
 const formData = ref<AiModelProviderSaveReqVO>({
   name: '',

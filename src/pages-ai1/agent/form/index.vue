@@ -38,7 +38,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑 Agent' : '新增 Agent')
+const title = computed(() => `${props.id ? '编辑' : '新增'} Agent`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiAgentSaveReqVO>>({
   name: undefined,

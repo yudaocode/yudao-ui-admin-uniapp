@@ -25,7 +25,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑技能' : '新增技能')
+const title = computed(() => `${props.id ? '编辑' : '新增'}技能`)
 const formLoading = ref(false)
 const formData = ref<AiSkillSaveReqVO>({
   name: '',

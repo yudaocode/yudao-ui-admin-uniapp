@@ -26,7 +26,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑分段' : '新增分段')
+const title = computed(() => `${props.id ? '编辑' : '新增'}分段`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiKnowledgeChunkSaveReqVO & Pick<AiKnowledgeChunkRespVO, 'documentName' | 'source' | 'tokens'>>>({
   id: undefined,

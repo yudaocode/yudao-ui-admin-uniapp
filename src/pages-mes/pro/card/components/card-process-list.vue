@@ -29,7 +29,7 @@ const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const dateVisible = ref<Record<string, boolean>>({})
 const formData = ref<Partial<MesProCardProcessSaveReqVO>>(createDefaultFormData(1))
-const formTitle = computed(() => formData.value.id ? '编辑工序记录' : '新增工序记录')
+const formTitle = computed(() => `${formData.value.id ? '编辑' : '新增'}工序记录`)
 const formSchema = createFormSchema({
   sort: [{ required: true, message: '序号不能为空' }],
   inputTime: [

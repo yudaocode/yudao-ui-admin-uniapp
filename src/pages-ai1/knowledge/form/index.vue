@@ -34,7 +34,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑知识库' : '新增知识库')
+const title = computed(() => `${props.id ? '编辑' : '新增'}知识库`)
 const activeTab = ref('basic')
 const formLoading = ref(false)
 const formData = ref<Partial<AiKnowledgeSaveReqVO>>({
