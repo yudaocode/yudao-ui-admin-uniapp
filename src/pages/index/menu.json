@@ -3644,14 +3644,6 @@
               "permission": "ai1:mcp:query"
             },
             {
-              "key": "aiTool",
-              "name": "工具管理",
-              "icon": "tool",
-              "iconColor": "#fa8c16",
-              "url": "/pages-ai1/model/tool/index",
-              "permission": "ai1:tool:query"
-            },
-            {
               "key": "aiMemoryManager",
               "name": "记忆管理",
               "icon": "book",
