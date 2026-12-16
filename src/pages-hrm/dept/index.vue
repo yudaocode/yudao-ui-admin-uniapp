@@ -87,7 +87,7 @@
 
 <script lang="ts" setup>
 import type { HrmEmployeeDeptStatisticsRespVO } from '@/api/hrm/employee'
-import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { DeptListReqVO, DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -235,7 +235,7 @@ async function getList() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: DeptListReqVO) {
   appliedName.value = data?.name
   // 重置面包屑
   currentParentId.value = 0

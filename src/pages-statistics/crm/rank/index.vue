@@ -141,7 +141,7 @@ function loadData() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: { deptId?: number, endTime: number, startTime: number }) {
   filters.startTime = data.startTime
   filters.endTime = data.endTime
   filters.deptId = data.deptId

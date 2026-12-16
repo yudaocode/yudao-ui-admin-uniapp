@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiUsageReqVO } from '@/api/ai1/usage'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
 
@@ -15,7 +17,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: AiUsageReqVO]
   reset: []
 }>()
 

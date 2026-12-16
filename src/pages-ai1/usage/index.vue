@@ -148,7 +148,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: AiUsageReqVO) {
   if (queryBusy.value) {
     return
   }
