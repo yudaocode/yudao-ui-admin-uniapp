@@ -290,10 +290,9 @@ async function queryList(pageNo: number, pageSize: number) {
     const data = await getPlanReportPage({
       userName: searchName.value || undefined,
       type: tabs[tabIndex.value]!.type,
-      // 查询时间覆盖整个自然周期，从开始日 00:00:00.000 到结束日 23:59:59.999
       createTime: [
-        formatDate(begin.startOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS'),
-        formatDate(end.endOf('day'), 'YYYY-MM-DD HH:mm:ss.SSS'),
+        formatDate(begin.startOf('day'), 'YYYY-MM-DD HH:mm:ss'),
+        formatDate(end.endOf('day'), 'YYYY-MM-DD HH:mm:ss'),
       ],
       pageNo,
       pageSize,
