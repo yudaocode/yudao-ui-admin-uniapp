@@ -15,7 +15,7 @@ const props = defineProps<{
 const list = ref<CrmOperateLogRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CrmOperateLogRespVO>>()
 
-/** 加载操作日志分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.bizId || !props.bizType) {
     pagingRef.value?.complete([])

@@ -16,7 +16,7 @@ const list = ref<MesWmProductSalesLineRespVO[]>([])
 const total = ref(0)
 const pagingRef = ref<ZPagingRef<MesWmProductSalesLineRespVO>>()
 
-/** 查询产品清单 */
+/** 加载分页数据 */
 async function queryList(currentPageNo: number, currentPageSize: number) {
   if (!props.clientId) {
     total.value = 0
@@ -44,7 +44,6 @@ function handleViewItem(item: MesWmProductSalesLineRespVO) {
   uni.navigateTo({ url: `/pages-mes/md/item/detail/index?id=${item.itemId}` })
 }
 
-/** 监听客户编号变化 */
 watch(
   () => props.clientId,
   async () => {

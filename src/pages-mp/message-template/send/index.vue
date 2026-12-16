@@ -109,7 +109,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="发送模板消息"
       left-arrow placeholder safe-area-inset-top fixed

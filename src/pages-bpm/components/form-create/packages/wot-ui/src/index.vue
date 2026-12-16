@@ -589,6 +589,7 @@ async function refreshProviderFetchEffects() {
   })
 }
 
+/** 卸载 */
 onBeforeUnmount(() => {
   if (providerFetchTimer) {
     clearTimeout(providerFetchTimer)
@@ -611,6 +612,7 @@ function pruneRuleStateMaps(nextRules: NormalizedFormCreateRule[]) {
   })
 }
 
+/** 初始化 */
 onMounted(() => {
   emit('update:api', api)
   emit('mounted', api)

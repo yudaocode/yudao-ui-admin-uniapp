@@ -90,8 +90,10 @@ function successUrls(list: UploadFile[]) {
     .filter(Boolean)
 }
 
-// 外部 modelValue → 内部列表：仅当地址集合不一致（外部 reset/回显）时重建，
-// 内部上传成功回流时集合一致，跳过，从而不打断仍在上传中的文件
+/**
+ * 外部 modelValue → 内部列表：仅当地址集合不一致（外部 reset/回显）时重建，
+ * 内部上传成功回流时集合一致，跳过，从而不打断仍在上传中的文件
+ */
 watch(
   () => props.modelValue,
   (val) => {

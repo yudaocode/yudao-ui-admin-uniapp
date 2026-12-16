@@ -70,7 +70,7 @@ function toggleItem(item: MesMdItemRespVO) {
   }
 }
 
-/** 查询物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (pageNo === 1) {
     canLoadNextPage.value = false
@@ -184,7 +184,7 @@ defineExpose({ open })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="物料编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="物料名称" clearable class="mt-12rpx" />

@@ -64,7 +64,6 @@ async function resolvePack(id?: number) {
   }
 }
 
-/** 监听表情包编号变化 */
 watch(
   () => props.modelValue,
   value => resolvePack(value),

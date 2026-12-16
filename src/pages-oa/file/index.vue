@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="企业云盘"
       left-arrow placeholder safe-area-inset-top fixed
@@ -19,7 +19,7 @@
       />
     </wd-tabs>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :show-category="scope !== OA_FILE_SCOPE.RECYCLE" @search="handleQuery" @reset="handleReset" />
 
     <!-- 新建与上传 -->
@@ -163,18 +163,18 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore() // 用户信息 Store
 const dialog = useDialog()
 const toast = useToast()
-const scopeTabs = [ // 文件范围页签
+const scopeTabs = [
   { value: OA_FILE_SCOPE.MY, title: '我的文件' },
   { value: OA_FILE_SCOPE.SHARED, title: '共享文件' },
   { value: OA_FILE_SCOPE.FAVORITE, title: '我的收藏' },
   { value: OA_FILE_SCOPE.RECYCLE, title: '回收站' },
-]
+] // 文件范围页签
 const tabIndex = ref(0) // 当前页签下标
 const scope = ref<string>(OA_FILE_SCOPE.MY) // 当前文件范围
 const storage = ref<OaFileStorageRespVO>() // 云盘概览
-const list = ref<OaFileNodeRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<OaFileNodeRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
 const currentParentId = ref<number>(OA_FILE_PARENT_ID_ROOT) // 当前目录
 const currentLevel = ref<number>(OA_FILE_PERMISSION_LEVEL.MANAGE) // 当前目录权限
 const paths = ref<{ id: number, name: string, level: number }[]>([{ id: OA_FILE_PARENT_ID_ROOT, name: '我的文件', level: OA_FILE_PERMISSION_LEVEL.MANAGE }]) // 面包屑
@@ -212,7 +212,7 @@ async function getStorage() {
   storage.value = await getFileStorage()
 }
 
-/** 查询文件列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     // 搜索或根目录收藏查询跨目录展示，否则只查询当前目录

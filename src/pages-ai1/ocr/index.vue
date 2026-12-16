@@ -55,7 +55,7 @@ async function handleDelete(item: AiOcrRespVO) {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="AI 图片识别"
       left-arrow placeholder safe-area-inset-top fixed

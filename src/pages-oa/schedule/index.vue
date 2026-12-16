@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="日程管理"
       placeholder safe-area-inset-top fixed
@@ -22,7 +22,7 @@
       />
     </wd-tabs>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 日程列表 -->
@@ -97,22 +97,22 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const tabs = [ // 范围页签，对应 PC 日程范围的 includeMine / includeReceived 组合
+const tabs = [
   { title: '全部', includeMine: true, includeReceived: true },
   { title: '我创建的', includeMine: true, includeReceived: false },
   { title: '共享给我', includeMine: false, includeReceived: true },
-]
+] // 范围页签，对应 PC 日程范围的 includeMine / includeReceived 组合
 const tabIndex = ref(0) // 当前页签下标
-const list = ref<OaScheduleRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaSchedulePageReqVO>({}) // 查询参数
+const list = ref<OaScheduleRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaSchedulePageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询日程列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const tab = tabs[tabIndex.value]!

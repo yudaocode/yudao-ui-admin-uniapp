@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="收件箱"
       placeholder safe-area-inset-top fixed
@@ -53,7 +53,7 @@
       <!-- 文件夹页签 -->
       <FolderList :folders="folders" :active-key="folderKey" @select="handleFolderChange" />
 
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <SearchForm :key="`${currentAccount?.id}-${folderKey}`" @search="handleQuery" @reset="handleReset" />
 
       <!-- 邮件列表 -->
@@ -126,9 +126,9 @@ const accountVisible = ref(false) // 账号切换弹窗显示状态
 const currentAccount = ref<OaMailAccountRespVO>() // 当前邮箱账号
 const folders = ref<OaMailFolderRespVO[]>([]) // 已同步的文件夹
 const folderKey = ref<string>(OA_MAIL_FOLDER_KEY.INBOX) // 当前文件夹标识
-const list = ref<OaMailMessageRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<OaMailMessageRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<Record<string, any>>({})
 const syncing = ref(false) // 全量同步进行中，防连点重入
 const accountActions = computed(() => // 账号切换操作项
   accounts.value.map(item => ({ name: item.mail })))
@@ -140,7 +140,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询邮件列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!currentAccount.value?.id) {
     pagingRef.value?.completeByTotal([], 0)

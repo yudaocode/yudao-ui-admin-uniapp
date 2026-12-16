@@ -71,7 +71,7 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步外部绑定值 */
+/** 有绑定值时加载选项，用于回显 */
 watch(
   () => props.modelValue,
   (value) => {

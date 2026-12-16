@@ -68,7 +68,6 @@ function format(value?: number) {
   return !value || value === props.modelValue ? displayValue.value : `表情包 ${value}`
 }
 
-/** 监听表情包编号变化 */
 watch(() => props.modelValue, loadSelected, { immediate: true })
 
 defineExpose({ format })

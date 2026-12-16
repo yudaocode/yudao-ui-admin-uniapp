@@ -71,16 +71,16 @@ const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
 const listVisible = ref(false) // 员工列表弹窗
 const listType = ref<'noSalaryGroup' | 'noSalary'>('noSalaryGroup') // 当前查看类型
 
-const listTitle = computed(() => { // 弹窗标题
+const listTitle = computed(() => {
   return listType.value === 'noSalaryGroup' ? '未加入薪资组的员工' : '未设置薪资档案的员工'
-})
+}) // 弹窗标题
 
-const currentEmployees = computed<SalaryPayrollReadinessEmployee[]>(() => { // 当前弹窗员工
+const currentEmployees = computed<SalaryPayrollReadinessEmployee[]>(() => {
   if (listType.value === 'noSalaryGroup') {
     return readiness.value?.noSalaryGroupEmployees || []
   }
   return readiness.value?.noSalaryEmployees || []
-})
+}) // 当前弹窗员工
 
 /** 刷新薪资核算准备状态 */
 async function refresh() {
@@ -98,7 +98,6 @@ function openEmployeeList(type: 'noSalaryGroup' | 'noSalary') {
   listVisible.value = true
 }
 
-/** 月表切换时刷新 */
 watch(
   () => props.monthRecordId,
   () => {

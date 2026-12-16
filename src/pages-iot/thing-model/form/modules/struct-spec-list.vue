@@ -31,7 +31,6 @@ const formSchema = createFormSchema({
   ],
 })
 
-/** 同步外部字段列表 */
 watch(() => props.modelValue, (value) => {
   list.value = value || []
 })

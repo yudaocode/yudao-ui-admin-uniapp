@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="record.title || '历史工资表详情'"
       left-arrow placeholder safe-area-inset-top fixed
@@ -53,7 +53,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <view class="mt-16rpx">
       <SearchForm @search="handleQuery" @reset="handleReset" />
     </view>
@@ -133,7 +133,7 @@ definePage({
 const toast = useToast()
 const record = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const queryParams = ref<Record<string, any>>({
   employeeName: undefined,
   jobNumber: undefined,
@@ -162,7 +162,7 @@ async function getDetail() {
   reload()
 }
 
-/** 查询员工工资列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!record.value.id) {
     pagingRef.value?.completeByTotal([], 0)

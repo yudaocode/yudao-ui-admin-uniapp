@@ -68,12 +68,12 @@ const formData = reactive({
 
 const yearText = computed(() => formatDate(formData.yearTime, 'YYYY'))
 const placeholder = computed(() => `年份:${yearText.value}`)
-const minDate = computed(() => { // 早于首个参保年不可选；未加载前沿用组件默认下限
+const minDate = computed(() => {
   if (props.firstYear == null) {
     return dayjs().subtract(10, 'year').startOf('year').valueOf()
   }
   return dayjs(`${props.firstYear}-01-01`).valueOf()
-})
+}) // 早于首个参保年不可选；未加载前沿用组件默认下限
 
 watch(
   () => props.year,

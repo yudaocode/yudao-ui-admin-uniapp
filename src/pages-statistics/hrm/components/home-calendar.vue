@@ -192,7 +192,7 @@ const toast = useToast()
 const dialog = useDialog()
 const weekLabels = ['一', '二', '三', '四', '五', '六', '日'] // 周标题
 const weekdayLabels = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const currentMonth = ref(dayjs().startOf('month')) // 当前查看月份
 const selectedDate = ref(dayjs().format('YYYY-MM-DD')) // 选中日期
 const calendarItems = ref<HrmHomeCalendarItemRespVO[]>([]) // 日历事项列表
@@ -203,7 +203,7 @@ const calendarDateSet = computed(() => new Set(calendarItems.value.map(item => i
 const dayItems = computed(() => calendarItems.value.filter(item => item.date === selectedDate.value))
 const visibleDayItems = computed(() => showAllEvents.value ? dayItems.value : dayItems.value.slice(0, 4))
 
-const calendarDays = computed<CalendarDay[]>(() => { // 当月日历格子（周一开头）
+const calendarDays = computed<CalendarDay[]>(() => {
   const startOfMonth = currentMonth.value.startOf('month')
   const endOfMonth = currentMonth.value.endOf('month')
   const mondayOffset = (startOfMonth.day() + 6) % 7
@@ -219,7 +219,7 @@ const calendarDays = computed<CalendarDay[]>(() => { // 当月日历格子（周
       isWeekend: day.day() === 0 || day.day() === 6,
     }
   })
-})
+}) // 当月日历格子（周一开头）
 
 watch(selectedDate, () => {
   showAllEvents.value = false

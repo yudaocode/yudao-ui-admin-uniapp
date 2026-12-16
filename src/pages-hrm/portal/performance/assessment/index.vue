@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="KPI 考核"
       left-arrow placeholder safe-area-inset-top fixed
@@ -8,7 +8,7 @@
     />
 
     <template v-if="accessible">
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <SearchForm @search="handleQuery" @reset="handleReset" />
 
       <!-- 主阶段页签 -->
@@ -148,10 +148,10 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const list = ref<PortalPerformanceAssessment[]>([]) // 任务列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const mainTabIndex = ref(0) // 主阶段页签下标
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING) // 当前状态
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<Record<string, any>>({})
 const taskCount = ref<HrmPortalPerformanceTaskCountRespVO>({
   fillPendingCount: 0,
   fillCompletedCount: 0,
@@ -168,7 +168,7 @@ const taskCount = ref<HrmPortalPerformanceTaskCountRespVO>({
   appealCompletedCount: 0,
 }) // 任务数量
 
-const mainTabs = computed(() => [ // 主阶段页签
+const mainTabs = computed(() => [
   {
     label: '指标填写',
     name: HrmPerformanceStageType.FILL_QUOTA,
@@ -199,12 +199,12 @@ const mainTabs = computed(() => [ // 主阶段页签
     name: HrmPerformanceStageType.APPEAL_CONFIRM,
     count: taskCount.value.appealPendingCount,
   },
-])
+]) // 主阶段页签
 const activeTab = computed(() => mainTabs.value[mainTabIndex.value]?.name || HrmPerformanceStageType.FILL_QUOTA)
-const isSelfTaskTab = computed(() => { // 本人考核任务页签
+const isSelfTaskTab = computed(() => {
   return activeTab.value === HrmPerformanceStageType.FILL_QUOTA
     || activeTab.value === HrmPerformanceStageType.RESULT_CONFIRM
-})
+}) // 本人考核任务页签
 const statusTabs = computed(() => {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
     return [
@@ -289,7 +289,7 @@ async function getTaskCount() {
   taskCount.value = await getPortalPerformanceAssessmentTaskCount(queryParams.value.search)
 }
 
-/** 查询绩效任务列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const [pageResult] = await Promise.all([

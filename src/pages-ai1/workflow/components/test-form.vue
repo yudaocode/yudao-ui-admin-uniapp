@@ -93,7 +93,7 @@ function handleClose() {
   emit('update:modelValue', false)
 }
 
-/** 同步弹窗状态 */
+/** 同步弹窗状态，打开时重置测试输入和结果 */
 watch(() => props.modelValue, (value) => {
   visible.value = value
   if (value) {

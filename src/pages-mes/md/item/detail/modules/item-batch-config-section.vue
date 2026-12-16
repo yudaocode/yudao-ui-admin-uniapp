@@ -130,7 +130,6 @@ async function handleSave() {
   }
 }
 
-/** 监听物料编号变化 */
 watch(() => props.itemId, loadConfig, { immediate: true })
 
 /** 监听刷新事件 */

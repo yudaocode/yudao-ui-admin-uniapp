@@ -45,7 +45,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询凭证列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
@@ -128,7 +128,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="凭证"
       left-arrow placeholder safe-area-inset-top fixed

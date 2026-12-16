@@ -20,7 +20,7 @@ const emit = defineEmits<{
 const list = ref<AiAsrRespVO[]>([])
 const pagingRef = ref<any>()
 
-/** 查询识别记录 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getAsrMyPage({ pageNo, pageSize })

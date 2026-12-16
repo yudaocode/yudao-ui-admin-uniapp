@@ -59,7 +59,6 @@ function handleReset() {
   emit('reset')
 }
 
-/** 选中的字典类型同步到搜索条件 */
 watch(
   () => props.dictType,
   (value) => {

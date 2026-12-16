@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="笔记管理"
       left-arrow placeholder safe-area-inset-top fixed
@@ -43,7 +43,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :show-favorite="scene === 'mine'" @search="handleQuery" @reset="handleReset" />
 
     <!-- 笔记列表 -->
@@ -129,15 +129,15 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const tabs = [ // 场景页签
+const tabs = [
   { value: 'mine', title: '我的笔记' },
   { value: 'received', title: '共享与我' },
-]
+] // 场景页签
 const tabIndex = ref(0) // 当前页签下标
 const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我
-const list = ref<OaNoteRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaNotePageReqVO>({}) // 查询参数
+const list = ref<OaNoteRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaNotePageReqVO>({})
 const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
 const categoryId = ref<number | undefined>() // 当前选中的目录编号
 
@@ -146,7 +146,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询笔记列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {

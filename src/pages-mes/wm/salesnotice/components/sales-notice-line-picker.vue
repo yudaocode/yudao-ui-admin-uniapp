@@ -19,7 +19,7 @@ const lineList = ref<MesWmSalesNoticeLineRespVO[]>([])
 const selectedLine = ref<MesWmSalesNoticeLineRespVO>()
 const pagingRef = ref<ZPagingRef<MesWmSalesNoticeLineRespVO>>()
 
-/** 查询发货通知单行 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.noticeId) {
     pagingRef.value?.completeByTotal([], 0)

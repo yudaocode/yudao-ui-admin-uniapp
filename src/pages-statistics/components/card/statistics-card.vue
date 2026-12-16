@@ -107,12 +107,12 @@ const chartOption = computed(() => {
   return buildAxisOption(props.section, props.rows, { rank: props.rank })
 })
 
-const visibleRows = computed(() => { // 当前可见数据
+const visibleRows = computed(() => {
   if (expanded.value) {
     return props.rows.slice(0, MAX_VISIBLE_ROWS)
   }
   return props.rows.slice(0, DEFAULT_VISIBLE_ROWS)
-})
+}) // 当前可见数据
 
 watch(() => props.section.title, () => {
   expanded.value = false // 切换统计分类时重置展开状态，避免跨 tab 继承

@@ -24,7 +24,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.name" placeholder="员工姓名" clearable />
         <wd-input v-model="queryParams.jobNumber" placeholder="工号" clearable class="mt-12rpx" />
@@ -105,7 +105,7 @@ const visible = ref(false) // 弹窗显示状态
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
 const selectedEmployees = ref<HrmEmployeeRespVO[]>([]) // 已确认选中
 const tempSelected = ref<HrmEmployeeRespVO[]>([]) // 临时选中
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const queryParams = ref<HrmEmployeePageReqVO>({
   name: '',
   jobNumber: '',
@@ -143,7 +143,7 @@ function toggleItem(item: HrmEmployeeRespVO) {
   tempSelected.value = [item]
 }
 
-/** 查询员工列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getEmployeeSimplePage({

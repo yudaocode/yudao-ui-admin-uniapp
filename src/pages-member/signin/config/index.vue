@@ -26,7 +26,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 加载列表数据 */
+/** 加载分页数据 */
 async function queryList() {
   try {
     const data = await getSignInConfigList()
@@ -68,7 +68,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="签到规则"
       left-arrow placeholder safe-area-inset-top fixed

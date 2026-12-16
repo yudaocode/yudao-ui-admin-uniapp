@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<{
 const list = ref<MesWmItemConsumeLineRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MesWmItemConsumeLineRespVO>>()
 
-/** 查询消耗行列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.feedbackId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -38,7 +38,6 @@ function handleRefresh() {
   pagingRef.value?.reload()
 }
 
-/** 监听报工编号变化 */
 watch(
   () => props.feedbackId,
   async () => {

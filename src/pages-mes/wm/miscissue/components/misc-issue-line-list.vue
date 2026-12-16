@@ -66,7 +66,7 @@ function getDefaultFormData(): MesWmMiscIssueLineFormData {
   }
 }
 
-/** 查询出库物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.issueId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -203,7 +203,6 @@ onMounted(() => {
   uni.$on('mes:wm:miscissue:reload', reload)
 })
 
-/** 监听杂项出库编号变化 */
 watch(() => props.issueId, reload)
 
 /** 卸载 */

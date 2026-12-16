@@ -72,7 +72,7 @@ function handleComplete() {
   handleBack()
 }
 
-/** 初始化数据 */
+/** 加载文档详情和解析设置 */
 async function initData() {
   // 【修改场景】只改分段规则
   if (props.id) {
@@ -104,7 +104,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed

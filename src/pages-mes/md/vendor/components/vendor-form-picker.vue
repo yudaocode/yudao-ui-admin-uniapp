@@ -73,7 +73,6 @@ async function resolveVendor(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveVendor(value),

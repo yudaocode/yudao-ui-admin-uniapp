@@ -31,7 +31,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询导图列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {
@@ -88,14 +88,14 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="导图管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 导图列表 -->

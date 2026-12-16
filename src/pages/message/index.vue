@@ -1,12 +1,12 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的消息"
       placeholder safe-area-inset-top fixed
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" @read-all="handleReadAll" />
 
     <!-- 消息列表 -->
@@ -104,7 +104,7 @@ const pagingRef = ref<any>()
 const queryParams = ref<NotifyMessageMyPageReqVO>({})
 const detailPopupRef = ref<InstanceType<typeof DetailPopup>>()
 
-/** 查询消息列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {

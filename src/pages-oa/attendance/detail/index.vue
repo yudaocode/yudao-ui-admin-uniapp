@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="考勤详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -103,13 +103,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Attendance>() // 详情数据
+const detailData = ref<Attendance>()
 const deleting = ref(false) // 删除状态
 const editVisible = ref(false) // 修改状态弹窗显示状态
 const editStatus = ref<number>() // 修改的状态
 const editRemark = ref('') // 修改的备注
 const updating = ref(false) // 修改提交状态
-const statusOptions = computed(() => { // 状态选项按考勤类型限定：上班仅正常/迟到，下班仅正常/早退，请假/出差仅对应状态
+const statusOptions = computed(() => {
   const values = {
     [OA_ATTENDANCE_TYPE.CLOCK_IN]: [OA_ATTENDANCE_STATUS.NORMAL, OA_ATTENDANCE_STATUS.LATE],
     [OA_ATTENDANCE_TYPE.CLOCK_OUT]: [OA_ATTENDANCE_STATUS.NORMAL, OA_ATTENDANCE_STATUS.EARLY],
@@ -117,7 +117,7 @@ const statusOptions = computed(() => { // 状态选项按考勤类型限定：�
     [OA_ATTENDANCE_TYPE.TRAVEL]: [OA_ATTENDANCE_STATUS.TRAVEL],
   }[detailData.value?.type ?? 0] ?? []
   return values.map(value => ({ label: getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, value), value }))
-})
+}) // 状态选项按考勤类型限定：上班仅正常/迟到，下班仅正常/早退，请假/出差仅对应状态
 
 /** 返回上一页 */
 function handleBack() {

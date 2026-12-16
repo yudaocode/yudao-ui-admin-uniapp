@@ -20,7 +20,7 @@ const list = ref<AiDramaProjectRespVO[]>([])
 const pagingRef = ref<any>()
 const queryParams = ref<AiDramaProjectPageReqVO>({})
 
-/** 查询项目列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getDramaProjectPage({
@@ -80,7 +80,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- 搜索组件 -->
+  <!-- 搜索 -->
   <ProjectSearchForm @search="handleQuery" @reset="handleReset" />
 
   <!-- 项目列表 -->

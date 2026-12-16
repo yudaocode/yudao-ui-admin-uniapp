@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="提交绩效申诉"
       left-arrow placeholder safe-area-inset-top fixed
@@ -93,7 +93,7 @@ definePage({
 
 const toast = useToast()
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<any>() // 表单引用
 const completedReviewStages = ref<PerformanceAssessmentStage[]>([]) // 已完成的评分阶段

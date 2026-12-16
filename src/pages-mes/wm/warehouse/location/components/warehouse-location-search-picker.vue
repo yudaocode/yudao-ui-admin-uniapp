@@ -51,14 +51,13 @@ function format(id?: number | string) {
   return options.value.find(item => item.id === parseId(id))?.name || String(id)
 }
 
-/** 同步仓库变化 */
 watch(
   () => props.warehouseId,
   () => loadOptions(),
   { immediate: true },
 )
 
-/** 同步外部绑定值 */
+/** 有绑定值时加载选项，用于回显 */
 watch(
   () => props.modelValue,
   (value) => {

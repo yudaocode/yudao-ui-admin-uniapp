@@ -109,7 +109,6 @@ async function loadRecords() {
   ])
 }
 
-/** 监听设备编号变化 */
 watch(
   currentMachineryId,
   () => {

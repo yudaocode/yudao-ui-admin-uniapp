@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="请假记录详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -70,7 +70,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<HrmAttendanceLeaveRespVO>({ // 详情数据
+const detailData = ref<HrmAttendanceLeaveRespVO>({
   type: '',
   day: 0,
 })

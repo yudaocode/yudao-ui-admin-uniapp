@@ -38,7 +38,7 @@ const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: VehicleOption] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<VehicleOption[]>([]) // 可申请车辆列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const keyword = ref('') // 车牌号搜索关键词
 
 watch(visible, (value) => {
@@ -46,7 +46,7 @@ watch(visible, (value) => {
     pagingRef.value?.reload()
 })
 
-/** 查询可申请车辆 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getAvailableVehiclePage({ pageNo, pageSize, no: keyword.value || undefined })

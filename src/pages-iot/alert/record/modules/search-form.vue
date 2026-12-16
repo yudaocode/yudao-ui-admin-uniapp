@@ -55,7 +55,6 @@ const placeholder = computed(() => {
   return conditions.length > 0 ? conditions.join(' | ') : '搜索告警记录'
 })
 
-/** 切换产品时清空已选设备 */
 watch(() => formData.productId, () => {
   formData.deviceId = undefined
 })

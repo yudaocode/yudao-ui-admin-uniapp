@@ -44,7 +44,6 @@ function handleConfirm(value: any) {
   emit('change', value)
 }
 
-/** 项目变化时刷新成员选项 */
 watch(() => props.projectId, async (projectId) => {
   members.value = projectId ? await getProjectMemberList(projectId) : []
 }, { immediate: true })

@@ -113,7 +113,10 @@ function cleanup() {
   disconnectKefuWebSocket()
 }
 
+/** 卸载 */
 onUnmounted(cleanup)
+
+/** 卸载 */
 onUnload(cleanup)
 </script>
 

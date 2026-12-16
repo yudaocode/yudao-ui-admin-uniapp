@@ -11,7 +11,7 @@ import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 const list = ref<AiWriteRespVO[]>([])
 const pagingRef = ref<any>()
 
-/** 查询写作记录 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getWritePage({ pageNo, pageSize })

@@ -54,7 +54,7 @@ onHide(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="查找聊天内容" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
     <!-- 历史消息 -->
     <MessageHistory

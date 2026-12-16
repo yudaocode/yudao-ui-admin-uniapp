@@ -82,7 +82,6 @@ onShow(() => {
   getDetail()
 })
 
-/** 监听班组编号变化 */
 watch(() => props.id, () => {
   getDetail()
 })

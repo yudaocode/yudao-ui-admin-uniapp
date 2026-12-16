@@ -102,7 +102,7 @@ onMounted(async () => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="总账"
       left-arrow placeholder safe-area-inset-top fixed
@@ -115,7 +115,7 @@ onMounted(async () => {
         <AccountSetSwitch @change="handleAccountSetChange" />
       </view>
       <template v-if="fmsStore.accountSet">
-        <!-- 搜索组件 -->
+        <!-- 搜索 -->
         <view class="px-24rpx">
           <SearchForm
             show-subject-range

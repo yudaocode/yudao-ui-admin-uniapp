@@ -36,7 +36,7 @@ const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: OaSealRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<OaSealRespVO[]>([]) // 可申请印章列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const keyword = ref('') // 搜索关键词
 
 watch(visible, (value) => {
@@ -44,7 +44,7 @@ watch(visible, (value) => {
     pagingRef.value?.reload()
 })
 
-/** 查询可申请印章 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getAvailableSealPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })

@@ -82,7 +82,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="修改长期记忆"
       left-arrow placeholder safe-area-inset-top fixed

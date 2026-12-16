@@ -71,6 +71,7 @@ onMounted(async () => {
   }
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true
   clearTimeout(pollingTimer)

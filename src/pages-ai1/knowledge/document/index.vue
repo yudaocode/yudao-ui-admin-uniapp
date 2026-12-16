@@ -264,7 +264,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="知识库文档"
       :right-text="selecting ? '完成' : '多选'"
@@ -273,7 +273,7 @@ onUnload(() => {
       @click-right="toggleSelecting"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 文档列表 -->

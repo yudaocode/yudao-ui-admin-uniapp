@@ -86,7 +86,6 @@ async function resolveItem(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveItem(value),

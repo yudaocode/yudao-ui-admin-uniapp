@@ -157,7 +157,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="记忆管理"
       :right-text="hasAccessByCodes(['ai1:memory:delete']) ? (selecting ? '取消' : '批量') : ''"
@@ -166,7 +166,7 @@ onUnload(() => {
       @click-right="toggleSelecting"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 记忆列表 -->

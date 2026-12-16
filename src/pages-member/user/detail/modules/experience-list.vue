@@ -52,7 +52,6 @@ function handleReset() {
   handleQuery()
 }
 
-/** 监听会员变化，重新加载列表 */
 watch(
   () => props.userId,
   () => handleRefresh(),
@@ -61,7 +60,7 @@ watch(
 
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <ExperienceSearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 成长值记录列表 -->

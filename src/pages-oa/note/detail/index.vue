@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="笔记详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -152,7 +152,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaNoteRespVO>() // 详情数据
+const detailData = ref<OaNoteRespVO>()
 const deleting = ref(false) // 删除状态
 const scene = computed(() => props.scene || 'mine') // 当前场景
 const shareUserIds = ref<number[]>([]) // 共享选择的用户编号

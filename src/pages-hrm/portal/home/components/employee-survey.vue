@@ -100,10 +100,10 @@ const props = defineProps<{
   salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
 }>()
 
-const showRegularDate = computed(() => { // 未到转正日才展示预计转正
+const showRegularDate = computed(() => {
   const regularTime = props.employee?.regularTime
   return regularTime ? dayjs().isBefore(dayjs(regularTime)) : false
-})
+}) // 未到转正日才展示预计转正
 
 /** 前往我的工资条 */
 function goSalarySlip() {

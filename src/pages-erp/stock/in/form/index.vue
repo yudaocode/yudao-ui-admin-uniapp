@@ -121,7 +121,6 @@ async function handleSubmit() {
   }
 }
 
-/** 明细变更后刷新金额 */
 watch(() => formData.value.items, refreshAmount, { deep: true })
 
 /** 初始化 */

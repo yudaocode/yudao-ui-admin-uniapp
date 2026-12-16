@@ -332,7 +332,6 @@ watch(() => call.value?.token, () => {
   }
 })
 
-/** 群编号变化时加载群通话成员 */
 watch(groupId, loadGroupMembers, { immediate: true })
 
 /** 初始化 */

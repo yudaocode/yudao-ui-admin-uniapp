@@ -15,7 +15,7 @@ const list = ref<MesDvRepairRespVO[]>([])
 const total = ref(0)
 const pagingRef = ref<ZPagingRef<MesDvRepairRespVO>>()
 
-/** 查询维修记录 */
+/** 加载分页数据 */
 async function queryList(currentPageNo: number, currentPageSize: number) {
   if (!props.machineryId) {
     total.value = 0
@@ -43,7 +43,6 @@ function handleDetail(item: MesDvRepairRespVO) {
   uni.navigateTo({ url: `/pages-mes/dv/repair/detail/index?id=${item.id}` })
 }
 
-/** 监听设备编号变化 */
 watch(
   () => props.machineryId,
   async () => {

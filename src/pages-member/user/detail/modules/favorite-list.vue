@@ -38,7 +38,6 @@ function handleRefresh() {
   pagingRef.value?.reload()
 }
 
-/** 监听会员变化，重新加载列表 */
 watch(
   () => props.userId,
   () => handleRefresh(),

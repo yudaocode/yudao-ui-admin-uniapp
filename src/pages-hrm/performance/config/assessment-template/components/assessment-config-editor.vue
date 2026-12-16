@@ -216,9 +216,9 @@ const currentQuotaIndex = ref<number>() // 当前指标下标
 const scoreCalculationColumns = computed(() => // 总分计算选项
   getIntDictOptions(DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION),
 )
-const upperLimitTypeColumns = [ // 评分上限类型选项
+const upperLimitTypeColumns = [
   { label: '统一上限', value: HrmPerformanceUpperLimitType.UNIFIED },
-]
+] // 评分上限类型选项
 const dimensionWeightTotal = computed(() => getDimensionWeightTotal(model.value.dimensions))
 const dimensionWeightClass = computed(() => {
   if (!model.value.dimensions?.length) {

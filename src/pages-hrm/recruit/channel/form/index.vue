@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -72,7 +72,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}招聘渠道`)
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<HrmRecruitChannelSaveReqVO & Pick<HrmRecruitChannelRespVO, 'systemFlag'>>({ // 表单数据
+const formData = ref<HrmRecruitChannelSaveReqVO & Pick<HrmRecruitChannelRespVO, 'systemFlag'>>({
   id: undefined,
   name: '',
   sort: 0,

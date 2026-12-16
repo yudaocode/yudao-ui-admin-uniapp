@@ -74,7 +74,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="凭证字"
       left-arrow placeholder safe-area-inset-top fixed

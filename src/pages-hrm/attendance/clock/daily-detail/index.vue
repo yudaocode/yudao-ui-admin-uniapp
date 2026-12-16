@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="navbarTitle"
       left-arrow placeholder safe-area-inset-top fixed
@@ -106,12 +106,12 @@ definePage({
 const loading = ref(false) // 详情加载中
 const detail = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
 const attendanceDate = computed(() => formatDate(props.attendanceDate)) // 考勤日期文案
-const navbarTitle = computed(() => { // 导航栏标题
+const navbarTitle = computed(() => {
   if (!detail.value?.employeeName) {
     return '每日考勤详情'
   }
   return `${detail.value.employeeName} ${attendanceDate.value}`.trim()
-})
+}) // 导航栏标题
 
 /** 返回上一页 */
 function handleBack() {

@@ -57,7 +57,7 @@ const formSchema = createFormSchema({
   quantity: [{ required: true, message: '预计使用量不能为空' }],
 })
 
-/** 查询明细列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.workOrderId) {
     total.value = 0
@@ -187,7 +187,6 @@ function handleGenerateWorkOrder(item: MesProWorkOrderBomRespVO) {
   emit('generateWorkOrder', item)
 }
 
-/** 监听工单变化 */
 watch(() => props.workOrderId, reload)
 
 /** 监听刷新事件 */

@@ -41,9 +41,9 @@ const props = defineProps<{
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const canOpenSalary = computed(() => { // 有薪资查询权限且存在上月工资表
+const canOpenSalary = computed(() => {
   return hasAccessByCodes(['hrm:salary:month-record:query']) && !!props.survey?.monthRecordId
-})
+}) // 有薪资查询权限且存在上月工资表
 
 const surveyItems = computed(() => [
   { label: '计薪人员', value: props.survey?.employeeCount || 0 },

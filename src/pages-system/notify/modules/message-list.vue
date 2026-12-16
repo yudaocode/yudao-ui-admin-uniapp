@@ -61,7 +61,7 @@ function formatTemplateParams(params: any) {
 
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <MessageSearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 消息列表 -->

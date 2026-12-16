@@ -56,8 +56,8 @@ const emit = defineEmits<{
 const toast = useToast()
 const visible = ref(false) // 弹窗
 const formLoading = ref(false) // 提交中
-const formRef = ref<FormInstance>() // 表单
-const formData = ref<HrmEmployeeContactSaveReqVO>({ sort: 1 }) // 表单数据
+const formRef = ref<FormInstance>()
+const formData = ref<HrmEmployeeContactSaveReqVO>({ sort: 1 })
 const formSchema = createFormSchema({
   name: [{ required: true, message: '联系人不能为空' }],
 })

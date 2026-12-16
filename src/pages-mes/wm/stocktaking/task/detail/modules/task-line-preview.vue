@@ -30,7 +30,6 @@ async function loadList() {
   }
 }
 
-/** 监听任务编号变化 */
 watch(() => props.taskId, loadList)
 
 /** 初始化 */

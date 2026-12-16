@@ -38,7 +38,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询私聊消息列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getManagerPrivateMessagePage({
@@ -81,14 +81,14 @@ function handleDetail(id: number) {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="私聊消息"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm
       :sender-id="props.senderId ? parseId(props.senderId) : undefined"
       :receiver-id="props.receiverId ? parseId(props.receiverId) : undefined"

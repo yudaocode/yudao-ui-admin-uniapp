@@ -15,7 +15,7 @@ const list = ref<Record<string, any>[]>([])
 const pagingRef = ref<ZPagingRef<Record<string, any>>>()
 const filterValues = ref<Record<string, any>>(buildDefaultFilters(filters))
 
-/** 加载待跟进客户分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getCustomerPage({ pageNo, pageSize, sceneType: 1, ...filterValues.value })

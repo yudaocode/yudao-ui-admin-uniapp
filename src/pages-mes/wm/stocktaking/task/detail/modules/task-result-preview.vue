@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<{
 const list = ref<MesWmStockTakingTaskResultRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskResultRespVO>>()
 
-/** 查询盘点结果 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.taskId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -38,7 +38,6 @@ function reload() {
   pagingRef.value?.reload()
 }
 
-/** 监听任务编号变化 */
 watch(
   () => props.taskId,
   async () => {

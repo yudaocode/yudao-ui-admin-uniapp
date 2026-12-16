@@ -36,7 +36,7 @@ const runningList = computed(() => props.scope === 'mine' ? list.value.filter(it
 let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 上一次轮询未返回时不再发起
 
-/** 查询作品列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = props.scope === 'mine'

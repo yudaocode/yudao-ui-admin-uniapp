@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container" :class="{ 'yd-page-container-paging': activeTab !== 'details' }">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="KPI 考核详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -323,18 +323,18 @@ const stageCountList = ref<PerformanceStageCount[]>([]) // 阶段统计
 const selectedEmployeeIds = ref<number[]>([]) // 选中的员工编号
 const addEmployeeFormRef = ref<InstanceType<typeof AddEmployeeForm>>() // 添加员工表单
 const actionVisible = ref(false) // 更多操作菜单
-const tabs = computed(() => [ // tab 配置
+const tabs = computed(() => [
   { key: 'details', title: '详细资料' },
   { key: 'employees', title: `参评员工（${plan.value.employeeCount || 0}）` },
   { key: 'operateLog', title: '操作日志' },
-])
+]) // tab 配置
 const tabIndex = ref(props.tab === 'employees' ? 1 : 0) // 当前 tab
 
 const activeTab = computed(() => tabs.value[tabIndex.value]?.key || 'details')
-const isEditable = computed(() => { // 未开始/草稿可编辑
+const isEditable = computed(() => {
   return plan.value.status === HrmPerformancePlanStatus.DRAFT
     || plan.value.status === HrmPerformancePlanStatus.NOT_STARTED
-})
+}) // 未开始/草稿可编辑
 const showMoreActions = computed(() => {
   return isEditable.value
     || plan.value.status === HrmPerformancePlanStatus.RUNNING
@@ -358,7 +358,7 @@ const resultLevelText = computed(() => {
     ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`)
     .join('；')
 })
-const actionItems = computed(() => { // 更多操作
+const actionItems = computed(() => {
   const items: { name: string, key: string }[] = []
   if (plan.value.status === HrmPerformancePlanStatus.RUNNING && plan.value.interviewReady
     && hasAccessByCodes(['hrm:performance:plan:update'])) {
@@ -379,7 +379,7 @@ const actionItems = computed(() => { // 更多操作
     items.push({ name: '删除', key: 'delete' })
   }
   return items
-})
+}) // 更多操作
 
 /** 返回上一页 */
 function handleBack() {

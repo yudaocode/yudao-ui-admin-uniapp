@@ -61,7 +61,7 @@ function getDefaultFormData(): MesWmMiscReceiptLineFormData {
   }
 }
 
-/** 查询入库物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.receiptId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -186,7 +186,6 @@ onMounted(() => {
   uni.$on('mes:wm:miscreceipt:reload', reload)
 })
 
-/** 监听杂项入库编号变化 */
 watch(() => props.receiptId, reload)
 
 /** 卸载 */

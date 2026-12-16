@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="员工管理设置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -169,19 +169,19 @@ const saving = ref(false) // 保存中
 const tabIndex = ref(0) // 当前页签
 const createList = ref<EmployeeCreateFieldConfig[]>([]) // 新建员工字段
 const archiveList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段
-const tabs = [ // 页签配置：新建字段 / 档案设置
+const tabs = [
   { key: 'create', title: '新建员工字段' },
   { key: 'archive', title: '员工档案设置' },
-]
+] // 页签配置：新建字段 / 档案设置
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'create') // 当前页签 key
 
-const createGroups = computed(() => { // 新建字段按分组展示
+const createGroups = computed(() => {
   return groupFields(createList.value)
-})
-const archiveGroups = computed(() => { // 档案字段按分组展示
+}) // 新建字段按分组展示
+const archiveGroups = computed(() => {
   return groupFields(archiveList.value)
-})
+}) // 档案字段按分组展示
 
 /** 按字段分组 */
 function groupFields<T extends { groupName: string }>(list: T[]) {

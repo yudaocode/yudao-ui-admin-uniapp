@@ -56,7 +56,7 @@ onMounted(getDetail)
 
 <template>
   <view class="yd-page-container yd-page-container-paging bg-white">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="频道消息"
       left-arrow placeholder safe-area-inset-top fixed

@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="薪资档案"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 员工状态 tab -->
@@ -122,14 +122,14 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmSalaryEmployeeInfoRespVO[]>([]) // 薪资档案列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const tabIndex = ref(0) // 默认在职页签
 const queryParams = ref<HrmSalaryEmployeeInfoPageReqVO>({
   statusCategory: HrmEmployeeStatusTab.ACTIVE,
 }) // 查询参数
 
-const statusItems = [ // 员工状态页签
+const statusItems = [
   { status: HrmEmployeeStatusTab.ACTIVE, label: '在职' },
   { status: HrmEmployeeStatusTab.FULL_TIME, label: '全职' },
   { status: HrmEmployeeStatus.INTERN, label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.INTERN) || '实习' },
@@ -140,7 +140,7 @@ const statusItems = [ // 员工状态页签
   { status: HrmEmployeeStatus.PART_TIME, label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.PART_TIME) || '兼职' },
   { status: HrmEmployeeStatus.PROBATION, label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.PROBATION) || '试用' },
   { status: HrmEmployeeStatus.REGULAR, label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.REGULAR) || '正式' },
-]
+] // 员工状态页签
 
 const statusTabs = computed(() => statusItems.map(item => ({
   label: item.label,
@@ -160,7 +160,7 @@ function getSalaryTotal(salaryEmployee: HrmSalaryEmployeeInfoRespVO) {
     : salaryEmployee.regularSalary
 }
 
-/** 查询薪资档案列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const [data] = await Promise.all([

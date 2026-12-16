@@ -81,17 +81,17 @@ const emit = defineEmits<{
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<AssessmentDimension>(createDefaultDimension()) // 表单数据
+const formData = ref<AssessmentDimension>(createDefaultDimension())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '维度名称不能为空' }],
   quotaType: [{ required: true, message: '指标类型不能为空' }],
   weight: [{ required: true, message: '维度权重不能为空' }],
 })
 const title = computed(() => editing.value ? '编辑考核维度' : '新增考核维度')
-const quotaTypeColumns = [ // 指标类型选项
+const quotaTypeColumns = [
   { label: '业绩指标', value: HrmPerformanceQuotaType.PERFORMANCE },
   { label: '行为态度指标', value: HrmPerformanceQuotaType.BEHAVIOR },
-]
+] // 指标类型选项
 
 /** 打开弹窗 */
 function open(dimension?: AssessmentDimension) {

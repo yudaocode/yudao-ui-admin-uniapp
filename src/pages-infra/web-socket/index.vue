@@ -19,7 +19,6 @@ definePage({
   },
 })
 
-// ======================= 状态定义 =======================
 const tokenStore = useTokenStore()
 const toast = useToast()
 
@@ -84,8 +83,6 @@ const selectedUserLabel = computed(() => {
   const user = userList.value.find(u => String(u.id) === sendUserId.value)
   return user?.nickname || '所有人'
 })
-
-// ======================= WebSocket 方法 =======================
 
 /** 建立 WebSocket 连接 */
 function connect() {
@@ -153,7 +150,6 @@ function disconnect() {
   stopHeartbeat()
 }
 
-// ======================= 心跳机制 =======================
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null
 
 /** 启动心跳机制 */
@@ -174,8 +170,6 @@ function stopHeartbeat() {
     heartbeatTimer = null
   }
 }
-
-// ======================= 自动重连 =======================
 
 /** 退避重连：非主动关闭时按指数退避尝试重连 */
 function scheduleReconnect() {
@@ -202,8 +196,6 @@ function stopReconnect() {
   }
   reconnectAttempts = 0
 }
-
-// ======================= 消息处理 =======================
 
 /** 处理接收到的消息 */
 function handleMessage(data: string) {
@@ -296,8 +288,6 @@ function clearMessages() {
   messageList.value = []
 }
 
-// ======================= 工具方法 =======================
-
 /** 获取消息类型的徽标颜色 */
 function getMessageBadgeColor(type?: string) {
   switch (type) {
@@ -334,8 +324,6 @@ function getMessageTypeText(type?: string) {
 function handleBack() {
   navigateBackPlus()
 }
-
-// ======================= 生命周期 =======================
 
 /** 初始化 */
 onMounted(async () => {

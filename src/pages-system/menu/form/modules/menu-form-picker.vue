@@ -42,7 +42,6 @@ const menuOptions = computed(() => {
   ]
 })
 
-/** 监听外部值变化，回显选中值 */
 watch(
   () => props.modelValue,
   (value) => {

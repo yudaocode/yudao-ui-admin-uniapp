@@ -184,7 +184,6 @@ async function handleDelete(item: MesMdProductBomRespVO) {
   }
 }
 
-/** 监听物料编号变化 */
 watch(() => props.itemId, loadList, { immediate: true })
 
 /** 监听刷新事件 */

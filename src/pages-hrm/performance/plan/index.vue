@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="KPI 考核"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 状态 tab -->
@@ -121,13 +121,13 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<HrmPerformancePlanRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<HrmPerformancePlanRespVO[]>([])
+const pagingRef = ref<any>()
 const queryParams = ref<HrmPerformancePlanPageReqVO>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 const tabIndex = ref(0) // 当前 tab 下标（默认未开始）
 
-const statusTabs = computed(() => [ // 状态页签（无「全部」）
+const statusTabs = computed(() => [
   {
     label: '未开始',
     value: HrmPerformancePlanStatus.NOT_STARTED,
@@ -148,7 +148,7 @@ const statusTabs = computed(() => [ // 状态页签（无「全部」）
     value: HrmPerformancePlanStatus.TERMINATED,
     count: statusCounts.value[HrmPerformancePlanStatus.TERMINATED] || 0,
   },
-])
+]) // 状态页签（无「全部」）
 
 const activeStatusValue = computed(() => {
   return statusTabs.value[tabIndex.value]?.value ?? HrmPerformancePlanStatus.NOT_STARTED
@@ -167,7 +167,7 @@ function getStageCountList(plan: HrmPerformancePlanRespVO) {
     .sort((left, right) => left.stageType - right.stageType)
 }
 
-/** 查询 KPI 考核列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const [data] = await Promise.all([

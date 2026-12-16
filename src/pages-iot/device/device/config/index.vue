@@ -176,7 +176,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="设备配置" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 配置内容 -->

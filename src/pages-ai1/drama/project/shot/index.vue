@@ -341,12 +341,14 @@ onShow(async () => {
 
 /** 页面隐藏、卸载：停止轮询 */
 onHide(stopPoll)
+
+/** 卸载 */
 onUnload(stopPoll)
 </script>
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="navTitle"
       left-arrow placeholder safe-area-inset-top fixed

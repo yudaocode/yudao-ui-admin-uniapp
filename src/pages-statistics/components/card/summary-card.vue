@@ -43,13 +43,13 @@ const props = withDefaults(defineProps<{
   referenceLabel: '较昨日',
 })
 
-const formattedValue = computed(() => { // 金额前缀场景保留两位小数
+const formattedValue = computed(() => {
   const value = Number(props.item?.value || 0)
   if (Number.isNaN(value)) {
     return String(props.item?.value)
   }
   return props.item?.prefix ? formatYuan(value) : String(value)
-})
+}) // 金额前缀场景保留两位小数
 
 const simpleValue = computed(() => {
   const value = Number(props.value || 0)

@@ -117,7 +117,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container pb-160rpx">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="isManager ? 'MCP 预览' : 'MCP 详情'"
       left-arrow placeholder safe-area-inset-top fixed

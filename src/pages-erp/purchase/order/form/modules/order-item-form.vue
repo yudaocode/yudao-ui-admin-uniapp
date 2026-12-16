@@ -98,7 +98,6 @@ function validate() {
   return true
 }
 
-/** 同步外部明细 */
 watch(() => props.modelValue, (value) => {
   items.value = Array.isArray(value) ? value : []
 }, { immediate: true })

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="绩效详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -287,14 +287,14 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const tabIndex = ref(0) // 当前页签
 const detail = ref<PortalPerformanceAssessment>({}) // 考核详情
 const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
-const canAction = computed(() => { // 可处理绩效任务（待处理入口）
+const canAction = computed(() => {
   const actionable = props.actionable === true || props.actionable === '1' || props.actionable === 'true'
   return actionable && hasAccessByCodes(['hrm:portal:performance:action'])
-})
+}) // 可处理绩效任务（待处理入口）
 
 const targetConfirmResultText = computed(() => {
   if (detail.value.targetConfirmationResult === HrmPerformanceConfirmationResult.PASS) {
@@ -306,19 +306,19 @@ const targetConfirmResultText = computed(() => {
   return ''
 })
 
-const handleStageId = computed(() => { // 当前处理阶段编号
+const handleStageId = computed(() => {
   return props.stageId
     ? parseId(props.stageId) as number
     : (detail.value.currentStage?.id || detail.value.currentReviewStage?.id)
-})
+}) // 当前处理阶段编号
 
-const canFillQuota = computed(() => { // 可制定指标
+const canFillQuota = computed(() => {
   return canAction.value
     && detail.value.stageType === HrmPerformanceStageType.FILL_QUOTA
     && !!detail.value.id
-})
+}) // 可制定指标
 
-const canTargetConfirm = computed(() => { // 可确认目标
+const canTargetConfirm = computed(() => {
   return canAction.value
     && (detail.value.canConfirmTarget
       || detail.value.currentStage?.canHandle
@@ -326,9 +326,9 @@ const canTargetConfirm = computed(() => { // 可确认目标
     && !!detail.value.id
     && !!handleStageId.value
     && detail.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM
-})
+}) // 可确认目标
 
-const canReview = computed(() => { // 可评分
+const canReview = computed(() => {
   const reviewStage = detail.value.currentReviewStage
   return canAction.value
     && !!detail.value.id
@@ -338,38 +338,38 @@ const canReview = computed(() => { // 可评分
       || detail.value.stageType === HrmPerformanceStageType.SELF_SCORE)
     && (detail.value.stageType === HrmPerformanceStageType.OTHER_SCORE
       || detail.value.stageType === HrmPerformanceStageType.SELF_SCORE)
-})
+}) // 可评分
 
-const canResultAudit = computed(() => { // 可审核结果
+const canResultAudit = computed(() => {
   return canAction.value
     && detail.value.stageType === HrmPerformanceStageType.RESULT_AUDIT
     && !!detail.value.id
     && !!handleStageId.value
     && (detail.value.currentStage?.canHandle !== false)
-})
+}) // 可审核结果
 
-const canConfirmResult = computed(() => { // 可确认结果
+const canConfirmResult = computed(() => {
   return canAction.value
     && detail.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
     && !!detail.value.id
-})
+}) // 可确认结果
 
-const canAppeal = computed(() => { // 可提交申诉
+const canAppeal = computed(() => {
   return canAction.value
     && detail.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
     && detail.value.appealStatus !== HrmPerformanceAppealStatus.PENDING
     && !!detail.value.id
-})
+}) // 可提交申诉
 
-const canAppealHandle = computed(() => { // 可处理申诉
+const canAppealHandle = computed(() => {
   return canAction.value
     && detail.value.stageType === HrmPerformanceStageType.APPEAL_CONFIRM
     && !!detail.value.id
     && !!handleStageId.value
     && (detail.value.currentStage?.canHandle !== false)
-})
+}) // 可处理申诉
 
-const showFooter = computed(() => { // 是否展示底部操作
+const showFooter = computed(() => {
   return canFillQuota.value
     || canTargetConfirm.value
     || canReview.value
@@ -377,7 +377,7 @@ const showFooter = computed(() => { // 是否展示底部操作
     || canConfirmResult.value
     || canAppeal.value
     || canAppealHandle.value
-})
+}) // 是否展示底部操作
 
 /** 返回上一页 */
 function handleBack() {

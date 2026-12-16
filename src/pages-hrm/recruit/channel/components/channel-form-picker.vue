@@ -49,7 +49,7 @@ const emit = defineEmits<{
 const channelList = ref<HrmRecruitChannelRespVO[]>([]) // 可选项
 const selectedChannel = ref<HrmRecruitChannelRespVO>() // 已停用当前值回显
 
-const options = computed(() => { // 排除指定渠道，并补回当前停用值
+const options = computed(() => {
   const list = channelList.value.filter(
     item => item.id != null && !props.excludeIds.includes(item.id),
   )
@@ -62,7 +62,7 @@ const options = computed(() => { // 排除指定渠道，并补回当前停用�
     return list
   }
   return [current, ...list]
-})
+}) // 排除指定渠道，并补回当前停用值
 
 /** 加载招聘渠道选项 */
 async function loadOptions() {

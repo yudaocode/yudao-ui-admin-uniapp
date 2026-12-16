@@ -506,7 +506,7 @@ async function handleSubmit() {
   }
 }
 
-/** 监听业务类型变化 */
+/** 新增时切换业务类型，清空已选业务对象 */
 watch(
   () => formData.value.bizType,
   () => {

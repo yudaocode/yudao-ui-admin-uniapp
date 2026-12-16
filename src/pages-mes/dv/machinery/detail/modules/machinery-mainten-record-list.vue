@@ -25,7 +25,7 @@ function formatCycle(count?: number, type?: number) {
   return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ')
 }
 
-/** 查询保养记录 */
+/** 加载分页数据 */
 async function queryList(currentPageNo: number, currentPageSize: number) {
   if (!props.machineryId) {
     total.value = 0
@@ -53,7 +53,6 @@ function handleDetail(item: MesDvMaintenRecordRespVO) {
   uni.navigateTo({ url: `/pages-mes/dv/maintenrecord/detail/index?id=${item.id}` })
 }
 
-/** 监听设备编号变化 */
 watch(
   () => props.machineryId,
   async () => {

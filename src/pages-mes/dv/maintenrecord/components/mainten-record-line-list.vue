@@ -63,7 +63,7 @@ function getDefaultFormData(): MaintenRecordLineFormData {
   }
 }
 
-/** 查询明细列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.recordId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -174,7 +174,6 @@ async function handleDelete(item: MaintenRecordLine) {
   reload()
 }
 
-/** 监听记录编号变化 */
 watch(
   () => props.recordId,
   async () => {

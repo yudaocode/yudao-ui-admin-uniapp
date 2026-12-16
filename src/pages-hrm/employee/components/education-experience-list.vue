@@ -88,7 +88,7 @@ const toast = useToast()
 const list = ref<HrmEmployeeEducationExperienceRespVO[]>([])
 const formRef = ref<InstanceType<typeof EducationExperienceForm>>()
 
-/** 加载列表 */
+/** 加载教育经历列表 */
 async function getList() {
   if (!props.employeeId) {
     list.value = []
@@ -121,6 +121,8 @@ async function handleDelete(item: HrmEmployeeEducationExperienceRespVO) {
 }
 
 watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
 onMounted(() => getList())
 defineExpose({ getList })
 </script>

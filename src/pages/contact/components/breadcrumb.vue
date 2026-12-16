@@ -42,7 +42,7 @@ const emit = defineEmits<{
 
 const breadcrumbList = ref<BreadcrumbItem[]>([])
 
-/** 监听外部值变化 */
+/** 外部回到顶层时清空路径 */
 watch(() => props.modelValue, (val) => {
   if (val === 0) {
     breadcrumbList.value = []

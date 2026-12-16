@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -227,10 +227,10 @@ const dayCount = computed(() => // 出差天数预览，按毫秒向上取整
 const startTimeVisible = ref(false) // 开始日期选择器显示状态
 const endTimeVisible = ref(false) // 结束日期选择器显示状态
 const items = ref<ExpenseItemRow[]>([]) // 费用明细
-const totalPrice = computed(() => { // 报销总金额：按费用明细金额汇总
+const totalPrice = computed(() => {
   const totalFen = items.value.reduce((sum, row) => sum + yuanToFen(row.price ?? 0), 0)
   return formatFenToYuan(totalFen)
-})
+}) // 报销总金额：按费用明细金额汇总
 const formSchema = createFormSchema({
   reason: [{ required: true, message: '出差事由不能为空' }],
 }) // 表单校验规则

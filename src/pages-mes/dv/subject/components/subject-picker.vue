@@ -41,7 +41,7 @@ function handleSelect(item: MesDvSubjectRespVO) {
   selected.value = item
 }
 
-/** 查询项目列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getSubjectPage({
@@ -136,7 +136,7 @@ defineExpose({ open })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="项目编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="项目名称" clearable class="mt-12rpx" />

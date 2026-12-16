@@ -58,7 +58,6 @@ function syncUnitName(unit = targetData.value.dataSpecs?.unit) {
   targetData.value.dataSpecs.unitName = unitOptions.find(item => String(item.value) === String(unit))?.label || ''
 }
 
-/** 单位选定时同步单位名称 */
 watch(() => targetData.value.dataSpecs?.unit, unit => syncUnitName(unit))
 
 /** 添加枚举项 */

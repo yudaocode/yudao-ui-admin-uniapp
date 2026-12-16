@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="navbarTitle"
       left-arrow placeholder safe-area-inset-top fixed
@@ -123,8 +123,8 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
-const detailData = ref<HrmPortalInsuranceRecordRespVO>({ // 详情数据
+const loading = ref(false)
+const detailData = ref<HrmPortalInsuranceRecordRespVO>({
   id: 0,
   employeeId: 0,
   year: 0,
@@ -132,12 +132,12 @@ const detailData = ref<HrmPortalInsuranceRecordRespVO>({ // 详情数据
   projects: [],
 })
 
-const navbarTitle = computed(() => { // 导航标题
+const navbarTitle = computed(() => {
   if (!detailData.value.month) {
     return '社保详情'
   }
   return `${detailData.value.month} 月社保表`
-})
+}) // 导航标题
 
 const personalTotal = computed(() => // 个人缴纳合计
   (detailData.value.personalInsuranceAmount || 0) + (detailData.value.personalProvidentFundAmount || 0),

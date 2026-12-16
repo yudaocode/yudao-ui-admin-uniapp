@@ -80,13 +80,13 @@ const emit = defineEmits<{
 
 const visible = ref(false) // 搜索弹窗显示状态
 const monthVisible = ref(false) // 月份选择器显隐
-const formData = reactive({ // 搜索表单数据
+const formData = reactive({
   month: Date.now(),
   employeeKeyword: undefined as string | undefined,
   deptId: undefined as number | undefined,
   types: [] as string[],
   approvalStatus: undefined as number | undefined,
-})
+}) // 搜索表单数据
 
 const monthText = computed(() => formatDate(formData.month, 'YYYY-MM'))
 const placeholder = computed(() => {

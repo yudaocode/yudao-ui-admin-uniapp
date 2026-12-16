@@ -68,7 +68,7 @@ async function open(selectedId?: number) {
   }
 }
 
-/** 查询工单列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getWorkOrderPage({
@@ -214,7 +214,7 @@ defineExpose({ open, clear: handleClear, selectedItem })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="工单编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="工单名称" clearable class="mt-12rpx" />

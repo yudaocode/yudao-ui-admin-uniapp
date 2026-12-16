@@ -92,6 +92,7 @@ watch(() => props.employeeId, () => {
   getInsuranceInfo()
 })
 
+/** 初始化 */
 onMounted(() => {
   getInsuranceInfo()
 })

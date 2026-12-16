@@ -35,7 +35,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 加载商品分类列表 */
+/** 加载分页数据 */
 async function queryList() {
   try {
     const data = await getItemCategoryList(queryParams.value)

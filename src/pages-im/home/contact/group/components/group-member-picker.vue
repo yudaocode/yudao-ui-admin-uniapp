@@ -79,7 +79,7 @@ async function resetLocalPaging() {
   await pagingRef.value?.reload()
 }
 
-/** 查询当前成员分页 */
+/** 加载分页数据 */
 function queryList(pageNo: number, pageSize: number) {
   const start = (pageNo - 1) * pageSize
   const rows = filteredMembers.value.slice(start, start + pageSize)

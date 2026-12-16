@@ -358,7 +358,6 @@ onMounted(() => {
   uni.$on('mes:wm:transfer:reload', reload)
 })
 
-/** 监听调拨单编号变化 */
 watch(
   () => props.transferId,
   reload,

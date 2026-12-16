@@ -85,7 +85,7 @@ function getDefaultFormData(): PartFormData {
   }
 }
 
-/** 查询分段列表 */
+/** 加载分页数据 */
 async function queryList() {
   loading.value = true
   try {

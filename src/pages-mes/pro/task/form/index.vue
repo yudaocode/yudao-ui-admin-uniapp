@@ -173,10 +173,8 @@ async function handleSubmit() {
   }
 }
 
-/** 监听开始时间变化 */
 watch(() => formData.value.startTime, calculateEndTime)
 
-/** 监听计划时长变化 */
 watch(() => formData.value.duration, calculateEndTime)
 
 /** 初始化 */

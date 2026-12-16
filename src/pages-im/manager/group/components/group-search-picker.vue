@@ -43,7 +43,7 @@ async function open() {
   visible.value = true
 }
 
-/** 查询群聊列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getManagerGroupPage({
@@ -99,7 +99,6 @@ function format(value?: number) {
   return !value || value === props.modelValue ? displayValue.value : `群 ${value}`
 }
 
-/** 监听群聊编号变化 */
 watch(() => props.modelValue, loadSelected)
 
 /** 初始化 */

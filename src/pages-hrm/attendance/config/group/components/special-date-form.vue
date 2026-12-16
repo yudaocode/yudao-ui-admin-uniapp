@@ -64,11 +64,11 @@ const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
 const dateVisible = ref(false) // 日期选择器显隐
-const formData = ref<NonNullable<HrmAttendanceGroupSaveReqVO['specialDates']>[number]>(createDefaultSpecialDate()) // 表单数据
-const typeColumns = [ // 特殊日期类型选项
+const formData = ref<NonNullable<HrmAttendanceGroupSaveReqVO['specialDates']>[number]>(createDefaultSpecialDate())
+const typeColumns = [
   { label: '上班', value: HrmAttendanceHolidayType.WORK },
   { label: '休息', value: HrmAttendanceHolidayType.REST },
-]
+] // 特殊日期类型选项
 const formSchema = createFormSchema({
   type: [{ required: true, message: '特殊日期类型不能为空' }],
   date: [{ required: true, message: '日期不能为空' }],

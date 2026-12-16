@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="打卡记录"
       left-arrow placeholder safe-area-inset-top fixed
@@ -193,24 +193,24 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const tabs = [ // 页签：打卡概况 / 打卡明细
+const tabs = [
   { key: 'overview', title: '打卡概况' },
   { key: 'record', title: '打卡明细' },
-]
+] // 页签：打卡概况 / 打卡明细
 const tabIndex = ref(0) // 当前页签
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'overview')
 
 const overviewList = ref<HrmAttendanceMonthDailyOverviewRespVO[]>([]) // 概况列表
 const overviewPagingRef = ref<any>() // 概况分页引用
-const overviewQueryParams = ref<HrmAttendanceMonthRecordPageReqVO>({ // 概况查询参数；默认当前月
+const overviewQueryParams = ref<HrmAttendanceMonthRecordPageReqVO>({
   ...getAttendanceYearMonth(),
-})
+}) // 概况查询参数；默认当前月
 
 const list = ref<HrmAttendanceClockRespVO[]>([]) // 明细列表
 const pagingRef = ref<any>() // 明细分页引用
-const queryParams = ref<HrmAttendanceClockPageReqVO>({ // 明细查询参数；默认当前月
+const queryParams = ref<HrmAttendanceClockPageReqVO>({
   attendanceTime: getAttendanceMonthRange(),
-})
+}) // 明细查询参数；默认当前月
 
 /** 返回上一页 */
 function handleBack() {
@@ -291,7 +291,7 @@ function handleDailyDetail(
   })
 }
 
-/** 查询打卡记录列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getAttendanceClockPage({

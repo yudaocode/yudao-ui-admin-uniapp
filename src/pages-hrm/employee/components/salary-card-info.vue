@@ -116,6 +116,8 @@ async function handleDelete() {
 }
 
 watch(() => props.employeeId, () => getSalaryCard())
+
+/** 初始化 */
 onMounted(() => getSalaryCard())
 defineExpose({ getSalaryCard, openForm })
 </script>

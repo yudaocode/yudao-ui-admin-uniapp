@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -141,12 +141,12 @@ const formSchema = createFormSchema({
   reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
-const dayCount = computed(() => { // 加班天数预览，保留一位小数
+const dayCount = computed(() => {
   if (formData.value.startTime == null || formData.value.endTime == null || formData.value.endTime <= formData.value.startTime) {
     return 0
   }
   return Math.round((Number(formData.value.endTime) - Number(formData.value.startTime)) / (24 * 60 * 60 * 100)) / 10
-})
+}) // 加班天数预览，保留一位小数
 
 /** 返回上一页 */
 function handleBack() {

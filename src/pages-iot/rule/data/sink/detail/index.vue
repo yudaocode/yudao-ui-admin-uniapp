@@ -104,7 +104,7 @@ onShow(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="数据目的详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 基本信息 -->

@@ -203,7 +203,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: HrmInsuranceSchemeProjectSaveReqVO[]]
 }>()
 
-const SOCIAL_PROJECT_TYPES = [ // 社保标准项目
+const SOCIAL_PROJECT_TYPES = [
   HrmInsuranceProjectType.ENDOWMENT,
   HrmInsuranceProjectType.MEDICAL,
   HrmInsuranceProjectType.UNEMPLOYMENT,
@@ -212,7 +212,7 @@ const SOCIAL_PROJECT_TYPES = [ // 社保标准项目
   HrmInsuranceProjectType.SUPPLEMENTARY_MEDICAL,
   HrmInsuranceProjectType.SUPPLEMENTARY_ENDOWMENT,
   HrmInsuranceProjectType.DISABILITY,
-]
+] // 社保标准项目
 const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND] // 公积金标准项目
 
 const toast = useToast()
@@ -225,7 +225,7 @@ const projects = computed({
   set: value => emit('update:modelValue', value),
 })
 
-const projectSections = computed(() => [ // 社保 / 公积金分区
+const projectSections = computed(() => [
   {
     key: 'social' as const,
     label: '社保',
@@ -256,11 +256,11 @@ const projectSections = computed(() => [ // 社保 / 公积金分区
       'personal',
     ),
   },
-])
+]) // 社保 / 公积金分区
 
-const currentSection = computed(() => { // 当前添加分区
+const currentSection = computed(() => {
   return projectSections.value.find(item => item.key === currentSectionKey.value)
-})
+}) // 当前添加分区
 
 /** 获得标准项目选项 */
 function getProjectOptions(types: number[]) {

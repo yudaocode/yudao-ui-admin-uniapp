@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="工作计划"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 计划列表 -->
@@ -83,16 +83,16 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<OaPlanRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaPlanPageReqVO>({}) // 查询参数
+const list = ref<OaPlanRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaPlanPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询计划列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getPlanPage({

@@ -81,10 +81,10 @@ const formData = reactive({
   alphabet: undefined as string | undefined,
   handleStatus: 'all' as boolean | 'all', // all 哨兵值承接「全部」，搜索时转为 undefined
 }) // 搜索表单数据
-const alphabetOptions = Array.from({ length: 26 }, (_, i) => { // 拼音首字母选项 A-Z，后端仅接受单个大写字母
+const alphabetOptions = Array.from({ length: 26 }, (_, i) => {
   const letter = String.fromCharCode(65 + i)
   return { label: letter, value: letter }
-})
+}) // 拼音首字母选项 A-Z，后端仅接受单个大写字母
 
 const placeholder = computed(() => {
   const conditions: string[] = []

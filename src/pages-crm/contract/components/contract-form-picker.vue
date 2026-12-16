@@ -64,7 +64,6 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步客户变化 */
 watch(
   () => props.customerId,
   value => loadOptions(value),

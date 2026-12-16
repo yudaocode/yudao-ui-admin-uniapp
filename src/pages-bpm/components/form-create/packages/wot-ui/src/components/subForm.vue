@@ -929,6 +929,7 @@ async function refreshProviderFetchEffects(version: number) {
   })
 }
 
+/** 卸载 */
 onBeforeUnmount(() => {
   providerFetchVersion += 1
   if (providerFetchTimer) {

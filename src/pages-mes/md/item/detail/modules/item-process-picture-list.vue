@@ -198,7 +198,6 @@ async function handleDelete(item: PictureItem) {
   }
 }
 
-/** 监听物料编号变化 */
 watch(
   () => [props.itemId, props.type],
   () => loadList(),

@@ -149,7 +149,7 @@ function normalizeRecallMessages(data: Message[]) {
       : message)
 }
 
-/** 查询聊天历史 */
+/** 加载分页数据 */
 async function queryList(pageNo: number) {
   try {
     if (!targetId.value || !await useImRuntimeStore().ensure()) {

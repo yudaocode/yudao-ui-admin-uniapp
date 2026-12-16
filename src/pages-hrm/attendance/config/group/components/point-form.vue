@@ -83,11 +83,11 @@ const emit = defineEmits<{
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<AttendancePoint>(createDefaultPoint()) // 表单数据
-const radiusColumns = HRM_ATTENDANCE_POINT_RADIUS_OPTIONS.map(radius => ({ // 打卡范围选项
+const formData = ref<AttendancePoint>(createDefaultPoint())
+const radiusColumns = HRM_ATTENDANCE_POINT_RADIUS_OPTIONS.map(radius => ({
   label: `${radius} 米`,
   value: radius,
-}))
+})) // 打卡范围选项
 const formSchema = createFormSchema({
   name: [{ required: true, message: '地点名称不能为空' }],
   address: [{ required: true, message: '打卡地址不能为空' }],

@@ -104,7 +104,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="模型供应商"
       left-arrow placeholder safe-area-inset-top fixed

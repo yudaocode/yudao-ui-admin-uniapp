@@ -64,6 +64,7 @@ const displayValue = computed(() => {
   return path.length ? path.map(item => item.name).join(' / ') : String(value)
 })
 
+/** 初始化 */
 onMounted(() => {
   void loadAreaList()
 })

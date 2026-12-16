@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -186,7 +186,7 @@ const effectTimeVisible = ref(false) // 生效日期选择器显隐
 let salaryDraftMap = new Map<number, SalaryOptionValue>() // 正式工资草稿
 let probationDraftMap = new Map<number, SalaryOptionValue>() // 试用期工资草稿
 
-const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>(createDefaultFormData())
 const formSchema = createFormSchema({
   employeeId: [{ required: true, message: '员工不能为空' }],
   changeReason: [{
@@ -199,12 +199,12 @@ const formSchema = createFormSchema({
   }],
 })
 
-const title = computed(() => { // 页面标题
+const title = computed(() => {
   if (props.recordId) {
     return '编辑定薪调薪记录'
   }
   return formData.value.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪'
-})
+}) // 页面标题
 
 const templateColumns = computed(() => // 调薪模板选项
   salaryTemplateList.value.map(item => ({
@@ -213,7 +213,7 @@ const templateColumns = computed(() => // 调薪模板选项
   })),
 )
 
-const salaryOptionRows = computed(() => { // 薪资项表格行
+const salaryOptionRows = computed(() => {
   const regularOptions = formData.value.salaryOptions || []
   const probationOptions = formData.value.probationSalaryOptions || []
   const regularOptionMap = new Map(regularOptions.map(option => [option.code, option]))
@@ -228,13 +228,13 @@ const salaryOptionRows = computed(() => { // 薪资项表格行
     regularOption: regularOptionMap.get(code) || { code, value: 0 },
     probationOption: probationOptionMap.get(code) || { code, value: 0 },
   }))
-})
+}) // 薪资项表格行
 
-const isPendingChange = computed(() => { // 是否为待生效调薪
+const isPendingChange = computed(() => {
   return formData.value.recordType === HrmSalaryRecordType.CHANGE
     && !!formData.value.effectTime
     && dayjs(formData.value.effectTime).isAfter(dayjs(), 'day')
-})
+}) // 是否为待生效调薪
 
 /** 创建表单默认值 */
 function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
@@ -469,6 +469,7 @@ async function init() {
   applySelectedTemplate(false)
 }
 
+/** 初始化 */
 onMounted(() => {
   init()
 })

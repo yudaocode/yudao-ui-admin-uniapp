@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -67,7 +67,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}考核结果设�
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const levelListRef = ref<InstanceType<typeof LevelList>>() // 结果等级列表
-const formData = ref<HrmPerformanceResultTemplateSaveReqVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmPerformanceResultTemplateSaveReqVO>(createDefaultFormData())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '结果设置名称不能为空' }],
 })

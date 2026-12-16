@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="月度汇总详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -209,11 +209,11 @@ const detail = ref<AttendanceMonthDetail>() // 月度考勤详情
 const tabIndex = ref(0) // 当前 tab
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选
 const leaveTypeFilter = ref('all') // 请假类型筛选
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'summary', title: '汇总信息' },
   { key: 'daily', title: '每日明细' },
   { key: 'leave', title: '请假记录' },
-]
+] // tab 配置
 const dailyStatusOptions = [ // 每日状态筛选
   { label: '全部', value: 'all' },
   { label: '实际出勤', value: 'attendance' },
@@ -222,13 +222,13 @@ const dailyStatusOptions = [ // 每日状态筛选
   { label: '旷工', value: 'absenteeism' },
   { label: '缺卡', value: 'misscard' },
 ] as const
-const leaveTypeOptions = computed(() => [ // 请假类型筛选
+const leaveTypeOptions = computed(() => [
   { label: '全部', value: 'all' },
   ...getStringDictOptions(DICT_TYPE.HRM_ATTENDANCE_LEAVE_TYPE).map(item => ({
     label: item.label,
     value: item.value,
   })),
-])
+]) // 请假类型筛选
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'summary')
 const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => detail.value?.summary || {})

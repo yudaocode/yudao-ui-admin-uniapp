@@ -231,7 +231,7 @@ const userStore = useUserStore()
 const currentUserId = computed(() => userStore.userInfo?.userId) // 当前用户编号
 const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 是否为超级管理员
 const list = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const composing = ref(false) // 是否展开主回复输入区
 const replyContent = ref('') // 主回复内容
 const inlineContent = ref('') // 楼层内回复内容
@@ -240,11 +240,11 @@ const replyTarget = ref<OaDiscussionReplyRespVO>() // 被回复对象
 const replyRootId = ref<number>() // 被回复对象所属楼层
 const expandedMap = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
 const replyScope = ref('all') // 回复查看范围
-const replyScopes = [ // 回复范围选项
+const replyScopes = [
   { value: 'all', label: '全部回复' },
   { value: 'owner', label: '只看楼主' },
   { value: 'mine', label: '只看我的' },
-]
+] // 回复范围选项
 const sortOrder = ref<'asc' | 'desc'>('asc') // 回复时间排序
 const queryParams = ref<Record<string, any>>({}) // 回复查询参数
 const likePopupVisible = ref(false) // 点赞人名单弹窗状态
@@ -270,7 +270,7 @@ function floorNumber(index: number) {
   return index + 1
 }
 
-/** 查询回复列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.detail.id) {
     pagingRef.value?.completeByTotal([], 0)

@@ -109,7 +109,7 @@ function getDefaultDetailFormData(): MesWmProductIssueDetailFormData {
   }
 }
 
-/** 查询领料物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.issueId) {
     detailListMap.value = {}
@@ -358,7 +358,6 @@ onMounted(() => {
   uni.$on('mes:wm:productissue:reload', reload)
 })
 
-/** 监听生产领料和库存模式变化 */
 watch(
   () => [props.issueId, props.stockMode],
   reload,

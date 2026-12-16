@@ -20,7 +20,7 @@ const pagingRef = ref<ZPagingRef<Record<string, any>>>()
 const canAddBusinessContact = computed(() => !!props.businessId && hasAccessByCodes(['crm:contact:create-business']))
 const canRemoveBusinessContact = computed(() => !!props.businessId && hasAccessByCodes(['crm:contact:delete-business'])) // 解除联系人权限
 
-/** 加载联系人分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.customerId && !props.businessId) {
     pagingRef.value?.complete([])

@@ -41,7 +41,7 @@ function handleBack() {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="扫码登录" left-arrow placeholder safe-area-inset-top @click-left="handleBack" />
     <!-- 确认区域 -->
     <view class="flex flex-col items-center px-48rpx pt-120rpx text-center">

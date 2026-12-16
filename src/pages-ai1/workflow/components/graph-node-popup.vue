@@ -46,7 +46,6 @@ function setData(key: string, value: unknown) {
   }
 }
 
-/** 同步弹层状态 */
 watch(() => props.modelValue, (value) => {
   visible.value = value
 }, { immediate: true })

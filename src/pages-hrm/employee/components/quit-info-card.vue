@@ -67,6 +67,7 @@ async function getQuitInfo() {
 
 watch(() => props.employeeId, () => getQuitInfo())
 
+/** 初始化 */
 onMounted(() => {
   getQuitInfo()
 })

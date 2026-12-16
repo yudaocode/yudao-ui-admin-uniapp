@@ -100,7 +100,6 @@ async function handleDelete(item: MesCalTeamMemberRespVO) {
   await getList()
 }
 
-/** 监听班组编号变化 */
 watch(
   () => props.teamId,
   () => getList(),

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="薪资管理"
       left-arrow placeholder safe-area-inset-top fixed
@@ -79,7 +79,7 @@
       <!-- 核算准备提示 -->
       <ReadinessAlert ref="readinessAlertRef" :month-record-id="record.id" />
 
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <view class="mt-16rpx">
         <SearchForm @search="handleQuery" @reset="handleReset" />
       </view>
@@ -224,7 +224,7 @@ const pageLoading = ref(true) // 页面加载中
 const createLoading = ref(false) // 创建中
 const record = ref<HrmSalaryMonthRecordRespVO>({}) // 当前工资表
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const readinessAlertRef = ref<InstanceType<typeof ReadinessAlert>>() // 核算准备
 const actionVisible = ref(false) // 操作菜单
 const tabIndex = ref(0) // 异动 tab
@@ -236,17 +236,17 @@ const queryParams = ref<Record<string, any>>({
   employeeChangeType: HrmSalaryEmployeeChangeType.ALL,
 }) // 查询参数
 
-const employeeChangeTabs = [ // 异动分类 tab
+const employeeChangeTabs = [
   { type: HrmSalaryEmployeeChangeType.ALL, label: '计薪人数' },
   { type: HrmSalaryEmployeeChangeType.ENTRY, label: '新入职' },
   { type: HrmSalaryEmployeeChangeType.LEAVE, label: '离职' },
   { type: HrmSalaryEmployeeChangeType.REGULAR, label: '转正' },
   { type: HrmSalaryEmployeeChangeType.TRANSFER, label: '调岗' },
-]
+] // 异动分类 tab
 
 const isArchived = computed(() => record.value.status === HrmSalaryMonthStatus.HISTORY) // 是否已归档
 const isWritable = computed(() => !!record.value.id && !isArchived.value) // 是否可编辑
-const actionItems = computed(() => { // 更多菜单：底部已展示的在线编辑/核算不再重复
+const actionItems = computed(() => {
   const items: Array<{ name: string, value: string, color?: string }> = []
   if (
     record.value.status === HrmSalaryMonthStatus.COMPUTED
@@ -261,9 +261,9 @@ const actionItems = computed(() => { // 更多菜单：底部已展示的在线�
     items.push({ name: '删除工资表', value: 'delete', color: '#f5222d' })
   }
   return items
-})
+}) // 更多菜单：底部已展示的在线编辑/核算不再重复
 
-const showFooter = computed(() => { // 是否展示底部操作
+const showFooter = computed(() => {
   return !!record.value.id && (
     (isWritable.value && (
       hasAccessByCodes(['hrm:salary:month-record:update'])
@@ -271,14 +271,14 @@ const showFooter = computed(() => { // 是否展示底部操作
     ))
     || actionItems.value.length > 0
   )
-})
+}) // 是否展示底部操作
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询员工工资列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!record.value.id) {
     pagingRef.value?.completeByTotal([], 0)

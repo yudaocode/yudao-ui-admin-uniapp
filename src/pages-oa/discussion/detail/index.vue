@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="讨论详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -157,7 +157,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore() // 用户信息 Store
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaDiscussionRespVO>() // 详情数据
+const detailData = ref<OaDiscussionRespVO>()
 const likeLoading = ref(false) // 点赞提交中
 const deleting = ref(false) // 删除状态
 const replyListRef = ref<any>() // 回复楼层引用
@@ -242,6 +242,7 @@ onMounted(() => {
 })
 
 let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
+
 /** 从编辑页返回时刷新详情 */
 onShow(() => {
   if (firstShow) {

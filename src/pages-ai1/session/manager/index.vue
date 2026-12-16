@@ -82,14 +82,14 @@ function handleDetail(item: AiSessionRespVO) {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="Agent 会话管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :agent-id="initialAgentId" :disabled="querying" @search="handleQuery" @reset="handleReset" />
 
     <!-- 会话列表 -->

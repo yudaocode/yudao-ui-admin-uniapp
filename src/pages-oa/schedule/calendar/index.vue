@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的日历"
       left-arrow placeholder safe-area-inset-top fixed
@@ -138,13 +138,13 @@ definePage({
   },
 })
 
-const PRIORITY_COLOR_MAP: Record<string, { bg: string, text: string }> = { // 优先级字典颜色映射
+const PRIORITY_COLOR_MAP: Record<string, { bg: string, text: string }> = {
   primary: { bg: '#e8f4ff', text: '#1677ff' },
   success: { bg: '#f0f9eb', text: '#52c41a' },
   warning: { bg: '#fdf6ec', text: '#e6a23c' },
   error: { bg: '#fef0f0', text: '#f56c6c' },
   info: { bg: '#f4f4f5', text: '#909399' },
-}
+} // 优先级字典颜色映射
 const weekDays = ['日', '一', '二', '三', '四', '五', '六'] // 星期表头
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaScheduleRespVO[]>([]) // 当前月份日程
@@ -158,7 +158,7 @@ const queryParams = reactive({
   priority: undefined as number | undefined,
 }) // 查询参数
 
-const dayCells = computed<DayCell[]>(() => { // 当前月份日历格子，固定 6 行 42 格
+const dayCells = computed<DayCell[]>(() => {
   const firstDay = currentMonth.value.startOf('month')
   const start = firstDay.subtract(firstDay.day(), 'day')
   return Array.from({ length: 42 }, (_, index) => {
@@ -169,14 +169,14 @@ const dayCells = computed<DayCell[]>(() => { // 当前月份日历格子，固�
       inMonth: date.month() === currentMonth.value.month(),
     }
   })
-})
+}) // 当前月份日历格子，固定 6 行 42 格
 
-const calendarRange = computed(() => [ // 月历补齐相邻月份的日期，预留首尾一周
+const calendarRange = computed(() => [
   currentMonth.value.startOf('month').subtract(7, 'day').format('YYYY-MM-DD HH:mm:ss'),
   currentMonth.value.endOf('month').add(7, 'day').format('YYYY-MM-DD HH:mm:ss'),
-])
+]) // 月历补齐相邻月份的日期，预留首尾一周
 
-const scheduleMap = computed(() => { // 按日期分组的日程，跨天日程分别归入覆盖的每个自然日
+const scheduleMap = computed(() => {
   const result = new Map<string, OaScheduleRespVO[]>()
   list.value.forEach((schedule) => {
     let currentDate = dayjs(schedule.startTime).startOf('day')
@@ -194,7 +194,7 @@ const scheduleMap = computed(() => { // 按日期分组的日程，跨天日程�
     }
   })
   return result
-})
+}) // 按日期分组的日程，跨天日程分别归入覆盖的每个自然日
 
 const selectedSchedules = computed(() => scheduleMap.value.get(selectedDate.value) || []) // 选中日期日程
 

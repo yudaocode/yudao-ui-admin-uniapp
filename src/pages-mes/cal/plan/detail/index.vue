@@ -85,7 +85,6 @@ onShow(() => {
   getDetail()
 })
 
-/** 监听计划编号变化 */
 watch(() => props.id, () => {
   getDetail()
 })

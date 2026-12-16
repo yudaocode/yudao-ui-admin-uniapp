@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="联系人详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -171,7 +171,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaContactRespVO>() // 详情数据
+const detailData = ref<OaContactRespVO>()
 const deleting = ref(false) // 删除状态
 const scene = computed(() => props.scene || 'mine') // 当前场景
 const categoryName = computed(() => detailData.value?.sharedCategoryName) // 当前持有人的分类

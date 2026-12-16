@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container pb-160rpx">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="转正详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -94,16 +94,16 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaRegularApplyRespVO>() // 详情数据
+const detailData = ref<OaRegularApplyRespVO>()
 const submitting = ref(false) // 提交审批状态
-const sections = computed(() => [ // 试用期总结分区
+const sections = computed(() => [
   { label: '试用期心得', value: detailData.value?.experience },
   { label: '岗位职责理解', value: detailData.value?.understanding },
   { label: '试用期成长', value: detailData.value?.growth },
   { label: '目前不足', value: detailData.value?.deficiency },
   { label: '工作改进', value: detailData.value?.improvement },
   { label: '产品意见建议', value: detailData.value?.suggestion },
-])
+]) // 试用期总结分区
 
 /** 返回上一页 */
 function handleBack() {

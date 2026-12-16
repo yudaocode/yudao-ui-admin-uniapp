@@ -27,7 +27,6 @@ async function handleRefresh() {
   }
 }
 
-/** 监听会员变化，重新加载列表 */
 watch(
   () => props.userId,
   () => {

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container flex flex-col">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="activeTab === 'clock' ? '打卡' : '统计'"
       left-arrow

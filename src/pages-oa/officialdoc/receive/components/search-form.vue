@@ -69,10 +69,10 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const statusOptions = [ // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
+const statusOptions = [
   { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
   ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(item => item.value !== BpmProcessInstanceStatus.NOT_START),
-]
+] // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
 const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({
   title: undefined as string | undefined,

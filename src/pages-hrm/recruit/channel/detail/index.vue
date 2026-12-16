@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="招聘渠道详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -88,16 +88,16 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmRecruitChannelRespVO>({ // 详情数据
+const detailData = ref<HrmRecruitChannelRespVO>({
   name: '',
   sort: 0,
 })
 const deleteFormVisible = ref(false) // 删除弹窗
 const deleting = ref(false) // 删除中（阻止详情刷新）
 const canDelete = computed(() => !detailData.value.systemFlag && hasAccessByCodes(['hrm:recruit:channel:delete'])) // 非系统内置可删
-const hasFooter = computed(() => { // 底部操作区
+const hasFooter = computed(() => {
   return hasAccessByCodes(['hrm:recruit:channel:update']) || canDelete.value
-})
+}) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的考勤"
       left-arrow placeholder safe-area-inset-top fixed
@@ -37,7 +37,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 考勤列表 -->
@@ -99,17 +99,17 @@ definePage({
 const toast = useToast()
 const todayList = ref<Attendance[]>([]) // 今日考勤列表
 const clocking = ref(false) // 打卡状态
-const list = ref<Attendance[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaAttendancePageReqVO>({}) // 查询参数
+const list = ref<Attendance[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaAttendancePageReqVO>({})
 const todayClockIn = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_IN)) // 今日上班打卡
 const todayClockOut = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_OUT)) // 今日下班打卡
-const clockButtonText = computed(() => { // 打卡按钮文案：首次上班，其后下班，重复下班为更新时间
+const clockButtonText = computed(() => {
   if (!todayClockIn.value) {
     return '上班打卡'
   }
   return todayClockOut.value ? '更新下班打卡' : '下班打卡'
-})
+}) // 打卡按钮文案：首次上班，其后下班，重复下班为更新时间
 
 /** 取打卡时间的时分秒 */
 // TODO @AI：看看是不是抽到 date ts 里；
@@ -140,7 +140,7 @@ async function handleClock() {
   }
 }
 
-/** 查询考勤列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getMyAttendancePage({

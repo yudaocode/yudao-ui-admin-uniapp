@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="邮箱账号详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -78,7 +78,7 @@ const providerName = ref('') // 邮箱服务名称
 const deleting = ref(false) // 移除绑定状态
 const operating = ref(false) // 更多操作执行状态
 const moreActionVisible = ref(false) // 更多操作菜单
-const moreActions = computed(() => { // 启用账号可设为默认、测试连接
+const moreActions = computed(() => {
   const actions: Array<{ name: string, value: string }> = []
   if (detailData.value?.status === CommonStatusEnum.ENABLE) {
     if (!detailData.value.defaultStatus && hasAccessByCodes(['oa:mail-account:update'])) {
@@ -87,7 +87,7 @@ const moreActions = computed(() => { // 启用账号可设为默认、测试连�
     actions.push({ name: '测试连接', value: 'test' })
   }
   return actions
-})
+}) // 启用账号可设为默认、测试连接
 
 /** 返回账号列表 */
 function handleBack() {

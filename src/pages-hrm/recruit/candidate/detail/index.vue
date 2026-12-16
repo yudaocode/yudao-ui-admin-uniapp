@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="候选人详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -243,12 +243,12 @@ definePage({
   },
 })
 
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'basic', title: '详细资料' },
   { key: 'materials', title: '材料附件' },
   { key: 'interviews', title: '面试记录' },
   { key: 'log', title: '操作日志' },
-]
+] // tab 配置
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
@@ -268,13 +268,13 @@ const interviewResultFormRef = ref<InstanceType<typeof InterviewResultForm>>() /
 
 const activeTab = computed(() => tabs[tabIndex.value].key)
 const isPagingTab = computed(() => activeTab.value === 'log')
-const candidateDeleteStatuses: number[] = [ // 可删除状态
+const candidateDeleteStatuses: number[] = [
   HrmRecruitCandidateStatus.NEW,
   HrmRecruitCandidateStatus.PRIMARY_PASS,
   HrmRecruitCandidateStatus.INTERVIEW,
   HrmRecruitCandidateStatus.INTERVIEW_PASS,
   HrmRecruitCandidateStatus.ELIMINATED,
-]
+] // 可删除状态
 const canDelete = computed(() =>
   hasAccessByCodes(['hrm:recruit:candidate:delete'])
   && !detailData.value.employeeId

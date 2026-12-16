@@ -82,7 +82,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const list = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
-const formRef = ref<InstanceType<typeof ContactForm>>() // 表单
+const formRef = ref<InstanceType<typeof ContactForm>>()
 
 /** 加载联系人 */
 async function getList() {
@@ -118,6 +118,7 @@ async function handleDelete(item: HrmEmployeeContactRespVO) {
 
 watch(() => props.employeeId, () => getList())
 
+/** 初始化 */
 onMounted(() => {
   getList()
 })

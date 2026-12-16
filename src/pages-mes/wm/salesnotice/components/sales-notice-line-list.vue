@@ -57,7 +57,7 @@ function getDefaultFormData(): MesWmSalesNoticeLineFormData {
   }
 }
 
-/** 查询发货物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.noticeId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -161,7 +161,6 @@ onMounted(() => {
   uni.$on('mes:wm:salesnotice:reload', reload)
 })
 
-/** 监听销售通知编号变化 */
 watch(() => props.noticeId, reload)
 
 /** 卸载 */

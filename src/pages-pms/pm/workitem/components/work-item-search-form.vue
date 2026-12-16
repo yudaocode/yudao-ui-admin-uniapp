@@ -136,7 +136,6 @@ function handleReset() {
   emit('reset')
 }
 
-/** 项目变化时加载迭代选项 */
 watch(
   () => props.projectId,
   async (projectId) => {

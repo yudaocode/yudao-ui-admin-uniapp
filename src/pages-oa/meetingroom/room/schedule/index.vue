@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="`${roomName} - 预约信息`"
       left-arrow placeholder safe-area-inset-top fixed
@@ -127,7 +127,7 @@ definePage({
 
 const weekDayNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 星期展示
 const toast = useToast()
-const roomName = computed(() => { // 会议室名称，URL 传入可能仍带百分号编码
+const roomName = computed(() => {
   if (!props.roomName) {
     return '会议室'
   }
@@ -136,7 +136,7 @@ const roomName = computed(() => { // 会议室名称，URL 传入可能仍带百
   } catch {
     return props.roomName
   }
-})
+}) // 会议室名称，URL 传入可能仍带百分号编码
 const list = ref<OaMeetingRoomBookingRespVO[]>([]) // 五天内的有效预定
 const selectedDate = ref(dayjs().startOf('day').valueOf()) // 当前选中日期零点
 const dates = Array.from({ length: 5 }, (_, index) => // 最近五天日期选项

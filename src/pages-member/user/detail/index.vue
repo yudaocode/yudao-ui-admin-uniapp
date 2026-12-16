@@ -162,7 +162,7 @@ onUnload(() => {
       'pb-[140rpx]': !isPagingTab,
     }"
   >
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员详情"
       left-arrow placeholder safe-area-inset-top fixed

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="navbarTitle"
       left-arrow placeholder safe-area-inset-top fixed
@@ -43,7 +43,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <view class="mt-16rpx">
       <SearchSlipForm @search="handleQuery" @reset="handleReset" />
     </view>
@@ -185,7 +185,7 @@ const dialog = useDialog()
 const toast = useToast()
 const record = ref<HrmSalarySlipSendRecordRespVO>({}) // 发放记录
 const list = ref<HrmSalarySlipRespVO[]>([]) // 工资条列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const selectedIds = ref<number[]>([]) // 已选工资条编号
 const batchActionVisible = ref(false) // 批量操作菜单
 const deleting = ref(false) // 删除中
@@ -196,20 +196,20 @@ const queryParams = ref<HrmSalarySlipPageReqVO>({
   remark: undefined,
 }) // 查询参数
 
-const navbarTitle = computed(() => { // 导航标题
+const navbarTitle = computed(() => {
   const monthText = formatHrmYearMonth(record.value.year, record.value.month)
   return monthText ? `${monthText} 发放详情` : '发放详情'
-})
+}) // 导航标题
 const showBatchBar = computed(() => // 有更新权限时可批量
   hasAccessByCodes(['hrm:salary:slip:update']),
 )
 const showFooter = computed(() => // 底部操作区
   showBatchBar.value || hasAccessByCodes(['hrm:salary:slip:delete']),
 )
-const batchActions = [ // 批量操作项
+const batchActions = [
   { name: '编辑备注', value: 'editRemark' },
   { name: '清除备注', value: 'clearRemark' },
-]
+] // 批量操作项
 
 /** 返回上一页 */
 function handleBack() {
@@ -265,7 +265,7 @@ async function handleDelete() {
   }
 }
 
-/** 查询工资条列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!record.value.id) {
     pagingRef.value?.completeByTotal([], 0)

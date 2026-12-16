@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会议室详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -109,7 +109,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaMeetingRoomRespVO>() // 详情数据
+const detailData = ref<OaMeetingRoomRespVO>()
 const deleting = ref(false) // 删除状态
 const equipmentText = computed(() => // 设备名称拼接
   detailData.value?.equipments?.map(value => getDictLabel(DICT_TYPE.OA_MEETING_ROOM_EQUIPMENT, value)).join('、'))

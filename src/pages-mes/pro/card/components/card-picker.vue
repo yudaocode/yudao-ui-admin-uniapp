@@ -61,7 +61,7 @@ async function open(currentId?: number) {
   }
 }
 
-/** 查询流转卡列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {
@@ -201,7 +201,7 @@ defineExpose({ open, clear: handleClear, selectedItem })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="流转卡编码" clearable />
         <wd-input v-model="queryParams.batchCode" placeholder="批次号" clearable class="mt-12rpx" />

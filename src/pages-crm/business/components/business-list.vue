@@ -10,7 +10,7 @@ const props = defineProps<{ customerId: number }>()
 const list = ref<CrmBusinessRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CrmBusinessRespVO>>()
 
-/** 加载客户的商机分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.customerId) {
     pagingRef.value?.complete([])

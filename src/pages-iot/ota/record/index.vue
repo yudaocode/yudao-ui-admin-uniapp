@@ -52,7 +52,7 @@ async function getStatistics() {
   )
 }
 
-/** 查询升级记录 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.taskId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -118,7 +118,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="OTA 记录" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 统计信息 -->

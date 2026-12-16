@@ -36,7 +36,7 @@ const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: OaVehicleApplyRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<OaVehicleApplyRespVO[]>([]) // 待还车的用车申请列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const keyword = ref('') // 车牌号搜索关键词
 
 watch(visible, (value) => {
@@ -44,7 +44,7 @@ watch(visible, (value) => {
     pagingRef.value?.reload()
 })
 
-/** 查询待还车的用车申请 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getVehicleApplyPage({ status: 2, returnStatus: OA_VEHICLE_RETURN_STATUS.PENDING_RETURN, vehicleNo: keyword.value || undefined, pageNo, pageSize })

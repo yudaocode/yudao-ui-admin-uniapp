@@ -74,7 +74,7 @@ const emit = defineEmits<{
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<ResultLevel>(createDefaultLevel()) // 表单数据
+const formData = ref<ResultLevel>(createDefaultLevel())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '等级名称不能为空' }],
   minScore: [{ required: true, message: '最低分数不能为空' }],

@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="费用报销"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 报销列表 -->
@@ -82,16 +82,16 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<OaReimbursementRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaReimbursementPageReqVO>({}) // 查询参数
+const list = ref<OaReimbursementRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaReimbursementPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询报销列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getReimbursementPage({

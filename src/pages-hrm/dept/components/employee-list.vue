@@ -1,6 +1,6 @@
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <EmployeeSearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 员工列表 -->
@@ -61,10 +61,10 @@ const props = defineProps<{
 }>()
 
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<HrmEmployeePageReqVO>({}) // 查询参数
+const pagingRef = ref<any>()
+const queryParams = ref<HrmEmployeePageReqVO>({})
 
-/** 查询员工列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.deptId) {
     pagingRef.value?.complete([])

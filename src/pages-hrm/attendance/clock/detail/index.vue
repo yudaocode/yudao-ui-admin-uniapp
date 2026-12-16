@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="打卡记录详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -92,7 +92,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmAttendanceClockRespVO>({ // 详情数据
+const detailData = ref<HrmAttendanceClockRespVO>({
   type: HrmAttendanceClockType.ON_DUTY,
 })
 const deleting = ref(false) // 删除中

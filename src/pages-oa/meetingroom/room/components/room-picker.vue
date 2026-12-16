@@ -57,7 +57,7 @@ const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: OaMeetingRoomRespVO], schedule: [item: OaMeetingRoomRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<OaMeetingRoomRespVO[]>([]) // 可预定会议室列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const keyword = ref('') // 搜索关键词
 
 watch(visible, (value) => {
@@ -65,7 +65,7 @@ watch(visible, (value) => {
     pagingRef.value?.reload()
 })
 
-/** 查询可预定会议室 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getBookableMeetingRoomPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })

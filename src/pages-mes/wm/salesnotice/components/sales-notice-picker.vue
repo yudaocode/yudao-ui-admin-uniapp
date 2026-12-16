@@ -29,7 +29,7 @@ const queryParams = ref<MesWmSalesNoticePageReqVO>({
   salesOrderCode: '',
 })
 
-/** 查询发货通知列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getSalesNoticePage({
@@ -127,7 +127,7 @@ defineExpose({ open })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="通知单编号" clearable />
         <wd-input v-model="queryParams.name" placeholder="通知单名称" clearable class="mt-12rpx" />

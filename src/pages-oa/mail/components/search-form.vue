@@ -68,13 +68,13 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const readStatusColumns = [ // 阅读状态选项，布尔值以 0/1 承接
+const readStatusColumns = [
   { label: '未读', value: 0 },
   { label: '已读', value: 1 },
-]
-const attachColumns = [ // 附件条件选项
+] // 阅读状态选项，布尔值以 0/1 承接
+const attachColumns = [
   { label: '有附件', value: 1 },
-]
+] // 附件条件选项
 const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({
   keyword: undefined as string | undefined,

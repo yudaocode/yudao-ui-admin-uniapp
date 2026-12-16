@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container pb-160rpx">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="加班详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -97,7 +97,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaOvertimeApplyRespVO>() // 详情数据
+const detailData = ref<OaOvertimeApplyRespVO>()
 const submitting = ref(false) // 提交审批状态
 
 /** 返回上一页 */

@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="请假记录"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 请假记录列表 -->
@@ -93,18 +93,18 @@ definePage({
   },
 })
 
-const list = ref<HrmAttendanceLeaveRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<HrmAttendanceLeavePageReqVO>({ // 查询参数；默认当前月
+const list = ref<HrmAttendanceLeaveRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<HrmAttendanceLeavePageReqVO>({
   startTime: getAttendanceMonthRange(),
-})
+}) // 查询参数；默认当前月
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询请假记录列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getAttendanceLeavePage({

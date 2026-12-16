@@ -211,7 +211,10 @@ function cleanup() {
   uni.$off('mall:kefu:message', handleWsMessage)
 }
 
+/** 卸载 */
 onUnmounted(cleanup)
+
+/** 卸载 */
 onUnload(cleanup)
 </script>
 

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="薪资组详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -71,16 +71,16 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmSalaryGroupRespVO>({ // 详情数据
+const detailData = ref<HrmSalaryGroupRespVO>({
   name: '',
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => { // 底部操作区
+const hasFooter = computed(() => {
   return hasAccessByCodes([
     'hrm:salary:group:update',
     'hrm:salary:group:delete',
   ])
-})
+}) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

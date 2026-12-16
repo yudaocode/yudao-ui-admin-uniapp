@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container pb-160rpx">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="出差申请详情"
       left-arrow placeholder safe-area-inset-top fixed

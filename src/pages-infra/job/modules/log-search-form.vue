@@ -65,7 +65,6 @@ function handleReset() {
   emit('reset')
 }
 
-/** 监听外部 jobId 变化 */
 watch(
   () => props.jobId,
   (val) => {

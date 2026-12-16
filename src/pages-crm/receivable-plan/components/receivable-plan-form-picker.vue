@@ -74,7 +74,6 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步客户和合同变化 */
 watch(
   () => [props.customerId, props.contractId] as const,
   value => loadOptions(value),

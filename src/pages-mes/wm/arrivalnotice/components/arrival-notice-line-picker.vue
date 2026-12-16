@@ -19,7 +19,7 @@ const lineList = ref<MesWmArrivalNoticeLineRespVO[]>([])
 const selectedLine = ref<MesWmArrivalNoticeLineRespVO>()
 const pagingRef = ref<ZPagingRef<MesWmArrivalNoticeLineRespVO>>()
 
-/** 查询到货通知单行 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.noticeId) {
     pagingRef.value?.completeByTotal([], 0)

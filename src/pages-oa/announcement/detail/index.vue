@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="公告详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -120,7 +120,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaAnnouncementRespVO>() // 详情数据
+const detailData = ref<OaAnnouncementRespVO>()
 const deleting = ref(false) // 删除状态
 const forwarding = ref(false) // 转发状态
 const isReceived = computed(() => props.scene === 'received') // 接收人视角

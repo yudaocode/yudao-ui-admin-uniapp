@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="编辑工作台"
       left-arrow placeholder safe-area-inset-top fixed
@@ -118,12 +118,12 @@ definePage({
 const userStore = useUserStore()
 const toast = useToast()
 
-const layoutOptions: { value: MenuLayout, label: string }[] = [ // 工作台布局选项
+const layoutOptions: { value: MenuLayout, label: string }[] = [
   { value: 'section', label: '小标题' },
   { value: 'accordion', label: '折叠' },
   { value: 'sidebar', label: '纵向分类' },
   { value: 'tabs', label: '横向分类' },
-]
+] // 工作台布局选项
 
 const searchKeyword = ref('') // 搜索关键词
 const menuGroups = ref<MenuGroup[]>([]) // 菜单分组列表

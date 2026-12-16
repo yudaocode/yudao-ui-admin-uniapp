@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="商城首页"
       left-arrow placeholder safe-area-inset-top fixed
@@ -32,7 +32,7 @@
           </view>
         </view>
 
-        <!-- 搜索组件 -->
+        <!-- 搜索 -->
         <SearchForm
           class="mb-24rpx"
           :initial-start-time="defaultStartTime"

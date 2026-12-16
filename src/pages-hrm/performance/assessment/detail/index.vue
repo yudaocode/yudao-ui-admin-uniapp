@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="员工考核详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -254,12 +254,12 @@ const hasAssessmentComment = computed(() => {
   return !!detail.value.selfComment || !!detail.value.reviewerComment || !!detail.value.resultComment
 })
 
-const isArchived = computed(() => { // 是否归档详情
+const isArchived = computed(() => {
   return props.archived === true || props.archived === 'true'
-})
-const canDelete = computed(() => { // 归档详情可删
+}) // 是否归档详情
+const canDelete = computed(() => {
   return isArchived.value && hasAccessByCodes(['hrm:performance:archive:delete'])
-})
+}) // 归档详情可删
 
 /** 返回上一页 */
 function handleBack() {

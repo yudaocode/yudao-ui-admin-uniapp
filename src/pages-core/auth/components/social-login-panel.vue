@@ -74,7 +74,7 @@ const userStore = useUserStore()
 const socialLoading = ref(false) // 三方登录状态
 const contextReady = ref(!props.socialBind) // 授权绑定上下文是否已恢复
 const isWechatBrowser = isH5 && typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent) // 微信内置浏览器
-const allSocialLoginOptions: SocialLoginOption[] = [ // 第三方登录入口
+const allSocialLoginOptions: SocialLoginOption[] = [
   {
     type: SystemUserSocialTypeEnum.DINGTALK.type,
     mode: 'h5',
@@ -107,7 +107,7 @@ const allSocialLoginOptions: SocialLoginOption[] = [ // 第三方登录入口
     color: '#07c160',
     visible: isMpWeixin,
   },
-]
+] // 第三方登录入口
 const socialLoginOptions = allSocialLoginOptions.filter(item => item.visible) // 当前平台支持的第三方登录入口
 
 /** 更新三方登录状态 */

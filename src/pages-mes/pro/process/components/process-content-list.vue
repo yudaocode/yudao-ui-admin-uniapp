@@ -114,7 +114,6 @@ async function handleDelete(item: MesProProcessContentRespVO) {
   await getList()
 }
 
-/** 监听工序编号变化 */
 watch(() => props.processId, () => {
   getList()
 })

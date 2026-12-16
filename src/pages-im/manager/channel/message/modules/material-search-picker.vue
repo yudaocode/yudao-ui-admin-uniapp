@@ -43,7 +43,6 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value === undefined ? '' : String(value))
 }
 
-/** 监听频道变化 */
 watch(() => props.channelId, loadOptions, { immediate: true })
 
 defineExpose({ format })

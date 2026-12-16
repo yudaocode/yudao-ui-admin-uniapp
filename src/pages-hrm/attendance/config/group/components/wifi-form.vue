@@ -54,7 +54,7 @@ const macPattern = /^(?:[0-9a-f]{2}(?::[0-9a-f]{2}){5}|[0-9a-f]{2}(?:-[0-9a-f]{2
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<AttendanceWifi>(createDefaultWifi()) // 表单数据
+const formData = ref<AttendanceWifi>(createDefaultWifi())
 const formSchema = createFormSchema({
   ssid: [{ required: true, message: 'WiFi 名称不能为空' }],
   mac: [

@@ -157,7 +157,7 @@ const formRef = ref<FormInstance>() // 表单引用
 const timeVisible = ref(false) // 时间选择器显隐
 const timePickerValue = ref<string>('') // 时间本地值
 const currentTimeField = ref<TimeField>('startTime') // 当前编辑时间字段
-const formData = ref<AttendanceShift>(createDefaultShift()) // 表单数据
+const formData = ref<AttendanceShift>(createDefaultShift())
 const formSchema = createFormSchema({
   weeks: [{ required: true, message: '工作日不能为空' }],
   startTime: [{ required: true, message: '上班时间不能为空' }],

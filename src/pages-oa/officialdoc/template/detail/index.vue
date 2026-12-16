@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="套红模板详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -83,7 +83,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaOfficialDocTemplateRespVO>() // 详情数据
+const detailData = ref<OaOfficialDocTemplateRespVO>()
 const deleting = ref(false) // 删除状态
 
 /** 返回上一页 */

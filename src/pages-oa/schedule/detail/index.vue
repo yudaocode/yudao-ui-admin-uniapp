@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="日程详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -114,7 +114,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaScheduleRespVO>() // 详情数据
+const detailData = ref<OaScheduleRespVO>()
 const deleting = ref(false) // 删除状态
 const isCreator = computed(() => parseId(detailData.value?.creator) === userStore.userInfo.userId) // 当前用户是否创建人
 

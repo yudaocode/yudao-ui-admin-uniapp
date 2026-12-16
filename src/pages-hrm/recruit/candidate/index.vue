@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="候选人"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 候选人状态 tab -->
@@ -198,9 +198,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<HrmRecruitCandidateRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<HrmRecruitCandidatePageReqVO>({}) // 查询参数
+const list = ref<HrmRecruitCandidateRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<HrmRecruitCandidatePageReqVO>({})
 const tabIndex = ref(0) // 当前 tab 下标
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 const selectedIds = ref<number[]>([]) // 选中的候选人编号
@@ -213,7 +213,7 @@ const interviewFormRef = ref<InstanceType<typeof InterviewForm>>() // 面试表�
 const interviewResultFormRef = ref<InstanceType<typeof InterviewResultForm>>() // 面试结果
 const cleanFormRef = ref<InstanceType<typeof CleanForm>>() // 一键清理
 
-const statusTabs = computed(() => { // 状态页签（含全部）
+const statusTabs = computed(() => {
   const dictTabs = getIntDictOptions(DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS).map(item => ({
     label: item.label,
     value: item.value,
@@ -221,7 +221,7 @@ const statusTabs = computed(() => { // 状态页签（含全部）
   }))
   const allCount = dictTabs.reduce((sum, item) => sum + item.count, 0)
   return [{ label: '全部', value: 'all' as const, count: allCount }, ...dictTabs]
-})
+}) // 状态页签（含全部）
 
 const activeStatusValue = computed<HrmRecruitCandidateStatusValue | undefined>(() => {
   const tab = statusTabs.value[tabIndex.value]
@@ -260,13 +260,13 @@ const canBatchEliminate = computed(() =>
     HrmRecruitCandidateStatus.PENDING_ENTRY,
   ]),
 )
-const candidateDeleteStatuses = [ // 可删除状态
+const candidateDeleteStatuses = [
   HrmRecruitCandidateStatus.NEW,
   HrmRecruitCandidateStatus.PRIMARY_PASS,
   HrmRecruitCandidateStatus.INTERVIEW,
   HrmRecruitCandidateStatus.INTERVIEW_PASS,
   HrmRecruitCandidateStatus.ELIMINATED,
-]
+] // 可删除状态
 const canBatchDelete = computed(() => isActiveStatusIn(candidateDeleteStatuses))
 
 const batchActions = computed(() => {
@@ -312,7 +312,7 @@ function toggleSelect(item: HrmRecruitCandidateRespVO) {
   selectedIds.value = [...selectedIds.value, item.id]
 }
 
-/** 查询候选人列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getRecruitCandidatePage({

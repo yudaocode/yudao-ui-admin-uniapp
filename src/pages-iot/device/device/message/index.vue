@@ -75,7 +75,7 @@ function handleBack() {
   navigateBackPlus(`/pages-iot/device/device/detail/index?id=${props.deviceId}`)
 }
 
-/** 查询设备消息 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.deviceId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -180,10 +180,10 @@ onBeforeUnmount(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="设备消息" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <view class="p-24rpx pb-0" @click="visible = true">
       <wd-search :placeholder="placeholder" hide-cancel disabled />
     </view>

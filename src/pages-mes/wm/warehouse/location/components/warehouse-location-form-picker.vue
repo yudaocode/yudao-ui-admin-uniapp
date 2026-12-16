@@ -83,7 +83,6 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步仓库变化 */
 watch(
   () => props.warehouseId,
   () => loadOptions(),

@@ -86,7 +86,7 @@ function handleOpenChat(item: MpMessageRespVO) {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="公众号消息"
       left-arrow placeholder safe-area-inset-top fixed
@@ -96,7 +96,7 @@ function handleOpenChat(item: MpMessageRespVO) {
     <!-- 公众号选择 -->
     <AccountPicker v-model="accountId" @change="handleAccountChange" />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 消息列表 -->

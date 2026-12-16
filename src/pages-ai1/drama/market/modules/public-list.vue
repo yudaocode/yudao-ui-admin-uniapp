@@ -18,7 +18,7 @@ const keyword = ref('') // 名称或画风搜索
 const aspectRatio = ref<string>() // 画幅筛选
 const durationType = ref<number>() // 时长筛选
 
-/** 查询公开项目列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getDramaProjectMarketPage({

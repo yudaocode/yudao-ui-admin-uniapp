@@ -36,7 +36,6 @@ function handleUpdate(value: any) {
   emit('change', iterations.value.find(item => item.id === value))
 }
 
-/** 项目变化时刷新迭代选项 */
 watch(() => props.projectId, async (projectId) => {
   iterations.value = projectId
     ? await getAllPageItems((pageNo, pageSize) => getIterationPage({ pageNo, pageSize, projectId }))

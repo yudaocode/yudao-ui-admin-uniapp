@@ -34,7 +34,6 @@ function handleUpdate(value: any) {
   emit('change', members.value.find(item => item.userId === value))
 }
 
-/** 项目变化时刷新成员选项 */
 watch(() => props.projectId, async (projectId) => {
   members.value = projectId ? await getProjectMemberList(projectId) : []
 }, { immediate: true })

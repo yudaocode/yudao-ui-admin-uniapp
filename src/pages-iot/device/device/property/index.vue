@@ -360,7 +360,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="物模型数据" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 物模型运行态分类 -->
@@ -374,7 +374,7 @@ onMounted(() => {
 
     <!-- 属性 -->
     <template v-if="activeTab === 0">
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <view class="p-24rpx pb-0" @click="visible = true">
         <wd-search :placeholder="placeholder" hide-cancel disabled />
       </view>

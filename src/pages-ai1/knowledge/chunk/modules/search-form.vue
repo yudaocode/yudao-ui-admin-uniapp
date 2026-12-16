@@ -26,7 +26,6 @@ const formData = reactive({
   status: undefined as number | undefined,
 })
 
-/** 同步初始分段编号 */
 watch(() => props.chunkId, (value) => {
   formData.id = value
 }, { immediate: true })

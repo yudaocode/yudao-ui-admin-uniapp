@@ -59,7 +59,6 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步商机状态组变化 */
 watch(
   () => props.statusTypeId,
   value => loadOptions(value),

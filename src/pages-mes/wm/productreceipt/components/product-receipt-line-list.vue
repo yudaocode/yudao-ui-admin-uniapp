@@ -122,7 +122,7 @@ function getDefaultDetailFormData(): MesWmProductReceiptDetailFormData {
   }
 }
 
-/** 查询入库物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.receiptId) {
     detailListMap.value = {}
@@ -371,7 +371,6 @@ onMounted(() => {
   uni.$on('mes:wm:productreceipt:reload', reload)
 })
 
-/** 监听产品入库编号变化 */
 watch(() => props.receiptId, reload)
 
 /** 卸载 */

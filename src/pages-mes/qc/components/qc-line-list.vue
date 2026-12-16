@@ -54,7 +54,7 @@ const defectFormSchema = createFormSchema({
   quantity: [{ required: true, message: '缺陷数量不能为空' }],
 })
 
-/** 查询明细 */
+/** 加载分页数据 */
 async function queryList(currentPage: number, currentPageSize: number) {
   if (!props.orderId) {
     total.value = 0
@@ -239,7 +239,6 @@ onUnmounted(() => {
   uni.$off(getReloadEvent(), reloadList)
 })
 
-/** 监听检验单编号变化 */
 watch(
   () => props.orderId,
   async () => {

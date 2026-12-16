@@ -57,7 +57,7 @@ async function open(currentId?: number | null) {
   }
 }
 
-/** 查询工序列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getProcessPage({
@@ -188,7 +188,7 @@ defineExpose({ open, clear: handleClear, selectedItem })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="工序编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="工序名称" clearable class="mt-12rpx" />

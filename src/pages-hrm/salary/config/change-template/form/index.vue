@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -96,14 +96,14 @@ const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const optionList = ref<SalaryOption[]>([]) // 可调薪项列表
 const selectedCodes = ref<number[]>([]) // 已选调薪项编码
-const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
 
-const optionColumns = computed(() => { // 调薪项选择列
+const optionColumns = computed(() => {
   return optionList.value.map(item => ({
     label: `${item.name} / ${item.code}`,
     value: item.code,
   }))
-})
+}) // 调薪项选择列
 
 const formSchema = createFormSchema({
   name: [{ required: true, message: '模板名称不能为空' }],

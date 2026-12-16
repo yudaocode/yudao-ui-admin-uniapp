@@ -65,7 +65,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const item = ref<OaSupplyIssueRespVO>() // 当前归还明细
-const formData = ref<Partial<OaSupplyReturnReqVO>>({ returnRemark: '' }) // 表单数据
+const formData = ref<Partial<OaSupplyReturnReqVO>>({ returnRemark: '' })
 const maxReturnQuantity = computed(() => (item.value?.issuedQuantity ?? 0) - (item.value?.returnedQuantity ?? 0)) // 最多可归还数量
 const formSchema = createFormSchema({
   quantity: [{ required: true, message: '归还数量不能为空' }],

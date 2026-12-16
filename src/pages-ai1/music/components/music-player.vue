@@ -137,7 +137,6 @@ function close() {
   countingId = undefined
 }
 
-/** 监听当前歌曲、播放状态变化 */
 watch([() => current.value?.id, playing], ([id, value]) => emit('change', { id, playing: value }))
 
 /** 卸载：销毁音频上下文 */

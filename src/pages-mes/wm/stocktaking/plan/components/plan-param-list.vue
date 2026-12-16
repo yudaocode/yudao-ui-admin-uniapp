@@ -80,7 +80,7 @@ function getValueText() {
   return [formData.value.valueCode, formData.value.valueName].filter(Boolean).join(' / ')
 }
 
-/** 查询盘点参数 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.planId) {
     total.value = 0
@@ -302,17 +302,14 @@ onMounted(() => {
   uni.$on('mes:wm:stocktaking:plan:reload', reloadList)
 })
 
-/** 监听盘点计划编号变化 */
 watch(() => props.planId, reloadList)
 
-/** 监听参数类型变化 */
 watch(() => formData.value.type, (type, oldType) => {
   if (!loadingDetail.value && oldType !== undefined && type !== oldType) {
     handleTypeChange()
   }
 })
 
-/** 监听质量状态变化 */
 watch(qualityStatusValue, (value) => {
   if (formData.value.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS) {
     handleQualityStatusChange(value)

@@ -146,7 +146,7 @@ const changeType = ref<number>(HrmEmployeeChangeType.TRANSFER) // 异动类型
 const employee = ref<HrmEmployeeRespVO>() // 当前员工
 const effectTimeVisible = ref(false) // 生效日期选择
 const formRef = ref<any>() // 表单引用
-const formData = ref<EmployeeTransferReq & { probation?: number }>({}) // 表单数据
+const formData = ref<EmployeeTransferReq & { probation?: number }>({})
 
 const titleMap: Record<number, string> = {
   [HrmEmployeeChangeType.REGULAR]: '办理转正',
@@ -158,7 +158,7 @@ const titleMap: Record<number, string> = {
 
 const title = computed(() => titleMap[changeType.value] || '办理异动')
 const showProbation = computed(() => changeType.value === HrmEmployeeChangeType.FULL_TIME)
-const optionalPlaceholder = computed(() => { // 可选字段占位
+const optionalPlaceholder = computed(() => {
   if (
     changeType.value === HrmEmployeeChangeType.REGULAR
     || changeType.value === HrmEmployeeChangeType.FULL_TIME
@@ -166,7 +166,7 @@ const optionalPlaceholder = computed(() => { // 可选字段占位
     return '未调整则保持当前值'
   }
   return '请输入'
-})
+}) // 可选字段占位
 
 const reasonColumns = computed(() => {
   const options = changeType.value === HrmEmployeeChangeType.REGULAR || changeType.value === HrmEmployeeChangeType.FULL_TIME

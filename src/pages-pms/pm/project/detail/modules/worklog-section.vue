@@ -67,7 +67,7 @@ onMounted(() => {
 
 <template>
   <view class="h-full flex flex-col">
-    <!-- 搜索区域 -->
+    <!-- 搜索 -->
     <view class="bg-white p-24rpx">
       <view class="mb-16rpx flex items-center gap-16rpx">
         <wd-input

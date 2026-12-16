@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container" :class="{ 'yd-page-container-paging': activeTab === 'log' }">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="招聘职位详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -186,10 +186,10 @@ const detailData = ref<HrmRecruitPostRespVO>({
 const tabIndex = ref(0) // 当前 tab 下标
 const statusLoading = ref(false) // 重新招聘提交状态
 const statusFormRef = ref<InstanceType<typeof StatusForm>>() // 停止招聘表单
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'basic', title: '详细资料' },
   { key: 'log', title: '操作日志' },
-]
+] // tab 配置
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'basic')
 const isRecruiting = computed(() => detailData.value.status === HrmRecruitPostStatus.RECRUITING)

@@ -171,7 +171,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="回款详情"
       left-arrow placeholder safe-area-inset-top fixed

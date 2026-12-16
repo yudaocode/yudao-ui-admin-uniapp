@@ -245,7 +245,6 @@ async function focusTextInput(cursor = -1) {
   }
 }
 
-/** 记录上一次输入内容 */
 watch(inputContent, (value) => {
   previousInputContent = value
 })

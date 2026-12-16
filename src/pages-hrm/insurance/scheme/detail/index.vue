@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="社保方案详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -136,20 +136,20 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<Partial<HrmInsuranceSchemeRespVO>>({ // 详情数据
+const detailData = ref<Partial<HrmInsuranceSchemeRespVO>>({
   name: '',
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => { // 底部操作区
+const hasFooter = computed(() => {
   return hasAccessByCodes([
     'hrm:insurance:scheme:update',
     'hrm:insurance:scheme:delete',
   ])
-})
-const householdTypeLabel = computed(() => { // 可选参保方案展示
+}) // 底部操作区
+const householdTypeLabel = computed(() => {
   return detailData.value.householdType
-})
-const projectSections = computed(() => { // 社保 / 公积金分区
+}) // 可选参保方案展示
+const projectSections = computed(() => {
   const projects = detailData.value.projectList || []
   return [
     {
@@ -179,7 +179,7 @@ const projectSections = computed(() => { // 社保 / 公积金分区
       ),
     },
   ]
-})
+}) // 社保 / 公积金分区
 
 /** 返回上一页 */
 function handleBack() {

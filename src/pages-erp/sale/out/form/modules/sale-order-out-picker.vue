@@ -24,7 +24,7 @@ const queryParams = reactive({
   orderTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
-/** 查询可出库订单 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getSaleOrderPage({

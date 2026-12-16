@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="确认绩效指标"
       left-arrow placeholder safe-area-inset-top fixed
@@ -130,7 +130,7 @@ definePage({
 
 const toast = useToast()
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const submitting = ref(false) // 提交中
 const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
 const comment = ref('') // 处理意见

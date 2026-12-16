@@ -86,7 +86,6 @@ async function handleSubmit() {
   }
 }
 
-/** 工作项变化时刷新工时汇总 */
 watch(() => props.workItemId, getSummary, { immediate: true })
 </script>
 

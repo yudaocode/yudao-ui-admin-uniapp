@@ -81,7 +81,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="合同提醒配置"
       left-arrow placeholder safe-area-inset-top fixed

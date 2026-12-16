@@ -94,10 +94,10 @@ const queryUserId = ref<number>() // 成员筛选，空为管理范围
 const list = ref<OaAttendanceWeekReportRespVO[]>([]) // 周报数据
 const WEEK_DAY_TEXTS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 星期文案，下标对齐 dayjs day()
 
-const periodText = computed(() => { // 周报显示周一起止日期
+const periodText = computed(() => {
   const begin = getWeekBegin(dayjs(periodDate.value))
   return `${formatDate(begin.toDate())} 至 ${formatDate(begin.add(6, 'day').toDate())}`
-})
+}) // 周报显示周一起止日期
 
 /** 周报固定从周一开始，周日归入当前周 */
 function getWeekBegin(date: dayjs.Dayjs) {
@@ -140,6 +140,7 @@ onMounted(() => {
   uni.$on('oa:attendance:reload', getList)
   getList()
 })
+
 /** 卸载时移除刷新监听 */
 onBeforeUnmount(() => {
   uni.$off('oa:attendance:reload', getList)

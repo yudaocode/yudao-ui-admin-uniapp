@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="HR 工作台"
       left-arrow placeholder safe-area-inset-top fixed
@@ -63,7 +63,7 @@ definePage({
   },
 })
 
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const summary = ref<HrmHrHomeStatisticsRespVO>() // 工作台汇总数据
 
 /** 返回上一页 */

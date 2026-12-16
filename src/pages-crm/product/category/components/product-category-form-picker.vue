@@ -78,7 +78,6 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步是否包含顶级分类 */
 watch(
   () => props.includeRoot,
   value => loadOptions(value),

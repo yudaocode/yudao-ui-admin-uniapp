@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="商品统计"
       left-arrow placeholder safe-area-inset-top fixed
@@ -9,7 +9,7 @@
 
     <scroll-view scroll-y class="min-h-0 flex-1">
       <view class="p-24rpx">
-        <!-- 搜索组件 -->
+        <!-- 搜索 -->
         <SearchForm
           class="mb-24rpx"
           :initial-start-time="defaultStartTime"

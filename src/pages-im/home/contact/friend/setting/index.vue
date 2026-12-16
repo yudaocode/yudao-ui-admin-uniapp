@@ -111,7 +111,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="聊天设置" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
     <!-- 私聊设置 -->
     <ConversationPrivateSide

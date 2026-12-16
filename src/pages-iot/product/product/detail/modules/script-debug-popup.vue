@@ -27,7 +27,6 @@ const errorTypeLabels: Record<string, string> = {
 }
 const messageJson = computed(() => result.value?.message ? JSON.stringify(result.value.message, null, 2) : '无业务消息（实际上报时记录为透传上报）')
 
-/** 切换调试方向时清空上次结果 */
 watch(direction, () => {
   result.value = undefined
 })

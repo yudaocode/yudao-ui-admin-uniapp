@@ -141,6 +141,8 @@ async function handleDelete(item: HrmEmployeeContractRespVO) {
 }
 
 watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
 onMounted(() => getList())
 defineExpose({ getList, openAdd: () => openForm() })
 </script>

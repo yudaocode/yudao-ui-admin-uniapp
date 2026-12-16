@@ -67,14 +67,14 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的记忆"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索栏 -->
+    <!-- 搜索 -->
     <wd-search
       v-model="keyword"
       placeholder="搜索 Agent"

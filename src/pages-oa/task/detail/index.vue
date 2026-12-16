@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="任务详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -175,30 +175,30 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaTaskRespVO>() // 详情数据
+const detailData = ref<OaTaskRespVO>()
 const deleting = ref(false) // 删除状态
 const feedbackVisible = ref(false) // 反馈弹窗显示状态
 const feedbackStatus = ref<number>() // 反馈状态
 const feedbackFormRef = ref<InstanceType<typeof FeedbackForm>>() // 反馈表单引用
-const isPublisher = computed(() => { // 发布人视角：优先按入口场景判断，未传场景时回退到发布人身份
+const isPublisher = computed(() => {
   if (props.scene) {
     return props.scene === 'published'
   }
   return detailData.value?.publisherUserId === userStore.userInfo.userId
-})
-const canFeedback = computed(() => { // 可反馈：未取消；接收人需在提交前，发布人不受限
+}) // 发布人视角：优先按入口场景判断，未传场景时回退到发布人身份
+const canFeedback = computed(() => {
   if (!detailData.value || detailData.value.canceled) {
     return false
   }
   return isPublisher.value
     || (detailData.value.receiverStatus != null && detailData.value.receiverStatus < OA_TASK_STATUS.SUBMITTED)
-})
-const feedbackStatusOptions = computed(() => { // 反馈状态选项：接收人最多到已提交，发布人可到已完成
+}) // 可反馈：未取消；接收人需在提交前，发布人不受限
+const feedbackStatusOptions = computed(() => {
   const values = isPublisher.value
     ? Object.values(OA_TASK_STATUS)
     : Object.values(OA_TASK_STATUS).filter(value => value <= OA_TASK_STATUS.SUBMITTED)
   return values.map(value => ({ label: getDictLabel(DICT_TYPE.OA_TASK_STATUS, value), value }))
-})
+}) // 反馈状态选项：接收人最多到已提交，发布人可到已完成
 
 /** 返回上一页 */
 function handleBack() {

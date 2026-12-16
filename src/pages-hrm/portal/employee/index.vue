@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的档案"
       left-arrow placeholder safe-area-inset-top fixed
@@ -99,10 +99,10 @@ definePage({
   },
 })
 
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'base', title: '基本信息' },
   { key: 'post', title: '岗位信息' },
-]
+] // tab 配置
 
 const { hasAccessByCodes } = useAccess()
 const accessible = ref(false) // 是否允许访问员工端

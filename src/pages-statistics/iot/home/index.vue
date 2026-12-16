@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="IoT 首页" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <scroll-view scroll-y scroll-with-animation class="min-h-0 flex-1">

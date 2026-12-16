@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="考勤组详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -225,16 +225,16 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmAttendanceGroupRespVO>({ // 详情数据
+const detailData = ref<HrmAttendanceGroupRespVO>({
   name: '',
 })
 const deleting = ref(false) // 删除中
-const canDelete = computed(() => { // 非默认组可删
+const canDelete = computed(() => {
   return !detailData.value.defaultStatus && hasAccessByCodes(['hrm:attendance:group:delete'])
-})
-const hasFooter = computed(() => { // 底部操作区
+}) // 非默认组可删
+const hasFooter = computed(() => {
   return hasAccessByCodes(['hrm:attendance:group:update']) || canDelete.value
-})
+}) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

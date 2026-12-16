@@ -59,7 +59,7 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>() // 表单引用
 
-const statusTransitionMap: Partial<Record<HrmRecruitCandidateStatusValue, HrmRecruitCandidateStatusValue[]>> = { // 可直接批量流转的候选人状态
+const statusTransitionMap: Partial<Record<HrmRecruitCandidateStatusValue, HrmRecruitCandidateStatusValue[]>> = {
   [HrmRecruitCandidateStatus.NEW]: [
     HrmRecruitCandidateStatus.PRIMARY_PASS,
     HrmRecruitCandidateStatus.INTERVIEW_PASS,
@@ -74,7 +74,7 @@ const statusTransitionMap: Partial<Record<HrmRecruitCandidateStatusValue, HrmRec
     HrmRecruitCandidateStatus.PRIMARY_PASS,
   ],
   [HrmRecruitCandidateStatus.ELIMINATED]: [HrmRecruitCandidateStatus.NEW],
-}
+} // 可直接批量流转的候选人状态
 
 const statusOptions = computed(() => {
   const statusValues = sourceStatus.value ? statusTransitionMap[sourceStatus.value] || [] : []

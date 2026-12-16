@@ -119,7 +119,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="AI 图片生成"
       right-text="市场"

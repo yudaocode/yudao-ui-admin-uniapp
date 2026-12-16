@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="领用发放"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 发放明细列表 -->
@@ -100,9 +100,9 @@ definePage({
 const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<OaSupplyIssueRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaSupplyIssuePageReqVO>({}) // 查询参数
+const list = ref<OaSupplyIssueRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaSupplyIssuePageReqVO>({})
 const issueFormRef = ref() // 发放弹窗引用
 const returnFormRef = ref() // 归还弹窗引用
 
@@ -111,7 +111,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询发放明细列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getSupplyIssuePage({

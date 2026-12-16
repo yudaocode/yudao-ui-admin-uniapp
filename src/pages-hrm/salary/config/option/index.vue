@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="工资表设置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -212,36 +212,36 @@ const switchingId = ref<number>() // 切换状态中的项
 const deletingId = ref<number>() // 删除中的项
 const list = ref<SalaryOption[]>([]) // 工资项树
 const tabIndex = ref(0) // 当前页签
-const tabs = [ // 页签配置
+const tabs = [
   { key: 'enterprise', title: '企业可选项' },
   { key: 'system', title: '系统默认项' },
-]
+] // 页签配置
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'enterprise') // 当前页签 key
 const addSheetVisible = ref(false) // 添加弹层
 const currentCategory = ref<SalaryOption>() // 当前添加分类
 
-const enterpriseOptionList = computed(() => { // 企业可选项
+const enterpriseOptionList = computed(() => {
   return list.value
     .filter(item => !item.systemFlag)
     .map(item => ({
       ...item,
       children: item.enabled ? (item.children || []).filter(child => child.enabled) : [],
     }))
-})
+}) // 企业可选项
 const systemOptionList = computed(() => list.value.filter(item => item.systemFlag)) // 系统默认项
-const activeList = computed(() => { // 当前工资项树
+const activeList = computed(() => {
   return activeTab.value === 'enterprise' ? enterpriseOptionList.value : systemOptionList.value
-})
+}) // 当前工资项树
 
-const inactiveStandardOptions = computed(() => { // 当前分类下已停用的标准项
+const inactiveStandardOptions = computed(() => {
   if (!currentCategory.value) {
     return []
   }
   const sourceCategory = list.value.find(item => item.id === currentCategory.value?.id)
   return (sourceCategory?.children || []).filter(item => item.templateId && !item.enabled)
-})
+}) // 当前分类下已停用的标准项
 
-const addActions = computed(() => { // 添加薪资项操作
+const addActions = computed(() => {
   const actions = inactiveStandardOptions.value.map(item => ({
     name: item.name,
     value: String(item.code),
@@ -251,7 +251,7 @@ const addActions = computed(() => { // 添加薪资项操作
     value: 'custom',
   })
   return actions
-})
+}) // 添加薪资项操作
 
 /** 是否为工资项分类 */
 function isCategory(option: SalaryOption) {

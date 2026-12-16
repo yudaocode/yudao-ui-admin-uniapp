@@ -16,7 +16,7 @@ const list = ref<MesWmItemReceiptLineRespVO[]>([])
 const total = ref(0)
 const pagingRef = ref<ZPagingRef<MesWmItemReceiptLineRespVO>>()
 
-/** 查询采购入库记录 */
+/** 加载分页数据 */
 async function queryList(currentPageNo: number, currentPageSize: number) {
   if (!props.vendorId) {
     total.value = 0
@@ -44,7 +44,6 @@ function handleDetail(item: MesWmItemReceiptLineRespVO) {
   uni.navigateTo({ url: `/pages-mes/wm/itemreceipt/detail/index?id=${item.receiptId}` })
 }
 
-/** 监听供应商编号变化 */
 watch(
   () => props.vendorId,
   async () => {

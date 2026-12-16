@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="邮件详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -110,14 +110,14 @@ definePage({
 
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Partial<OaMailMessageRespVO>>({}) // 详情数据
+const detailData = ref<Partial<OaMailMessageRespVO>>({})
 const operating = ref(false) // 远端操作中
 const moreActionVisible = ref(false) // 更多操作菜单
-const moreActions = computed(() => [ // 次要操作集中展示
+const moreActions = computed(() => [
   { name: '回复全部', value: 'replyAll' },
   { name: detailData.value.readStatus ? '标记未读' : '标记已读', value: 'read' },
   { name: '删除', value: 'delete', color: '#f56c6c' },
-])
+]) // 次要操作集中展示
 
 /** 返回上一页 */
 function handleBack() {

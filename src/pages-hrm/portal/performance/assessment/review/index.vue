@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="绩效评分"
       left-arrow placeholder safe-area-inset-top fixed
@@ -270,7 +270,7 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const submitting = ref(false) // 提交中
 const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
 const stageComment = ref('') // 阶段评语
@@ -480,6 +480,7 @@ onMounted(async () => {
   await getDetail()
 })
 
+/** 卸载 */
 onUnmounted(() => {
   if (previewTimer) {
     clearTimeout(previewTimer)

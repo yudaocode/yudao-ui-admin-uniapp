@@ -37,7 +37,7 @@ function toggleSelect(item: ErpSaleOutRespVO) {
   }
 }
 
-/** 查询可选单据列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {

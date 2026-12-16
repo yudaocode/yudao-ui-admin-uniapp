@@ -113,7 +113,7 @@ function getDefaultDetailFormData(): MesWmItemReceiptDetailFormData {
   }
 }
 
-/** 查询入库行列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.receiptId) {
     detailMap.value = {}
@@ -361,7 +361,6 @@ onMounted(() => {
   uni.$on('mes:wm:itemreceipt:reload', reload)
 })
 
-/** 监听入库单编号变化 */
 watch(() => props.receiptId, reload)
 
 /** 卸载 */

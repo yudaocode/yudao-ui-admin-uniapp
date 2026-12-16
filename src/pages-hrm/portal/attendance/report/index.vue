@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="考勤报表"
       left-arrow placeholder safe-area-inset-top fixed
@@ -286,11 +286,11 @@ const leaveList = ref<HrmAttendanceLeaveRespVO[]>([]) // 请假申请列表
 const tabIndex = ref(0) // 当前 tab
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选
 const maxMonth = dayjs().endOf('month').valueOf() // 禁止选择未来月
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'summary', title: '月度概况' },
   { key: 'daily', title: '每日明细' },
   { key: 'leave', title: '我的请假' },
-]
+] // tab 配置
 const dailyStatusOptions = [ // 每日状态筛选
   { label: '全部', value: 'all' },
   { label: '实际出勤', value: 'attendance' },

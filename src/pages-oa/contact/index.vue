@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="通讯录"
       left-arrow placeholder safe-area-inset-top fixed
@@ -43,7 +43,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :show-handle-status="scene === 'received'" @search="handleQuery" @reset="handleReset" />
 
     <!-- 联系人列表 -->
@@ -143,16 +143,16 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const tabs = [ // 类型页签
+const tabs = [
   { value: 'mine', title: '我的联系人' },
   { value: 'received', title: '共享与我' },
   { value: 'sent', title: '我共享的' },
-]
+] // 类型页签
 const tabIndex = ref(0) // 当前页签下标
 const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我 / sent 我共享的
-const list = ref<OaContactRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaContactPageReqVO>({}) // 查询参数
+const list = ref<OaContactRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaContactPageReqVO>({})
 const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
 const categoryId = ref<number | undefined>() // 当前选中的分类编号
 
@@ -161,7 +161,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询联系人列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {
@@ -246,6 +246,7 @@ onMounted(() => {
 })
 
 let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
+
 /** 返回时刷新分类，分类管理页返回后不触发 reload 事件 */
 onShow(() => {
   if (firstShow) {

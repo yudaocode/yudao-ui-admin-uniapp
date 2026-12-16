@@ -130,7 +130,7 @@ function getDefaultDetailFormData(): MesWmProductSalesDetailFormData {
   }
 }
 
-/** 查询出库物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.salesId) {
     detailListMap.value = {}
@@ -405,7 +405,6 @@ onMounted(() => {
   uni.$on('mes:wm:productsales:reload', reload)
 })
 
-/** 监听销售出库和库存模式变化 */
 watch(
   () => [props.salesId, props.stockMode],
   reload,

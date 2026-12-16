@@ -108,12 +108,10 @@ function validate() {
   return true
 }
 
-/** 同步外部明细 */
 watch(() => props.modelValue, (value) => {
   items.value = Array.isArray(value) ? value : []
 }, { immediate: true })
 
-/** 明细变更后回写表单 */
 watch(items, (value) => {
   emit('update:modelValue', value)
 }, { deep: true })

@@ -183,7 +183,7 @@ onMounted(async () => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <scroll-view scroll-y class="min-h-0 w-full flex-1 pb-180rpx">

@@ -71,16 +71,16 @@ const emit = defineEmits<{
 
 const visible = ref(false) // 搜索弹窗显示状态
 const monthVisible = ref(false) // 月份选择器显隐
-const fullAttendanceOptions = [ // 是否全勤选项
+const fullAttendanceOptions = [
   { label: '是', value: true },
   { label: '否', value: false },
-]
-const formData = reactive({ // 搜索表单数据
+] // 是否全勤选项
+const formData = reactive({
   month: Date.now(),
   search: undefined as string | undefined,
   deptId: undefined as number | undefined,
   fullAttendance: undefined as boolean | undefined,
-})
+}) // 搜索表单数据
 
 const monthText = computed(() => formatDate(formData.month, 'YYYY-MM'))
 const placeholder = computed(() => {

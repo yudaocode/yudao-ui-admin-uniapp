@@ -49,7 +49,6 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', item)
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => selectedId.value = value ?? '',

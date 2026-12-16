@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="员工档案"
       left-arrow placeholder safe-area-inset-top fixed
@@ -288,19 +288,19 @@ definePage({
   },
 })
 
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'post', title: '岗位信息' },
   { key: 'basic', title: '基本信息' },
   { key: 'contract', title: '员工合同' },
   { key: 'salary', title: '工资社保' },
   { key: 'file', title: '材料附件' },
   { key: 'log', title: '操作记录' },
-]
+] // tab 配置
 
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<HrmEmployeeRespVO>({ name: '' }) // 详情数据
+const detailData = ref<HrmEmployeeRespVO>({ name: '' })
 const tabIndex = ref(0) // 当前详情分类下标
 const deleting = ref(false) // 删除状态
 const changeActionVisible = ref(false) // 异动菜单

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -79,7 +79,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}节假日`)
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const dateVisible = ref(false) // 日期选择器显隐
-const formData = ref<HrmAttendanceHolidaySaveReqVO>({ // 表单数据
+const formData = ref<HrmAttendanceHolidaySaveReqVO>({
   id: undefined,
   date: undefined,
   type: HrmAttendanceHolidayType.REST,

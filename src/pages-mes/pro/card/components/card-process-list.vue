@@ -72,7 +72,7 @@ function createDefaultFormData(sort: number): Partial<MesProCardProcessSaveReqVO
   }
 }
 
-/** 查询工序记录 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.cardId) {
     total.value = 0

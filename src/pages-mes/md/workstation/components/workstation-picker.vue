@@ -188,7 +188,7 @@ defineExpose({ open, clear: handleClear, selectedItem })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="工作站编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="工作站名称" clearable class="mt-12rpx" />

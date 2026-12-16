@@ -41,7 +41,7 @@ function isSyncable(item: AiDramaTaskRespVO) {
     && (item.status === AiDramaStatusEnum.IN_PROGRESS || item.status === AiDramaStatusEnum.SAVING)
 }
 
-/** 查询任务列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getDramaTaskPage({
@@ -97,7 +97,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <!-- 搜索组件 -->
+  <!-- 搜索 -->
   <TaskSearchForm :models="modelList" @search="handleQuery" @reset="handleReset" />
 
   <!-- 任务列表 -->

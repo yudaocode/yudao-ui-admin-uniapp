@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="薪资档案详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -174,10 +174,10 @@ const employee = ref<Partial<HrmEmployeeRespVO>>({}) // 员工档案
 const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({}) // 薪资档案
 const tabIndex = ref(0) // 当前页签
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>() // 调薪记录
-const tabs = [ // tab 配置
+const tabs = [
   { key: 'salary', title: '薪资档案' },
   { key: 'records', title: '调薪记录' },
-]
+] // tab 配置
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'salary')
 

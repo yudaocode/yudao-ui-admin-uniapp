@@ -152,7 +152,7 @@ defineExpose({ open })
         <view class="w-96rpx" />
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="keyword" placeholder="搜索科目编码 / 名称" clearable />
       </view>

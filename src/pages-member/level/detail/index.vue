@@ -82,7 +82,7 @@ onMounted(getDetail)
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员等级详情"
       left-arrow placeholder safe-area-inset-top fixed

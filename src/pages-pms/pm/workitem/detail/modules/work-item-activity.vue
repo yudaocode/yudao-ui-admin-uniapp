@@ -17,7 +17,6 @@ async function getList() {
   activityList.value = await getWorkItemActivityList(props.workItemId)
 }
 
-/** 工作项变化时刷新动态 */
 watch(() => props.workItemId, getList, { immediate: true })
 
 defineExpose({ reload: getList })

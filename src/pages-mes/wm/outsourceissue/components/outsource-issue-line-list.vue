@@ -111,7 +111,7 @@ function getDefaultDetailFormData(): MesWmOutsourceIssueDetailFormData {
   }
 }
 
-/** 查询发料物料列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.issueId) {
     detailListMap.value = {}
@@ -360,7 +360,6 @@ onMounted(() => {
   uni.$on('mes:wm:outsourceissue:reload', reload)
 })
 
-/** 监听外协发料和库存模式变化 */
 watch(
   () => [props.issueId, props.stockMode],
   reload,

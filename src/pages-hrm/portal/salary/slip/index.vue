@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的工资条"
       left-arrow placeholder safe-area-inset-top fixed
@@ -8,7 +8,7 @@
     />
 
     <template v-if="accessible">
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <SearchForm @search="handleQuery" @reset="handleReset" />
 
       <!-- 工资条列表 -->
@@ -75,7 +75,7 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const list = ref<HrmPortalSalarySlipRespVO[]>([]) // 工资条列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const queryParams = ref<Record<string, any>>({
   sort: HrmSalarySlipSort.RECENT_SEND,
 }) // 查询参数
@@ -102,7 +102,7 @@ function buildListParams(): HrmPortalSalarySlipListReqVO {
   return params
 }
 
-/** 查询工资条列表 */
+/** 加载分页数据 */
 async function queryList() {
   try {
     const data = (await getSalarySlipList(buildListParams())) || []

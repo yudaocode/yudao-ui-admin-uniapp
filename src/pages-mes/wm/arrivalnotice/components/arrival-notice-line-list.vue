@@ -57,7 +57,7 @@ function getDefaultFormData(): MesWmArrivalNoticeLineFormData {
   }
 }
 
-/** 查询物料行列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.noticeId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -162,7 +162,6 @@ onMounted(() => {
   uni.$on('mes:wm:arrivalnotice:reload', reload)
 })
 
-/** 监听到货通知编号变化 */
 watch(() => props.noticeId, reload)
 
 /** 卸载 */

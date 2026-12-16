@@ -113,7 +113,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="打印模板"
       left-arrow placeholder safe-area-inset-top fixed
@@ -135,7 +135,7 @@ onUnload(() => {
     </view>
 
     <template v-else>
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <SearchForm @search="handleQuery" @reset="handleReset" />
 
       <!-- 模板列表 -->

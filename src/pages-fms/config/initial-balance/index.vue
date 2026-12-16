@@ -406,7 +406,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="初始余额"
       left-arrow placeholder safe-area-inset-top fixed

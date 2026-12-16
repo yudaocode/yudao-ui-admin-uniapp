@@ -111,7 +111,7 @@ function getDefaultDetailFormData(): MesWmReturnSalesDetailFormData {
   }
 }
 
-/** 加载退货行列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.returnId) {
     detailListMap.value = {}
@@ -390,7 +390,6 @@ onMounted(() => {
   uni.$on('mes:wm:returnsales:reload', reload)
 })
 
-/** 监听销售退货编号变化 */
 watch(
   () => props.returnId,
   () => {
@@ -654,7 +653,7 @@ onUnmounted(() => {
           确定
         </wd-button>
       </view>
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="batchQueryParams.code" placeholder="批次号" clearable />
         <view class="mt-16rpx flex gap-16rpx">

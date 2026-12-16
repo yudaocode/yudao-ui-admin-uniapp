@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="社保管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 月度社保表列表 -->
@@ -102,8 +102,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<HrmInsuranceMonthRecordRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<HrmInsuranceMonthRecordRespVO[]>([])
+const pagingRef = ref<any>()
 const createLoading = ref(false) // 新建次月加载中
 const queryYear = ref(new Date().getFullYear()) // 查询年份
 const yearInited = ref(false) // 是否已按最近月表初始化年份
@@ -115,7 +115,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询月度社保表列表 */
+/** 加载分页数据 */
 async function queryList() {
   try {
     latestRecord.value = await getLastInsuranceMonthRecord()

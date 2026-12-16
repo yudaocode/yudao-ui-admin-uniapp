@@ -114,7 +114,7 @@ async function initUser() {
   }
 }
 
-/** 分页加载消息 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   const isFirstPage = pageNo === 1
   let querySucceeded = false
@@ -346,7 +346,7 @@ onMounted(async () => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="粉丝消息"
       left-arrow placeholder safe-area-inset-top fixed

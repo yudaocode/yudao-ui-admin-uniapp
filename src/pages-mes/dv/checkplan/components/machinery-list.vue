@@ -130,7 +130,6 @@ async function handleDelete(item: MesDvCheckPlanMachineryRespVO) {
   }
 }
 
-/** 监听方案编号变化 */
 watch(
   () => props.planId,
   () => {

@@ -24,7 +24,7 @@ const list = ref<CrmFollowUpRecordRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CrmFollowUpRecordRespVO>>()
 const deletingId = ref<number>()
 
-/** 加载跟进记录分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.bizId || !props.bizType) {
     pagingRef.value?.complete([])

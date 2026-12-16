@@ -44,7 +44,6 @@ function handleRefresh() {
   pagingRef.value?.reload()
 }
 
-/** 监听钱包变化，重新加载列表 */
 watch(
   () => props.walletId,
   () => handleRefresh(),

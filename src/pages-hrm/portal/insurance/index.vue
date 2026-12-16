@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的社保"
       left-arrow placeholder safe-area-inset-top fixed
@@ -8,7 +8,7 @@
     />
 
     <template v-if="accessible">
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <SearchForm
         :year="queryYear"
         :first-year="firstYear"
@@ -94,7 +94,7 @@ definePage({
 const accessible = ref(false) // 是否可访问
 const list = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 当前年份列表
 const allRecords = ref<HrmPortalInsuranceRecordRespVO[]>([]) // 全部参保记录
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const queryYear = ref(new Date().getFullYear()) // 查询年份
 const firstYear = ref<number>() // 首个参保年份
 const yearInited = ref(false) // 是否已按最近记录初始化年份
@@ -125,7 +125,7 @@ function loadRecords() {
   pagingRef.value?.completeByTotal(list.value, list.value.length)
 }
 
-/** 查询社保记录列表 */
+/** 加载分页数据 */
 async function queryList() {
   try {
     allRecords.value = (await getPortalInsuranceRecordList()) || []

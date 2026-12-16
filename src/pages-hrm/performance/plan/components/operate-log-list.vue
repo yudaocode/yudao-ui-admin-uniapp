@@ -50,9 +50,9 @@ const props = defineProps<{
 }>()
 
 const list = ref<HrmOperateLogRespVO[]>([]) // 操作日志
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 
-/** 查询操作日志 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.bizId || !props.bizType) {
     pagingRef.value?.complete([])

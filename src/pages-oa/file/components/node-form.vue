@@ -100,7 +100,7 @@ const formSchema = createFormSchema({
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
 const directoryList = ref<OaFileNodeRespVO[]>([]) // 可移动的目录列表
-const flatDirectoryList = computed(() => { // 平铺的目录树，携带层级缩进
+const flatDirectoryList = computed(() => {
   const result: (OaFileNodeRespVO & { depth: number })[] = []
   const walk = (parentId: number, depth: number) => {
     directoryList.value
@@ -114,7 +114,7 @@ const flatDirectoryList = computed(() => { // 平铺的目录树，携带层级�
   result.push({ id: OA_FILE_PARENT_ID_ROOT, name: '我的文件', depth: 0 } as OaFileNodeRespVO & { depth: number })
   walk(OA_FILE_PARENT_ID_ROOT, 1)
   return result
-})
+}) // 平铺的目录树，携带层级缩进
 const parentName = computed(() =>
   flatDirectoryList.value.find(item => item.id === formData.value.parentId)?.name || '') // 目标目录名称
 

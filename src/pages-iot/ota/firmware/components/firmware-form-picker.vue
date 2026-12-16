@@ -104,7 +104,6 @@ function format(value?: number) {
 
 defineExpose({ format })
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveFirmware(value),

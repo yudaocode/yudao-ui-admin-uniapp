@@ -211,20 +211,20 @@ const filterText = ref('') // 树过滤关键字
 const draftCheckedKeys = ref<Set<TreeSelectValue>>(new Set()) // 复选草稿值
 const expandedKeys = ref<Set<TreeSelectValue>>(new Set()) // 展开的节点
 
-const fieldNames = computed(() => { // 字段映射配置
+const fieldNames = computed(() => {
   return {
     children: componentProps.props?.children || 'children',
     disabled: componentProps.props?.disabled || 'disabled',
     label: componentProps.props?.label || 'name',
     value: componentProps.props?.value || componentProps.valueKey || componentProps.nodeKey || 'id',
   }
-})
+}) // 字段映射配置
 const isCheckboxMode = computed(() => componentProps.multiple || componentProps.showCheckbox) // 是否复选模式
 const popupTitle = computed(() => componentProps.title || componentProps.label || componentProps.placeholder) // 弹窗标题
 const singleValue = computed(() => normalizeSingleValue(componentProps.modelValue)) // 单选值
 const flatNodes = computed(() => flattenTree(componentProps.data)) // 扁平节点列表
 const nodeMap = computed(() => new Map(flatNodes.value.map(item => [String(item.value), item]))) // 节点索引
-const visibleNodes = computed(() => { // 当前可见节点
+const visibleNodes = computed(() => {
   if (filterText.value) {
     return flatNodes.value.filter(item => matchesFilter(item))
   }
@@ -235,21 +235,21 @@ const visibleNodes = computed(() => { // 当前可见节点
     const parent = getNode(item.parentValue)
     return parent ? isAncestorExpanded(item) : true
   })
-})
-const displayValue = computed(() => { // 入口展示文案
+}) // 当前可见节点
+const displayValue = computed(() => {
   if (isCheckboxMode.value) {
     return formatMultipleValue(componentProps.modelValue)
   }
   return formatSingleValue(componentProps.modelValue)
-})
-const allChecked = computed(() => { // 是否已全选
+}) // 入口展示文案
+const allChecked = computed(() => {
   const selectableValues = flatNodes.value.filter(item => !item.disabled).map(item => item.value)
   return selectableValues.length > 0 && selectableValues.every(value => getCheckState(value).checked)
-})
-const allExpanded = computed(() => { // 是否已全部展开
+}) // 是否已全选
+const allExpanded = computed(() => {
   const expandableValues = flatNodes.value.filter(item => item.hasChildren).map(item => item.value)
   return expandableValues.length > 0 && expandableValues.every(value => expandedKeys.value.has(value))
-})
+}) // 是否已全部展开
 
 watch(visible, (value) => {
   if (value) {

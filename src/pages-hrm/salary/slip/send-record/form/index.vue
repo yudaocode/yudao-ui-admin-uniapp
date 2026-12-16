@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="发送工资条"
       left-arrow placeholder safe-area-inset-top fixed
@@ -106,15 +106,15 @@ definePage({
 
 const toast = useToast()
 const list = ref<HrmSalarySlipSendEmployeeRespVO[]>([]) // 待发员工
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const formLoading = ref(false) // 提交中
 const templates = ref<HrmSalarySlipTemplateRespVO[]>([]) // 模板列表
 const templateId = ref<number>() // 选中模板
 const hideEmpty = ref(true) // 隐藏空工资项
 const selectedIds = ref<number[]>([]) // 已选员工
-const queryParams = ref({ // 待发筛选，默认未发送
+const queryParams = ref({
   sent: false as boolean | undefined,
-})
+}) // 待发筛选，默认未发送
 
 const templateColumns = computed(() =>
   templates.value.map(item => ({ label: item.name, value: item.id! })),
@@ -128,7 +128,7 @@ function handleBack() {
   navigateBackPlus('/pages-hrm/salary/month-record/index')
 }
 
-/** 查询待发员工 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   const monthRecordId = parseId(props.monthRecordId)
   if (!monthRecordId) {

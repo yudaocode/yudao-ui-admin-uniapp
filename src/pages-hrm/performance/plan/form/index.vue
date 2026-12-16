@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -99,7 +99,7 @@ definePage({
 const toast = useToast()
 const formRef = ref<any>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>>(createDefaultFormData())
 const assessmentTemplates = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 考核模板
 const resultTemplates = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果模板
 const customDateRange = ref<[string | undefined, string | undefined]>([undefined, undefined]) // 自定义日期
@@ -111,12 +111,12 @@ const title = computed(() => {
   }
   return `${viewMode.value ? '查看' : '编辑'} KPI 考核`
 })
-const planEditable = computed(() => { // 是否可编辑
+const planEditable = computed(() => {
   return !viewMode.value
     && (!formData.value.status
       || formData.value.status === HrmPerformancePlanStatus.DRAFT
       || formData.value.status === HrmPerformancePlanStatus.NOT_STARTED)
-})
+}) // 是否可编辑
 
 const formSchema = createFormSchema({
   name: [{ required: true, message: '考核计划名称不能为空' }],

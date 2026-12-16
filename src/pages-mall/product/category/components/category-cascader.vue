@@ -69,6 +69,7 @@ watch(() => props.modelValue, (val) => {
   innerValue.value = val
 })
 
+/** 初始化 */
 onMounted(loadCategories)
 </script>
 

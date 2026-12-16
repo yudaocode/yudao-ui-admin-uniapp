@@ -185,6 +185,8 @@ function init() {
 watch(type, () => {
   init()
 })
+
+/** 初始化 */
 onMounted(() => {
   // 禁止拖拽
   init()
@@ -195,6 +197,8 @@ onMounted(() => {
     return false
   }
 })
+
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true
   timers.forEach(timer => clearTimeout(timer))

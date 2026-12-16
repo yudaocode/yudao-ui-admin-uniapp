@@ -86,10 +86,10 @@ let unmounted = false // 是否已卸载
 let initing = false // 图表初始化状态
 let renderPending = false // 初始化期间是否有新的渲染请求
 
-const containerStyle = computed(() => { // 容器尺寸
+const containerStyle = computed(() => {
   const height = typeof props.height === 'number' ? `${props.height}rpx` : props.height
   return { height }
-})
+}) // 容器尺寸
 
 /** 图表实例是否可操作 */
 function canUseChart() {
@@ -189,6 +189,7 @@ watch(
   { deep: true },
 )
 
+/** 初始化 */
 onMounted(() => {
   unmounted = false
   initing = false
@@ -196,6 +197,7 @@ onMounted(() => {
   scheduleRender()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true
   renderPending = false

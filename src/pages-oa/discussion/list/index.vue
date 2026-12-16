@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="讨论区列表"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm show-user @search="handleQuery" @reset="handleReset" />
 
     <!-- 讨论列表 -->
@@ -66,16 +66,16 @@ definePage({
   },
 })
 
-const list = ref<OaDiscussionRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<OaDiscussionPageReqVO>({}) // 查询参数
+const list = ref<OaDiscussionRespVO[]>([])
+const pagingRef = ref<any>()
+const queryParams = ref<OaDiscussionPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询讨论列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {

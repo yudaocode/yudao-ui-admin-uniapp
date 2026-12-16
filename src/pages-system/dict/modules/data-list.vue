@@ -102,7 +102,7 @@ onUnmounted(() => {
 
 <template>
   <view class="h-full min-h-0 flex flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <DataSearchForm :dict-type="dictType" @search="handleQuery" @reset="handleReset" />
 
     <!-- 列表 -->

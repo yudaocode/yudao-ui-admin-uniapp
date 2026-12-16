@@ -46,12 +46,12 @@ const emit = defineEmits<{
 }>()
 
 const placeholder = computed(() => getPlaceholder(props.rule, '请选择')) // 占位文案
-const isMultiple = computed(() => { // 是否多选
+const isMultiple = computed(() => {
   return props.rule.type === 'treeSelectMultiple'
     || !!props.rule.props?.multiple
     || !!props.rule.props?.showCheckbox
     || props.rule.props?.mode === 'multiple'
-})
+}) // 是否多选
 const checkStrictly = computed(() => props.rule.props?.checkStrictly !== false) // 是否父子不联动
 const treeOptions = computed(() => getTreeData()) // 树形选项
 const treeProps = computed(() => getFieldNames()) // 树字段映射

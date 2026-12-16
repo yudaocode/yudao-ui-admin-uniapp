@@ -16,7 +16,7 @@ const list = ref<AiDramaProjectRespVO[]>([])
 const pagingRef = ref<any>()
 const name = ref('') // 项目名称搜索
 
-/** 查询项目列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getDramaProjectMyPage({ pageNo, pageSize, name: name.value || undefined })

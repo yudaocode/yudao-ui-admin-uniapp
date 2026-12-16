@@ -389,7 +389,6 @@ function getResourceLabel(type: ResourceType, row: ResourceRow) {
   return ''
 }
 
-/** 监听工作站编号变化 */
 watch(() => [props.workstationId, props.resourceType], loadList, { immediate: true })
 
 /** 监听刷新事件 */

@@ -33,7 +33,6 @@ async function getList() {
   }
 }
 
-/** 监听工单变化 */
 watch(() => props.workOrderId, () => getList())
 
 /** 监听刷新事件 */

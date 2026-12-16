@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="计薪设置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -124,11 +124,11 @@ const formLoading = ref(false) // 表单提交状态
 const initialized = ref(false) // 是否已完成计薪初始化
 const monthVisible = ref(false) // 月份选择器显隐
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<SalaryConfigFormData>(createDefaultFormData()) // 表单数据
-const socialSecurityMonthTypeColumns = HrmSalarySocialSecurityMonthTypeOptions.map(item => ({ // 对应社保自然月选项
+const formData = ref<SalaryConfigFormData>(createDefaultFormData())
+const socialSecurityMonthTypeColumns = HrmSalarySocialSecurityMonthTypeOptions.map(item => ({
   label: item.label,
   value: item.value,
-}))
+})) // 对应社保自然月选项
 
 const cycleEndDay = computed(() => formData.value.cycleStartDay === 1 ? 31 : formData.value.cycleStartDay - 1) // 工资周期结束日
 

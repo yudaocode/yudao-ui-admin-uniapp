@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员统计"
       left-arrow placeholder safe-area-inset-top fixed
@@ -12,7 +12,7 @@
         <!-- 会员累计 -->
         <SummaryGrid class="mb-24rpx" :items="summaryItems" />
 
-        <!-- 搜索组件 -->
+        <!-- 搜索 -->
         <SearchForm
           class="mb-24rpx"
           :initial-start-time="defaultStartTime"

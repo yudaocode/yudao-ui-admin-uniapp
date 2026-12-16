@@ -134,6 +134,8 @@ function init() {
     emit('ready', proxy)
   })
 }
+
+/** 初始化 */
 onMounted(() => {
   // 禁止拖拽
   init()

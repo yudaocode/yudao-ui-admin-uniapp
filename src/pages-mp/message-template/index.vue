@@ -104,7 +104,7 @@ async function handleDelete(item: MpMessageTemplateRespVO) {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="公众号消息模板"
       left-arrow placeholder safe-area-inset-top fixed

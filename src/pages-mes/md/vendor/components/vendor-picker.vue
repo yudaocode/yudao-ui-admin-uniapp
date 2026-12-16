@@ -140,7 +140,7 @@ defineExpose({ open })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="供应商编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="供应商名称" clearable class="mt-12rpx" />

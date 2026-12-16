@@ -63,7 +63,6 @@ function handleDetail(item: AfterSaleRespPageItemVO) {
   })
 }
 
-/** 监听会员变化，重新加载列表 */
 watch(
   () => props.userId,
   () => handleRefresh(),
@@ -72,7 +71,7 @@ watch(
 
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <AfterSaleSearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 售后记录列表 -->

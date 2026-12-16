@@ -30,7 +30,6 @@ async function loadList() {
   }
 }
 
-/** 监听批次和方向变化 */
 watch(
   () => [props.batchCode, props.direction],
   () => loadList(),

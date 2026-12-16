@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -112,11 +112,11 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}计税规则`)
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<HrmSalaryTaxRuleSaveReqVO>(createDefaultFormData()) // 表单数据
-const cycleTypeColumns = HrmSalaryTaxCycleTypeOptions.map(item => ({ // 计税周期选项
+const formData = ref<HrmSalaryTaxRuleSaveReqVO>(createDefaultFormData())
+const cycleTypeColumns = HrmSalaryTaxCycleTypeOptions.map(item => ({
   label: item.label,
   value: item.value,
-}))
+})) // 计税周期选项
 const formSchema = createFormSchema({
   name: [{ required: true, message: '方案名称不能为空' }],
   type: [{ required: true, message: '个税类型不能为空' }],

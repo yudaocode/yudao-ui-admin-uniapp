@@ -14,7 +14,7 @@ const list = ref<MesMdWorkstationRespVO[]>([])
 const total = ref(0)
 const pagingRef = ref<ZPagingRef<MesMdWorkstationRespVO>>()
 
-/** 查询工作站列表 */
+/** 加载分页数据 */
 async function queryList(currentPageNo: number, currentPageSize: number) {
   if (!props.workshopId) {
     total.value = 0
@@ -42,7 +42,6 @@ function handleDetail(item: MesMdWorkstationRespVO) {
   uni.navigateTo({ url: `/pages-mes/md/workstation/detail/index?id=${item.id}` })
 }
 
-/** 监听车间编号变化 */
 watch(
   () => props.workshopId,
   async () => {

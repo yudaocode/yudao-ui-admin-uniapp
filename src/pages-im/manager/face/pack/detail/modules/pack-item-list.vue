@@ -17,7 +17,7 @@ const list = ref<ImFacePackItemRespVO[]>([])
 const pagingRef = ref<ZPagingRef<ImFacePackItemRespVO>>()
 const total = ref(0)
 
-/** 查询表情列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.packId) {
     pagingRef.value?.completeByTotal([], 0)

@@ -106,7 +106,7 @@ const emit = defineEmits<{
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<AssessmentQuota>(createDefaultQuota()) // 表单数据
+const formData = ref<AssessmentQuota>(createDefaultQuota())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '指标名称不能为空' }],
   standard: [{ required: true, message: '考核标准不能为空' }],
@@ -118,10 +118,10 @@ const formSchema = createFormSchema({
   }],
 })
 const title = computed(() => editing.value ? '编辑考核指标' : '新增考核指标')
-const scoreTypeColumns = [ // 评分方式选项
+const scoreTypeColumns = [
   { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
   { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },
-]
+] // 评分方式选项
 
 /** 打开弹窗 */
 function open(quota?: AssessmentQuota) {

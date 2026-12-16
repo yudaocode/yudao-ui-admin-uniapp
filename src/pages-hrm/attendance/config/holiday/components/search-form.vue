@@ -46,10 +46,10 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({ // 搜索表单数据
+const formData = reactive({
   date: [undefined, undefined] as [any, any],
   type: undefined as number | undefined,
-})
+}) // 搜索表单数据
 
 const placeholder = computed(() => {
   const conditions: string[] = []

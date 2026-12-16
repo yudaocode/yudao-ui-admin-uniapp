@@ -29,7 +29,6 @@ const selectedLabel = computed(() => {
     .join('、')
 })
 
-/** 同步外部绑定的岗位编号 */
 watch(
   () => props.modelValue,
   (val) => {

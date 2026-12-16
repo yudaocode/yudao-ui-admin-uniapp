@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="navbarTitle"
       left-arrow placeholder safe-area-inset-top fixed
@@ -30,7 +30,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchEmployeeForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 考核记录列表 -->
@@ -147,8 +147,8 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const list = ref<PerformanceAssessment[]>([]) // 归档考核列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<HrmPerformanceArchivePageReqVO>({}) // 查询参数
+const pagingRef = ref<any>()
+const queryParams = ref<HrmPerformanceArchivePageReqVO>({})
 const selectedIds = ref<number[]>([]) // 选中的考核编号
 const canSelect = computed(() => hasAccessByCodes(['hrm:performance:archive:delete'])) // 可批量删除
 const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
@@ -156,9 +156,9 @@ const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
   employeeName: '',
   assessmentCount: 0,
 }) // 员工摘要
-const navbarTitle = computed(() => { // 导航标题
+const navbarTitle = computed(() => {
   return employee.value.employeeName ? `${employee.value.employeeName}的绩效档案` : '员工绩效档案'
-})
+}) // 导航标题
 
 /** 返回上一页 */
 function handleBack() {
@@ -200,7 +200,7 @@ function syncEmployee(rows: PerformanceAssessment[], count: number) {
   }
 }
 
-/** 查询员工归档考核 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   const employeeId = parseId(props.employeeId)
   if (!employeeId) {

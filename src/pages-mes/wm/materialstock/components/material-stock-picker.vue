@@ -193,7 +193,7 @@ defineExpose({
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.batchCode" placeholder="批次号" clearable />
         <view class="mt-16rpx flex gap-16rpx">

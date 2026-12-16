@@ -174,7 +174,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的知识库"
       right-text="市场"
@@ -183,7 +183,7 @@ onUnload(() => {
       @click-right="handleMarket"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 知识库列表 -->

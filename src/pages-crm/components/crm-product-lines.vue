@@ -62,7 +62,6 @@ watch(
   { deep: true, immediate: true },
 )
 
-/** 折扣变化时通知金额变化 */
 watch(
   () => props.discountPercent,
   () => {

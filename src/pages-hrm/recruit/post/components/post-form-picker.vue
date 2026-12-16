@@ -56,7 +56,7 @@ function buildPickerLabel(item: HrmRecruitPostRespVO) {
   return item.deptName ? `${item.postName}（${item.deptName}）` : item.postName
 }
 
-const options = computed<RecruitPostOption[]>(() => { // 补回当前停招值
+const options = computed<RecruitPostOption[]>(() => {
   const list = postList.value.filter(item => item.id != null)
   const current = selectedPost.value
   const rows = current?.id != null && !list.some(item => item.id === current.id)
@@ -66,7 +66,7 @@ const options = computed<RecruitPostOption[]>(() => { // 补回当前停招值
     ...item,
     pickerLabel: buildPickerLabel(item),
   }))
-})
+}) // 补回当前停招值
 
 /** 加载招聘职位选项 */
 async function loadOptions() {

@@ -72,7 +72,6 @@ async function handleDelete(item: CouponPageItemRespVO) {
   } catch {}
 }
 
-/** 监听会员变化，重新加载列表 */
 watch(
   () => props.userId,
   () => handleRefresh(),
@@ -91,7 +90,7 @@ onUnmounted(() => {
 
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <CouponSearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 优惠券列表 -->

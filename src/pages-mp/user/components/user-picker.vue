@@ -130,7 +130,7 @@ defineExpose({ open })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.openid" placeholder="用户标识" clearable />
         <wd-input v-model="queryParams.nickname" placeholder="用户昵称" clearable class="mt-12rpx" />

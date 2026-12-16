@@ -86,7 +86,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="短剧项目详情"
       left-arrow placeholder safe-area-inset-top fixed

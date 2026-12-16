@@ -58,10 +58,10 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
-const statusOptions = [ // 模板状态选项：0 正常 1 停用
+const statusOptions = [
   { label: '正常', value: 0 },
   { label: '停用', value: 1 },
-]
+] // 模板状态选项：0 正常 1 停用
 const formData = reactive({
   name: undefined as string | undefined,
   status: undefined as number | undefined,

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="IM 统计"
       left-arrow placeholder safe-area-inset-top fixed
@@ -468,6 +468,7 @@ function loadData() {
   loadGroupSize()
 }
 
+/** 初始化 */
 onShow(() => {
   loadData()
 })

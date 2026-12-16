@@ -59,12 +59,12 @@ const dialog = useDialog()
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
-const cleanStatuses: number[] = [ // 允许一键清理的候选人状态
+const cleanStatuses: number[] = [
   HrmRecruitCandidateStatus.NEW,
   HrmRecruitCandidateStatus.PRIMARY_PASS,
   HrmRecruitCandidateStatus.INTERVIEW,
   HrmRecruitCandidateStatus.INTERVIEW_PASS,
-]
+] // 允许一键清理的候选人状态
 const dayOptions = [3, 5, 7, 15, 30, 45].map(days => ({
   label: `${days} 天`,
   value: days,

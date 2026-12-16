@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="monthRecord.title || '月度社保详情'"
       left-arrow placeholder safe-area-inset-top fixed
@@ -47,7 +47,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <view class="mt-16rpx">
       <SearchEmployeeForm @search="handleQuery" @reset="handleReset" />
     </view>
@@ -226,23 +226,23 @@ const toast = useToast()
 const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({}) // 月度社保表
 const latestRecordId = ref<number>() // 最近月度社保表编号
 const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const tabIndex = ref(0) // 当前 tab
 const selectedIds = ref<number[]>([]) // 选中的员工月度社保编号
 const batchActionVisible = ref(false) // 批量操作菜单
 const deleting = ref(false) // 删除中
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const queryParams = ref<Record<string, any>>({})
 const addEmployeeFormRef = ref<InstanceType<typeof AddEmployeeForm>>() // 添加参保
 const batchFormRef = ref<InstanceType<typeof BatchEmployeeForm>>() // 批量调整
 
 const editable = computed(() => monthRecord.value.status === HrmInsuranceMonthStatus.UNARCHIVED)
-const canDelete = computed(() => { // 仅最近未归档月表可删
+const canDelete = computed(() => {
   return !!props.id
     && parseId(props.id) === latestRecordId.value
     && editable.value
     && hasAccessByCodes(['hrm:insurance:month-record:delete'])
-})
-const statusTabs = computed(() => [ // 参保状态页签
+}) // 仅最近未归档月表可删
+const statusTabs = computed(() => [
   {
     label: '正常参保',
     value: HrmInsuranceEmployeeStatus.NORMAL,
@@ -253,7 +253,7 @@ const statusTabs = computed(() => [ // 参保状态页签
     value: HrmInsuranceEmployeeStatus.STOPPED,
     count: monthRecord.value.stoppedEmployeeCount ?? 0,
   },
-])
+]) // 参保状态页签
 const activeStatus = computed(() => statusTabs.value[tabIndex.value]?.value ?? HrmInsuranceEmployeeStatus.NORMAL)
 const showBatchBar = computed(() => // 未归档且有更新权限时可批量
   editable.value && hasAccessByCodes(['hrm:insurance:month-record:update']),
@@ -328,7 +328,7 @@ async function handleDelete() {
   }
 }
 
-/** 查询员工月度社保列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.id) {
     pagingRef.value?.completeByTotal([], 0)

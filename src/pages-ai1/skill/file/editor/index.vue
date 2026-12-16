@@ -126,7 +126,7 @@ onMounted(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="isReadonly ? '文件查看' : '文件编辑'"
       left-arrow placeholder safe-area-inset-top fixed

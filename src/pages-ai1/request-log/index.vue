@@ -86,14 +86,14 @@ function getUserName(item: AiRequestLogRespVO) {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="请求日志"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :disabled="querying" @search="handleQuery" @reset="handleReset" />
 
     <!-- 请求日志列表 -->

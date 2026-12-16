@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="员工管理"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 员工状态 tab -->
@@ -136,7 +136,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>() // 分页组件引用
+const pagingRef = ref<any>()
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME)) // 当前状态页签
 const entryTotal = ref(0) // 本月入职筛选结果总数
@@ -144,7 +144,7 @@ const queryParams = ref<HrmEmployeePageReqVO>({
   statusCategory: HrmEmployeeStatusTab.FULL_TIME,
 }) // 查询参数
 
-const statusItems = [ // 员工状态页签
+const statusItems = [
   { status: HrmEmployeeStatusTab.ACTIVE, label: '在职' },
   { status: HrmEmployeeStatusTab.FULL_TIME, label: '全职' },
   { status: HrmEmployeeStatus.INTERN, label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.INTERN) || '实习' },
@@ -158,7 +158,7 @@ const statusItems = [ // 员工状态页签
   { status: HrmEmployeeStatusTab.PENDING_ENTRY, label: '待入职' },
   { status: HrmEmployeeStatusTab.PENDING_LEAVE, label: '待离职' },
   { status: HrmEmployeeStatusTab.LEFT, label: '已离职' },
-]
+] // 员工状态页签
 
 const statusTabs = computed(() => {
   const items = statusItems.map(item => ({
@@ -177,7 +177,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询员工列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const [data] = await Promise.all([

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="新增薪资项"
       left-arrow placeholder safe-area-inset-top fixed
@@ -70,7 +70,7 @@ const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
 const categoryName = ref('') // 分类名称
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<HrmSalaryOptionSaveReqVO>({ // 表单数据
+const formData = ref<HrmSalaryOptionSaveReqVO>({
   parentCode: undefined,
   name: '',
   remark: '',
@@ -80,9 +80,9 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '工资项名称不能为空' }],
 })
 
-const parentCodeValue = computed(() => { // 分类编码
+const parentCodeValue = computed(() => {
   return props.parentCode ? Number(props.parentCode) : undefined
-})
+}) // 分类编码
 
 /** 返回上一页 */
 function handleBack() {

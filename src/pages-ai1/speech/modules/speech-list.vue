@@ -36,7 +36,7 @@ let audio: UniApp.InnerAudioContext | undefined
 let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 上一轮未结束时不再发起
 
-/** 查询我的语音 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getSpeechMyPage({ pageNo, pageSize })

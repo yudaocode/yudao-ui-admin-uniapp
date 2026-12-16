@@ -152,7 +152,6 @@ async function handlePreviewMembers(item: MesCalPlanTeamRespVO) {
   }
 }
 
-/** 监听计划编号变化 */
 watch(
   () => props.planId,
   () => getList(),

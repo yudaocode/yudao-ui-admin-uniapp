@@ -177,7 +177,6 @@ async function handleDelete(item: MesProRouteProductBomRespVO) {
   await getList()
 }
 
-/** 监听路线和产品变化 */
 watch(() => [props.routeId, props.productId], async () => {
   activeProcessId.value = undefined
   await loadProcessList()

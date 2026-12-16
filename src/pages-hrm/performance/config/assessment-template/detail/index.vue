@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="考核指标模板详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -158,7 +158,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({ // 详情数据
+const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({
   name: '',
   scoreCalculation: HrmPerformanceScoreCalculation.WEIGHTED,
   upperLimitType: HrmPerformanceUpperLimitType.UNIFIED,
@@ -166,18 +166,18 @@ const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({ // 详情数据
   dimensions: [],
 })
 const deleting = ref(false) // 删除中
-const quotaCount = computed(() => { // 指标数量兜底
+const quotaCount = computed(() => {
   return (detailData.value.dimensions || []).reduce(
     (total, dimension) => total + (dimension.quotas?.length || 0),
     0,
   )
-})
-const hasFooter = computed(() => { // 底部操作区
+}) // 指标数量兜底
+const hasFooter = computed(() => {
   return hasAccessByCodes([
     'hrm:performance:assessment-template:update',
     'hrm:performance:assessment-template:delete',
   ])
-})
+}) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {

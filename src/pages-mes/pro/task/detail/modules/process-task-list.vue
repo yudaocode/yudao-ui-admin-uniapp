@@ -117,7 +117,6 @@ async function handleDelete(item: MesProTaskRespVO) {
   emit('reload')
 }
 
-/** 监听工序变化 */
 watch(() => props.process.processId, () => getList())
 
 /** 初始化 */

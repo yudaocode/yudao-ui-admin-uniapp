@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="编辑我的档案"
       left-arrow placeholder safe-area-inset-top fixed
@@ -124,7 +124,7 @@ const formRef = ref<any>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
 const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
-const formData = ref<HrmPortalEmployeeUpdateReqVO>({}) // 表单数据
+const formData = ref<HrmPortalEmployeeUpdateReqVO>({})
 
 const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
   label: item.label,

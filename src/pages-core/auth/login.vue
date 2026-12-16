@@ -126,7 +126,7 @@ const formData = reactive({
 const socialBindingContext = ref<SocialLoginBindingContext>() // 待绑定的三方授权上下文
 const socialLoginLoading = ref(false) // 三方登录进行状态
 const authLoading = computed(() => loading.value || socialLoginLoading.value) // 任一登录流程进行状态
-const socialAuth = computed(() => { // 待绑定的三方授权参数
+const socialAuth = computed(() => {
   const context = socialBindingContext.value
   return context
     ? {
@@ -135,7 +135,7 @@ const socialAuth = computed(() => { // 待绑定的三方授权参数
         socialState: context.socialState,
       }
     : undefined
-})
+}) // 待绑定的三方授权参数
 
 /** 获取验证码 */
 async function getCode() {

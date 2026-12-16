@@ -10,7 +10,7 @@ import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 const list = ref<AiMindMapRespVO[]>([])
 const pagingRef = ref<any>()
 
-/** 查询思维导图记录 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getMindMapPage({ pageNo, pageSize })

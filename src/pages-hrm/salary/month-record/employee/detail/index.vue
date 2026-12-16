@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="员工工资明细"
       left-arrow placeholder safe-area-inset-top fixed
@@ -95,13 +95,13 @@ const detailData = ref<HrmSalaryMonthEmployeeRecordRespVO>({}) // 员工工资
 const optionNameMap = ref<Record<number, string>>({}) // 薪资项名称
 const monthWritable = ref(false) // 月表是否可写
 
-const canEdit = computed(() => { // 是否可编辑
+const canEdit = computed(() => {
   return monthWritable.value
     && props.writable
     && hasAccessByCodes(['hrm:salary:month-record:update'])
-})
+}) // 是否可编辑
 
-const displayOptions = computed(() => { // 工资项展示列表
+const displayOptions = computed(() => {
   const values = detailData.value.optionValues || []
   return values
     .filter(item => item.code != null && optionNameMap.value[item.code] !== undefined)
@@ -110,7 +110,7 @@ const displayOptions = computed(() => { // 工资项展示列表
       name: optionNameMap.value[item.code!] || item.name,
       value: item.value,
     }))
-})
+}) // 工资项展示列表
 
 /** 返回上一页 */
 function handleBack() {

@@ -64,7 +64,7 @@ const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const formLoading = ref(false) // 表单提交状态
 const item = ref<OaSupplyIssueRespVO>() // 当前发放明细
-const formData = ref<Partial<OaSupplyIssueReqVO>>({ issueRemark: '' }) // 表单数据
+const formData = ref<Partial<OaSupplyIssueReqVO>>({ issueRemark: '' })
 const formSchema = createFormSchema({
   issuedQuantity: [{ required: true, message: '实发数量不能为空' }],
   issueRemark: [{ max: 500 }],

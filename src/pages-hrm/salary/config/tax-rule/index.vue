@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="计税规则"
       left-arrow placeholder safe-area-inset-top fixed
@@ -85,15 +85,15 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<HrmSalaryTaxRuleRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<HrmSalaryTaxRuleRespVO[]>([])
+const pagingRef = ref<any>()
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询计税规则列表 */
+/** 加载分页数据 */
 async function queryList() {
   try {
     const data = await getSalaryTaxRuleList()

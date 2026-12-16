@@ -59,7 +59,7 @@ function getDefaultFormData(): MesDvRepairLineFormData {
   }
 }
 
-/** 查询明细列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.repairId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -169,7 +169,6 @@ async function handleDelete(item: MesDvRepairLineRespVO) {
   reload()
 }
 
-/** 监听维修编号变化 */
 watch(
   () => props.repairId,
   async () => {

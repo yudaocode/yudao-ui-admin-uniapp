@@ -91,7 +91,6 @@ watch(
   { deep: true, immediate: true },
 )
 
-/** 表单 API 或字段权限变化后重新应用权限 */
 watch(
   () => [normalFormApi.value, props.formFieldsPermission, normalForm.value.rule],
   () => applyFieldPermission(),

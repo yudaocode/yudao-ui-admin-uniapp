@@ -14,7 +14,7 @@ const { hasAccessByCodes } = useAccess()
 const list = ref<CrmReceivablePlanRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CrmReceivablePlanRespVO>>()
 
-/** 加载客户或合同的回款计划分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.customerId && !props.contractId) {
     pagingRef.value?.complete([])

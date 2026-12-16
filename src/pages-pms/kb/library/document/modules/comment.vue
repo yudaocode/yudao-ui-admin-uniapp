@@ -102,7 +102,6 @@ async function handleDelete(comment: PmsKnowledgeDocumentCommentRespVO) {
   await getList()
 }
 
-/** 文档变化时刷新评论 */
 watch(() => props.documentId, getList, { immediate: true })
 </script>
 

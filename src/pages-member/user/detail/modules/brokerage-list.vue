@@ -52,7 +52,6 @@ function handleReset() {
   handleQuery()
 }
 
-/** 监听会员变化，重新加载列表 */
 watch(
   () => props.bindUserId,
   () => handleRefresh(),
@@ -61,7 +60,7 @@ watch(
 
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <BrokerageSearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 推广用户列表 -->

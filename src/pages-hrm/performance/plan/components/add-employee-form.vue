@@ -79,7 +79,7 @@ const keyword = ref('') // 本地搜索关键字
 const employeeList = ref<HrmEmployeeRespVO[]>([]) // 可添加员工
 const selectedIds = ref<number[]>([]) // 已选员工编号
 
-const filteredList = computed(() => { // 本地过滤后的员工
+const filteredList = computed(() => {
   const text = keyword.value.trim()
   if (!text) {
     return employeeList.value
@@ -87,7 +87,7 @@ const filteredList = computed(() => { // 本地过滤后的员工
   return employeeList.value.filter((item) => {
     return [item.name, item.jobNumber, item.mobile].some(field => field?.includes(text))
   })
-})
+}) // 本地过滤后的员工
 
 /** 打开弹窗 */
 async function open(id: number) {

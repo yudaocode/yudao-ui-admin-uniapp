@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container pb-160rpx">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="预定详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -153,7 +153,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaMeetingRoomBookingRespVO>() // 详情数据
+const detailData = ref<OaMeetingRoomBookingRespVO>()
 const operating = ref(false) // 操作进行中状态
 const canStart = computed(() => // 审批通过且待使用时，可开始使用
   detailData.value?.status === BpmProcessInstanceStatus.APPROVE

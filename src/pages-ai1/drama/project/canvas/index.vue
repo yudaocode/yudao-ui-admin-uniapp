@@ -547,6 +547,8 @@ async function loadModels() {
 }
 
 let shown = false // 从镜头页、3D 导演返回时刷新项目详情
+
+/** 初始化 */
 onShow(() => {
   if (shown && loaded.value) {
     refreshDetail().catch(() => undefined)
@@ -554,6 +556,7 @@ onShow(() => {
   shown = true
 })
 
+/** 初始化 */
 onMounted(async () => {
   if (!projectId) return navigateBackPlus('/pages-ai1/drama/index')
   uni.$on('ai1:drama:director-saved', handleDirectorSaved)
@@ -561,6 +564,7 @@ onMounted(async () => {
   loadModels()
 })
 
+/** 卸载 */
 onUnload(() => {
   uni.$off('ai1:drama:director-saved', handleDirectorSaved)
   if (timer) {
@@ -571,7 +575,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="detail ? `画布 · ${detail.project.name}` : '画布'"
       left-arrow placeholder safe-area-inset-top fixed

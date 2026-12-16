@@ -108,13 +108,13 @@ const selectPickerRef = ref<SelectPickerInstance>() // 可搜索/多选选择器
 const pickerModelValue = computed(() => // Wot picker 使用数组值，业务层保持标量
   props.modelValue == null || props.modelValue === '' || Array.isArray(props.modelValue) ? [] : [props.modelValue],
 )
-const selectPickerModelValue = computed(() => { // Wot select-picker 按单/多选传值
+const selectPickerModelValue = computed(() => {
   if (props.type === 'checkbox') {
     return Array.isArray(props.modelValue) ? props.modelValue : []
   }
   return Array.isArray(props.modelValue) ? props.modelValue[0] ?? '' : props.modelValue ?? ''
-})
-const resolvedColumns = computed(() => { // 选项：优先 columns，其次按字典类型生成
+}) // Wot select-picker 按单/多选传值
+const resolvedColumns = computed(() => {
   if (props.columns) {
     return props.columns
   }
@@ -122,7 +122,7 @@ const resolvedColumns = computed(() => { // 选项：优先 columns，其次按�
     return props.dictKind === 'str' ? getStringDictOptions(props.dictType) : getIntDictOptions(props.dictType)
   }
   return []
-})
+}) // 选项：优先 columns，其次按字典类型生成
 const useSelectPicker = computed(() => // 多选、可搜索或 boolean 单选使用 select-picker
   props.type === 'checkbox' || props.filterable || hasWotPickerBooleanValue(resolvedColumns.value, props.valueKey),
 )

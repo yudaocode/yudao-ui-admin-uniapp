@@ -28,7 +28,7 @@ const queryParams = ref<IotOtaFirmwarePageReqVO>({
 })
 const canClear = computed(() => selected.value != null || currentId.value != null)
 
-/** 查询固件列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getOtaFirmwarePage({
@@ -132,7 +132,7 @@ defineExpose({ open })
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.name" placeholder="请输入固件名称" clearable />
         <view class="mt-16rpx flex gap-16rpx">

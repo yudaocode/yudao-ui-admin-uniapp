@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -317,12 +317,12 @@ const birthdayVisible = ref(false) // 出生时间选择
 const entryTimeVisible = ref(false) // 入职时间选择
 const createFieldVisibleMap = ref<Record<number, Set<string>>>({}) // 新建字段可见配置
 
-const formMode = computed(() => { // 表单模式
+const formMode = computed(() => {
   if (props.mode === 'confirm' || props.mode === 'rehire' || props.mode === 'candidate') {
     return props.mode
   }
   return props.id ? 'update' : 'create'
-})
+}) // 表单模式
 
 const title = computed(() => {
   if (formMode.value === 'confirm') {
@@ -337,7 +337,7 @@ const title = computed(() => {
   return props.id ? '编辑员工' : '新增员工'
 })
 
-const formData = ref<HrmEmployeeSaveReqVO>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmEmployeeSaveReqVO>(createDefaultFormData())
 
 const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
   label: item.label,

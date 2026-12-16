@@ -141,7 +141,6 @@ async function handleDelete(comment: PmsWorkItemCommentRespVO) {
   emit('changed')
 }
 
-/** 工作项变化时刷新评论 */
 watch(() => props.workItemId, getList, { immediate: true })
 </script>
 

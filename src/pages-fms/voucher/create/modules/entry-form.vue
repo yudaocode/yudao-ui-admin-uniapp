@@ -201,12 +201,10 @@ function validate() {
   return true
 }
 
-/** 同步外部分录 */
 watch(() => props.modelValue, (value) => {
   items.value = Array.isArray(value) ? value : []
 }, { immediate: true })
 
-/** 分录变更后回写表单 */
 watch(items, (value) => {
   emit('update:modelValue', value)
 }, { deep: true })

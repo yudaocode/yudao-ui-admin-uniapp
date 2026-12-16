@@ -68,7 +68,7 @@ function getDefaultLineFormData(): MesWmPackageLineFormData {
   }
 }
 
-/** 查询装箱明细 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.packageId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -182,7 +182,6 @@ onMounted(() => {
   uni.$on('mes:wm:packages:reload', reload)
 })
 
-/** 监听包装编号变化 */
 watch(() => props.packageId, reload)
 
 /** 卸载 */

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="调薪模板"
       left-arrow placeholder safe-area-inset-top fixed
@@ -83,15 +83,15 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<HrmSalaryChangeTemplateRespVO[]>([])
+const pagingRef = ref<any>()
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询调薪模板列表 */
+/** 加载分页数据 */
 async function queryList() {
   try {
     const data = await getSalaryChangeTemplateList()

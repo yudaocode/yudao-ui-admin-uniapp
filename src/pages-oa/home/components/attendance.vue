@@ -34,19 +34,19 @@ const toast = useToast()
 const attendance = ref<Attendance>() // 今日最近打卡
 const clockLoading = ref(false) // 打卡提交中
 
-const attendanceText = computed(() => { // 今日最近打卡类型
+const attendanceText = computed(() => {
   if (!attendance.value?.type) {
     return '未打卡'
   }
   return getDictLabel(DICT_TYPE.OA_ATTENDANCE_TYPE, attendance.value.type)
-})
-const attendanceDescription = computed(() => { // 今日最近打卡说明
+}) // 今日最近打卡类型
+const attendanceDescription = computed(() => {
   if (!attendance.value?.attendanceTime) {
     return '今天还没有考勤记录'
   }
   const status = getDictLabel(DICT_TYPE.OA_ATTENDANCE_STATUS, attendance.value.status)
   return `${formatDate(attendance.value.attendanceTime, 'HH:mm:ss')} · ${status}`
-})
+}) // 今日最近打卡说明
 
 /** 页面跳转 */
 function handleGo(url: string) {

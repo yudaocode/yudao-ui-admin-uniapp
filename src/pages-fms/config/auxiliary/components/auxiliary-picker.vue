@@ -58,7 +58,6 @@ function handleConfirm({ value }: { value?: number | string | null }) {
   emit('confirm', { typeId: currentTypeId.value, item })
 }
 
-/** 账套切换后清空选项缓存 */
 watch(
   () => props.accountSetId,
   () => {

@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container pb-160rpx">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="离职详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -104,13 +104,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<OaResignApplyRespVO>() // 详情数据
+const detailData = ref<OaResignApplyRespVO>()
 const submitting = ref(false) // 提交审批状态
 const userList = ref<any[]>([]) // 用户列表，用于交接人姓名回显
-const handoverUserName = computed(() => { // 交接人姓名
+const handoverUserName = computed(() => {
   const user = userList.value.find(item => item.id === detailData.value?.handoverUserId)
   return user?.nickname
-})
+}) // 交接人姓名
 
 /** 返回上一页 */
 function handleBack() {

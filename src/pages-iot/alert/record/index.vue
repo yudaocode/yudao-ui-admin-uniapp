@@ -41,7 +41,7 @@ function deviceLabel(record: IotAlertRecordRespVO) {
   return record.deviceId != null ? deviceMap.value[String(record.deviceId)] || String(record.deviceId) : ''
 }
 
-/** 查询告警记录列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getAlertRecordPage({ ...queryParams.value, pageNo, pageSize })
@@ -88,10 +88,10 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="告警记录" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 告警记录列表 -->

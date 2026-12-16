@@ -54,7 +54,7 @@ const formSchema = createFormSchema({
   ],
 })
 
-/** 查询检测结果 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.qcId) {
     total.value = 0
@@ -250,7 +250,6 @@ onUnmounted(() => {
   uni.$off(getReloadEvent(), reloadList)
 })
 
-/** 监听质检单变化 */
 watch(
   () => props.qcId,
   async () => {

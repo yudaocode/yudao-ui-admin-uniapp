@@ -22,7 +22,6 @@ const formSchema = createFormSchema({
   identifier: [{ required: true, message: '标识符不能为空' }, { pattern: /^[a-z]\w{0,31}$/i, message: '标识符必须以字母开头，不超过 32 个字符' }],
 })
 
-/** 同步外部参数列表 */
 watch(() => props.modelValue, (value) => {
   list.value = value || []
 })

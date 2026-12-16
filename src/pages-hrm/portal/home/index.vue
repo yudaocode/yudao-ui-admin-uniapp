@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="工作台"
       left-arrow placeholder safe-area-inset-top fixed
@@ -69,7 +69,7 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const employee = ref<HrmPortalEmployeeRespVO>() // 员工信息
 const salarySlipSummary = ref<HrmPortalSalarySlipUnreadSummaryRespVO>() // 工资条汇总
 const calendarRef = ref<{ refresh: () => Promise<void> }>() // 日历组件引用

@@ -127,7 +127,6 @@ onShow(() => {
   getDetail()
 })
 
-/** 监听序列号变化 */
 watch(currentUuid, () => {
   getDetail()
 })

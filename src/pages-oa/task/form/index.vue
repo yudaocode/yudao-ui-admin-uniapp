@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       :title="title"
       left-arrow placeholder safe-area-inset-top fixed
@@ -161,10 +161,10 @@ const formData = ref<Partial<OaTaskSaveReqVO>>({
 }) // 表单数据
 const startTimeVisible = ref(false) // 开始时间选择器显示状态
 const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const taskStatusOptions = Object.values(OA_TASK_STATUS).map(value => ({ // 任务状态选项，标签取字典
+const taskStatusOptions = Object.values(OA_TASK_STATUS).map(value => ({
   label: getDictLabel(DICT_TYPE.OA_TASK_STATUS, value),
   value,
-}))
+})) // 任务状态选项，标签取字典
 const formSchema = createFormSchema({
   type: [{ required: true, message: '任务类型不能为空' }],
   status: [{ required: true, message: '任务状态不能为空' }],

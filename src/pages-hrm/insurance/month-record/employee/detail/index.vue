@@ -1,6 +1,6 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="员工月度社保详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -141,7 +141,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({ // 详情数据
+const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
   socialSecurityProjectList: [],
   providentFundProjectList: [],
 })

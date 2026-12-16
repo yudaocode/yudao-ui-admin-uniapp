@@ -26,7 +26,7 @@ const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskLineRespVO>>()
 const submitting = ref(false)
 const stockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
 
-/** 加载盘点清单 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.taskId) {
     pagingRef.value?.completeByTotal([], 0)
@@ -106,7 +106,6 @@ onMounted(() => {
   uni.$on('mes:wm:stocktaking:task:reload', reload)
 })
 
-/** 监听任务编号变化 */
 watch(() => props.taskId, reload)
 
 /** 卸载 */

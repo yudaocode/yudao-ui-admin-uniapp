@@ -11,7 +11,7 @@ const props = defineProps<{ customerId?: number, businessId?: number }>()
 const list = ref<CrmContractRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CrmContractRespVO>>()
 
-/** 加载客户或商机的合同分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.customerId && !props.businessId) {
     pagingRef.value?.complete([])

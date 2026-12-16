@@ -49,7 +49,6 @@ function handleTabClick(tab: ImHomeTab) {
   })
 }
 
-/** 同步当前导航项 */
 watch(() => props.active, value => currentTab.value = value)
 
 // #ifdef H5

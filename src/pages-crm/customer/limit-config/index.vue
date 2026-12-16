@@ -38,7 +38,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 加载客户限制配置分页 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getCustomerLimitConfigPage({
@@ -127,7 +127,7 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="客户限制配置"
       left-arrow placeholder safe-area-inset-top fixed

@@ -74,7 +74,6 @@ function format(value?: number) {
   return value == null ? '' : String(value)
 }
 
-/** 绑定值变化时回显用户 */
 watch(
   () => props.modelValue,
   value => resolveUser(value),

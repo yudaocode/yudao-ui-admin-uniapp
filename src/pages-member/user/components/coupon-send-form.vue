@@ -134,7 +134,7 @@ watch(
         <wd-icon name="close" size="20px" @click="handleClose" />
       </view>
 
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <wd-search v-model="queryParams.name" placeholder="搜索优惠券名称" @search="handleQuery" @clear="handleQuery" />
 
       <!-- 优惠券模板列表 -->

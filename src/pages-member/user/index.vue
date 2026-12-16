@@ -146,14 +146,14 @@ onUnload(() => {
 
 <template>
   <view class="yd-page-container yd-page-container-paging" :class="{ 'pb-[140rpx]': selectMode }">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员用户"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 批量操作 -->
