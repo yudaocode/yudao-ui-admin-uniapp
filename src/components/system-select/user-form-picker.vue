@@ -74,5 +74,6 @@ function format(value?: number | number[]) {
   return arguments.length > 0 ? pickerRef.value?.format(value) || '' : pickerRef.value?.format() || ''
 }
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>

@@ -58,6 +58,7 @@ async function confirm(userIds: number[]) {
   }
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

@@ -119,6 +119,7 @@ async function handleDelete() {
   emit('change')
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

@@ -42,6 +42,7 @@ function format(value?: number) {
 
 watch(() => props.deviceType, loadOptions, { immediate: true })
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
 

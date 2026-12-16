@@ -83,5 +83,6 @@ function format(value?: number | null) {
   return pickerRef.value?.format(value ?? undefined) || (value == null ? '' : String(value))
 }
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>

@@ -239,5 +239,6 @@ watch(() => props.modelValue, (value) => {
   resolveSelected(value)
 }, { immediate: true })
 
+/** format 供父组件获取选项的显示文本 */
 defineExpose({ open, format })
 </script>

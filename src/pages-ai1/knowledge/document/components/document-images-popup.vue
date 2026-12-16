@@ -60,6 +60,7 @@ function handleChunk() {
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${knowledgeDocument.value.id}&chunkId=${current.value.chunkId}` })
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

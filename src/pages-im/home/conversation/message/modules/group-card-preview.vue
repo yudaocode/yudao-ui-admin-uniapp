@@ -46,6 +46,7 @@ async function handleApply() {
   toast.success('申请已发送')
 }
 
+/** 供父组件打开预览弹窗 */
 defineExpose({ open })
 </script>
 

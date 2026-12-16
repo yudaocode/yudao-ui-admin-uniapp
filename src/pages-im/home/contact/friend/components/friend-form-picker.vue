@@ -47,6 +47,7 @@ const displayValue = computed(() => selectedCount.value > 0
   ? `已选择 ${selectedCount.value} 人`
   : '请选择') // 表单行展示文案
 
+/** 供父组件打开选择器 */
 defineExpose({ open: () => pickerRef.value?.open() })
 </script>
 

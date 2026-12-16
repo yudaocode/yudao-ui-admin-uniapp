@@ -70,6 +70,7 @@ function format(value?: number) {
 
 watch(() => props.modelValue, loadSelected, { immediate: true })
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
 

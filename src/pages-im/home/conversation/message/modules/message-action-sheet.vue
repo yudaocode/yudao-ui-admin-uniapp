@@ -270,6 +270,7 @@ async function recall(item: Message) {
   toast.success('已撤回')
 }
 
+/** 供父组件打开操作菜单 */
 defineExpose({ open })
 </script>
 

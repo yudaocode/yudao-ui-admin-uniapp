@@ -80,6 +80,7 @@ function handleOpenOrigin() {
   openAttachment(doc.value?.url)
 }
 
+/** 供父组件打开预览弹窗 */
 defineExpose({ open })
 </script>
 

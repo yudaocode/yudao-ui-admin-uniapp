@@ -262,7 +262,7 @@ function batchSetCustomApproveUsers(data: Record<string, any[]>) {
   })
 }
 
-// 暴露给父组件同步下一节点审批人
+/** 供父组件同步下一节点审批人 */
 defineExpose({
   setCustomApproveUsers,
   batchSetCustomApproveUsers,

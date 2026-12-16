@@ -99,6 +99,7 @@ async function handleDelete(item: PmsWorkItemLabelRespVO) {
   emit('success')
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

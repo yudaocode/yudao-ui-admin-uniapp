@@ -48,6 +48,7 @@ function handleApply() {
   visible.value = false
 }
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

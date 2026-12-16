@@ -194,6 +194,7 @@ watch(visible, (value) => {
 /** 卸载 */
 onUnmounted(reset)
 
+/** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
 

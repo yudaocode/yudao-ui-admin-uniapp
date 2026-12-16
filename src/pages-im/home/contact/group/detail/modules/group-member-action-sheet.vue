@@ -101,6 +101,7 @@ async function handleSelect({ item: action }: { item: MemberAction }) {
   emit('reload')
 }
 
+/** 供父组件打开操作菜单 */
 defineExpose({ open })
 </script>
 

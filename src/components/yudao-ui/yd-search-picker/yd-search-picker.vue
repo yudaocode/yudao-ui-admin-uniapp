@@ -305,5 +305,6 @@ function format(value?: null | WotPickerValue | WotPickerValue[]) {
   return getPickerText(currentValue, '')
 }
 
+/** 供父组件获取选项的显示文本 */
 defineExpose<YdSearchPickerExpose>({ format })
 </script>

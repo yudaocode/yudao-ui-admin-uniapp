@@ -31,6 +31,7 @@ function handleDownload() {
   openAttachment(detail.value?.composeFileUrl)
 }
 
+/** 供父组件打开详情弹窗 */
 defineExpose({ open })
 </script>
 

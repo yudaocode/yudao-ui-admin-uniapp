@@ -82,6 +82,7 @@ async function handleConfirm() {
   visible.value = false
 }
 
+/** 供父组件打开选择器 */
 defineExpose({ open })
 </script>
 

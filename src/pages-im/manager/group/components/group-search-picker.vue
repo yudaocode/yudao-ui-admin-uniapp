@@ -104,6 +104,7 @@ watch(() => props.modelValue, loadSelected)
 /** 初始化 */
 onMounted(loadSelected)
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
 

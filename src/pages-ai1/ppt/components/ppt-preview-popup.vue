@@ -162,6 +162,7 @@ onUnmounted(() => {
   pptId = undefined
 })
 
+/** 供父组件打开预览弹窗 */
 defineExpose({ open })
 </script>
 
