@@ -40,7 +40,7 @@ const {
 const manageActions = computed(() => getActions()) // 卡片「更多」里按权限可用的操作
 const list = ref<AjReportRespVO[]>([])
 const queryParams = ref<AjReportPageReqVO>({})
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AjReportRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

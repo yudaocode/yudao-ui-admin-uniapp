@@ -86,7 +86,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmAttendanceGroupRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmAttendanceGroupRespVO>>()
 const queryParams = ref<HrmAttendanceGroupPageReqVO>({})
 
 /** 返回上一页 */

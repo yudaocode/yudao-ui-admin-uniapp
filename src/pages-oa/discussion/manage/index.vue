@@ -81,7 +81,7 @@ const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore() // 用户信息
 const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 管理员可按发布人筛选
 const list = ref<OaDiscussionRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaDiscussionRespVO>>()
 const queryParams = ref<OaDiscussionPageReqVO>({})
 
 /** 返回上一页 */

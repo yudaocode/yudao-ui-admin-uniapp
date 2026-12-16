@@ -28,7 +28,7 @@ const POLL_INTERVAL = 3000 // 有生成中的语音时的刷新间隔
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiSpeechRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiSpeechRespVO>>()
 const currentId = ref<number>() // 当前播放的语音编号
 const playing = ref(false)
 const hasRunning = computed(() => list.value.some(item => isSpeechRunning(item)))

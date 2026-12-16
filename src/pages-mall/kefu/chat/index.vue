@@ -35,7 +35,7 @@ const conversationId = computed(() => props.id != null && props.id !== '' ? pars
 const nickname = computed(() => props.nickname ? decodeURIComponent(String(props.nickname)) : '')
 const receiverId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 接收者（会员）编号
 
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<KeFuMessageRespVO>>()
 const messages = ref<KeFuMessageRespVO[]>([]) // 消息列表（最新在前）
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
 const messageContent = ref('')

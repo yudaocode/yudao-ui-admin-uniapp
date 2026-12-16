@@ -20,7 +20,7 @@ const emit = defineEmits<{
 
 const pollInterval = 3000 // 有生成中任务时的刷新间隔
 const list = ref<AiPptRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiPptRespVO>>()
 const runningList = computed(() => list.value.filter(item => item.status === AiPptStatusEnum.IN_PROGRESS)) // 生成中的任务
 let pollTimer: ReturnType<typeof setInterval> | undefined
 let polling = false // 上一次轮询未返回时不再发起

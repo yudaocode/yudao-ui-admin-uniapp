@@ -93,7 +93,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaTravelReimbursementRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaTravelReimbursementRespVO>>()
 const queryParams = ref<OaTravelReimbursementPageReqVO>({})
 
 /** 返回上一页 */

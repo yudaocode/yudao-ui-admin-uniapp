@@ -91,7 +91,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaOvertimeApplyRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaOvertimeApplyRespVO>>()
 const queryParams = ref<OaOvertimeApplyPageReqVO>({})
 
 /** 返回上一页 */

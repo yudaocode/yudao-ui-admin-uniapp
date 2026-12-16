@@ -147,7 +147,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const list = ref<PerformanceAssessment[]>([]) // 归档考核列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<PerformanceAssessment>>()
 const queryParams = ref<HrmPerformanceArchivePageReqVO>({})
 const selectedIds = ref<number[]>([]) // 选中的考核编号
 const canSelect = computed(() => hasAccessByCodes(['hrm:performance:archive:delete'])) // 可批量删除

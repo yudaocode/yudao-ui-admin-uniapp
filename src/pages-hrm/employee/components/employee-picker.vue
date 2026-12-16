@@ -105,7 +105,7 @@ const visible = ref(false) // 弹窗显示状态
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
 const selectedEmployees = ref<HrmEmployeeRespVO[]>([]) // 已确认选中
 const tempSelected = ref<HrmEmployeeRespVO[]>([]) // 临时选中
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmEmployeeRespVO>>()
 const queryParams = ref<HrmEmployeePageReqVO>({
   name: '',
   jobNumber: '',

@@ -122,7 +122,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmSalaryEmployeeInfoRespVO[]>([]) // 薪资档案列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmSalaryEmployeeInfoRespVO>>()
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const tabIndex = ref(0) // 默认在职页签
 const queryParams = ref<HrmSalaryEmployeeInfoPageReqVO>({

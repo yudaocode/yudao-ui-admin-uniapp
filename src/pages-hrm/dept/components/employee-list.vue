@@ -61,7 +61,7 @@ const props = defineProps<{
 }>()
 
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmEmployeeRespVO>>()
 const queryParams = ref<HrmEmployeePageReqVO>({})
 
 /** 加载分页数据 */

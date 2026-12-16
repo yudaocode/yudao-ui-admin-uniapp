@@ -13,7 +13,7 @@ const emit = defineEmits<{
 }>()
 
 const list = ref<AiDramaPublicRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiDramaPublicRespVO>>()
 const keyword = ref('') // 名称或画风搜索
 const aspectRatio = ref<string>() // 画幅筛选
 const durationType = ref<number>() // 时长筛选

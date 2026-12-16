@@ -148,7 +148,7 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const list = ref<PortalPerformanceAssessment[]>([]) // 任务列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<PortalPerformanceAssessment>>()
 const mainTabIndex = ref(0) // 主阶段页签下标
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING) // 当前状态
 const queryParams = ref<Record<string, any>>({})

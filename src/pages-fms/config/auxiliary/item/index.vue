@@ -31,7 +31,7 @@ const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsAuxiliaryItemRespVO[]>([])
 const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({})
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<FmsAuxiliaryItemRespVO>>()
 const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
 
 const isInventory = computed(() => auxiliaryType.value?.type === FMS_AUXILIARY_TYPE.INVENTORY)

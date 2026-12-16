@@ -101,7 +101,7 @@ const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaSupplyIssueRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaSupplyIssueRespVO>>()
 const queryParams = ref<OaSupplyIssuePageReqVO>({})
 const issueFormRef = ref<InstanceType<typeof IssueForm>>() // 发放弹窗引用
 const returnFormRef = ref<InstanceType<typeof ReturnForm>>() // 归还弹窗引用

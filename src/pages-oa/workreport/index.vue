@@ -86,7 +86,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaWorkReportRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaWorkReportRespVO>>()
 const queryParams = ref<OaWorkReportPageReqVO>({})
 
 /** 返回上一页 */

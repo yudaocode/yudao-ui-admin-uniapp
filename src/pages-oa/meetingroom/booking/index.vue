@@ -85,7 +85,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaMeetingRoomBookingRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaMeetingRoomBookingRespVO>>()
 const queryParams = ref<OaMeetingRoomBookingPageReqVO>({})
 
 /** 返回上一页 */

@@ -18,7 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const list = ref<AiAsrRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiAsrRespVO>>()
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

@@ -67,7 +67,7 @@ definePage({
 })
 
 const list = ref<OaDiscussionRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaDiscussionRespVO>>()
 const queryParams = ref<OaDiscussionPageReqVO>({})
 
 /** 返回上一页 */

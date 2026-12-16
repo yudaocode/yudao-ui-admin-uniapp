@@ -38,7 +38,7 @@ const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: VehicleOption] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<VehicleOption[]>([]) // 可申请车辆列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<VehicleOption>>()
 const keyword = ref('') // 车牌号搜索关键词
 
 watch(visible, (value) => {

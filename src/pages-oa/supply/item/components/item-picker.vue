@@ -36,7 +36,7 @@ const props = defineProps<{ selectedIds: number[] }>()
 const emit = defineEmits<{ select: [item: OaSupplyItemRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<OaSupplyItemRespVO[]>([]) // 可领用用品列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaSupplyItemRespVO>>()
 const keyword = ref('') // 搜索关键词
 
 watch(visible, (value) => {

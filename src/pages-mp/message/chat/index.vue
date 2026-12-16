@@ -48,7 +48,7 @@ const userInfo = reactive<Partial<MpUserRespVO>>({
   openid: '',
   headImageUrl: '',
 }) // 粉丝信息
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<MpMessageRespVO>>()
 const list = ref<MpMessageRespVO[]>([]) // 消息列表（最新在前）
 const firstPageLoading = ref(true)
 const pendingLatestMessages = ref<MpMessageRespVO[]>([]) // 首屏加载期间待追加消息

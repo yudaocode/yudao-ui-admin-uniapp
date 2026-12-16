@@ -43,7 +43,7 @@ const visible = ref(false)
 const keyword = ref('')
 const selectedIds = ref<number[]>([]) // 当前临时选中成员
 const pagedMembers = ref<GroupMember[]>([]) // 当前分段渲染成员
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<GroupMember>>()
 const hideIdSet = computed(() => new Set(props.hideIds))
 const lockedIdSet = computed(() => new Set(props.lockedIds))
 const disabledIdSet = computed(() => new Set(props.disabledIds))

@@ -27,7 +27,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiMusicRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiMusicRespVO>>()
 const queryParams = ref<AiMusicPageReqVO>({})
 
 /** 返回上一页 */

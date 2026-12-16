@@ -83,7 +83,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaOfficialDocSendRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaOfficialDocSendRespVO>>()
 const queryParams = ref<OaOfficialDocSendPageReqVO>({})
 
 /** 返回上一页 */

@@ -22,7 +22,7 @@ definePage({
 })
 
 const list = ref<AiMindMapRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiMindMapRespVO>>()
 const queryParams = ref<AiMindMapPageReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([])
 

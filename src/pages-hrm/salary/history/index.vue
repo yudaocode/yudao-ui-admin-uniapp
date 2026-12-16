@@ -74,7 +74,7 @@ definePage({
 })
 
 const list = ref<HrmSalaryMonthRecordRespVO[]>([]) // 历史工资表列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmSalaryMonthRecordRespVO>>()
 const queryParams = ref<HrmSalaryMonthRecordPageReqVO>({
   year: new Date().getFullYear(),
 }) // 查询参数

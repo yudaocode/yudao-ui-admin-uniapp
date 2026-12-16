@@ -23,7 +23,7 @@ import { buildMessageFromDO, useMessageStore } from '../store/message-store'
 
 /** 管理聊天消息列表、历史分页、定位与首屏实时消息合并 */
 export function useMessageList(options: {
-  pagingRef: Ref<any>
+  pagingRef: Ref<ZPagingRef<Message> | undefined>
   conversationType: Readonly<Ref<number>>
   targetId: Readonly<Ref<number>>
   getLocateMessageId: () => number

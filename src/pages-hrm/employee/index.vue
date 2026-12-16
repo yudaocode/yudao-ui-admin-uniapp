@@ -136,7 +136,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmEmployeeRespVO>>()
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME)) // 当前状态页签
 const entryTotal = ref(0) // 本月入职筛选结果总数

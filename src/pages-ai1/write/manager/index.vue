@@ -23,7 +23,7 @@ definePage({
 })
 
 const list = ref<AiWriteRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiWriteRespVO>>()
 const queryParams = ref<AiWritePageReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([])
 

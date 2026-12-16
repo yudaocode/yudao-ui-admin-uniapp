@@ -21,7 +21,7 @@ definePage({
 })
 
 const list = ref<AiPptRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiPptRespVO>>()
 const queryParams = ref<AiPptPageReqVO>({})
 
 /** 返回上一页 */

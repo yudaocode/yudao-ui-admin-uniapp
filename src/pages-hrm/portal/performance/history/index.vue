@@ -77,7 +77,7 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const list = ref<HrmPortalPerformanceAssessmentRespVO[]>([]) // 绩效档案列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmPortalPerformanceAssessmentRespVO>>()
 const queryParams = ref<Record<string, any>>({})
 
 /** 返回上一页 */

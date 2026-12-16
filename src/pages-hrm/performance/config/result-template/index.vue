@@ -78,7 +78,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmPerformanceResultTemplateRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmPerformanceResultTemplateRespVO>>()
 const queryParams = ref<HrmPerformanceResultTemplatePageReqVO>({})
 
 /** 返回上一页 */

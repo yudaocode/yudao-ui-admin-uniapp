@@ -92,7 +92,7 @@ definePage({
 })
 
 const list = ref<OaAnnouncementRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaAnnouncementRespVO>>()
 const queryParams = ref<OaAnnouncementPageReqVO>({})
 
 /** 返回上一页 */

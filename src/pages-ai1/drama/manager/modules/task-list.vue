@@ -26,7 +26,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiDramaTaskRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiDramaTaskRespVO>>()
 const queryParams = ref<AiDramaTaskPageReqVO>({})
 const modelList = ref<AiModelRespVO[]>([]) // 模型选项：搜索与展示模型名
 

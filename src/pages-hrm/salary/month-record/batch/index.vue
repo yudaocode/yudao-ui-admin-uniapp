@@ -80,7 +80,7 @@ definePage({
 })
 
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmSalaryMonthEmployeeRecordRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

@@ -27,7 +27,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiVideoRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiVideoRespVO>>()
 const queryParams = ref<AiVideoPageReqVO>({})
 
 /** 返回上一页 */

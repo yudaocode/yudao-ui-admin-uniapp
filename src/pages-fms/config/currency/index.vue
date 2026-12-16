@@ -22,7 +22,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsCurrencyRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<FmsCurrencyRespVO>>()
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:currency:create'])) // 当前账套可写且有新增权限时才允许新增
 

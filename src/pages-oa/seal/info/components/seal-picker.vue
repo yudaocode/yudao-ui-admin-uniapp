@@ -36,7 +36,7 @@ const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: OaSealRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<OaSealRespVO[]>([]) // 可申请印章列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaSealRespVO>>()
 const keyword = ref('') // 搜索关键词
 
 watch(visible, (value) => {

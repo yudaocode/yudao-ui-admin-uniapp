@@ -85,7 +85,7 @@ definePage({
 })
 
 const list = ref<HrmPerformanceArchiveEmployeeRespVO[]>([]) // 员工绩效档案列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmPerformanceArchiveEmployeeRespVO>>()
 const queryParams = ref<HrmPerformanceArchiveEmployeePageReqVO>({})
 
 /** 返回上一页 */

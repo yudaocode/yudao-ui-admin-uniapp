@@ -21,7 +21,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<AjDataSetRespVO[]>([])
 const queryParams = ref<AjDataSetPageReqVO>({})
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AjDataSetRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

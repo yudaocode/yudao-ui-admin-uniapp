@@ -104,7 +104,7 @@ const tabs = [
 ] // 范围页签，对应 PC 日程范围的 includeMine / includeReceived 组合
 const tabIndex = ref(0) // 当前页签下标
 const list = ref<OaScheduleRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaScheduleRespVO>>()
 const queryParams = ref<OaSchedulePageReqVO>({})
 
 /** 返回上一页 */

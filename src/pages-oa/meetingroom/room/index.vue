@@ -117,7 +117,7 @@ const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const list = ref<OaMeetingRoomRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaMeetingRoomRespVO>>()
 const queryParams = ref<OaMeetingRoomPageReqVO>({})
 
 /** 返回上一页 */

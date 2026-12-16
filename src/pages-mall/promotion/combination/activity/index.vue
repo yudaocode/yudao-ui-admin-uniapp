@@ -1,6 +1,6 @@
 <!-- 拼团活动列表页 -->
 <script lang="ts" setup>
-import type { CombinationActivityPageReqVO, CombinationActivityRespVO } from '@/api/mall/promotion/combination'
+import type { CombinationActivityPageItemRespVO, CombinationActivityPageReqVO, CombinationProductRespVO } from '@/api/mall/promotion/combination'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -21,8 +21,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<CombinationActivityRespVO[]>([])
-const pagingRef = ref<any>()
+const list = ref<CombinationActivityPageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CombinationActivityPageItemRespVO>>()
 const queryParams = ref<CombinationActivityPageReqVO>({})
 
 /** 返回上一页 */
@@ -38,6 +38,12 @@ async function queryList(pageNo: number, pageSize: number) {
   } catch {
     pagingRef.value?.complete(false)
   }
+}
+
+/** 格式化拼团价：取活动商品的最低拼团价 */
+function formatCombinationPrice(products: CombinationProductRespVO[]) {
+  if (!products?.length) return ''
+  return formatDisplayMoney(Math.min(...products.map(item => item.combinationPrice)))
 }
 
 /** 刷新列表 */
@@ -113,7 +119,7 @@ onUnload(() => {
             <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
               {{ item.name || `活动 #${item.id}` }}
             </view>
-            <text class="shrink-0 text-26rpx text-[#fa8c16]">{{ formatDisplayMoney(item.combinationPrice) }}</text>
+            <text class="shrink-0 text-26rpx text-[#fa8c16]">{{ formatCombinationPrice(item.products) }}</text>
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
             <text>成团人数：{{ item.userSize }}</text>

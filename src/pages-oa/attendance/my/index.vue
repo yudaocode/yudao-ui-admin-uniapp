@@ -100,7 +100,7 @@ const toast = useToast()
 const todayList = ref<Attendance[]>([]) // 今日考勤列表
 const clocking = ref(false) // 打卡状态
 const list = ref<Attendance[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<Attendance>>()
 const queryParams = ref<OaAttendancePageReqVO>({})
 const todayClockIn = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_IN)) // 今日上班打卡
 const todayClockOut = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_OUT)) // 今日下班打卡

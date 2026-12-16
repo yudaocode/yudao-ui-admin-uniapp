@@ -35,7 +35,7 @@ const visible = ref(false)
 const keyword = ref('')
 const selectedIds = ref<number[]>([]) // 当前临时选中好友
 const pagedFriends = ref<FriendLite[]>([]) // 当前分段渲染好友
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<FriendLite>>()
 const lockedIdSet = computed(() => new Set(props.lockedIds))
 const disabledIdSet = computed(() => new Set(props.disabledIds))
 const hideIdSet = computed(() => new Set(props.hideIds))

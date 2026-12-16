@@ -21,7 +21,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsVoucherWordRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<FmsVoucherWordRespVO>>()
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-word:create'])) // 当前账套可写且有新增权限时才允许新增
 

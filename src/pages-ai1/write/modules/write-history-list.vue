@@ -9,7 +9,7 @@ import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
 const list = ref<AiWriteRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiWriteRespVO>>()
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {

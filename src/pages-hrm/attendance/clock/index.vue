@@ -207,7 +207,7 @@ const overviewQueryParams = ref<HrmAttendanceMonthRecordPageReqVO>({
 }) // 概况查询参数；默认当前月
 
 const list = ref<HrmAttendanceClockRespVO[]>([]) // 明细列表
-const pagingRef = ref<any>() // 明细分页引用
+const pagingRef = ref<ZPagingRef<HrmAttendanceClockRespVO>>() // 明细分页引用
 const queryParams = ref<HrmAttendanceClockPageReqVO>({
   attendanceTime: getAttendanceMonthRange(),
 }) // 明细查询参数；默认当前月

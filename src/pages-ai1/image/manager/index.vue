@@ -29,7 +29,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiImageRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiImageRespVO>>()
 const queryParams = ref<AiImagePageReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([])
 

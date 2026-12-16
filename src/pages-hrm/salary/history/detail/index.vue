@@ -133,7 +133,7 @@ definePage({
 const toast = useToast()
 const record = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmSalaryMonthEmployeeRecordRespVO>>()
 const queryParams = ref<Record<string, any>>({
   employeeName: undefined,
   jobNumber: undefined,

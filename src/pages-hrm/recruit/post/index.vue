@@ -114,7 +114,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmRecruitPostRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmRecruitPostRespVO>>()
 const queryParams = ref<HrmRecruitPostPageReqVO>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 

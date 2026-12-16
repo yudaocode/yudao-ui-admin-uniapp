@@ -70,7 +70,7 @@ definePage({
 })
 
 const list = ref<Attendance[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<Attendance>>()
 const queryParams = ref<OaAttendancePageReqVO>({})
 
 /** 返回上一页 */

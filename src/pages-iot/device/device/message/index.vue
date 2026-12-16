@@ -24,7 +24,7 @@ const RAW_PREVIEW_MAX_BYTES = 64 // 列表中原始帧最多展示的字节数
 
 const toast = useToast()
 const list = ref<IotDeviceMessageRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<IotDeviceMessageRespVO>>()
 const visible = ref(false)
 const queryParams = ref<Record<string, any>>({})
 const autoRefresh = ref(false)

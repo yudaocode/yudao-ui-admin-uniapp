@@ -57,7 +57,7 @@ const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: OaMeetingRoomRespVO], schedule: [item: OaMeetingRoomRespVO] }>()
 const visible = defineModel<boolean>({ default: false })
 const list = ref<OaMeetingRoomRespVO[]>([]) // 可预定会议室列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaMeetingRoomRespVO>>()
 const keyword = ref('') // 搜索关键词
 
 watch(visible, (value) => {

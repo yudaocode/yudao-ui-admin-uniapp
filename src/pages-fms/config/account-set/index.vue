@@ -20,7 +20,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsAccountSetRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<FmsAccountSetRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

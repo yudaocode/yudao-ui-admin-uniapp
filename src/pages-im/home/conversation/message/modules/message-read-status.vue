@@ -21,7 +21,7 @@ const loading = ref(false)
 const tab = ref(0) // 0=已读 1=未读
 const readUserIds = ref<number[]>([])
 const pagedMembers = ref<GroupMember[]>([]) // 当前分段渲染成员
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<GroupMember>>()
 
 const label = computed(() => {
   if (props.message.receiptStatus === ImMessageReceiptStatus.DONE) {

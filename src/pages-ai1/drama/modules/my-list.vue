@@ -13,7 +13,7 @@ import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiDramaProjectRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiDramaProjectRespVO>>()
 const name = ref('') // 项目名称搜索
 
 /** 加载分页数据 */

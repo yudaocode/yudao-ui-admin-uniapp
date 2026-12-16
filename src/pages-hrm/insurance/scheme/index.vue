@@ -81,7 +81,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmInsuranceSchemeRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmInsuranceSchemeRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

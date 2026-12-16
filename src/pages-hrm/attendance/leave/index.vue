@@ -94,7 +94,7 @@ definePage({
 })
 
 const list = ref<HrmAttendanceLeaveRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmAttendanceLeaveRespVO>>()
 const queryParams = ref<HrmAttendanceLeavePageReqVO>({
   startTime: getAttendanceMonthRange(),
 }) // 查询参数；默认当前月

@@ -86,7 +86,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmSalaryTaxRuleRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmSalaryTaxRuleRespVO>>()
 
 /** 返回上一页 */
 function handleBack() {

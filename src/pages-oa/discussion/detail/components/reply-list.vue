@@ -231,7 +231,7 @@ const userStore = useUserStore()
 const currentUserId = computed(() => userStore.userInfo?.userId) // 当前用户编号
 const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 是否为超级管理员
 const list = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<OaDiscussionReplyRespVO> & { pageNo: number }>() // pageNo 为 z-paging 运行时字段，d.ts 未声明
 const composing = ref(false) // 是否展开主回复输入区
 const replyContent = ref('') // 主回复内容
 const inlineContent = ref('') // 楼层内回复内容

@@ -106,7 +106,7 @@ definePage({
 
 const toast = useToast()
 const list = ref<HrmSalarySlipSendEmployeeRespVO[]>([]) // 待发员工
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmSalarySlipSendEmployeeRespVO>>()
 const formLoading = ref(false) // 提交中
 const templates = ref<HrmSalarySlipTemplateRespVO[]>([]) // 模板列表
 const templateId = ref<number>() // 选中模板

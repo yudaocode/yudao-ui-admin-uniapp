@@ -21,7 +21,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsDigestRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<FmsDigestRespVO>>()
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:create'])) // 当前账套可写且有新增权限时才允许新增
 

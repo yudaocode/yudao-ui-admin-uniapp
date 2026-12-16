@@ -23,7 +23,7 @@ const emit = defineEmits<{
 
 const pollInterval = 5000 // 有未结束作品时的刷新间隔
 const list = ref<AiVideoRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiVideoRespVO>>()
 const type = ref<number>() // 创作类型筛选
 const prompt = ref('') // 公开作品的提示词搜索
 const runningList = computed(() => props.square ? [] : list.value.filter(item => isAiVideoRunning(item.status))) // 未结束的作品：只在我的作品轮询

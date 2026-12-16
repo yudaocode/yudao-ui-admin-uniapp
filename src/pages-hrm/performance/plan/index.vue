@@ -122,7 +122,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmPerformancePlanRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmPerformancePlanRespVO>>()
 const queryParams = ref<HrmPerformancePlanPageReqVO>({}) // 查询参数（不含状态）
 const statusCounts = ref<Record<number, number>>({}) // 各状态数量
 const tabIndex = ref(0) // 当前 tab 下标（默认未开始）

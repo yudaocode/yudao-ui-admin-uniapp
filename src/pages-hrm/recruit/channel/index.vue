@@ -87,7 +87,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<HrmRecruitChannelRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmRecruitChannelRespVO>>()
 const queryParams = ref<HrmRecruitChannelPageReqVO>({})
 
 /** 返回上一页 */

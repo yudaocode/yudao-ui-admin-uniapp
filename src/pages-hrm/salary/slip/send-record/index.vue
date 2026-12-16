@@ -73,7 +73,7 @@ definePage({
 })
 
 const list = ref<HrmSalarySlipSendRecordRespVO[]>([]) // 发放记录列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmSalarySlipSendRecordRespVO>>()
 const queryParams = ref<HrmSalarySlipSendRecordPageReqVO>({
   ...getAttendanceYearMonth(),
 }) // 查询参数；默认当前月

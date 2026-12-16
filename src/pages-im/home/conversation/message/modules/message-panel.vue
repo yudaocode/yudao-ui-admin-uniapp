@@ -73,7 +73,7 @@ const {
   convertGroupMessage,
   convertPrivateMessage,
 } = useMessagePuller()
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<Message>>()
 const messageActionRef = ref<InstanceType<typeof MessageActionSheet>>()
 const forwardDialogRef = ref<InstanceType<typeof MessageForwardDialog>>()
 const groupCardPreviewRef = ref<InstanceType<typeof GroupCardPreview>>()

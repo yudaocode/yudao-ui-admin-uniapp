@@ -75,7 +75,7 @@ definePage({
 
 const accessible = ref(false) // 是否可访问
 const list = ref<HrmPortalSalarySlipRespVO[]>([]) // 工资条列表
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<HrmPortalSalarySlipRespVO>>()
 const queryParams = ref<Record<string, any>>({
   sort: HrmSalarySlipSort.RECENT_SEND,
 }) // 查询参数

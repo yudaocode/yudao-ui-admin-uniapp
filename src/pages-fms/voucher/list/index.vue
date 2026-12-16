@@ -31,7 +31,7 @@ type FmsVoucherQueryParams = Omit<FmsVoucherPageReqVO, 'accountSetId' | 'pageNo'
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsVoucherRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<FmsVoucherRespVO>>()
 const queryParams = ref<FmsVoucherQueryParams>({})
 
 const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:voucher:create'])) // 当前账套可写且有新增权限时才允许新增

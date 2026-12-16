@@ -28,7 +28,7 @@ const emit = defineEmits<{
 
 const pollInterval = 5000 // 有未结束作品时的刷新间隔
 const list = ref<AiMusicRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiMusicRespVO>>()
 const title = ref('')
 const runningList = computed(() => list.value.filter(item => isAiMusicRunning(item.status))) // 未结束的作品
 let pollTimer: ReturnType<typeof setInterval> | undefined

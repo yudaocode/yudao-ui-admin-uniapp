@@ -34,7 +34,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiSpeechRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<AiSpeechRespVO>>()
 const queryParams = ref<AiSpeechPageReqVO>({})
 
 /** 返回上一页 */

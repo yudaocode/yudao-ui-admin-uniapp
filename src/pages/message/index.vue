@@ -100,7 +100,7 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<NotifyMessageRespVO[]>([])
-const pagingRef = ref<any>()
+const pagingRef = ref<ZPagingRef<NotifyMessageRespVO>>()
 const queryParams = ref<NotifyMessageMyPageReqVO>({})
 const detailPopupRef = ref<InstanceType<typeof DetailPopup>>()
 
