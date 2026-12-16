@@ -258,6 +258,7 @@ export function httpPost<T>(url: string, data?: Record<string, any>, query?: Rec
     ...options,
   })
 }
+
 /**
  * PUT 请求
  */

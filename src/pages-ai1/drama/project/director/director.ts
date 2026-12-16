@@ -153,6 +153,7 @@ const has = (record: object, key: unknown) => typeof key === 'string' && Object.
 // ========== 核心操作：插值、校验、关键帧 ==========
 
 export const cloneDirector = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+
 export const totalFrames = (doc: DirectorDocument) => doc.duration * doc.fps
 
 export function emptyDirector(): DirectorDocument {
@@ -187,6 +188,7 @@ function interval<T extends { frame: number }>(keys: T[], frame: number): [T, T,
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
 const vector = (a: Vec3, b: Vec3, t: number): Vec3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 
 export const easeValue = (t: number, ease?: DirectorEase) => ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t

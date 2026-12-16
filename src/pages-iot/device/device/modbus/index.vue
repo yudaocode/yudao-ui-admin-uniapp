@@ -73,6 +73,7 @@ const placeholder = computed(() => {
 })
 
 // ========== 连接配置表单 ==========
+
 const configVisible = ref(false) // 连接配置弹窗显示状态
 const configLoading = ref(false) // 连接配置提交状态
 const configFormRef = ref<FormInstance>() // 连接配置表单引用
@@ -96,6 +97,7 @@ const configFormSchema = createFormSchema(() => {
 }) // 连接配置校验：Client/Server 字段差异
 
 // ========== 点位表单 ==========
+
 const pointVisible = ref(false)
 const pointLoading = ref(false)
 const pointTitle = ref('')

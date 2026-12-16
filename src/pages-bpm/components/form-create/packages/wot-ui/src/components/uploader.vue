@@ -65,6 +65,7 @@ const emit = defineEmits<{
 const DEFAULT_MAX_NUMBER = 5 // 多文件、多图的数量默认值，与设计器一致
 
 // ===== rule → 组件 props 的映射：组件类型 FileUpload / ImageUpload / ImagesUpload，属性 accept / maxSize / maxNumber =====
+
 const isImage = computed(() => props.rule.type === 'ImageUpload' || props.rule.type === 'ImagesUpload')
 const configuredLimit = computed(() => {
   const maxNumber = props.rule.props?.maxNumber
@@ -82,6 +83,7 @@ const acceptList = computed<string[]>(() => {
 const showDescription = computed(() => props.rule.props?.showDescription !== false) // 未配置时显示大小、格式提示，与设计器默认值一致
 
 // ===== 表单值 ↔ 组件值的归一化 =====
+
 const arrayValue = computed(() => toUrlArray(props.modelValue))
 const singleValue = computed(() => arrayValue.value[0] || '')
 

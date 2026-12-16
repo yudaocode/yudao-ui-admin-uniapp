@@ -103,15 +103,18 @@ function refresh() {
     instance.value.refresh()
   }
 }
+
 function closeBox() {
   clickShow.value = false
   refresh()
 }
+
 function show() {
   if (mode.value === 'pop') {
     clickShow.value = true
   }
 }
+
 watchEffect(() => {
   switch (captchaType.value) {
     case 'pictureWord':
@@ -133,6 +136,7 @@ function success(captchaValue) {
   closeBox()
   emit('success', captchaValue)
 }
+
 defineExpose({ show })
 </script>
 
