@@ -26,7 +26,7 @@
         :columns="scopeTypeColumns(scope)"
         placeholder="请选择范围类型"
         :disabled="disabled"
-        @confirm="() => handleScopeTypeChange(scope)"
+        @confirm="handleScopeTypeChange(scope)"
       />
       <template v-if="scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT">
         <EmployeeFormPicker
@@ -58,7 +58,7 @@
           :dict-type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
           placeholder="请选择聘用形式"
           :disabled="disabled"
-          @confirm="() => handleEmployTypeChange(scope)"
+          @confirm="handleEmployTypeChange(scope)"
         />
         <yd-form-picker
           v-model="scope.employeeStatuses"

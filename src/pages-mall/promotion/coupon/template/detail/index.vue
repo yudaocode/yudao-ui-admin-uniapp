@@ -144,10 +144,10 @@ onMounted(() => {
         <wd-button v-if="hasAccessByCodes(['promotion:coupon-template:update'])" class="flex-1" type="warning" @click="handleEdit">
           编辑
         </wd-button>
-        <wd-button v-if="hasAccessByCodes(['promotion:coupon-template:update']) && detailData.status === CommonStatusEnum.DISABLE" class="flex-1" type="primary" :loading="submitting" @click="() => handleStatus(CommonStatusEnum.ENABLE)">
+        <wd-button v-if="hasAccessByCodes(['promotion:coupon-template:update']) && detailData.status === CommonStatusEnum.DISABLE" class="flex-1" type="primary" :loading="submitting" @click="handleStatus(CommonStatusEnum.ENABLE)">
           启用
         </wd-button>
-        <wd-button v-if="hasAccessByCodes(['promotion:coupon-template:update']) && detailData.status === CommonStatusEnum.ENABLE" class="flex-1" type="info" :loading="submitting" @click="() => handleStatus(CommonStatusEnum.DISABLE)">
+        <wd-button v-if="hasAccessByCodes(['promotion:coupon-template:update']) && detailData.status === CommonStatusEnum.ENABLE" class="flex-1" type="info" :loading="submitting" @click="handleStatus(CommonStatusEnum.DISABLE)">
           禁用
         </wd-button>
         <wd-button v-if="hasAccessByCodes(['promotion:coupon-template:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">

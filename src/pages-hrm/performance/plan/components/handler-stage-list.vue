@@ -24,7 +24,7 @@
         :columns="handlerTypeColumns"
         placeholder="请选择处理人"
         :disabled="disabled"
-        @confirm="() => handleTypeChange(stage)"
+        @confirm="handleTypeChange(stage)"
       />
       <yd-form-picker
         v-if="isLevelType(stage.type)"

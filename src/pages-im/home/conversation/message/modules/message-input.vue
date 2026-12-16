@@ -597,7 +597,7 @@ onUnmounted(() => {
         >
           <view class="i-carbon-add-alt h-48rpx w-48rpx text-[#333]" />
         </view>
-        <wd-button v-else class="shrink-0" type="primary" size="small" @click="handleSendText()">
+        <wd-button v-else class="shrink-0" type="primary" size="small" @click="handleSendText">
           发送
         </wd-button>
       </view>

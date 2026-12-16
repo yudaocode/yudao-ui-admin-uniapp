@@ -53,7 +53,7 @@
         :columns="raterTypeColumns"
         placeholder="请选择评分人"
         :disabled="disabled"
-        @confirm="() => handleRaterTypeChange(stage)"
+        @confirm="handleRaterTypeChange(stage)"
       />
       <yd-form-picker
         v-if="isLevelType(stage.rater?.type)"
