@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -161,7 +161,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '修改会议室' : '新增会议室')
+const title = computed(() => `${props.id ? '修改' : '新增'}会议室`)
 const formLoading = ref(false)
 const formData = ref<Partial<OaMeetingRoomSaveReqVO> & Pick<OaMeetingRoomRespVO, 'managerPhone'>>(createDefaultFormData())
 const formSchema = createFormSchema({

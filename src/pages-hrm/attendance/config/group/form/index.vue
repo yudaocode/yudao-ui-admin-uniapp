@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -374,7 +374,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑考勤组' : '新增考勤组')
+const title = computed(() => `${props.id ? '编辑' : '新增'}考勤组`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const deptList = ref<DeptSimpleRespVO[]>([])

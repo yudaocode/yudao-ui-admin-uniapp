@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -105,7 +105,7 @@ const resultTemplates = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果�
 const customDateRange = ref<[string | undefined, string | undefined]>([undefined, undefined]) // 自定义日期
 
 const viewMode = computed(() => props.type === 'view') // 查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (!props.id) {
     return '新增 KPI 考核'
   }

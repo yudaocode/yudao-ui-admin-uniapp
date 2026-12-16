@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -110,7 +110,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const getTitle = computed(() => props.id ? '编辑社保方案' : '新增社保方案')
+const title = computed(() => `${props.id ? '编辑' : '新增'}社保方案`)
 const formLoading = ref(false)
 const standardLoading = ref(false) // 标准参保加载中
 const formRef = ref<FormInstance>()

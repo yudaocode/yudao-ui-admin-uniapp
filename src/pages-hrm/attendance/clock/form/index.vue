@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -108,7 +108,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑打卡记录' : '手工录入打卡')
+const title = computed(() => props.id ? '编辑打卡记录' : '手工录入打卡')
 const formLoading = ref(false) // 表单提交状态
 const shiftLoading = ref(false) // 班次加载状态
 const shiftInfo = ref<HrmAttendanceClockShiftRespVO>() // 员工当天实际班次

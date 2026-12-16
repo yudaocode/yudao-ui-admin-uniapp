@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -96,7 +96,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑离职申请' : '新增离职申请')
+const title = computed(() => `${props.id ? '编辑' : '新增'}离职申请`)
 const formLoading = ref(false)
 const formData = ref<Partial<OaResignApplySaveReqVO>>({
   id: undefined,

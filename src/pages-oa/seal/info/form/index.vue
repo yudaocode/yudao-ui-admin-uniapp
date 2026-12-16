@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -160,7 +160,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑印章' : '新增印章')
+const title = computed(() => `${props.id ? '编辑' : '新增'}印章`)
 const formLoading = ref(false)
 const formData = ref<Partial<OaSealSaveReqVO>>({
   id: undefined,

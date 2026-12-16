@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -110,7 +110,7 @@ definePage({
 
 const toast = useToast()
 const isUpdate = computed(() => !!props.id) // 是否修改
-const getTitle = computed(() => props.id ? '编辑邮箱账号' : '绑定邮箱账号')
+const title = computed(() => `${props.id ? '编辑' : '绑定'}邮箱账号`)
 const formLoading = ref(false) // 表单提交状态
 const providerColumns = ref<{ label: string, value: number }[]>([]) // 邮箱服务选项
 const formData = ref<Partial<MailAccount>>({

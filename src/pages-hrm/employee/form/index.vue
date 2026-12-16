@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -324,7 +324,7 @@ const formMode = computed(() => { // 表单模式
   return props.id ? 'update' : 'create'
 })
 
-const getTitle = computed(() => {
+const title = computed(() => {
   if (formMode.value === 'confirm') {
     return '确认入职'
   }

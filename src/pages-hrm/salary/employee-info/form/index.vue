@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -199,7 +199,7 @@ const formSchema = createFormSchema({
   }],
 })
 
-const getTitle = computed(() => { // 页面标题
+const title = computed(() => { // 页面标题
   if (props.recordId) {
     return '编辑定薪调薪记录'
   }

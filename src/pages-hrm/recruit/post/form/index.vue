@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -266,7 +266,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑招聘职位' : '新增招聘职位')
+const title = computed(() => `${props.id ? '编辑' : '新增'}招聘职位`)
 const formLoading = ref(false)
 const areaTree = ref<AreaNodeRespVO[]>([])
 const postTypeTree = ref<HrmRecruitPostTypeRespVO[]>([])

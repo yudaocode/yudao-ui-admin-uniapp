@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -169,7 +169,7 @@ const formData = ref<Partial<OaMailMessageSaveReqVO>>({
   subject: '',
   mode: props.mode || OA_MAIL_COMPOSE_MODE.NEW,
 }) // 表单数据
-const getTitle = computed(() => formData.value.draftId || props.mode === OA_MAIL_COMPOSE_MODE.DRAFT ? '编辑草稿' : '写信')
+const title = computed(() => formData.value.draftId || props.mode === OA_MAIL_COMPOSE_MODE.DRAFT ? '编辑草稿' : '写信')
 
 /** 返回上一页 */
 function handleBack() {

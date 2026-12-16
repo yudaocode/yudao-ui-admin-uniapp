@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -170,7 +170,7 @@ definePage({
 
 const toast = useToast()
 const isUpdate = computed(() => !!props.id) // 是否修改
-const getTitle = computed(() => props.id ? '修改讨论' : '发布讨论')
+const title = computed(() => `${props.id ? '修改' : '发布'}讨论`)
 const formLoading = ref(false) // 表单提交状态
 const formData = ref<Partial<OaDiscussionSaveReqVO>>(createDefaultFormData()) // 表单数据；正文为纯文本编辑
 const startTimeVisible = ref(false) // 开始时间选择器显示状态

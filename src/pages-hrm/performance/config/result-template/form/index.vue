@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -63,7 +63,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑考核结果设置' : '新增考核结果设置')
+const title = computed(() => `${props.id ? '编辑' : '新增'}考核结果设置`)
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
 const levelListRef = ref<InstanceType<typeof LevelList>>() // 结果等级列表

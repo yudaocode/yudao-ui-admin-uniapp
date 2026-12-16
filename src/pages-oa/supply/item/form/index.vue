@@ -2,7 +2,7 @@
   <view class="yd-page-container">
     <!-- 顶部导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -154,7 +154,7 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑办公用品' : '新增办公用品')
+const title = computed(() => `${props.id ? '编辑' : '新增'}办公用品`)
 const formLoading = ref(false)
 const formData = ref<Partial<OaSupplyItemSaveReqVO>>({
   id: undefined,
