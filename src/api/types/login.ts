@@ -52,14 +52,6 @@ export interface AuthStorage {
 }
 
 /**
- * 获取验证码
- */
-export interface ICaptcha {
-  captchaEnabled: boolean
-  uuid: string
-  image: string
-}
-/**
  * 上传成功的信息
  */
 export interface IUploadSuccessInfo {

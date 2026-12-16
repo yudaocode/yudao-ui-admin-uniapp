@@ -1,7 +1,6 @@
 import type {
   AuthPermissionInfo,
   IAuthLoginRes,
-  ICaptcha,
   IDoubleTokenRes,
 } from './types/login'
 import type { TenantRespVO } from '@/api/system/tenant'
@@ -69,14 +68,37 @@ export interface AuthResetPasswordReqVO {
   password: string
 }
 
+/** 行为验证码请求，滑块、点选共用 */
+export interface CaptchaReqVO {
+  captchaType: string // 验证码类型：blockPuzzle 滑块，clickWord 点选
+  pointJson?: string // 坐标 JSON，有密钥时为 AES 加密串；仅校验时传
+  token?: string // 获取验证码时返回的令牌；仅校验时传
+}
+
+/** 行为验证码响应，AJ-Captcha 的 ResponseModel，不经过 CommonResult 包装 */
+export interface CaptchaResult {
+  repCode: string // 响应码，0000 表示成功
+  repMsg: string | null // 响应信息，失败时为原因
+  repData: {
+    originalImageBase64: string | null // 底图 Base64
+    jigsawImageBase64: string | null // 滑块图 Base64，仅滑块
+    wordList: string[] | null // 依次点击的文字，仅点选
+    secretKey: string | null // 坐标加密密钥，未开启加密时为空
+    token: string | null // 验证码令牌
+    result: boolean // 校验结果
+    captchaVerification: string | null // 二次校验参数
+  } | null // 验证码数据，失败时为空
+  success: boolean // 是否成功
+}
+
 /** 获取验证码 */
-export function getCode(data: any) {
-  return http.post<ICaptcha>('/system/captcha/get', data, null, null, { original: true })
+export function getCode(data: CaptchaReqVO) {
+  return http.post<CaptchaResult>('/system/captcha/get', data, null, null, { original: true })
 }
 
 /** 校验验证码 */
-export function checkCaptcha(data: any) {
-  return http.post<boolean>('/system/captcha/check', data, null, null, { original: true })
+export function checkCaptcha(data: CaptchaReqVO) {
+  return http.post<CaptchaResult>('/system/captcha/check', data, null, null, { original: true })
 }
 
 /** 使用账号密码登录 */
