@@ -17,14 +17,15 @@ import {
   updateProjectTemplate,
 } from '@/api/pms/pm/project/template'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getWorkItemTypeCode } from '@/pages-pms/pm/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import {
-  getWorkItemTypeCode,
+  CommonStatusEnum,
+  DICT_TYPE,
   PmsProjectType,
   PmsWorkItemStatusType,
   PmsWorkItemType,
-} from '@/pages-pms/pm/utils'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{

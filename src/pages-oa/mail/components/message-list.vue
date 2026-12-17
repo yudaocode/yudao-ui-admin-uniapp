@@ -23,7 +23,7 @@
 <script lang="ts" setup>
 import type { OaMailMessageRespVO } from '@/api/oa/mail'
 import { formatDate } from '@/utils/date'
-import { OA_MAIL_FOLDER_KEY } from '@/pages-oa/utils'
+import { OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 
 const props = defineProps<{ list: OaMailMessageRespVO[], folderKey: string }>()
 const emit = defineEmits<{ open: [item: OaMailMessageRespVO] }>()

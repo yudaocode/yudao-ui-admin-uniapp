@@ -11,7 +11,7 @@ import { getProject } from '@/api/pms/pm/project'
 import { createProjectFavorite, deleteProjectFavorite } from '@/api/pms/pm/project/favorite'
 import { exitProject } from '@/api/pms/pm/project/member'
 import IterationSection from '@/pages-pms/pm/iteration/components/iteration-section.vue'
-import { PmsProjectStatus, PmsProjectType, PmsWorkItemType } from '@/pages-pms/pm/utils'
+import { PmsProjectStatus, PmsProjectType, PmsWorkItemType } from '@/utils/constants'
 import WorkItemSection from '@/pages-pms/pm/workitem/components/work-item-section.vue'
 import { navigateBackPlus } from '@/utils'
 

@@ -4,7 +4,7 @@ import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type { FmsLedgerQuantityDetailRespVO } from '@/api/fms/ledger'
 
 import { getSubjectList } from '@/api/fms/config/subject'
-import { FmsLedgerRowType, getLedgerQuantityDetailList } from '@/api/fms/ledger'
+import { getLedgerQuantityDetailList } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
@@ -18,6 +18,7 @@ import {
 } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
+import { FMS_LEDGER_ROW_TYPE } from '@/utils/constants'
 
 definePage({
   style: {
@@ -188,7 +189,7 @@ onMounted(async () => {
               </view>
               <view v-for="(row, index) in list" :key="index">
                 <!-- 凭证分录行 -->
-                <view v-if="row.rowType === FmsLedgerRowType.VOUCHER" class="border-0 border-b border-[#f5f5f5] border-b-solid px-24rpx py-20rpx">
+                <view v-if="row.rowType === FMS_LEDGER_ROW_TYPE.VOUCHER" class="border-0 border-b border-[#f5f5f5] border-b-solid px-24rpx py-20rpx">
                   <view class="mb-8rpx flex items-center justify-between gap-16rpx">
                     <text class="text-26rpx text-[#999]">{{ row.accountDate }}</text>
                     <text

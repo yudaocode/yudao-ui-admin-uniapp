@@ -128,11 +128,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

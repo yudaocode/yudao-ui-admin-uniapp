@@ -115,11 +115,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { cancelVehicleApply, deleteVehicleApply, getVehicleApply, submitVehicleApply } from '@/api/oa/vehicle/apply'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE, OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { parseId } from '@/utils/id'
-import { OA_VEHICLE_RETURN_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

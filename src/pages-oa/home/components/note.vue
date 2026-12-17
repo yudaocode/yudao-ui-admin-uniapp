@@ -52,7 +52,7 @@ import { createNote, getMyNotePage } from '@/api/oa/note'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDate } from '@/utils/date'
 import { stripHtmlTags } from '@/utils/format'
-import { OA_NOTE_TYPE, OA_PRIORITY } from '@/pages-oa/utils'
+import { OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 
 const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载

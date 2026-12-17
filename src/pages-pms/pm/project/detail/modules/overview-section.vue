@@ -9,13 +9,9 @@ import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getProjectOverview } from '@/api/pms/pm/project'
 import { getProjectAnnouncementList } from '@/api/pms/pm/project/announcement'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, PmsIterationStatus, PmsProjectType } from '@/utils/constants'
 import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
-import {
-  formatProjectCompletionRate,
-  PmsIterationStatus,
-  PmsProjectType,
-} from '@/pages-pms/pm/utils'
+import { formatProjectCompletionRate } from '@/pages-pms/pm/utils'
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils/page'

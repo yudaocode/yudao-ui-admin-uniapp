@@ -10,7 +10,7 @@ import { ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { uploadFile } from '@/api/infra/file'
 import { createFileNode } from '@/api/oa/file'
-import { OA_FILE_NODE_TYPE } from '@/pages-oa/utils'
+import { OA_FILE_NODE_TYPE } from '@/utils/constants'
 
 const props = defineProps<{
   parentId: number // 上传目标目录

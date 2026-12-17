@@ -73,10 +73,9 @@ import { deleteFilePermission, getFilePermissionList, saveFilePermission } from 
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import { OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/pages-oa/utils'
 import PermissionForm from './permission-form.vue'
 
 const emit = defineEmits<{

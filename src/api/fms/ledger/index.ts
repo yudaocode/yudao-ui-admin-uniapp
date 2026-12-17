@@ -1,15 +1,6 @@
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { http } from '@/http/http'
 
-/** FMS 账簿行类型 */
-export const FmsLedgerRowType = {
-  OPENING: 1, // 期初余额
-  VOUCHER: 2, // 凭证分录
-  PERIOD_TOTAL: 3, // 本期合计
-  YEAR_TOTAL: 4, // 本年累计
-  ENDING: 5, // 期末余额
-} as const
-
 /** FMS 账簿列表查询 Request VO */
 export interface FmsLedgerListReqVO {
   accountSetId: number // 账套编号

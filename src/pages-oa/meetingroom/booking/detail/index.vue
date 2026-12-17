@@ -133,11 +133,10 @@ import {
 } from '@/api/oa/meetingroom/booking'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { BpmProcessInstanceStatus, DICT_TYPE, OA_MEETING_ROOM_USE_STATUS } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { parseId } from '@/utils/id'
-import { OA_MEETING_ROOM_USE_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

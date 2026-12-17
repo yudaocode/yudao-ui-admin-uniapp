@@ -78,7 +78,7 @@ import {
   updateFileNodeParent,
 } from '@/api/oa/file'
 import { createFormSchema } from '@/utils/wot'
-import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@/pages-oa/utils'
+import { OA_FILE_NODE_TYPE, OA_FILE_PARENT_ID_ROOT } from '@/utils/constants'
 
 const emit = defineEmits<{
   success: []

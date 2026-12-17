@@ -145,7 +145,7 @@ import {
   OA_FILE_PARENT_ID_ROOT,
   OA_FILE_PERMISSION_LEVEL,
   OA_FILE_SCOPE,
-} from '@/pages-oa/utils'
+} from '@/utils/constants'
 import FileUpload from './components/file-upload.vue'
 import NodeForm from './components/node-form.vue'
 import PermissionList from './components/permission-list.vue'

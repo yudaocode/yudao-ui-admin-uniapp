@@ -195,11 +195,10 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createWorkReport, getWorkReport, updateWorkReport } from '@/api/oa/workreport'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { OA_WORK_REPORT_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

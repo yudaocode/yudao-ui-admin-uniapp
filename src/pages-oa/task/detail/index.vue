@@ -155,9 +155,9 @@ import { getDictLabel } from '@/hooks/useDict'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import FeedbackForm from '../components/feedback-form.vue'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { getTaskStatusProgress, OA_TASK_STATUS } from '@/pages-oa/utils'
+import { getTaskStatusProgress } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

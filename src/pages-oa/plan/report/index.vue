@@ -223,10 +223,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
 import { useAccess } from '@/hooks/useAccess'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_PLAN_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { OA_PLAN_TYPE } from '@/pages-oa/utils'
 
 definePage({
   style: {

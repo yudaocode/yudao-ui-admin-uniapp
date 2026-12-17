@@ -19,9 +19,8 @@ import {
   updateWorkItemStatusSort,
 } from '@/api/pms/pm/workitem/status'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { PmsWorkItemStatusType, PmsWorkItemType } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 
 /** 状态项（本地暂存的新状态还没有所属看板列名称） */

@@ -54,6 +54,15 @@ export const FMS_LEDGER_BALANCE_MODE_OPTIONS = [
   { label: '与科目方向相反', value: FMS_LEDGER_BALANCE_MODE.OPPOSITE_TO_SUBJECT },
 ] as const // 账簿余额方向模式选项
 
+/** 账簿行类型 */
+export const FMS_LEDGER_ROW_TYPE = {
+  OPENING: 1, // 期初余额
+  VOUCHER: 2, // 凭证分录
+  PERIOD_TOTAL: 3, // 本期合计
+  YEAR_TOTAL: 4, // 本年累计
+  ENDING: 5, // 期末余额
+} as const
+
 /** 科目余额表节点类型 */
 export const FMS_SUBJECT_BALANCE_NODE_TYPE = {
   SUBJECT: 1, // 科目节点

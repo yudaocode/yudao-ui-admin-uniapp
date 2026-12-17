@@ -144,10 +144,9 @@ import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/m
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_MEETING_ROOM_BOOKING_SCOPE, OA_MEETING_ROOM_STATUS } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { OA_MEETING_ROOM_BOOKING_SCOPE, OA_MEETING_ROOM_STATUS } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

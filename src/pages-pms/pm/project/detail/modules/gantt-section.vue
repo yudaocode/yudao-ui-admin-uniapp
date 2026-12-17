@@ -7,7 +7,7 @@ import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
-import { PmsProjectType } from '@/pages-pms/pm/utils'
+import { PmsProjectType } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { getAllPageItems } from '@/utils/page'
 

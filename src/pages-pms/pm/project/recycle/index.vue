@@ -8,12 +8,8 @@ import { ref } from 'vue'
 
 import { deleteProject, getProjectPage, restoreProject } from '@/api/pms/pm/project'
 import { useAccess } from '@/hooks/useAccess'
-import {
-  formatProjectTypeShort,
-  PmsProjectSceneType,
-  PmsProjectSortType,
-  PmsProjectStatus,
-} from '@/pages-pms/pm/utils'
+import { PmsProjectSceneType, PmsProjectSortType, PmsProjectStatus } from '@/utils/constants'
+import { formatProjectTypeShort } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 

@@ -20,14 +20,14 @@ import {
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getPriorityColor } from '@/pages-pms/pm/utils'
 import {
-  getPriorityColor,
+  DICT_TYPE,
   PmsProjectType,
   PmsWorkItemLifecycleStatus,
   PmsWorkItemStatusType,
   PmsWorkItemType,
-} from '@/pages-pms/pm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { getColorTagStyle } from '@/utils/format'
 import { parseId } from '@/utils/id'

@@ -84,9 +84,8 @@ import { createNote, getNote, updateNote } from '@/api/oa/note'
 import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
-import { OA_NOTE_TYPE, OA_PRIORITY } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

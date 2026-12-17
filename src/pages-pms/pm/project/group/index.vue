@@ -14,7 +14,8 @@ import {
   updateProjectGroupSort,
 } from '@/api/pms/pm/project/group'
 import { useAccess } from '@/hooks/useAccess'
-import { getProjectGroupTypeName, PmsProjectGroupType } from '@/pages-pms/pm/utils'
+import { PmsProjectGroupType } from '@/utils/constants'
+import { getProjectGroupTypeName } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 
 definePage({

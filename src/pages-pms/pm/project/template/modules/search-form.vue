@@ -4,9 +4,8 @@ import type { PmsProjectTemplatePageReqVO } from '@/api/pms/pm/project/template'
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
-import { PmsProjectType } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, PmsProjectType } from '@/utils/constants'
 
 const emit = defineEmits<{
   search: [data: PmsProjectTemplatePageReqVO]

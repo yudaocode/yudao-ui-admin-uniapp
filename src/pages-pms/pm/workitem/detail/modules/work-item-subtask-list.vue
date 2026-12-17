@@ -14,7 +14,7 @@ import {
   updateWorkItemStatus,
 } from '@/api/pms/pm/workitem'
 import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
-import { PmsWorkItemLifecycleStatus, PmsWorkItemStatusType } from '@/pages-pms/pm/utils'
+import { PmsWorkItemLifecycleStatus, PmsWorkItemStatusType } from '@/utils/constants'
 import { getAllPageItems } from '@/utils/page'
 
 const props = defineProps<{

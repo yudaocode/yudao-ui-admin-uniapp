@@ -94,7 +94,7 @@ import { formatDateTime } from '@/utils/date'
 import { formatFileSize } from '@/utils/download'
 import { sanitizeRichText } from '@/utils/format'
 import { parseId } from '@/utils/id'
-import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/pages-oa/utils'
+import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 
 const props = defineProps<{
   id?: string // 邮件编号

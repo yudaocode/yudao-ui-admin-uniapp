@@ -115,11 +115,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createSchedule, getSchedule, updateSchedule } from '@/api/oa/schedule'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_PRIORITY, OA_SCHEDULE_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { OA_PRIORITY, OA_SCHEDULE_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

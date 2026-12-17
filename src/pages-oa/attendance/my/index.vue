@@ -84,10 +84,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { clockAttendance, getMyAttendancePage, getMyTodayAttendanceList } from '@/api/oa/attendance'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_ATTENDANCE_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_ATTENDANCE_TYPE } from '../../utils'
-import SearchForm from '../modules/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

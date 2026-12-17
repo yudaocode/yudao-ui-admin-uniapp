@@ -13,14 +13,8 @@ import { computed, onMounted, ref } from 'vue'
 import { getWorkbenchCount, getWorkbenchIterationPage, getWorkbenchWorkItemPage } from '@/api/pms/pm/workbench'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import {
-  getPriorityColor,
-  PmsIterationStatus,
-  PmsWorkbenchTab,
-  PmsWorkbenchTabOptions,
-  PmsWorkItemType,
-} from '@/pages-pms/pm/utils'
+import { DICT_TYPE, PmsIterationStatus, PmsWorkItemType } from '@/utils/constants'
+import { getPriorityColor, PmsWorkbenchTab, PmsWorkbenchTabOptions } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 

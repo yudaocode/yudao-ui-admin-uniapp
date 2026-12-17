@@ -72,9 +72,8 @@ import { onMounted, ref } from 'vue'
 import { getWorkReportPage } from '@/api/oa/workreport'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_WORK_REPORT_TYPE } from '@/pages-oa/utils'
 import SearchForm from './modules/search-form.vue'
 
 definePage({

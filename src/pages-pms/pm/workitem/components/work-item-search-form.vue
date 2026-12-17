@@ -7,10 +7,14 @@ import { computed, reactive, ref, watch } from 'vue'
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ProjectMemberSearchPicker from '@/pages-pms/pm/project/components/project-member-search-picker.vue'
-import { PmsProjectType, PmsWorkItemLifecycleStatus, PmsWorkItemType } from '@/pages-pms/pm/utils'
 import WorkItemLabelSearchPicker from '@/pages-pms/pm/workitem/components/work-item-label-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import {
+  DICT_TYPE,
+  PmsProjectType,
+  PmsWorkItemLifecycleStatus,
+  PmsWorkItemType,
+} from '@/utils/constants'
 import { getAllPageItems } from '@/utils/page'
 
 const props = withDefaults(

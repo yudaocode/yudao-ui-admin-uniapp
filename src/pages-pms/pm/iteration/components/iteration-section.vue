@@ -12,9 +12,8 @@ import {
 } from '@/api/pms/pm/iteration'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, PmsIterationStatus } from '@/utils/constants'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
-import { PmsIterationStatus } from '@/pages-pms/pm/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate } from '@/utils/date'
 

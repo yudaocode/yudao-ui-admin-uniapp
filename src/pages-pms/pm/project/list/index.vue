@@ -21,14 +21,13 @@ import { exitProject } from '@/api/pms/pm/project/member'
 import { useAccess } from '@/hooks/useAccess'
 import TrendBars from '@/pages-pms/pm/components/trend-bars.vue'
 import {
-  formatProjectCompletionRate,
-  formatProjectTypeShort,
   PmsProjectGroupType,
   PmsProjectSceneType,
   PmsProjectSortType,
   PmsProjectStatus,
   PmsProjectType,
-} from '@/pages-pms/pm/utils'
+} from '@/utils/constants'
+import { formatProjectCompletionRate, formatProjectTypeShort } from '@/pages-pms/pm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 

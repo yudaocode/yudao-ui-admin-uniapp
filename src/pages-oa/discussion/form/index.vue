@@ -151,11 +151,10 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { OA_DISCUSSION_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

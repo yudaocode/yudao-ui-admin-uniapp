@@ -128,11 +128,10 @@ import { createTask, getTask, updateTask } from '@/api/oa/task'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { OA_TASK_STATUS, OA_TASK_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

@@ -137,7 +137,7 @@ import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
-import { OA_DISCUSSION_TYPE } from '@/pages-oa/utils'
+import { OA_DISCUSSION_TYPE } from '@/utils/constants'
 import ReplyList from './components/reply-list.vue'
 import VotePanel from './components/vote-panel.vue'
 

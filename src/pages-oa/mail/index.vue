@@ -106,8 +106,7 @@ import {
   syncMailMessageList,
 } from '@/api/oa/mail'
 import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum } from '@/utils/constants'
-import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/pages-oa/utils'
+import { CommonStatusEnum, OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
 import FolderList from './components/folder-list.vue'
 import MessageList from './components/message-list.vue'
 import SearchForm from './modules/search-form.vue'

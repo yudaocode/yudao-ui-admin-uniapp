@@ -162,11 +162,10 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { parseId } from '@/utils/id'
-import { OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

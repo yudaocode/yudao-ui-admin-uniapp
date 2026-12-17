@@ -126,11 +126,15 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { cancelSealApply, deleteSealApply, getSealApply, submitSealApply } from '@/api/oa/seal/apply'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OA_SEAL_APPLY_TYPE,
+  OA_SEAL_USE_MODE,
+} from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { parseId } from '@/utils/id'
-import { OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

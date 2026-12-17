@@ -173,11 +173,14 @@ import { cancelOfficialDocReceive, claimOfficialDocReceive, deleteOfficialDocRec
 import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import {
+  BpmProcessInstanceStatus,
+  DICT_TYPE,
+  OA_OFFICIAL_DOC_RECEIVE_TYPE,
+} from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { parseId } from '@/utils/id'
-import { OA_OFFICIAL_DOC_RECEIVE_TYPE } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string

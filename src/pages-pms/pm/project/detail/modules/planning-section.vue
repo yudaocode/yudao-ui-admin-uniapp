@@ -22,15 +22,15 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import IterationStartPopup from '@/pages-pms/pm/iteration/components/iteration-start-popup.vue'
+import { getPriorityColor } from '@/pages-pms/pm/utils'
 import {
-  getPriorityColor,
+  DICT_TYPE,
   PmsIterationStatus,
   PmsProjectType,
   PmsWorkItemDefectType,
   PmsWorkItemPriority,
   PmsWorkItemType,
-} from '@/pages-pms/pm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { getAllPageItems } from '@/utils/page'

@@ -7,7 +7,7 @@ import {
   PmsProjectType,
   PmsWorkItemPriority,
   PmsWorkItemType,
-} from './constants'
+} from '@/utils/constants'
 
 /** 获得工作项类型编码 */
 export function getWorkItemTypeCode(type: number) {

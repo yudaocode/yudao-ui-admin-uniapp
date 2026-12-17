@@ -62,9 +62,8 @@
 import type { OaTaskRankingRespVO } from '@/api/oa/task'
 import { computed, onMounted, ref } from 'vue'
 import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import { formatRatioAsPercent } from '@/utils/number'
-import { OA_TASK_STATUS } from '@/pages-oa/utils'
 
 const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载

@@ -22,7 +22,7 @@ import { onMounted, ref } from 'vue'
 import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
 import { getTaskStatusCount } from '@/api/oa/task'
 import { useAccess } from '@/hooks/useAccess'
-import { OA_TASK_STATUS } from '@/pages-oa/utils'
+import { OA_TASK_STATUS } from '@/utils/constants'
 
 const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载

@@ -15,8 +15,7 @@ import {
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { PmsProjectMemberLevel } from '@/pages-pms/pm/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, PmsProjectMemberLevel } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{

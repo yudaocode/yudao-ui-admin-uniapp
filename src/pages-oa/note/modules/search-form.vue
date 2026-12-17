@@ -81,9 +81,8 @@ import type { OaNotePageReqVO } from '@/api/oa/note'
 import { computed, reactive, ref } from 'vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
-import { OA_PRIORITY } from '@/pages-oa/utils'
 
 const props = defineProps<{
   showFavorite?: boolean // 是否展示收藏筛选（我的笔记）

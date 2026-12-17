@@ -81,9 +81,8 @@
 import type { OaWorkReportRespVO, WorkReportUserStatistics } from '@/api/oa/workreport'
 import dayjs from 'dayjs'
 import { computed, ref } from 'vue'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_WORK_REPORT_TYPE } from '@/pages-oa/utils'
 
 interface StatisticsParams {
   type: number // 汇报类型

@@ -78,10 +78,9 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createAnnouncement, getAnnouncement, updateAnnouncement } from '@/api/oa/announcement'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { OA_ANNOUNCEMENT_TYPE, OA_PRIORITY } from '@/pages-oa/utils'
 
 const props = defineProps<{
   id?: string
