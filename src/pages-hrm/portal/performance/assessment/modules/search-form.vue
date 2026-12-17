@@ -36,11 +36,12 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmPortalPerformanceTaskPageReqVO } from '@/api/hrm/portal/performance/assessment'
 import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Omit<HrmPortalPerformanceTaskPageReqVO, 'stageStatus'>] // 阶段处理状态由列表页签注入
   reset: []
 }>()
 

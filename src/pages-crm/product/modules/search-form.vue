@@ -13,9 +13,9 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false)
-const formData = reactive<Record<string, any>>({
+const formData = reactive<CrmProductPageReqVO>({
   name: undefined,
-  status: undefined as number | undefined,
+  status: undefined,
 })
 
 const placeholder = computed(() => {

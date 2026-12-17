@@ -12,7 +12,7 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false)
-const formData = reactive<Record<string, any>>({
+const formData = reactive<CrmReceivablePlanPageReqVO>({
   customerId: undefined,
   contractNo: undefined,
 })

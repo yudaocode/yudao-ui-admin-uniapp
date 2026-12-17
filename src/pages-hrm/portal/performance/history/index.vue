@@ -59,7 +59,10 @@
 </template>
 
 <script lang="ts" setup>
-import type { HrmPortalPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
+import type {
+  HrmPortalPerformanceAssessmentPageReqVO,
+  HrmPortalPerformanceAssessmentRespVO,
+} from '@/api/hrm/portal/performance/assessment'
 import { onMounted, ref } from 'vue'
 import { getPortalPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
 import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
@@ -78,7 +81,7 @@ definePage({
 const accessible = ref(false) // 是否可访问
 const list = ref<HrmPortalPerformanceAssessmentRespVO[]>([]) // 绩效档案列表
 const pagingRef = ref<ZPagingRef<HrmPortalPerformanceAssessmentRespVO>>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<Omit<HrmPortalPerformanceAssessmentPageReqVO, 'archived'>>({}) // 归档状态查询时注入
 
 /** 返回上一页 */
 function handleBack() {
@@ -101,7 +104,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<HrmPortalPerformanceAssessmentPageReqVO, 'archived'>) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }

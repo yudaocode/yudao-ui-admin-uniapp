@@ -151,7 +151,7 @@ const list = ref<PortalPerformanceAssessment[]>([]) // 任务列表
 const pagingRef = ref<ZPagingRef<PortalPerformanceAssessment>>()
 const mainTabIndex = ref(0) // 主阶段页签下标
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING) // 当前状态
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<Omit<HrmPortalPerformanceTaskPageReqVO, 'stageStatus'>>({}) // 阶段处理状态查询时注入
 const taskCount = ref<HrmPortalPerformanceTaskCountRespVO>({
   fillPendingCount: 0,
   fillCompletedCount: 0,
@@ -308,7 +308,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<HrmPortalPerformanceTaskPageReqVO, 'stageStatus'>) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }

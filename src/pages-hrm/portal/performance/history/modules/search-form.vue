@@ -36,11 +36,12 @@
 </template>
 
 <script lang="ts" setup>
+import type { HrmPortalPerformanceAssessmentPageReqVO } from '@/api/hrm/portal/performance/assessment'
 import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Omit<HrmPortalPerformanceAssessmentPageReqVO, 'archived'>] // 归档状态由列表页注入
   reset: []
 }>()
 
