@@ -118,7 +118,7 @@ import {
   HrmEmployeeTodoType,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 defineOptions({
   name: 'HrmEmployee',

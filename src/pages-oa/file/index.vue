@@ -149,7 +149,7 @@ import {
 import FileUpload from './components/file-upload.vue'
 import NodeForm from './components/node-form.vue'
 import PermissionList from './components/permission-list.vue'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import Storage from './components/storage.vue'
 
 definePage({

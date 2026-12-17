@@ -81,7 +81,7 @@ import { getPortalInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'
 
 definePage({

@@ -75,7 +75,7 @@ import { onMounted, ref } from 'vue'
 import { getPerformanceArchiveEmployeePage } from '@/api/hrm/performance/assessment'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

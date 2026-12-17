@@ -87,7 +87,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { OA_ATTENDANCE_TYPE } from '../../utils'
-import SearchForm from '../components/search-form.vue'
+import SearchForm from '../modules/search-form.vue'
 
 definePage({
   style: {

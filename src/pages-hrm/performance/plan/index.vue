@@ -111,7 +111,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmPerformancePlanStatus } from '@/utils/constants'
 import { formatHrmDateRange } from '@/pages-hrm/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

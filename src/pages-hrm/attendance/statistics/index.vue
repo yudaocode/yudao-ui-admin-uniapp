@@ -83,7 +83,7 @@ import { ref } from 'vue'
 import { getAttendanceMonthRecordPage } from '@/api/hrm/attendance/statistics'
 import { formatHrmDays, getAttendanceYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'
 
 definePage({

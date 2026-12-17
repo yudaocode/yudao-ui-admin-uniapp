@@ -75,7 +75,7 @@ import {
   formatHrmAttendanceWeeks,
 } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

@@ -136,7 +136,7 @@ import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType,
 } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatDecimal } from '@/utils/number'
 
 definePage({

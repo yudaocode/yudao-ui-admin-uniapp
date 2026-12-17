@@ -103,7 +103,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
 import { formatRecruitPostProgress, formatRecruitPostSalary } from '@/pages-hrm/utils'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

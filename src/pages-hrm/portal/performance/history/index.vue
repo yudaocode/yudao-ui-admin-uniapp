@@ -65,7 +65,7 @@ import { getPortalPerformanceAssessmentPage } from '@/api/hrm/portal/performance
 import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 import { formatDecimal } from '@/utils/number'
 
 definePage({
