@@ -91,8 +91,8 @@ function reload() {
   pagingRef.value?.reload()
 }
 
-/** 打开新增/编辑弹层 */
-function openForm(type: 'create' | 'update', sop?: MesMdProductSopRespVO) {
+/** 新增或编辑 SOP */
+function handleForm(type: 'create' | 'update', sop?: MesMdProductSopRespVO) {
   formType.value = type
   formData.value = type === 'update' && sop
     ? {
@@ -232,7 +232,7 @@ onMounted(() => {
               <view>创建时间：{{ formatDateTime(sop.createTime) }}</view>
             </view>
             <view v-if="isEdit" class="mt-16rpx flex justify-end gap-16rpx">
-              <wd-button v-if="canUpdate" size="small" variant="plain" @click="openForm('update', sop)">
+              <wd-button v-if="canUpdate" size="small" variant="plain" @click="handleForm('update', sop)">
                 编辑
               </wd-button>
               <wd-button
@@ -255,7 +255,7 @@ onMounted(() => {
     <!-- 底部操作 -->
     <view v-if="isEdit && canCreate" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <wd-button type="primary" block @click="openForm('create')">
+        <wd-button type="primary" block @click="handleForm('create')">
           添加 SOP
         </wd-button>
       </view>

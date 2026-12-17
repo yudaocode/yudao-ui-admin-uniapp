@@ -91,8 +91,8 @@ function reload() {
   pagingRef.value?.reload()
 }
 
-/** 打开新增/编辑弹层 */
-function openForm(type: 'create' | 'update', sip?: MesMdProductSipRespVO) {
+/** 新增或编辑 SIP */
+function handleForm(type: 'create' | 'update', sip?: MesMdProductSipRespVO) {
   formType.value = type
   formData.value = type === 'update' && sip
     ? {
@@ -232,7 +232,7 @@ onMounted(() => {
               <view>创建时间：{{ formatDateTime(sip.createTime) }}</view>
             </view>
             <view v-if="isEdit" class="mt-16rpx flex justify-end gap-16rpx">
-              <wd-button v-if="canUpdate" size="small" variant="plain" @click="openForm('update', sip)">
+              <wd-button v-if="canUpdate" size="small" variant="plain" @click="handleForm('update', sip)">
                 编辑
               </wd-button>
               <wd-button
@@ -255,7 +255,7 @@ onMounted(() => {
     <!-- 底部操作 -->
     <view v-if="isEdit && canCreate" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <wd-button type="primary" block @click="openForm('create')">
+        <wd-button type="primary" block @click="handleForm('create')">
           添加 SIP
         </wd-button>
       </view>
