@@ -93,8 +93,11 @@ function handleAccountSetChange() {
 
 /** 新增科目 */
 function handleForm() {
+  const parentId = currentParentId.value
   uni.navigateTo({
-    url: `/pages-fms/config/subject/form/index?parentId=${currentParentId.value}&type=${type.value}`,
+    url: parentId === FMS_SUBJECT_PARENT_ID_ROOT
+      ? `/pages-fms/config/subject/form/index?type=${type.value}`
+      : `/pages-fms/config/subject/form/index?parentId=${parentId}&type=${type.value}`,
   })
 }
 
