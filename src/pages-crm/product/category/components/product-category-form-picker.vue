@@ -34,15 +34,10 @@ const emit = defineEmits<{
 }>()
 
 const options = ref<CategoryOption[]>([])
-let requestId = 0 // 请求序号：切换是否包含顶级分类后只采用最后一次请求的结果
 
 /** 加载产品分类选项 */
 async function loadOptions(includeRoot: boolean) {
-  const currentRequestId = ++requestId
   const list = await getProductCategoryList(includeRoot ? { parentId: 0 } : undefined)
-  if (currentRequestId !== requestId) {
-    return
-  }
   const categoryOptions = flattenOptions(list)
   options.value = includeRoot
     ? [{ id: 0, name: '顶级分类', displayName: '顶级分类' } as CategoryOption, ...categoryOptions]
