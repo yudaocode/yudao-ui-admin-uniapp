@@ -79,7 +79,7 @@ echarts.use([
 ])
 // #endif
 
-const chartRef = ref<any>() // lime-echart 组件引用
+const chartRef = ref<InstanceType<typeof LEchart>>() // lime-echart 组件引用
 let chartInstance: any // ECharts 实例
 let renderTimer: ReturnType<typeof setTimeout> | undefined // 延迟渲染定时器
 let unmounted = false // 是否已卸载
