@@ -2,7 +2,7 @@
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
     <wd-navbar
-      :title="record.title || '历史工资表详情'"
+      :title="detailData.title || '历史工资表详情'"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -11,10 +11,10 @@
     <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
       <view class="mb-12rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-          {{ formatHrmYearMonth(record.year, record.month) }}
+          {{ formatHrmYearMonth(detailData.year, detailData.month) }}
         </view>
         <view class="shrink-0 text-26rpx text-[#999]">
-          计薪 {{ record.employeeCount ?? 0 }} 人
+          计薪 {{ detailData.employeeCount ?? 0 }} 人
         </view>
       </view>
       <view class="grid grid-cols-2 gap-16rpx">
@@ -23,7 +23,7 @@
             应发工资
           </view>
           <view class="mt-8rpx text-30rpx text-[#52c41a] font-semibold">
-            {{ formatYuan(record.expectedPaySalary) }}
+            {{ formatYuan(detailData.expectedPaySalary) }}
           </view>
         </view>
         <view class="rounded-8rpx bg-[#e6f4ff] px-16rpx py-16rpx">
@@ -31,22 +31,22 @@
             实发工资
           </view>
           <view class="mt-8rpx text-30rpx text-[#1677ff] font-semibold">
-            {{ formatYuan(record.realPaySalary) }}
+            {{ formatYuan(detailData.realPaySalary) }}
           </view>
         </view>
       </view>
       <view class="mt-16rpx text-26rpx text-[#666]">
-        个人社保：{{ formatYuan(record.personalInsuranceAmount) }}
+        个人社保：{{ formatYuan(detailData.personalInsuranceAmount) }}
         <text class="mx-8rpx text-[#ddd]">|</text>
-        个人公积金：{{ formatYuan(record.personalProvidentFundAmount) }}
+        个人公积金：{{ formatYuan(detailData.personalProvidentFundAmount) }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        个人所得税：{{ formatYuan(record.personalTax) }}
+        个人所得税：{{ formatYuan(detailData.personalTax) }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        公司社保：{{ formatYuan(record.corporateInsuranceAmount) }}
+        公司社保：{{ formatYuan(detailData.corporateInsuranceAmount) }}
         <text class="mx-8rpx text-[#ddd]">|</text>
-        公司公积金：{{ formatYuan(record.corporateProvidentFundAmount) }}
+        公司公积金：{{ formatYuan(detailData.corporateProvidentFundAmount) }}
       </view>
       <view class="mt-16rpx rounded-8rpx bg-[#e6f4ff] px-16rpx py-12rpx text-24rpx text-[#1677ff]">
         历史工资表已归档，仅可查询。
@@ -131,7 +131,7 @@ definePage({
 })
 
 const toast = useToast()
-const record = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
+const detailData = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<ZPagingRef<HrmSalaryMonthEmployeeRecordRespVO>>()
 const queryParams = ref<Record<string, any>>({
@@ -158,13 +158,13 @@ async function getDetail() {
     handleBack()
     return
   }
-  record.value = data
+  detailData.value = data
   reload()
 }
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (!record.value.id) {
+  if (!detailData.value.id) {
     pagingRef.value?.completeByTotal([], 0)
     return
   }
@@ -172,7 +172,7 @@ async function queryList(pageNo: number, pageSize: number) {
     const data = await getSalaryMonthEmployeeRecordPage({
       pageNo,
       pageSize,
-      monthRecordId: record.value.id,
+      monthRecordId: detailData.value.id,
       ...queryParams.value,
     })
     pagingRef.value?.completeByTotal(data.list, data.total)

@@ -11,10 +11,10 @@
     <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
       <view class="mb-12rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-          {{ formatHrmYearMonth(record.year, record.month) }}
+          {{ formatHrmYearMonth(detailData.year, detailData.month) }}
         </view>
         <view class="shrink-0 text-26rpx text-[#999]">
-          已查看 {{ record.readCount ?? 0 }}
+          已查看 {{ detailData.readCount ?? 0 }}
         </view>
       </view>
       <view class="grid grid-cols-2 gap-16rpx">
@@ -23,7 +23,7 @@
             工资表总人数
           </view>
           <view class="mt-8rpx text-30rpx text-[#52c41a] font-semibold">
-            {{ record.employeeCount ?? 0 }}
+            {{ detailData.employeeCount ?? 0 }}
           </view>
         </view>
         <view class="rounded-8rpx bg-[#e6f4ff] px-16rpx py-16rpx">
@@ -31,15 +31,15 @@
             发放人数
           </view>
           <view class="mt-8rpx text-30rpx text-[#1677ff] font-semibold">
-            {{ record.sendEmployeeCount ?? 0 }}
+            {{ detailData.sendEmployeeCount ?? 0 }}
           </view>
         </view>
       </view>
       <view class="mt-16rpx text-26rpx text-[#666]">
-        创建人：{{ record.creatorName }}
+        创建人：{{ detailData.creatorName }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        发放时间：{{ formatDateTime(record.createTime) }}
+        发放时间：{{ formatDateTime(detailData.createTime) }}
       </view>
     </view>
 
@@ -183,7 +183,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const record = ref<HrmSalarySlipSendRecordRespVO>({}) // 发放记录
+const detailData = ref<HrmSalarySlipSendRecordRespVO>({}) // 发放记录
 const list = ref<HrmSalarySlipRespVO[]>([]) // 工资条列表
 const pagingRef = ref<ZPagingRef<HrmSalarySlipRespVO>>()
 const selectedIds = ref<number[]>([]) // 已选工资条编号
@@ -197,7 +197,7 @@ const queryParams = ref<HrmSalarySlipPageReqVO>({
 }) // 查询参数
 
 const navbarTitle = computed(() => {
-  const monthText = formatHrmYearMonth(record.value.year, record.value.month)
+  const monthText = formatHrmYearMonth(detailData.value.year, detailData.value.month)
   return monthText ? `${monthText} 发放详情` : '发放详情'
 }) // 导航标题
 const showBatchBar = computed(() => // 有更新权限时可批量
@@ -238,7 +238,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  record.value = await getSalarySlipSendRecord(props.id)
+  detailData.value = await getSalarySlipSendRecord(props.id)
   reload()
 }
 
@@ -267,7 +267,7 @@ async function handleDelete() {
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (!record.value.id) {
+  if (!detailData.value.id) {
     pagingRef.value?.completeByTotal([], 0)
     return
   }
@@ -275,7 +275,7 @@ async function queryList(pageNo: number, pageSize: number) {
     const data = await getSalarySlipPage({
       pageNo,
       pageSize,
-      sendRecordId: record.value.id,
+      sendRecordId: detailData.value.id,
       ...queryParams.value,
     })
     pagingRef.value?.completeByTotal(data.list, data.total)

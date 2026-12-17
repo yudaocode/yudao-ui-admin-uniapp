@@ -34,7 +34,7 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const project = ref<PmsProjectRespVO>()
+const detailData = ref<PmsProjectRespVO>()
 const tabIndex = ref(0)
 const moreVisible = ref(false)
 const pendingAssigneeUserId = ref<number>() // 概况「分配给我的-查看更多」带过来的负责人预选
@@ -50,21 +50,21 @@ const allTabs = [
   { key: 'gantt', title: '甘特图', agile: false },
   { key: 'worklog', title: '工时', agile: true },
 ]
-const agileProject = computed(() => project.value?.type === PmsProjectType.AGILE)
+const agileProject = computed(() => detailData.value?.type === PmsProjectType.AGILE)
 const availableTabs = computed(() => allTabs.filter(tab => !tab.agile || agileProject.value)) // 当前项目可用页签
 const activeTab = computed(() => availableTabs.value[tabIndex.value]?.key || 'overview')
 const editable = computed(() =>
-  Boolean(project.value?.writeStatus && project.value.status === PmsProjectStatus.ACTIVE),
+  Boolean(detailData.value?.writeStatus && detailData.value.status === PmsProjectStatus.ACTIVE),
 ) // 当前用户是否可以编辑项目业务数据
 const moreActions = computed(() => {
-  if (!project.value) {
+  if (!detailData.value) {
     return []
   }
   const actions: Array<{ name: string }> = []
-  if (project.value.adminStatus) {
+  if (detailData.value.adminStatus) {
     actions.push({ name: '项目设置' })
   }
-  if (project.value.exitStatus) {
+  if (detailData.value.exitStatus) {
     actions.push({ name: '退出项目' })
   }
   return actions
@@ -98,7 +98,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  project.value = await getProject(props.id)
+  detailData.value = await getProject(props.id)
   // 初始化页签：路由指定页签有效时使用，否则默认任务页
   const requested = props.tabs
   const index = availableTabs.value.findIndex(tab => tab.key === requested)
@@ -107,33 +107,33 @@ async function getDetail() {
 
 /** 星标或取消星标项目 */
 async function handleCollect() {
-  if (!project.value) {
+  if (!detailData.value) {
     return
   }
-  if (project.value.favoriteStatus) {
-    await deleteProjectFavorite(project.value.id)
+  if (detailData.value.favoriteStatus) {
+    await deleteProjectFavorite(detailData.value.id)
   } else {
-    await createProjectFavorite(project.value.id)
+    await createProjectFavorite(detailData.value.id)
   }
-  project.value.favoriteStatus = !project.value.favoriteStatus
-  toast.success(project.value.favoriteStatus ? '收藏成功' : '已取消收藏')
+  detailData.value.favoriteStatus = !detailData.value.favoriteStatus
+  toast.success(detailData.value.favoriteStatus ? '收藏成功' : '已取消收藏')
 }
 
 /** 更多操作选择 */
 async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!project.value) {
+  if (!detailData.value) {
     return
   }
   if (action.name === '项目设置') {
-    uni.navigateTo({ url: `/pages-pms/pm/project/config/index?id=${project.value.id}` })
+    uni.navigateTo({ url: `/pages-pms/pm/project/config/index?id=${detailData.value.id}` })
     return
   }
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认退出项目“${project.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
+      msg: `确认退出项目“${detailData.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     })
-    await exitProject(project.value.id)
+    await exitProject(detailData.value.id)
     toast.success('已退出项目')
     uni.$emit('pms:pm:project:reload')
     handleBack()
@@ -155,15 +155,15 @@ onUnload(() => {
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
-    <wd-navbar :title="project?.name || '项目详情'" placeholder safe-area-inset-top fixed>
+    <wd-navbar :title="detailData?.name || '项目详情'" placeholder safe-area-inset-top fixed>
       <template #left>
         <view class="flex items-center gap-24rpx pl-4rpx">
           <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
           <wd-icon
-            v-if="project?.memberStatus"
-            :name="project.favoriteStatus ? 'star-fill' : 'star'"
+            v-if="detailData?.memberStatus"
+            :name="detailData.favoriteStatus ? 'star-fill' : 'star'"
             size="38rpx"
-            :color="project.favoriteStatus ? '#fa8c16' : '#333'"
+            :color="detailData.favoriteStatus ? '#fa8c16' : '#333'"
             @click="handleCollect"
           />
           <wd-icon v-if="moreActions.length" name="more-vertical" size="38rpx" color="#333" @click="moreVisible = true" />
@@ -171,7 +171,7 @@ onUnload(() => {
       </template>
     </wd-navbar>
 
-    <template v-if="project">
+    <template v-if="detailData">
       <!-- 项目页签 -->
       <view class="bg-white">
         <wd-tabs v-model="tabIndex" slidable="always">
@@ -183,43 +183,43 @@ onUnload(() => {
       <view class="min-h-0 flex-1">
         <OverviewSection
           v-if="activeTab === 'overview'"
-          :key="`overview-${project.id}`"
-          :project="project"
+          :key="`overview-${detailData.id}`"
+          :project="detailData"
           :editable="editable"
           @open-tab="handleOpenTab"
         />
         <PlanningSection
           v-else-if="activeTab === 'planning'"
-          :key="`planning-${project.id}`"
-          :project-id="project.id"
-          :project-type="project.type"
+          :key="`planning-${detailData.id}`"
+          :project-id="detailData.id"
+          :project-type="detailData.type"
           :editable="editable"
         />
         <IterationSection
           v-else-if="activeTab === 'iteration'"
-          :key="`iteration-${project.id}`"
-          :project-id="project.id"
+          :key="`iteration-${detailData.id}`"
+          :project-id="detailData.id"
           :editable="editable"
         />
         <GanttSection
           v-else-if="activeTab === 'gantt'"
-          :key="`gantt-${project.id}`"
-          :project-id="project.id"
-          :project-type="project.type"
+          :key="`gantt-${detailData.id}`"
+          :project-id="detailData.id"
+          :project-type="detailData.type"
           :editable="editable"
         />
         <WorklogSection
           v-else-if="activeTab === 'worklog'"
-          :key="`worklog-${project.id}`"
-          :project-id="project.id"
-          :project-type="project.type"
+          :key="`worklog-${detailData.id}`"
+          :project-id="detailData.id"
+          :project-type="detailData.type"
           :editable="editable"
         />
         <WorkItemSection
           v-else
-          :key="`workitem-${activeTab}-${project.id}`"
-          :project-id="project.id"
-          :project-type="project.type"
+          :key="`workitem-${activeTab}-${detailData.id}`"
+          :project-id="detailData.id"
+          :project-type="detailData.type"
           :type="getWorkItemTabType()"
           :editable="editable"
           :initial-assignee-user-id="pendingAssigneeUserId"

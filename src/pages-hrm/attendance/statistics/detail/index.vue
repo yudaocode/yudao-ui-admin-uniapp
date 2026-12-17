@@ -205,7 +205,7 @@ definePage({
   },
 })
 
-const detail = ref<AttendanceMonthDetail>() // 月度考勤详情
+const detailData = ref<AttendanceMonthDetail>() // 月度考勤详情
 const tabIndex = ref(0) // 当前 tab
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选
 const leaveTypeFilter = ref('all') // 请假类型筛选
@@ -231,7 +231,7 @@ const leaveTypeOptions = computed(() => [
 ]) // 请假类型筛选
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'summary')
-const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => detail.value?.summary || {})
+const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => detailData.value?.summary || {})
 const yearMonthText = computed(() => {
   const year = Number(props.year)
   const month = Number(props.month)
@@ -241,10 +241,10 @@ const yearMonthText = computed(() => {
   return `${year}-${String(month).padStart(2, '0')}`
 })
 const filteredDailyDetails = computed(() =>
-  (detail.value?.dailyDetails || []).filter(item => isDailyDetailVisible(item)),
+  (detailData.value?.dailyDetails || []).filter(item => isDailyDetailVisible(item)),
 )
 const filteredLeaveList = computed(() =>
-  (detail.value?.leaves || []).filter(
+  (detailData.value?.leaves || []).filter(
     (item: HrmAttendanceLeaveRespVO) => leaveTypeFilter.value === 'all' || item.type === leaveTypeFilter.value,
   ),
 )
@@ -291,7 +291,7 @@ async function getDetail() {
   if (!props.employeeId || !props.year || !props.month) {
     return
   }
-  detail.value = await getAttendanceMonthDetail({
+  detailData.value = await getAttendanceMonthDetail({
     employeeId: props.employeeId,
     year: Number(props.year),
     month: Number(props.month),

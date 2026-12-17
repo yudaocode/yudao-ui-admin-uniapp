@@ -8,7 +8,7 @@
     />
 
     <template v-if="accessible">
-      <view v-if="loading && !detail.id" class="py-64rpx text-center text-26rpx text-[#999]">
+      <view v-if="loading && !detailData.id" class="py-64rpx text-center text-26rpx text-[#999]">
         <wd-loading size="32rpx" />
         <view class="mt-12rpx">
           正在加载绩效详情
@@ -20,12 +20,12 @@
         <view class="bg-white px-24rpx py-24rpx">
           <view class="mb-12rpx flex items-start justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-              {{ detail.name }}
+              {{ detailData.name }}
             </view>
             <dict-tag
-              v-if="detail.stageType != null"
+              v-if="detailData.stageType != null"
               :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-              :value="detail.stageType"
+              :value="detailData.stageType"
             />
           </view>
           <view class="grid grid-cols-2 mt-16rpx gap-16rpx">
@@ -34,7 +34,7 @@
                 绩效得分
               </view>
               <view class="mt-8rpx text-32rpx text-[#1677ff] font-semibold">
-                {{ formatDecimal(detail.score) }}
+                {{ formatDecimal(detailData.score) }}
               </view>
             </view>
             <view class="rounded-8rpx bg-[#f6ffed] px-16rpx py-16rpx">
@@ -42,9 +42,9 @@
                 考核结果
               </view>
               <view class="mt-8rpx text-28rpx text-[#52c41a] font-semibold">
-                {{ detail.resultLevel }}
-                <text v-if="detail.coefficient != null" class="text-22rpx font-normal">
-                  （系数 {{ detail.coefficient }}）
+                {{ detailData.resultLevel }}
+                <text v-if="detailData.coefficient != null" class="text-22rpx font-normal">
+                  （系数 {{ detailData.coefficient }}）
                 </text>
               </view>
             </view>
@@ -63,34 +63,34 @@
           <!-- 绩效详情 -->
           <view v-if="tabIndex === 0" class="pb-48rpx">
             <wd-cell-group border>
-              <wd-cell title="开始日期" :value="formatHrmDate(detail.startTime)" />
-              <wd-cell title="结束日期" :value="formatHrmDate(detail.endTime)" />
-              <wd-cell title="归档时间" :value="formatDateTime(detail.archiveTime)" />
-              <wd-cell title="指标确认人" :value="detail.targetConfirmationEmployeeName" />
+              <wd-cell title="开始日期" :value="formatHrmDate(detailData.startTime)" />
+              <wd-cell title="结束日期" :value="formatHrmDate(detailData.endTime)" />
+              <wd-cell title="归档时间" :value="formatDateTime(detailData.archiveTime)" />
+              <wd-cell title="指标确认人" :value="detailData.targetConfirmationEmployeeName" />
               <wd-cell title="指标确认结果" :value="targetConfirmResultText" />
-              <wd-cell title="自评说明" :value="detail.selfComment" />
-              <wd-cell title="评分说明" :value="detail.reviewerComment" />
-              <wd-cell title="结果说明" :value="detail.resultComment" />
-              <wd-cell title="结果确认时间" :value="formatDateTime(detail.resultConfirmationTime)" />
-              <wd-cell title="指标确认意见" :value="detail.targetConfirmationComment" />
+              <wd-cell title="自评说明" :value="detailData.selfComment" />
+              <wd-cell title="评分说明" :value="detailData.reviewerComment" />
+              <wd-cell title="结果说明" :value="detailData.resultComment" />
+              <wd-cell title="结果确认时间" :value="formatDateTime(detailData.resultConfirmationTime)" />
+              <wd-cell title="指标确认意见" :value="detailData.targetConfirmationComment" />
               <wd-cell title="申诉状态">
                 <dict-tag
                   :type="DICT_TYPE.HRM_PERFORMANCE_APPEAL_STATUS"
-                  :value="detail.appealStatus"
+                  :value="detailData.appealStatus"
                 />
               </wd-cell>
-              <wd-cell title="申诉提交时间" :value="formatDateTime(detail.appealSubmitTime)" />
-              <wd-cell title="申诉完成时间" :value="formatDateTime(detail.appealTime)" />
-              <wd-cell title="申诉原因" :value="detail.appealReason" />
-              <wd-cell title="申诉审批意见" :value="detail.appealComment" />
+              <wd-cell title="申诉提交时间" :value="formatDateTime(detailData.appealSubmitTime)" />
+              <wd-cell title="申诉完成时间" :value="formatDateTime(detailData.appealTime)" />
+              <wd-cell title="申诉原因" :value="detailData.appealReason" />
+              <wd-cell title="申诉审批意见" :value="detailData.appealComment" />
             </wd-cell-group>
 
-            <view v-if="detail.appealFileUrls?.length" class="mx-24rpx mt-24rpx">
+            <view v-if="detailData.appealFileUrls?.length" class="mx-24rpx mt-24rpx">
               <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
                 申诉附件
               </view>
               <view
-                v-for="url in detail.appealFileUrls"
+                v-for="url in detailData.appealFileUrls"
                 :key="url"
                 class="mb-12rpx text-28rpx text-[#1677ff]"
                 @click="openAttachment(url)"
@@ -99,12 +99,12 @@
               </view>
             </view>
 
-            <view v-if="detail.quotas?.length" class="mx-24rpx mt-24rpx">
+            <view v-if="detailData.quotas?.length" class="mx-24rpx mt-24rpx">
               <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
                 绩效指标
               </view>
               <view
-                v-for="quota in detail.quotas"
+                v-for="quota in detailData.quotas"
                 :key="quota.id || `${quota.dimensionId}-${quota.name}`"
                 class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
               >
@@ -126,12 +126,12 @@
               </view>
             </view>
 
-            <view v-if="detail.reviewStages?.length" class="mx-24rpx mt-24rpx">
+            <view v-if="detailData.reviewStages?.length" class="mx-24rpx mt-24rpx">
               <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
                 评分流程
               </view>
               <view
-                v-for="stage in detail.reviewStages"
+                v-for="stage in detailData.reviewStages"
                 :key="stage.id"
                 class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
               >
@@ -289,7 +289,7 @@ const toast = useToast()
 const accessible = ref(false) // 是否可访问
 const loading = ref(false)
 const tabIndex = ref(0) // 当前页签
-const detail = ref<PortalPerformanceAssessment>({}) // 考核详情
+const detailData = ref<PortalPerformanceAssessment>({}) // 考核详情
 const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
 const canAction = computed(() => {
   const actionable = props.actionable === true || props.actionable === '1' || props.actionable === 'true'
@@ -297,10 +297,10 @@ const canAction = computed(() => {
 }) // 可处理绩效任务（待处理入口）
 
 const targetConfirmResultText = computed(() => {
-  if (detail.value.targetConfirmationResult === HrmPerformanceConfirmationResult.PASS) {
+  if (detailData.value.targetConfirmationResult === HrmPerformanceConfirmationResult.PASS) {
     return '已通过'
   }
-  if (detail.value.targetConfirmationResult === HrmPerformanceConfirmationResult.REJECT) {
+  if (detailData.value.targetConfirmationResult === HrmPerformanceConfirmationResult.REJECT) {
     return '已退回'
   }
   return ''
@@ -309,64 +309,64 @@ const targetConfirmResultText = computed(() => {
 const handleStageId = computed(() => {
   return props.stageId
     ? parseId(props.stageId) as number
-    : (detail.value.currentStage?.id || detail.value.currentReviewStage?.id)
+    : (detailData.value.currentStage?.id || detailData.value.currentReviewStage?.id)
 }) // 当前处理阶段编号
 
 const canFillQuota = computed(() => {
   return canAction.value
-    && detail.value.stageType === HrmPerformanceStageType.FILL_QUOTA
-    && !!detail.value.id
+    && detailData.value.stageType === HrmPerformanceStageType.FILL_QUOTA
+    && !!detailData.value.id
 }) // 可制定指标
 
 const canTargetConfirm = computed(() => {
   return canAction.value
-    && (detail.value.canConfirmTarget
-      || detail.value.currentStage?.canHandle
-      || detail.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM)
-    && !!detail.value.id
+    && (detailData.value.canConfirmTarget
+      || detailData.value.currentStage?.canHandle
+      || detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM)
+    && !!detailData.value.id
     && !!handleStageId.value
-    && detail.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM
+    && detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM
 }) // 可确认目标
 
 const canReview = computed(() => {
-  const reviewStage = detail.value.currentReviewStage
+  const reviewStage = detailData.value.currentReviewStage
   return canAction.value
-    && !!detail.value.id
+    && !!detailData.value.id
     && !!reviewStage?.id
     && (reviewStage.canScore
-      || detail.value.stageType === HrmPerformanceStageType.OTHER_SCORE
-      || detail.value.stageType === HrmPerformanceStageType.SELF_SCORE)
-    && (detail.value.stageType === HrmPerformanceStageType.OTHER_SCORE
-      || detail.value.stageType === HrmPerformanceStageType.SELF_SCORE)
+      || detailData.value.stageType === HrmPerformanceStageType.OTHER_SCORE
+      || detailData.value.stageType === HrmPerformanceStageType.SELF_SCORE)
+    && (detailData.value.stageType === HrmPerformanceStageType.OTHER_SCORE
+      || detailData.value.stageType === HrmPerformanceStageType.SELF_SCORE)
 }) // 可评分
 
 const canResultAudit = computed(() => {
   return canAction.value
-    && detail.value.stageType === HrmPerformanceStageType.RESULT_AUDIT
-    && !!detail.value.id
+    && detailData.value.stageType === HrmPerformanceStageType.RESULT_AUDIT
+    && !!detailData.value.id
     && !!handleStageId.value
-    && (detail.value.currentStage?.canHandle !== false)
+    && (detailData.value.currentStage?.canHandle !== false)
 }) // 可审核结果
 
 const canConfirmResult = computed(() => {
   return canAction.value
-    && detail.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
-    && !!detail.value.id
+    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
+    && !!detailData.value.id
 }) // 可确认结果
 
 const canAppeal = computed(() => {
   return canAction.value
-    && detail.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
-    && detail.value.appealStatus !== HrmPerformanceAppealStatus.PENDING
-    && !!detail.value.id
+    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
+    && detailData.value.appealStatus !== HrmPerformanceAppealStatus.PENDING
+    && !!detailData.value.id
 }) // 可提交申诉
 
 const canAppealHandle = computed(() => {
   return canAction.value
-    && detail.value.stageType === HrmPerformanceStageType.APPEAL_CONFIRM
-    && !!detail.value.id
+    && detailData.value.stageType === HrmPerformanceStageType.APPEAL_CONFIRM
+    && !!detailData.value.id
     && !!handleStageId.value
-    && (detail.value.currentStage?.canHandle !== false)
+    && (detailData.value.currentStage?.canHandle !== false)
 }) // 可处理申诉
 
 const showFooter = computed(() => {
@@ -396,7 +396,7 @@ async function getDetail() {
       getPortalPerformanceAssessment(props.id as number, stageId),
       getPortalPerformanceAssessmentProcessRecordList(props.id as number, stageId),
     ])
-    detail.value = assessmentData
+    detailData.value = assessmentData
     recordList.value = records
   } finally {
     loading.value = false
@@ -405,15 +405,15 @@ async function getDetail() {
 
 /** 制定指标 */
 function handleQuota() {
-  if (!detail.value.id) {
+  if (!detailData.value.id) {
     return
   }
-  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/quota/index?id=${detail.value.id}` })
+  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/quota/index?id=${detailData.value.id}` })
 }
 
 /** 确认绩效结果 */
 async function handleConfirmResult() {
-  if (!detail.value.id) {
+  if (!detailData.value.id) {
     return
   }
   try {
@@ -422,7 +422,7 @@ async function handleConfirmResult() {
       msg: '确认当前绩效结果？确认后将进入后续流程。',
     })
     await confirmPortalPerformanceAssessmentResult({
-      assessmentId: detail.value.id,
+      assessmentId: detailData.value.id,
       pass: 1,
       comment: '结果确认',
     })
@@ -433,50 +433,50 @@ async function handleConfirmResult() {
 
 /** 提交申诉 */
 function handleAppeal() {
-  if (!detail.value.id) {
+  if (!detailData.value.id) {
     return
   }
-  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/appeal/index?id=${detail.value.id}` })
+  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/appeal/index?id=${detailData.value.id}` })
 }
 
 /** 目标确认 */
 function handleTargetConfirm() {
-  if (!detail.value.id || !handleStageId.value) {
+  if (!detailData.value.id || !handleStageId.value) {
     return
   }
   uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/target-confirm/index?id=${detail.value.id}&stageId=${handleStageId.value}`,
+    url: `/pages-hrm/portal/performance/assessment/target-confirm/index?id=${detailData.value.id}&stageId=${handleStageId.value}`,
   })
 }
 
 /** 去评分 */
 function handleReview() {
-  const stageId = detail.value.currentReviewStage?.id || handleStageId.value
-  if (!detail.value.id || !stageId) {
+  const stageId = detailData.value.currentReviewStage?.id || handleStageId.value
+  if (!detailData.value.id || !stageId) {
     return
   }
   uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/review/index?id=${detail.value.id}&stageId=${stageId}`,
+    url: `/pages-hrm/portal/performance/assessment/review/index?id=${detailData.value.id}&stageId=${stageId}`,
   })
 }
 
 /** 结果审核 */
 function handleResultAudit() {
-  if (!detail.value.id || !handleStageId.value) {
+  if (!detailData.value.id || !handleStageId.value) {
     return
   }
   uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detail.value.id}&stageId=${handleStageId.value}&mode=result-audit`,
+    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detailData.value.id}&stageId=${handleStageId.value}&mode=result-audit`,
   })
 }
 
 /** 申诉处理 */
 function handleAppealHandle() {
-  if (!detail.value.id || !handleStageId.value) {
+  if (!detailData.value.id || !handleStageId.value) {
     return
   }
   uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detail.value.id}&stageId=${handleStageId.value}&mode=appeal`,
+    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detailData.value.id}&stageId=${handleStageId.value}&mode=appeal`,
   })
 }
 

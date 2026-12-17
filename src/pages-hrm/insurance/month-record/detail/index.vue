@@ -2,7 +2,7 @@
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
     <wd-navbar
-      :title="monthRecord.title || '月度社保详情'"
+      :title="detailData.title || '月度社保详情'"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -15,7 +15,7 @@
             参保人数
           </view>
           <view class="mt-8rpx text-32rpx text-[#52c41a] font-semibold">
-            {{ monthRecord.insuredEmployeeCount ?? 0 }}
+            {{ detailData.insuredEmployeeCount ?? 0 }}
           </view>
         </view>
         <view class="rounded-8rpx bg-[#fff7e6] px-16rpx py-16rpx" @click="handleStatusChange(HrmInsuranceEmployeeStatus.STOPPED)">
@@ -23,24 +23,24 @@
             停保人数
           </view>
           <view class="mt-8rpx text-32rpx text-[#fa8c16] font-semibold">
-            {{ monthRecord.stoppedEmployeeCount ?? 0 }}
+            {{ detailData.stoppedEmployeeCount ?? 0 }}
           </view>
         </view>
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        个人社保：{{ formatYuan(monthRecord.personalInsuranceAmount) }}
+        个人社保：{{ formatYuan(detailData.personalInsuranceAmount) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        公司社保：{{ formatYuan(monthRecord.corporateInsuranceAmount) }}
+        公司社保：{{ formatYuan(detailData.corporateInsuranceAmount) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        个人公积金：{{ formatYuan(monthRecord.personalProvidentFundAmount) }}
+        个人公积金：{{ formatYuan(detailData.personalProvidentFundAmount) }}
       </view>
       <view class="text-26rpx text-[#666]">
-        公司公积金：{{ formatYuan(monthRecord.corporateProvidentFundAmount) }}
+        公司公积金：{{ formatYuan(detailData.corporateProvidentFundAmount) }}
       </view>
       <view
-        v-if="monthRecord.id && !editable"
+        v-if="detailData.id && !editable"
         class="mt-16rpx rounded-8rpx bg-[#e6f4ff] px-16rpx py-12rpx text-24rpx text-[#1677ff]"
       >
         当前社保表已归档，仅可查询。
@@ -223,7 +223,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const monthRecord = ref<HrmInsuranceMonthRecordRespVO>({}) // 月度社保表
+const detailData = ref<HrmInsuranceMonthRecordRespVO>({}) // 月度社保表
 const latestRecordId = ref<number>() // 最近月度社保表编号
 const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<ZPagingRef<HrmInsuranceMonthEmployeeRecordRespVO>>()
@@ -235,7 +235,7 @@ const queryParams = ref<Record<string, any>>({})
 const addEmployeeFormRef = ref<InstanceType<typeof AddEmployeeForm>>() // 添加参保
 const batchFormRef = ref<InstanceType<typeof BatchEmployeeForm>>() // 批量调整
 
-const editable = computed(() => monthRecord.value.status === HrmInsuranceMonthStatus.UNARCHIVED)
+const editable = computed(() => detailData.value.status === HrmInsuranceMonthStatus.UNARCHIVED)
 const canDelete = computed(() => {
   return !!props.id
     && parseId(props.id) === latestRecordId.value
@@ -246,12 +246,12 @@ const statusTabs = computed(() => [
   {
     label: '正常参保',
     value: HrmInsuranceEmployeeStatus.NORMAL,
-    count: monthRecord.value.insuredEmployeeCount ?? 0,
+    count: detailData.value.insuredEmployeeCount ?? 0,
   },
   {
     label: '停止参保',
     value: HrmInsuranceEmployeeStatus.STOPPED,
-    count: monthRecord.value.stoppedEmployeeCount ?? 0,
+    count: detailData.value.stoppedEmployeeCount ?? 0,
   },
 ]) // 参保状态页签
 const activeStatus = computed(() => statusTabs.value[tabIndex.value]?.value ?? HrmInsuranceEmployeeStatus.NORMAL)
@@ -300,7 +300,7 @@ async function getMonthRecord() {
     getInsuranceMonthRecord(props.id),
     getLastInsuranceMonthRecord(),
   ])
-  monthRecord.value = detail
+  detailData.value = detail
   latestRecordId.value = latest?.id
 }
 
@@ -312,7 +312,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除“${monthRecord.value.title || '当前社保表'}”吗？`,
+      msg: `确认删除“${detailData.value.title || '当前社保表'}”吗？`,
     })
   } catch {
     return

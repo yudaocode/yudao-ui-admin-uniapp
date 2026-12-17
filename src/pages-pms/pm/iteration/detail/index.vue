@@ -48,7 +48,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const iteration = ref<PmsIterationRespVO>()
+const detailData = ref<PmsIterationRespVO>()
 const project = ref<PmsProjectRespVO>() // 所属项目
 const tabIndex = ref(0)
 const workItemTabIndex = ref(0)
@@ -231,18 +231,18 @@ function getWorkItemTabType() {
 
 /** 加载迭代概览 */
 async function getOverview() {
-  if (!iteration.value?.id) {
+  if (!detailData.value?.id) {
     return
   }
   // 概览统计与迭代内工作项并行加载（工作项用于聚合参与成员）
   const [currentOverview, items] = await Promise.all([
-    getIterationOverview(iteration.value.id),
+    getIterationOverview(detailData.value.id),
     getAllPageItems((pageNo, pageSize) =>
       getWorkItemPage({
         pageNo,
         pageSize,
-        projectId: iteration.value!.projectId,
-        iterationId: iteration.value!.id,
+        projectId: detailData.value!.projectId,
+        iterationId: detailData.value!.id,
       }),
     ),
   ])
@@ -259,21 +259,21 @@ function getTypePercentage(count: number) {
 
 /** 更多操作选择 */
 async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!iteration.value?.id) {
+  if (!detailData.value?.id) {
     return
   }
   if (action.name === '编辑迭代') {
     uni.navigateTo({
-      url: `/pages-pms/pm/iteration/form/index?id=${iteration.value.id}&projectId=${iteration.value.projectId}`,
+      url: `/pages-pms/pm/iteration/form/index?id=${detailData.value.id}&projectId=${detailData.value.projectId}`,
     })
     return
   }
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认删除迭代“${iteration.value.name}”吗？`,
+      msg: `确认删除迭代“${detailData.value.name}”吗？`,
     })
-    await deleteIteration(iteration.value.id)
+    await deleteIteration(detailData.value.id)
     toast.success('删除成功')
     uni.$emit('pms:pm:iteration:reload') // 通知返回栈上的迭代列表刷新
     handleBack()
@@ -282,15 +282,15 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
 
 /** 完成迭代 */
 async function handleComplete() {
-  if (!iteration.value?.id) {
+  if (!detailData.value?.id) {
     return
   }
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确认完成迭代“${iteration.value.name}”吗？`,
+      msg: `确认完成迭代“${detailData.value.name}”吗？`,
     })
-    await completeIteration(iteration.value.id)
+    await completeIteration(detailData.value.id)
     toast.success('迭代已完成')
     await refreshIteration()
   } catch {}
@@ -298,21 +298,21 @@ async function handleComplete() {
 
 /** 刷新迭代详情和概览 */
 async function refreshIteration() {
-  if (!iteration.value?.id) {
+  if (!detailData.value?.id) {
     return
   }
-  iteration.value = await getIteration(iteration.value.id)
+  detailData.value = await getIteration(detailData.value.id)
   await getOverview()
   uni.$emit('pms:pm:iteration:reload')
 }
 
 /** 迭代编辑后刷新详情 */
 async function handleIterationReload() {
-  if (!iteration.value?.id) {
+  if (!detailData.value?.id) {
     return
   }
-  const current = await getIteration(iteration.value.id)
-  iteration.value = current
+  const current = await getIteration(detailData.value.id)
+  detailData.value = current
 }
 
 /** 初始化 */
@@ -320,8 +320,8 @@ onMounted(async () => {
   if (!props.id) {
     return
   }
-  iteration.value = await getIteration(props.id)
-  project.value = await getProject(iteration.value.projectId)
+  detailData.value = await getIteration(props.id)
+  project.value = await getProject(detailData.value.projectId)
   await getOverview()
   uni.$on('pms:pm:iteration:reload', handleIterationReload)
 })
@@ -336,7 +336,7 @@ onUnload(() => {
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
     <wd-navbar
-      :title="iteration?.name || '迭代详情'"
+      :title="detailData?.name || '迭代详情'"
       left-arrow
       placeholder
       safe-area-inset-top
@@ -344,7 +344,7 @@ onUnload(() => {
       @click-left="handleBack"
     />
 
-    <template v-if="iteration">
+    <template v-if="detailData">
       <!-- 页签 -->
       <view class="bg-white">
         <wd-tabs v-model="tabIndex" slidable="always">
@@ -388,28 +388,28 @@ onUnload(() => {
           <wd-cell-group border title="迭代信息">
             <wd-cell
               title="状态"
-              :value="getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, iteration.status)"
+              :value="getDictLabel(DICT_TYPE.PMS_ITERATION_STATUS, detailData.status)"
             />
             <wd-cell
               title="负责人"
-              :value="iteration.ownerUserName || '未设置'"
+              :value="detailData.ownerUserName || '未设置'"
             />
             <wd-cell
               title="开始时间"
-              :value="formatDate(iteration.startTime)"
+              :value="formatDate(detailData.startTime)"
             />
             <wd-cell
               title="结束时间"
-              :value="formatDate(iteration.endTime)"
+              :value="formatDate(detailData.endTime)"
             />
-            <wd-cell title="迭代目标" :value="iteration.target || '未设置'" />
+            <wd-cell title="迭代目标" :value="detailData.target || '未设置'" />
             <wd-cell
               title="参与成员"
               :value="teamNames.join('、') || '暂无参与成员'"
             />
             <wd-cell
               title="迭代描述"
-              :value="iteration.description || '暂无描述'"
+              :value="detailData.description || '暂无描述'"
             />
           </wd-cell-group>
 
@@ -578,10 +578,10 @@ onUnload(() => {
         <view class="min-h-0 flex-1">
           <WorkItemSection
             :key="activeWorkItemTab"
-            :project-id="iteration.projectId"
+            :project-id="detailData.projectId"
             :project-type="project?.type || PmsProjectType.AGILE"
             :type="getWorkItemTabType()"
-            :iteration-id="iteration.id"
+            :iteration-id="detailData.id"
             :editable="editable"
             @changed="getOverview"
           />
@@ -593,18 +593,18 @@ onUnload(() => {
         <view class="yd-detail-footer-actions">
           <wd-button
             v-if="
-              iteration.status === PmsIterationStatus.PLANNED
+              detailData.status === PmsIterationStatus.PLANNED
                 && hasAccessByCodes(['pms:pm:iteration:update'])
             "
             type="primary"
             class="flex-1"
-            @click="startPopupRef?.open(iteration)"
+            @click="startPopupRef?.open(detailData)"
           >
             开始迭代
           </wd-button>
           <wd-button
             v-if="
-              iteration.status === PmsIterationStatus.ACTIVE
+              detailData.status === PmsIterationStatus.ACTIVE
                 && hasAccessByCodes(['pms:pm:iteration:update'])
             "
             type="primary"

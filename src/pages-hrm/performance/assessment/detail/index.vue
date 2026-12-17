@@ -8,20 +8,20 @@
     />
 
     <!-- 头部摘要 -->
-    <view v-if="detail.id" class="bg-white px-24rpx py-24rpx">
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-12rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1">
           <view class="truncate text-36rpx text-[#333] font-semibold">
-            {{ detail.name }}
+            {{ detailData.name }}
           </view>
           <view class="mt-8rpx text-26rpx text-[#666]">
-            {{ detail.employeeName }} · {{ detail.jobNumber }}
+            {{ detailData.employeeName }} · {{ detailData.jobNumber }}
           </view>
         </view>
         <dict-tag
-          v-if="detail.status != null"
+          v-if="detailData.status != null"
           :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
-          :value="detail.status"
+          :value="detailData.status"
         />
       </view>
       <view class="grid grid-cols-2 mt-16rpx gap-16rpx">
@@ -30,7 +30,7 @@
             绩效得分
           </view>
           <view class="mt-8rpx text-32rpx text-[#1677ff] font-semibold">
-            {{ detail.score }}
+            {{ detailData.score }}
           </view>
         </view>
         <view class="rounded-8rpx bg-[#f6ffed] px-16rpx py-16rpx">
@@ -38,9 +38,9 @@
             考核结果
           </view>
           <view class="mt-8rpx text-28rpx text-[#52c41a] font-semibold">
-            {{ detail.resultLevel }}
-            <text v-if="detail.coefficient != null" class="text-22rpx font-normal">
-              （系数 {{ detail.coefficient }}）
+            {{ detailData.resultLevel }}
+            <text v-if="detailData.coefficient != null" class="text-22rpx font-normal">
+              （系数 {{ detailData.coefficient }}）
             </text>
           </view>
         </view>
@@ -49,24 +49,24 @@
 
     <!-- 基本信息 -->
     <wd-cell-group border>
-      <wd-cell title="考核周期" :value="formatHrmPerformanceCycleType(detail.cycleType)" />
-      <wd-cell title="周期范围" :value="detail.cycle" />
-      <wd-cell title="部门" :value="detail.deptName" />
-      <wd-cell title="职位" :value="detail.postName" />
+      <wd-cell title="考核周期" :value="formatHrmPerformanceCycleType(detailData.cycleType)" />
+      <wd-cell title="周期范围" :value="detailData.cycle" />
+      <wd-cell title="部门" :value="detailData.deptName" />
+      <wd-cell title="职位" :value="detailData.postName" />
       <wd-cell title="聘用形式">
         <dict-tag
           :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-          :value="detail.employeeType"
+          :value="detailData.employeeType"
         />
       </wd-cell>
       <wd-cell title="当前阶段">
         <dict-tag
           :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-          :value="detail.stageType"
+          :value="detailData.stageType"
         />
       </wd-cell>
-      <wd-cell title="当前处理人" :value="detail.currentHandlerName" />
-      <wd-cell title="考核时间" :value="formatHrmDateRange(detail.startTime, detail.endTime)" />
+      <wd-cell title="当前处理人" :value="detailData.currentHandlerName" />
+      <wd-cell title="考核时间" :value="formatHrmDateRange(detailData.startTime, detailData.endTime)" />
     </wd-cell-group>
 
     <!-- 分类 -->
@@ -106,9 +106,9 @@
           暂无评分明细
         </view>
         <wd-cell-group v-if="hasAssessmentComment" border title="考核评语" class="mt-8rpx">
-          <wd-cell title="自评说明" :value="detail.selfComment" />
-          <wd-cell title="评分说明" :value="detail.reviewerComment" />
-          <wd-cell title="结果说明" :value="detail.resultComment" />
+          <wd-cell title="自评说明" :value="detailData.selfComment" />
+          <wd-cell title="评分说明" :value="detailData.reviewerComment" />
+          <wd-cell title="结果说明" :value="detailData.resultComment" />
         </wd-cell-group>
       </view>
 
@@ -230,14 +230,14 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detail = ref<PerformanceAssessment>({}) // 考核详情
+const detailData = ref<PerformanceAssessment>({}) // 考核详情
 const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
 const tabIndex = ref(0) // 当前 tab
 const deleting = ref(false) // 删除中
 
-const stageList = computed(() => [...(detail.value.stages || [])].sort((a, b) => (a.sort || 0) - (b.sort || 0)))
+const stageList = computed(() => [...(detailData.value.stages || [])].sort((a, b) => (a.sort || 0) - (b.sort || 0)))
 const activeStage = computed(() => {
-  if (detail.value.status === HrmPerformancePlanStatus.ARCHIVED) {
+  if (detailData.value.status === HrmPerformancePlanStatus.ARCHIVED) {
     return stageList.value.length
   }
   const index = stageList.value.findIndex(
@@ -245,8 +245,8 @@ const activeStage = computed(() => {
   )
   return index >= 0 ? index : stageList.value.length
 })
-const scoreRows = computed(() => (detail.value.quotas || []).flatMap(quota => buildQuotaScoreRows(quota)))
-const hasAssessmentComment = computed(() => !!detail.value.selfComment || !!detail.value.reviewerComment || !!detail.value.resultComment)
+const scoreRows = computed(() => (detailData.value.quotas || []).flatMap(quota => buildQuotaScoreRows(quota)))
+const hasAssessmentComment = computed(() => !!detailData.value.selfComment || !!detailData.value.reviewerComment || !!detailData.value.resultComment)
 
 const isArchived = computed(() => props.archived === true || props.archived === 'true') // 是否归档详情
 const canDelete = computed(() => isArchived.value && hasAccessByCodes(['hrm:performance:archive:delete'])) // 归档详情可删
@@ -294,7 +294,7 @@ async function handleDelete() {
 
 /** 构建指标评分明细 */
 function buildQuotaScoreRows(quota: PerformanceAssessmentQuota): PerformanceScoreRow[] {
-  const scoreStages = (detail.value.reviewStages || []).filter(stage =>
+  const scoreStages = (detailData.value.reviewStages || []).filter(stage =>
     stage.quotaScoreList?.some(score => score.assessmentQuotaId === quota.id),
   )
   if (!scoreStages.length) {
@@ -342,7 +342,7 @@ async function getDetail() {
         getPerformanceAssessment(props.id as number),
         getPerformanceAssessmentProcessRecordList(props.id as number),
       ])
-  detail.value = assessment
+  detailData.value = assessment
   processRecordList.value = records || []
 }
 

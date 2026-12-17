@@ -28,7 +28,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const groupData = ref<MesWmSnGroupRespVO>() // 批次概要
+const detailData = ref<MesWmSnGroupRespVO>() // 批次概要
 const detailList = ref<MesWmSnRespVO[]>([]) // SN 明细列表
 const loading = ref(false)
 const deleting = ref(false)
@@ -68,7 +68,7 @@ async function getDetail() {
         }),
         getSnListByUuid(uuid),
       ])
-      groupData.value = groupPage.list?.[0] || { uuid, count: detailRows.length }
+      detailData.value = groupPage.list?.[0] || { uuid, count: detailRows.length }
       detailList.value = detailRows
     } finally {
       loading.value = false
@@ -104,7 +104,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确定要删除批次「${groupData.value?.batchCode || groupData.value?.itemCode || currentUuid.value}」的全部 SN 码吗？`,
+      msg: `确定要删除批次「${detailData.value?.batchCode || detailData.value?.itemCode || currentUuid.value}」的全部 SN 码吗？`,
     })
   } catch {
     return
@@ -144,15 +144,15 @@ onShow(() => {
     <!-- 批次信息 -->
     <view class="p-24rpx">
       <wd-cell-group border>
-        <wd-cell title="批次 UUID" :value="groupData?.uuid || currentUuid" />
-        <wd-cell title="物料编码" :value="groupData?.itemCode || firstDetail?.itemCode" />
-        <wd-cell title="物料名称" :value="groupData?.itemName || firstDetail?.itemName" />
-        <wd-cell title="规格型号" :value="groupData?.specification || firstDetail?.specification" />
-        <wd-cell title="单位" :value="groupData?.unitName || firstDetail?.unitName" />
-        <wd-cell title="批次号" :value="groupData?.batchCode || firstDetail?.batchCode" />
-        <wd-cell title="SN 码数量" :value="String(groupData?.count ?? detailList.length)" />
-        <wd-cell title="工单编号" :value="groupData?.workOrderId || firstDetail?.workOrderId" />
-        <wd-cell title="生成时间" :value="formatDateTime(groupData?.createTime || firstDetail?.createTime)" />
+        <wd-cell title="批次 UUID" :value="detailData?.uuid || currentUuid" />
+        <wd-cell title="物料编码" :value="detailData?.itemCode || firstDetail?.itemCode" />
+        <wd-cell title="物料名称" :value="detailData?.itemName || firstDetail?.itemName" />
+        <wd-cell title="规格型号" :value="detailData?.specification || firstDetail?.specification" />
+        <wd-cell title="单位" :value="detailData?.unitName || firstDetail?.unitName" />
+        <wd-cell title="批次号" :value="detailData?.batchCode || firstDetail?.batchCode" />
+        <wd-cell title="SN 码数量" :value="String(detailData?.count ?? detailList.length)" />
+        <wd-cell title="工单编号" :value="detailData?.workOrderId || firstDetail?.workOrderId" />
+        <wd-cell title="生成时间" :value="formatDateTime(detailData?.createTime || firstDetail?.createTime)" />
       </wd-cell-group>
     </view>
 

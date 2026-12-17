@@ -8,30 +8,30 @@
     />
 
     <!-- 头部摘要 -->
-    <view v-if="plan.id" class="bg-white px-24rpx py-24rpx">
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
       <view class="mb-12rpx flex items-start justify-between gap-16rpx">
         <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ plan.name }}
+          {{ detailData.name }}
         </view>
         <dict-tag
-          v-if="plan.status != null"
+          v-if="detailData.status != null"
           :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
-          :value="plan.status"
+          :value="detailData.status"
         />
       </view>
       <view class="mb-8rpx flex items-center gap-12rpx text-26rpx text-[#666]">
-        <text>计划编号：{{ plan.id }}</text>
+        <text>计划编号：{{ detailData.id }}</text>
         <dict-tag
-          v-if="plan.stageType != null"
+          v-if="detailData.stageType != null"
           :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-          :value="plan.stageType"
+          :value="detailData.stageType"
         />
       </view>
       <view class="text-26rpx text-[#666]">
-        {{ formatHrmPerformancePlanCycle(plan) }} · {{ formatHrmDateRange(plan.startTime, plan.endTime) }}
+        {{ formatHrmPerformancePlanCycle(detailData) }} · {{ formatHrmDateRange(detailData.startTime, detailData.endTime) }}
       </view>
       <view class="mt-8rpx text-26rpx text-[#666]">
-        参评 {{ plan.employeeCount || 0 }} / 完成 {{ plan.finishedCount || 0 }}
+        参评 {{ detailData.employeeCount || 0 }} / 完成 {{ detailData.finishedCount || 0 }}
       </view>
     </view>
 
@@ -45,33 +45,33 @@
     <!-- 详细资料 -->
     <scroll-view v-if="activeTab === 'details'" scroll-y class="min-h-0 flex-1 pb-160rpx">
       <wd-cell-group border title="考核设置">
-        <wd-cell title="考核模板" :value="plan.assessmentTemplateName" />
-        <wd-cell title="结果模板" :value="plan.resultTemplateName" />
-        <wd-cell title="考核周期" :value="formatHrmPerformancePlanCycle(plan)" />
+        <wd-cell title="考核模板" :value="detailData.assessmentTemplateName" />
+        <wd-cell title="结果模板" :value="detailData.resultTemplateName" />
+        <wd-cell title="考核周期" :value="formatHrmPerformancePlanCycle(detailData)" />
         <wd-cell title="结果等级" :value="resultLevelText" />
-        <wd-cell title="开始日期" :value="formatHrmDate(plan.startTime)" />
-        <wd-cell title="结束日期" :value="formatHrmDate(plan.endTime)" />
-        <wd-cell title="计薪月份" :value="plan.paidForMonth" />
+        <wd-cell title="开始日期" :value="formatHrmDate(detailData.startTime)" />
+        <wd-cell title="结束日期" :value="formatHrmDate(detailData.endTime)" />
+        <wd-cell title="计薪月份" :value="detailData.paidForMonth" />
         <wd-cell
-          v-if="plan.terminateTime"
+          v-if="detailData.terminateTime"
           title="终止时间"
-          :value="formatDateTime(plan.terminateTime)"
+          :value="formatDateTime(detailData.terminateTime)"
         />
-        <wd-cell title="指标制定" :value="formatHrmPerformanceQuotaSettingType(plan.quotaSettingType)" />
-        <wd-cell title="目标确认" :value="plan.targetConfirmation ? '需要' : '不需要'" />
-        <wd-cell title="同步薪资" :value="plan.syncToSalary ? '是' : '否'" />
-        <wd-cell title="结果审核" :value="plan.resultAudit ? '需要' : '不需要'" />
-        <wd-cell title="结果确认" :value="plan.resultConfirmation ? '需要' : '不需要'" />
-        <wd-cell title="申诉超期处理" :value="formatHrmPerformanceAppealTimeout(plan)" />
-        <wd-cell title="考核说明" :value="plan.description" />
+        <wd-cell title="指标制定" :value="formatHrmPerformanceQuotaSettingType(detailData.quotaSettingType)" />
+        <wd-cell title="目标确认" :value="detailData.targetConfirmation ? '需要' : '不需要'" />
+        <wd-cell title="同步薪资" :value="detailData.syncToSalary ? '是' : '否'" />
+        <wd-cell title="结果审核" :value="detailData.resultAudit ? '需要' : '不需要'" />
+        <wd-cell title="结果确认" :value="detailData.resultConfirmation ? '需要' : '不需要'" />
+        <wd-cell title="申诉超期处理" :value="formatHrmPerformanceAppealTimeout(detailData)" />
+        <wd-cell title="考核说明" :value="detailData.description" />
       </wd-cell-group>
 
       <wd-cell-group border title="评分流程">
-        <view v-if="!(plan.reviewStages || []).length" class="px-24rpx py-24rpx text-28rpx text-[#999]">
+        <view v-if="!(detailData.reviewStages || []).length" class="px-24rpx py-24rpx text-28rpx text-[#999]">
           暂无评分阶段
         </view>
         <view
-          v-for="(stage, index) in plan.reviewStages || []"
+          v-for="(stage, index) in detailData.reviewStages || []"
           :key="index"
           class="border-b border-[#f0f0f0] px-24rpx py-20rpx"
         >
@@ -230,7 +230,7 @@
             启动
           </wd-button>
           <wd-button
-            v-else-if="plan.status === HrmPerformancePlanStatus.RUNNING && plan.scoringReady && hasAccessByCodes(['hrm:performance:plan:update'])"
+            v-else-if="detailData.status === HrmPerformancePlanStatus.RUNNING && detailData.scoringReady && hasAccessByCodes(['hrm:performance:plan:update'])"
             class="flex-1"
             type="primary"
             @click="handleAction('open')"
@@ -314,7 +314,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const plan = ref<HrmPerformancePlanRespVO>({ name: '' }) // 绩效计划
+const detailData = ref<HrmPerformancePlanRespVO>({ name: '' }) // 绩效计划
 const employeeList = ref<PerformanceAssessment[]>([]) // 参评员工
 const employeePagingRef = ref<ZPagingRef<PerformanceAssessment>>() // 员工分页引用
 const employeeQuery = ref<HrmPerformanceAssessmentPageReqVO>({}) // 员工查询参数
@@ -325,20 +325,20 @@ const addEmployeeFormRef = ref<InstanceType<typeof AddEmployeeForm>>() // 添加
 const actionVisible = ref(false) // 更多操作菜单
 const tabs = computed(() => [
   { key: 'details', title: '详细资料' },
-  { key: 'employees', title: `参评员工（${plan.value.employeeCount || 0}）` },
+  { key: 'employees', title: `参评员工（${detailData.value.employeeCount || 0}）` },
   { key: 'operateLog', title: '操作日志' },
 ]) // tab 配置
 const tabIndex = ref(props.tab === 'employees' ? 1 : 0) // 当前 tab
 
 const activeTab = computed(() => tabs.value[tabIndex.value]?.key || 'details')
 const isEditable = computed(() => {
-  return plan.value.status === HrmPerformancePlanStatus.DRAFT
-    || plan.value.status === HrmPerformancePlanStatus.NOT_STARTED
+  return detailData.value.status === HrmPerformancePlanStatus.DRAFT
+    || detailData.value.status === HrmPerformancePlanStatus.NOT_STARTED
 }) // 未开始/草稿可编辑
 const showMoreActions = computed(() => {
   return isEditable.value
-    || plan.value.status === HrmPerformancePlanStatus.RUNNING
-    || plan.value.status === HrmPerformancePlanStatus.ARCHIVED
+    || detailData.value.status === HrmPerformancePlanStatus.RUNNING
+    || detailData.value.status === HrmPerformancePlanStatus.ARCHIVED
 })
 const showEmployeeFooter = computed(() => {
   return activeTab.value === 'employees' && isEditable.value
@@ -354,26 +354,26 @@ const showFooter = computed(() => {
   return true // 详细资料始终展示底部主操作 / 更多
 })
 const resultLevelText = computed(() => {
-  return plan.value.resultConfig?.levels
+  return detailData.value.resultConfig?.levels
     ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`)
     .join('；')
 })
 const actionItems = computed(() => {
   const items: { name: string, key: string }[] = []
-  if (plan.value.status === HrmPerformancePlanStatus.RUNNING && plan.value.interviewReady
+  if (detailData.value.status === HrmPerformancePlanStatus.RUNNING && detailData.value.interviewReady
     && hasAccessByCodes(['hrm:performance:plan:update'])) {
     items.push({ name: '发起面谈', key: 'interview' })
   }
-  if (plan.value.status === HrmPerformancePlanStatus.RUNNING && plan.value.archiveReady
+  if (detailData.value.status === HrmPerformancePlanStatus.RUNNING && detailData.value.archiveReady
     && hasAccessByCodes(['hrm:performance:plan:update'])) {
     items.push({ name: '归档', key: 'archive' })
   }
-  if (plan.value.status === HrmPerformancePlanStatus.RUNNING
+  if (detailData.value.status === HrmPerformancePlanStatus.RUNNING
     && hasAccessByCodes(['hrm:performance:plan:update'])) {
     items.push({ name: '终止', key: 'terminate' })
   }
   if (
-    (isEditable.value || plan.value.status === HrmPerformancePlanStatus.ARCHIVED)
+    (isEditable.value || detailData.value.status === HrmPerformancePlanStatus.ARCHIVED)
     && hasAccessByCodes(['hrm:performance:plan:delete'])
   ) {
     items.push({ name: '删除', key: 'delete' })
@@ -391,7 +391,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  plan.value = await getPerformancePlan(props.id as number)
+  detailData.value = await getPerformancePlan(props.id as number)
 }
 
 /** 加载参评员工统计 */
