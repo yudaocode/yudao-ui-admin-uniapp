@@ -10,7 +10,7 @@ import { onMounted, ref } from 'vue'
 import { deleteAgentMy, getAgentMyPage } from '@/api/ai1/agent'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { AiAgentModeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import SearchForm from './components/search-form.vue'
@@ -29,9 +29,10 @@ const queryParams = ref<AiAgentPageReqVO>({})
 const pagingRef = ref<ZPagingRef<AiAgentRespVO>>()
 const addVisible = ref(false) // 新增方式面板显示状态
 const addActions = [
-  { name: '新增', value: 'create' },
-  { name: '智能创建', value: 'draft' },
-] // 新增方式：普通表单；智能创建先生成草稿再回填表单
+  { name: '本地 ReAct', subname: '使用本地的模型、系统指令与挂载的资源', value: 'create' },
+  { name: '智能创建', subname: '描述需求生成本地 ReAct 草稿，检查后保存', value: 'draft' },
+  { name: '远端 A2A', subname: '把提问转发给远端的 A2A 智能体', value: 'a2a' },
+] // 新增方式：先确定智能体类型，再进入编排台
 
 /** 返回上一页 */
 function handleBack() {
@@ -68,12 +69,16 @@ function handleReset() {
   handleQuery()
 }
 
-/** 选择新增方式 */
+/** 选择新增方式：远端 A2A 经 agentMode 进入编排台 */
 function handleAddSelect({ item }: { item: { value: string } }) {
+  if (item.value === 'a2a') {
+    uni.navigateTo({ url: `/pages-ai1/agent/form/index?agentMode=${AiAgentModeEnum.A2A}` })
+    return
+  }
   uni.navigateTo({ url: item.value === 'draft' ? '/pages-ai1/agent/form/index?draft=1' : '/pages-ai1/agent/form/index' })
 }
 
-/** 编辑 Agent */
+/** 编辑 Agent：进入编排台 */
 function handleEdit(item: AiAgentRespVO) {
   uni.navigateTo({ url: `/pages-ai1/agent/form/index?id=${item.id}` })
 }
@@ -160,7 +165,10 @@ onUnload(() => {
               <view class="truncate text-32rpx text-[#333] font-semibold">
                 {{ item.name }}
               </view>
-              <view class="mt-8rpx truncate text-24rpx text-[#999]">
+              <view v-if="item.agentMode === AiAgentModeEnum.A2A" class="mt-8rpx">
+                <dict-tag :type="DICT_TYPE.AI_AGENT_MODE" :value="item.agentMode" />
+              </view>
+              <view v-else class="mt-8rpx truncate text-24rpx text-[#999]">
                 {{ item.providerName }} / {{ item.modelName }}
               </view>
             </view>
@@ -189,7 +197,7 @@ onUnload(() => {
       </view>
     </z-paging>
 
-    <!-- 新增按钮：普通新增 / 智能创建 -->
+    <!-- 新增按钮：选择智能体类型后进入编排台 -->
     <wd-fab
       position="right-bottom"
       type="primary"
@@ -199,6 +207,7 @@ onUnload(() => {
     <wd-action-sheet
       v-model="addVisible"
       :actions="addActions"
+      title="新建 Agent"
       cancel-text="取消"
       @select="handleAddSelect"
     />

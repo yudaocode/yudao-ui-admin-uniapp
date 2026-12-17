@@ -73,7 +73,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <!-- 智能创建：根据描述生成草稿，成功后回填新增表单 -->
+  <!-- 智能创建：根据描述生成草稿，成功后回填编排台 -->
   <wd-popup
     v-model="visible"
     position="bottom"
@@ -112,7 +112,7 @@ defineExpose({ open })
         </wd-cell-group>
       </wd-form>
       <view class="mt-16rpx text-24rpx text-[#999] leading-36rpx">
-        只生成名称、描述、欢迎语、预设问题和系统指令；生成后在新增表单中检查，点击「保存」才会保存。
+        只生成名称、描述、欢迎语、预设问题和系统指令；生成后在编排台中检查，点击「保存」才会保存。
       </view>
       <view class="mt-24rpx">
         <wd-button block type="primary" :loading="formLoading" @click="handleSubmit">

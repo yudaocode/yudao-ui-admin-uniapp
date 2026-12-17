@@ -9,7 +9,7 @@ import { ref } from 'vue'
 import { getAgentPage, updateAgentPublicStatus } from '@/api/ai1/agent'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { AiAgentModeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai1/utils'
 
@@ -124,7 +124,10 @@ async function handlePublicStatus(item: AiAgentRespVO) {
               <view class="truncate text-32rpx text-[#333] font-semibold">
                 {{ item.name }}
               </view>
-              <view class="mt-8rpx truncate text-24rpx text-[#999]">
+              <view v-if="item.agentMode === AiAgentModeEnum.A2A" class="mt-8rpx">
+                <dict-tag :type="DICT_TYPE.AI_AGENT_MODE" :value="item.agentMode" />
+              </view>
+              <view v-else class="mt-8rpx truncate text-24rpx text-[#999]">
                 {{ item.providerName }} / {{ item.modelName }}
               </view>
             </view>
