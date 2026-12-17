@@ -14,6 +14,7 @@ const props = defineProps<{
   reasoningLevels: string[] // 生效模型可选的思考档位，为空时不展示
   modelId?: number // 会话模型，为空时使用 Agent 的默认模型
   modelList: AiModelRespVO[] // 可选的对话模型
+  remote?: boolean // 是否为远端 A2A 的 Agent：不展示会话模型与附件（附件不会转发给远端）
 }>()
 
 const emit = defineEmits<{
@@ -126,8 +127,13 @@ function handleSubmit() {
       />
       <view class="mt-14rpx flex items-center gap-12rpx">
         <view class="min-w-0 flex flex-1 flex-wrap items-center gap-12rpx">
+          <!-- 远端 A2A 的 Agent：由对方运行，没有本地模型可选 -->
+          <view v-if="remote" class="rounded-full bg-[#f6ffed] px-18rpx py-10rpx text-23rpx text-[#52c41a]">
+            远端 A2A 智能体
+          </view>
           <!-- 会话模型：为空时使用 Agent 的默认模型 -->
           <view
+            v-else
             class="max-w-260rpx truncate rounded-full bg-[#f5f5f5] px-18rpx py-10rpx text-23rpx"
             :class="disabled || streaming ? 'text-[#bbb]' : 'text-[#666]'"
             @click="openModelSheet"
@@ -156,6 +162,7 @@ function handleSubmit() {
         </view>
         <!-- 附件 -->
         <view
+          v-if="!remote"
           class="relative h-60rpx w-60rpx flex shrink-0 items-center justify-center rounded-full bg-[#f5f5f5]"
           @click="openAttachment"
         >

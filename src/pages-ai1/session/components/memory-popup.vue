@@ -24,8 +24,6 @@ const props = defineProps<{
   agentId?: number // Agent 编号
 }>()
 
-const MEMORY_MAX_LENGTH = 2000 // 记忆正文长度上限
-
 const toast = useToast()
 const dialog = useDialog()
 const visible = ref(false)
@@ -105,10 +103,6 @@ async function handleSave() {
   }
   if (!session.content.trim()) {
     toast.warning('记忆正文不能为空；如需删除，请使用“清空”')
-    return
-  }
-  if (session.content.trim().length > MEMORY_MAX_LENGTH) {
-    toast.warning(`记忆正文不能超过 ${MEMORY_MAX_LENGTH} 个字符，请精简后再保存`)
     return
   }
   session.saving = true
@@ -193,9 +187,8 @@ defineExpose({ open })
         <view class="rounded-12rpx bg-[#f7f8fa] p-8rpx">
           <wd-textarea
             v-model="editing.content"
-            :maxlength="MEMORY_MAX_LENGTH"
+            :maxlength="-1"
             :disabled="busy"
-            show-word-limit
             placeholder="暂无长期记忆，可直接填写，例如：## 用户画像&#10;- 后端工程师"
             custom-style="--wot-textarea-inner-min-height: 480rpx;"
           />

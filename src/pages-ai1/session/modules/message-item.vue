@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { AiSessionMessageAnswerReqVO, SessionMessageAsk, SessionMessagePart } from '@/api/ai1/session/message'
 import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai1/utils'
 
 import { computed } from 'vue'
@@ -20,6 +21,11 @@ const props = defineProps<{
   sourceReady?: boolean // 来源是否可以展示：本轮已结束，且终态已确认
   canRegenerate?: boolean // 是否可重新生成
   canEdit?: boolean // 是否可编辑后重发
+  toolConfirmable?: boolean // 提问、待确认的工具调用是否可以在这里回答、允许、拒绝：只有会话里最新一条已结束的回复可以
+  toolConfirmExpired?: boolean // 提问、待确认的工具调用是否已失效：所在回复已停止、失败，或之后已有新消息
+  confirmingPartId?: string // 正在提交确认的片段编号
+  answering?: boolean // 是否正在提交本条消息里提问的回答
+  compacting?: boolean // 是否正在整理上下文
 }>()
 
 const emit = defineEmits<{
@@ -27,6 +33,8 @@ const emit = defineEmits<{
   regenerate: [message: AiSessionMessageItem] // 重新生成
   editResend: [message: AiSessionMessageItem] // 编辑后重发
   toggleSource: [message: AiSessionMessageItem, type: SessionSourceType] // 查看来源
+  confirmTool: [message: AiSessionMessageItem, part: SessionMessagePart, approved: boolean] // 允许、拒绝待确认的工具调用
+  answer: [message: AiSessionMessageItem, ask: SessionMessageAsk, answers: AiSessionMessageAnswerReqVO['answers']] // 回答提问
 }>()
 
 const isUser = computed(() => props.item.role === AiSessionMessageRoleEnum.USER)
@@ -47,10 +55,27 @@ const hasVisiblePart = computed(() => props.item.parts?.some(part => part.type =
     </template>
     <!-- 助手消息：依次是过程与正文、引用、状态提示 -->
     <view v-else class="w-full">
-      <MessageParts :parts="item.parts" :generating="item.status === AiSessionMessageStatusEnum.GENERATING" />
+      <MessageParts
+        :parts="item.parts"
+        :generating="item.status === AiSessionMessageStatusEnum.GENERATING"
+        :tool-confirmable="toolConfirmable"
+        :tool-confirm-expired="toolConfirmExpired"
+        :confirming-part-id="confirmingPartId"
+        :answering="answering"
+        @confirm-tool="(part, approved) => emit('confirmTool', item, part, approved)"
+        @answer="(ask, answers) => emit('answer', item, ask, answers)"
+      />
+      <!-- 整理上下文：对话较长时服务端压缩历史，结束后继续回复 -->
+      <view
+        v-if="compacting && item.status === AiSessionMessageStatusEnum.GENERATING"
+        class="flex items-center gap-8rpx text-24rpx text-[#999] leading-42rpx"
+      >
+        <wd-loading size="24rpx" />
+        <text>正在整理上下文…</text>
+      </view>
       <!-- 等待首个片段 -->
       <view
-        v-if="!hasVisiblePart && item.status === AiSessionMessageStatusEnum.GENERATING && !item.interrupted"
+        v-if="!hasVisiblePart && !compacting && item.status === AiSessionMessageStatusEnum.GENERATING && !item.interrupted"
         class="flex items-center gap-8rpx text-26rpx text-[#999] leading-46rpx"
       >
         <text>思考中</text>

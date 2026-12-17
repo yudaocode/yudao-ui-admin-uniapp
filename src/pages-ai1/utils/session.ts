@@ -1,3 +1,4 @@
+import type { InjectionKey, Ref } from 'vue'
 import type { AiSessionRespVO } from '@/api/ai1/session'
 import type { AiSessionMessageRespVO, SessionMessageWebPage } from '@/api/ai1/session/message'
 import type { AiSessionSourceTypeEnum } from '@/utils/constants'
@@ -5,6 +6,8 @@ import { AiSessionMessagePartTypeEnum } from '@/utils/constants'
 
 /** 来源类型：网页、知识引用 */
 export type SessionSourceType = (typeof AiSessionSourceTypeEnum)[keyof typeof AiSessionSourceTypeEnum]
+
+export const AI_SHOW_TOOL_PROCESS_KEY: InjectionKey<Readonly<Ref<boolean>>> = Symbol('aiShowToolProcess') // 会话页向工具片段注入「是否展示工具调用的入参与结果」（Agent 的 showToolProcess）；没有注入时按展示
 
 /** AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态 */
 export interface AiSessionMessageItem extends AiSessionMessageRespVO {

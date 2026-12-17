@@ -26,10 +26,7 @@ const formData = ref({
   content: '',
 }) // 表单数据：只提交正文，归属与归档进度由服务端维护
 const formSchema = createFormSchema({
-  content: [
-    { required: true, message: '记忆内容不能为空' },
-    { max: 2000, message: '记忆内容不能超过 2000 个字符' },
-  ],
+  content: [{ required: true, message: '记忆内容不能为空' }],
 })
 const formRef = ref<FormInstance>()
 
@@ -95,8 +92,7 @@ onMounted(() => {
         <wd-form-item title="记忆内容" title-width="180rpx" prop="content">
           <wd-textarea
             v-model="formData.content"
-            :maxlength="2000"
-            show-word-limit
+            :maxlength="-1"
             auto-height
             placeholder="请输入记忆内容"
           />
