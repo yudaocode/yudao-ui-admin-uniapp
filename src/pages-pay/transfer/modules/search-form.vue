@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { PayTransferPageReqVO } from '@/api/pay/transfer'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
@@ -7,7 +9,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: PayTransferPageReqVO]
   reset: []
 }>()
 
@@ -16,7 +18,7 @@ const formData = reactive({
   no: undefined as string | undefined,
   channelCode: undefined as string | undefined,
   merchantOrderId: undefined as string | undefined,
-  status: undefined as string | undefined,
+  status: undefined as number | undefined,
   userName: undefined as string | undefined,
   userAccount: undefined as string | undefined,
   channelTransferNo: undefined as string | undefined,
@@ -110,7 +112,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.merchantOrderId" placeholder="请输入商户单号" clearable />
       </view>
-      <yd-search-picker v-model="formData.status" label="转账状态" :dict-type="DICT_TYPE.PAY_TRANSFER_STATUS" dict-kind="str" all-option />
+      <yd-search-picker v-model="formData.status" label="转账状态" :dict-type="DICT_TYPE.PAY_TRANSFER_STATUS" all-option />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
           收款人姓名
