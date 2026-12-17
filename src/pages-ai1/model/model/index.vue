@@ -90,6 +90,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AiModelPageReqVO) {
   queryParams.value = { ...data }
@@ -101,13 +106,8 @@ function handleReset() {
   handleQuery()
 }
 
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
-}
-
 /** 新增模型：带上选中的供应商 */
-function handleAdd() {
+function handleForm() {
   if (!selectedProvider.value) {
     toast.warning('请先新增或选择模型供应商')
     return
@@ -121,14 +121,33 @@ function handleAdd() {
   })
 }
 
-/** 从选中的供应商导入远程模型 */
-function handleImport() {
-  uni.navigateTo({ url: `/pages-ai1/model/model/import/index?providerId=${selectedProvider.value?.id}` })
-}
-
 /** 编辑模型 */
 function handleEdit(item: AiModelRespVO) {
   uni.navigateTo({ url: `/pages-ai1/model/model/form/index?id=${item.id}` })
+}
+
+/** 查看模型详情 */
+function handleDetail(item: AiModelRespVO) {
+  uni.navigateTo({
+    url: `/pages-ai1/model/model/detail/index?id=${item.id}`,
+  })
+}
+
+/** 删除模型 */
+async function handleDelete(item: AiModelRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name}】吗？` })
+  } catch {
+    return
+  }
+  await deleteModel(item.id!)
+  toast.success('删除成功')
+  handleRefresh()
+}
+
+/** 从选中的供应商导入远程模型 */
+function handleImport() {
+  uni.navigateTo({ url: `/pages-ai1/model/model/import/index?providerId=${selectedProvider.value?.id}` })
 }
 
 /** 验证模型：按类型实际调用一次，展示根因 */
@@ -145,25 +164,6 @@ async function handleTest(item: AiModelRespVO) {
   } finally {
     testingId.value = undefined
   }
-}
-
-/** 删除模型 */
-async function handleDelete(item: AiModelRespVO) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确定要删除模型【${item.name}】吗？` })
-  } catch {
-    return
-  }
-  await deleteModel(item.id!)
-  toast.success('删除成功')
-  handleRefresh()
-}
-
-/** 查看模型详情 */
-function handleDetail(item: AiModelRespVO) {
-  uni.navigateTo({
-    url: `/pages-ai1/model/model/detail/index?id=${item.id}`,
-  })
 }
 
 /** 初始化 */
@@ -331,7 +331,7 @@ onUnload(() => {
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>

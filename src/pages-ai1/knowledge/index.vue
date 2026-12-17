@@ -73,6 +73,11 @@ function scheduleIndexPolling(rows: AiKnowledgeRespVO[]) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AiKnowledgePageReqVO) {
   queryParams.value = { ...data }
@@ -84,18 +89,13 @@ function handleReset() {
   handleQuery()
 }
 
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
-}
-
 /** 打开知识库市场 */
 function handleMarket() {
   uni.navigateTo({ url: '/pages-ai1/knowledge/market/index' })
 }
 
 /** 新增知识库 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({ url: '/pages-ai1/knowledge/form/index' })
 }
 
@@ -267,7 +267,7 @@ onUnload(() => {
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>

@@ -63,7 +63,7 @@ function reload() {
 }
 
 /** 新增供应商 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({ url: '/pages-ai1/model/provider/form/index' })
 }
 
@@ -166,7 +166,7 @@ onUnload(() => {
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 连通测试结果 -->

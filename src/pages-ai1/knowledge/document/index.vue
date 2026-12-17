@@ -89,6 +89,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: Omit<AiKnowledgeDocumentPageReqVO, 'knowledgeId'>) {
   queryParams.value = { ...data }
@@ -98,11 +103,6 @@ function handleQuery(data?: Omit<AiKnowledgeDocumentPageReqVO, 'knowledgeId'>) {
 /** 重置搜索条件 */
 function handleReset() {
   handleQuery()
-}
-
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
 }
 
 /** 切换多选模式 */
@@ -126,7 +126,7 @@ function handleClickItem(item: AiKnowledgeDocumentRespVO) {
 }
 
 /** 导入文档 */
-function handleCreate() {
+function handleForm() {
   uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?knowledgeId=${props.knowledgeId}` })
 }
 
@@ -384,7 +384,7 @@ onUnload(() => {
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleCreate"
+      @click="handleForm"
     />
   </view>
 </template>

@@ -53,6 +53,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: Omit<AiKnowledgeChunkPageReqVO, 'documentId'>) {
   queryParams.value = { ...data }
@@ -64,18 +69,13 @@ function handleReset() {
   handleQuery()
 }
 
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
-}
-
 /** 查看分段 */
 function handleView(item: AiKnowledgeChunkRespVO) {
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/detail/index?id=${item.id}` })
 }
 
 /** 新增分段 */
-function handleCreate() {
+function handleForm() {
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/form/index?documentId=${documentId}` })
 }
 
@@ -228,7 +228,7 @@ onUnload(() => {
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleCreate"
+      @click="handleForm"
     />
   </view>
 </template>

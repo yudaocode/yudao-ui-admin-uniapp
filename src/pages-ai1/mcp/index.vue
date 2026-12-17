@@ -45,6 +45,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AiMcpPageReqVO) {
   queryParams.value = { ...data }
@@ -56,13 +61,8 @@ function handleReset() {
   handleQuery()
 }
 
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
-}
-
 /** 新增 MCP */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({ url: '/pages-ai1/mcp/form/index' })
 }
 
@@ -165,7 +165,7 @@ onUnload(() => {
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
