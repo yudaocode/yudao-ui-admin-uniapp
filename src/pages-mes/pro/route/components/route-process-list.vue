@@ -29,12 +29,11 @@ const list = ref<MesProRouteProcessRespVO[]>([])
 const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref<'create' | 'update'>('create')
 type MesProRouteProcessFormData = Partial<MesProRouteProcessSaveReqVO & Pick<MesProRouteProcessRespVO, 'nextProcessId'>>
 const formData = ref<MesProRouteProcessFormData>(createDefaultFormData(props.routeId, 1))
 const formRef = ref<FormInstance>()
 const colorOptions = ['#00AEF3', '#67C23A', '#E6A23C', '#F56C6C', '#909399'] // 甘特图预设色
-const formTitle = computed(() => formType.value === 'create' ? '添加工序' : '编辑工序')
+const formTitle = computed(() => formData.value.id ? '编辑工序' : '添加工序')
 const formSchema = createFormSchema({
   sort: [
     { required: true, message: '序号不能为空' },
@@ -83,8 +82,7 @@ function reload() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: MesProRouteProcessRespVO) {
-  formType.value = type
+function openForm(row?: MesProRouteProcessRespVO) {
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   formData.value = {
     ...createDefaultFormData(props.routeId, row?.sort || maxSort + 1),
@@ -108,19 +106,14 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (formType.value === 'update' && !formData.value.id) {
-    toast.error('缺少路线工序编号')
-    return
-  }
-
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
-      await createRouteProcess(formData.value as MesProRouteProcessSaveReqVO)
-      toast.success('新增成功')
-    } else {
+    if (formData.value.id) {
       await updateRouteProcess(formData.value as MesProRouteProcessSaveReqVO)
       toast.success('修改成功')
+    } else {
+      await createRouteProcess(formData.value as MesProRouteProcessSaveReqVO)
+      toast.success('新增成功')
     }
     formVisible.value = false
     await getList()
@@ -170,7 +163,7 @@ onUnmounted(() => {
           组成工序
         </template>
       </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm('create')">
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm()">
         添加工序
       </wd-button>
     </view>
@@ -192,7 +185,7 @@ onUnmounted(() => {
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm('update', item)">
+            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm(item)">
               编辑
             </wd-button>
             <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(item)">

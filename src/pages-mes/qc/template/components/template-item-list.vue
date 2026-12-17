@@ -38,7 +38,6 @@ const loading = ref(false)
 const loadFailed = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-const editingId = ref<number>()
 const formRef = ref<FormInstance>()
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const selectedItem = ref<MesMdItemRespVO>() // 当前选择物料
@@ -105,7 +104,6 @@ async function loadList() {
 
 /** 重置表单 */
 function resetForm() {
-  editingId.value = undefined
   selectedItem.value = undefined
   formData.value = {
     templateId: props.templateId,
@@ -128,7 +126,6 @@ async function handleEdit(item: MesQcTemplateItemRespVO) {
   resetForm()
   formVisible.value = true
   const data = await getTemplateItem(item.id)
-  editingId.value = data.id
   formData.value = { ...data }
 }
 
@@ -163,7 +160,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = buildSubmitData()
-    if (editingId.value) {
+    if (formData.value.id) {
       await updateTemplateItem(data)
       toast.success('修改成功')
     } else {
@@ -301,7 +298,7 @@ onUnmounted(() => {
             取消
           </wd-button>
           <view class="text-32rpx text-[#333] font-semibold">
-            {{ editingId ? '编辑产品关联' : '新增产品关联' }}
+            {{ formData.id ? '编辑产品关联' : '新增产品关联' }}
           </view>
           <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
             保存

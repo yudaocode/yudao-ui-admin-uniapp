@@ -28,7 +28,6 @@ import { createFormSchema } from '@/utils/wot'
 
 type PictureType = 'sip' | 'sop'
 type PictureItem = MesMdProductSipRespVO | MesMdProductSopRespVO
-type FormType = 'create' | 'update'
 
 interface PictureFormData {
   id?: number
@@ -55,7 +54,6 @@ const deletingId = ref<number>()
 const title = computed(() => props.type === 'sip' ? 'SIP' : 'SOP')
 const uploadDirectory = computed(() => props.type === 'sip' ? 'mes/md/product-sip' : 'mes/md/product-sop')
 const formVisible = ref(false)
-const formType = ref<FormType>('create')
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const formData = ref<PictureFormData>(defaultForm())
@@ -111,9 +109,8 @@ async function loadList() {
 }
 
 /** 打开新增/编辑弹层 */
-function openForm(type: FormType, item?: PictureItem) {
-  formType.value = type
-  formData.value = type === 'update' && item
+function openForm(item?: PictureItem) {
+  formData.value = item
     ? {
         id: item.id,
         itemId: item.itemId,
@@ -134,12 +131,7 @@ async function submitForm() {
   if (!valid) {
     return
   }
-  if (formType.value === 'update' && formData.value.id === undefined) {
-    toast.warning(`缺少 ${title.value} 编号`)
-    return
-  }
-
-  const isCreate = formType.value === 'create'
+  const isCreate = !formData.value.id
   const actionName = isCreate ? '新增' : '修改'
   try {
     await dialog.confirm({
@@ -246,7 +238,7 @@ onUnmounted(() => {
                 <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
               </view>
               <view v-if="hasAccessByCodes(['mes:md-item:update', 'mes:md-item:delete'])" class="mt-16rpx flex justify-end gap-16rpx">
-                <wd-button v-if="hasAccessByCodes(['mes:md-item:update'])" size="small" variant="plain" @click="openForm('update', item)">
+                <wd-button v-if="hasAccessByCodes(['mes:md-item:update'])" size="small" variant="plain" @click="openForm(item)">
                   编辑
                 </wd-button>
                 <wd-button
@@ -277,7 +269,7 @@ onUnmounted(() => {
 
     <!-- 添加按钮 -->
     <view v-if="hasAccessByCodes(['mes:md-item:create'])" class="yd-detail-footer">
-      <wd-button type="primary" block @click="openForm('create')">
+      <wd-button type="primary" block @click="openForm()">
         添加 {{ title }}
       </wd-button>
     </view>
@@ -291,7 +283,7 @@ onUnmounted(() => {
     >
       <scroll-view scroll-y class="bg-white px-24rpx pb-40rpx pt-32rpx" style="max-height: 85vh;">
         <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ formType === 'create' ? `新增 ${title}` : `编辑 ${title}` }}
+          {{ formData.id ? `编辑 ${title}` : `新增 ${title}` }}
         </view>
         <wd-form ref="formRef" :model="formData" :schema="formSchema">
           <wd-cell-group border>

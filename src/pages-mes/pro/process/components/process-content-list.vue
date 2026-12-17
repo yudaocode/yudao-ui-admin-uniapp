@@ -29,10 +29,9 @@ const list = ref<MesProProcessContentRespVO[]>([])
 const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref<'create' | 'update'>('create')
 const formData = ref<Partial<MesProProcessContentSaveReqVO>>(createDefaultFormData(props.processId, 1))
 const formRef = ref<FormInstance>()
-const formTitle = computed(() => formType.value === 'create' ? '添加操作步骤' : '编辑操作步骤')
+const formTitle = computed(() => formData.value.id ? '编辑操作步骤' : '添加操作步骤')
 const formSchema = createFormSchema({
   sort: [
     { required: true, message: '序号不能为空' },
@@ -64,8 +63,7 @@ async function getList() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: MesProProcessContentRespVO) {
-  formType.value = type
+function openForm(row?: MesProProcessContentRespVO) {
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   formData.value = row ? { ...row } : createDefaultFormData(props.processId, maxSort + 1)
   formVisible.value = true
@@ -77,20 +75,15 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (formType.value === 'update' && !formData.value.id) {
-    toast.error('缺少操作步骤编号')
-    return
-  }
-
   formLoading.value = true
   try {
     const data: Partial<MesProProcessContentSaveReqVO> = { ...formData.value, processId: props.processId }
-    if (formType.value === 'create') {
-      await createProcessContent(data as MesProProcessContentSaveReqVO)
-      toast.success('新增成功')
-    } else {
+    if (formData.value.id) {
       await updateProcessContent(data as MesProProcessContentSaveReqVO)
       toast.success('修改成功')
+    } else {
+      await createProcessContent(data as MesProProcessContentSaveReqVO)
+      toast.success('新增成功')
     }
     formVisible.value = false
     await getList()
@@ -140,7 +133,7 @@ onUnmounted(() => {
       <view class="text-30rpx text-[#333] font-semibold">
         操作步骤
       </view>
-      <wd-button v-if="!props.readonly && hasAccessByCodes(['mes:pro-process:create'])" size="small" type="primary" variant="plain" @click="openForm('create')">
+      <wd-button v-if="!props.readonly && hasAccessByCodes(['mes:pro-process:create'])" size="small" type="primary" variant="plain" @click="openForm()">
         添加步骤
       </wd-button>
     </view>
@@ -157,7 +150,7 @@ onUnmounted(() => {
             步骤 {{ item.sort }}
           </view>
           <view v-if="!props.readonly" class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="hasAccessByCodes(['mes:pro-process:update'])" size="small" type="warning" variant="plain" @click="openForm('update', item)">
+            <wd-button v-if="hasAccessByCodes(['mes:pro-process:update'])" size="small" type="warning" variant="plain" @click="openForm(item)">
               编辑
             </wd-button>
             <wd-button v-if="hasAccessByCodes(['mes:pro-process:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">

@@ -34,15 +34,14 @@ const list = ref<MesProRouteProductRespVO[]>([])
 const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref<'create' | 'update'>('create')
 type MesProRouteProductFormData = Partial<MesProRouteProductSaveReqVO & Pick<MesProRouteProductRespVO, 'itemName' | 'itemCode' | 'specification' | 'unitName'>>
 const formData = ref<MesProRouteProductFormData>(createDefaultFormData())
 const formRef = ref<FormInstance>()
 const selectedProduct = ref<MesMdItemRespVO>()
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
-const formTitle = computed(() => formType.value === 'create' ? '关联产品' : '编辑产品')
+const formTitle = computed(() => formData.value.id ? '编辑产品' : '关联产品')
 const existingProductIds = computed(() => list.value
-  .filter(item => formType.value === 'create' || item.itemId !== formData.value.itemId)
+  .filter(item => !formData.value.id || item.itemId !== formData.value.itemId)
   .map(item => item.itemId))
 const productDisplayValue = computed(() => {
   if (selectedProduct.value) {
@@ -91,8 +90,7 @@ function reload() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: MesProRouteProductRespVO) {
-  formType.value = type
+function openForm(row?: MesProRouteProductRespVO) {
   selectedProduct.value = undefined
   formData.value = row ? { ...row } : createDefaultFormData()
   formVisible.value = true
@@ -124,10 +122,6 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (formType.value === 'update' && !formData.value.id) {
-    toast.error('缺少关联产品编号')
-    return
-  }
   formLoading.value = true
   try {
     const data: Partial<MesProRouteProductSaveReqVO> = {
@@ -135,12 +129,12 @@ async function handleSubmit() {
       routeId: props.routeId,
       itemId: parseId(formData.value.itemId) as number,
     }
-    if (formType.value === 'create') {
-      await createRouteProduct(data as MesProRouteProductSaveReqVO)
-      toast.success('新增成功')
-    } else {
+    if (formData.value.id) {
       await updateRouteProduct(data as MesProRouteProductSaveReqVO)
       toast.success('修改成功')
+    } else {
+      await createRouteProduct(data as MesProRouteProductSaveReqVO)
+      toast.success('新增成功')
     }
     formVisible.value = false
     await getList()
@@ -193,7 +187,7 @@ onUnmounted(() => {
           关联产品
         </template>
       </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm('create')">
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm()">
         关联产品
       </wd-button>
     </view>
@@ -215,7 +209,7 @@ onUnmounted(() => {
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm('update', item)">
+            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm(item)">
               编辑
             </wd-button>
             <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(item)">

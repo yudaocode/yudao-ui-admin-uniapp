@@ -40,7 +40,6 @@ const loading = ref(false)
 const loadFailed = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-const editingId = ref<number>()
 const formRef = ref<FormInstance>()
 const indicatorPickerRef = ref<InstanceType<typeof QcIndicatorPicker>>()
 const unitPickerRef = ref<InstanceType<typeof UnitMeasurePicker>>()
@@ -105,7 +104,6 @@ async function loadList() {
 
 /** 重置表单 */
 function resetForm() {
-  editingId.value = undefined
   selectedIndicator.value = undefined
   selectedUnit.value = undefined
   formData.value = {
@@ -124,7 +122,6 @@ async function handleEdit(item: MesQcTemplateIndicatorRespVO) {
   resetForm()
   formVisible.value = true
   const data = await getTemplateIndicator(item.id)
-  editingId.value = data.id
   formData.value = { ...data }
 }
 
@@ -165,7 +162,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = buildSubmitData()
-    if (editingId.value) {
+    if (formData.value.id) {
       await updateTemplateIndicator(data)
       toast.success('修改成功')
     } else {
@@ -303,7 +300,7 @@ onUnmounted(() => {
             取消
           </wd-button>
           <view class="text-32rpx text-[#333] font-semibold">
-            {{ editingId ? '编辑检测指标项' : '新增检测指标项' }}
+            {{ formData.id ? '编辑检测指标项' : '新增检测指标项' }}
           </view>
           <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
             保存

@@ -15,7 +15,6 @@ import { formatDateTime } from '@/utils/date'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
-type ResultFormType = 'create' | 'update'
 type QcIndicatorResultFormItem = QcIndicatorResultDetail & { valueNumber?: number | string }
 type QcIndicatorResultFormData = Omit<Partial<MesQcIndicatorResultSaveReqVO>, 'items'> & { items: QcIndicatorResultFormItem[] }
 
@@ -42,7 +41,6 @@ const detailItems = ref<QcIndicatorResultDetail[]>([]) // 检测值明细
 const formVisible = ref(false)
 const formLoading = ref(false)
 const codeGenerating = ref(false)
-const formType = ref<ResultFormType>('create')
 const formRef = ref<FormInstance>()
 const formData = ref<QcIndicatorResultFormData>({
   items: [],
@@ -114,24 +112,23 @@ async function openDetail(item: MesQcIndicatorResultRespVO) {
 
 /** 打开新增检测结果 */
 async function handleAddResult() {
-  await openResultForm('create')
+  await openResultForm()
 }
 
 /** 打开编辑检测结果 */
 async function handleEditResult(item: MesQcIndicatorResultRespVO) {
-  await openResultForm('update', item.id)
+  await openResultForm(item.id)
 }
 
 /** 打开检测结果表单 */
-async function openResultForm(type: ResultFormType, id?: number) {
+async function openResultForm(id?: number) {
   const qcId = props.qcId
   if (!qcId) {
     toast.warning('请先保存质检单')
     return
   }
-  formType.value = type
   formVisible.value = true
-  formData.value = { qcId, qcType: props.qcType, items: [] }
+  formData.value = { id, qcId, qcType: props.qcType, items: [] }
   formLoading.value = true
   try {
     const data = await getIndicatorResultDetail(qcId, props.qcType, id)
@@ -144,6 +141,9 @@ async function openResultForm(type: ResultFormType, id?: number) {
         valueNumber: isNumberValueType(item.valueType) ? toFiniteNumber(item.value) : undefined,
       })),
     }
+  } catch (error) {
+    formVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -193,14 +193,9 @@ async function handleSubmitResult() {
     qcType: props.qcType,
     items: formData.value.items.map(buildSubmitItem),
   }
-  if (formType.value === 'update' && !data.id) {
-    toast.warning('检测结果编号不能为空')
-    return
-  }
-
   formLoading.value = true
   try {
-    if (formType.value === 'update') {
+    if (data.id) {
       await updateIndicatorResult(data as MesQcIndicatorResultSaveReqVO)
       toast.success('修改成功')
     } else {
@@ -396,7 +391,7 @@ onUnmounted(() => {
             取消
           </wd-button>
           <view class="text-32rpx text-[#333] font-semibold">
-            {{ formType === 'update' ? '编辑检测结果' : '新增检测结果' }}
+            {{ formData.id ? '编辑检测结果' : '新增检测结果' }}
           </view>
           <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmitResult">
             保存

@@ -31,12 +31,11 @@ const list = ref<MesMdAutoCodePartRespVO[]>([])
 const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref<'create' | 'update'>('create')
 const formRef = ref<FormInstance>()
 const formData = ref<PartFormData>(getDefaultFormData())
 const dateFormatOptions = ['yyyy', 'yyyyMM', 'yyyyMMdd', 'yyyyMMddHH', 'yyyyMMddHHmm'].map(value => ({ label: value, value }))
 const cycleFlagOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
-const formTitle = computed(() => formType.value === 'create' ? '新增分段' : '编辑分段')
+const formTitle = computed(() => formData.value.id ? '编辑分段' : '新增分段')
 const formSchema = createFormSchema({
   sort: [
     { required: true, message: '分段排序不能为空' },
@@ -97,7 +96,6 @@ async function queryList() {
 
 /** 打开新增 */
 function openCreateForm() {
-  formType.value = 'create'
   const maxSort = list.value.length > 0 ? Math.max(...list.value.map(item => item.sort || 0)) : 0
   formData.value = {
     ...getDefaultFormData(),
@@ -111,11 +109,14 @@ async function openUpdateForm(item: MesMdAutoCodePartRespVO) {
   if (!item.id) {
     return
   }
-  formType.value = 'update'
+  formData.value = { ...getDefaultFormData(), id: item.id }
   formVisible.value = true
   formLoading.value = true
   try {
     formData.value = await getAutoCodePart(item.id)
+  } catch (error) {
+    formVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -147,7 +148,7 @@ async function handleSubmitForm() {
   formLoading.value = true
   try {
     const data = normalizeSubmitData()
-    if (formType.value === 'update' && formData.value.id) {
+    if (formData.value.id) {
       await updateAutoCodePart({ ...data, id: formData.value.id })
       toast.success('修改成功')
     } else {

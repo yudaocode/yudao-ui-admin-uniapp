@@ -34,12 +34,11 @@ const bomList = ref<MesProRouteProductBomRespVO[]>([])
 const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref<'create' | 'update'>('create')
 type MesProRouteProductBomFormData = Partial<MesProRouteProductBomSaveReqVO & Pick<MesProRouteProductBomRespVO, 'itemName' | 'itemCode' | 'specification' | 'unitName'>>
 const formData = ref<MesProRouteProductBomFormData>(createDefaultFormData())
 const formRef = ref<FormInstance>()
 const productBomPickerRef = ref<InstanceType<typeof ProductBomPicker>>()
-const formTitle = computed(() => formType.value === 'create' ? '添加 BOM 物料' : '编辑 BOM 物料')
+const formTitle = computed(() => formData.value.id ? '编辑 BOM 物料' : '添加 BOM 物料')
 const activeProcessName = computed(() => {
   const process = processList.value.find(item => item.processId === activeProcessId.value)
   return process?.processName || process?.processCode
@@ -100,12 +99,11 @@ async function handleProcessChange(processId: number) {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: MesProRouteProductBomRespVO) {
+function openForm(row?: MesProRouteProductBomRespVO) {
   if (!activeProcessId.value) {
     toast.warning('请先配置路线工序')
     return
   }
-  formType.value = type
   formData.value = row ? { ...row } : createDefaultFormData()
   formVisible.value = true
   nextTick(() => formRef.value?.reset())
@@ -132,11 +130,6 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  if (formType.value === 'update' && !formData.value.id) {
-    toast.error('缺少 BOM 配置编号')
-    return
-  }
-
   formLoading.value = true
   try {
     const data: Partial<MesProRouteProductBomSaveReqVO> = {
@@ -146,12 +139,12 @@ async function handleSubmit() {
       productId: props.productId,
       itemId: parseId(formData.value.itemId) as number,
     }
-    if (formType.value === 'create') {
-      await createRouteProductBom(data as MesProRouteProductBomSaveReqVO)
-      toast.success('新增成功')
-    } else {
+    if (formData.value.id) {
       await updateRouteProductBom(data as MesProRouteProductBomSaveReqVO)
       toast.success('修改成功')
+    } else {
+      await createRouteProductBom(data as MesProRouteProductBomSaveReqVO)
+      toast.success('新增成功')
     }
     formVisible.value = false
     await getList()
@@ -194,7 +187,7 @@ onMounted(async () => {
       <view class="text-28rpx text-[#333] font-semibold">
         产品 BOM 配置
       </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" :disabled="!activeProcessId" @click="openForm('create')">
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" :disabled="!activeProcessId" @click="openForm()">
         添加 BOM
       </wd-button>
     </view>
@@ -232,7 +225,7 @@ onMounted(async () => {
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm('update', bom)">
+            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm(bom)">
               编辑
             </wd-button>
             <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(bom)">
