@@ -1,5 +1,6 @@
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import dayjs from 'dayjs'
+import { formatDate } from '@/utils/date'
 
 /** 构建凭证字选择项 */
 export function buildFmsVoucherWordOptions(words: FmsVoucherWordRespVO[]) {
@@ -29,8 +30,8 @@ export function formatFmsSubjectDisplay(
 
 /** 格式化会计期间文案，例如 2025年第01期 至 2025年第03期 */
 export function formatFmsPeriodLabel(startMonth: string, endMonth: string): string {
-  const startLabel = dayjs(`${startMonth}-01`).format('YYYY年第MM期')
-  const endLabel = dayjs(`${endMonth}-01`).format('YYYY年第MM期')
+  const startLabel = formatDate(`${startMonth}-01`, 'YYYY年第MM期')
+  const endLabel = formatDate(`${endMonth}-01`, 'YYYY年第MM期')
   return startLabel === endLabel ? startLabel : `${startLabel} 至 ${endLabel}`
 }
 
