@@ -9,8 +9,6 @@ import { getBusinessStatusPage } from '@/api/crm/business/status'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 
-import SearchForm from './modules/search-form.vue'
-
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -21,7 +19,6 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const list = ref<CrmBusinessStatusRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CrmBusinessStatusRespVO>>()
-const queryParams = ref<Record<string, any>>({}) // 查询参数；后端分页入参只有 PageParam，没有专用 PageReqVO
 
 /** 返回上一页 */
 function handleBack() {
@@ -31,7 +28,7 @@ function handleBack() {
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getBusinessStatusPage({ ...queryParams.value, pageNo, pageSize })
+    const data = await getBusinessStatusPage({ pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)
@@ -41,17 +38,6 @@ async function queryList(pageNo: number, pageSize: number) {
 /** 刷新列表 */
 function handleRefresh() {
   pagingRef.value?.reload()
-}
-
-/** 搜索列表 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  handleRefresh()
-}
-
-/** 重置搜索条件 */
-function handleReset() {
-  handleQuery()
 }
 
 /** 新增商机状态组 */
@@ -83,9 +69,6 @@ onUnload(() => {
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 商机状态组列表 -->
     <z-paging
