@@ -3492,6 +3492,13 @@
               "url": "/pages-ai1/mcp/index"
             },
             {
+              "key": "aiTool",
+              "name": "工具配置",
+              "icon": "tool",
+              "iconColor": "#1677ff",
+              "url": "/pages-ai1/tool/index"
+            },
+            {
               "key": "aiKnowledge",
               "name": "知识库配置",
               "icon": "folder",
@@ -3506,12 +3513,27 @@
               "url": "/pages-ai1/memory/index"
             },
             {
+              "key": "aiChannel",
+              "name": "消息渠道",
+              "icon": "send",
+              "iconColor": "#eb2f96",
+              "url": "/pages-ai1/channel/my/index"
+            },
+            {
               "key": "aiWorkflow",
               "name": "AI 工作流",
               "icon": "tool",
               "iconColor": "#36cfc9",
               "url": "/pages-ai1/workflow/index",
               "permission": "ai1:workflow:query"
+            },
+            {
+              "key": "aiAutomation",
+              "name": "定时任务",
+              "icon": "clock-circle",
+              "iconColor": "#faad14",
+              "url": "/pages-ai1/automation/index",
+              "permission": "ai1:automation:query"
             }
           ]
         },
@@ -3612,6 +3634,30 @@
               "permission": "ai1:session:query"
             },
             {
+              "key": "aiSandbox",
+              "name": "Agent 沙箱管理",
+              "icon": "code-block",
+              "iconColor": "#2f54eb",
+              "url": "/pages-ai1/sandbox/index",
+              "permission": "ai1:sandbox:query"
+            },
+            {
+              "key": "aiSafety",
+              "name": "内容安全",
+              "icon": "safe",
+              "iconColor": "#f5222d",
+              "url": "/pages-ai1/safety/index",
+              "permission": "ai1:sensitive-word-config:query"
+            },
+            {
+              "key": "aiHook",
+              "name": "Hook 管理",
+              "icon": "thunderbolt",
+              "iconColor": "#fa8c16",
+              "url": "/pages-ai1/hook/index",
+              "permission": "ai1:hook:query"
+            },
+            {
               "key": "aiModelConfig",
               "name": "模型管理",
               "icon": "settings",
@@ -3644,6 +3690,14 @@
               "permission": "ai1:mcp:query"
             },
             {
+              "key": "aiToolManager",
+              "name": "工具管理",
+              "icon": "tool",
+              "iconColor": "#1677ff",
+              "url": "/pages-ai1/tool/manager/index",
+              "permission": "ai1:tool:query"
+            },
+            {
               "key": "aiMemoryManager",
               "name": "记忆管理",
               "icon": "book",
@@ -3660,12 +3714,20 @@
               "permission": "ai1:knowledge:query"
             },
             {
+              "key": "aiChannelManager",
+              "name": "渠道管理",
+              "icon": "send",
+              "iconColor": "#eb2f96",
+              "url": "/pages-ai1/channel/manager/index",
+              "permission": "ai1:channel:query"
+            },
+            {
               "key": "aiWorkflowManager",
-              "name": "AI 工作流",
+              "name": "工作流管理",
               "icon": "tool",
               "iconColor": "#36cfc9",
               "url": "/pages-ai1/workflow/manager/index",
-              "permission": "ai1:workflow:query"
+              "permission": "ai1:workflow:manage"
             },
             {
               "key": "aiRequestLog",
