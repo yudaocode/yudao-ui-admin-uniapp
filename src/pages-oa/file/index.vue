@@ -120,7 +120,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaFileNodeRespVO, OaFileStorageRespVO } from '@/api/oa/file'
+import type { OaFileNodePageReqVO, OaFileNodeRespVO, OaFileStorageRespVO } from '@/api/oa/file'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -174,7 +174,7 @@ const scope = ref<string>(OA_FILE_SCOPE.MY) // 当前文件范围
 const storage = ref<OaFileStorageRespVO>() // 云盘概览
 const list = ref<OaFileNodeRespVO[]>([])
 const pagingRef = ref<ZPagingRef<OaFileNodeRespVO>>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<Omit<OaFileNodePageReqVO, 'scope'>>({})
 const currentParentId = ref<number>(OA_FILE_PARENT_ID_ROOT) // 当前目录
 const currentLevel = ref<number>(OA_FILE_PERMISSION_LEVEL.MANAGE) // 当前目录权限
 const paths = ref<{ id: number, name: string, level: number }[]>([{ id: OA_FILE_PARENT_ID_ROOT, name: '我的文件', level: OA_FILE_PERMISSION_LEVEL.MANAGE }]) // 面包屑
@@ -254,7 +254,7 @@ function handleTabChange({ index }: { index: number }) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<OaFileNodePageReqVO, 'scope'>) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }

@@ -186,7 +186,7 @@
 import { parseId } from '@/utils/id'
 
 import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
-import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceMonthEmployeeRecordPageReqVO, HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -231,7 +231,7 @@ const tabIndex = ref(0) // 当前 tab
 const selectedIds = ref<number[]>([]) // 选中的员工月度社保编号
 const batchActionVisible = ref(false) // 批量操作菜单
 const deleting = ref(false) // 删除中
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<Omit<HrmInsuranceMonthEmployeeRecordPageReqVO, 'monthRecordId'>>({})
 const addEmployeeFormRef = ref<InstanceType<typeof AddEmployeeForm>>() // 添加参保
 const batchFormRef = ref<InstanceType<typeof BatchEmployeeForm>>() // 批量调整
 
@@ -349,7 +349,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<HrmInsuranceMonthEmployeeRecordPageReqVO, 'monthRecordId'>) {
   queryParams.value = { ...data }
   selectedIds.value = []
   reload()

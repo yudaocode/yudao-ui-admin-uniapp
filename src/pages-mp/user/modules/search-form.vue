@@ -6,12 +6,12 @@ import { computed, reactive, ref } from 'vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Partial<MpUserPageReqVO>]
+  search: [data: Omit<MpUserPageReqVO, 'accountId'>]
   reset: []
 }>()
 
 const visible = ref(false)
-const formData = reactive<Partial<MpUserPageReqVO>>({
+const formData = reactive<Omit<MpUserPageReqVO, 'accountId'>>({
   openid: undefined,
   nickname: undefined,
 })

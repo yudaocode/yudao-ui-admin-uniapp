@@ -31,7 +31,7 @@ const accountId = ref<number>()
 const list = ref<MpUserRespVO[]>([])
 const tagList = ref<MpTagSimpleRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MpUserRespVO>>()
-const queryParams = ref<Partial<MpUserPageReqVO>>({})
+const queryParams = ref<Omit<MpUserPageReqVO, 'accountId'>>({})
 const syncing = ref(false)
 
 /** 返回上一页 */
@@ -76,7 +76,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Partial<MpUserPageReqVO>) {
+function handleQuery(data?: Omit<MpUserPageReqVO, 'accountId'>) {
   queryParams.value = { ...data }
   handleRefresh()
 }

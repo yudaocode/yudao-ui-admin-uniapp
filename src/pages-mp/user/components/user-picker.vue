@@ -21,7 +21,7 @@ const visible = ref(false)
 const userList = ref<MpUserRespVO[]>([])
 const tempSelected = ref<MpUserRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MpUserRespVO>>()
-const queryParams = ref<Partial<MpUserPageReqVO>>({
+const queryParams = ref<Omit<MpUserPageReqVO, 'accountId'>>({
   openid: '',
   nickname: '',
 })

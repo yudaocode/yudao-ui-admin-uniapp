@@ -187,7 +187,7 @@
 
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
-import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthEmployeeRecordPageReqVO, HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -229,7 +229,7 @@ const readinessAlertRef = ref<InstanceType<typeof ReadinessAlert>>() // 核算�
 const actionVisible = ref(false) // 操作菜单
 const tabIndex = ref(0) // 异动 tab
 const employeeChangeCount = ref<Record<number, number>>({}) // 异动分类数量
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>>({
   employeeName: undefined,
   jobNumber: undefined,
   deptId: undefined,
@@ -325,7 +325,7 @@ async function refreshData() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>) {
   queryParams.value = {
     ...queryParams.value,
     employeeName: data?.employeeName,

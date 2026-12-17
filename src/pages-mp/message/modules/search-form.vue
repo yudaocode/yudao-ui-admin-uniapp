@@ -3,19 +3,19 @@ import type { MpMessagePageReqVO } from '@/api/mp/message'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getStringDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Partial<MpMessagePageReqVO>]
+  search: [data: Omit<MpMessagePageReqVO, 'accountId'>]
   reset: []
 }>()
 
 const visible = ref(false)
 const formData = reactive({
-  type: '',
+  type: undefined as string | undefined,
   openid: undefined as string | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
@@ -38,7 +38,7 @@ const placeholder = computed(() => {
 function handleSearch() {
   visible.value = false
   emit('search', {
-    type: formData.type || undefined,
+    type: formData.type,
     openid: formData.openid || undefined,
     createTime: formatDateRange(formData.createTime),
   })
@@ -46,7 +46,7 @@ function handleSearch() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  formData.type = ''
+  formData.type = undefined
   formData.openid = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
@@ -69,23 +69,7 @@ function handleReset() {
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          消息类型
-        </view>
-        <wd-radio-group v-model="formData.type" type="button">
-          <wd-radio value="">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getStringDictOptions(DICT_TYPE.MP_MESSAGE_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.type" label="消息类型" :dict-type="DICT_TYPE.MP_MESSAGE_TYPE" dict-kind="str" all-option />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
           用户标识

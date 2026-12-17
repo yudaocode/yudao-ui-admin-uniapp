@@ -208,7 +208,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaDiscussionReplyRespVO, OaDiscussionRespVO } from '@/api/oa/discussion'
+import type { OaDiscussionReplyPageReqVO, OaDiscussionReplyRespVO, OaDiscussionRespVO } from '@/api/oa/discussion'
 import { computed, nextTick, reactive, ref, toRef } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -246,7 +246,7 @@ const replyScopes = [
   { value: 'mine', label: '只看我的' },
 ] // 回复范围选项
 const sortOrder = ref<'asc' | 'desc'>('asc') // 回复时间排序
-const queryParams = ref<Record<string, any>>({}) // 回复查询参数
+const queryParams = ref<Omit<OaDiscussionReplyPageReqVO, 'discussionId'>>({}) // 回复查询参数
 const likePopupVisible = ref(false) // 点赞人名单弹窗状态
 const currentLikers = ref<string[]>([]) // 当前查看的点赞人名单
 const mainReplyFocus = ref(false) // 主回复输入框聚焦状态

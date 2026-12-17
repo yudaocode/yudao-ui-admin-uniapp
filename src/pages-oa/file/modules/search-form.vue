@@ -49,6 +49,7 @@
 </template>
 
 <script lang="ts" setup>
+import type { OaFileNodePageReqVO } from '@/api/oa/file'
 import { computed, reactive, ref } from 'vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -60,7 +61,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: Omit<OaFileNodePageReqVO, 'scope'>]
   reset: []
 }>()
 

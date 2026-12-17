@@ -108,7 +108,7 @@
 
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
-import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import type { HrmSalaryMonthEmployeeRecordPageReqVO, HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
@@ -134,7 +134,7 @@ const toast = useToast()
 const detailData = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<ZPagingRef<HrmSalaryMonthEmployeeRecordRespVO>>()
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>>({
   employeeName: undefined,
   jobNumber: undefined,
   deptId: undefined,
@@ -182,7 +182,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>) {
   queryParams.value = {
     employeeName: data?.employeeName,
     jobNumber: data?.jobNumber,

@@ -4,7 +4,7 @@ import type { FmsAuxiliaryItemPageReqVO } from '@/api/fms/config/auxiliary/item'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Pick<FmsAuxiliaryItemPageReqVO, 'search'>]
+  search: [data: Omit<FmsAuxiliaryItemPageReqVO, 'accountSetId' | 'auxiliaryTypeId'>]
   reset: []
 }>()
 

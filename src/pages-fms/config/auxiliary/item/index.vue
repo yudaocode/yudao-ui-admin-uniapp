@@ -30,7 +30,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
 const list = ref<FmsAuxiliaryItemRespVO[]>([])
-const queryParams = ref<Pick<FmsAuxiliaryItemPageReqVO, 'search'>>({})
+const queryParams = ref<Omit<FmsAuxiliaryItemPageReqVO, 'accountSetId' | 'auxiliaryTypeId'>>({})
 const pagingRef = ref<ZPagingRef<FmsAuxiliaryItemRespVO>>()
 const auxiliaryType = ref<FmsAuxiliaryTypeRespVO>()
 
@@ -79,7 +79,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Pick<FmsAuxiliaryItemPageReqVO, 'search'>) {
+function handleQuery(data?: Omit<FmsAuxiliaryItemPageReqVO, 'accountSetId' | 'auxiliaryTypeId'>) {
   queryParams.value = { ...data }
   handleRefresh()
 }

@@ -1,6 +1,6 @@
 <!-- 设备消息页 -->
 <script lang="ts" setup>
-import type { IotDeviceMessageRespVO } from '@/api/iot/device/device'
+import type { IotDeviceMessagePageReqVO, IotDeviceMessageRespVO } from '@/api/iot/device/device'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
@@ -26,7 +26,7 @@ const toast = useToast()
 const list = ref<IotDeviceMessageRespVO[]>([])
 const pagingRef = ref<ZPagingRef<IotDeviceMessageRespVO>>()
 const visible = ref(false)
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<Omit<IotDeviceMessagePageReqVO, 'deviceId'>>({})
 const autoRefresh = ref(false)
 let autoRefreshTimer: any = null
 const formData = reactive({

@@ -95,7 +95,7 @@
 </template>
 
 <script lang="ts" setup>
-import type { OaMailAccountRespVO, OaMailFolderRespVO, OaMailMessageRespVO } from '@/api/oa/mail'
+import type { OaMailAccountRespVO, OaMailFolderRespVO, OaMailMessagePageReqVO, OaMailMessageRespVO } from '@/api/oa/mail'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -127,7 +127,7 @@ const folders = ref<OaMailFolderRespVO[]>([]) // 已同步的文件夹
 const folderKey = ref<string>(OA_MAIL_FOLDER_KEY.INBOX) // 当前文件夹标识
 const list = ref<OaMailMessageRespVO[]>([])
 const pagingRef = ref<ZPagingRef<OaMailMessageRespVO>>()
-const queryParams = ref<Record<string, any>>({})
+const queryParams = ref<Omit<OaMailMessagePageReqVO, 'accountId' | 'folderKey'>>({})
 const syncing = ref(false) // 全量同步进行中，防连点重入
 const accountActions = computed(() => // 账号切换操作项
   accounts.value.map(item => ({ name: item.mail })))
@@ -160,7 +160,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<OaMailMessagePageReqVO, 'accountId' | 'folderKey'>) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }

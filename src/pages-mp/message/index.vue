@@ -25,7 +25,7 @@ const { hasAccessByCodes } = useAccess()
 const accountId = ref<number>()
 const list = ref<MpMessageRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MpMessageRespVO>>()
-const queryParams = ref<Partial<MpMessagePageReqVO>>({})
+const queryParams = ref<Omit<MpMessagePageReqVO, 'accountId'>>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -63,7 +63,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: Partial<MpMessagePageReqVO>) {
+function handleQuery(data?: Omit<MpMessagePageReqVO, 'accountId'>) {
   queryParams.value = { ...data }
   handleRefresh()
 }

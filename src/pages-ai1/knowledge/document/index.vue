@@ -42,7 +42,7 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const list = ref<AiKnowledgeDocumentRespVO[]>([])
-const queryParams = ref<Partial<AiKnowledgeDocumentPageReqVO>>({})
+const queryParams = ref<Omit<AiKnowledgeDocumentPageReqVO, 'knowledgeId'>>({})
 const pagingRef = ref<ZPagingRef<AiKnowledgeDocumentRespVO>>()
 const selecting = ref(false) // 是否多选模式
 const selectedIds = ref<number[]>([]) // 选中的文档编号
@@ -90,7 +90,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: AiKnowledgeDocumentPageReqVO) {
+function handleQuery(data?: Omit<AiKnowledgeDocumentPageReqVO, 'knowledgeId'>) {
   queryParams.value = { ...data }
   handleRefresh()
 }
