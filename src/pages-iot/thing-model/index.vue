@@ -26,7 +26,7 @@ const { hasAccessByCodes } = useAccess()
 const list = ref<IotThingModelRespVO[]>([])
 const pagingRef = ref<ZPagingRef<IotThingModelRespVO>>()
 const defaultProductId = props.productId ? parseId(props.productId) : undefined // 入口预置的产品编号
-const queryParams = ref<IotThingModelPageReqVO>({ productId: defaultProductId || -1 })
+const queryParams = ref<IotThingModelPageReqVO>({ productId: defaultProductId })
 const canCreate = computed(() => (parseId(queryParams.value.productId) as number) > 0) // 选定产品后才允许新增
 const showTsl = computed(() => (parseId(queryParams.value.productId) as number) > 0 && hasAccessByCodes(['iot:thing-model:query']))
 const tslVisible = ref(false)
@@ -39,6 +39,11 @@ function handleBack() {
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
+  // 未选择产品时不发请求，产品编号为必填条件
+  if (!queryParams.value.productId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
   try {
     const data = await getThingModelPage({ ...queryParams.value, productId: queryParams.value.productId, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
@@ -51,7 +56,7 @@ async function queryList(pageNo: number, pageSize: number) {
 function handleQuery(data?: IotThingModelPageReqVO) {
   queryParams.value = {
     ...data,
-    productId: data?.productId ?? defaultProductId ?? -1,
+    productId: data?.productId ?? defaultProductId,
   }
   handleRefresh()
 }
