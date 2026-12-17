@@ -70,8 +70,9 @@ function handleReset() {
 
 /** 新增产品分类 */
 function handleForm() {
+  const parentId = currentParentId.value
   uni.navigateTo({
-    url: `/pages-erp/product/category/form/index?parentId=${currentParentId.value}`,
+    url: parentId === 0 ? '/pages-erp/product/category/form/index' : `/pages-erp/product/category/form/index?parentId=${parentId}`,
   })
 }
 
