@@ -50,7 +50,7 @@ export interface ErpSaleOrderRespVO {
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
   saleUserId?: number // 销售员编号
-  orderTime: Date | number // 下单时间
+  orderTime: Date // 下单时间
   totalCount: number // 合计数量
   totalPrice: number // 最终合计价格
   totalProductPrice: number // 合计产品价格，单位：元

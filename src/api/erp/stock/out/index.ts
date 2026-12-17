@@ -39,7 +39,7 @@ export interface ErpStockOutRespVO {
   no: string // 出库单号
   customerId?: number // 客户编号
   customerName?: string // 客户名称
-  outTime: Date | number // 出库时间
+  outTime: Date // 出库时间
   totalCount: number // 合计数量
   totalPrice: number // 合计金额，单位：元
   status: number // 状态，参见 ErpAuditStatus 枚举

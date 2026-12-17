@@ -53,7 +53,7 @@ export interface ErpSaleReturnRespVO {
   customerName?: string // 客户名称
   accountId: number // 结算账户编号
   saleUserId?: number // 退货员编号
-  returnTime: Date | number // 退货时间
+  returnTime: Date // 退货时间
   orderId: number // 销售订单编号
   orderNo: string // 销售订单号
   totalCount: number // 合计数量
