@@ -50,6 +50,8 @@ const formData = ref<Partial<AiModelSaveReqVO>>({
   sort: undefined,
   status: CommonStatusEnum.ENABLE,
   temperature: undefined,
+  topP: undefined,
+  topK: undefined,
   contextTokens: undefined,
   maxOutputTokens: undefined,
   inputModalities: [AiModelInputModalityEnum.TEXT],
@@ -158,6 +160,12 @@ async function getDetail() {
   const id = parseId(props.id)
   if (!id) return handleBack()
   const data = await getModel(id)
+  // 打开前已被删除
+  if (!data) {
+    toast.warning('模型不存在或已被删除')
+    delay(handleBack)
+    return
+  }
   // 保留已配置的 image、video，并补上必选的 text
   const inputModalities = data.inputModalities || []
   data.inputModalities = inputModalities.includes(AiModelInputModalityEnum.TEXT)
@@ -191,6 +199,8 @@ async function handleSubmit() {
     const data = { ...formData.value, ...reasoningData } as AiModelSaveReqVO
     if (data.type !== AiModelTypeEnum.CHAT) {
       delete data.temperature
+      delete data.topP
+      delete data.topK
       delete data.contextTokens
       delete data.maxOutputTokens
       delete data.inputModalities
@@ -284,6 +294,18 @@ onMounted(() => {
           <template v-if="formData.type === AiModelTypeEnum.CHAT">
             <wd-form-item title="温度参数" title-width="220rpx" prop="temperature">
               <wd-input-number :model-value="formData.temperature ?? ''" allow-null :min="0" :max="2" :step="0.1" :precision="2" @update:model-value="value => formData.temperature = toFiniteNumber(value)" />
+            </wd-form-item>
+            <wd-form-item title="Top-P" title-width="220rpx" prop="topP">
+              <wd-input-number :model-value="formData.topP ?? ''" allow-null :min="0" :max="1" :step="0.1" :precision="2" placeholder="厂商默认" @update:model-value="value => formData.topP = toFiniteNumber(value)" />
+              <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
+                核采样参数，取值 0 ~ 1；选填，为空时使用厂商默认值
+              </view>
+            </wd-form-item>
+            <wd-form-item title="Top-K" title-width="220rpx" prop="topK">
+              <wd-input-number :model-value="formData.topK ?? ''" allow-null :min="1" :precision="0" placeholder="厂商默认" @update:model-value="value => formData.topK = toFiniteNumber(value)" />
+              <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
+                候选词采样个数；选填，为空时使用厂商默认值。OpenAI 协议的平台没有该参数，不发送
+              </view>
             </wd-form-item>
             <wd-form-item title="上下文窗口" title-width="220rpx" prop="contextTokens">
               <wd-input-number :model-value="formData.contextTokens ?? ''" allow-null :min="1" :precision="0" placeholder="请输入上下文窗口" @update:model-value="value => formData.contextTokens = toFiniteNumber(value)" />

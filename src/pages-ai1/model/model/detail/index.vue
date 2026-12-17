@@ -149,6 +149,8 @@ onUnload(() => {
         <wd-cell title="排序" :value="detailData?.sort" />
         <template v-if="detailData?.type === AiModelTypeEnum.CHAT">
           <wd-cell title="温度参数" :value="detailData.temperature" />
+          <wd-cell title="Top-P" :value="detailData.topP" />
+          <wd-cell title="Top-K" :value="detailData.topK" />
           <wd-cell title="上下文窗口" :value="detailData.contextTokens" />
           <wd-cell title="输出 Token 上限" :value="detailData.maxOutputTokens" />
           <wd-cell title="输入能力" :value="detailData.inputModalities?.join(', ')" />

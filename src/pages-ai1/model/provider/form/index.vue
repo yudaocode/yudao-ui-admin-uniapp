@@ -40,7 +40,7 @@ const headerList = ref<{ key: string, value: string }[]>([])
 const formSchema = createFormSchema({
   name: [{ required: true, message: '模型供应商不能为空' }],
   platform: [{ required: true, message: '所属平台不能为空' }],
-  apiKey: [{ required: () => !props.id, message: 'API 密钥不能为空' }], // 修改时留空表示保持原密钥
+  apiKey: [{ required: true, message: 'API 密钥不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>()
@@ -56,9 +56,13 @@ async function getDetail() {
   const id = parseId(props.id)
   if (!id) return handleBack()
   const data = await getModelProvider(id)
-  // 仅完整的 ${ENV} 占位符回填，脱敏值和带默认值的占位符均不回填
-  const apiKey = /^\$\{[a-z_][\w.-]*\}$/i.test(data.apiKey || '') ? data.apiKey : ''
-  formData.value = { ...data, apiKey }
+  // 打开前已被删除
+  if (!data) {
+    toast.warning('模型供应商不存在或已被删除')
+    delay(handleBack)
+    return
+  }
+  formData.value = { ...data, apiKey: data.apiKey ?? '' }
   headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({ key, value: value as string }))
 }
 
@@ -84,10 +88,9 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 传空对象，确保能清空 Header；密钥留空时不提交
+    // 传空对象，确保能清空 Header
     const data: AiModelProviderSaveReqVO = {
       ...formData.value,
-      apiKey: formData.value.apiKey || undefined,
       headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),
     }
     if (props.id) {
@@ -147,11 +150,11 @@ onMounted(() => {
               show-password
               clearable
               :maxlength="200"
-              :placeholder="props.id ? '留空则保持原密钥不变' : '请输入 API 密钥'"
+              placeholder="请输入 API 密钥"
             />
           </wd-form-item>
           <view class="px-32rpx pb-16rpx text-22rpx text-[#999] leading-36rpx">
-            {{ props.id ? '留空则保持原密钥不变；' : '' }}可填写明文密钥，或 ${OPENAI_API_KEY} 这样的环境变量；${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置
+            可填写明文密钥，或 ${OPENAI_API_KEY} 这样的环境变量；${NAME} 只读取服务器的操作系统环境变量，不读取配置文件中的其它配置
           </view>
           <wd-form-item title="状态" title-width="200rpx" prop="status" center>
             <wd-radio-group v-model="formData.status" type="button">
