@@ -42,7 +42,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 分类表单弹窗 -->
@@ -115,7 +115,7 @@ async function getList() {
 }
 
 /** 新增分类 */
-function handleAdd() {
+function handleForm() {
   formData.value = { name: '', sort: 0 }
   formVisible.value = true
 }

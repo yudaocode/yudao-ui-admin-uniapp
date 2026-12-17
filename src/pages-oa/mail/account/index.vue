@@ -39,7 +39,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -80,7 +80,7 @@ async function getList() {
 }
 
 /** 绑定账号 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-oa/mail/account/form/index',
   })

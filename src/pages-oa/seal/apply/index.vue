@@ -59,7 +59,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -123,7 +123,7 @@ function reload() {
 }
 
 /** 新增申请 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-oa/seal/apply/form/index',
   })

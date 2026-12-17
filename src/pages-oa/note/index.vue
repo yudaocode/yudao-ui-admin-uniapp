@@ -103,7 +103,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -202,7 +202,7 @@ async function loadCategories() {
 }
 
 /** 新增笔记 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: `/pages-oa/note/form/index${categoryId.value ? `?categoryId=${categoryId.value}` : ''}`,
   })

@@ -60,7 +60,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -124,7 +124,7 @@ function reload() {
 }
 
 /** 新增会议室预定 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-oa/meetingroom/booking/form/index',
   })

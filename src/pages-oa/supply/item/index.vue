@@ -65,7 +65,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -133,7 +133,7 @@ function reload() {
 }
 
 /** 新增用品 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-oa/supply/item/form/index',
   })

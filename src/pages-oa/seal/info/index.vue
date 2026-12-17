@@ -58,7 +58,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -121,7 +121,7 @@ function reload() {
 }
 
 /** 新增印章 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-oa/seal/info/form/index',
   })
