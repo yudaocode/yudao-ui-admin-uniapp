@@ -217,7 +217,16 @@ async function getDetail() {
   const id = parseId(props.id)
   if (!id) return handleBack()
   const data = await getSupplyApply(id)
-  formData.value = data
+  // 只回填可保存字段，单号、状态等只读字段不随保存提交
+  formData.value = {
+    id: data.id,
+    applyTime: data.applyTime,
+    useType: data.useType,
+    pickupMethod: data.pickupMethod,
+    reason: data.reason,
+    fileUrls: data.fileUrls,
+    remark: data.remark,
+  }
   items.value = (data.items || []).map(row => ({
     itemId: row.itemId!,
     applyQuantity: row.applyQuantity ?? 1,
@@ -249,15 +258,8 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // TODO @AI：能不能尽量 formData？！
     const data: OaSupplyApplySaveReqVO = {
-      id: formData.value.id,
-      applyTime: formData.value.applyTime,
-      useType: formData.value.useType,
-      pickupMethod: formData.value.pickupMethod,
-      reason: formData.value.reason,
-      fileUrls: formData.value.fileUrls,
-      remark: formData.value.remark,
+      ...formData.value,
       items: items.value.map(row => ({ itemId: row.itemId, applyQuantity: row.applyQuantity })),
     }
     if (props.id) {
