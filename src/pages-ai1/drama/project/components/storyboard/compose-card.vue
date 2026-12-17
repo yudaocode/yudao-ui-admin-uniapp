@@ -64,7 +64,7 @@ const summary = computed(() => {
     formatSeconds(project.value.composeDuration),
     project.value.composeAspectRatio,
     project.value.composeStoryboardCount ? `${project.value.composeStoryboardCount} 镜` : '',
-    project.value.composeFinishTime ? formatDateTime(project.value.composeFinishTime) : '',
+    formatDateTime(project.value.composeFinishTime),
   ].filter(Boolean).join(' · ')
 }) // 摘要：时长 · 画幅 · 镜头数 · 完成时间；没有成片时为合成条件
 

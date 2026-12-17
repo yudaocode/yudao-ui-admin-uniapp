@@ -97,7 +97,7 @@ onMounted(() => {
             </wd-cell>
             <wd-cell title="模型编号" :value="detailData?.modelId ?? ''" />
             <wd-cell title="模型标识" :value="detailData?.model || ''" />
-            <wd-cell title="请求时间" :value="detailData ? `${formatDateTime(detailData.beginTime) || ''} 至 ${formatDateTime(detailData.endTime) || ''}` : ''" />
+            <wd-cell title="请求时间" :value="detailData ? `${formatDateTime(detailData.beginTime)} 至 ${formatDateTime(detailData.endTime)}` : ''" />
             <wd-cell title="请求耗时" :value="formatMsDuration(detailData?.duration)" />
             <wd-cell v-if="detailData?.errorMessage" title="错误信息">
               <text class="whitespace-pre-wrap break-all text-[#f5222d]">{{ detailData.errorMessage }}</text>
@@ -105,7 +105,7 @@ onMounted(() => {
             <wd-cell title="输入 Token" :value="detailData ? formatTokenCount(detailData.inputTokens) : ''" />
             <wd-cell title="输出 Token" :value="detailData ? formatTokenCount(detailData.outputTokens) : ''" />
             <wd-cell title="合计 Token" :value="detailData ? formatTokenCount(detailData.totalTokens) : ''" />
-            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime) || ''" />
+            <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
           </wd-cell-group>
         </view>
 

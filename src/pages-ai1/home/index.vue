@@ -9,7 +9,6 @@ import { computed, onMounted, ref } from 'vue'
 import { getSimpleAgentList } from '@/api/ai1/agent'
 import { getSessionMyList } from '@/api/ai1/session'
 import { navigateBackPlus } from '@/utils'
-import { toTimestamp } from '@/utils/date'
 
 import AgentList from './modules/agent-list.vue'
 import HomeUsage from './modules/home-usage.vue'
@@ -37,7 +36,7 @@ const agentList = ref<AiAgentRespVO[]>([]) // 当前可用的 Agent
 let initialized = false // 是否已完成首次加载
 
 const sortedSessions = computed(() => {
-  return [...sessionList.value].sort((a, b) => toTimestamp(b.updateTime) - toTimestamp(a.updateTime))
+  return [...sessionList.value].sort((a, b) => Number(b.updateTime) - Number(a.updateTime))
 }) // 按最近活跃时间倒序排列的全部会话
 
 const recentSessions = computed(() => sortedSessions.value.slice(0, RECENT_SESSION_SIZE))
