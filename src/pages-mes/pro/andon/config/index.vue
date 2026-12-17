@@ -93,7 +93,7 @@ function handleRefresh() {
 }
 
 /** 新增安灯配置 */
-function handleAdd() {
+function handleForm() {
   formData.value = getDefaultFormData()
   selectedUser.value = undefined
   formVisible.value = true
@@ -230,7 +230,7 @@ async function handleDelete(item: MesProAndonConfigRespVO) {
     </z-paging>
 
     <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['mes:pro-andon-config:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
+    <wd-fab v-if="hasAccessByCodes(['mes:pro-andon-config:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
 
     <!-- 新增编辑弹层 -->
     <wd-popup
