@@ -78,7 +78,10 @@ function handleReset() {
 
 /** 新增产品分类 */
 function handleForm() {
-  uni.navigateTo({ url: `/pages-crm/product/category/form/index?parentId=${currentParentId.value}` })
+  const parentId = currentParentId.value
+  uni.navigateTo({
+    url: parentId === 0 ? '/pages-crm/product/category/form/index' : `/pages-crm/product/category/form/index?parentId=${parentId}`,
+  })
 }
 
 /** 查看产品分类详情 */
