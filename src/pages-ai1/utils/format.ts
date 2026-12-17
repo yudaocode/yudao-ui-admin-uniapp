@@ -1,3 +1,4 @@
+import type { AiAutomationLogRespVO } from '@/api/ai1/automation'
 import type { AiMcpRespVO } from '@/api/ai1/mcp'
 import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai1/session/message'
 import type { AiSpeechRespVO } from '@/api/ai1/speech'
@@ -9,6 +10,7 @@ import {
   AI_MCP_TRANSPORT_OPTIONS,
   AI_REASONING_LEVEL_LABELS,
   AI_VIDEO_OPTION_LABELS,
+  AiAutomationLogStatusEnum,
   AiMcpTransportEnum,
   AiPptLanguageEnum,
   AiSessionMessagePartTypeEnum,
@@ -90,9 +92,9 @@ export function formatHomeDelta(current: number, previous: number, percent: bool
   return `${sign}${diff.toLocaleString()}`
 }
 
-/** 格式化首页的 Agent 名称：当前不可用的 Agent 不展示原名称 */
-export function formatHomeAgentName(name?: string) {
-  return name || '已不可用的 Agent'
+/** 格式化首页的 Agent 名称：当前不可用的 Agent 不展示原名称，改用编号区分 */
+export function formatHomeAgentName(id: number, name?: string) {
+  return name || `Agent #${id}`
 }
 
 /** 格式化 Agent 头像占位文字：没有头像时取名称首字 */
@@ -286,4 +288,14 @@ export function formatWriteSceneParams(params?: AiWriteSceneParams | null) {
     params.period,
     params.role,
   ].filter(Boolean).join(' · ')
+}
+
+// ========== 【定时任务】相关 ==========
+
+/** 定时任务执行结果摘要：失败时失败原因在前、已有的输出摘要在后，其它状态显示输出摘要 */
+export function formatAutomationLogSummary(log: AiAutomationLogRespVO) {
+  if (log.status === AiAutomationLogStatusEnum.FAILED) {
+    return [log.errorMessage, log.outputSummary].filter(Boolean).join('\n\n')
+  }
+  return log.outputSummary ?? ''
 }
