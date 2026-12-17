@@ -69,7 +69,6 @@ async function handleUpload(filePath: string, name: string, size?: number) {
     toast.success('上传成功')
     emit('success')
   } catch {
-    // 上传失败由请求层提示
   } finally {
     uploadLoading.value = false
   }

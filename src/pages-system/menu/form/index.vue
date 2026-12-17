@@ -96,7 +96,7 @@ async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) return
-  // 校验路由地址：顶级菜单以 / 开头，子菜单不以 / 开头，外链不校验
+  // 校验路由地址
   if (formData.value.type !== SystemMenuTypeEnum.BUTTON) {
     const path = formData.value.path
     const isExternal = /^(?:https?:|mailto:|tel:)/.test(path)

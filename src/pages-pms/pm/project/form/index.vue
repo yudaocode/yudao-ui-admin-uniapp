@@ -70,7 +70,7 @@ async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) return
-  // 项目时间范围校验：开始时间必须早于截止时间
+  // 项目时间范围校验
   const { startTime, endTime } = formData.value
   if (startTime != null && endTime != null && startTime >= endTime) {
     toast.warning('开始时间必须早于截止时间')

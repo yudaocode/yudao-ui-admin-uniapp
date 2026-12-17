@@ -91,7 +91,6 @@ const nativeRecorderClient = createNativeRecorderClient({
         })
       }
     } catch {
-      // 上传接口已统一提示错误，事件回调在此承接 Promise 拒绝
     } finally {
       sending.value = false
     }

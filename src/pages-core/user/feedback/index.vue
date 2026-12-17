@@ -84,7 +84,6 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    // 构建提交数据
     const submitData = {
       content: formData.value.content,
       images: images.value,

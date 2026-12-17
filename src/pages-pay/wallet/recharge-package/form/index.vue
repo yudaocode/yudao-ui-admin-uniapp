@@ -70,7 +70,7 @@ async function handleSubmit() {
   if (!valid) return
   formLoading.value = true
   try {
-    // 提交请求：金额由元转为分
+    // 提交请求
     const data = {
       ...formData.value,
       payPrice: yuanToFen(formData.value.payPrice),

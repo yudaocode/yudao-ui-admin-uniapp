@@ -78,7 +78,7 @@ async function handleConfirm() {
   if (!props.role?.id || !canSubmit.value || !menuTreeRef.value) return
   loading.value = true
   try {
-    // 提交请求：全选和半选的父节点都要提交
+    // 提交请求
     const menuIds = [
       ...menuTreeRef.value.getCheckedKeys(false).map(parseId).filter(isIdType),
       ...menuTreeRef.value.getHalfCheckedKeys().map(parseId).filter(isIdType),

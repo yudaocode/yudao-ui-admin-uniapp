@@ -109,7 +109,7 @@ async function handleConfirm() {
   if (formData.value.dataScope === SystemDataScopeEnum.DEPT_CUSTOM && !deptTreeRef.value) return
   loading.value = true
   try {
-    // 提交请求：只有指定部门范围才提交部门编号
+    // 提交请求
     const dataScopeDeptIds = formData.value.dataScope === SystemDataScopeEnum.DEPT_CUSTOM
       ? deptTreeRef.value.getCheckedKeys(false).map(parseId).filter(isIdType)
       : []

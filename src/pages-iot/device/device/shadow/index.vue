@@ -110,7 +110,7 @@ async function handleBeforeStatusChange(value: number | string | boolean) {
     toast.success('影子开关已更新')
     return true
   } catch {
-    // 请求层已提示错误，这里只阻止开关切换
+    // 阻止开关切换
     return false
   } finally {
     statusUpdating.value = false

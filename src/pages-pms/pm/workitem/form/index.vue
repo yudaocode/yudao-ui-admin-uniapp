@@ -112,7 +112,7 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-  // 工作项时间范围校验：开始时间必须早于截止时间
+  // 工作项时间范围校验
   const { startTime, endTime } = formData.value
   if (
     startTime != null

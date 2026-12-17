@@ -84,7 +84,7 @@ async function handleSubmit() {
   if (!valid) return
   formLoading.value = true
   try {
-    // 提交请求：后端 ProductCommentCreateReqVO 仅接收 skuId/星级/内容等，不含 spuId
+    // 提交请求
     await createComment({
       skuId: formData.value.skuId,
       userAvatar: formData.value.userAvatar,
