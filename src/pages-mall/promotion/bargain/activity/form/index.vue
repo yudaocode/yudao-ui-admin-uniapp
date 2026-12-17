@@ -52,7 +52,7 @@ const formSchema = createFormSchema({
   endTime: [{ required: true, message: '结束时间不能为空' }],
 })
 
-/** 选择 SKU 时仅取标识 */
+/** 创建单个 SKU 的砍价配置默认值：砍价价格在活动级填写，SKU 无单独配置 */
 function createConfig(_sku: ProductSkuRespVO) {
   return {}
 }
