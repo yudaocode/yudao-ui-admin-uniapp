@@ -80,7 +80,10 @@ function handleReset() {
 
 /** 新增设备类型 */
 function handleForm() {
-  uni.navigateTo({ url: `/pages-mes/dv/machinery/type/form/index?parentId=${currentParentId.value}` })
+  const parentId = currentParentId.value
+  uni.navigateTo({
+    url: parentId === 0 ? '/pages-mes/dv/machinery/type/form/index' : `/pages-mes/dv/machinery/type/form/index?parentId=${parentId}`,
+  })
 }
 
 /** 查看设备类型详情 */

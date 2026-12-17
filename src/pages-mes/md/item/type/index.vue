@@ -75,8 +75,9 @@ function handleReset() {
 
 /** 新增物料产品分类 */
 function handleForm() {
+  const parentId = currentParentId.value
   uni.navigateTo({
-    url: `/pages-mes/md/item/type/form/index?parentId=${currentParentId.value}`,
+    url: parentId === 0 ? '/pages-mes/md/item/type/form/index' : `/pages-mes/md/item/type/form/index?parentId=${parentId}`,
   })
 }
 
