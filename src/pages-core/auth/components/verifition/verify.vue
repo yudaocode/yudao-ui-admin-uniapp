@@ -23,7 +23,7 @@
   </view>
 </template>
 
-<script setup name="Verify">
+<script setup lang="ts" name="Verify">
 /**
  * Verify 验证码组件，支持滑动和文字点击
  * @description 分发验证码使用
@@ -31,6 +31,11 @@
 import { computed, ref, watchEffect } from 'vue'
 import VerifyPoints from './verify/verify-points.vue'
 import VerifySlide from './verify/verify-slide.vue'
+
+/** 验证码子组件实例；子组件未暴露 refresh，部分平台运行时才能取到 */
+interface VerifyInstance {
+  refresh?: () => Promise<void>
+}
 
 defineOptions({
   options: {
@@ -83,9 +88,9 @@ const captchaType = computed(() => props.captchaType)
 const mode = computed(() => props.mode)
 
 const clickShow = ref(false)
-const verifyType = ref(undefined)
-const componentType = ref(undefined)
-const instance = ref({})
+const verifyType = ref<string>()
+const componentType = ref<string>()
+const instance = ref<VerifyInstance | null>({}) // 子组件卸载时为 null
 
 const showBox = computed(() => {
   if (mode.value === 'pop') {
@@ -99,9 +104,7 @@ const showBox = computed(() => {
  * @description 刷新
  */
 function refresh() {
-  if (instance.value.refresh) {
-    instance.value.refresh()
-  }
+  instance.value?.refresh?.()
 }
 
 function closeBox() {
@@ -132,7 +135,7 @@ watchEffect(() => {
   }
 })
 
-function success(captchaValue) {
+function success(captchaValue: { captchaVerification: string }) {
   closeBox()
   emit('success', captchaValue)
 }
