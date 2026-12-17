@@ -91,9 +91,6 @@ watch(() => visible.value && list.value.some(item => isAiMusicRunning(item.statu
   }
 })
 
-/** 卸载：停止轮询 */
-onUnmounted(stopPolling)
-
 /** 生成音乐 */
 async function handleGenerate() {
   const { valid } = await formRef.value!.validate()
@@ -130,6 +127,9 @@ async function handleUse(item: AiMusicRespVO) {
     usingId.value = undefined
   }
 }
+
+/** 卸载：停止轮询 */
+onUnmounted(stopPolling)
 
 /** 供父组件打开弹窗 */
 defineExpose({ open })

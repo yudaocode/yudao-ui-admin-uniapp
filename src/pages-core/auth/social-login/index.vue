@@ -53,18 +53,6 @@ const actionLabel = computed(() => purpose.value === 'bind' ? '绑定' : '登录
 const tenantEnabled = import.meta.env.VITE_APP_TENANT_ENABLE === 'true' // 租户开关
 let handled = false // 防止回调重复提交
 
-/** 页面加载时处理三方授权回调 */
-onLoad((options) => {
-  // #ifdef H5
-  void handleSocialCallback(options || {})
-  // #endif
-
-  // #ifndef H5
-  status.value = 'failed'
-  message.value = '当前运行端不支持 H5 三方授权回调'
-  // #endif
-})
-
 /** 获取回调参数，兼容钉钉整体编码回调参数 */
 function getCallbackParam(options: Record<string, any>, key: string) {
   const currentUrl = window.location.href
@@ -166,6 +154,18 @@ function handleBack() {
   const query = redirectUrl.value ? `?redirect=${encodeURIComponent(redirectUrl.value)}` : ''
   uni.reLaunch({ url: `${LOGIN_PAGE}${query}` })
 }
+
+/** 页面加载时处理三方授权回调 */
+onLoad((options) => {
+  // #ifdef H5
+  void handleSocialCallback(options || {})
+  // #endif
+
+  // #ifndef H5
+  status.value = 'failed'
+  message.value = '当前运行端不支持 H5 三方授权回调'
+  // #endif
+})
 </script>
 
 <style lang="scss" scoped>
