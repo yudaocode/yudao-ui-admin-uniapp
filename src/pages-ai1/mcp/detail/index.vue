@@ -143,10 +143,10 @@ onUnload(() => {
     <!-- 工具列表 -->
     <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
       <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-        工具列表（允许 {{ detailData?.allowedTools?.length ?? 0 }} / 已发现 {{ detailData?.snapshotTools?.length ?? 0 }}）
+        工具列表（允许 {{ detailData?.allowedTools?.length ?? 0 }} / 已发现 {{ detailData?.toolSchemas?.length ?? 0 }}）
       </view>
       <McpToolList
-        :tools="detailData?.snapshotTools"
+        :tools="detailData?.toolSchemas"
         :allowed-tools="detailData?.allowedTools"
         show-allowed
         empty-text="暂无已发现的工具"

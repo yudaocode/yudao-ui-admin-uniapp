@@ -65,6 +65,7 @@ const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测�
 const tools = ref<AiMcpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
 const toolsConfig = ref<string>() // 工具列表对应的连接配置（MCP 配置预览）；新增未测试时为空
 const selectedTools = ref<string[]>([])
+const confirmTools = ref<string[]>([]) // 调用前需要用户确认的工具
 
 const previewConfig = computed(() => {
   const config = buildConfig()
@@ -149,7 +150,7 @@ async function buildSubmitData(connectOnly = false): Promise<AiMcpSaveReqVO | un
   const data = formData.value
   const isStdio = data.transport === AiMcpTransportEnum.STDIO
   const config = buildConfig()
-  // 只提交表单字段：回显的 snapshotTools 等不随表单保存，工具快照由后端按连接配置实时获取
+  // 只提交表单字段：回显的 toolSchemas 等不随表单保存，工具快照由后端按连接配置实时获取
   return {
     id: data.id,
     name: data.name,
@@ -174,6 +175,12 @@ async function getDetail() {
   const id = parseId(props.id)
   if (!id) return handleBack()
   const data = await getMcpMy(id)
+  // 不存在或不是本人的 MCP：返回，避免停留在空表单里保存
+  if (!data) {
+    toast.warning('MCP 不存在或无权编辑')
+    delay(handleBack)
+    return
+  }
   const config = parseJsonObject(data.config) ?? {}
   const headers = isEmptyObject(config.headers) ? data.headers : config.headers
   formData.value = {
@@ -190,9 +197,10 @@ async function getDetail() {
     envText: isEmptyObject(config.env) ? '' : JSON.stringify(config.env, null, 2),
     cwd: config.cwd ?? '',
   }
-  tools.value = data.snapshotTools ?? []
+  tools.value = data.toolSchemas ?? []
   toolsConfig.value = previewConfig.value
   selectedTools.value = (data.allowedTools ?? []).filter(name => tools.value.some(tool => tool.name === name))
+  confirmTools.value = data.confirmTools ?? []
 }
 
 /** 测试连接：按当前表单（含未保存的修改）的连接配置试连，不保存配置 */
@@ -207,7 +215,7 @@ async function handleTest() {
   testing.value = true
   try {
     testResult.value = await testMcp({
-      transport: data.transport,
+      transport: formData.value.transport,
       url: data.url,
       headers: data.headers,
       config: data.config,
@@ -231,6 +239,13 @@ function handleToggleAll() {
   selectedTools.value = selectedTools.value.length === tools.value.length ? [] : tools.value.map(tool => tool.name)
 }
 
+/** 切换调用前确认 */
+function handleToolConfirmChange(name: string, checked: boolean) {
+  confirmTools.value = checked
+    ? [...confirmTools.value, name]
+    : confirmTools.value.filter(item => item !== name)
+}
+
 /** 提交表单 */
 async function handleSubmit() {
   const data = await buildSubmitData()
@@ -241,8 +256,10 @@ async function handleSubmit() {
     toast.warning('请先测试连接，并至少勾选一个允许 Agent 使用的工具')
     return
   }
-  // 连接配置修改后未重新测试（工具已过期）时提交空列表，由后端清空；否则提交勾选
+  // 允许的工具：连接配置修改后未重新测试（工具已过期）时提交空列表，由后端清空；否则提交勾选
   data.allowedTools = toolsExpired.value ? [] : selectedTools.value
+  // 调用前确认的工具：只保留仍被允许的工具
+  data.confirmTools = confirmTools.value.filter(name => data.allowedTools!.includes(name))
 
   formLoading.value = true
   try {
@@ -423,8 +440,8 @@ onMounted(() => {
       >
         {{ props.id ? '连接配置已修改，请重新测试连接；直接保存将清空允许的工具' : '连接配置已修改，请重新测试连接，并至少勾选一个工具' }}
       </view>
-      <view class="mb-12rpx text-22rpx text-[#999]">
-        勾选允许 Agent 使用的工具，已选 {{ toolsExpired ? 0 : selectedTools.length }} / {{ tools.length }}{{ props.id ? '' : '；新增时至少勾选一个' }}
+      <view class="mb-12rpx text-22rpx text-[#999] leading-32rpx">
+        勾选允许 Agent 使用的工具，已选 {{ toolsExpired ? 0 : selectedTools.length }} / {{ tools.length }}{{ props.id ? '' : '；新增时至少勾选一个' }}。开启「调用前确认」后，Agent 调用该工具前需要用户在对话中确认，只对已允许的工具生效
       </view>
       <view v-if="!tools.length" class="py-40rpx">
         <wd-empty icon="content" :tip="toolsEmptyText" />
@@ -440,6 +457,15 @@ onMounted(() => {
           </wd-checkbox>
           <view class="mt-6rpx break-all pl-56rpx text-22rpx text-[#999] leading-34rpx">
             {{ tool.description }}
+          </view>
+          <view class="mt-12rpx flex items-center justify-end gap-12rpx">
+            <text class="text-22rpx text-[#666]">调用前确认</text>
+            <wd-switch
+              :model-value="confirmTools.includes(tool.name)"
+              size="36rpx"
+              :disabled="toolsExpired || !selectedTools.includes(tool.name)"
+              @change="({ value }) => handleToolConfirmChange(tool.name, !!value)"
+            />
           </view>
         </view>
       </wd-checkbox-group>

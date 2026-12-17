@@ -151,7 +151,7 @@ onUnload(() => {
             服务地址：{{ formatMcpDisplayUrl(item) }}
           </view>
           <view class="mt-8rpx text-24rpx text-[#666]">
-            允许 / 已发现工具：{{ item.allowedTools?.length ?? 0 }} / {{ item.snapshotTools?.length ?? 0 }}
+            允许 / 已发现工具：{{ item.allowedTools?.length ?? 0 }} / {{ item.toolSchemas?.length ?? 0 }}
           </view>
           <view class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#999]">
             引用 Agent：{{ item.agentNames?.join('、') }}

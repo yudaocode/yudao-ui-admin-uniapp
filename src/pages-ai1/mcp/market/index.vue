@@ -106,7 +106,7 @@ function handleDetail(item: AiMcpRespVO) {
             <wd-tag variant="light">
               {{ getMcpTransportLabel(item.transport) }}
             </wd-tag>
-            <text>{{ item.snapshotTools?.length ?? 0 }} 个 Tool</text>
+            <text>{{ item.toolSchemas?.length ?? 0 }} 个 Tool</text>
           </template>
           <template #actions>
             <wd-button size="small" type="primary" variant="plain" icon="eye" @click="handleDetail(item)">
@@ -133,7 +133,7 @@ function handleDetail(item: AiMcpRespVO) {
           <wd-icon name="close" size="36rpx" color="#999" @click="detailVisible = false" />
         </view>
         <scroll-view scroll-y class="max-h-[64vh]">
-          <McpToolList :tools="detail?.snapshotTools" />
+          <McpToolList :tools="detail?.toolSchemas" />
         </scroll-view>
       </view>
     </wd-popup>
