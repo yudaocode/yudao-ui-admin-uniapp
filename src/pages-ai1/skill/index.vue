@@ -3,10 +3,9 @@
 import type { AiSkillPageReqVO, AiSkillRespVO } from '@/api/ai1/skill'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 
-import { getSkillMyPage, importSkillMy } from '@/api/ai1/skill'
+import { getSkillMyPage } from '@/api/ai1/skill'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -23,11 +22,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const toast = useToast()
 const list = ref<AiSkillRespVO[]>([])
 const queryParams = ref<AiSkillPageReqVO>({})
 const pagingRef = ref<ZPagingRef<AiSkillRespVO>>()
-const importing = ref(false) // ZIP 导入中
 
 /** 返回上一页 */
 function handleBack() {
@@ -79,47 +76,9 @@ function handleMarket() {
   uni.navigateTo({ url: '/pages-ai1/skill/market/index' })
 }
 
-/** ZIP 导入：H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
+/** 导入：上传 ZIP 或从 Git 拉取，一次导入一个技能；导入后默认私有 */
 function handleImport() {
-  // #ifdef MP-WEIXIN
-  uni.chooseMessageFile({
-    count: 1,
-    type: 'file',
-    extension: ['zip'],
-    success: (res) => {
-      const file = res.tempFiles[0]
-      doImport(file.path, file.name)
-    },
-  })
-  // #endif
-  // #ifndef MP-WEIXIN
-  uni.chooseFile({
-    count: 1,
-    extension: ['.zip'],
-    success: (res) => {
-      const file = (res.tempFiles as any[])[0]
-      doImport(file.path, file.name)
-    },
-  })
-  // #endif
-}
-
-/** 上传 ZIP：单个 ZIP 对应一个技能，根级必须有 SKILL.md；导入后默认私有 */
-async function doImport(filePath: string, name: string) {
-  if (!name?.toLowerCase().endsWith('.zip')) {
-    toast.warning('请选择 .zip 文件')
-    return
-  }
-  importing.value = true
-  try {
-    await importSkillMy(filePath)
-    toast.success('导入成功')
-    handleRefresh()
-  } catch (error: any) {
-    toast.error(error?.message || '导入失败')
-  } finally {
-    importing.value = false
-  }
+  uni.navigateTo({ url: '/pages-ai1/skill/import/index' })
 }
 
 /** 初始化 */
@@ -145,7 +104,7 @@ onUnload(() => {
     <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 快捷操作：市场、ZIP 导入 -->
+    <!-- 快捷操作：市场、导入 -->
     <view class="flex shrink-0 gap-16rpx px-24rpx pb-8rpx pt-16rpx">
       <wd-button class="flex-1" size="small" variant="plain" icon="store" @click="handleMarket">
         Skills 市场
@@ -157,10 +116,9 @@ onUnload(() => {
         type="success"
         variant="plain"
         icon="upload"
-        :loading="importing"
         @click="handleImport"
       >
-        ZIP 导入
+        导入
       </wd-button>
     </view>
 

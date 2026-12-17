@@ -1,8 +1,6 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 import { useTokenStore } from '@/store/token'
-import { useUserStore } from '@/store/user'
-import { getEnvBaseUrl } from '@/utils'
 
 /** AI 技能分页 Request VO */
 export interface AiSkillPageReqVO extends PageParam {
@@ -92,6 +90,35 @@ export interface AiSkillFileContentReqVO {
   content: string // 文件内容
 }
 
+/** AI 技能 ZIP 导入预览 Response VO */
+export interface AiSkillImportZipPreviewRespVO {
+  name: string // 技能名称，取自 SKILL.md 头信息
+  description: string // 技能简介，取自 SKILL.md 头信息的 description
+  version: string // 版本，取自 SKILL.md 头信息的 version；没有写时为默认版本
+  fileCount: number // 文件数量
+  directoryCount: number // 目录数量
+  content: string // SKILL.md 的内容
+  exists: boolean // 我是否已有同名技能
+}
+
+/** AI 技能 Git 导入 Request VO */
+export interface AiSkillImportGitReqVO {
+  url: string // 仓库地址，只支持 http / https
+  branch?: string // 分支；为空时取仓库的默认分支
+  directory?: string // 子目录；为空表示仓库根目录
+  token?: string // 访问令牌；只用于本次拉取，不保存
+  overwrite?: boolean // 我已有同名技能时是否覆盖
+}
+
+/** AI 技能 Git 导入 Response VO */
+export interface AiSkillImportGitRespVO {
+  id: number // 技能编号
+  name: string // 技能名称
+  fileCount: number // 导入的文件数量
+  skippedCount: number // 没有导入的文件数量
+  skippedPaths?: string[] // 没有导入的文件路径，最多 50 条
+}
+
 /** 查询技能分页（控制台） */
 export function getSkillPage(params: AiSkillPageReqVO) {
   return http.get<PageResult<AiSkillRespVO>>('/ai1/skill/page', params)
@@ -122,35 +149,46 @@ export function createSkillMy(data: AiSkillSaveReqVO) {
   return http.post<number>('/ai1/skill/create-my', data)
 }
 
-/** ZIP 导入【我的】技能：单个 ZIP 对应一个技能，根级必须有 SKILL.md */
-export async function importSkillMy(filePath: string) {
-  const userStore = useUserStore()
-  const token = await useTokenStore().tryGetValidToken()
-  return new Promise<number>((resolve, reject) => {
+/** 上传技能 ZIP：根级必须有 SKILL.md。传相对路径，由全局拦截器拼接地址（H5 走代理前缀）并携带令牌、租户请求头 */
+async function uploadSkillZip<T>(url: string, filePath: string, formData?: Record<string, string>) {
+  await useTokenStore().tryGetValidToken() // 上传不走 http 的 401 重放，访问令牌过期时先刷新
+  return new Promise<T>((resolve, reject) => {
     uni.uploadFile({
-      url: `${getEnvBaseUrl()}/ai1/skill/import-my`,
+      url,
       filePath,
       name: 'file',
-      header: {
-        'Accept': '*/*',
-        'tenant-id': userStore.tenantId,
-        'Authorization': `Bearer ${token}`,
-      },
+      header: { Accept: '*/*' },
+      formData,
       success: (res) => {
+        // 业务错误以 JSON 返回 code、msg；非 JSON 响应（如网关错误页）按导入失败处理
+        let result: { code?: number, msg?: string, data?: T } | undefined
         try {
-          const result = JSON.parse(res.data)
-          if (res.statusCode === 200 && result.code === 0) {
-            resolve(result.data)
-          } else {
-            reject(new Error(result.msg || '导入失败'))
-          }
-        } catch {
-          reject(new Error('导入失败'))
+          result = typeof res.data === 'string' ? JSON.parse(res.data) : res.data
+        } catch {}
+        if (res.statusCode === 200 && result?.code === 0) {
+          resolve(result.data as T)
+          return
         }
+        reject(new Error(result?.msg || '导入失败'))
       },
-      fail: reject,
+      fail: () => reject(new Error('导入失败，请检查网络')),
     })
   })
+}
+
+/** ZIP 导入【我的】技能：单个 ZIP 对应一个技能；overwrite 为 true 时覆盖我已有的同名技能 */
+export function importSkillZipMy(filePath: string, overwrite?: boolean) {
+  return uploadSkillZip<number>('/ai1/skill/import-zip-my', filePath, { overwrite: String(!!overwrite) })
+}
+
+/** 解析【我的】技能 ZIP 包：导入前确认用，不落库 */
+export function previewSkillZipImportMy(filePath: string) {
+  return uploadSkillZip<AiSkillImportZipPreviewRespVO>('/ai1/skill/import-zip-preview-my', filePath)
+}
+
+/** 从 Git 导入【我的】技能：一次性拉取，仓库较大时耗时较长 */
+export function importSkillGitMy(data: AiSkillImportGitReqVO) {
+  return http.post<AiSkillImportGitRespVO>('/ai1/skill/import-git-my', data, undefined, undefined, { timeout: 150000 })
 }
 
 /** AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库 */
