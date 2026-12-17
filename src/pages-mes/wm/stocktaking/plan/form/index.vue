@@ -29,8 +29,7 @@ definePage({
 
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
-const currentId = ref<number>() // 当前编辑编号
-const title = computed(() => `${currentId.value ? '编辑' : '新增'}盘点方案`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}盘点方案`)
 const formLoading = ref(false)
 const codeLoading = ref(false)
 type MesWmStockTakingPlanFormData = Partial<MesWmStockTakingPlanSaveReqVO & Pick<MesWmStockTakingPlanRespVO, 'status'>>
@@ -38,7 +37,7 @@ const formData = ref<MesWmStockTakingPlanFormData>(getDefaultFormData())
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isDynamicType = computed(() => formData.value.type === MesWmStockTakingTypeEnum.DYNAMIC)
-const canMaintainParams = computed(() => currentId.value !== undefined && formData.value.status === CommonStatusEnum.DISABLE)
+const canMaintainParams = computed(() => formData.value.id !== undefined && formData.value.status === CommonStatusEnum.DISABLE)
 const formSchema = createFormSchema({
   code: [{ required: true, message: '方案编码不能为空' }],
   name: [{ required: true, message: '方案名称不能为空' }],
@@ -74,10 +73,10 @@ function handleBack() {
 
 /** 加载盘点方案详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  formData.value = await getStockTakingPlan(currentId.value)
+  formData.value = await getStockTakingPlan(formData.value.id)
 }
 
 /** 生成方案编码 */
@@ -108,12 +107,11 @@ async function handleSubmit() {
       formData.value.endTime = undefined
     }
     // 提交请求
-    if (currentId.value) {
+    if (formData.value.id) {
       await updateStockTakingPlan(formData.value as MesWmStockTakingPlanSaveReqVO)
       toast.success('修改成功')
     } else {
       const id = await createStockTakingPlan(formData.value as MesWmStockTakingPlanSaveReqVO)
-      currentId.value = id
       formData.value.id = id
       formData.value.status = CommonStatusEnum.DISABLE
       toast.success('新增成功')
@@ -128,7 +126,7 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   await getDetail()
 })
 </script>
@@ -210,7 +208,7 @@ onMounted(async () => {
           <wd-form-item title="冻结库存" title-width="220rpx" prop="frozen" center>
             <wd-switch v-model="formData.frozen" />
           </wd-form-item>
-          <wd-form-item v-if="currentId" title="状态" title-width="220rpx">
+          <wd-form-item v-if="formData.id" title="状态" title-width="220rpx">
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
@@ -225,8 +223,8 @@ onMounted(async () => {
         </wd-cell-group>
       </wd-form>
 
-      <view v-if="currentId" class="px-24rpx">
-        <PlanParamList :plan-id="currentId" :readonly="!canMaintainParams" />
+      <view v-if="formData.id" class="px-24rpx">
+        <PlanParamList :plan-id="formData.id" :readonly="!canMaintainParams" />
       </view>
       <view class="h-180rpx" />
     </scroll-view>

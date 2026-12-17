@@ -50,7 +50,6 @@ const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeNoticeId = computed(() => (props.noticeId === undefined || props.noticeId === '' ? undefined : parseId(props.noticeId)))
 const routeMode = computed(() => String(props.mode || ''))
-const currentId = ref<number>() // 当前编辑编号
 const currentNoticeId = ref<number>()
 const currentMode = ref<string>()
 const title = computed(() => {
@@ -66,7 +65,7 @@ const title = computed(() => {
   if (currentMode.value === 'cancel') {
     return '取消销售出库'
   }
-  return currentId.value ? '编辑销售出库' : '新增销售出库'
+  return formData.value.id ? '编辑销售出库' : '新增销售出库'
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)
@@ -93,13 +92,13 @@ const isCancel = computed(() => currentMode.value === 'cancel' && (
   || formData.value.status === MesWmProductSalesStatusEnum.APPROVED
 ))
 const isEditable = computed(() => {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return true
   }
   return (!currentMode.value || currentMode.value === 'update')
     && formData.value.status === MesWmProductSalesStatusEnum.PREPARE
 })
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
+const isHeaderReadonly = computed(() => Boolean(formData.value.id) && !isEditable.value)
 const isShippingEditable = computed(() => isShipping.value)
 const showShippingInfo = computed(() => (
   isShipping.value
@@ -108,7 +107,7 @@ const showShippingInfo = computed(() => (
 ))
 const canSubmit = computed(() => (
   isEditable.value
-  && currentId.value
+  && formData.value.id
   && formData.value.status === MesWmProductSalesStatusEnum.PREPARE
 ))
 const selectedNoticeText = computed(() => formData.value.noticeCode ?? '')
@@ -125,15 +124,15 @@ function handleBack() {
 
 /** 加载销售出库详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  formData.value = await getProductSales(currentId.value)
+  formData.value = await getProductSales(formData.value.id)
 }
 
 /** 按发货通知预填新增表单 */
 async function loadNoticePreset() {
-  if (!currentNoticeId.value || currentId.value) {
+  if (!currentNoticeId.value || formData.value.id) {
     return
   }
   const notice = await getSalesNotice(currentNoticeId.value)
@@ -206,13 +205,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (currentId.value) {
+    if (formData.value.id) {
       await updateProductSales(formData.value as MesWmProductSalesSaveReqVO)
       toast.success('修改成功')
     } else {
       const id = await createProductSales(formData.value as MesWmProductSalesSaveReqVO)
       toast.success('新增成功')
-      currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmProductSalesStatusEnum.PREPARE
     }
@@ -230,7 +228,7 @@ async function handleSubmitProductSales() {
   if (!valid) {
     return
   }
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -244,7 +242,7 @@ async function handleSubmitProductSales() {
   submitLoading.value = true
   try {
     await updateProductSales(formData.value as MesWmProductSalesSaveReqVO)
-    await submitProductSales(currentId.value)
+    await submitProductSales(formData.value.id)
     toast.success('提交成功')
     // 通知列表刷新
     uni.$emit('mes:wm:productsales:reload')
@@ -256,12 +254,12 @@ async function handleSubmitProductSales() {
 
 /** 执行拣货 */
 async function handleStockProductSales() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   actionLoading.value = true
   try {
-    const quantityMatch = await checkProductSalesQuantity(currentId.value)
+    const quantityMatch = await checkProductSalesQuantity(formData.value.id)
     if (!quantityMatch) {
       try {
         await dialog.confirm({
@@ -281,7 +279,7 @@ async function handleStockProductSales() {
         return
       }
     }
-    await stockProductSales(currentId.value)
+    await stockProductSales(formData.value.id)
     toast.success('拣货成功')
     // 通知列表刷新
     uni.$emit('mes:wm:productsales:reload')
@@ -293,7 +291,7 @@ async function handleStockProductSales() {
 
 /** 填写运单 */
 async function handleShippingProductSales() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -307,7 +305,7 @@ async function handleShippingProductSales() {
   actionLoading.value = true
   try {
     await shippingProductSales({
-      id: currentId.value,
+      id: formData.value.id,
       carrier: formData.value.carrier,
       shippingNumber: formData.value.shippingNumber,
     })
@@ -322,7 +320,7 @@ async function handleShippingProductSales() {
 
 /** 执行出库 */
 async function handleFinishProductSales() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -335,7 +333,7 @@ async function handleFinishProductSales() {
   }
   actionLoading.value = true
   try {
-    await finishProductSales(currentId.value)
+    await finishProductSales(formData.value.id)
     toast.success('出库成功')
     // 通知列表刷新
     uni.$emit('mes:wm:productsales:reload')
@@ -347,7 +345,7 @@ async function handleFinishProductSales() {
 
 /** 取消销售出库单 */
 async function handleCancelProductSales() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -360,7 +358,7 @@ async function handleCancelProductSales() {
   }
   actionLoading.value = true
   try {
-    await cancelProductSales(currentId.value)
+    await cancelProductSales(formData.value.id)
     toast.success('取消成功')
     // 通知列表刷新
     uni.$emit('mes:wm:productsales:reload')
@@ -372,10 +370,10 @@ async function handleCancelProductSales() {
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   currentNoticeId.value = routeNoticeId.value
   currentMode.value = routeMode.value
-  if (!currentId.value) {
+  if (!formData.value.id) {
     await loadNoticePreset()
     return
   }
@@ -450,7 +448,7 @@ onMounted(async () => {
             :disabled="isHeaderReadonly"
             @change="handleClientChange"
           />
-          <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_WM_PRODUCT_SALES_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="收货人" title-width="200rpx" prop="contactName">
@@ -481,8 +479,8 @@ onMounted(async () => {
         </wd-cell-group>
       </wd-form>
       <ProductSalesLineList
-        v-if="currentId"
-        :sales-id="currentId"
+        v-if="formData.id"
+        :sales-id="formData.id"
         :notice-id="formData.noticeId"
         :readonly="!isEditable"
         :stock-mode="isStock"

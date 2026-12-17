@@ -37,13 +37,12 @@ const list = ref<MesWmStockTakingTaskResultRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskResultRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
-const formType = ref<'create' | 'update'>('create')
 const formRef = ref<FormInstance>()
 type MesWmStockTakingTaskResultFormData = Partial<MesWmStockTakingTaskResultSaveReqVO & Pick<MesWmStockTakingTaskResultRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName' | 'warehouseName' | 'locationName' | 'areaName' | 'quantity'>>
 const formData = ref<MesWmStockTakingTaskResultFormData>(getDefaultFormData())
 const taskLineOptions = ref<TaskLineOption[]>([]) // 盘点清单选项
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
-const isCreateMode = computed(() => formType.value === 'create')
+const isCreateMode = computed(() => !formData.value.id)
 const isLineSelected = computed(() => isCreateMode.value && !!formData.value.lineId)
 const formTitle = computed(() => isCreateMode.value ? '新增盘点结果' : '编辑盘点结果')
 const itemDisplayValue = computed(() => {
@@ -109,7 +108,6 @@ async function loadTaskLineOptions() {
 
 /** 打开新增表单 */
 async function openCreateForm() {
-  formType.value = 'create'
   formData.value = getDefaultFormData()
   await loadTaskLineOptions()
   formVisible.value = true
@@ -120,12 +118,15 @@ async function openUpdateForm(item: MesWmStockTakingTaskResultRespVO) {
   if (!item.id) {
     return
   }
-  formType.value = 'update'
+  formData.value = { ...getDefaultFormData(), id: item.id }
   formVisible.value = true
   formLoading.value = true
   try {
     formData.value = await getStockTakingResult(item.id)
     await loadTaskLineOptions()
+  } catch (error) {
+    formVisible.value = false
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -209,10 +210,10 @@ async function handleSubmitForm() {
   }
   formLoading.value = true
   try {
-    if (formType.value === 'create') {
-      await createStockTakingResult(formData.value as MesWmStockTakingTaskResultSaveReqVO)
-    } else if (formData.value.id) {
+    if (formData.value.id) {
       await updateStockTakingResult(formData.value as MesWmStockTakingTaskResultSaveReqVO)
+    } else {
+      await createStockTakingResult(formData.value as MesWmStockTakingTaskResultSaveReqVO)
     }
     formVisible.value = false
     reload()

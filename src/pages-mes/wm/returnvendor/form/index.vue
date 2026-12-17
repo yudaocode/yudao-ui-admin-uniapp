@@ -43,7 +43,6 @@ const dialog = useDialog()
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
-const currentId = ref<number>() // 当前编辑编号
 const currentMode = ref<string>()
 const title = computed(() => {
   if (currentMode.value === 'stock') {
@@ -52,7 +51,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '完成退货'
   }
-  return currentId.value ? '编辑采购退货' : '新增采购退货'
+  return formData.value.id ? '编辑采购退货' : '新增采购退货'
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)
@@ -70,7 +69,7 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isEditable = computed(() => {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return true
   }
   return (!currentMode.value || currentMode.value === 'update')
@@ -78,10 +77,10 @@ const isEditable = computed(() => {
 })
 const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmReturnVendorStatusEnum.APPROVING)
 const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmReturnVendorStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => isStock.value || isFinish.value || (Boolean(currentId.value) && !isEditable.value))
+const isHeaderReadonly = computed(() => isStock.value || isFinish.value || (Boolean(formData.value.id) && !isEditable.value))
 const canSubmit = computed(() => (
   isEditable.value
-  && currentId.value
+  && formData.value.id
   && formData.value.status === MesWmReturnVendorStatusEnum.PREPARE
 ))
 
@@ -97,10 +96,10 @@ function handleBack() {
 
 /** 加载采购退货详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  formData.value = await getReturnVendor(currentId.value)
+  formData.value = await getReturnVendor(formData.value.id)
 }
 
 /** 打开退货日期选择 */
@@ -143,13 +142,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (currentId.value) {
+    if (formData.value.id) {
       await updateReturnVendor(formData.value as MesWmReturnVendorSaveReqVO)
       toast.success('修改成功')
     } else {
       const id = await createReturnVendor(formData.value as MesWmReturnVendorSaveReqVO)
       toast.success('新增成功')
-      currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmReturnVendorStatusEnum.PREPARE
     }
@@ -167,7 +165,7 @@ async function handleSubmitReturnVendor() {
   if (!valid) {
     return
   }
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -181,7 +179,7 @@ async function handleSubmitReturnVendor() {
   submitLoading.value = true
   try {
     await updateReturnVendor(formData.value as MesWmReturnVendorSaveReqVO)
-    await submitReturnVendor(currentId.value)
+    await submitReturnVendor(formData.value.id)
     toast.success('提交成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:returnvendor:reload')
@@ -193,12 +191,12 @@ async function handleSubmitReturnVendor() {
 
 /** 执行拣货 */
 async function handleStockReturnVendor() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   stockLoading.value = true
   try {
-    const quantityMatch = await checkReturnVendorQuantity(currentId.value)
+    const quantityMatch = await checkReturnVendorQuantity(formData.value.id)
     if (!quantityMatch) {
       await dialog.confirm({
         title: '提示',
@@ -210,7 +208,7 @@ async function handleStockReturnVendor() {
         msg: '确认执行拣货？执行后供应商退货单将进入待执行退货状态。',
       })
     }
-    await stockReturnVendor(currentId.value)
+    await stockReturnVendor(formData.value.id)
     toast.success('拣货成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:returnvendor:reload')
@@ -223,7 +221,7 @@ async function handleStockReturnVendor() {
 
 /** 完成退货 */
 async function handleFinishReturnVendor() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -236,7 +234,7 @@ async function handleFinishReturnVendor() {
   }
   finishLoading.value = true
   try {
-    await finishReturnVendor(currentId.value)
+    await finishReturnVendor(formData.value.id)
     toast.success('完成成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:returnvendor:reload')
@@ -248,7 +246,7 @@ async function handleFinishReturnVendor() {
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   currentMode.value = routeMode.value
   await getDetail()
 })
@@ -312,7 +310,7 @@ onMounted(async () => {
             type="datetime"
             @update:model-value="formData.returnDate = $event === '' ? undefined : $event"
           />
-          <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_WM_RETURN_VENDOR_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="退货原因" title-width="200rpx" prop="returnReason">
@@ -344,8 +342,8 @@ onMounted(async () => {
         </wd-cell-group>
       </wd-form>
       <ReturnVendorLineList
-        v-if="currentId"
-        :return-id="currentId"
+        v-if="formData.id"
+        :return-id="formData.id"
         :vendor-id="formData.vendorId"
         :readonly="!isEditable"
         :stock-mode="isStock"

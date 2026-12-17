@@ -49,7 +49,6 @@ const dialog = useDialog()
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
-const currentId = ref<number>() // 当前编辑编号
 const currentMode = ref<string>()
 const title = computed(() => {
   if (currentMode.value === 'stock') {
@@ -58,7 +57,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '完成外协入库'
   }
-  return currentId.value ? '编辑外协入库' : '新增外协入库'
+  return formData.value.id ? '编辑外协入库' : '新增外协入库'
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)
@@ -77,15 +76,15 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isEditable = computed(() => (
-  ((!routeId.value && !currentId.value) || formData.value.status === MesWmOutsourceReceiptStatusEnum.PREPARE)
+  ((!routeId.value && !formData.value.id) || formData.value.status === MesWmOutsourceReceiptStatusEnum.PREPARE)
   && (!currentMode.value || currentMode.value === 'update')
 ))
 const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmOutsourceReceiptStatusEnum.APPROVING)
 const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmOutsourceReceiptStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
+const isHeaderReadonly = computed(() => Boolean(formData.value.id) && !isEditable.value)
 const canSubmit = computed(() => (
   isEditable.value
-  && currentId.value
+  && formData.value.id
   && formData.value.status === MesWmOutsourceReceiptStatusEnum.PREPARE
 ))
 
@@ -101,10 +100,10 @@ function handleBack() {
 
 /** 加载外协入库详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  formData.value = await getOutsourceReceipt(currentId.value)
+  formData.value = await getOutsourceReceipt(formData.value.id)
 }
 
 /** 打开入库日期选择 */
@@ -153,13 +152,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (currentId.value) {
+    if (formData.value.id) {
       await updateOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
       toast.success('修改成功')
     } else {
       const id = await createOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
       toast.success('新增成功')
-      currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmOutsourceReceiptStatusEnum.PREPARE
     }
@@ -177,7 +175,7 @@ async function handleSubmitIssue() {
   if (!valid) {
     return
   }
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -192,7 +190,7 @@ async function handleSubmitIssue() {
   submitLoading.value = true
   try {
     await updateOutsourceReceipt(formData.value as MesWmOutsourceReceiptSaveReqVO)
-    await submitOutsourceReceipt(currentId.value)
+    await submitOutsourceReceipt(formData.value.id)
     toast.success('提交成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:outsourcereceipt:reload')
@@ -204,7 +202,7 @@ async function handleSubmitIssue() {
 
 /** 执行上架 */
 async function handleStockIssue() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -218,7 +216,7 @@ async function handleStockIssue() {
 
   stockLoading.value = true
   try {
-    await stockOutsourceReceipt(currentId.value)
+    await stockOutsourceReceipt(formData.value.id)
     toast.success('上架成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:outsourcereceipt:reload')
@@ -230,7 +228,7 @@ async function handleStockIssue() {
 
 /** 完成外协入库 */
 async function handleFinishIssue() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -243,7 +241,7 @@ async function handleFinishIssue() {
   }
   finishLoading.value = true
   try {
-    await finishOutsourceReceipt(currentId.value)
+    await finishOutsourceReceipt(formData.value.id)
     toast.success('入库成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:outsourcereceipt:reload')
@@ -255,7 +253,7 @@ async function handleFinishIssue() {
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   currentMode.value = routeMode.value
   await getDetail()
 })
@@ -328,7 +326,7 @@ onMounted(async () => {
             type="datetime"
             @update:model-value="formData.receiptDate = $event === '' ? undefined : $event"
           />
-          <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_WM_OUTSOURCE_RECEIPT_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
@@ -345,8 +343,8 @@ onMounted(async () => {
       </wd-form>
 
       <OutsourceReceiptLineList
-        v-if="currentId"
-        :receipt-id="currentId"
+        v-if="formData.id"
+        :receipt-id="formData.id"
         :readonly="isHeaderReadonly"
         :stock-mode="isStock"
       />

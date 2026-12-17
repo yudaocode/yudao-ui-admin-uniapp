@@ -40,13 +40,12 @@ const dialog = useDialog()
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
-const currentId = ref<number>() // 当前编辑编号
 const currentMode = ref<string>()
 const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '完成装箱单'
   }
-  return currentId.value ? '编辑装箱单' : '新增装箱单'
+  return formData.value.id ? '编辑装箱单' : '新增装箱单'
 })
 const formLoading = ref(false)
 const finishLoading = ref(false)
@@ -59,13 +58,13 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
-const isPrepare = computed(() => !currentId.value || formData.value.status === MesWmPackageStatusEnum.PREPARE)
+const isPrepare = computed(() => !formData.value.id || formData.value.status === MesWmPackageStatusEnum.PREPARE)
 const isFinish = computed(() => currentMode.value === 'finish' && isPrepare.value)
 const isEditable = computed(() => isPrepare.value && (!currentMode.value || currentMode.value === 'update'))
 const isHeaderReadonly = computed(() => !isEditable.value)
 const canFinish = computed(() => {
   return (isEditable.value || isFinish.value)
-    && currentId.value
+    && formData.value.id
     && formData.value.status === MesWmPackageStatusEnum.PREPARE
 })
 const hasFooterActions = computed(() => isEditable.value || canFinish.value)
@@ -82,10 +81,10 @@ function handleBack() {
 
 /** 加载装箱单详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  formData.value = await getPackage(currentId.value)
+  formData.value = await getPackage(formData.value.id)
 }
 
 /** 打开装箱日期选择 */
@@ -137,12 +136,11 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (currentId.value) {
+    if (formData.value.id) {
       await updatePackage(formData.value as MesWmPackageSaveReqVO)
       toast.success('修改成功')
     } else {
       const id = await createPackage(formData.value as MesWmPackageSaveReqVO)
-      currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmPackageStatusEnum.PREPARE
       toast.success('新增成功')
@@ -162,7 +160,7 @@ async function handleFinishPackage() {
   if (!valid) {
     return
   }
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -178,7 +176,7 @@ async function handleFinishPackage() {
     if (isEditable.value) {
       await updatePackage(formData.value as MesWmPackageSaveReqVO)
     }
-    await finishPackage(currentId.value)
+    await finishPackage(formData.value.id)
     toast.success('完成成功')
     await getDetail()
     uni.$emit('mes:wm:packages:reload')
@@ -189,7 +187,7 @@ async function handleFinishPackage() {
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   currentMode.value = routeMode.value
   await getDetail()
 })
@@ -336,7 +334,7 @@ onMounted(async () => {
               @update:model-value="formData.grossWeight = toFiniteNumber($event)"
             />
           </wd-form-item>
-          <wd-form-item v-if="currentId" title="单据状态" title-width="220rpx">
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="220rpx">
             <dict-tag :type="DICT_TYPE.MES_WM_PACKAGE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
@@ -352,9 +350,9 @@ onMounted(async () => {
         </wd-cell-group>
       </wd-form>
 
-      <view v-if="currentId" class="px-24rpx">
-        <SubPackageList :package-id="currentId" :editable="isEditable" />
-        <PackageLineList :package-id="currentId" :editable="isEditable" />
+      <view v-if="formData.id" class="px-24rpx">
+        <SubPackageList :package-id="formData.id" :editable="isEditable" />
+        <PackageLineList :package-id="formData.id" :editable="isEditable" />
       </view>
       <view v-else class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx text-26rpx text-[#8c8c8c] leading-40rpx">
         请先保存装箱单主表，保存后可继续维护子箱和装箱清单。

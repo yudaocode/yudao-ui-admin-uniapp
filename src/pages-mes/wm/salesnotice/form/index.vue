@@ -35,13 +35,12 @@ const dialog = useDialog()
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
-const currentId = ref<number>() // 当前编辑编号
 const currentMode = ref<string>()
 const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '执行出库'
   }
-  return currentId.value ? '编辑发货通知' : '新增发货通知'
+  return formData.value.id ? '编辑发货通知' : '新增发货通知'
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)
@@ -57,17 +56,17 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isEditable = computed(() => {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return true
   }
   return (!currentMode.value || currentMode.value === 'update')
     && formData.value.status === MesWmSalesNoticeStatusEnum.PREPARE
 })
 const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmSalesNoticeStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => isFinish.value || (Boolean(currentId.value) && !isEditable.value))
+const isHeaderReadonly = computed(() => isFinish.value || (Boolean(formData.value.id) && !isEditable.value))
 const canSubmit = computed(() => (
   isEditable.value
-  && currentId.value
+  && formData.value.id
   && formData.value.status === MesWmSalesNoticeStatusEnum.PREPARE
 ))
 
@@ -83,10 +82,10 @@ function handleBack() {
 
 /** 加载发货通知详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  formData.value = await getSalesNotice(currentId.value)
+  formData.value = await getSalesNotice(formData.value.id)
 }
 
 /** 打开发货日期选择 */
@@ -128,13 +127,12 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (currentId.value) {
+    if (formData.value.id) {
       await updateSalesNotice(formData.value as MesWmSalesNoticeSaveReqVO)
       toast.success('修改成功')
     } else {
       const id = await createSalesNotice(formData.value as MesWmSalesNoticeSaveReqVO)
       toast.success('新增成功')
-      currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmSalesNoticeStatusEnum.PREPARE
     }
@@ -152,7 +150,7 @@ async function handleSubmitSalesNotice() {
   if (!valid) {
     return
   }
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -166,7 +164,7 @@ async function handleSubmitSalesNotice() {
   submitLoading.value = true
   try {
     await updateSalesNotice(formData.value as MesWmSalesNoticeSaveReqVO)
-    await submitSalesNotice(currentId.value)
+    await submitSalesNotice(formData.value.id)
     toast.success('提交成功')
     // 通知列表刷新
     uni.$emit('mes:wm:salesnotice:reload')
@@ -178,15 +176,15 @@ async function handleSubmitSalesNotice() {
 
 /** 执行出库 */
 function handleFinishSalesNotice() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/wm/productsales/form/index?noticeId=${currentId.value}` })
+  uni.navigateTo({ url: `/pages-mes/wm/productsales/form/index?noticeId=${formData.value.id}` })
 }
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   currentMode.value = routeMode.value
   await getDetail()
 })
@@ -250,7 +248,7 @@ onMounted(async () => {
             type="datetime"
             @update:model-value="formData.salesDate = $event === '' ? undefined : $event"
           />
-          <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx" prop="status">
             <dict-tag :type="DICT_TYPE.MES_WM_SALES_NOTICE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="收货人" title-width="200rpx" prop="recipientName">
@@ -274,7 +272,7 @@ onMounted(async () => {
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
-      <SalesNoticeLineList v-if="currentId" :notice-id="currentId" :readonly="!isEditable" />
+      <SalesNoticeLineList v-if="formData.id" :notice-id="formData.id" :readonly="!isEditable" />
       <view class="h-180rpx" />
     </scroll-view>
 

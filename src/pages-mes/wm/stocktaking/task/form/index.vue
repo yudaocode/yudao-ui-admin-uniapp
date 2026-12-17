@@ -44,14 +44,13 @@ const toast = useToast()
 const { hasAccessByCodes } = useAccess()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
-const currentId = ref<number>() // 当前编辑编号
 const currentMode = ref('')
 const isExecuteMode = computed(() => currentMode.value === 'execute')
 const title = computed(() => {
   if (isExecuteMode.value) {
     return '执行盘点'
   }
-  return `${currentId.value ? '编辑' : '新增'}盘点任务`
+  return `${formData.value.id ? '编辑' : '新增'}盘点任务`
 })
 const formLoading = ref(false)
 const codeLoading = ref(false)
@@ -65,7 +64,7 @@ const canExecuteTask = computed(() => {
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const canMaintainLines = computed(() => {
-  return currentId.value !== undefined
+  return formData.value.id !== undefined
     && !isExecuteMode.value
     && formData.value.status === MesWmStockTakingTaskStatusEnum.PREPARE
 })
@@ -73,7 +72,7 @@ const isHeaderReadonly = computed(() => {
   if (isExecuteMode.value) {
     return true
   }
-  return currentId.value !== undefined && formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE
+  return formData.value.id !== undefined && formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE
 })
 const formSchema = createFormSchema({
   code: [{ required: true, message: '任务编码不能为空' }],
@@ -100,10 +99,10 @@ function handleBack() {
 
 /** 加载盘点任务详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  const data: MesWmStockTakingTaskRespVO = await getStockTaking(currentId.value)
+  const data: MesWmStockTakingTaskRespVO = await getStockTaking(formData.value.id)
   formData.value = {
     ...data,
     blindFlag: Boolean(data.blindFlag),
@@ -166,13 +165,11 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (currentId.value) {
+    if (formData.value.id) {
       await updateStockTaking(formData.value as MesWmStockTakingTaskSaveReqVO)
       toast.success('修改成功')
     } else {
-      const id = await createStockTaking(formData.value as MesWmStockTakingTaskSaveReqVO)
-      currentId.value = id
-      formData.value.id = id
+      formData.value.id = await createStockTaking(formData.value as MesWmStockTakingTaskSaveReqVO)
       toast.success('新增成功')
     }
     // 通知列表刷新
@@ -185,7 +182,7 @@ async function handleSubmit() {
 
 /** 执行盘点 */
 async function handleExecute() {
-  if (!currentId.value || !canExecuteTask.value) {
+  if (!formData.value.id || !canExecuteTask.value) {
     return
   }
   try {
@@ -199,7 +196,7 @@ async function handleExecute() {
   }
   formLoading.value = true
   try {
-    await finishStockTaking(currentId.value)
+    await finishStockTaking(formData.value.id)
     toast.success('执行盘点成功')
     uni.$emit('mes:wm:stocktaking:task:reload')
     delay(handleBack)
@@ -210,7 +207,7 @@ async function handleExecute() {
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   currentMode.value = routeMode.value
   await getDetail()
 })
@@ -298,7 +295,7 @@ onMounted(async () => {
           <wd-form-item title="冻结库存" title-width="220rpx" prop="frozen" center>
             <wd-switch v-model="formData.frozen" :disabled="isHeaderReadonly" />
           </wd-form-item>
-          <wd-form-item v-if="currentId" title="单据状态" title-width="220rpx">
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="220rpx">
             <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
@@ -314,9 +311,9 @@ onMounted(async () => {
         </wd-cell-group>
       </wd-form>
 
-      <view v-if="currentId" class="px-24rpx">
-        <TaskLineMaintain :task-id="currentId" :editable="canMaintainLines" />
-        <TaskResultMaintain :task-id="currentId" :editable="canExecuteTask" />
+      <view v-if="formData.id" class="px-24rpx">
+        <TaskLineMaintain :task-id="formData.id" :editable="canMaintainLines" />
+        <TaskResultMaintain :task-id="formData.id" :editable="canExecuteTask" />
       </view>
     </scroll-view>
 

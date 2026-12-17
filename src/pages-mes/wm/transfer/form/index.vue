@@ -40,7 +40,6 @@ const dialog = useDialog()
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
-const currentId = ref<number>() // 当前编辑编号
 const currentMode = ref<string>()
 const title = computed(() => {
   if (currentMode.value === 'confirm') {
@@ -52,7 +51,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '执行转移'
   }
-  return currentId.value ? '编辑库存调拨' : '新增库存调拨'
+  return formData.value.id ? '编辑库存调拨' : '新增库存调拨'
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)
@@ -70,18 +69,18 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isEditable = computed(() => (
-  ((!routeId.value && !currentId.value) || formData.value.status === MesWmTransferStatusEnum.PREPARE)
+  ((!routeId.value && !formData.value.id) || formData.value.status === MesWmTransferStatusEnum.PREPARE)
   && (!currentMode.value || currentMode.value === 'update')
 ))
 const isConfirm = computed(() => currentMode.value === 'confirm' && formData.value.status === MesWmTransferStatusEnum.UNCONFIRMED)
 const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmTransferStatusEnum.APPROVING)
 const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmTransferStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
+const isHeaderReadonly = computed(() => Boolean(formData.value.id) && !isEditable.value)
 const isOuterType = computed(() => Number(formData.value.type) === 2)
 const showDeliveryFields = computed(() => isOuterType.value && !!formData.value.deliveryFlag)
 const canSubmit = computed(() => (
   isEditable.value
-  && currentId.value
+  && formData.value.id
   && formData.value.status === MesWmTransferStatusEnum.PREPARE
 ))
 
@@ -100,10 +99,10 @@ function handleBack() {
 
 /** 加载库存调拨详情 */
 async function getDetail() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
-  formData.value = await getTransfer(currentId.value)
+  formData.value = await getTransfer(formData.value.id)
 }
 
 /** 打开转移日期选择 */
@@ -151,12 +150,11 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     normalizeDeliveryFields()
-    if (currentId.value) {
+    if (formData.value.id) {
       await updateTransfer(formData.value as MesWmTransferSaveReqVO)
       toast.success('修改成功')
     } else {
       const id = await createTransfer(formData.value as MesWmTransferSaveReqVO)
-      currentId.value = id
       formData.value.id = id
       formData.value.status = MesWmTransferStatusEnum.PREPARE
       toast.success('新增成功')
@@ -176,7 +174,7 @@ async function handleSubmitTransfer() {
   if (!valid) {
     return
   }
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -191,7 +189,7 @@ async function handleSubmitTransfer() {
   try {
     normalizeDeliveryFields()
     await updateTransfer(formData.value as MesWmTransferSaveReqVO)
-    await submitTransfer(currentId.value)
+    await submitTransfer(formData.value.id)
     toast.success('提交成功')
     await getDetail()
     // 通知列表刷新
@@ -203,7 +201,7 @@ async function handleSubmitTransfer() {
 
 /** 到货确认 */
 async function handleConfirmTransfer() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -216,7 +214,7 @@ async function handleConfirmTransfer() {
   }
   actionLoading.value = true
   try {
-    await confirmTransfer(currentId.value)
+    await confirmTransfer(formData.value.id)
     toast.success('确认成功')
     await getDetail()
     // 通知列表刷新
@@ -228,7 +226,7 @@ async function handleConfirmTransfer() {
 
 /** 执行上架 */
 async function handleStockTransfer() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -241,7 +239,7 @@ async function handleStockTransfer() {
   }
   actionLoading.value = true
   try {
-    await stockTransfer(currentId.value)
+    await stockTransfer(formData.value.id)
     toast.success('上架成功')
     await getDetail()
     // 通知列表刷新
@@ -253,7 +251,7 @@ async function handleStockTransfer() {
 
 /** 执行转移 */
 async function handleFinishTransfer() {
-  if (!currentId.value) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -266,7 +264,7 @@ async function handleFinishTransfer() {
   }
   actionLoading.value = true
   try {
-    await finishTransfer(currentId.value)
+    await finishTransfer(formData.value.id)
     toast.success('执行成功')
     await getDetail()
     // 通知列表刷新
@@ -278,7 +276,7 @@ async function handleFinishTransfer() {
 
 /** 初始化 */
 onMounted(async () => {
-  currentId.value = routeId.value
+  formData.value.id = routeId.value
   currentMode.value = routeMode.value
   await getDetail()
 })
@@ -334,7 +332,7 @@ onMounted(async () => {
           <wd-form-item v-if="isOuterType" title="是否配送" title-width="200rpx" prop="deliveryFlag" center>
             <wd-switch v-model="formData.deliveryFlag" :disabled="isHeaderReadonly" />
           </wd-form-item>
-          <wd-form-item v-if="isOuterType && currentId" title="是否确认" title-width="200rpx" center>
+          <wd-form-item v-if="isOuterType && formData.id" title="是否确认" title-width="200rpx" center>
             <wd-switch v-model="formData.confirmFlag" disabled />
           </wd-form-item>
           <wd-form-item v-if="showDeliveryFields" title="收货人" title-width="200rpx" prop="recipientName">
@@ -352,7 +350,7 @@ onMounted(async () => {
           <wd-form-item v-if="showDeliveryFields" title="运输单号" title-width="200rpx" prop="shippingNumber">
             <wd-input v-model="formData.shippingNumber" clearable :disabled="isHeaderReadonly" placeholder="请输入运输单号" />
           </wd-form-item>
-          <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx">
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx">
             <dict-tag :type="DICT_TYPE.MES_WM_TRANSFER_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
@@ -369,8 +367,8 @@ onMounted(async () => {
       </wd-form>
 
       <transfer-line-list
-        v-if="currentId"
-        :transfer-id="currentId"
+        v-if="formData.id"
+        :transfer-id="formData.id"
         :readonly="!isEditable && !isStock"
         :stock-mode="isStock"
       />
