@@ -1,5 +1,5 @@
-import { http } from '@/http/http'
 import type { PageParam, PageResult } from '@/http/types'
+import { http } from '@/http/http'
 
 /** OA 车辆信息新增/修改 Request VO */
 export interface OaVehicleSaveReqVO {

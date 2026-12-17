@@ -1,6 +1,6 @@
-import { http } from '@/http/http'
 import type { PageParam, PageResult } from '@/http/types'
 import type { OaSealRespVO } from '@/api/oa/seal'
+import { http } from '@/http/http'
 
 /** OA 用印申请新增/修改 Request VO */
 export interface OaSealApplySaveReqVO {
