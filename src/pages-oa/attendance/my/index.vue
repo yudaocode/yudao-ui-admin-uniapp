@@ -21,7 +21,7 @@
             上班打卡
           </view>
           <view class="text-28rpx text-[#333]">
-            {{ todayClockIn ? formatTime(todayClockIn.attendanceTime) : '未打卡' }}
+            {{ todayClockIn ? formatDate(todayClockIn.attendanceTime, 'HH:mm:ss') : '未打卡' }}
           </view>
           <dict-tag v-if="todayClockIn" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="todayClockIn.status" />
         </view>
@@ -30,7 +30,7 @@
             下班打卡
           </view>
           <view class="text-28rpx text-[#333]">
-            {{ todayClockOut ? formatTime(todayClockOut.attendanceTime) : '未打卡' }}
+            {{ todayClockOut ? formatDate(todayClockOut.attendanceTime, 'HH:mm:ss') : '未打卡' }}
           </view>
           <dict-tag v-if="todayClockOut" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="todayClockOut.status" />
         </view>
@@ -109,12 +109,6 @@ const clockButtonText = computed(() => {
   }
   return todayClockOut.value ? '更新下班打卡' : '下班打卡'
 }) // 打卡按钮文案：首次上班，其后下班，重复下班为更新时间
-
-/** 取打卡时间的时分秒 */
-// TODO @AI：看看是不是抽到 date ts 里；
-function formatTime(time?: Date) {
-  return formatDateTime(time)?.slice(11) || ''
-}
 
 /** 返回上一页 */
 function handleBack() {

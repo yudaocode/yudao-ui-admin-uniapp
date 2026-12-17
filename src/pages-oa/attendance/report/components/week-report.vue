@@ -51,9 +51,9 @@
               class="text-[#1677ff]"
               @click="handleDetail(day.clockInId)"
             >
-              {{ formatClockTime(day.clockInTime) }}
+              {{ formatDate(day.clockInTime, 'HH:mm', '未打卡') }}
             </text>
-            <text v-else :class="day.clockInTime ? 'text-[#333]' : 'text-[#999]'">{{ formatClockTime(day.clockInTime) }}</text>
+            <text v-else :class="day.clockInTime ? 'text-[#333]' : 'text-[#999]'">{{ formatDate(day.clockInTime, 'HH:mm', '未打卡') }}</text>
             <dict-tag v-if="day.clockInStatus != null" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="day.clockInStatus" />
           </view>
           <view class="flex flex-1 items-center gap-8rpx">
@@ -63,9 +63,9 @@
               class="text-[#1677ff]"
               @click="handleDetail(day.clockOutId)"
             >
-              {{ formatClockTime(day.clockOutTime) }}
+              {{ formatDate(day.clockOutTime, 'HH:mm', '未打卡') }}
             </text>
-            <text v-else :class="day.clockOutTime ? 'text-[#333]' : 'text-[#999]'">{{ formatClockTime(day.clockOutTime) }}</text>
+            <text v-else :class="day.clockOutTime ? 'text-[#333]' : 'text-[#999]'">{{ formatDate(day.clockOutTime, 'HH:mm', '未打卡') }}</text>
             <dict-tag v-if="day.clockOutStatus != null" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="day.clockOutStatus" />
           </view>
         </view>
@@ -85,7 +85,7 @@ import { getAttendanceWeekReport } from '@/api/oa/attendance'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
+import { formatDate } from '@/utils/date'
 
 const { hasAccessByCodes } = useAccess()
 const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
@@ -108,12 +108,6 @@ function getWeekBegin(date: dayjs.Dayjs) {
 /** 取日期的星期文案 */
 function getWeekDayText(date: string) {
   return WEEK_DAY_TEXTS[dayjs(date).day()]
-}
-
-/** 取打卡时间的时分 */
-function formatClockTime(time?: Date) {
-  // TODO @AI：这个是不是抽个方法噢？date ts 里？
-  return time ? formatDateTime(time)?.slice(11, 16) : '未打卡'
 }
 
 /** 查询考勤周报 */
