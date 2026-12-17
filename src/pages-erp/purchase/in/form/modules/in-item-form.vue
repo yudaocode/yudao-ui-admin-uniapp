@@ -5,7 +5,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, watch } from 'vue'
 
 import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils'
-import { formatCount, formatYuan } from '@/utils/number'
+import { formatCount, formatYuan, toOptionalNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -54,9 +54,15 @@ function validate() {
     toast.warning('请先选择采购订单并生成入库明细')
     return false
   }
-  const invalidIndex = items.value.findIndex(item => !item.warehouseId || !item.productId || !item.count || !item.productPrice)
+  const invalidIndex = items.value.findIndex(item => !item.warehouseId || !item.productId || !item.count)
   if (invalidIndex >= 0) {
     toast.warning(`请完善入库明细 ${invalidIndex + 1}`)
+    return false
+  }
+  // 产品单位随采购订单项带出且不可编辑，缺失时提示到行
+  const unitIndex = items.value.findIndex(item => !item.productUnitId)
+  if (unitIndex >= 0) {
+    toast.warning(`入库明细 ${unitIndex + 1}：产品单位不能为空`)
     return false
   }
   return true
@@ -134,7 +140,7 @@ defineExpose({ validate })
         <wd-input-number v-model="item.count" :min="0.001" :precision="3" :disabled="disabled" />
       </wd-form-item>
       <wd-form-item title="采购单价" title-width="180rpx" center>
-        <wd-input-number v-model="item.productPrice" :min="0.01" :precision="2" :disabled="disabled" />
+        <wd-input-number :model-value="item.productPrice ?? ''" allow-null :min="0.01" :precision="2" :disabled="disabled" @update:model-value="value => item.productPrice = toOptionalNumber(value)" />
       </wd-form-item>
       <wd-form-item title="税率(%)" title-width="180rpx" center>
         <wd-input-number v-model="item.taxPercent" :min="0" :precision="2" :disabled="disabled" />
