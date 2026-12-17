@@ -1,0 +1,14 @@
+diff --git a/components/wd-datetime-picker-view/wd-datetime-picker-view.vue b/components/wd-datetime-picker-view/wd-datetime-picker-view.vue
+index 0f5346b7b1569778bb4a016f296f2039af323616..dcb32096420a6207938f48a3168c792cb009bcdf 100644
+--- a/components/wd-datetime-picker-view/wd-datetime-picker-view.vue
++++ b/components/wd-datetime-picker-view/wd-datetime-picker-view.vue
+@@ -106,7 +106,8 @@ watch(
+   () => props.modelValue,
+   (val) => {
+     const value = correctValue(val)
+-    if (value === innerValue.value) return
++    // 传入 '' 等需修正的值时，也回写修正后的值，使确认结果与轮盘显示一致
++    if (value === innerValue.value && val === value) return
+     updateColumnValue(value)
+   },
+   { deep: true, immediate: true }

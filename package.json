@@ -117,7 +117,7 @@
     "@dcloudio/uni-mp-weixin": "3.0.0-4070620250821001",
     "@dcloudio/uni-mp-xhs": "3.0.0-4070620250821001",
     "@dcloudio/uni-quickapp-webview": "3.0.0-4070620250821001",
-    "@wot-ui/ui": "^2.2.0",
+    "@wot-ui/ui": "2.5.1",
     "abortcontroller-polyfill": "^1.7.8",
     "crypto-js": "^4.2.0",
     "dayjs": "1.11.10",
@@ -192,6 +192,9 @@
   "pnpm": {
     "overrides": {
       "unconfig": "7.3.2"
+    },
+    "patchedDependencies": {
+      "@wot-ui/ui@2.5.1": "patches/@wot-ui__ui@2.5.1.patch"
     }
   },
   "overrides": {
