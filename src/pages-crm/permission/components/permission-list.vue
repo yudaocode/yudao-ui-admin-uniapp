@@ -167,20 +167,19 @@ async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) return
-  const { ids, userId, level, toBizTypes } = formData.value
+  const { ids, userId, level } = formData.value
   if (level == null) return
   formLoading.value = true
   try {
     // 提交请求
     if (formMode.value === 'create') {
       if (userId == null) return
-      // TODO @AI：...formData.value 不可以么？
       await createPermission({
+        ...formData.value,
         userId,
         bizId: props.bizId,
         bizType: props.bizType,
         level,
-        toBizTypes,
       })
       toast.success('新增成功')
     } else {
