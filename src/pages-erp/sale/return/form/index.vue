@@ -63,6 +63,7 @@ const formSchema = createFormSchema({
   orderId: [{ required: true, message: '销售订单不能为空' }],
   customerId: [{ required: true, message: '客户不能为空' }],
   returnTime: [{ required: true, message: '退货时间不能为空' }],
+  accountId: [{ required: true, message: '结算账户不能为空' }],
 })
 const preOtherPrice = computed(() => Number(formData.value.totalPrice || 0) - Number(formData.value.otherPrice || 0))
 
@@ -212,7 +213,7 @@ onMounted(async () => {
           <wd-form-item title="其它费用" title-width="220rpx" prop="otherPrice" center>
             <wd-input-number v-model="formData.otherPrice" :min="0" :precision="2" />
           </wd-form-item>
-          <AccountFormPicker v-model="formData.accountId" label="结算账户" label-width="220rpx" placeholder="请选择结算账户" :auto-default="!props.id" />
+          <AccountFormPicker v-model="formData.accountId" label="结算账户" label-width="220rpx" prop="accountId" placeholder="请选择结算账户" :auto-default="!props.id" />
           <wd-cell title="应退金额" :value="formatYuan(formData.totalPrice)" />
         </wd-cell-group>
       </wd-form>
