@@ -11,7 +11,9 @@ const props = withDefaults(defineProps<{
   modelValue: boolean
   title?: string // 弹窗标题
   workflowId?: number // 工作流编号；运行记录关联该工作流，未保存时不能运行
-  graph?: string // 编辑中的图 JSON；有值时调试当前画布，否则运行已保存的工作流
+  graph?: string // 编辑中的图 JSON；有值时调试当前画布，否则正式运行线上版本
+  versionGraph?: string // 正式运行时线上版本的图 JSON，只用于带出开始节点参数
+  version?: number | null // 正式运行的线上版本号
   name?: string
   code?: string
 }>(), {
@@ -53,7 +55,7 @@ const resultText = computed(() => {
     case AiWorkflowRunStatusEnum.RUNNING:
       return '运行中…'
     case AiWorkflowRunStatusEnum.WAITING:
-      return '等待人工确认，请在 PC 端运行记录中处理'
+      return '等待人工确认，请在运行详情中处理'
     case AiWorkflowRunStatusEnum.SUCCESS:
       return formatJson(run.value.outputs, '{}')
     case AiWorkflowRunStatusEnum.FAILED:
@@ -68,7 +70,7 @@ const resultText = computed(() => {
 /** 解析开始节点的参数定义；图不合法时返回空 */
 function getStartNodeParameters(): StartNodeParameter[] {
   try {
-    const graph = JSON.parse(props.graph || '{}')
+    const graph = JSON.parse(props.graph || props.versionGraph || '{}')
     const startNode = graph?.nodes?.find((node: any) => node?.type === AiWorkflowNodeTypeEnum.START)
     const parameters = startNode?.data?.config?.parameters
     return Array.isArray(parameters) ? parameters.filter((item: StartNodeParameter) => item?.name?.trim()) : []
@@ -77,9 +79,9 @@ function getStartNodeParameters(): StartNodeParameter[] {
   }
 }
 
-/** 构建默认输入参数：调试时带出开始节点的必填参数 */
+/** 构建默认输入参数：带出开始节点的必填参数 */
 function buildDefaultInput() {
-  if (!props.graph) {
+  if (!props.graph && !props.versionGraph) {
     return '{}'
   }
   const inputs: Record<string, string> = {}
@@ -133,7 +135,7 @@ async function loadRun(runId: number, cycle: object) {
   }
 }
 
-/** 执行运行：调试提交当前画布，否则运行已保存的工作流，再轮询运行结果 */
+/** 执行运行：调试提交当前画布，否则正式运行线上版本，再轮询运行结果 */
 async function handleTest() {
   if (!props.workflowId) {
     toast.warning('请先保存工作流，再运行')
@@ -183,6 +185,14 @@ function handleClose() {
   emit('update:modelValue', false)
 }
 
+/** 查看运行详情：运行图回放、节点明细，等待确认的运行在详情中审批 */
+function handleRunDetail() {
+  if (!run.value) return
+  const runId = run.value.id
+  emit('update:modelValue', false)
+  uni.navigateTo({ url: `/pages-ai1/workflow/run/detail/index?id=${runId}` })
+}
+
 /** 同步弹窗状态：每次打开、关闭都作废上一周期，打开时重置输入和结果 */
 watch(() => props.modelValue, (value) => {
   visible.value = value
@@ -210,6 +220,7 @@ onBeforeUnmount(resetCycle)
         <wd-cell-group border>
           <wd-cell title="流程" :value="name" />
           <wd-cell title="标识" :value="code" />
+          <wd-cell v-if="!graph && version" title="运行版本" :value="`线上版本 v${version}`" />
           <wd-cell title="输入参数">
             <wd-textarea
               v-model="input"
@@ -235,9 +246,17 @@ onBeforeUnmount(resetCycle)
         <view v-if="graph" class="mt-12rpx text-22rpx text-[#999]">
           按当前编辑中的图调试，不会保存；开始节点的必填参数已自动带出
         </view>
+        <view v-else-if="versionGraph" class="mt-12rpx text-22rpx text-[#999]">
+          正式运行线上版本，草稿的修改需发布后才生效；开始节点的必填参数已自动带出
+        </view>
         <view class="mt-24rpx">
           <wd-button block type="primary" :loading="starting || running" @click="handleTest">
             {{ running ? '运行中' : run ? '重新运行' : '运行' }}
+          </wd-button>
+        </view>
+        <view v-if="run" class="mt-16rpx">
+          <wd-button block variant="plain" @click="handleRunDetail">
+            {{ run.status === AiWorkflowRunStatusEnum.WAITING ? '去确认' : '查看运行详情' }}
           </wd-button>
         </view>
       </view>

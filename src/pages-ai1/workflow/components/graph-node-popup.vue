@@ -5,12 +5,25 @@ import type { WorkflowGraphNode } from '@/pages-ai1/workflow/utils'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, inject, ref, watch } from 'vue'
 
-import { getGraphNodeLabel, getNodeTypeTitle, WORKFLOW_FORM_NODE_TYPES, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_REF_PLACEHOLDER } from '@/pages-ai1/workflow/utils'
+import {
+  getGraphNodeLabel,
+  getNodeTypeTitle,
+  nextWorkflowIntentId,
+  validateWorkflowStructuredSchema,
+  WORKFLOW_FORM_NODE_TYPES,
+  WORKFLOW_GRAPH_EDITOR_KEY,
+  WORKFLOW_INTENT_MAX_COUNT,
+  WORKFLOW_REF_PLACEHOLDER,
+  WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA,
+} from '@/pages-ai1/workflow/utils'
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { formatJson } from '@/utils/format'
 import { toFiniteNumber } from '@/utils/number'
 
+import ChannelNodeForm from './channel-node-form.vue'
 import GraphParamList from './graph-param-list.vue'
+import McpNodeForm from './mcp-node-form.vue'
+import ToolNodeForm from './tool-node-form.vue'
 
 const props = withDefaults(defineProps<{
   modelValue: boolean
@@ -37,6 +50,8 @@ const configText = ref('') // 配置 JSON 文本
 const configDirty = ref(false) // 配置 JSON 已修改未应用
 
 const config = computed(() => props.node?.data?.config || {})
+const intents = computed<Array<{ id?: string, name?: string, description?: string }>>(() => Array.isArray(config.value.intents) ? config.value.intents : [])
+const structuredError = computed(() => config.value.structuredOutput?.enabled ? validateWorkflowStructuredSchema(config.value.structuredOutput.schema) : undefined)
 const hasForm = computed(() => !!props.node && WORKFLOW_FORM_NODE_TYPES.includes(props.node.type))
 const refActions = computed(() => props.references.map(item => ({ name: item.value, description: item.label })))
 const modelColumns = computed(() => {
@@ -47,6 +62,20 @@ const modelColumns = computed(() => {
   }
   return columns
 }) // 模型选项；已选模型不在列表时保留编号
+
+/** 开关结构化输出：首次开启时带出默认 Schema */
+function handleStructuredEnabled(value: boolean | string | number) {
+  const current = config.value.structuredOutput || {}
+  setConfig('structuredOutput', { ...current, enabled: !!value, schema: current.schema || WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA })
+}
+
+/** 添加意图 */
+function handleAddIntent() {
+  if (!props.node || intents.value.length >= WORKFLOW_INTENT_MAX_COUNT) {
+    return
+  }
+  editor?.addItem(props.node.id, 'intents', { id: nextWorkflowIntentId(intents.value), name: '', description: '' })
+}
 
 /** 修改配置字段 */
 function setConfig(key: string, value: unknown) {
@@ -70,13 +99,13 @@ function pickConfigRef(key: string) {
   openRefPicker(() => config.value[key], value => setConfig(key, value))
 }
 
-/** 为结束节点的输出值插入引用 */
-function pickOutputRef(index: number) {
+/** 为配置列表项的值插入引用：结束节点输出 outputs、MCP/工具入参 arguments */
+function pickItemRef(key: string, index: number) {
   const nodeId = props.node?.id
   if (!nodeId) {
     return
   }
-  openRefPicker(() => config.value.outputs?.[index]?.value, value => editor?.setItem(nodeId, 'outputs', index, 'value', value))
+  openRefPicker(() => config.value[key]?.[index]?.value, value => editor?.setItem(nodeId, key, index, 'value', value))
 }
 
 /** 选中引用 */
@@ -232,7 +261,90 @@ watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], ()
             用户提示词插入引用
           </wd-button>
         </view>
+        <!-- 结构化输出：开启后只输出符合 JSON Schema 的对象，下游可引用 structured.<属性> -->
+        <wd-cell-group border>
+          <wd-cell title="结构化输出" title-width="170rpx" center>
+            <wd-switch :model-value="!!config.structuredOutput?.enabled" @update:model-value="handleStructuredEnabled" />
+          </wd-cell>
+          <wd-form-item v-if="config.structuredOutput?.enabled" title="JSON Schema" title-width="170rpx">
+            <wd-textarea
+              :model-value="config.structuredOutput?.schema ?? ''"
+              placeholder="顶层 type 为 object，properties 至少一个属性"
+              :maxlength="-1"
+              auto-height
+              @update:model-value="value => setConfig('structuredOutput', { ...config.structuredOutput, schema: value })"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+        <view v-if="structuredError" class="bg-white px-24rpx py-12rpx text-22rpx text-[#f5222d]">
+          {{ structuredError }}
+        </view>
       </view>
+
+      <!-- 意图识别 -->
+      <view v-else-if="node.type === AiWorkflowNodeTypeEnum.INTENT" class="mt-24rpx">
+        <view class="overflow-hidden rounded-12rpx">
+          <wd-cell-group border>
+            <yd-form-picker
+              :model-value="config.modelId"
+              label="模型"
+              label-width="170rpx"
+              :columns="modelColumns"
+              filterable
+              placeholder="请选择对话模型"
+              @update:model-value="value => setConfig('modelId', value)"
+            />
+            <wd-form-item title="识别内容" title-width="170rpx">
+              <wd-textarea :model-value="config.query ?? ''" :placeholder="WORKFLOW_REF_PLACEHOLDER" auto-height @update:model-value="value => setConfig('query', value)" />
+            </wd-form-item>
+            <wd-form-item title="补充说明" title-width="170rpx">
+              <wd-textarea :model-value="config.instruction ?? ''" placeholder="选填，帮助模型区分意图" auto-height @update:model-value="value => setConfig('instruction', value)" />
+            </wd-form-item>
+          </wd-cell-group>
+          <view class="flex justify-end gap-16rpx bg-white px-24rpx py-12rpx">
+            <wd-button size="small" variant="plain" @click="pickConfigRef('query')">
+              识别内容插入引用
+            </wd-button>
+            <wd-button size="small" variant="plain" @click="pickConfigRef('instruction')">
+              补充说明插入引用
+            </wd-button>
+          </view>
+        </view>
+        <view class="mt-24rpx flex items-center justify-between px-8rpx">
+          <text class="text-28rpx text-[#333] font-semibold">意图（{{ intents.length }}/{{ WORKFLOW_INTENT_MAX_COUNT }}）</text>
+          <wd-button size="small" variant="plain" :disabled="intents.length >= WORKFLOW_INTENT_MAX_COUNT" @click="handleAddIntent">
+            添加意图
+          </wd-button>
+        </view>
+        <view class="mt-8rpx px-8rpx text-22rpx text-[#999] leading-34rpx">
+          每个意图对应一个出口，未命中时走「其它意图」；删除意图会一并删除该出口的连线
+        </view>
+        <view v-for="(intent, index) in intents" :key="intent.id || index" class="mt-16rpx overflow-hidden rounded-12rpx">
+          <wd-cell-group border>
+            <wd-cell :title="`意图 ${index + 1}`" :value="intent.id" />
+            <wd-form-item title="名称" title-width="170rpx">
+              <wd-input :model-value="intent.name ?? ''" placeholder="请输入意图名称" @update:model-value="value => editor?.setItem(node.id, 'intents', index, 'name', value)" />
+            </wd-form-item>
+            <wd-form-item title="说明" title-width="170rpx">
+              <wd-input :model-value="intent.description ?? ''" placeholder="选填" @update:model-value="value => editor?.setItem(node.id, 'intents', index, 'description', value)" />
+            </wd-form-item>
+          </wd-cell-group>
+          <view class="flex justify-end bg-white px-24rpx py-12rpx">
+            <wd-button size="small" type="danger" variant="text" :disabled="intents.length <= 1" @click="editor?.removeItem(node.id, 'intents', index)">
+              删除意图
+            </wd-button>
+          </view>
+        </view>
+      </view>
+
+      <!-- MCP 调用 -->
+      <McpNodeForm v-else-if="node.type === AiWorkflowNodeTypeEnum.MCP" :node="node" @pick-ref="pickItemRef" />
+
+      <!-- 工具执行 -->
+      <ToolNodeForm v-else-if="node.type === AiWorkflowNodeTypeEnum.TOOL" :node="node" @pick-ref="pickItemRef" />
+
+      <!-- 渠道消息 -->
+      <ChannelNodeForm v-else-if="node.type === AiWorkflowNodeTypeEnum.CHANNEL" :node="node" @pick-ref="pickConfigRef" />
 
       <!-- 结束 -->
       <GraphParamList
@@ -242,7 +354,7 @@ watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], ()
         mode="output"
         title="输出"
         empty-text="至少需要一个输出"
-        @pick-ref="pickOutputRef"
+        @pick-ref="index => pickItemRef('outputs', index)"
       />
 
       <!-- 其余节点：表单在 PC 端编辑，移动端编辑配置 JSON -->

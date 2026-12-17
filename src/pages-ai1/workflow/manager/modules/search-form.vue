@@ -4,6 +4,7 @@ import type { AiWorkflowPageReqVO } from '@/api/ai1/workflow'
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'
+import { WORKFLOW_PUBLIC_STATUS_OPTIONS, WORKFLOW_PUBLISHED_OPTIONS } from '@/pages-ai1/workflow/utils'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -18,6 +19,8 @@ const formData = reactive({
   code: undefined as string | undefined,
   name: undefined as string | undefined,
   status: undefined as number | undefined,
+  published: undefined as boolean | undefined,
+  publicStatus: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
@@ -32,6 +35,12 @@ const placeholder = computed(() => {
   if (formData.status !== undefined) {
     conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
   }
+  if (formData.published !== undefined) {
+    conditions.push(formData.published ? '已发布' : '未发布')
+  }
+  if (formData.publicStatus !== undefined) {
+    conditions.push(formData.publicStatus ? '已公开' : '未公开')
+  }
   if (formData.createTime[0] && formData.createTime[1]) {
     conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
   }
@@ -45,6 +54,8 @@ function handleSearch() {
     code: formData.code || undefined,
     name: formData.name || undefined,
     status: formData.status,
+    published: formData.published,
+    publicStatus: formData.publicStatus,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -54,6 +65,8 @@ function handleReset() {
   formData.code = undefined
   formData.name = undefined
   formData.status = undefined
+  formData.published = undefined
+  formData.publicStatus = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -87,6 +100,8 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.name" placeholder="请输入流程名称" clearable />
       </view>
+      <yd-search-picker v-model="formData.published" label="发布状态" :columns="WORKFLOW_PUBLISHED_OPTIONS" all-option />
+      <yd-search-picker v-model="formData.publicStatus" label="公开状态" :columns="WORKFLOW_PUBLIC_STATUS_OPTIONS" all-option />
       <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.COMMON_STATUS" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">

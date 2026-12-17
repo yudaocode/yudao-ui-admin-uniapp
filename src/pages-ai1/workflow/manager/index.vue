@@ -1,4 +1,4 @@
-<!-- 工作流管理列表页 -->
+<!-- 工作流管理列表页：控制台查看租户内全部工作流、版本与运行记录，可以把已公开的工作流下架 -->
 <script lang="ts" setup>
 import type { AiWorkflowPageReqVO, AiWorkflowRespVO } from '@/api/ai1/workflow'
 
@@ -6,7 +6,6 @@ import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 
 import { getWorkflowPage } from '@/api/ai1/workflow'
-import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -21,7 +20,6 @@ definePage({
   },
 })
 
-const { hasAccessByCodes } = useAccess()
 const list = ref<AiWorkflowRespVO[]>([])
 const pagingRef = ref<ZPagingRef<AiWorkflowRespVO>>()
 const queryParams = ref<AiWorkflowPageReqVO>({})
@@ -62,18 +60,16 @@ function handleReset() {
   handleQuery()
 }
 
-/** 新增工作流 */
-function handleForm() {
+/** 查看工作流详情：控制台视角，版本只读，可下架 */
+function handleDetail(item: AiWorkflowRespVO) {
   uni.navigateTo({
-    url: '/pages-ai1/workflow/form/index',
+    url: `/pages-ai1/workflow/detail/index?id=${item.id}&scene=manager`,
   })
 }
 
-/** 查看工作流详情 */
-function handleDetail(item: AiWorkflowRespVO) {
-  uni.navigateTo({
-    url: `/pages-ai1/workflow/detail/index?id=${item.id}`,
-  })
+/** 全部运行记录：控制台可查租户内全部运行 */
+function handleRunRecords() {
+  uni.navigateTo({ url: '/pages-ai1/workflow/run/index' })
 }
 
 /** 初始化 */
@@ -92,8 +88,10 @@ onUnload(() => {
     <!-- 导航栏 -->
     <wd-navbar
       title="工作流管理"
+      right-text="运行记录"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
+      @click-right="handleRunRecords"
     />
 
     <!-- 搜索 -->
@@ -133,23 +131,29 @@ onUnload(() => {
             </view>
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
-          <view class="line-clamp-3 text-26rpx text-[#666]">
+          <view class="flex flex-wrap items-center gap-12rpx">
+            <wd-tag v-if="item.version" type="success" variant="light">
+              已发布 v{{ item.version }}
+            </wd-tag>
+            <wd-tag v-else variant="light">
+              未发布
+            </wd-tag>
+            <wd-tag :type="item.publicStatus ? 'primary' : 'default'" variant="light">
+              {{ item.publicStatus ? '已公开' : '未公开' }}
+            </wd-tag>
+            <text class="text-24rpx text-[#999]">节点 {{ item.nodeCount ?? 0 }} · 连线 {{ item.edgeCount ?? 0 }}</text>
+          </view>
+          <view v-if="item.remark" class="line-clamp-3 mt-12rpx text-26rpx text-[#666]">
             {{ item.remark }}
           </view>
-          <view class="mt-12rpx text-22rpx text-[#999]">
-            {{ formatDateTime(item.createTime) }}
+          <view class="mt-12rpx text-24rpx text-[#666]">
+            所属用户：{{ item.userNickname || item.userId }}
+          </view>
+          <view class="mt-8rpx text-22rpx text-[#999]">
+            更新时间：{{ formatDateTime(item.updateTime) }}
           </view>
         </view>
       </view>
     </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['ai1:workflow:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
   </view>
 </template>

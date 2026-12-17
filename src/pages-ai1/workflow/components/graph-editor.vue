@@ -13,9 +13,9 @@ import {
   addGraphNode,
   createDefaultWorkflowGraph,
   createGraphNode,
+  duplicateGraphNode,
   findGraphNode,
-  getConditionHandles,
-  getFreeConditionHandle,
+  getFreeRouteHandle,
   getGraphHandleLabel,
   getGraphNodeConfig,
   getGraphNodeLabel,
@@ -23,28 +23,38 @@ import {
   getGraphReferences,
   getNodeTypeTitle,
   getOrderedGraphNodes,
+  getRouteHandles,
+  isGraphNodeDuplicable,
   isLegacyWorkflowGraph,
+  isWorkflowRouteNode,
+  layoutWorkflowGraph,
   parseWorkflowGraph,
   removeGraphEdge,
   removeGraphNode,
+  removeStaleRouteEdges,
   stringifyWorkflowGraph,
-  WORKFLOW_ADDABLE_NODE_TYPES,
+  useWorkflowHistory,
+  WORKFLOW_DEBUG_UNSUPPORTED_NODE_TYPES,
   WORKFLOW_GRAPH_EDITOR_KEY,
   WORKFLOW_NODE_TYPE_LABELS,
 } from '@/pages-ai1/workflow/utils'
 import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 
+import GraphNodeLibrary from './graph-node-library.vue'
 import GraphNodePopup from './graph-node-popup.vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: string // 图 JSON
   readonly?: boolean // 只读概览
+  debuggable?: boolean // 是否显示单节点试跑入口
 }>(), {
   modelValue: '',
   readonly: false,
+  debuggable: false,
 })
 const emit = defineEmits<{
   'update:modelValue': [value: string]
+  'debugNode': [nodeId: string] // 单节点试跑：由页面打开试跑弹层
 }>()
 
 const toast = useToast() // 沿用页面的 toast，由页面内的全局 wd-toast 展示
@@ -69,15 +79,18 @@ const edgeCount = computed(() => graph.value?.edges?.length || 0)
 const orderedNodes = computed(() => graph.value ? getOrderedGraphNodes(graph.value) : [])
 const editingNode = computed(() => graph.value ? findGraphNode(graph.value, editingNodeId.value) : undefined)
 const references = computed(() => graph.value && editingNodeId.value ? getGraphReferences(graph.value, editingNodeId.value) : [])
-const nodeTypeActions = computed(() => {
+const missingNodeTypes = computed(() => {
   const nodes = graph.value?.nodes || []
-  const missing = [AiWorkflowNodeTypeEnum.START, AiWorkflowNodeTypeEnum.END]
+  return [AiWorkflowNodeTypeEnum.START, AiWorkflowNodeTypeEnum.END]
     .filter(type => !nodes.some(node => node.type === type))
     .filter(type => !(addAnchorId.value || addLoopId.value) || type !== AiWorkflowNodeTypeEnum.START) // 开始节点不能有入边
     .filter(type => !addLoopId.value || type !== AiWorkflowNodeTypeEnum.END)
-  return [...missing, ...WORKFLOW_ADDABLE_NODE_TYPES]
-    .filter(type => !addLoopId.value || type !== AiWorkflowNodeTypeEnum.LOOP) // 循环不能嵌套
-    .map(type => ({ name: getNodeTypeTitle(type), type }))
+}) // 缺失、可补回的开始、结束节点
+const addTitle = computed(() => {
+  if (addLoopId.value) {
+    return `添加到「${getNodeTitle(addLoopId.value)}」循环体`
+  }
+  return addAnchorId.value ? `接在「${getNodeTitle(addAnchorId.value)}」之后` : '添加节点'
 })
 const nodeColumns = computed(() => orderedNodes.value.map(({ node }) => ({
   label: `${getGraphNodeLabel(node)} · ${node.id}${node.parentNode ? '（循环体内）' : ''}`,
@@ -87,7 +100,17 @@ const nodeColumns = computed(() => orderedNodes.value.map(({ node }) => ({
 const sourceColumns = computed(() => nodeColumns.value.filter(item => item.type !== AiWorkflowNodeTypeEnum.END))
 const targetColumns = computed(() => nodeColumns.value.filter(item => item.type !== AiWorkflowNodeTypeEnum.START))
 const connectSourceNode = computed(() => graph.value ? findGraphNode(graph.value, connectForm.source) : undefined)
-const handleColumns = computed(() => getConditionHandles(connectSourceNode.value))
+const handleColumns = computed(() => getRouteHandles(connectSourceNode.value))
+const { canUndo, canRedo, record: recordHistory, undo: handleUndo, redo: handleRedo, reset: resetHistory } = useWorkflowHistory({
+  snapshot: () => graph.value ? stringifyWorkflowGraph(graph.value) : '',
+  restore: (snapshot) => {
+    graph.value = JSON.parse(snapshot)
+    if (editingNodeId.value && graph.value && !findGraphNode(graph.value, editingNodeId.value)) {
+      nodeVisible.value = false
+      editingNodeId.value = undefined
+    }
+  },
+}) // 撤销、重做：以整张图为单位
 
 /** 解析外部传入的图 */
 function load(text?: string) {
@@ -95,6 +118,30 @@ function load(text?: string) {
   parseError.value = result.error || ''
   graph.value = result.graph
   baseline = result.graph ? stringifyWorkflowGraph(result.graph) : ''
+  resetHistory()
+}
+
+/** 自动排版：按连线从左到右分层排开，只改坐标 */
+function handleLayout() {
+  if (!graph.value) {
+    return
+  }
+  layoutWorkflowGraph(graph.value)
+  toast.success('已自动排版')
+}
+
+/** 创建副本：复制名称与配置，不复制连线 */
+function handleDuplicateNode(node: WorkflowGraphNode) {
+  if (!graph.value || !isGraphNodeDuplicable(node.type)) {
+    return
+  }
+  const created = duplicateGraphNode(graph.value, node)
+  toast.success(`已创建副本 ${created.id}，请连线`)
+}
+
+/** 单节点试跑：开始、循环、人工确认不支持 */
+function isDebuggable(node: WorkflowGraphNode) {
+  return props.debuggable && !WORKFLOW_DEBUG_UNSUPPORTED_NODE_TYPES.includes(node.type)
 }
 
 /** 获取节点名称 */
@@ -177,19 +224,20 @@ function getLoopTail(loopId: string) {
 }
 
 /** 添加节点；指定前置节点时自动连线 */
-function handleAddNode({ item }: { item: { type: string } }) {
+function handleAddNode(type: string) {
   if (!graph.value) {
     return
   }
   const anchor = addLoopId.value
     ? getLoopTail(addLoopId.value)
     : findGraphNode(graph.value, addAnchorId.value)
-  const node = createGraphNode(graph.value, item.type, addLoopId.value ? undefined : anchor, addLoopId.value)
+  const node = createGraphNode(graph.value, type, addLoopId.value ? undefined : anchor, addLoopId.value)
   addGraphNode(graph.value, node)
   if (anchor) {
-    const sourceHandle = anchor.type === AiWorkflowNodeTypeEnum.CONDITION ? getFreeConditionHandle(graph.value, anchor) : undefined
-    const error = anchor.type === AiWorkflowNodeTypeEnum.CONDITION && !sourceHandle
-      ? '条件分支的出口都已连线，请手动连线'
+    const routed = isWorkflowRouteNode(anchor.type)
+    const sourceHandle = routed ? getFreeRouteHandle(graph.value, anchor) : undefined
+    const error = routed && !sourceHandle
+      ? `${getNodeTypeTitle(anchor.type)}的出口都已连线，请手动连线`
       : addGraphEdge(graph.value, anchor.id, node.id, sourceHandle)
     if (error) {
       toast.warning(error)
@@ -203,8 +251,8 @@ function handleAddNode({ item }: { item: { type: string } }) {
 function openConnect(node?: WorkflowGraphNode) {
   connectForm.source = node && node.type !== AiWorkflowNodeTypeEnum.END ? node.id : undefined
   connectForm.target = undefined
-  connectForm.sourceHandle = node && node.type === AiWorkflowNodeTypeEnum.CONDITION && graph.value
-    ? getFreeConditionHandle(graph.value, node)
+  connectForm.sourceHandle = node && isWorkflowRouteNode(node.type) && graph.value
+    ? getFreeRouteHandle(graph.value, node)
     : undefined
   connectVisible.value = true
 }
@@ -289,6 +337,7 @@ provide(WORKFLOW_GRAPH_EDITOR_KEY, {
   replaceConfig: (nodeId, config) => withNode(nodeId, (node) => {
     getGraphNodeConfig(node)
     node.data.config = config
+    removeStaleRouteEdges(graph.value!, nodeId)
   }),
   addItem: (nodeId, key, item) => withNode(nodeId, node => getConfigList(node, key).push(item)),
   setItem: (nodeId, key, index, field, value) => withNode(nodeId, (node) => {
@@ -297,14 +346,17 @@ provide(WORKFLOW_GRAPH_EDITOR_KEY, {
       item[field] = value
     }
   }),
-  removeItem: (nodeId, key, index) => withNode(nodeId, node => getConfigList(node, key).splice(index, 1)),
+  removeItem: (nodeId, key, index) => withNode(nodeId, (node) => {
+    getConfigList(node, key).splice(index, 1)
+    removeStaleRouteEdges(graph.value!, nodeId) // 删除分支、意图后，删除该出口的连线
+  }),
 } satisfies WorkflowGraphEditorContext)
 
 /** 切换连线起点时重选出口：条件节点默认第一个未连线的出口 */
 watch(() => connectForm.source, () => {
   const node = connectSourceNode.value
-  connectForm.sourceHandle = node?.type === AiWorkflowNodeTypeEnum.CONDITION && graph.value
-    ? getFreeConditionHandle(graph.value, node)
+  connectForm.sourceHandle = node && isWorkflowRouteNode(node.type) && graph.value
+    ? getFreeRouteHandle(graph.value, node)
     : undefined
 })
 
@@ -315,7 +367,7 @@ watch(() => props.modelValue, (value) => {
   }
 }, { immediate: true })
 
-/** 结构编辑后回传；序列化结果不变时不回传，避免改写未编辑的 JSON */
+/** 结构编辑后回传并记录一步撤销；序列化结果不变时不回传，避免改写未编辑的 JSON */
 watch(graph, (value) => {
   if (!value || props.readonly) {
     return
@@ -324,6 +376,7 @@ watch(graph, (value) => {
   if (text === baseline) {
     return
   }
+  recordHistory()
   baseline = text
   lastEmitted = text
   emit('update:modelValue', text)
@@ -371,6 +424,19 @@ onMounted(async () => {
             添加节点
           </wd-button>
         </view>
+      </view>
+
+      <!-- 工具栏：撤销、重做、自动排版 -->
+      <view v-if="!readonly && !legacy" class="mb-16rpx flex items-center gap-16rpx">
+        <wd-button size="small" variant="plain" icon="undo" :disabled="!canUndo" @click="handleUndo">
+          撤销
+        </wd-button>
+        <wd-button size="small" variant="plain" icon="redo" :disabled="!canRedo" @click="handleRedo">
+          重做
+        </wd-button>
+        <wd-button size="small" variant="plain" icon="layout" :disabled="nodeCount === 0" @click="handleLayout">
+          自动排版
+        </wd-button>
       </view>
 
       <view v-if="nodeCount === 0" class="rounded-12rpx bg-white py-48rpx text-center text-26rpx text-[#999]">
@@ -435,6 +501,12 @@ onMounted(async () => {
 
         <!-- 节点操作 -->
         <view v-if="!readonly && !legacy" class="mt-16rpx flex flex-wrap justify-end gap-16rpx">
+          <wd-button v-if="isDebuggable(item.node)" size="small" variant="plain" @click.stop="emit('debugNode', item.node.id)">
+            试跑
+          </wd-button>
+          <wd-button v-if="isGraphNodeDuplicable(item.node.type)" size="small" variant="plain" @click.stop="handleDuplicateNode(item.node)">
+            副本
+          </wd-button>
           <wd-button v-if="item.node.type === AiWorkflowNodeTypeEnum.LOOP" size="small" variant="plain" @click.stop="openAddNode(undefined, item.node)">
             添加循环体节点
           </wd-button>
@@ -473,12 +545,12 @@ onMounted(async () => {
       </view>
     </template>
 
-    <!-- 选择节点类型 -->
-    <wd-action-sheet
+    <!-- 节点库 -->
+    <GraphNodeLibrary
       v-model="addVisible"
-      :title="addLoopId ? `添加到「${getNodeTitle(addLoopId)}」循环体` : addAnchorId ? `接在「${getNodeTitle(addAnchorId)}」之后` : '添加节点'"
-      :actions="nodeTypeActions"
-      cancel-text="取消"
+      :title="addTitle"
+      :extra-types="missingNodeTypes"
+      :exclude-types="addLoopId ? [AiWorkflowNodeTypeEnum.LOOP] : []"
       @select="handleAddNode"
     />
 
@@ -499,17 +571,17 @@ onMounted(async () => {
           <wd-cell-group border>
             <yd-form-picker v-model="connectForm.source" label="起点节点" :columns="sourceColumns" filterable placeholder="请选择起点" />
             <yd-form-picker
-              v-if="connectSourceNode?.type === AiWorkflowNodeTypeEnum.CONDITION"
+              v-if="isWorkflowRouteNode(connectSourceNode?.type)"
               v-model="connectForm.sourceHandle"
               label="出口"
               :columns="handleColumns"
-              placeholder="请选择条件分支的出口"
+              :placeholder="`请选择${getNodeTypeTitle(connectSourceNode?.type)}的出口`"
             />
             <yd-form-picker v-model="connectForm.target" label="终点节点" :columns="targetColumns" filterable placeholder="请选择终点" />
           </wd-cell-group>
         </view>
         <view class="mt-12rpx text-22rpx text-[#999] leading-34rpx">
-          开始节点不能作为终点，结束节点不能作为起点；循环体内外节点不能直连，条件分支每个出口只能连一条线
+          开始节点不能作为终点，结束节点不能作为起点；循环体内外节点不能直连，条件分支、意图识别的每个出口只能连一条线
         </view>
         <view class="mt-24rpx">
           <wd-button block type="primary" @click="handleConnect">

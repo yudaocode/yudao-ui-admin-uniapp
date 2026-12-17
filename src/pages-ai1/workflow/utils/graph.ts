@@ -12,7 +12,7 @@ import {
  *
  * 1. 节点 type 见 AiWorkflowNodeTypeEnum，配置放在 data.config，自定义名称放在 data.name；循环体内的节点用 parentNode 指向所在循环
  * 2. 引用格式为 {{节点编号.字段}}；开始节点的字段为参数名，模板节点的字段为 output
- * 3. 条件节点的出边用 sourceHandle 区分出口：case:<分支编号> 或 default
+ * 3. 条件分支、意图识别的出边用 sourceHandle 区分出口：case:<分支编号 / 意图编号> 或 default
  * 4. 所有修改都在解析后的原对象上就地进行，未识别的字段（width、height、viewport 等）原样保留
  */
 
@@ -75,35 +75,122 @@ export const WORKFLOW_NODE_TYPE_LABELS: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.VIDEO]: '生成视频',
   [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
   [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
+  [AiWorkflowNodeTypeEnum.MCP]: 'MCP 调用',
+  [AiWorkflowNodeTypeEnum.TOOL]: '工具执行',
+  [AiWorkflowNodeTypeEnum.INTENT]: '意图识别',
+  [AiWorkflowNodeTypeEnum.CHANNEL]: '渠道消息',
   [AiWorkflowNodeTypeEnum.END]: '结束',
 } // 节点类型的名称
 
-export const WORKFLOW_ADDABLE_NODE_TYPES: string[] = [
-  AiWorkflowNodeTypeEnum.LLM,
-  AiWorkflowNodeTypeEnum.KNOWLEDGE,
-  AiWorkflowNodeTypeEnum.CONDITION,
-  AiWorkflowNodeTypeEnum.TEMPLATE,
-  AiWorkflowNodeTypeEnum.AGENT,
-  AiWorkflowNodeTypeEnum.SEARCH,
-  AiWorkflowNodeTypeEnum.IMAGE,
-  AiWorkflowNodeTypeEnum.VIDEO,
-  AiWorkflowNodeTypeEnum.MUSIC,
-  AiWorkflowNodeTypeEnum.SPEECH,
-  AiWorkflowNodeTypeEnum.ASR,
-  AiWorkflowNodeTypeEnum.OCR,
-  AiWorkflowNodeTypeEnum.MINDMAP,
-  AiWorkflowNodeTypeEnum.LOOP,
-  AiWorkflowNodeTypeEnum.CONFIRM,
-  AiWorkflowNodeTypeEnum.HTTP,
-  AiWorkflowNodeTypeEnum.CODE,
-] // 可添加、删除的节点，按此顺序列出；开始、结束节点固定各一个
+export const WORKFLOW_NODE_DESCRIPTIONS: Record<string, string> = {
+  [AiWorkflowNodeTypeEnum.START]: '工作流的入口，定义运行时填写的参数',
+  [AiWorkflowNodeTypeEnum.END]: '工作流的出口，定义最终输出',
+  [AiWorkflowNodeTypeEnum.TEMPLATE]: '把上游节点的输出拼成一段文本',
+  [AiWorkflowNodeTypeEnum.LLM]: '调用对话模型生成文本，可以要求按 JSON Schema 输出',
+  [AiWorkflowNodeTypeEnum.AGENT]: '调用一个智能体完成任务，智能体可以使用自己的工具与知识库',
+  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '从知识库检索与问题相关的片段',
+  [AiWorkflowNodeTypeEnum.INTENT]: '由模型判断内容属于哪个意图，走对应的出口',
+  [AiWorkflowNodeTypeEnum.SEARCH]: '联网搜索，返回结果列表',
+  [AiWorkflowNodeTypeEnum.CONDITION]: '按条件走不同的出口',
+  [AiWorkflowNodeTypeEnum.LOOP]: '对列表里的每一项执行一遍循环体内的节点',
+  [AiWorkflowNodeTypeEnum.CONFIRM]: '暂停运行，等待人工确认或填写表单后继续',
+  [AiWorkflowNodeTypeEnum.HTTP]: '请求一个 HTTP 接口',
+  [AiWorkflowNodeTypeEnum.CODE]: '执行一段 JavaScript 代码处理数据',
+  [AiWorkflowNodeTypeEnum.MCP]: '直接调用 MCP 服务的一个工具，不经过模型',
+  [AiWorkflowNodeTypeEnum.TOOL]: '直接执行工具管理里的一个工具，不经过模型',
+  [AiWorkflowNodeTypeEnum.CHANNEL]: '往飞书、钉钉、企业微信、邮件等消息渠道推送一条消息',
+  [AiWorkflowNodeTypeEnum.IMAGE]: '按提示词生成图片',
+  [AiWorkflowNodeTypeEnum.OCR]: '识别图片、文档里的文字',
+  [AiWorkflowNodeTypeEnum.ASR]: '把语音转成文字',
+  [AiWorkflowNodeTypeEnum.SPEECH]: '把文字合成语音',
+  [AiWorkflowNodeTypeEnum.VIDEO]: '按提示词生成视频',
+  [AiWorkflowNodeTypeEnum.MUSIC]: '按提示词生成音乐',
+  [AiWorkflowNodeTypeEnum.MINDMAP]: '把内容整理成思维导图',
+} // 节点类型的一句话说明，节点库里展示
+
+/** 节点库的分组：按此顺序展示 */
+export interface WorkflowNodeGroup {
+  key: string
+  label: string
+  types: string[] // 组内可添加的节点类型
+}
+
+export const WORKFLOW_NODE_GROUPS: WorkflowNodeGroup[] = [
+  { key: 'basic', label: '基础', types: [AiWorkflowNodeTypeEnum.TEMPLATE] },
+  {
+    key: 'ai',
+    label: 'AI',
+    types: [
+      AiWorkflowNodeTypeEnum.LLM,
+      AiWorkflowNodeTypeEnum.AGENT,
+      AiWorkflowNodeTypeEnum.KNOWLEDGE,
+      AiWorkflowNodeTypeEnum.INTENT,
+      AiWorkflowNodeTypeEnum.SEARCH,
+    ],
+  },
+  {
+    key: 'logic',
+    label: '逻辑',
+    types: [AiWorkflowNodeTypeEnum.CONDITION, AiWorkflowNodeTypeEnum.LOOP, AiWorkflowNodeTypeEnum.CONFIRM],
+  },
+  {
+    key: 'integration',
+    label: '集成',
+    types: [
+      AiWorkflowNodeTypeEnum.HTTP,
+      AiWorkflowNodeTypeEnum.CODE,
+      AiWorkflowNodeTypeEnum.MCP,
+      AiWorkflowNodeTypeEnum.TOOL,
+      AiWorkflowNodeTypeEnum.CHANNEL,
+    ],
+  },
+  {
+    key: 'media',
+    label: '多模态',
+    types: [
+      AiWorkflowNodeTypeEnum.IMAGE,
+      AiWorkflowNodeTypeEnum.OCR,
+      AiWorkflowNodeTypeEnum.ASR,
+      AiWorkflowNodeTypeEnum.SPEECH,
+      AiWorkflowNodeTypeEnum.VIDEO,
+      AiWorkflowNodeTypeEnum.MUSIC,
+      AiWorkflowNodeTypeEnum.MINDMAP,
+    ],
+  },
+] // 节点库分组；开始、结束节点固定各一个，不在其中
+
+export const WORKFLOW_ADDABLE_NODE_TYPES: string[] = WORKFLOW_NODE_GROUPS.flatMap(group => group.types) // 可添加、删除的节点
 
 export const WORKFLOW_FORM_NODE_TYPES: string[] = [
   AiWorkflowNodeTypeEnum.START,
   AiWorkflowNodeTypeEnum.TEMPLATE,
   AiWorkflowNodeTypeEnum.LLM,
+  AiWorkflowNodeTypeEnum.INTENT,
+  AiWorkflowNodeTypeEnum.MCP,
+  AiWorkflowNodeTypeEnum.TOOL,
+  AiWorkflowNodeTypeEnum.CHANNEL,
   AiWorkflowNodeTypeEnum.END,
 ] // 移动端提供表单的节点；其余节点通过配置 JSON 编辑
+
+export const WORKFLOW_TOOL_TIMEOUTS: Record<string, { default: number, max: number }> = {
+  [AiWorkflowNodeTypeEnum.MCP]: { default: 60, max: 120 },
+  [AiWorkflowNodeTypeEnum.TOOL]: { default: 30, max: 60 },
+  [AiWorkflowNodeTypeEnum.CHANNEL]: { default: 30, max: 60 },
+} // MCP 调用、工具执行、渠道消息的超时秒数：不填用默认值，最大值对应后端校验
+
+export const WORKFLOW_DEBUG_UNSUPPORTED_NODE_TYPES: string[] = [
+  AiWorkflowNodeTypeEnum.START,
+  AiWorkflowNodeTypeEnum.LOOP,
+  AiWorkflowNodeTypeEnum.CONFIRM,
+] // 不支持单节点试跑：开始节点没有执行逻辑，循环、人工确认依赖整次运行
+
+export const WORKFLOW_INTENT_MAX_COUNT = 20 // 意图个数上限，对应后端 AiWorkflowRunGraphValidator.INTENT_MAX_COUNT
+
+export const WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA = JSON.stringify({
+  type: 'object',
+  properties: { result: { type: 'string', description: '结果' } },
+  required: ['result'],
+}, null, 2) // 结构化输出默认的 JSON Schema
 
 export const WORKFLOW_TEMPLATE_OUTPUT_KEY = 'output' // 模板节点的输出字段，对应后端 AiWorkflowGraphParser.OUTPUT_TEMPLATE
 
@@ -131,7 +218,11 @@ const WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS: Record<string, string[]> = {
   [AiWorkflowNodeTypeEnum.VIDEO]: ['url', 'videoId', 'duration'],
   [AiWorkflowNodeTypeEnum.MUSIC]: ['url', 'urls', 'musicId', 'musicIds', 'title', 'coverUrl', 'duration'],
   [AiWorkflowNodeTypeEnum.MINDMAP]: ['text', 'mindMapId', 'usage.totalTokens'],
-} // 固定输出的节点可被引用的字段；JS 代码、循环、人工确认的字段由配置决定
+  [AiWorkflowNodeTypeEnum.MCP]: ['text', 'json'],
+  [AiWorkflowNodeTypeEnum.TOOL]: ['text', 'json'],
+  [AiWorkflowNodeTypeEnum.INTENT]: ['branch', 'intent', 'reason'],
+  [AiWorkflowNodeTypeEnum.CHANNEL]: ['success'],
+} // 固定输出的节点可被引用的字段；JS 代码、循环、人工确认的字段由配置决定，大模型、Agent 开启结构化输出时另有 structured.<属性>
 
 const WORKFLOW_CODE_DEFAULT = 'function main(input) {\n  // input 为输入变量组成的对象，返回对象的字段即节点输出\n  return { result: input.text }\n}' // JS 代码节点默认的代码
 
@@ -276,9 +367,83 @@ export function createWorkflowNodeConfig(type: string): Record<string, any> {
       return { modelId: undefined, generateMode: AiMusicGenerateModeEnum.INSPIRATION, prompt: '', makeInstrumental: false }
     case AiWorkflowNodeTypeEnum.MINDMAP:
       return { modelId: undefined, prompt: '' }
+    case AiWorkflowNodeTypeEnum.MCP:
+      return { mcpId: undefined, toolName: undefined, arguments: [] }
+    case AiWorkflowNodeTypeEnum.TOOL:
+      return { toolId: undefined, arguments: [] }
+    case AiWorkflowNodeTypeEnum.INTENT:
+      return { modelId: undefined, query: '', instruction: '', intents: [{ id: 'intent_1', name: '', description: '' }] }
+    case AiWorkflowNodeTypeEnum.CHANNEL:
+      return { channelId: undefined, title: '', content: '' }
     default:
       return {}
   }
+}
+
+/** 生成意图编号：intent_N，N 取当前最大值 + 1 */
+export function nextWorkflowIntentId(intents: Array<{ id?: string }>) {
+  return nextSequenceId('intent', intents.map(item => String(item?.id ?? '')))
+}
+
+/** 解析结构化输出的 JSON Schema；不是 JSON 对象时返回 undefined */
+function parseStructuredSchema(schema?: string): Record<string, any> | undefined {
+  try {
+    const result = JSON.parse(schema || '')
+    return result && typeof result === 'object' && !Array.isArray(result) ? result : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** 校验结构化输出的 JSON Schema，规则对应后端 AiWorkflowStructuredOutputUtils#validateSchema；通过时返回 undefined */
+export function validateWorkflowStructuredSchema(schema?: string): string | undefined {
+  if (!schema?.trim()) {
+    return 'JSON Schema 不能为空'
+  }
+  const schemaObj = parseStructuredSchema(schema)
+  if (!schemaObj) {
+    return 'JSON Schema 不是合法的 JSON 对象'
+  }
+  if (schemaObj.type !== 'object') {
+    return 'JSON Schema 顶层的 type 必须是 object'
+  }
+  const properties = schemaObj.properties
+  if (!properties || typeof properties !== 'object' || Object.keys(properties).length === 0) {
+    return 'JSON Schema 的 properties 至少需要一个属性'
+  }
+  const missing = (Array.isArray(schemaObj.required) ? schemaObj.required : []).find((name: string) => !(name in properties))
+  return missing === undefined ? undefined : `JSON Schema 的 required 里的属性(${missing})没有在 properties 定义`
+}
+
+/** 解析工具入参 JSON Schema 的第一层属性，用于 MCP 调用、工具执行节点生成入参 */
+export function getWorkflowSchemaArguments(inputSchema?: string | Record<string, any>): Array<{ name: string, type?: string, description?: string, required: boolean }> {
+  let schema: Record<string, any> | undefined
+  try {
+    schema = typeof inputSchema === 'string' ? JSON.parse(inputSchema || '{}') : inputSchema
+  } catch {
+    schema = undefined
+  }
+  const properties = schema?.properties
+  if (!properties || typeof properties !== 'object') {
+    return []
+  }
+  const required: string[] = Array.isArray(schema?.required) ? schema.required : []
+  return Object.keys(properties).map(name => ({
+    name,
+    type: typeof properties[name]?.type === 'string' ? properties[name].type : undefined,
+    description: properties[name]?.description,
+    required: required.includes(name),
+  }))
+}
+
+/** 大模型、Agent 开启结构化输出时可引用的字段：structured.<Schema 的第一层属性> */
+function getStructuredOutputFields(config?: Record<string, any>): string[] {
+  const structuredOutput = config?.structuredOutput
+  if (!structuredOutput?.enabled) {
+    return []
+  }
+  const properties = parseStructuredSchema(structuredOutput.schema)?.properties
+  return properties && typeof properties === 'object' ? Object.keys(properties).map(name => `structured.${name}`) : []
 }
 
 /**
@@ -324,25 +489,77 @@ export function addGraphNode(graph: WorkflowGraph, node: WorkflowGraphNode) {
   graph.nodes.push(node)
 }
 
-/** 条件节点的出口：各分支 + 默认 */
-export function getConditionHandles(node?: WorkflowGraphNode) {
-  const cases = node?.data?.config?.cases
-  return [
-    ...(Array.isArray(cases) ? cases : []).map((item: { id?: string }, index: number) => ({
-      label: `分支 ${index + 1}（${item?.id}）`,
-      value: `case:${item?.id}`,
-    })),
-    { label: '默认', value: WORKFLOW_CONDITION_DEFAULT_HANDLE },
-  ]
+/** 是否可创建副本：开始、结束、循环不能复制 */
+export function isGraphNodeDuplicable(type?: string) {
+  return !!type && type !== AiWorkflowNodeTypeEnum.START && type !== AiWorkflowNodeTypeEnum.END && type !== AiWorkflowNodeTypeEnum.LOOP
 }
 
-/** 获取出口名称：条件节点的分支、默认出口 */
+/** 创建副本：复制名称与配置，放在原节点右下方、同一循环体内，不复制连线 */
+export function duplicateGraphNode(graph: WorkflowGraph, source: WorkflowGraphNode): WorkflowGraphNode {
+  const node: WorkflowGraphNode = {
+    id: nextSequenceId(source.type, (graph.nodes || []).map(item => item.id)),
+    type: source.type,
+    position: { x: (source.position?.x ?? 0) + 40, y: (source.position?.y ?? 0) + 40 },
+    data: JSON.parse(JSON.stringify({
+      ...(typeof source.data?.name === 'string' && source.data.name.trim() ? { name: source.data.name.trim() } : {}),
+      config: source.data?.config ?? {},
+    })),
+  }
+  if (source.parentNode) {
+    node.parentNode = source.parentNode
+  }
+  addGraphNode(graph, node)
+  return node
+}
+
+/** 是否按出口路由的节点：条件分支、意图识别，每个出口只能连一条线，对应后端 AiWorkflowRunGraph#isRouteNode */
+export function isWorkflowRouteNode(type?: string) {
+  return type === AiWorkflowNodeTypeEnum.CONDITION || type === AiWorkflowNodeTypeEnum.INTENT
+}
+
+/** 路由节点的出口：条件分支为各分支 + 默认，意图识别为各意图 + 其它意图；其它节点为空 */
+export function getRouteHandles(node?: WorkflowGraphNode) {
+  const config = node?.data?.config
+  if (node?.type === AiWorkflowNodeTypeEnum.CONDITION) {
+    const cases = Array.isArray(config?.cases) ? config.cases : []
+    return [
+      ...cases.map((item: { id?: string }, index: number) => ({
+        label: `分支 ${index + 1}（${item?.id}）`,
+        value: `case:${item?.id}`,
+      })),
+      { label: '默认', value: WORKFLOW_CONDITION_DEFAULT_HANDLE },
+    ]
+  }
+  if (node?.type === AiWorkflowNodeTypeEnum.INTENT) {
+    const intents = Array.isArray(config?.intents) ? config.intents : []
+    return [
+      ...intents.map((item: { id?: string, name?: string }, index: number) => ({
+        label: (typeof item?.name === 'string' && item.name.trim()) || `意图 ${index + 1}`,
+        value: `case:${item?.id}`,
+      })),
+      { label: '其它意图', value: WORKFLOW_CONDITION_DEFAULT_HANDLE },
+    ]
+  }
+  return []
+}
+
+/** 删除路由节点已不存在的出口上的连线：删除分支、意图后调用 */
+export function removeStaleRouteEdges(graph: WorkflowGraph, nodeId: string) {
+  const node = findGraphNode(graph, nodeId)
+  if (!node || !isWorkflowRouteNode(node.type) || !graph.edges) {
+    return
+  }
+  const handles = new Set(getRouteHandles(node).map(item => item.value))
+  graph.edges = graph.edges.filter(edge => edge.source !== nodeId || !edge.sourceHandle || handles.has(edge.sourceHandle))
+}
+
+/** 获取出口名称：条件分支、意图识别的出口 */
 export function getGraphHandleLabel(graph: WorkflowGraph, edge: WorkflowGraphEdge) {
   if (!edge.sourceHandle) {
     return ''
   }
   const source = findGraphNode(graph, edge.source)
-  return getConditionHandles(source).find(item => item.value === edge.sourceHandle)?.label || edge.sourceHandle
+  return getRouteHandles(source).find(item => item.value === edge.sourceHandle)?.label || edge.sourceHandle
 }
 
 /** 校验连线；返回空字符串表示可以连接。只做明确非法的提前拦截，分叉、汇合等由后端完整校验 */
@@ -365,12 +582,13 @@ export function validateGraphEdge(graph: WorkflowGraph, sourceId: string, target
     return '循环体内的节点只能与同一循环内的节点连线'
   }
   const edges = graph.edges || []
-  if (source.type === AiWorkflowNodeTypeEnum.CONDITION) {
+  if (isWorkflowRouteNode(source.type)) {
+    const name = getNodeTypeTitle(source.type)
     if (!sourceHandle) {
-      return '请选择条件分支的出口'
+      return `请选择${name}的出口`
     }
     return edges.some(edge => edge.source === sourceId && edge.sourceHandle === sourceHandle)
-      ? '条件分支的每个出口只能连一条线'
+      ? `${name}的每个出口只能连一条线`
       : ''
   }
   return edges.some(edge => edge.source === sourceId && edge.target === targetId && !edge.sourceHandle)
@@ -393,17 +611,17 @@ export function addGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: s
     source: sourceId,
     target: targetId,
   }
-  if (source?.type === AiWorkflowNodeTypeEnum.CONDITION && sourceHandle) {
+  if (isWorkflowRouteNode(source?.type) && sourceHandle) {
     edge.sourceHandle = sourceHandle
   }
   graph.edges.push(edge)
   return ''
 }
 
-/** 条件节点第一个未连线的出口；全部已连线时返回空 */
-export function getFreeConditionHandle(graph: WorkflowGraph, node: WorkflowGraphNode) {
+/** 路由节点第一个未连线的出口；全部已连线时返回空 */
+export function getFreeRouteHandle(graph: WorkflowGraph, node: WorkflowGraphNode) {
   const used = new Set((graph.edges || []).filter(edge => edge.source === node.id).map(edge => edge.sourceHandle))
-  return getConditionHandles(node).find(item => !used.has(item.value))?.value
+  return getRouteHandles(node).find(item => !used.has(item.value))?.value
 }
 
 /** 删除连线 */
@@ -516,6 +734,9 @@ function getNodeOutputFields(node: WorkflowGraphNode, insideLoop: boolean): stri
       return insideLoop ? WORKFLOW_LOOP_ITEM_FIELDS : [...getNames(config.outputs), 'count']
     case AiWorkflowNodeTypeEnum.CONFIRM:
       return [...getNames(config.fields), 'confirmUserId', 'confirmTime']
+    case AiWorkflowNodeTypeEnum.LLM:
+    case AiWorkflowNodeTypeEnum.AGENT:
+      return [...WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS[node.type], ...getStructuredOutputFields(config)]
     default:
       return WORKFLOW_EXTRA_NODE_OUTPUT_FIELDS[node.type] || []
   }
@@ -590,11 +811,22 @@ export function getGraphNodeSummary(node: WorkflowGraphNode): string[] {
       return [names.length > 0 ? `输出：${names.join('、')}` : '未配置输出']
     }
     case AiWorkflowNodeTypeEnum.LLM:
-      return [config.userPrompt ? `提示词：${text(config.userPrompt)}` : '未填写用户提示词']
+      return [
+        config.userPrompt ? `提示词：${text(config.userPrompt)}` : '未填写用户提示词',
+        ...(config.structuredOutput?.enabled ? ['结构化输出：已开启'] : []),
+      ]
     case AiWorkflowNodeTypeEnum.CONDITION:
       return [`${Array.isArray(config.cases) ? config.cases.length : 0} 个分支 + 默认`]
+    case AiWorkflowNodeTypeEnum.INTENT:
+      return [`${Array.isArray(config.intents) ? config.intents.length : 0} 个意图 + 其它意图`]
     case AiWorkflowNodeTypeEnum.HTTP:
       return [`${config.method || 'GET'} ${config.url || '未填写 URL'}`]
+    case AiWorkflowNodeTypeEnum.MCP:
+      return [config.mcpId ? `MCP #${config.mcpId}：${config.toolName || '未选择工具'}` : '未选择 MCP 服务']
+    case AiWorkflowNodeTypeEnum.TOOL:
+      return [config.toolId ? `工具 #${config.toolId}` : '未选择工具']
+    case AiWorkflowNodeTypeEnum.CHANNEL:
+      return [config.channelId ? `渠道 #${config.channelId}：${text(config.title || config.content || '未填写内容')}` : '未选择消息渠道']
     default:
       return WORKFLOW_FORM_NODE_TYPES.includes(node.type) ? [] : ['配置请在 JSON 中编辑']
   }
@@ -641,9 +873,67 @@ export function validateWorkflowGraph(graph?: WorkflowGraph): string | undefined
       if (outputs.some(item => !String(item?.name ?? '').trim())) {
         return '结束节点的输出名称不能为空'
       }
+    } else {
+      const error = validateWorkflowExtraNode(node, config)
+      if (error) {
+        return error
+      }
     }
   }
   return undefined
+}
+
+/** 结构化输出、MCP 调用、工具执行、意图识别、渠道消息的保存前校验：只校验必填 */
+function validateWorkflowExtraNode(node: WorkflowGraphNode, config: Record<string, any>): string | undefined {
+  const label = `${getNodeTypeTitle(node.type)}节点(${node.id})`
+  if (node.type === AiWorkflowNodeTypeEnum.LLM || node.type === AiWorkflowNodeTypeEnum.AGENT) {
+    if (config.structuredOutput?.enabled) {
+      const error = validateWorkflowStructuredSchema(config.structuredOutput.schema)
+      return error ? `${label}结构化输出的 ${error}` : undefined
+    }
+    return undefined
+  }
+  if (node.type === AiWorkflowNodeTypeEnum.MCP) {
+    if (!config.mcpId) {
+      return `${label}未选择 MCP 服务`
+    }
+    if (!config.toolName) {
+      return `${label}未选择工具`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.TOOL) {
+    if (!config.toolId) {
+      return `${label}未选择工具`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.CHANNEL) {
+    if (!config.channelId) {
+      return `${label}未选择消息渠道`
+    }
+    if (!String(config.content ?? '').trim()) {
+      return `${label}的消息内容不能为空`
+    }
+  } else if (node.type === AiWorkflowNodeTypeEnum.INTENT) {
+    if (!config.modelId) {
+      return `${label}未选择模型`
+    }
+    if (!String(config.query ?? '').trim()) {
+      return `${label}的识别内容不能为空`
+    }
+    const names = getNames(config.intents)
+    const intents = Array.isArray(config.intents) ? config.intents : []
+    if (intents.length === 0) {
+      return `${label}至少需要一个意图`
+    }
+    if (names.length !== intents.length) {
+      return `${label}存在未填写名称的意图`
+    }
+    if (new Set(names).size !== names.length) {
+      return `${label}的意图名称不能重复`
+    }
+  } else {
+    return undefined
+  }
+  const args = Array.isArray(config.arguments) ? config.arguments : []
+  return getNames(args).length !== args.length ? `${label}存在未填写名称的入参` : undefined
 }
 
 /** 结构化编辑上下文：由 graph-editor 提供，子组件只通过它修改图 */

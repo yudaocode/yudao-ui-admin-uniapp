@@ -5,20 +5,23 @@ import type { AiWorkflowRespVO } from '@/api/ai1/workflow'
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
-import { deleteWorkflow, getWorkflow } from '@/api/ai1/workflow'
+import { deleteWorkflow, getWorkflow, updateWorkflowPublicStatus } from '@/api/ai1/workflow'
 import { useAccess } from '@/hooks/useAccess'
+import { isWorkflowRunnable } from '@/pages-ai1/workflow/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatJson } from '@/utils/format'
+import { parseId } from '@/utils/id'
 
 import GraphEditor from '../components/graph-editor.vue'
-import TestForm from '../components/test-form.vue'
+import VersionRunForm from '../components/version-run-form.vue'
 
 const props = defineProps<{
   id?: number | any
+  scene?: string // manager：控制台查看，版本只读，可下架；默认为「我的」
 }>()
 
 definePage({
@@ -33,49 +36,143 @@ const toast = useToast()
 const dialog = useDialog()
 const detailData = ref<AiWorkflowRespVO>()
 const deleting = ref(false)
-const testVisible = ref(false)
+const runVisible = ref(false)
+const moreVisible = ref(false)
+
+const isManager = computed(() => props.scene === 'manager')
+const moreActions = computed(() => {
+  const data = detailData.value
+  if (!data) {
+    return []
+  }
+  const actions: Array<{ name: string, key: string, color?: string, disabled?: boolean }> = []
+  if (hasAccessByCodes(['ai1:workflow:query', 'ai1:workflow:manage'])) {
+    actions.push({ name: '运行记录', key: 'records' }, { name: '版本', key: 'version' })
+  }
+  // 控制台只保留查询与下架
+  if (isManager.value) {
+    if (data.publicStatus) {
+      actions.push({ name: '下架', key: 'private', color: '#f5222d' })
+    }
+    return actions
+  }
+  if (hasAccessByCodes(['ai1:workflow:create'])) {
+    actions.push({ name: '复制', key: 'copy' })
+  }
+  if (hasAccessByCodes(['ai1:workflow:update'])) {
+    actions.push(data.publicStatus
+      ? { name: '取消公开', key: 'private' }
+      : { name: '公开到广场', key: 'public', disabled: !data.version })
+  }
+  if (hasAccessByCodes(['ai1:workflow:delete'])) {
+    actions.push({ name: '删除', key: 'delete', color: '#f5222d' })
+  }
+  return actions
+}) // 「更多」操作
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus('/pages-ai1/workflow/manager/index')
+  navigateBackPlus(isManager.value ? '/pages-ai1/workflow/manager/index' : '/pages-ai1/workflow/index')
 }
 
 /** 加载工作流详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
     return
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await getWorkflow(props.id)
+    detailData.value = await getWorkflow(id)
   } finally {
     toast.close()
   }
 }
 
-/** 编辑工作流 */
+/** 设计工作流 */
 function handleEdit() {
-  uni.navigateTo({
-    url: `/pages-ai1/workflow/form/index?id=${props.id}`,
-  })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-ai1/workflow/form/index?id=${id}` })
+}
+
+/** 选择「更多」操作 */
+function handleMoreSelect({ item }: { item: { key: string } }) {
+  const data = detailData.value
+  if (!data) {
+    return
+  }
+  switch (item.key) {
+    case 'records':
+      uni.navigateTo({ url: `/pages-ai1/workflow/run/index?workflowId=${data.id}&name=${encodeURIComponent(data.name)}` })
+      break
+    case 'version': {
+      const query = [
+        `workflowId=${data.id}`,
+        `name=${encodeURIComponent(data.name)}`,
+        data.version ? `onlineVersion=${data.version}` : '',
+        isManager.value ? '' : 'restorable=1',
+      ].filter(Boolean).join('&')
+      uni.navigateTo({ url: `/pages-ai1/workflow/version/index?${query}` })
+      break
+    }
+    case 'copy':
+      uni.navigateTo({ url: `/pages-ai1/workflow/form/index?copyId=${data.id}` })
+      break
+    case 'public':
+      handlePublicStatus(true)
+      break
+    case 'private':
+      handlePublicStatus(false)
+      break
+    case 'delete':
+      handleDelete()
+      break
+  }
+}
+
+/** 公开到广场、取消公开；控制台为下架 */
+async function handlePublicStatus(publicStatus: boolean) {
+  const data = detailData.value
+  if (!data) {
+    return
+  }
+  let msg = publicStatus
+    ? `确认把工作流【${data.name}】公开到广场吗？公开后同租户用户可以运行、复制它的线上版本。`
+    : `确认取消公开工作流【${data.name}】吗？取消后其他用户不能再运行、复制。`
+  if (isManager.value) {
+    msg = `确认把工作流【${data.name}】从广场下架吗？下架后其他用户不能再运行、复制，所有者可以重新公开。`
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg })
+  } catch {
+    return
+  }
+  await updateWorkflowPublicStatus(data.id, publicStatus)
+  toast.success(isManager.value ? '已下架' : publicStatus ? '已公开到广场' : '已取消公开')
+  uni.$emit('ai1:workflow:reload')
+  await getDetail()
 }
 
 /** 删除工作流 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
     await dialog.confirm({
       title: '提示',
-      msg: '确定要删除该工作流吗？',
+      msg: `是否确认删除工作流【${detailData.value?.name}】？`,
     })
   } catch {
     return
   }
   deleting.value = true
   try {
-    await deleteWorkflow(props.id)
+    await deleteWorkflow(id)
     toast.success('删除成功')
     uni.$emit('ai1:workflow:reload')
     delay(handleBack)
@@ -118,7 +215,7 @@ onUnload(() => {
     />
 
     <!-- 详情内容 -->
-    <view>
+    <view class="pb-160rpx">
       <wd-cell-group border>
         <wd-cell title="编号" :value="detailData?.id" />
         <wd-cell title="流程标识" :value="detailData?.code" />
@@ -126,6 +223,22 @@ onUnload(() => {
         <wd-cell title="状态">
           <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
         </wd-cell>
+        <wd-cell title="发布状态">
+          <view v-if="detailData" class="flex flex-wrap justify-end gap-8rpx">
+            <wd-tag v-if="detailData.version" type="success" variant="light">
+              已发布 v{{ detailData.version }}
+            </wd-tag>
+            <wd-tag v-else variant="light">
+              未发布
+            </wd-tag>
+            <wd-tag v-if="detailData.version && detailData.draftChanged" type="warning" variant="light">
+              草稿有未发布修改
+            </wd-tag>
+          </view>
+        </wd-cell>
+        <wd-cell title="公开状态" :value="detailData ? (detailData.publicStatus ? '已公开' : '未公开') : ''" />
+        <wd-cell v-if="isManager" title="所属用户" :value="detailData?.userNickname || detailData?.userId" />
+        <wd-cell title="节点 / 连线" :value="detailData ? `${detailData.nodeCount ?? 0} / ${detailData.edgeCount ?? 0}` : ''" />
         <wd-cell title="备注" :value="detailData?.remark" />
         <wd-cell title="编排概览" />
         <view class="bg-[#f5f6f7]">
@@ -137,6 +250,7 @@ onUnload(() => {
           </view>
         </wd-cell>
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData?.updateTime)" />
       </wd-cell-group>
     </view>
 
@@ -144,39 +258,32 @@ onUnload(() => {
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
-          v-if="hasAccessByCodes(['ai1:workflow:update'])"
+          v-if="!isManager && hasAccessByCodes(['ai1:workflow:update'])"
           class="flex-1"
           type="warning"
           @click="handleEdit"
         >
-          编辑
+          设计
         </wd-button>
         <wd-button
-          v-if="hasAccessByCodes(['ai1:workflow:test'])"
+          v-if="!isManager && hasAccessByCodes(['ai1:workflow:test'])"
           class="flex-1"
           type="primary"
-          @click="testVisible = true"
+          :disabled="!isWorkflowRunnable(detailData)"
+          @click="runVisible = true"
         >
-          测试
+          运行
         </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['ai1:workflow:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
+        <wd-button class="flex-1" variant="plain" :loading="deleting" :disabled="!detailData" @click="moreVisible = true">
+          更多
         </wd-button>
       </view>
     </view>
 
-    <!-- 工作流测试 -->
-    <TestForm
-      v-model="testVisible"
-      :workflow-id="detailData?.id"
-      :name="detailData?.name"
-      :code="detailData?.code"
-    />
+    <!-- 更多操作 -->
+    <wd-action-sheet v-model="moreVisible" :actions="moreActions" cancel-text="取消" @select="handleMoreSelect" />
+
+    <!-- 正式运行 -->
+    <VersionRunForm v-model="runVisible" :workflow="detailData" />
   </view>
 </template>

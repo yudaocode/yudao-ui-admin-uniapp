@@ -7,8 +7,8 @@ import { WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_REF_PLACEHOLDER } from '@/pages-ai1
 
 const props = withDefaults(defineProps<{
   node: WorkflowGraphNode // 当前节点
-  dataKey: string // 列表所在的 data.config 字段：开始节点 parameters、结束节点 outputs
-  mode: 'start' | 'output' // 开始节点参数（参数名、必填）/ 输出（名称、值）
+  dataKey: string // 列表所在的 data.config 字段：开始节点 parameters、结束节点 outputs、MCP/工具入参 arguments
+  mode: 'start' | 'output' | 'argument' // 开始节点参数（参数名、必填）/ 输出（名称、值）/ 入参（入参名、值）
   title: string
   emptyText?: string
 }>(), {
@@ -17,6 +17,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   pickRef: [index: number] // 为第 index 项的值插入引用
 }>()
+
+const NAME_TITLES = { start: '参数名', output: '输出名', argument: '入参名' } // 名称字段的标题
 
 const editor = inject(WORKFLOW_GRAPH_EDITOR_KEY)
 const rows = computed(() => {
@@ -48,10 +50,10 @@ function setItem(index: number, field: string, value: unknown) {
     </view>
     <view v-for="(row, index) in rows" :key="index" class="mb-16rpx overflow-hidden rounded-12rpx bg-[#f7f8fa]">
       <wd-cell-group>
-        <wd-form-item :title="mode === 'start' ? '参数名' : '输出名'" title-width="170rpx">
+        <wd-form-item :title="NAME_TITLES[mode]" title-width="170rpx">
           <wd-input
             :model-value="row?.name ?? ''"
-            :placeholder="mode === 'start' ? '字母、数字、下划线、中划线' : '请输入输出名'"
+            :placeholder="mode === 'start' ? '字母、数字、下划线、中划线' : `请输入${NAME_TITLES[mode]}`"
             @update:model-value="value => setItem(index, 'name', value)"
           />
         </wd-form-item>
@@ -68,7 +70,7 @@ function setItem(index: number, field: string, value: unknown) {
         </wd-form-item>
       </wd-cell-group>
       <view class="flex justify-end gap-16rpx px-24rpx py-12rpx">
-        <wd-button v-if="mode === 'output'" size="small" variant="plain" @click="emit('pickRef', index)">
+        <wd-button v-if="mode !== 'start'" size="small" variant="plain" @click="emit('pickRef', index)">
           插入引用
         </wd-button>
         <wd-button size="small" type="danger" variant="plain" @click="editor?.removeItem(node.id, dataKey, index)">
