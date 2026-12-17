@@ -10,10 +10,12 @@ import { createCategory, getCategory, getCategoryList, updateCategory } from '@/
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
   id?: number | any
+  parentId?: string
 }>()
 
 definePage({
@@ -29,7 +31,7 @@ const formLoading = ref(false)
 const parentOptions = ref<{ id?: number, name: string }[]>([]) // 上级分类选项（顶级分类 + 一级分类）
 const formData = ref<Partial<ProductCategorySaveReqVO>>({
   id: undefined,
-  parentId: 0,
+  parentId: parseId(props.parentId) ?? 0,
   name: '',
   picUrl: '',
   sort: 0,

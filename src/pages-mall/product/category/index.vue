@@ -72,9 +72,12 @@ function handleReset() {
   handleQuery()
 }
 
-/** 新增分类 */
+/** 新增分类：在子层级新增时预填当前上级分类 */
 function handleForm() {
-  uni.navigateTo({ url: '/pages-mall/product/category/form/index' })
+  const parentId = currentParentId.value
+  uni.navigateTo({
+    url: parentId === 0 ? '/pages-mall/product/category/form/index' : `/pages-mall/product/category/form/index?parentId=${parentId}`,
+  })
 }
 
 /** 查看商品分类详情 */
