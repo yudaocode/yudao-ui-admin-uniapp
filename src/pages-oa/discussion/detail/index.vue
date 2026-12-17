@@ -162,6 +162,7 @@ const likeLoading = ref(false) // 点赞提交中
 const deleting = ref(false) // 删除状态
 const replyListRef = ref<InstanceType<typeof ReplyList>>() // 回复楼层引用
 const likePopupVisible = ref(false) // 点赞人名单弹窗状态
+let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
 const isManageScene = computed(() => props.scene === 'manage') // 是否讨论管理场景
 const isOwner = computed(() => detailData.value?.userId === parseId(userStore.userInfo?.userId)) // 是否本人发布
 const isSuperAdmin = computed(() => userStore.roles?.includes('super_admin')) // 是否为超级管理员
@@ -235,9 +236,6 @@ async function handleDelete() {
     deleting.value = false
   }
 }
-
-// TODO @AI：这种一般是放到前面，还是放在这里噢？
-let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
 
 /** 初始化 */
 onMounted(() => {

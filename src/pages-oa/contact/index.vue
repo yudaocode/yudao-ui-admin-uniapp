@@ -155,6 +155,7 @@ const pagingRef = ref<ZPagingRef<OaContactRespVO>>()
 const queryParams = ref<OaContactPageReqVO>({})
 const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
 const categoryId = ref<number | undefined>() // 当前选中的分类编号
+let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
 
 /** 返回上一页 */
 function handleBack() {
@@ -237,9 +238,6 @@ function handleDetail(item: OaContactRespVO) {
     url: `/pages-oa/contact/detail/index?id=${item.id}&scene=${scene.value}`,
   })
 }
-
-// TODO @AI：这种一般是放到前面，还是放在这里噢？
-let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
 
 /** 初始化 */
 onMounted(() => {
