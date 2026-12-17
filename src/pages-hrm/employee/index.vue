@@ -95,7 +95,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -249,6 +249,13 @@ function handleTabChange({ name }: { name: number | string }) {
   reload()
 }
 
+/** 新增员工 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-hrm/employee/form/index',
+  })
+}
+
 /** 查看员工详情 */
 function handleDetail(item: HrmEmployeeRespVO) {
   if (!item.id) {
@@ -256,13 +263,6 @@ function handleDetail(item: HrmEmployeeRespVO) {
   }
   uni.navigateTo({
     url: `/pages-hrm/employee/detail/index?id=${item.id}`,
-  })
-}
-
-/** 新增员工 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-hrm/employee/form/index',
   })
 }
 

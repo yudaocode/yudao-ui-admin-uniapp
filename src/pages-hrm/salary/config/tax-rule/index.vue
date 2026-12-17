@@ -62,7 +62,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -109,7 +109,7 @@ function reload() {
 }
 
 /** 新增计税规则 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-hrm/salary/config/tax-rule/form/index',
   })

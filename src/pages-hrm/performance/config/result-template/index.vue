@@ -53,7 +53,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -117,7 +117,7 @@ function reload() {
 }
 
 /** 新增结果模板 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-hrm/performance/config/result-template/form/index',
   })

@@ -93,7 +93,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -213,7 +213,7 @@ function handleTabChange({ index }: { index: number }) {
 }
 
 /** 新增 KPI 考核 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-hrm/performance/plan/form/index',
   })

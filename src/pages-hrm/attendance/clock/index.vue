@@ -159,7 +159,7 @@
         position="right-bottom"
         type="primary"
         :expandable="false"
-        @click="handleAdd"
+        @click="handleForm"
       />
     </template>
   </view>
@@ -325,7 +325,7 @@ function reload() {
 }
 
 /** 手工录入打卡 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-hrm/attendance/clock/form/index',
   })

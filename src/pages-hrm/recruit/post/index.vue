@@ -84,7 +84,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -191,7 +191,7 @@ function handleTabChange({ index }: { index: number }) {
 }
 
 /** 新增招聘职位 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({
     url: '/pages-hrm/recruit/post/form/index',
   })

@@ -134,7 +134,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 批量操作菜单 -->
@@ -364,7 +364,7 @@ function reload() {
 }
 
 /** 新增候选人 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({ url: '/pages-hrm/recruit/candidate/form/index' })
 }
 
