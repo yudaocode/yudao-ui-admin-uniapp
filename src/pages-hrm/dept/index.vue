@@ -80,7 +80,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
@@ -246,10 +246,11 @@ function handleReset() {
   handleQuery()
 }
 
-/** 新建部门（跳转系统部门管理） */
-function handleAdd() {
+/** 新增部门（跳转系统部门管理） */
+function handleForm() {
+  const parentId = currentParentId.value
   uni.navigateTo({
-    url: `/pages-system/dept/form/index?parentId=${currentParentId.value}`,
+    url: parentId === 0 ? '/pages-system/dept/form/index' : `/pages-system/dept/form/index?parentId=${parentId}`,
   })
 }
 
