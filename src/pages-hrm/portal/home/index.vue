@@ -58,7 +58,7 @@ import { getUnreadSalarySlipSummary } from '@/api/hrm/portal/salary/slip'
 import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
-import HomeCalendar from '@/pages-statistics/hrm/components/home-calendar.vue'
+import HomeCalendar from '@/components/hrm-calendar/home-calendar.vue'
 import EmployeeSurvey from './components/employee-survey.vue'
 
 definePage({
