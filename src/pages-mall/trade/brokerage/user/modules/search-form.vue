@@ -14,16 +14,20 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   bindUserId: undefined as string | undefined,
-  brokerageEnabled: -1 as -1 | boolean, // -1 表示全部
+  brokerageEnabled: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
+const brokerageEnabledOptions = [
+  { label: '有资格', value: true },
+  { label: '无资格', value: false },
+]
 
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.bindUserId) {
     conditions.push(`推广员:${formData.bindUserId}`)
   }
-  if (formData.brokerageEnabled !== -1) {
+  if (formData.brokerageEnabled !== undefined) {
     conditions.push(`资格:${formData.brokerageEnabled ? '有' : '无'}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -37,7 +41,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     bindUserId: formData.bindUserId ? parseId(formData.bindUserId) : undefined,
-    brokerageEnabled: formData.brokerageEnabled === -1 ? undefined : formData.brokerageEnabled,
+    brokerageEnabled: formData.brokerageEnabled,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -45,7 +49,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.bindUserId = undefined
-  formData.brokerageEnabled = -1
+  formData.brokerageEnabled = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -73,22 +77,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.bindUserId" type="number" placeholder="请输入推广员编号" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          推广资格
-        </view>
-        <wd-radio-group v-model="formData.brokerageEnabled" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio :value="true">
-            有资格
-          </wd-radio>
-          <wd-radio :value="false">
-            无资格
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.brokerageEnabled" label="推广资格" :columns="brokerageEnabledOptions" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

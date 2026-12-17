@@ -3,7 +3,7 @@ import type { ApiErrorLogPageReqVO } from '@/api/infra/api-error-log'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -19,7 +19,7 @@ const formData = reactive({
   applicationName: undefined as string | undefined,
   requestUrl: undefined as string | undefined,
   userType: undefined as number | undefined,
-  processStatus: -1, // -1 表示全部
+  processStatus: undefined as number | undefined,
   exceptionTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
@@ -37,7 +37,7 @@ const placeholder = computed(() => {
   if (formData.userType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
   }
-  if (formData.processStatus !== -1) {
+  if (formData.processStatus !== undefined) {
     conditions.push(`状态:${getDictLabel(DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS, formData.processStatus)}`)
   }
   if (formData.exceptionTime?.[0] && formData.exceptionTime?.[1]) {
@@ -52,7 +52,7 @@ function handleSearch() {
   emit('search', {
     ...formData,
     userType: formData.userType,
-    processStatus: formData.processStatus === -1 ? undefined : formData.processStatus,
+    processStatus: formData.processStatus,
     exceptionTime: formatDateRange(formData.exceptionTime),
   })
 }
@@ -63,7 +63,7 @@ function handleReset() {
   formData.applicationName = undefined
   formData.requestUrl = undefined
   formData.userType = undefined
-  formData.processStatus = -1
+  formData.processStatus = undefined
   formData.exceptionTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -120,23 +120,7 @@ function handleReset() {
         :dict-type="DICT_TYPE.USER_TYPE"
         all-option
       />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          处理状态
-        </view>
-        <wd-radio-group v-model="formData.processStatus" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.processStatus" label="处理状态" :dict-type="DICT_TYPE.INFRA_API_ERROR_LOG_PROCESS_STATUS" all-option />
       <yd-search-date-range v-model="formData.exceptionTime" label="异常时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

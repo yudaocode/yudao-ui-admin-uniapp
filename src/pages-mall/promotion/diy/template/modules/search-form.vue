@@ -14,18 +14,22 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
-  used: -1, // 是否使用，-1=全部 1=已使用 0=未使用
+  used: undefined as boolean | undefined, // 是否使用
   usedTime: [undefined, undefined] as [number | undefined, number | undefined], // 使用时间范围
   createTime: [undefined, undefined] as [number | undefined, number | undefined], // 创建时间范围
 })
+const usedOptions = [
+  { label: '已使用', value: true },
+  { label: '未使用', value: false },
+]
 
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {
     conditions.push(`名称:${formData.name}`)
   }
-  if (formData.used !== -1) {
-    conditions.push(`使用:${formData.used === 1 ? '已使用' : '未使用'}`)
+  if (formData.used !== undefined) {
+    conditions.push(`使用:${formData.used ? '已使用' : '未使用'}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
     conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
@@ -38,7 +42,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     name: formData.name || undefined,
-    used: formData.used === -1 ? undefined : formData.used === 1,
+    used: formData.used,
     usedTime: formatDateRange(formData.usedTime),
     createTime: formatDateRange(formData.createTime),
   })
@@ -47,7 +51,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.name = undefined
-  formData.used = -1
+  formData.used = undefined
   formData.usedTime = [undefined, undefined]
   formData.createTime = [undefined, undefined]
   visible.value = false
@@ -76,22 +80,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.name" placeholder="请输入模板名称" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          是否使用
-        </view>
-        <wd-radio-group v-model="formData.used" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio :value="1">
-            已使用
-          </wd-radio>
-          <wd-radio :value="0">
-            未使用
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.used" label="是否使用" :columns="usedOptions" all-option />
       <yd-search-date-range v-model="formData.usedTime" label="使用时间" />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">

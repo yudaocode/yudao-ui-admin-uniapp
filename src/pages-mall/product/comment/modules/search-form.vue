@@ -19,9 +19,13 @@ const formData = reactive({
   userNickname: undefined as string | undefined,
   spuName: undefined as string | undefined,
   orderId: undefined as string | undefined,
-  replyStatus: -1, // -1=全部 1=已回复 0=未回复
+  replyStatus: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
+const replyStatusOptions = [
+  { label: '已回复', value: true },
+  { label: '未回复', value: false },
+]
 
 const placeholder = computed(() => {
   const conditions: string[] = []
@@ -34,8 +38,8 @@ const placeholder = computed(() => {
   if (formData.orderId) {
     conditions.push(`订单:${formData.orderId}`)
   }
-  if (formData.replyStatus !== -1) {
-    conditions.push(`回复:${formData.replyStatus === 1 ? '已回复' : '未回复'}`)
+  if (formData.replyStatus !== undefined) {
+    conditions.push(`回复:${formData.replyStatus ? '已回复' : '未回复'}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
     conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
@@ -56,7 +60,7 @@ function handleSearch() {
     userNickname: formData.userNickname || undefined,
     spuName: formData.spuName || undefined,
     orderId,
-    replyStatus: formData.replyStatus === -1 ? undefined : formData.replyStatus === 1,
+    replyStatus: formData.replyStatus,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -66,7 +70,7 @@ function handleReset() {
   formData.userNickname = undefined
   formData.spuName = undefined
   formData.orderId = undefined
-  formData.replyStatus = -1
+  formData.replyStatus = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -106,22 +110,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.orderId" type="number" placeholder="请输入订单编号" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          回复状态
-        </view>
-        <wd-radio-group v-model="formData.replyStatus" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio :value="1">
-            已回复
-          </wd-radio>
-          <wd-radio :value="0">
-            未回复
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.replyStatus" label="回复状态" :columns="replyStatusOptions" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

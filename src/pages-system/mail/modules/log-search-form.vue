@@ -3,7 +3,7 @@ import type { MailLogPageReqVO } from '@/api/system/mail/log'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -19,12 +19,12 @@ const visible = ref(false)
 const formData = reactive({
   sendTime: [undefined, undefined] as [number | undefined, number | undefined],
   userId: undefined as number | undefined,
-  userType: -1,
-  sendStatus: -1,
+  userType: undefined as number | undefined,
+  sendStatus: undefined as number | undefined,
   accountId: undefined as number | undefined,
   templateId: undefined as number | undefined,
   toMail: undefined as string | undefined,
-}) // 搜索表单数据，单选组用 -1 表示全部
+}) // 搜索表单数据
 const accountPickerRef = ref<InstanceType<typeof MailAccountSearchPicker>>()
 
 const placeholder = computed(() => {
@@ -35,10 +35,10 @@ const placeholder = computed(() => {
   if (formData.userId) {
     conditions.push(`用户:${formData.userId}`)
   }
-  if (formData.userType !== -1) {
+  if (formData.userType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
   }
-  if (formData.sendStatus !== -1) {
+  if (formData.sendStatus !== undefined) {
     conditions.push(`发送:${getDictLabel(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS, formData.sendStatus)}`)
   }
   if (formData.accountId) {
@@ -59,8 +59,8 @@ function handleSearch() {
   emit('search', {
     sendTime: formatDateRange(formData.sendTime),
     userId: formData.userId,
-    userType: formData.userType === -1 ? undefined : formData.userType,
-    sendStatus: formData.sendStatus === -1 ? undefined : formData.sendStatus,
+    userType: formData.userType,
+    sendStatus: formData.sendStatus,
     accountId: formData.accountId || undefined,
     templateId: formData.templateId || undefined,
     toMail: formData.toMail || undefined,
@@ -71,8 +71,8 @@ function handleSearch() {
 function handleReset() {
   formData.sendTime = [undefined, undefined]
   formData.userId = undefined
-  formData.userType = -1
-  formData.sendStatus = -1
+  formData.userType = undefined
+  formData.sendStatus = undefined
   formData.accountId = undefined
   formData.templateId = undefined
   formData.toMail = undefined
@@ -106,40 +106,8 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          用户类型
-        </view>
-        <wd-radio-group v-model="formData.userType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          发送状态
-        </view>
-        <wd-radio-group v-model="formData.sendStatus" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_MAIL_SEND_STATUS)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.userType" label="用户类型" :dict-type="DICT_TYPE.USER_TYPE" all-option />
+      <yd-search-picker v-model="formData.sendStatus" label="发送状态" :dict-type="DICT_TYPE.SYSTEM_MAIL_SEND_STATUS" all-option />
       <MailAccountSearchPicker ref="accountPickerRef" v-model="formData.accountId" />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">

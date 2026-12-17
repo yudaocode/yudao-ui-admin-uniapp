@@ -3,7 +3,7 @@ import type { PayWalletPageReqVO } from '@/api/pay/wallet/balance'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   userId: undefined as string | undefined,
-  userType: -1,
+  userType: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
@@ -26,7 +26,7 @@ const placeholder = computed(() => {
   if (formData.userId) {
     conditions.push(`用户:${formData.userId}`)
   }
-  if (formData.userType !== -1) {
+  if (formData.userType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -40,7 +40,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     userId: formData.userId ? parseId(formData.userId) : undefined,
-    userType: formData.userType === -1 ? undefined : formData.userType,
+    userType: formData.userType,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -48,7 +48,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.userId = undefined
-  formData.userType = -1
+  formData.userType = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -76,23 +76,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.userId" type="number" placeholder="请输入用户编号" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          用户类型
-        </view>
-        <wd-radio-group v-model="formData.userType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.userType" label="用户类型" :dict-type="DICT_TYPE.USER_TYPE" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

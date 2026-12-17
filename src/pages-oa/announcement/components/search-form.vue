@@ -47,22 +47,7 @@
           placeholder="请选择优先级"
         />
       </view>
-      <view v-if="showReadStatus" class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          阅读状态
-        </view>
-        <wd-radio-group v-model="formData.readStatus" type="button">
-          <wd-radio value="all">
-            全部
-          </wd-radio>
-          <wd-radio :value="false">
-            未读
-          </wd-radio>
-          <wd-radio :value="true">
-            已读
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-if="showReadStatus" v-model="formData.readStatus" label="阅读状态" :columns="readStatusOptions" all-option />
       <yd-search-date-range v-model="formData.createTime" label="发布时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
@@ -98,9 +83,13 @@ const formData = reactive({
   title: undefined as string | undefined,
   type: undefined as number | undefined,
   priority: undefined as number | undefined,
-  readStatus: 'all' as boolean | 'all', // 'all' 为「全部」哨兵值，搜索时转为 undefined
+  readStatus: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 }) // 搜索表单数据
+const readStatusOptions = [
+  { label: '未读', value: false },
+  { label: '已读', value: true },
+]
 
 const placeholder = computed(() => {
   const conditions: string[] = []
@@ -113,7 +102,7 @@ const placeholder = computed(() => {
   if (formData.priority !== undefined) {
     conditions.push(`优先级:${getDictLabel(DICT_TYPE.OA_PRIORITY, formData.priority)}`)
   }
-  if (props.showReadStatus && formData.readStatus !== 'all') {
+  if (props.showReadStatus && formData.readStatus !== undefined) {
     conditions.push(`阅读:${formData.readStatus ? '已读' : '未读'}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -129,7 +118,7 @@ function handleSearch() {
     title: formData.title || undefined,
     type: formData.type,
     priority: formData.priority,
-    readStatus: props.showReadStatus && formData.readStatus !== 'all' ? formData.readStatus : undefined,
+    readStatus: props.showReadStatus ? formData.readStatus : undefined,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -139,7 +128,7 @@ function handleReset() {
   formData.title = undefined
   formData.type = undefined
   formData.priority = undefined
-  formData.readStatus = 'all'
+  formData.readStatus = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')

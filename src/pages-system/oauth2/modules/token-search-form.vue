@@ -3,7 +3,7 @@ import type { OAuth2AccessTokenPageReqVO } from '@/api/system/oauth2/token'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
@@ -15,16 +15,16 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   userId: undefined as number | undefined,
-  userType: -1,
+  userType: undefined as number | undefined,
   clientId: undefined as string | undefined,
-}) // 搜索表单数据；单选组用 -1 表示「全部」，提交时转成 undefined
+}) // 搜索表单数据
 
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.userId) {
     conditions.push(`用户编号:${formData.userId}`)
   }
-  if (formData.userType !== -1) {
+  if (formData.userType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
   }
   if (formData.clientId) {
@@ -38,7 +38,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     userId: formData.userId || undefined,
-    userType: formData.userType === -1 ? undefined : formData.userType,
+    userType: formData.userType,
     clientId: formData.clientId || undefined,
   })
 }
@@ -46,7 +46,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.userId = undefined
-  formData.userType = -1
+  formData.userType = undefined
   formData.clientId = undefined
   visible.value = false
   emit('reset')
@@ -78,23 +78,7 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          用户类型
-        </view>
-        <wd-radio-group v-model="formData.userType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.userType" label="用户类型" :dict-type="DICT_TYPE.USER_TYPE" all-option />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
           客户端编号

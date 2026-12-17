@@ -4,7 +4,7 @@ import type { TradeOrderPageReqVO } from '@/api/mall/trade/order'
 import { computed, reactive, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -26,8 +26,8 @@ const formData = reactive({
   userNickname: undefined as string | undefined,
   userMobile: undefined as string | undefined,
   status: undefined as number | undefined,
-  type: -1,
-  deliveryType: -1,
+  type: undefined as number | undefined,
+  deliveryType: undefined as number | undefined,
   payChannelCode: undefined as string | undefined,
   terminal: undefined as number | undefined,
   logisticsId: undefined as number | undefined,
@@ -50,10 +50,10 @@ const placeholder = computed(() => {
   if (formData.status !== undefined) {
     conditions.push(`状态:${getDictLabel(DICT_TYPE.TRADE_ORDER_STATUS, formData.status)}`)
   }
-  if (formData.type !== -1) {
+  if (formData.type !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.TRADE_ORDER_TYPE, formData.type)}`)
   }
-  if (formData.deliveryType !== -1) {
+  if (formData.deliveryType !== undefined) {
     conditions.push(`配送:${getDictLabel(DICT_TYPE.TRADE_DELIVERY_TYPE, formData.deliveryType)}`)
   }
   if (formData.payChannelCode !== undefined) {
@@ -83,8 +83,8 @@ function handleSearch() {
     userNickname: formData.userNickname || undefined,
     userMobile: formData.userMobile || undefined,
     status: formData.status,
-    type: formData.type === -1 ? undefined : formData.type,
-    deliveryType: formData.deliveryType === -1 ? undefined : formData.deliveryType,
+    type: formData.type,
+    deliveryType: formData.deliveryType,
     payChannelCode: formData.payChannelCode,
     terminal: formData.terminal,
     logisticsId: formData.logisticsId,
@@ -101,8 +101,8 @@ function handleReset() {
   formData.userNickname = undefined
   formData.userMobile = undefined
   formData.status = undefined
-  formData.type = -1
-  formData.deliveryType = -1
+  formData.type = undefined
+  formData.deliveryType = undefined
   formData.payChannelCode = undefined
   formData.terminal = undefined
   formData.logisticsId = undefined
@@ -154,40 +154,8 @@ function handleReset() {
         <wd-input v-model="formData.userMobile" placeholder="请输入用户手机" clearable />
       </view>
       <yd-search-picker v-model="formData.status" label="订单状态" :dict-type="DICT_TYPE.TRADE_ORDER_STATUS" all-option />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          订单类型
-        </view>
-        <wd-radio-group v-model="formData.type" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_ORDER_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          配送方式
-        </view>
-        <wd-radio-group v-model="formData.deliveryType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_DELIVERY_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.type" label="订单类型" :dict-type="DICT_TYPE.TRADE_ORDER_TYPE" all-option />
+      <yd-search-picker v-model="formData.deliveryType" label="配送方式" :dict-type="DICT_TYPE.TRADE_DELIVERY_TYPE" all-option />
       <yd-search-picker v-model="formData.payChannelCode" label="支付方式" :dict-type="DICT_TYPE.PAY_CHANNEL_CODE" dict-kind="str" all-option />
       <yd-search-picker v-model="formData.terminal" label="订单来源" :dict-type="DICT_TYPE.TERMINAL" all-option />
       <ExpressSearchPicker ref="expressSearchPickerRef" v-model="formData.logisticsId" />

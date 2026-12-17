@@ -3,7 +3,7 @@ import type { CouponTemplatePageReqVO } from '@/api/mall/promotion/coupon/coupon
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
-  discountType: -1,
+  discountType: undefined as number | undefined,
   status: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
@@ -26,7 +26,7 @@ const placeholder = computed(() => {
   if (formData.name) {
     conditions.push(`名称:${formData.name}`)
   }
-  if (formData.discountType !== -1) {
+  if (formData.discountType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.PROMOTION_DISCOUNT_TYPE, formData.discountType)}`)
   }
   if (formData.status !== undefined) {
@@ -43,7 +43,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     name: formData.name || undefined,
-    discountType: formData.discountType === -1 ? undefined : formData.discountType,
+    discountType: formData.discountType,
     status: formData.status,
     createTime: formatDateRange(formData.createTime),
   })
@@ -52,7 +52,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.name = undefined
-  formData.discountType = -1
+  formData.discountType = undefined
   formData.status = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
@@ -81,23 +81,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.name" placeholder="请输入模板名称" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          优惠类型
-        </view>
-        <wd-radio-group v-model="formData.discountType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.PROMOTION_DISCOUNT_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.discountType" label="优惠类型" :dict-type="DICT_TYPE.PROMOTION_DISCOUNT_TYPE" all-option />
       <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.COMMON_STATUS" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">

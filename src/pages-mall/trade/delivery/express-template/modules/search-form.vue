@@ -3,7 +3,7 @@ import type { DeliveryExpressTemplatePageReqVO } from '@/api/mall/trade/delivery
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
@@ -15,7 +15,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
-  chargeMode: -1,
+  chargeMode: undefined as number | undefined,
 })
 
 const placeholder = computed(() => {
@@ -23,7 +23,7 @@ const placeholder = computed(() => {
   if (formData.name) {
     conditions.push(`名称:${formData.name}`)
   }
-  if (formData.chargeMode !== -1) {
+  if (formData.chargeMode !== undefined) {
     conditions.push(`计费:${getDictLabel(DICT_TYPE.EXPRESS_CHARGE_MODE, formData.chargeMode)}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索运费模板'
@@ -34,14 +34,14 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     name: formData.name || undefined,
-    chargeMode: formData.chargeMode === -1 ? undefined : formData.chargeMode,
+    chargeMode: formData.chargeMode,
   })
 }
 
 /** 重置搜索条件 */
 function handleReset() {
   formData.name = undefined
-  formData.chargeMode = -1
+  formData.chargeMode = undefined
   visible.value = false
   emit('reset')
 }
@@ -68,23 +68,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.name" placeholder="请输入模板名称" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          计费方式
-        </view>
-        <wd-radio-group v-model="formData.chargeMode" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.EXPRESS_CHARGE_MODE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.chargeMode" label="计费方式" :dict-type="DICT_TYPE.EXPRESS_CHARGE_MODE" all-option />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置

@@ -3,7 +3,7 @@ import type { SmsTemplatePageReqVO } from '@/api/system/sms/template'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -20,7 +20,7 @@ const channelPickerRef = ref<InstanceType<typeof SmsChannelSearchPicker>>()
 const formData = reactive({
   code: undefined as string | undefined,
   content: undefined as string | undefined,
-  type: -1,
+  type: undefined as number | undefined,
   status: undefined as number | undefined,
   apiTemplateId: undefined as string | undefined,
   channelId: undefined as number | undefined,
@@ -35,7 +35,7 @@ const placeholder = computed(() => {
   if (formData.content) {
     conditions.push(`内容:${formData.content}`)
   }
-  if (formData.type !== -1) {
+  if (formData.type !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE, formData.type)}`)
   }
   if (formData.status !== undefined) {
@@ -59,7 +59,7 @@ function handleSearch() {
   emit('search', {
     code: formData.code || undefined,
     content: formData.content || undefined,
-    type: formData.type === -1 ? undefined : formData.type,
+    type: formData.type,
     status: formData.status,
     apiTemplateId: formData.apiTemplateId || undefined,
     channelId: formData.channelId,
@@ -71,7 +71,7 @@ function handleSearch() {
 function handleReset() {
   formData.code = undefined
   formData.content = undefined
-  formData.type = -1
+  formData.type = undefined
   formData.status = undefined
   formData.apiTemplateId = undefined
   formData.channelId = undefined
@@ -106,23 +106,7 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          短信类型
-        </view>
-        <wd-radio-group v-model="formData.type" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.type" label="短信类型" :dict-type="DICT_TYPE.SYSTEM_SMS_TEMPLATE_TYPE" all-option />
       <yd-search-picker v-model="formData.status" label="开启状态" :dict-type="DICT_TYPE.COMMON_STATUS" all-option />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">

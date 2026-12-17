@@ -3,7 +3,7 @@ import type { AfterSalePageReqVO } from '@/api/mall/trade/after-sale'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -19,8 +19,8 @@ const formData = reactive({
   orderNo: undefined as string | undefined,
   spuName: undefined as string | undefined,
   status: undefined as number | undefined,
-  way: -1,
-  type: -1,
+  way: undefined as number | undefined,
+  type: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
@@ -38,10 +38,10 @@ const placeholder = computed(() => {
   if (formData.status !== undefined) {
     conditions.push(`状态:${getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_STATUS, formData.status)}`)
   }
-  if (formData.way !== -1) {
+  if (formData.way !== undefined) {
     conditions.push(`方式:${getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_WAY, formData.way)}`)
   }
-  if (formData.type !== -1) {
+  if (formData.type !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.TRADE_AFTER_SALE_TYPE, formData.type)}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -58,8 +58,8 @@ function handleSearch() {
     orderNo: formData.orderNo || undefined,
     spuName: formData.spuName || undefined,
     status: formData.status,
-    way: formData.way === -1 ? undefined : formData.way,
-    type: formData.type === -1 ? undefined : formData.type,
+    way: formData.way,
+    type: formData.type,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -70,8 +70,8 @@ function handleReset() {
   formData.orderNo = undefined
   formData.spuName = undefined
   formData.status = undefined
-  formData.way = -1
-  formData.type = -1
+  formData.way = undefined
+  formData.type = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -112,40 +112,8 @@ function handleReset() {
         <wd-input v-model="formData.spuName" placeholder="请输入商品名称" clearable />
       </view>
       <yd-search-picker v-model="formData.status" label="售后状态" :dict-type="DICT_TYPE.TRADE_AFTER_SALE_STATUS" all-option />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          售后方式
-        </view>
-        <wd-radio-group v-model="formData.way" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_AFTER_SALE_WAY)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          售后类型
-        </view>
-        <wd-radio-group v-model="formData.type" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.TRADE_AFTER_SALE_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.way" label="售后方式" :dict-type="DICT_TYPE.TRADE_AFTER_SALE_WAY" all-option />
+      <yd-search-picker v-model="formData.type" label="售后类型" :dict-type="DICT_TYPE.TRADE_AFTER_SALE_TYPE" all-option />
       <yd-search-date-range v-model="formData.createTime" label="申请时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

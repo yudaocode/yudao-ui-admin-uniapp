@@ -4,7 +4,7 @@ import type { BrokerageRecordPageReqVO } from '@/api/mall/trade/brokerage/record
 import { computed, reactive, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -17,7 +17,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   userId: undefined as string | undefined,
-  bizType: -1,
+  bizType: undefined as number | undefined,
   status: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
@@ -27,7 +27,7 @@ const placeholder = computed(() => {
   if (formData.userId) {
     conditions.push(`用户:${formData.userId}`)
   }
-  if (formData.bizType !== -1) {
+  if (formData.bizType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.BROKERAGE_RECORD_BIZ_TYPE, formData.bizType)}`)
   }
   if (formData.status !== undefined) {
@@ -44,7 +44,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     userId: formData.userId ? parseId(formData.userId) : undefined,
-    bizType: formData.bizType === -1 ? undefined : formData.bizType,
+    bizType: formData.bizType,
     status: formData.status,
     createTime: formatDateRange(formData.createTime),
   })
@@ -53,7 +53,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.userId = undefined
-  formData.bizType = -1
+  formData.bizType = undefined
   formData.status = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
@@ -82,23 +82,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.userId" type="number" placeholder="请输入用户编号" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          业务类型
-        </view>
-        <wd-radio-group v-model="formData.bizType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.BROKERAGE_RECORD_BIZ_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.bizType" label="业务类型" :dict-type="DICT_TYPE.BROKERAGE_RECORD_BIZ_TYPE" all-option />
       <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.BROKERAGE_RECORD_STATUS" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">

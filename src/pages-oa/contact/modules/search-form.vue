@@ -33,22 +33,7 @@
           placeholder="请选择拼音首字母"
         />
       </view>
-      <view v-if="showHandleStatus" class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          处理状态
-        </view>
-        <wd-radio-group v-model="formData.handleStatus" type="button">
-          <wd-radio value="all">
-            全部
-          </wd-radio>
-          <wd-radio :value="false">
-            待处理
-          </wd-radio>
-          <wd-radio :value="true">
-            已处理
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-if="showHandleStatus" v-model="formData.handleStatus" label="处理状态" :columns="handleStatusOptions" all-option />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置
@@ -79,8 +64,12 @@ const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({
   keyword: undefined as string | undefined,
   alphabet: undefined as string | undefined,
-  handleStatus: 'all' as boolean | 'all', // all 哨兵值承接「全部」，搜索时转为 undefined
+  handleStatus: undefined as boolean | undefined,
 }) // 搜索表单数据
+const handleStatusOptions = [
+  { label: '待处理', value: false },
+  { label: '已处理', value: true },
+]
 const alphabetOptions = Array.from({ length: 26 }, (_, i) => {
   const letter = String.fromCharCode(65 + i)
   return { label: letter, value: letter }
@@ -94,7 +83,7 @@ const placeholder = computed(() => {
   if (formData.alphabet) {
     conditions.push(`首字母:${formData.alphabet}`)
   }
-  if (props.showHandleStatus && formData.handleStatus !== 'all') {
+  if (props.showHandleStatus && formData.handleStatus !== undefined) {
     conditions.push(`处理:${formData.handleStatus ? '已处理' : '待处理'}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索联系人'
@@ -106,7 +95,7 @@ function handleSearch() {
   emit('search', {
     keyword: formData.keyword?.trim() || undefined,
     alphabet: formData.alphabet || undefined,
-    handleStatus: props.showHandleStatus && formData.handleStatus !== 'all' ? formData.handleStatus : undefined,
+    handleStatus: props.showHandleStatus ? formData.handleStatus : undefined,
   })
 }
 
@@ -114,7 +103,7 @@ function handleSearch() {
 function handleReset() {
   formData.keyword = undefined
   formData.alphabet = undefined
-  formData.handleStatus = 'all'
+  formData.handleStatus = undefined
   visible.value = false
   emit('reset')
 }

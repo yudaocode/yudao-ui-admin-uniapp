@@ -4,7 +4,7 @@ import type { BrokerageWithdrawPageReqVO } from '@/api/mall/trade/brokerage/with
 import { computed, reactive, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
-import { getDictLabel, getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -19,8 +19,8 @@ const formData = reactive({
   userId: undefined as string | undefined,
   userAccount: undefined as string | undefined,
   userName: undefined as string | undefined,
-  type: -1,
-  bankName: '',
+  type: undefined as number | undefined,
+  bankName: undefined as string | undefined,
   status: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
@@ -36,7 +36,7 @@ const placeholder = computed(() => {
   if (formData.userName) {
     conditions.push(`姓名:${formData.userName}`)
   }
-  if (formData.type !== -1) {
+  if (formData.type !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE, formData.type)}`)
   }
   if (formData.bankName) {
@@ -58,8 +58,8 @@ function handleSearch() {
     userId: formData.userId ? parseId(formData.userId) : undefined,
     userAccount: formData.userAccount || undefined,
     userName: formData.userName || undefined,
-    type: formData.type === -1 ? undefined : formData.type,
-    bankName: formData.bankName || undefined,
+    type: formData.type,
+    bankName: formData.bankName,
     status: formData.status,
     createTime: formatDateRange(formData.createTime),
   })
@@ -70,8 +70,8 @@ function handleReset() {
   formData.userId = undefined
   formData.userAccount = undefined
   formData.userName = undefined
-  formData.type = -1
-  formData.bankName = ''
+  formData.type = undefined
+  formData.bankName = undefined
   formData.status = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
@@ -112,40 +112,8 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.userName" placeholder="请输入真实姓名" clearable />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          提现类型
-        </view>
-        <wd-radio-group v-model="formData.type" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.BROKERAGE_WITHDRAW_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          提现银行
-        </view>
-        <wd-radio-group v-model="formData.bankName" type="button">
-          <wd-radio value="">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getStringDictOptions(DICT_TYPE.BROKERAGE_BANK_NAME)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.type" label="提现类型" :dict-type="DICT_TYPE.BROKERAGE_WITHDRAW_TYPE" all-option />
+      <yd-search-picker v-model="formData.bankName" label="提现银行" :dict-type="DICT_TYPE.BROKERAGE_BANK_NAME" dict-kind="str" all-option />
       <yd-search-picker v-model="formData.status" label="提现状态" :dict-type="DICT_TYPE.BROKERAGE_WITHDRAW_STATUS" all-option />
       <yd-search-date-range v-model="formData.createTime" label="申请时间" />
       <view class="yd-search-form-actions">

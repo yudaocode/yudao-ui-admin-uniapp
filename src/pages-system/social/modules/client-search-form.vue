@@ -3,7 +3,7 @@ import type { SocialClientPageReqVO } from '@/api/system/social/client'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
@@ -16,8 +16,8 @@ const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
   clientId: undefined as string | undefined,
-  socialType: -1,
-  userType: -1,
+  socialType: undefined as number | undefined,
+  userType: undefined as number | undefined,
   status: undefined as number | undefined,
 })
 
@@ -29,10 +29,10 @@ const placeholder = computed(() => {
   if (formData.clientId) {
     conditions.push(`应用编号:${formData.clientId}`)
   }
-  if (formData.socialType !== -1) {
+  if (formData.socialType !== undefined) {
     conditions.push(`平台:${getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, formData.socialType)}`)
   }
-  if (formData.userType !== -1) {
+  if (formData.userType !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.USER_TYPE, formData.userType)}`)
   }
   if (formData.status !== undefined) {
@@ -47,8 +47,8 @@ function handleSearch() {
   emit('search', {
     name: formData.name || undefined,
     clientId: formData.clientId || undefined,
-    socialType: formData.socialType === -1 ? undefined : formData.socialType,
-    userType: formData.userType === -1 ? undefined : formData.userType,
+    socialType: formData.socialType,
+    userType: formData.userType,
     status: formData.status,
   })
 }
@@ -57,8 +57,8 @@ function handleSearch() {
 function handleReset() {
   formData.name = undefined
   formData.clientId = undefined
-  formData.socialType = -1
-  formData.userType = -1
+  formData.socialType = undefined
+  formData.userType = undefined
   formData.status = undefined
   visible.value = false
   emit('reset')
@@ -100,40 +100,8 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          三方平台
-        </view>
-        <wd-radio-group v-model="formData.socialType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          用户类型
-        </view>
-        <wd-radio-group v-model="formData.userType" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.USER_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.socialType" label="三方平台" :dict-type="DICT_TYPE.SYSTEM_SOCIAL_TYPE" all-option />
+      <yd-search-picker v-model="formData.userType" label="用户类型" :dict-type="DICT_TYPE.USER_TYPE" all-option />
       <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.COMMON_STATUS" all-option />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

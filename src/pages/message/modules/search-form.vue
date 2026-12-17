@@ -18,22 +18,7 @@
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          已读状态
-        </view>
-        <wd-radio-group v-model="formData.readStatus" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio :value="true">
-            已读
-          </wd-radio>
-          <wd-radio :value="false">
-            未读
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.readStatus" label="已读状态" :columns="readStatusOptions" all-option />
       <yd-search-date-range v-model="formData.createTime" label="发送时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
@@ -61,9 +46,13 @@ const emit = defineEmits<{
 
 const visible = ref(false) // 搜索弹窗显示状态
 const formData = reactive({
-  readStatus: -1 as -1 | boolean, // -1 表示全部, true 已读, false 未读
+  readStatus: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 }) // 搜索表单数据
+const readStatusOptions = [
+  { label: '已读', value: true },
+  { label: '未读', value: false },
+]
 
 /** 搜索条件 placeholder 拼接 */
 const placeholder = computed(() => {
@@ -88,14 +77,14 @@ function handleReadAll() {
 function handleSearch() {
   visible.value = false
   emit('search', {
-    readStatus: formData.readStatus === -1 ? undefined : formData.readStatus,
+    readStatus: formData.readStatus,
     createTime: formatDateRange(formData.createTime),
   })
 }
 
 /** 重置按钮操作 */
 function handleReset() {
-  formData.readStatus = -1
+  formData.readStatus = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')

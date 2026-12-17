@@ -3,7 +3,7 @@ import type { Demo01ContactPageReqVO } from '@/api/infra/demo/demo01'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
-  sex: -1, // -1 表示全部
+  sex: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
@@ -25,7 +25,7 @@ const placeholder = computed(() => {
   if (formData.name) {
     conditions.push(`名字:${formData.name}`)
   }
-  if (formData.sex !== -1) {
+  if (formData.sex !== undefined) {
     conditions.push(`性别:${getDictLabel(DICT_TYPE.SYSTEM_USER_SEX, formData.sex)}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -39,7 +39,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     name: formData.name || undefined,
-    sex: formData.sex === -1 ? undefined : formData.sex,
+    sex: formData.sex,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -47,7 +47,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.name = undefined
-  formData.sex = -1
+  formData.sex = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -79,23 +79,7 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          性别
-        </view>
-        <wd-radio-group v-model="formData.sex" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.sex" label="性别" :dict-type="DICT_TYPE.SYSTEM_USER_SEX" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

@@ -47,22 +47,7 @@
           placeholder="请选择优先级"
         />
       </view>
-      <view v-if="showFavorite" class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          收藏
-        </view>
-        <wd-radio-group v-model="formData.favorite" type="button">
-          <wd-radio value="all">
-            全部
-          </wd-radio>
-          <wd-radio :value="true">
-            已收藏
-          </wd-radio>
-          <wd-radio :value="false">
-            未收藏
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-if="showFavorite" v-model="formData.favorite" label="收藏" :columns="favoriteOptions" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
@@ -98,9 +83,13 @@ const formData = reactive({
   title: undefined as string | undefined,
   type: undefined as number | undefined,
   priority: undefined as number | undefined,
-  favorite: 'all' as boolean | 'all', // 'all' 为「全部」哨兵值，搜索时转为 undefined
+  favorite: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 }) // 搜索表单数据
+const favoriteOptions = [
+  { label: '已收藏', value: true },
+  { label: '未收藏', value: false },
+]
 const priorityOptions = computed(() => // 笔记优先级只允许一般/重要
   getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(item => Number(item.value) <= OA_PRIORITY.IMPORTANT))
 
@@ -115,7 +104,7 @@ const placeholder = computed(() => {
   if (formData.priority !== undefined) {
     conditions.push(`优先级:${getDictLabel(DICT_TYPE.OA_PRIORITY, formData.priority)}`)
   }
-  if (props.showFavorite && formData.favorite !== 'all') {
+  if (props.showFavorite && formData.favorite !== undefined) {
     conditions.push(`收藏:${formData.favorite ? '已收藏' : '未收藏'}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -131,7 +120,7 @@ function handleSearch() {
     title: formData.title || undefined,
     type: formData.type,
     priority: formData.priority,
-    favorite: props.showFavorite && formData.favorite !== 'all' ? formData.favorite : undefined,
+    favorite: props.showFavorite ? formData.favorite : undefined,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -141,7 +130,7 @@ function handleReset() {
   formData.title = undefined
   formData.type = undefined
   formData.priority = undefined
-  formData.favorite = 'all'
+  formData.favorite = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')

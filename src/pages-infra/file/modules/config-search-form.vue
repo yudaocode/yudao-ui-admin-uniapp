@@ -3,7 +3,7 @@ import type { FileConfigPageReqVO } from '@/api/infra/file-config'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
-  storage: -1, // -1 表示全部
+  storage: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
@@ -25,7 +25,7 @@ const placeholder = computed(() => {
   if (formData.name) {
     conditions.push(`配置名:${formData.name}`)
   }
-  if (formData.storage !== -1) {
+  if (formData.storage !== undefined) {
     conditions.push(`存储器:${getDictLabel(DICT_TYPE.INFRA_FILE_STORAGE, formData.storage)}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -39,7 +39,7 @@ function handleSearch() {
   visible.value = false
   emit('search', {
     name: formData.name || undefined,
-    storage: formData.storage === -1 ? undefined : formData.storage,
+    storage: formData.storage,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -47,7 +47,7 @@ function handleSearch() {
 /** 重置搜索条件 */
 function handleReset() {
   formData.name = undefined
-  formData.storage = -1
+  formData.storage = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -79,23 +79,7 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          存储器
-        </view>
-        <wd-radio-group v-model="formData.storage" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_FILE_STORAGE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.storage" label="存储器" :dict-type="DICT_TYPE.INFRA_FILE_STORAGE" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">

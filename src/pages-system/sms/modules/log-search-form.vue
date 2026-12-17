@@ -3,7 +3,7 @@ import type { SmsLogPageReqVO } from '@/api/system/sms/log'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -20,8 +20,8 @@ const channelPickerRef = ref<InstanceType<typeof SmsChannelSearchPicker>>()
 const formData = reactive({
   mobile: undefined as string | undefined,
   channelId: undefined as number | undefined,
-  sendStatus: -1,
-  receiveStatus: -1,
+  sendStatus: undefined as number | undefined,
+  receiveStatus: undefined as number | undefined,
   sendTime: [undefined, undefined] as [number | undefined, number | undefined],
   receiveTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
@@ -34,10 +34,10 @@ const placeholder = computed(() => {
   if (formData.channelId) {
     conditions.push(`渠道:${channelPickerRef.value?.format(formData.channelId) || formData.channelId}`)
   }
-  if (formData.sendStatus !== -1) {
+  if (formData.sendStatus !== undefined) {
     conditions.push(`发送:${getDictLabel(DICT_TYPE.SYSTEM_SMS_SEND_STATUS, formData.sendStatus)}`)
   }
-  if (formData.receiveStatus !== -1) {
+  if (formData.receiveStatus !== undefined) {
     conditions.push(`接收:${getDictLabel(DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS, formData.receiveStatus)}`)
   }
   if (formData.sendTime?.[0] && formData.sendTime?.[1]) {
@@ -55,8 +55,8 @@ function handleSearch() {
   emit('search', {
     mobile: formData.mobile || undefined,
     channelId: formData.channelId,
-    sendStatus: formData.sendStatus === -1 ? undefined : formData.sendStatus,
-    receiveStatus: formData.receiveStatus === -1 ? undefined : formData.receiveStatus,
+    sendStatus: formData.sendStatus,
+    receiveStatus: formData.receiveStatus,
     sendTime: formatDateRange(formData.sendTime),
     receiveTime: formatDateRange(formData.receiveTime),
   })
@@ -66,8 +66,8 @@ function handleSearch() {
 function handleReset() {
   formData.mobile = undefined
   formData.channelId = undefined
-  formData.sendStatus = -1
-  formData.receiveStatus = -1
+  formData.sendStatus = undefined
+  formData.receiveStatus = undefined
   formData.sendTime = [undefined, undefined]
   formData.receiveTime = [undefined, undefined]
   visible.value = false
@@ -100,40 +100,8 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          发送状态
-        </view>
-        <wd-radio-group v-model="formData.sendStatus" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SMS_SEND_STATUS)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          接收状态
-        </view>
-        <wd-radio-group v-model="formData.receiveStatus" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.sendStatus" label="发送状态" :dict-type="DICT_TYPE.SYSTEM_SMS_SEND_STATUS" all-option />
+      <yd-search-picker v-model="formData.receiveStatus" label="接收状态" :dict-type="DICT_TYPE.SYSTEM_SMS_RECEIVE_STATUS" all-option />
       <SmsChannelSearchPicker ref="channelPickerRef" v-model="formData.channelId" />
       <yd-search-date-range v-model="formData.sendTime" label="发送时间" />
       <yd-search-date-range v-model="formData.receiveTime" label="接收时间" />

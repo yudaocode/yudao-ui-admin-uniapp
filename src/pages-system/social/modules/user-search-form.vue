@@ -3,7 +3,7 @@ import type { SocialUserPageReqVO } from '@/api/system/social/user'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -15,7 +15,7 @@ const emit = defineEmits<{
 
 const visible = ref(false)
 const formData = reactive({
-  type: -1,
+  type: undefined as number | undefined,
   nickname: undefined as string | undefined,
   openid: undefined as string | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
@@ -23,7 +23,7 @@ const formData = reactive({
 
 const placeholder = computed(() => {
   const conditions: string[] = []
-  if (formData.type !== -1) {
+  if (formData.type !== undefined) {
     conditions.push(`平台:${getDictLabel(DICT_TYPE.SYSTEM_SOCIAL_TYPE, formData.type)}`)
   }
   if (formData.nickname) {
@@ -42,7 +42,7 @@ const placeholder = computed(() => {
 function handleSearch() {
   visible.value = false
   emit('search', {
-    type: formData.type === -1 ? undefined : formData.type,
+    type: formData.type,
     nickname: formData.nickname || undefined,
     openid: formData.openid || undefined,
     createTime: formatDateRange(formData.createTime),
@@ -51,7 +51,7 @@ function handleSearch() {
 
 /** 重置搜索条件 */
 function handleReset() {
-  formData.type = -1
+  formData.type = undefined
   formData.nickname = undefined
   formData.openid = undefined
   formData.createTime = [undefined, undefined]
@@ -75,23 +75,7 @@ function handleReset() {
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          三方平台
-        </view>
-        <wd-radio-group v-model="formData.type" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_SOCIAL_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.type" label="三方平台" :dict-type="DICT_TYPE.SYSTEM_SOCIAL_TYPE" all-option />
       <view class="yd-search-form-item">
         <view class="yd-search-form-label">
           用户昵称

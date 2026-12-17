@@ -3,7 +3,7 @@ import type { ConfigPageReqVO } from '@/api/infra/config'
 
 import { computed, reactive, ref } from 'vue'
 
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
@@ -17,7 +17,7 @@ const visible = ref(false)
 const formData = reactive({
   name: undefined as string | undefined,
   key: undefined as string | undefined,
-  type: -1, // -1 表示全部
+  type: undefined as number | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
 })
 
@@ -29,7 +29,7 @@ const placeholder = computed(() => {
   if (formData.key) {
     conditions.push(`键名:${formData.key}`)
   }
-  if (formData.type !== -1) {
+  if (formData.type !== undefined) {
     conditions.push(`类型:${getDictLabel(DICT_TYPE.INFRA_CONFIG_TYPE, formData.type)}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
@@ -44,7 +44,7 @@ function handleSearch() {
   emit('search', {
     name: formData.name || undefined,
     key: formData.key || undefined,
-    type: formData.type === -1 ? undefined : formData.type,
+    type: formData.type,
     createTime: formatDateRange(formData.createTime),
   })
 }
@@ -53,7 +53,7 @@ function handleSearch() {
 function handleReset() {
   formData.name = undefined
   formData.key = undefined
-  formData.type = -1
+  formData.type = undefined
   formData.createTime = [undefined, undefined]
   visible.value = false
   emit('reset')
@@ -95,23 +95,7 @@ function handleReset() {
           clearable
         />
       </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          系统内置
-        </view>
-        <wd-radio-group v-model="formData.type" type="button">
-          <wd-radio :value="-1">
-            全部
-          </wd-radio>
-          <wd-radio
-            v-for="dict in getIntDictOptions(DICT_TYPE.INFRA_CONFIG_TYPE)"
-            :key="dict.value"
-            :value="dict.value"
-          >
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </view>
+      <yd-search-picker v-model="formData.type" label="系统内置" :dict-type="DICT_TYPE.INFRA_CONFIG_TYPE" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
