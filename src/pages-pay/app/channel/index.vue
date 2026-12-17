@@ -65,7 +65,7 @@ function handleBack() {
   navigateBackPlus('/pages-pay/app/index')
 }
 
-/** 加载支付渠道列表 */
+/** 刷新支付渠道列表 */
 async function handleRefresh() {
   if (!props.appId || !hasAccessByCodes(['pay:channel:query'])) return
   list.value = await getChannelList(props.appId) || []
