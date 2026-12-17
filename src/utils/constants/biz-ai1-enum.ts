@@ -186,6 +186,30 @@ export const AiToolCallStatusEnum = {
   UNKNOWN: 40, // 结果未知
 } as const
 
+/** AI 工具调用确认状态枚举，对应后端 AiSessionMessageToolConfirmStatusEnum */
+export const AiToolConfirmStatusEnum = {
+  WAITING: 10, // 待确认
+  APPROVED: 20, // 已允许
+  REJECTED: 30, // 已拒绝
+  EXPIRED: 40, // 已失效：用户没有确认就发送了新消息
+  CANCELED: 50, // 已取消
+} as const
+
+/** AI 会话消息中 todo_write 任务项状态枚举，对应后端 AiSessionMessageTodoStatusEnum */
+export const AiSessionMessageTodoStatusEnum = {
+  PENDING: 'pending', // 待处理
+  IN_PROGRESS: 'in_progress', // 进行中
+  COMPLETED: 'completed', // 已完成
+} as const
+
+export const AI_SUB_AGENT_TOOL_NAME = 'call_agent' // AI 子 Agent 的工具名，对应后端 AiSubAgentToolProvider
+
+/** AI 会话流上下文压缩事件状态枚举 */
+export const AiSessionCompactionStatusEnum = {
+  STARTED: 'started', // 开始
+  FINISHED: 'finished', // 结束：摘要成功落库时带 summaryMessageId
+} as const
+
 /** AI 会话消息角色枚举 */
 export const AiSessionMessageRoleEnum = {
   USER: 'user', // 用户
@@ -1494,8 +1518,39 @@ export const AiWorkflowNodeTypeEnum = {
   VIDEO: 'video', // 生成视频
   MUSIC: 'music', // 生成音乐
   MINDMAP: 'mindmap', // 思维导图
+  MCP: 'mcp', // MCP 调用
+  TOOL: 'tool', // 工具执行
+  INTENT: 'intent', // 意图识别
+  CHANNEL: 'channel', // 渠道消息
   END: 'end', // 结束
 } as const
+
+/** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
+export const AiWorkflowNodeTypeLabels: Record<string, string> = {
+  [AiWorkflowNodeTypeEnum.START]: '开始',
+  [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
+  [AiWorkflowNodeTypeEnum.LLM]: '大模型',
+  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '知识检索',
+  [AiWorkflowNodeTypeEnum.CONDITION]: '条件分支',
+  [AiWorkflowNodeTypeEnum.HTTP]: 'HTTP 请求',
+  [AiWorkflowNodeTypeEnum.CODE]: 'JS 代码',
+  [AiWorkflowNodeTypeEnum.AGENT]: 'Agent',
+  [AiWorkflowNodeTypeEnum.SEARCH]: '联网搜索',
+  [AiWorkflowNodeTypeEnum.LOOP]: '循环',
+  [AiWorkflowNodeTypeEnum.CONFIRM]: '人工确认',
+  [AiWorkflowNodeTypeEnum.IMAGE]: '生图',
+  [AiWorkflowNodeTypeEnum.OCR]: '文字识别',
+  [AiWorkflowNodeTypeEnum.ASR]: '语音识别',
+  [AiWorkflowNodeTypeEnum.SPEECH]: '语音合成',
+  [AiWorkflowNodeTypeEnum.VIDEO]: '生成视频',
+  [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
+  [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
+  [AiWorkflowNodeTypeEnum.MCP]: 'MCP 调用',
+  [AiWorkflowNodeTypeEnum.TOOL]: '工具执行',
+  [AiWorkflowNodeTypeEnum.INTENT]: '意图识别',
+  [AiWorkflowNodeTypeEnum.CHANNEL]: '渠道消息',
+  [AiWorkflowNodeTypeEnum.END]: '结束',
+}
 
 /** AI 工作流运行状态的枚举，对应字典 ai1_workflow_run_status */
 export const AiWorkflowRunStatusEnum = {
@@ -1504,4 +1559,107 @@ export const AiWorkflowRunStatusEnum = {
   FAILED: 30, // 失败
   CANCELED: 40, // 已取消
   WAITING: 50, // 等待确认：执行到人工确认节点时挂起，提交确认后继续
+} as const
+
+/** AI 工作流是否运行中：运行中需要继续轮询 */
+export function isAiWorkflowRunning(status?: number) {
+  return status === AiWorkflowRunStatusEnum.RUNNING
+}
+
+/** AI 工作流是否等待确认：可以提交确认或停止 */
+export function isAiWorkflowWaiting(status?: number) {
+  return status === AiWorkflowRunStatusEnum.WAITING
+}
+
+/** AI 工作流节点运行状态的枚举，对应字典 ai1_workflow_node_run_status；没有运行记录的节点按未执行展示 */
+export const AiWorkflowNodeRunStatusEnum = {
+  RUNNING: 10, // 运行中
+  SUCCESS: 20, // 成功
+  FAILED: 30, // 失败
+  CANCELED: 40, // 已取消
+  WAITING: 50, // 等待确认：人工确认节点挂起中
+  NOT_EXECUTED: 60, // 未执行：预留，暂未使用
+} as const
+
+// ========== AI 沙箱 ==========
+
+/** AI 沙箱执行后端的枚举，对应后端 AiSandboxBackendTypeEnum、字典 ai1_sandbox_backend_type */
+export const AiSandboxBackendTypeEnum = {
+  RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
+  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 主机执行，SFTP 同步工作文件；同受 runner-enabled 开关控制
+  DOCKER: 10, // Docker：Linux 容器
+} as const
+
+/** AI 沙箱远程 Runner 的 SSH 认证方式 */
+export const AiSandboxSshAuthTypeEnum = {
+  PASSWORD: 'password', // 口令
+  PRIVATE_KEY: 'privateKey', // 私钥
+} as const
+
+/** AI 沙箱实例状态的枚举，对应后端 AiSandboxInstanceStatusEnum、字典 ai1_sandbox_instance_status */
+export const AiSandboxInstanceStatusEnum = {
+  INITIALIZING: 1, // 初始化
+  ACTIVE: 2, // 使用中
+  RECYCLED: 3, // 已回收
+} as const
+
+// ========== AI Agent 配置、工具与 Hook ==========
+
+/** AI 敏感词命中动作的枚举，对应后端 AiSensitiveWordActionEnum、字典 ai1_sensitive_word_action */
+export const AiSensitiveWordActionEnum = {
+  BLOCK: 1, // 阻断：用户输入命中时拒绝发送
+  REPLACE: 2, // 替换：命中的词替换成替换文本后再发送
+  WARN: 3, // 仅告警：只记录日志
+} as const
+
+/** AI Agent 工具选择策略的枚举，对应后端 AiToolChoiceStrategyEnum、字典 ai1_tool_choice_strategy */
+export const AiToolChoiceStrategyEnum = {
+  NONE: 0, // 不使用：要求模型不调用工具
+  AUTO: 1, // 自动：由模型决定是否调用工具
+  REQUIRED: 2, // 必须使用：要求模型调用工具，达到最大迭代轮数后收尾
+  SPECIFIC: 3, // 指定工具：要求模型调用指定的工具，达到最大迭代轮数后收尾
+} as const
+
+/** AI Agent 类型的枚举，对应后端 AiAgentModeEnum、字典 ai1_agent_mode */
+export const AiAgentModeEnum = {
+  LOCAL: 1, // 本地 ReAct：使用本地的模型、系统指令与挂载的资源
+  A2A: 2, // 远端 A2A：把提问转发给远端的 A2A 智能体
+} as const
+
+/** AI Agent 远端 A2A 连接方式的枚举，对应后端 AiA2aTypeEnum、字典 ai1_a2a_type */
+export const AiA2aTypeEnum = {
+  WELLKNOWN: 1, // Well-Known 地址：按「服务地址 + Agent Card 路径」读取 Agent Card
+  NACOS: 2, // Nacos 注册中心：按 Agent 名称读取 Agent Card
+} as const
+
+/** AI 脚本类型的枚举，对应后端 AiScriptTypeEnum、字典 ai1_script_type：Hook、工具共用 */
+export const AiScriptTypeEnum = {
+  BEAN: 1, // Spring Bean：代码里实现的内置 Hook、内置工具
+  GROOVY: 2, // Groovy：与后端同进程执行，需要平台开启 groovy-enabled
+  JAVASCRIPT: 3, // JavaScript：只做 JSON 数据转换，Hook 不支持；平台可关闭 javascript-enabled
+} as const
+
+export const AI_HOOK_SCRIPT_TYPES: number[] = [AiScriptTypeEnum.BEAN, AiScriptTypeEnum.GROOVY] // Hook 支持的脚本类型：BEAN 为内置，GROOVY 为自定义
+
+// ========== AI 消息渠道与定时任务 ==========
+
+/** AI 消息渠道类型的枚举，对应后端 AiChannelTypeEnum、字典 ai1_channel_type */
+export const AiChannelTypeEnum = {
+  FEISHU: 1, // 飞书：群自定义机器人 Webhook
+  DING_TALK: 2, // 钉钉：群自定义机器人 Webhook
+  WE_COM: 3, // 企业微信：群机器人 Webhook
+  MAIL: 4, // 邮件：SMTP
+} as const
+
+/** AI 定时任务目标类型的枚举，对应后端 AiAutomationTargetTypeEnum、字典 ai1_automation_target_type */
+export const AiAutomationTargetTypeEnum = {
+  AGENT: 1, // Agent：新建会话，发送触发输入
+  WORKFLOW: 2, // 工作流：正式运行线上版本，触发输入作为开始节点参数
+} as const
+
+/** AI 定时任务执行状态的枚举，对应后端 AiAutomationLogStatusEnum、字典 ai1_automation_log_status */
+export const AiAutomationLogStatusEnum = {
+  RUNNING: 0, // 执行中
+  SUCCESS: 20, // 成功：工作流运行到人工确认节点时也记为成功
+  FAILED: 30, // 失败
 } as const
