@@ -103,7 +103,7 @@ async function handleSaveSort() {
 }
 
 /** 新增分组 */
-function handleAdd() {
+function handleForm() {
   formData.value = { name: '' }
   formVisible.value = true
 }
@@ -242,7 +242,7 @@ onUnmounted(() => {
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 分组表单弹窗 -->

@@ -89,7 +89,7 @@ function handleDetail(item: PmsKnowledgeDocumentRespVO) {
 }
 
 /** 新增标签 */
-function handleAdd() {
+function handleForm() {
   formData.value = { name: '', color: '#409EFF' }
   formVisible.value = true
 }
@@ -215,7 +215,7 @@ onMounted(getLabelList)
           <wd-button
             v-if="hasAccessByCodes(['pms:kb:library:update'])"
             size="small" type="primary" variant="plain"
-            @click="handleAdd"
+            @click="handleForm"
           >
             新增标签
           </wd-button>
