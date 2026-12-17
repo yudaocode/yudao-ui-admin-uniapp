@@ -3,6 +3,7 @@
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesWmStockTakingTaskRespVO, MesWmStockTakingTaskSaveReqVO } from '@/api/mes/wm/stocktaking/task'
+import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking } from '@/api/mes/wm/stocktaking/task'
 import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -11,14 +12,9 @@ import { computed, onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking } from '@/api/mes/wm/stocktaking/task'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
-import {
-  DICT_TYPE,
-  MesAutoCodeRuleCode,
-  MesWmStockTakingTaskStatusEnum,
-} from '@/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmStockTakingTaskStatusEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { useAccess } from '@/hooks/useAccess'
