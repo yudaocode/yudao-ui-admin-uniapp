@@ -3,9 +3,10 @@
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import type { MesMdItemBatchConfigRespVO, MesMdItemBatchConfigSaveReqVO } from '@/api/mes/md/item/batch-config'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { getItem } from '@/api/mes/md/item'
 import { getBatchConfigByItemId, saveBatchConfig } from '@/api/mes/md/item/batch-config'

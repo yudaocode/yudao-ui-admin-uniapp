@@ -3,8 +3,9 @@
 import type { MesProWorkRecordLogRespVO } from '@/api/mes/pro/workrecord'
 
 import { onShow } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getWorkRecordLog } from '@/api/mes/pro/workrecord'
 import { navigateBackPlus } from '@/utils'

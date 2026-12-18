@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
 
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { addChildPackage, getPackagePage, removeChildPackage } from '@/api/mes/wm/packages'
 import { DICT_TYPE } from '@/utils/constants'

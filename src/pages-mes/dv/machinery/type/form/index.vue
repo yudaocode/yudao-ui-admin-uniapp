@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesDvMachineryTypeRespVO, MesDvMachineryTypeSaveReqVO } from '@/api/mes/dv/machinery/type'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createMachineryType, getMachineryType, getSimpleMachineryTypeList, updateMachineryType } from '@/api/mes/dv/machinery/type'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'

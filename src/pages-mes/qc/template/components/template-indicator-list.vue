@@ -4,9 +4,10 @@ import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unit-measure'
 import type { MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
 import type { MesQcTemplateIndicatorRespVO, MesQcTemplateIndicatorSaveReqVO } from '@/api/mes/qc/template/indicator'
 
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import {
   createTemplateIndicator,

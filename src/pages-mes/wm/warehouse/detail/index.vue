@@ -3,9 +3,10 @@
 import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteWarehouse, getWarehouse } from '@/api/mes/wm/warehouse'
 import { getSimpleUserList } from '@/api/system/user'

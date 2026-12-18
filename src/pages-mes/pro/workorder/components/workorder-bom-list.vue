@@ -4,9 +4,10 @@ import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
 import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
 import type { MesProWorkOrderBomRespVO, MesProWorkOrderBomSaveReqVO } from '@/api/mes/pro/work-order/bom'
 
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import {
   createWorkOrderBom,

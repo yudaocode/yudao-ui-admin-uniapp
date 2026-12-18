@@ -3,9 +3,10 @@
 import type { MesMdAutoCodeRuleRespVO } from '@/api/mes/md/auto-code/rule'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteAutoCodeRule, getAutoCodeRule } from '@/api/mes/md/auto-code/rule'
 import { useAccess } from '@/hooks/useAccess'

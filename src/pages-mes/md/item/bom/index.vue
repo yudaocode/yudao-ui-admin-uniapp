@@ -3,9 +3,10 @@
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { createProductBom, deleteProductBom, getProductBomListByItemId, updateProductBom } from '@/api/mes/md/item/product-bom'
 import { useAccess } from '@/hooks/useAccess'

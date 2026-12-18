@@ -4,9 +4,10 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdProductSipRespVO, MesMdProductSipSaveReqVO } from '@/api/mes/md/item/product-sip'
 import type { MesMdProductSopRespVO, MesMdProductSopSaveReqVO } from '@/api/mes/md/item/product-sop'
 
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import {
   createProductSip,

@@ -3,9 +3,10 @@
 import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteMachinery, getMachinery } from '@/api/mes/dv/machinery'
 import { useAccess } from '@/hooks/useAccess'

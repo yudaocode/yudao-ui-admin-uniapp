@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 

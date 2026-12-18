@@ -4,9 +4,10 @@ import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
 import type { MesProRouteProcessRespVO } from '@/api/mes/pro/route/process'
 import type { MesProRouteProductBomRespVO, MesProRouteProductBomSaveReqVO } from '@/api/mes/pro/route/product-bom'
 
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { getRouteProcessListByRoute } from '@/api/mes/pro/route/process'
 import {

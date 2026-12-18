@@ -2,9 +2,10 @@
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
 import type { MesMdProductBomRespVO, MesMdProductBomSaveReqVO } from '@/api/mes/md/item/product-bom'
 
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import {
   createProductBom,

@@ -3,9 +3,10 @@
 import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteTool, getTool } from '@/api/mes/tm/tool'
 import { useAccess } from '@/hooks/useAccess'

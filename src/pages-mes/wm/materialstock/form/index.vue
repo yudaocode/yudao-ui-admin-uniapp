@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/material-stock'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { getMaterialStock, updateMaterialStockFrozen } from '@/api/mes/wm/material-stock'
 import { delay, navigateBackPlus } from '@/utils'

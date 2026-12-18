@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesQcTemplateSaveReqVO } from '@/api/mes/qc/template'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createTemplate, getTemplate, updateTemplate } from '@/api/mes/qc/template'

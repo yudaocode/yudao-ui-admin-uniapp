@@ -3,9 +3,10 @@
 import type { MesDvCheckRecordRespVO } from '@/api/mes/dv/check-record'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteCheckRecord, getCheckRecord, submitCheckRecord } from '@/api/mes/dv/check-record'
 import { useAccess } from '@/hooks/useAccess'

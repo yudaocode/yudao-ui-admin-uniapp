@@ -3,9 +3,10 @@
 import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteWorkstation, getWorkstation } from '@/api/mes/md/workstation'
 import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'

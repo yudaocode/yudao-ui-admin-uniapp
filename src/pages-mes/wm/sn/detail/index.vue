@@ -3,9 +3,10 @@
 import type { MesWmSnGroupRespVO, MesWmSnRespVO } from '@/api/mes/wm/sn'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
 
 import { deleteSnBatch, getSnGroupPage, getSnListByUuid } from '@/api/mes/wm/sn'
 import { useAccess } from '@/hooks/useAccess'

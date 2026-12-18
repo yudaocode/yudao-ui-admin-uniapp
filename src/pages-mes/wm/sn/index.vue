@@ -3,8 +3,9 @@
 import type { MesWmSnGroupRespVO, MesWmSnPageReqVO } from '@/api/mes/wm/sn'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSnGroupPage } from '@/api/mes/wm/sn'
 import { useAccess } from '@/hooks/useAccess'

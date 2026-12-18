@@ -3,9 +3,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesMdProductSipRespVO, MesMdProductSipSaveReqVO } from '@/api/mes/md/item/product-sip'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { createProductSip, deleteProductSip, getProductSipPage, updateProductSip } from '@/api/mes/md/item/product-sip'
 import { useAccess } from '@/hooks/useAccess'

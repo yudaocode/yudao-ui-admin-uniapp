@@ -5,9 +5,10 @@ import type { MesProAndonConfigRespVO, MesProAndonConfigSaveReqVO } from '@/api/
 import type { RoleRespVO } from '@/api/system/role'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { createAndonConfig, deleteAndonConfig, getAndonConfigPage, updateAndonConfig } from '@/api/mes/pro/andon/config'
 import RoleFormPicker from '@/components/system-select/role-form-picker.vue'

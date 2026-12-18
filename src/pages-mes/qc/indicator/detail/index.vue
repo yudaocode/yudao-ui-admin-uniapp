@@ -4,9 +4,10 @@ import type { MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
 import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteIndicator, getIndicator } from '@/api/mes/qc/indicator'
 import { getSimpleDictTypeList } from '@/api/system/dict/type'

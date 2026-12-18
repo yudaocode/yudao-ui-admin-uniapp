@@ -5,9 +5,10 @@ import type { MesDvCheckPlanRespVO } from '@/api/mes/dv/check-plan'
 import type { MesDvCheckRecordRespVO, MesDvCheckRecordSaveReqVO } from '@/api/mes/dv/check-record'
 import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { createCheckRecord, getCheckRecord, submitCheckRecord, updateCheckRecord } from '@/api/mes/dv/check-record'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { GanttDataRespVO, MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 
-import dayjs from 'dayjs'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+
+import dayjs from 'dayjs'
 
 import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'

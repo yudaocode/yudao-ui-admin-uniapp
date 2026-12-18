@@ -2,9 +2,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesQcIndicatorResultRespVO, MesQcIndicatorResultSaveReqVO, QcIndicatorResultDetail } from '@/api/mes/qc/indicator-result'
 
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIndicatorResult, deleteIndicatorResult, getIndicatorResultDetail, getIndicatorResultPage, updateIndicatorResult } from '@/api/mes/qc/indicator-result'

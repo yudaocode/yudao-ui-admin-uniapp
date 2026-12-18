@@ -20,8 +20,9 @@ import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/locati
 import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'

@@ -6,9 +6,10 @@ import type { MesMdWorkstationToolRespVO, MesMdWorkstationToolSaveReqVO } from '
 import type { MesMdWorkstationWorkerRespVO, MesMdWorkstationWorkerSaveReqVO } from '@/api/mes/md/workstation/worker'
 import type { PostSimpleRespVO } from '@/api/system/post'
 
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import {
   createWorkstationMachine,

@@ -3,9 +3,10 @@
 import type { MesMdItemTypeRespVO } from '@/api/mes/md/item/type'
 
 import { onShow } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteItemType, getItemType, getSimpleItemTypeList } from '@/api/mes/md/item/type'
 import { useAccess } from '@/hooks/useAccess'

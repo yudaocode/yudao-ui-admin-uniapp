@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { MesWmBarcodeRespVO } from '@/api/mes/wm/barcode'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createBarcode, getBarcodeByBusiness } from '@/api/mes/wm/barcode'
 import { useAccess } from '@/hooks/useAccess'

@@ -3,9 +3,10 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesDvCheckPlanMachineryRespVO } from '@/api/mes/dv/check-plan/machinery'
 import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
 
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { createCheckPlanMachinery, deleteCheckPlanMachinery, getCheckPlanMachineryListByPlan } from '@/api/mes/dv/check-plan/machinery'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'

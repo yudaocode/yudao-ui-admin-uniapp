@@ -3,9 +3,10 @@
 import type { MesWmBarcodeRespVO } from '@/api/mes/wm/barcode'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteBarcode, getBarcode } from '@/api/mes/wm/barcode'
 import { useAccess } from '@/hooks/useAccess'

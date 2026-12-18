@@ -6,9 +6,10 @@ import type { MesProAndonConfigRespVO } from '@/api/mes/pro/andon/config'
 import type { MesProAndonRecordCreateReqVO, MesProAndonRecordRespVO, MesProAndonRecordUpdateReqVO } from '@/api/mes/pro/andon/record'
 import type { MesProProcessRespVO } from '@/api/mes/pro/process'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { createAndonRecord, getAndonRecord, updateAndonRecord } from '@/api/mes/pro/andon/record'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
