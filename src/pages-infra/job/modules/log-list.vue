@@ -55,7 +55,6 @@ function handleDetail(id: number) {
   })
 }
 
-/** 监听外部 jobId 变化，同步到搜索态并重新查询 */
 watch(
   () => props.jobId,
   () => {
