@@ -25,11 +25,9 @@ const options = ref<CrmBusinessRespVO[]>([])
 const selectedId = ref<number | string>(props.modelValue ?? '') // 当前商机编号
 const pickerRef = ref<SelectPickerInstance>()
 
-const pickerOptions = computed(() => {
-  return props.customerId
-    ? options.value.filter(item => item.customerId === props.customerId)
-    : options.value
-}) // 当前客户下的商机
+const pickerOptions = computed(() => props.customerId
+  ? options.value.filter(item => item.customerId === props.customerId)
+  : options.value) // 当前客户下的商机
 
 /** 加载商机选项 */
 async function loadOptions() {

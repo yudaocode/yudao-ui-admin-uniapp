@@ -44,9 +44,7 @@ const title = computed(() => {
   }
   return titleMap[props.bizType] || '转移'
 })
-const permissionLevelOptions = computed(() => {
-  return getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER)
-})
+const permissionLevelOptions = computed(() => getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER))
 const formSchema = createFormSchema({
   newOwnerUserId: [{ required: true, message: '新负责人不能为空' }],
   oldOwnerPermissionLevel: [{ required: () => oldOwnerJoinTeam.value, message: '老负责人权限不能为空' }],

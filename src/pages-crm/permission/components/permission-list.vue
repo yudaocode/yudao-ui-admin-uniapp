@@ -53,9 +53,7 @@ const formData = ref<Partial<CrmPermissionSaveReqVO & CrmPermissionUpdateReqVO>>
   level: PermissionLevelEnum.READ,
   toBizTypes: [],
 })
-const permissionLevelOptions = computed(() => {
-  return getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER)
-})
+const permissionLevelOptions = computed(() => getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER))
 const canQuitTeam = computed(() => {
   const currentUserId = userStore.userInfo.userId
   return list.value.some(item => item.userId === currentUserId && item.level !== PermissionLevelEnum.OWNER)

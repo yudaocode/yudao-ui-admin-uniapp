@@ -30,11 +30,9 @@ const emit = defineEmits<{
 
 const options = ref<CrmBusinessRespVO[]>([])
 
-const pickerOptions = computed(() => {
-  return props.customerId
-    ? options.value.filter(item => item.customerId === props.customerId)
-    : options.value
-}) // 当前客户下的可选商机
+const pickerOptions = computed(() => props.customerId
+  ? options.value.filter(item => item.customerId === props.customerId)
+  : options.value) // 当前客户下的可选商机
 
 /** 加载商机选项 */
 async function loadOptions() {

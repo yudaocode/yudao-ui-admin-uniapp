@@ -16,7 +16,7 @@ const emit = defineEmits<{
 
 const breadcrumbList = ref<BreadcrumbItem[]>([])
 
-/** 监听外部值变化（归零时清空面包屑） */
+/** 外部回到顶层时清空面包屑 */
 watch(() => props.modelValue, (val) => {
   if (val === 0) {
     breadcrumbList.value = []
