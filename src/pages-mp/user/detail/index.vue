@@ -3,8 +3,9 @@
 import type { MpTagSimpleRespVO } from '@/api/mp/tag'
 import type { MpUserRespVO } from '@/api/mp/user'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUser } from '@/api/mp/user'

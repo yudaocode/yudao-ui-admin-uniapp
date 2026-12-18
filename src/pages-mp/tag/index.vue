@@ -3,9 +3,10 @@
 import type { MpTagRespVO } from '@/api/mp/tag'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
 import AccountPicker from '@/components/mp-select/account-picker.vue'

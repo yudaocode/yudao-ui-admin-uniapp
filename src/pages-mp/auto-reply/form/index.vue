@@ -6,8 +6,9 @@ import type { MpDraftArticle } from '@/api/mp/draft'
 import type { MpMessageArticle } from '@/api/mp/message'
 import type { MaterialUploadType } from '@/pages-mp/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createAutoReply, getAutoReply, updateAutoReply } from '@/api/mp/auto-reply'
 import { getStringDictOptions } from '@/hooks/useDict'

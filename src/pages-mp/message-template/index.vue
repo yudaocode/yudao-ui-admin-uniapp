@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { MpMessageTemplateRespVO } from '@/api/mp/message-template'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteMessageTemplate, getMessageTemplateList, syncMessageTemplate } from '@/api/mp/message-template'
 import AccountPicker from '@/components/mp-select/account-picker.vue'

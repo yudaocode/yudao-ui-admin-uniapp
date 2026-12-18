@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MpTagCreateReqVO, MpTagUpdateReqVO } from '@/api/mp/tag'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createTag, getTag, updateTag } from '@/api/mp/tag'
 import { delay, navigateBackPlus } from '@/utils'

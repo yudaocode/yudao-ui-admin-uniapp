@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MpUserUpdateReqVO } from '@/api/mp/user'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getUser, updateUser } from '@/api/mp/user'
 import TagFormPicker from '@/pages-mp/tag/components/tag-form-picker.vue'

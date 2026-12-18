@@ -3,9 +3,10 @@
 import type { MpAutoReplyRespVO } from '@/api/mp/auto-reply'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteAutoReply, getAutoReplyPage } from '@/api/mp/auto-reply'
 import AccountPicker from '@/components/mp-select/account-picker.vue'

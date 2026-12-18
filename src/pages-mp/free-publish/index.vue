@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { MpFreePublishItem } from '@/api/mp/free-publish'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteFreePublish, getFreePublishPage } from '@/api/mp/free-publish'
 import AccountPicker from '@/components/mp-select/account-picker.vue'

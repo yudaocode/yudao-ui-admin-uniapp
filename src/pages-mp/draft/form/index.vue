@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MpDraftArticle } from '@/api/mp/draft'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDraft, createEmptyNewsItem, updateDraft } from '@/api/mp/draft'
 import MaterialPicker from '@/pages-mp/material/components/material-picker.vue'

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { MpMenuRespVO, MpMenuSaveReqMenu } from '@/api/mp/menu'
 
+import { computed, reactive, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref } from 'vue'
 
 import { deleteMenu, getMenuList, saveMenu } from '@/api/mp/menu'
 import AccountPicker from '@/components/mp-select/account-picker.vue'

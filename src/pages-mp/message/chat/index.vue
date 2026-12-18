@@ -4,8 +4,9 @@ import type { MpDraftArticle } from '@/api/mp/draft'
 import type { MpMessageArticle, MpMessageRespVO, MpMessageSendReqVO } from '@/api/mp/message'
 import type { MpUserRespVO } from '@/api/mp/user'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getMessagePage, sendMessage } from '@/api/mp/message'
 import { getUser } from '@/api/mp/user'

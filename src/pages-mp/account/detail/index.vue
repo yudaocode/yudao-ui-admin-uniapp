@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { MpAccountRespVO } from '@/api/mp/account'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { clearAccountQuota, deleteAccount, generateAccountQrCode, getAccount } from '@/api/mp/account'
 import { useAccess } from '@/hooks/useAccess'

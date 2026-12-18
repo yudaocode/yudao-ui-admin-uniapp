@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { MpMaterialRespVO } from '@/api/mp/material'
 
+import { computed, reactive, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref } from 'vue'
 
 import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
 import AccountPicker from '@/components/mp-select/account-picker.vue'

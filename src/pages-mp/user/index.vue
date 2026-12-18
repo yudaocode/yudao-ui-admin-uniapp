@@ -4,9 +4,10 @@ import type { MpTagSimpleRespVO } from '@/api/mp/tag'
 import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUserPage, syncUser } from '@/api/mp/user'

@@ -1,7 +1,8 @@
 import type { MpMaterialUploadPermanentReqVO, MpMaterialUploadRespVO } from '@/api/mp/material'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { uploadPermanentMaterial, uploadTemporaryMaterial } from '@/api/mp/material'
 
