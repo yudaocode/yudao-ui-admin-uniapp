@@ -210,9 +210,7 @@ watch(
 watch(canQuitTeam, value => emit('canQuitChange', value), { immediate: true })
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 
 defineExpose({
   getList,

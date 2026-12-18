@@ -107,9 +107,7 @@ async function handleDelete(item: PmsProjectMemberRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>
 
 <template>
