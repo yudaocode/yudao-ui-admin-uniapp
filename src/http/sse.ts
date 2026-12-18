@@ -19,7 +19,9 @@ export interface SseOptions<T = Record<string, any>> {
 function parseJsonErrorMessage(text: string, fallback: string) {
   try {
     const result = JSON.parse(text)
-    if (typeof result?.msg === 'string' && result.msg.trim()) return result.msg as string
+    if (typeof result?.msg === 'string' && result.msg.trim()) {
+      return result.msg as string
+    }
   } catch {}
   return fallback
 }
@@ -51,14 +53,18 @@ function createSseParser<T>(options: SseOptions<T>) {
 
   /** 关闭流 */
   function close() {
-    if (closed) return
+    if (closed) {
+      return
+    }
     closed = true
     options.onClose?.()
   }
 
   /** 解析流式文本 */
   async function push(text: string) {
-    if (closed) return
+    if (closed) {
+      return
+    }
     buffer += text
     const chunks = buffer.split(/\r?\n\r?\n/)
     buffer = chunks.pop() || ''
@@ -89,7 +95,9 @@ function createSseParser<T>(options: SseOptions<T>) {
 
   /** 处理流结束时未带空行的最后一帧 */
   async function finish() {
-    if (closed) return
+    if (closed) {
+      return
+    }
     if (buffer.trim()) {
       await push('\n\n')
     }
@@ -139,7 +147,9 @@ function createUtf8ChunkDecoder() {
         continue
       }
 
-      if (index + length > bytes.length) break
+      if (index + length > bytes.length) {
+        break
+      }
       let valid = true
       for (let offset = 1; offset < length; offset += 1) {
         const next = bytes[index + offset]
@@ -164,7 +174,9 @@ function createUtf8ChunkDecoder() {
 
   /** 刷新流结束时残留的不完整字符 */
   function flush() {
-    if (!pending.length) return ''
+    if (!pending.length) {
+      return ''
+    }
     pending = new Uint8Array()
     return '\uFFFD'
   }
@@ -207,7 +219,9 @@ async function sendMpSsePost<T>(url: string, options: SseOptions<T>) {
 
     /** 正常结束请求 */
     const close = () => {
-      if (settled) return
+      if (settled) {
+        return
+      }
       settled = true
       cleanup()
       try {
@@ -220,7 +234,9 @@ async function sendMpSsePost<T>(url: string, options: SseOptions<T>) {
 
     /** 请求失败 */
     const fail = (error: Error) => {
-      if (settled) return
+      if (settled) {
+        return
+      }
       settled = true
       aborted = true
       requestTask?.abort()
@@ -328,22 +344,30 @@ async function sendH5SsePost<T>(url: string, options: SseOptions<T>) {
       const fallback = response.ok ? '会话响应格式异常，请稍后重试' : `会话请求失败（HTTP ${response.status}），请稍后重试`
       const message = parseJsonErrorMessage(await response.text().catch(() => ''), fallback)
       options.onJsonError(message)
-      if (!response.ok) throw new Error(message)
+      if (!response.ok) {
+        throw new Error(message)
+      }
       parser.close()
       return
     }
     if (!response.ok) {
       throw new Error(`请求失败：${response.status}`)
     }
-    if (!response.body) throw new Error('浏览器不支持流式响应')
+    if (!response.body) {
+      throw new Error('浏览器不支持流式响应')
+    }
 
     const reader = response.body.getReader()
     const decoder = new TextDecoder()
     while (true) {
       const { done, value } = await reader.read()
-      if (done) break
+      if (done) {
+        break
+      }
       await parser.push(decoder.decode(value, { stream: true }))
-      if (parser.isClosed()) return
+      if (parser.isClosed()) {
+        return
+      }
     }
     await parser.push(decoder.decode())
     await parser.finish()

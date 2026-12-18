@@ -49,7 +49,9 @@ export const navigateToInterceptor = {
   // 注意，这里的url是 '/' 开头的，如 '/pages/index/index'，跟 'pages.json' 里面的 path 不同
   // 增加对相对路径的处理，BY 网友 @ideal
   invoke({ url, query }: { url: string, query?: Record<string, string> }) {
-    if (url === undefined) return
+    if (url === undefined) {
+      return
+    }
     let { path, query: _query } = parseUrlToObj(url)
 
     FG_LOG_ENABLE && console.log('\n\n路由拦截器:-------------------------------------')

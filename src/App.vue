@@ -25,7 +25,9 @@ onShow((options) => {
   // https://gitee.com/yudaocode/yudao-ui-admin-uniapp/issues/IK1L9Q
   const currentRoute = currRoute()
   const path = options?.path || currentRoute.path
-  if (!path) return
+  if (!path) {
+    return
+  }
   const url = path.startsWith('/') ? path : `/${path}`
   navigateToInterceptor.invoke({
     url,

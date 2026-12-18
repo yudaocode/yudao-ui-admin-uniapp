@@ -31,8 +31,12 @@ export const useDictStore = defineStore(
 
     /** 通过 API 加载字典数据 */
     const loadDictCache = async (force = false, hideErrorToast = false) => {
-      if (!force && isLoaded.value) return
-      if (!force && loadingPromise) return loadingPromise
+      if (!force && isLoaded.value) {
+        return
+      }
+      if (!force && loadingPromise) {
+        return loadingPromise
+      }
 
       const promise: Promise<void> = (async () => {
         const dicts = (await getSimpleDictDataList(hideErrorToast)) || []
@@ -75,7 +79,9 @@ export const useDictStore = defineStore(
           return
         } catch (error) {
           console.error(`加载字典数据失败，第 ${i + 1} 次`, error)
-          if (i >= maxRetry) return
+          if (i >= maxRetry) {
+            return
+          }
           await sleep(800 * (i + 1))
         }
       }
@@ -96,7 +102,9 @@ export const useDictStore = defineStore(
     /** 获取字典数据对象 */
     const getDictData = (dictType: string, value: any): DictItem | undefined => {
       const dict = dictCache.value[dictType]
-      if (!dict) return undefined
+      if (!dict) {
+        return undefined
+      }
       return dict.find(d => d.value === value || d.value === String(value))
     }
 

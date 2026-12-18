@@ -27,8 +27,9 @@ export function useScroll<T>({
   const page = ref(1)
 
   const loadData = async () => {
-    if (loading.value || finished.value)
+    if (loading.value || finished.value) {
       return
+    }
 
     loading.value = true
     error.value = null

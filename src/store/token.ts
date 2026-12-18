@@ -79,13 +79,16 @@ export const useTokenStore = defineStore(
      * 判断token是否过期
      */
     const isTokenExpired = computed(() => {
-      if (!tokenInfo.value) return true
+      if (!tokenInfo.value) {
+        return true
+      }
 
       const now = nowTime.value
       const expireTime = uni.getStorageSync('accessTokenExpireTime')
 
-      if (!expireTime)
+      if (!expireTime) {
         return true
+      }
       return now >= expireTime
     })
 
@@ -93,8 +96,9 @@ export const useTokenStore = defineStore(
      * 判断refreshToken是否过期
      */
     const isRefreshTokenExpired = computed(() => {
-      if (!isDoubleTokenMode)
+      if (!isDoubleTokenMode) {
         return true
+      }
 
       // const now = Date.now()
       // const refreshExpireTime = uni.getStorageSync('refreshTokenExpireTime')
