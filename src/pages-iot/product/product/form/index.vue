@@ -74,7 +74,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -98,9 +100,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

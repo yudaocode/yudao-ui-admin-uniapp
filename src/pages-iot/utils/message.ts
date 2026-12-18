@@ -24,13 +24,17 @@ export function isRawPushSupported(protocolType?: string) {
 /** 解析 HEX 文本：允许空白分隔，返回小写连续 HEX；格式不正确返回 undefined */
 export function parseHex(text?: string) {
   const hex = (text || '').replace(/\s+/g, '')
-  if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) return undefined
+  if (!hex || hex.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(hex)) {
+    return undefined
+  }
   return hex.toLowerCase()
 }
 
 /** 格式化 HEX：大写，每字节空格分隔 */
 export function formatHex(hex?: string) {
-  if (!hex) return ''
+  if (!hex) {
+    return ''
+  }
   return (hex.replace(/\s+/g, '').toUpperCase().match(/.{1,2}/g) || []).join(' ')
 }
 
@@ -41,7 +45,9 @@ export function hexToBase64(hex: string) {
 
 /** Base64 转大写 HEX 展示文本；无法解析时返回空串（严格校验：标准字母表、正确的 padding 和长度） */
 export function base64ToHex(base64?: string) {
-  if (!base64 || base64.length % 4 !== 0 || !/^[a-z\d+/]*={0,2}$/i.test(base64)) return ''
+  if (!base64 || base64.length % 4 !== 0 || !/^[a-z\d+/]*={0,2}$/i.test(base64)) {
+    return ''
+  }
   try {
     return formatHex(CryptoJS.enc.Base64.parse(base64).toString(CryptoJS.enc.Hex))
   } catch {
@@ -51,13 +57,17 @@ export function base64ToHex(base64?: string) {
 
 /** 脚本内容的 hash 短码：UTF-8 内容 SHA-256 的前 12 位；内容为空返回空串 */
 export function getScriptShortHash(content?: string | null) {
-  if (!content) return ''
+  if (!content) {
+    return ''
+  }
   return CryptoJS.SHA256(content).toString(CryptoJS.enc.Hex).slice(0, 12)
 }
 
 /** 计算文本 UTF-8 编码后的字节数；不成对的代理项按 1 字节计（替换为 ?），不抛错 */
 export function getUtf8ByteLength(content?: string | null) {
-  if (!content) return 0
+  if (!content) {
+    return 0
+  }
   try {
     return CryptoJS.enc.Utf8.parse(content).sigBytes
   } catch {

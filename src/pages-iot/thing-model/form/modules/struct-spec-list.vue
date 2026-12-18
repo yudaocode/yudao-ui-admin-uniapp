@@ -71,7 +71,9 @@ function handleFieldRemove(index: number) {
 /** 确认字段 */
 async function handleConfirm() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   const error = validateThingModelDataSpecs(form, '字段数据定义')
   if (error) {

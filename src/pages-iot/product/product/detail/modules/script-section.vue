@@ -34,7 +34,9 @@ watch(savedContent, (value, oldValue) => {
 
 /** 保存并生效：只保存内容，不改变启用状态 */
 async function handleSave() {
-  if (!props.product.id || saving.value) return
+  if (!props.product.id || saving.value) {
+    return
+  }
   if (!draft.value && props.product.scriptEnabled) {
     toast.warning('请先停用脚本，再清空内容')
     return
@@ -61,7 +63,9 @@ async function handleSave() {
 
 /** 启用 / 停用：只改变启用状态，使用已保存的内容 */
 async function handleToggleEnabled() {
-  if (!props.product.id || toggling.value) return
+  if (!props.product.id || toggling.value) {
+    return
+  }
   const enabled = !props.product.scriptEnabled
   const actionName = enabled ? '启用' : '停用'
   const msg = enabled && dirty.value

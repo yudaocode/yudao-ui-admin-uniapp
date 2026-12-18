@@ -38,7 +38,9 @@ const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => {
   const columns = props.columns ?? thingModelOptions.value
-  if (!props.thingModelType) return columns
+  if (!props.thingModelType) {
+    return columns
+  }
   return columns.filter(item => item.type === props.thingModelType)
 })
 const selectedLabel = computed(() => {
@@ -60,7 +62,9 @@ watch(
 
 /** 加载物模型选项 */
 async function loadOptions() {
-  if (props.columns !== undefined) return
+  if (props.columns !== undefined) {
+    return
+  }
   if (!props.productId) {
     thingModelOptions.value = []
     return
@@ -73,13 +77,17 @@ async function loadOptions() {
 
 /** 查找选项文本 */
 function findLabel(value: number | string | undefined) {
-  if (value === undefined || value === null || value === '') return ''
+  if (value === undefined || value === null || value === '') {
+    return ''
+  }
   return resolvedColumns.value.find(item => String(item[props.valueKey]) === String(value))?.[props.labelKey] || String(value)
 }
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   pickerRef.value?.open()
 }
 

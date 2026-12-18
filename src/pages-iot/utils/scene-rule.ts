@@ -16,7 +16,9 @@ function isRangeValueComplete(value?: string) {
 
 /** 执行器参数是否为空（空字符串 / 空对象视为空） */
 export function isActionParamsEmpty(params?: string) {
-  if (!params || !String(params).trim()) return true
+  if (!params || !String(params).trim()) {
+    return true
+  }
   try {
     const parsed = JSON.parse(String(params))
     if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
@@ -96,7 +98,9 @@ function trimQuartzField(field: string) {
 /** 校验 # 后的第几周（1-5） */
 function checkQuartzNth(text: string) {
   const nth = parseQuartzInt(text)
-  if (nth < 1 || nth > 5) throw new Error('# 后须为 1-5')
+  if (nth < 1 || nth > 5) {
+    throw new Error('# 后须为 1-5')
+  }
 }
 
 /** 校验步长上限，年份不限 */
@@ -127,33 +131,45 @@ function checkQuartzNumber(text: string, type: number) {
   switch (rest[0]) {
     case '-': {
       const end = leadingQuartzNumber(rest.slice(1))
-      if (!end) throw new Error('- 后须为数字')
+      if (!end) {
+        throw new Error('- 后须为数字')
+      }
       const after = rest.slice(1 + end.length)
       const endStep = leadingQuartzNumber(after.slice(1))
-      if (after[0] === '/' && !endStep) throw new Error('/ 后须为数字')
+      if (after[0] === '/' && !endStep) {
+        throw new Error('/ 后须为数字')
+      }
       checkQuartzRange(value, parseQuartzInt(end), after[0] === '/' ? parseQuartzInt(endStep!) : 1, type)
       return
     }
     case '#': {
-      if (type !== QUARTZ_DAY_OF_WEEK) throw new Error('# 仅用于周')
+      if (type !== QUARTZ_DAY_OF_WEEK) {
+        throw new Error('# 仅用于周')
+      }
       checkQuartzNth(rest.slice(1))
       return
     }
     case '/': {
       // Quartz 对一位步长后紧跟的其它字符报错，多位步长后的字符忽略
       const step = leadingQuartzNumber(rest.slice(1))
-      if (!step || (step.length === 1 && rest.length > 2)) throw new Error('/ 后须为数字')
+      if (!step || (step.length === 1 && rest.length > 2)) {
+        throw new Error('/ 后须为数字')
+      }
       const increment = parseQuartzInt(step)
       checkQuartzIncrement(increment, type)
       checkQuartzRange(value, -1, increment, type)
       return
     }
     case 'L': {
-      if (type !== QUARTZ_DAY_OF_WEEK || value < 1 || value > 7) throw new Error('L 不能用于此处')
+      if (type !== QUARTZ_DAY_OF_WEEK || value < 1 || value > 7) {
+        throw new Error('L 不能用于此处')
+      }
       return
     }
     case 'W': {
-      if (type !== QUARTZ_DAY_OF_MONTH || value > 31) throw new Error('W 不能用于此处')
+      if (type !== QUARTZ_DAY_OF_MONTH || value > 31) {
+        throw new Error('W 不能用于此处')
+      }
       return
     }
     case undefined: {
@@ -189,7 +205,9 @@ function checkQuartzValue(text: string, type: number, noSpec: boolean[]) {
     return
   }
   if (char === '*' || char === '/') {
-    if (text === '/') throw new Error('/ 后须为数字')
+    if (text === '/') {
+      throw new Error('/ 后须为数字')
+    }
     const index = char === '*' ? 1 : 0
     if (text.length > 1 && text[index] === '/') {
       checkQuartzIncrement(parseQuartzInt(text.slice(index + 1)), type)
@@ -197,7 +215,9 @@ function checkQuartzValue(text: string, type: number, noSpec: boolean[]) {
     return
   }
   if (char === 'L') {
-    if (type < QUARTZ_DAY_OF_MONTH) throw new Error('L 不能用于秒、分、时')
+    if (type < QUARTZ_DAY_OF_MONTH) {
+      throw new Error('L 不能用于秒、分、时')
+    }
     if (
       type === QUARTZ_DAY_OF_MONTH
       && text.startsWith('L-')
@@ -227,7 +247,9 @@ export function isValidQuartzCron(expression: string): boolean {
       .split(/[\t ]+/)
       .filter(Boolean)
       .map(field => trimQuartzField(field))
-    if (fields.length < 6 || fields.length > 7) return false
+    if (fields.length < 6 || fields.length > 7) {
+      return false
+    }
     for (let type = 0; type < fields.length; type++) {
       const field = fields[type]!
       if (
@@ -362,7 +384,9 @@ export function validateTriggerCondition(condition: IotSceneRuleTriggerCondition
 
 /** 校验触发器附加条件组 */
 export function validateTriggerConditionGroups(groups: IotSceneRuleTriggerCondition[][] | undefined, triggerIndex: number): string | null {
-  if (!groups?.length) return null
+  if (!groups?.length) {
+    return null
+  }
   for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
     const group = groups[groupIndex]
     if (!group?.length) {
@@ -373,7 +397,9 @@ export function validateTriggerConditionGroups(groups: IotSceneRuleTriggerCondit
         group[conditionIndex],
         `触发器 ${triggerIndex + 1} 子条件组 ${groupIndex + 1} 条件 ${conditionIndex + 1}`,
       )
-      if (error) return error
+      if (error) {
+        return error
+      }
     }
   }
   return null

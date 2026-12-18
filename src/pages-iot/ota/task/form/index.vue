@@ -63,8 +63,12 @@ async function loadDeviceOptions(targetFirmwareId?: number) {
 
 /** 获取固件所属产品编号 */
 function getProductIdByFirmwareId(targetFirmwareId?: number) {
-  if (selectedFirmware.value?.id === targetFirmwareId) return selectedFirmware.value.productId
-  if (targetFirmwareId === firmwareId && productId) return productId
+  if (selectedFirmware.value?.id === targetFirmwareId) {
+    return selectedFirmware.value.productId
+  }
+  if (targetFirmwareId === firmwareId && productId) {
+    return productId
+  }
   return undefined
 }
 
@@ -84,7 +88,9 @@ async function handleFirmwareChange(item?: IotOtaFirmwareRespVO) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

@@ -66,7 +66,9 @@ function handleBack() {
 
 /** 加载数据目的详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   detailData.value = await getDataSink(props.id)
 }
 
@@ -77,7 +79,9 @@ function handleEdit() {
 
 /** 删除数据目的 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该数据目的吗？' })
   } catch {
@@ -97,9 +101,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

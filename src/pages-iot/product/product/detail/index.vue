@@ -55,7 +55,9 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 加载产品详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   const data = await getProduct(props.id as number)
   if (data?.id) {
     try {
@@ -79,13 +81,17 @@ function handleThingModel() {
 
 /** 查看设备列表 */
 function handleDeviceList() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-iot/device/device/index?productId=${props.id}` })
 }
 
 /** 复制文本 */
 function handleCopy(text?: string) {
-  if (!text) return
+  if (!text) {
+    return
+  }
   uni.setClipboardData({
     data: text,
     success: () => toast.success('复制成功'),
@@ -94,7 +100,9 @@ function handleCopy(text?: string) {
 
 /** 发布 / 撤销发布 */
 async function handleToggleStatus() {
-  if (!props.id || !detailData.value || deleting.value || statusLoading.value) return
+  if (!props.id || !detailData.value || deleting.value || statusLoading.value) {
+    return
+  }
   const nextStatus = isPublished.value ? ProductStatusEnum.UNPUBLISHED : ProductStatusEnum.PUBLISHED
   const actionName = isPublished.value ? '撤销发布' : '发布'
   try {
@@ -115,7 +123,9 @@ async function handleToggleStatus() {
 
 /** 删除产品 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value || isPublished.value) return
+  if (!props.id || deleting.value || statusLoading.value || isPublished.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该产品吗？' })
   } catch {
@@ -135,9 +145,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

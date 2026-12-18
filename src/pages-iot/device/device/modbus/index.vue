@@ -347,9 +347,7 @@ function handleRawDataTypeConfirm(value?: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

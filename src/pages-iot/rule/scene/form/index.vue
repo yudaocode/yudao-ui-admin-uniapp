@@ -114,7 +114,9 @@ function updateAction(index: number, action: IotSceneRuleAction) {
 
 /** 加载场景联动详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getSceneRule(props.id as number)
   formData.value = {
     ...data,
@@ -126,7 +128,9 @@ async function getDetail() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 触发器兜底校验（至少一个 + 逐项必填）
   const triggers = formData.value.triggers || []
   if (triggers.length === 0) {

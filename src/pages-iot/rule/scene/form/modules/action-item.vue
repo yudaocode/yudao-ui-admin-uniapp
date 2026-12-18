@@ -54,17 +54,23 @@ const paramsEmptyText = computed(() => {
   return actionData.value.productId ? '暂无可写属性，可手动填写 JSON 参数' : '选择产品后可生成参数示例'
 })
 const paramsJsonError = computed(() => {
-  if (!actionData.value.params?.trim()) return ''
+  if (!actionData.value.params?.trim()) {
+    return ''
+  }
   try {
     const parsed = JSON.parse(actionData.value.params)
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return '参数必须是 JSON 对象'
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+      return '参数必须是 JSON 对象'
+    }
   } catch {
     return '参数格式须为合法 JSON'
   }
   return ''
 })
 const paramsJsonMessage = computed(() => {
-  if (!actionData.value.params?.trim()) return ''
+  if (!actionData.value.params?.trim()) {
+    return ''
+  }
   return paramsJsonError.value || 'JSON 格式正确'
 })
 

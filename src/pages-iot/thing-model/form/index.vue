@@ -92,7 +92,9 @@ function assignPropertyTarget(target: Record<string, any>) {
 
 /** 加载物模型详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getThingModel(props.id as number)
   const data = formData.value
   if (data.type === IoTThingModelTypeEnum.PROPERTY && data.property) {
@@ -213,7 +215,9 @@ function validateBusinessData() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!formData.value.productKey) {
     toast.warning('产品信息加载中，请稍后重试')
     return

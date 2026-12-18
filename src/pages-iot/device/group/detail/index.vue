@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载设备分组详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   detailData.value = await getDeviceGroup(props.id)
 }
 
@@ -66,9 +68,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

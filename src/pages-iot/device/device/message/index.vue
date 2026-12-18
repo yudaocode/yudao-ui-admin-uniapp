@@ -113,9 +113,13 @@ function formatRaw(raw: string) {
 /** 列表中的原始帧展示：超过 RAW_PREVIEW_MAX_BYTES 字节时只展示前一段（复制仍复制完整 HEX） */
 function formatRawPreview(raw: string) {
   const hex = base64ToHex(raw)
-  if (!hex) return raw
+  if (!hex) {
+    return raw
+  }
   const bytes = hex.split(' ')
-  if (bytes.length <= RAW_PREVIEW_MAX_BYTES) return hex
+  if (bytes.length <= RAW_PREVIEW_MAX_BYTES) {
+    return hex
+  }
   return `${bytes.slice(0, RAW_PREVIEW_MAX_BYTES).join(' ')} …（共 ${bytes.length} 字节）`
 }
 

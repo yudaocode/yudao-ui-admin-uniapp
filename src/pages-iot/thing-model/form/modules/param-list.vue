@@ -67,7 +67,9 @@ function cloneValue<T>(value: T): T {
 /** 确认参数 */
 async function handleConfirm() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const error = validateThingModelDataSpecs(form, '参数数据定义')
   if (error) {
     toast.error(error)

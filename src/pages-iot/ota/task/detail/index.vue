@@ -40,7 +40,9 @@ function handleBack() {
 
 /** 加载任务详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getOtaTask(props.id)
 }
 
@@ -71,9 +73,7 @@ async function handleCancel() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

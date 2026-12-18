@@ -143,7 +143,7 @@ async function handleSave() {
 
 /** 推送配置 */
 async function handlePush() {
-  if (!props.deviceId || !hasAccessByCodes(['iot:device:update'])) {
+  if (!props.deviceId || !hasAccessByCodes(['iot:device:message-send'])) {
     return
   }
   const config = parseConfigText()
@@ -169,9 +169,7 @@ async function handlePush() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -244,7 +242,7 @@ onMounted(() => {
         <wd-button v-if="hasAccessByCodes(['iot:device:update']) && !isEditing" class="flex-1" type="primary" @click="enableEdit">
           编辑
         </wd-button>
-        <wd-button v-if="hasAccessByCodes(['iot:device:update']) && !isEditing" class="flex-1" type="success" :loading="pushing" @click="handlePush">
+        <wd-button v-if="hasAccessByCodes(['iot:device:message-send']) && !isEditing" class="flex-1" type="success" :loading="pushing" @click="handlePush">
           配置推送
         </wd-button>
       </view>

@@ -189,9 +189,7 @@ async function handleUnbindBatch() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getList()
-})
+onMounted(getList)
 </script>
 
 <template>

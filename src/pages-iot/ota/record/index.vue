@@ -111,9 +111,7 @@ async function handleCancel(item: IotOtaTaskRecordRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getStatistics()
-})
+onMounted(getStatistics)
 </script>
 
 <template>

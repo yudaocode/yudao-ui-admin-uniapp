@@ -124,7 +124,9 @@ function handleBack() {
 
 /** 加载数据目的详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getDataSink(props.id as number)
   formData.value.type = formData.value.type || IotDataSinkTypeEnum.HTTP
   formData.value.config = normalizeConfig(formData.value.type, formData.value.config)
@@ -266,9 +268,13 @@ function buildSubmitConfig() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const submitConfig = buildSubmitConfig()
-  if (!submitConfig) return
+  if (!submitConfig) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -289,9 +295,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

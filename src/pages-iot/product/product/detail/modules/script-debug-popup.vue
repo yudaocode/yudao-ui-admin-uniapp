@@ -68,13 +68,17 @@ function buildDebugReq(): IotProductScriptDebugReqVO | undefined {
 
 /** 执行调试 */
 async function handleDebug() {
-  if (!props.productId || debugging.value) return
+  if (!props.productId || debugging.value) {
+    return
+  }
   if (!props.content.trim()) {
     toast.warning('脚本内容为空')
     return
   }
   const data = buildDebugReq()
-  if (!data) return
+  if (!data) {
+    return
+  }
   debugging.value = true
   result.value = undefined
   try {

@@ -111,14 +111,10 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadAlertConfigOptions()
-})
+onMounted(loadAlertConfigOptions)
 
 /** 页面显示时刷新详情 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

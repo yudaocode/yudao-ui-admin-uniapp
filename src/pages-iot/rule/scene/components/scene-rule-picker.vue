@@ -52,19 +52,25 @@ watch(
 
 /** 加载场景联动选项 */
 async function loadOptions() {
-  if (props.columns !== undefined) return
+  if (props.columns !== undefined) {
+    return
+  }
   ruleOptions.value = await getSimpleSceneRuleList()
 }
 
 /** 查找选项文本 */
 function findLabel(value: number | string | undefined) {
-  if (value === undefined || value === null || value === '') return ''
+  if (value === undefined || value === null || value === '') {
+    return ''
+  }
   return resolvedColumns.value.find(item => String(item.id) === String(value))?.name || String(value)
 }
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   pickerRef.value?.open()
 }
 

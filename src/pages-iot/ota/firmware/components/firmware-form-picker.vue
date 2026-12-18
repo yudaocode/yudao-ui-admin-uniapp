@@ -42,7 +42,9 @@ const displayValue = computed(() => {
 
 /** 打开选择器 */
 async function handleOpen() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   if (props.modelValue != null && selectedFirmware.value?.id !== props.modelValue) {
     await resolveFirmware(props.modelValue)
   }
@@ -51,7 +53,9 @@ async function handleOpen() {
 
 /** 选择固件 */
 function handleConfirm(item: IotOtaFirmwareRespVO) {
-  if (item.id == null) return
+  if (item.id == null) {
+    return
+  }
   selectedFirmware.value = item
   emit('update:modelValue', item.id)
   emit('change', item)
@@ -60,7 +64,9 @@ function handleConfirm(item: IotOtaFirmwareRespVO) {
 
 /** 清空固件 */
 function handleClear() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   selectedFirmware.value = undefined
   emit('update:modelValue', undefined)
   emit('change', undefined)
@@ -73,7 +79,9 @@ async function resolveFirmware(id?: number) {
     selectedFirmware.value = undefined
     return
   }
-  if (selectedFirmware.value?.id === id) return
+  if (selectedFirmware.value?.id === id) {
+    return
+  }
   try {
     const item = await getOtaFirmware(id)
     if (props.modelValue === id) {

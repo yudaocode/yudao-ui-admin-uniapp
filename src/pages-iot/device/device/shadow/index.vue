@@ -53,7 +53,9 @@ const dateValue = ref<number | ''>('')
 const dateIdentifier = ref('') // 正在选择时间的属性标识符
 const isDisabled = computed(() => shadow.value.status === CommonStatusEnum.DISABLE) // 影子是否已关闭
 const writableProperties = computed(() => thingModelList.value.filter((item): item is WritableProperty => {
-  if (item.type !== IoTThingModelTypeEnum.PROPERTY || !item.identifier) return false
+  if (item.type !== IoTThingModelTypeEnum.PROPERTY || !item.identifier) {
+    return false
+  }
   const accessMode = item.property?.accessMode
   return accessMode === IoTThingModelAccessModeEnum.READ_WRITE.value
     || accessMode === IoTThingModelAccessModeEnum.WRITE_ONLY.value
@@ -72,7 +74,9 @@ function handleBack() {
 
 /** 加载设备影子 */
 async function loadShadow() {
-  if (!props.deviceId) return
+  if (!props.deviceId) {
+    return
+  }
   loading.value = true
   try {
     shadow.value = await getDeviceShadow(props.deviceId)
@@ -84,7 +88,9 @@ async function loadShadow() {
 
 /** 加载物模型，仅有修改权限时用于下发期望 */
 async function loadThingModelList() {
-  if (!props.deviceId || !hasAccessByCodes(['iot:device:shadow-update'])) return
+  if (!props.deviceId || !hasAccessByCodes(['iot:device:shadow-update'])) {
+    return
+  }
   const device = await getDevice(props.deviceId)
   if (device.productId) {
     thingModelList.value = await getThingModelList({ productId: device.productId })
@@ -93,7 +99,9 @@ async function loadThingModelList() {
 
 /** 切换影子开关：请求成功才切换，失败时保持最近一次成功的状态 */
 async function handleBeforeStatusChange(value: number | string | boolean) {
-  if (statusUpdating.value || !props.deviceId) return false
+  if (statusUpdating.value || !props.deviceId) {
+    return false
+  }
   const status = value as number
   statusUpdating.value = true
   try {
@@ -168,7 +176,9 @@ function buildDesired() {
   for (const item of writableProperties.value) {
     const identifier = item.identifier
     const value = desiredForm.value[identifier]
-    if (value === undefined || value === null || value === '') continue
+    if (value === undefined || value === null || value === '') {
+      continue
+    }
     const label = item.name || identifier
     const inputType = getDesiredInputType(item)
     // 时间：提交毫秒时间戳
@@ -184,7 +194,9 @@ function buildDesired() {
     // 浮点：文本转为有限数字，不截断精度
     if (inputType === 'decimal') {
       const text = String(value).trim()
-      if (!text) continue
+      if (!text) {
+        continue
+      }
       const num = Number(text)
       if (!Number.isFinite(num)) {
         toast.warning(`【${label}】需填写合法的数字`)
@@ -222,9 +234,13 @@ function buildDesired() {
 
 /** 下发期望状态：成功后清空表单并刷新；失败时保留输入 */
 async function handleUpdateDesired() {
-  if (!props.deviceId || isDisabled.value) return
+  if (!props.deviceId || isDisabled.value) {
+    return
+  }
   const desired = buildDesired()
-  if (!desired) return
+  if (!desired) {
+    return
+  }
   if (Object.keys(desired).length === 0) {
     toast.warning('请至少填写一个期望值')
     return
@@ -242,7 +258,9 @@ async function handleUpdateDesired() {
 
 /** 重置影子 */
 async function handleReset() {
-  if (!props.deviceId) return
+  if (!props.deviceId) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确认重置该设备的影子文档？此操作将清空 desired、reported 和 metadata，版本号归 0。' })
   } catch {
@@ -260,9 +278,15 @@ async function handleReset() {
 
 /** 按内容深比较，忽略对象 key 顺序 */
 function isDeepEqual(a: any, b: any): boolean {
-  if (a === b) return true
-  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false
-  if (Array.isArray(a) !== Array.isArray(b)) return false
+  if (a === b) {
+    return true
+  }
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+    return false
+  }
+  if (Array.isArray(a) !== Array.isArray(b)) {
+    return false
+  }
   const keysA = Object.keys(a)
   const keysB = Object.keys(b)
   return keysA.length === keysB.length
@@ -271,13 +295,17 @@ function isDeepEqual(a: any, b: any): boolean {
 
 /** 期望值与上报值不一致（结构体、数组按内容深比较） */
 function isDelta(item: IotDeviceShadowPropertyRespVO) {
-  if (item.desiredValue === undefined || item.desiredValue === null) return false
+  if (item.desiredValue === undefined || item.desiredValue === null) {
+    return false
+  }
   return !isDeepEqual(item.desiredValue, item.reportedValue)
 }
 
 /** 格式化属性值 */
 function formatValue(value: any) {
-  if (value === undefined || value === null) return ''
+  if (value === undefined || value === null) {
+    return ''
+  }
   return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
