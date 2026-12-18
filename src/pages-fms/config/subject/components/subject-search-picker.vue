@@ -25,7 +25,6 @@ function handleUpdate(value: any) {
   emit('change', subjects.value.find(item => item.id === value))
 }
 
-/** 账套变化时刷新科目选项 */
 watch(() => fmsStore.accountSet?.id, async () => {
   const accountSetId = fmsStore.accountSet?.id
   subjects.value = accountSetId ? await getSimpleSubjectList(accountSetId) : []

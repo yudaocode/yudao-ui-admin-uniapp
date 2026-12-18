@@ -31,7 +31,6 @@ function handleUpdate(value: any) {
   emit('update:modelValue', value)
 }
 
-/** 账套变化时刷新凭证字选项 */
 watch(() => fmsStore.accountSet?.id, async () => {
   const accountSetId = fmsStore.accountSet?.id
   voucherWords.value = accountSetId ? await getSimpleVoucherWordList(accountSetId) : []

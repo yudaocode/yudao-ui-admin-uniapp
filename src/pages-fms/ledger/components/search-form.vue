@@ -242,7 +242,6 @@ async function initialize() {
   }
 }
 
-/** 辅助类别变化后重新加载项目 */
 watch(() => formData.auxiliaryTypeId, () => {
   if (initializing.value || !props.showAuxiliary) {
     return

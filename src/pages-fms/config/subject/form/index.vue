@@ -91,11 +91,9 @@ const parentOptions = computed(() => [
     children: buildParentOptions(handleTree(subjectList.value)),
   },
 ]) // 上级科目选项（含根节点）
-const categoryOptions = computed(() => {
-  return getStringDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
-    .filter(dict => dict.value.startsWith(`${formData.value.type}-`))
-    .map(dict => ({ label: dict.label, value: Number(dict.value.split('-')[1]) }))
-}) // 当前科目类型的类别选项（字典值为 科目类型-类别，复合字符串必须用 getStringDictOptions）
+const categoryOptions = computed(() => getStringDictOptions(DICT_TYPE.FMS_SUBJECT_CATEGORY)
+  .filter(dict => dict.value.startsWith(`${formData.value.type}-`))
+  .map(dict => ({ label: dict.label, value: Number(dict.value.split('-')[1]) }))) // 当前科目类型的类别选项（字典值为 科目类型-类别，复合字符串必须用 getStringDictOptions）
 const parentSubject = computed(() =>
   formData.value.parentId && formData.value.parentId !== FMS_SUBJECT_PARENT_ID_ROOT
     ? subjectList.value.find(item => item.id === formData.value.parentId)
