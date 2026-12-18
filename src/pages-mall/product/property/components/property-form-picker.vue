@@ -31,7 +31,9 @@ const options = ref<ProductPropertyRespVO[]>([])
 
 /** 加载属性选项 */
 async function loadOptions() {
-  if (options.value.length > 0) return
+  if (options.value.length > 0) {
+    return
+  }
   options.value = await getSimplePropertyList()
 }
 
@@ -51,9 +53,7 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
 
 <template>

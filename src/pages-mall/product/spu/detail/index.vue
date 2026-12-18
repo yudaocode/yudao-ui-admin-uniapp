@@ -61,7 +61,9 @@ async function loadOptions() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getSpuDetail(props.id)
@@ -77,7 +79,9 @@ function handleEdit() {
 
 /** 加入回收站 / 恢复到仓库 */
 async function handleStatusChange(status: number) {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const text = status === ProductSpuStatusEnum.RECYCLE ? '加入到回收站' : '恢复到仓库'
   try {
     await dialog.confirm({ title: '提示', msg: `确定要将该商品${text}吗？` })
@@ -97,7 +101,9 @@ async function handleStatusChange(status: number) {
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该商品吗？' })
   } catch {

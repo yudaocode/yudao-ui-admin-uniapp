@@ -30,10 +30,9 @@ definePage({
 const toast = useToast()
 const formRef = ref<FormInstance>()
 const formLoading = ref(false)
-const formId = computed(() => props.id != null && props.id !== '' ? parseId(props.id) : undefined) // 商品编号（路由透传）
 const activeTab = ref(0) // 当前分组 tab 下标
 const SPU_FORM_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置']
-const title = computed(() => `${formId.value ? '编辑' : '新增'}商品`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}商品`)
 const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '',
   categoryId: undefined,
@@ -121,17 +120,27 @@ function createDefaultSku(): Partial<ProductSkuRespVO> {
 
 /** 加载详情 */
 async function loadDetail() {
-  if (!formId.value) {
+  if (props.id == null) {
     skus.value = [createDefaultSku()]
     return
   }
-  const data = await getSpuDetail(formId.value)
-  formData.value = {
-    ...data,
-    sliderPicUrls: data.sliderPicUrls || [],
-    deliveryTypes: data.deliveryTypes || [],
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  skus.value = (data.skus || []).map(toYuanSku)
+  formData.value.id = id
+  try {
+    const data = await getSpuDetail(id)
+    formData.value = {
+      ...data,
+      sliderPicUrls: data.sliderPicUrls || [],
+      deliveryTypes: data.deliveryTypes || [],
+    }
+    skus.value = (data.skus || []).map(toYuanSku)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 构造提交数据 */
@@ -139,7 +148,6 @@ function buildSubmitData(): ProductSpuSaveReqVO {
   const data = formData.value
   return {
     ...data,
-    id: formId.value,
     sliderPicUrls: data.sliderPicUrls || [],
     deliveryTypes: data.deliveryTypes || [],
     skus: skus.value.map(toCentSku) as ProductSkuSaveReqVO[],
@@ -148,6 +156,9 @@ function buildSubmitData(): ProductSpuSaveReqVO {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const result = await formRef.value?.validate()
   if (!result?.valid) {
     // 校验失败时切到首个错误字段所在的 tab
@@ -172,7 +183,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formId.value) {
+    if (formData.value.id) {
       await updateSpu(data)
       toast.success('修改成功')
     } else {
@@ -188,9 +199,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadDetail()
-})
+onMounted(loadDetail)
 </script>
 
 <template>

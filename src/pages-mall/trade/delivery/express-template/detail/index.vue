@@ -72,7 +72,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getDeliveryExpressTemplate(props.id)
@@ -88,7 +90,9 @@ function handleEdit() {
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该运费模板吗？' })
   } catch {

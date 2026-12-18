@@ -43,7 +43,9 @@ function handleBack() {
 
 /** 条件值文案：满金额转元、满件数为整数 */
 function formatLimit(limit?: number) {
-  if (limit == null) return ''
+  if (limit == null) {
+    return ''
+  }
   return detailData.value.conditionType === PromotionConditionTypeEnum.COUNT ? `${limit} 件` : `${formatFenToYuan(limit)} 元`
 }
 
@@ -62,7 +64,9 @@ function couponLabel(templateId: number) {
 
 /** 加载满减送活动详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getRewardActivity(props.id)

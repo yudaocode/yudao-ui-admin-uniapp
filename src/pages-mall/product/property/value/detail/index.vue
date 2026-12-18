@@ -30,7 +30,9 @@ const propertyNameMap = ref<Record<number, string>>({}) // 属性编号到名称
 
 const propertyName = computed(() => {
   const propertyId = detailData.value.propertyId
-  if (propertyId == null) return ''
+  if (propertyId == null) {
+    return ''
+  }
   return propertyNameMap.value[propertyId] || `属性 #${propertyId}`
 })
 
@@ -41,7 +43,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     // 同时加载属性精简列表以解析所属属性名
@@ -69,7 +73,9 @@ function handleEdit() {
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该属性值吗？' })
   } catch {

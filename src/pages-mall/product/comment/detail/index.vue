@@ -44,7 +44,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getComment(props.id)
@@ -66,9 +68,13 @@ function handleCloseReply() {
 
 /** 提交回复 */
 async function handleSubmitReply() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const { valid } = await replyFormRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   replying.value = true
   try {
     await replyComment({ id: props.id, replyContent: replyForm.value.replyContent })
@@ -83,7 +89,9 @@ async function handleSubmitReply() {
 
 /** 显示/隐藏切换 */
 async function handleToggleVisible() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const nextVisible = !detailData.value.visible
   try {
     await dialog.confirm({ title: '提示', msg: nextVisible ? '确定要显示该评论吗？' : '确定要隐藏该评论吗？' })

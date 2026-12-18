@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载装修页面详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const detail = await getDiyPage(props.id)
@@ -53,7 +55,9 @@ function handleEdit() {
 
 /** 删除装修页面 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该装修页面吗？' })
   } catch {

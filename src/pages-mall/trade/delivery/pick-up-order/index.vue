@@ -87,7 +87,9 @@ function handleReset() {
 
 /** 查看详情：复用订单详情页（其底部即支持自提核销） */
 function handleDetail(id: number) {
-  if (id == null) return
+  if (id == null) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mall/trade/order/detail/index?id=${id}` })
 }
 

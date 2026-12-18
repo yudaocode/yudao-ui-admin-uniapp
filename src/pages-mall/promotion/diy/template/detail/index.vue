@@ -37,7 +37,9 @@ function handleBack() {
 
 /** 加载装修模板详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const detail = await getDiyTemplate(props.id)
@@ -55,7 +57,9 @@ function handleEdit() {
 
 /** 使用模板 */
 async function handleUse() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要使用该装修模板吗？' })
   } catch {
@@ -74,7 +78,9 @@ async function handleUse() {
 
 /** 删除装修模板 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该装修模板吗？' })
   } catch {

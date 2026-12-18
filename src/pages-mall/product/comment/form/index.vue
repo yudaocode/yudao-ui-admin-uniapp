@@ -58,7 +58,9 @@ function handleBack() {
 async function handleSpuConfirm(spu?: ProductSpuSimpleRespVO) {
   formData.value.skuId = undefined
   skuList.value = []
-  if (!spu?.id) return
+  if (!spu?.id) {
+    return
+  }
   try {
     toast.loading('加载规格...')
     const detail = await getSpuDetail(spu.id)
@@ -81,7 +83,9 @@ function handleOpenSku() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

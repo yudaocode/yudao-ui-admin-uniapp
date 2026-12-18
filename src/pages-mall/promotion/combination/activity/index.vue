@@ -42,7 +42,9 @@ async function queryList(pageNo: number, pageSize: number) {
 
 /** 格式化拼团价：取活动商品的最低拼团价 */
 function formatCombinationPrice(products: CombinationProductRespVO[]) {
-  if (!products?.length) return ''
+  if (!products?.length) {
+    return ''
+  }
   return formatDisplayMoney(Math.min(...products.map(item => item.combinationPrice)))
 }
 

@@ -6,6 +6,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
 
 import { getConfig, updateConfig } from '@/api/mall/trade/config'
+import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { navigateBackPlus, trimArray } from '@/utils'
@@ -39,6 +40,7 @@ definePage({
   },
 })
 
+const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const formRef = ref<FormInstance>()
 const formLoading = ref(false)
@@ -92,7 +94,9 @@ function handleBack() {
 /** 加载配置 */
 async function loadConfig() {
   const data = await getConfig()
-  if (!data) return
+  if (!data) {
+    return
+  }
   formData.value = {
     ...data,
     afterSaleRefundReasons: data.afterSaleRefundReasons || [],
@@ -151,9 +155,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadConfig()
-})
+onMounted(loadConfig)
 </script>
 
 <template>
@@ -283,7 +285,7 @@ onMounted(() => {
     </scroll-view>
 
     <!-- 底部操作 -->
-    <view class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['trade:config:save'])" class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
       </wd-button>

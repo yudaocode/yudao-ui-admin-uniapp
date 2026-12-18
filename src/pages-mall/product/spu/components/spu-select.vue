@@ -38,7 +38,9 @@ const selectedName = computed(() => spuList.value.find(item => item.id === props
 
 const filteredSpuList = computed(() => {
   const word = keyword.value.trim()
-  if (!word) return spuList.value
+  if (!word) {
+    return spuList.value
+  }
   return spuList.value.filter(item => (item.name || '').includes(word))
 })
 
@@ -51,7 +53,9 @@ async function ensureSpuList() {
 
 /** 打开弹窗 */
 async function openPicker() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   await ensureSpuList()
   pickerVisible.value = true
 }

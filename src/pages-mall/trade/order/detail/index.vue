@@ -64,7 +64,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function loadDetail() {
-  if (!detailId.value) return
+  if (!detailId.value) {
+    return
+  }
   detailData.value = await getOrderDetail(detailId.value)
   expressTracks.value = detailData.value.logisticsId ? await getOrderExpressTrackList(detailId.value) : []
 }
@@ -106,7 +108,9 @@ function openPrice() {
 
 /** 订单改价 */
 async function handlePrice() {
-  if (submitting.value) return
+  if (submitting.value) {
+    return
+  }
   const adjustPrice = yuanToFen(priceForm.adjustPrice)
   if (adjustPrice === 0) {
     toast.warning('请输入本次调价金额')

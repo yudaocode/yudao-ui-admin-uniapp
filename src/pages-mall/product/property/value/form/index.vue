@@ -29,7 +29,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}属性值`)
 const formLoading = ref(false)
 const lockedPropertyId = props.propertyId != null && props.propertyId !== '' ? parseId(props.propertyId) : undefined // 从属性列表新增进入时，经路由透传并锁定，不允许自由选择
-const propertyLocked = computed(() => !props.id && lockedPropertyId != null)
+const propertyLocked = computed(() => !!props.id || lockedPropertyId != null) // 编辑时不能改所属属性，已引用该值的 SKU 不会随之迁移
 const formData = ref<Partial<ProductPropertyValueSaveReqVO>>({
   id: undefined,
   propertyId: lockedPropertyId,
@@ -49,7 +49,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getPropertyValue(props.id)
 }
 
@@ -57,7 +59,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -78,9 +82,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

@@ -95,7 +95,9 @@ async function handleAddSpec(property: ProductPropertyRespVO) {
 /** 手动新建规格（创建商品属性后加入规格列表） */
 async function handleCreateProperty() {
   const name = newPropertyName.value.trim()
-  if (!name) return
+  if (!name) {
+    return
+  }
   const id = await createProperty({ name })
   newPropertyName.value = ''
   specPickerVisible.value = false
@@ -106,7 +108,9 @@ async function handleCreateProperty() {
 /** 手动新建属性值（创建后加入该规格并默认选中） */
 async function handleCreateValue(spec: SpecItem) {
   const name = (spec.newValueName || '').trim()
-  if (!name) return
+  if (!name) {
+    return
+  }
   const id = await createPropertyValue({ propertyId: spec.propertyId, name })
   spec.allValues.push({ id, name })
   spec.selectedValueIds.push(id)
@@ -190,9 +194,7 @@ function syncStructure() {
 watch(() => props.specType, syncStructure)
 
 /** 初始化 */
-onMounted(() => {
-  syncStructure()
-})
+onMounted(syncStructure)
 </script>
 
 <template>

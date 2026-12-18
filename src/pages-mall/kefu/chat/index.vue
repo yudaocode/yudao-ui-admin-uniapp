@@ -61,13 +61,17 @@ function handleBack() {
 
 /** 进入会员资料 */
 function handleMember() {
-  if (receiverId.value == null) return
+  if (receiverId.value == null) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mall/kefu/member/index?userId=${receiverId.value}` })
 }
 
 /** 标记会话已读，并通知会话列表刷新未读数 */
 async function markRead() {
-  if (!conversationId.value) return
+  if (!conversationId.value) {
+    return
+  }
   await updateKeFuMessageReadStatus(conversationId.value)
   uni.$emit('mall:kefu:read')
 }
@@ -106,7 +110,9 @@ async function queryList(pageNo: number) {
 
 /** 拉取最新消息补入底部，按 id 去重 */
 async function syncLatest() {
-  if (!conversationId.value) return
+  if (!conversationId.value) {
+    return
+  }
   const res = await getKeFuMessageList({ conversationId: conversationId.value })
   // 倒序逐条插入，使最新消息落在最底部
   for (const item of [...(res || [])].reverse()) {
@@ -116,7 +122,9 @@ async function syncLatest() {
 
 /** 发送文本消息 */
 async function handleSend() {
-  if (!conversationId.value || !messageContent.value.trim()) return
+  if (!conversationId.value || !messageContent.value.trim()) {
+    return
+  }
   sending.value = true
   try {
     await sendKeFuMessage({
@@ -134,12 +142,16 @@ async function handleSend() {
 
 /** 发送图片消息：选图 → 上传 → 发送 */
 function handleSendImage() {
-  if (!conversationId.value || sending.value) return
+  if (!conversationId.value || sending.value) {
+    return
+  }
   uni.chooseImage({
     count: 1,
     success: async (res) => {
       const path = res.tempFilePaths?.[0]
-      if (!path) return
+      if (!path) {
+        return
+      }
       sending.value = true
       try {
         const picUrl = await uploadFileFromPath(path, 'mall/kefu')
@@ -194,7 +206,9 @@ function flushPendingLatestMessages() {
 
 /** 收到新消息：属于当前会话时追加底部，并标记已读 */
 function handleWsMessage(message: KeFuMessageRespVO) {
-  if (!message || message.conversationId !== conversationId.value) return
+  if (!message || message.conversationId !== conversationId.value) {
+    return
+  }
   addLatestMessage(message)
   markRead()
 }

@@ -36,7 +36,9 @@ function handleBack() {
 
 /** 加载优惠券模板详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getCouponTemplate(props.id)
@@ -89,9 +91,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

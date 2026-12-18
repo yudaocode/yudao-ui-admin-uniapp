@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载秒杀时段详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getSeckillConfig(props.id)
@@ -89,9 +91,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

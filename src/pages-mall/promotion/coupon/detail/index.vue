@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载优惠券详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getCoupon(props.id)
@@ -46,7 +48,9 @@ async function getDetail() {
 
 /** 删除（回收）优惠券 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要回收该优惠券吗？' })
   } catch {
@@ -66,9 +70,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

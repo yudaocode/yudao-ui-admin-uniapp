@@ -34,8 +34,9 @@ const currentParentId = computed({
 
 /** 面包屑点击 */
 function handleClick(index: number) {
-  if (index === breadcrumbItems.value.length - 1)
+  if (index === breadcrumbItems.value.length - 1) {
     return // 点击当前层级不处理
+  }
   if (index === 0) {
     breadcrumbs.value = []
     currentParentId.value = 0

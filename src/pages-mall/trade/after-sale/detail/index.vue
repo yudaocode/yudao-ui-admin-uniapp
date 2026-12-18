@@ -72,7 +72,9 @@ function getUserTypeText(userType?: number) {
 
 /** 加载详情 */
 async function loadDetail() {
-  if (!detailId.value) return
+  if (!detailId.value) {
+    return
+  }
   detailData.value = await getAfterSaleDetail(detailId.value)
 }
 
@@ -85,7 +87,9 @@ async function afterSubmit() {
 
 /** 同意售后 */
 async function handleAgree() {
-  if (!detailId.value) return
+  if (!detailId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定同意该售后申请吗？' })
   } catch {
@@ -102,7 +106,9 @@ async function handleAgree() {
 
 /** 确认收货 */
 async function handleReceive() {
-  if (!detailId.value) return
+  if (!detailId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定已收到退货商品吗？' })
   } catch {
@@ -119,7 +125,9 @@ async function handleReceive() {
 
 /** 确认退款 */
 async function handleRefund() {
-  if (!detailId.value) return
+  if (!detailId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定执行退款吗？' })
   } catch {
@@ -143,7 +151,9 @@ function openReject(action: 'disagree' | 'refuse') {
 
 /** 拒绝售后 / 拒绝收货 */
 async function handleReject() {
-  if (!detailId.value) return
+  if (!detailId.value) {
+    return
+  }
   if (!rejectReason.value.trim()) {
     toast.warning(rejectAction.value === 'refuse' ? '请输入拒绝收货原因' : '请输入拒绝原因')
     return
@@ -163,9 +173,7 @@ async function handleReject() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadDetail()
-})
+onMounted(loadDetail)
 </script>
 
 <template>

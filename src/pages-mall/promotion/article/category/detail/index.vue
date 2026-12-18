@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载文章分类详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getArticleCategory(props.id)
@@ -51,7 +53,9 @@ function handleEdit() {
 
 /** 删除文章分类 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该文章分类吗？' })
   } catch {

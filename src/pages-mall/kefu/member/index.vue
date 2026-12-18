@@ -45,7 +45,9 @@ function handleBack() {
 
 /** 加载会员信息 + 钱包 */
 async function loadMember() {
-  if (!userId.value) return
+  if (!userId.value) {
+    return
+  }
   const [memberRes, walletRes] = await Promise.allSettled([
     getUser(userId.value),
     getWallet({ userId: userId.value }),

@@ -39,7 +39,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getBrokerageUser(props.id)
@@ -70,8 +72,9 @@ async function handleSearchBindUser() {
   bindSearching.value = true
   try {
     bindUser.value = await getBrokerageUser(id)
-    if (!bindUser.value?.id)
+    if (!bindUser.value?.id) {
       toast.warning('推广员不存在')
+    }
   } finally {
     bindSearching.value = false
   }
@@ -141,9 +144,7 @@ async function handleToggleEnabled() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

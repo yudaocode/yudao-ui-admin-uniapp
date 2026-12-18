@@ -45,7 +45,9 @@ function handleBack() {
 
 /** 加载限时折扣活动详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getDiscountActivity(props.id)
@@ -61,7 +63,9 @@ function handleEdit() {
 
 /** 关闭活动 */
 async function handleClose() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要关闭该活动吗？' })
   } catch {
@@ -80,7 +84,9 @@ async function handleClose() {
 
 /** 删除限时折扣活动 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该限时折扣活动吗？' })
   } catch {

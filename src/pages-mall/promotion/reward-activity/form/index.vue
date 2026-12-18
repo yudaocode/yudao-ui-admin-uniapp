@@ -131,7 +131,9 @@ async function ensureSelectedCouponTemplates() {
   const selectedIds = new Set<number>()
   rules.value.forEach(rule => rule.coupons.forEach(coupon => selectedIds.add(coupon.templateId)))
   const missing = Array.from(selectedIds).filter(id => !couponTemplateMap.value.has(id))
-  if (!missing.length) return
+  if (!missing.length) {
+    return
+  }
   const extra = await getCouponTemplateList(missing)
   extra.forEach((item) => {
     if (item.id != null) {
@@ -142,7 +144,9 @@ async function ensureSelectedCouponTemplates() {
 
 /** 加载满减送活动详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getRewardActivity(props.id)
   formData.value = {
     ...data,
@@ -169,7 +173,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!rules.value.length) {
     toast.warning('请至少添加一条优惠规则')
     return

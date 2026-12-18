@@ -41,7 +41,9 @@ function handleBack() {
 
 /** 加载拼团活动详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getCombinationActivity(props.id)

@@ -68,7 +68,9 @@ function handleBack() {
 
 /** 加载优惠券模板详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getCouponTemplate(props.id)
   formData.value = {
     ...data,
@@ -83,7 +85,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 非「全部」商品范围时，必须选择至少一个指定商品/分类
   if (formData.value.productScope !== PromotionProductScopeEnum.ALL && !formData.value.productScopeValues?.length) {
     toast.warning(formData.value.productScope === PromotionProductScopeEnum.CATEGORY ? '请选择指定分类' : '请选择指定商品')
@@ -118,9 +122,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

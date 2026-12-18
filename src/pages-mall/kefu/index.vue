@@ -54,7 +54,9 @@ function handleLongPress(item: KeFuConversationRespVO) {
 
 /** 处理会话操作 */
 function handleConversationAction({ item }: { item: { value: 'pin' | 'delete' } }) {
-  if (!actionConversation.value) return
+  if (!actionConversation.value) {
+    return
+  }
   if (item.value === 'pin') {
     togglePin(actionConversation.value)
   } else {
@@ -75,7 +77,9 @@ function confirmDelete(item: KeFuConversationRespVO) {
     title: '提示',
     content: '确定删除该会话吗？',
     success: async ({ confirm }) => {
-      if (!confirm) return
+      if (!confirm) {
+        return
+      }
       await deleteConversation(item.id!)
       toast.success('删除成功')
       await loadConversations()

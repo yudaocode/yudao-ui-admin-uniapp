@@ -98,7 +98,9 @@ function formatField(field: SpuSkuViewField, product: Record<string, any>) {
 async function loadSpus(list: Record<string, any>[]) {
   const ids = Array.from(new Set(list.map(item => parseId(item.spuId) as number).filter(Boolean)))
   const missing = ids.filter(id => !spuMap.value[id])
-  if (!missing.length) return
+  if (!missing.length) {
+    return
+  }
   loading.value = true
   try {
     const details = await getSpuList(missing)

@@ -54,9 +54,7 @@ function handleConfirm(value?: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
 
 <template>

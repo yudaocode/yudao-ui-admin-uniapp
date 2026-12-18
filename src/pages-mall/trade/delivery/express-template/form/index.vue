@@ -53,7 +53,9 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getDeliveryExpressTemplate(props.id)
   formData.value = {
     ...data,
@@ -75,7 +77,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!charges.value.length) {
     toast.warning('请至少添加一条计费区域')
     return
