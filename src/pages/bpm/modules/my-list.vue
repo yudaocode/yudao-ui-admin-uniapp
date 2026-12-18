@@ -48,12 +48,12 @@ function handleReset() {
 
 /** 查看流程详情 */
 function handleDetail(item: BpmProcessInstanceRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.id}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.id}` })
 }
 
 /** 发起流程 */
 function handleCreate() {
-  uni.navigateTo({ url: '/pages-bpm/processInstance/create/index' })
+  uni.navigateTo({ url: '/pages-bpm/process-instance/create/index' })
 }
 
 /** 初始化 */

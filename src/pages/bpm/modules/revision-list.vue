@@ -29,7 +29,7 @@ function handleRefresh() {
 
 /** 查看待修改任务详情，修改表单后重新提交 */
 function handleDetail(item: BpmTaskRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}&taskId=${item.id}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.processInstanceId}&taskId=${item.id}` })
 }
 
 /** 初始化 */

@@ -42,17 +42,17 @@ function handleReset() {
 
 /** 查看待办任务详情 */
 function handleDetail(item: BpmTaskRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstance.id}&taskId=${item.id}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.processInstance.id}&taskId=${item.id}` })
 }
 
 /** 进入同意审批页 */
 function handleApprove(item: BpmTaskRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/audit/index?processInstanceId=${item.processInstance.id}&taskId=${item.id}&pass=true` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/audit/index?processInstanceId=${item.processInstance.id}&taskId=${item.id}&pass=true` })
 }
 
 /** 进入拒绝审批页 */
 function handleReject(item: BpmTaskRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/audit/index?processInstanceId=${item.processInstance.id}&taskId=${item.id}&pass=false` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/audit/index?processInstanceId=${item.processInstance.id}&taskId=${item.id}&pass=false` })
 }
 
 /** 初始化 */

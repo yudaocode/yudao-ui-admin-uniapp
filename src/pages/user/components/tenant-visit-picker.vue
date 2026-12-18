@@ -44,7 +44,9 @@ function open() {
 
 /** 确认租户选择 */
 function handleConfirm({ value }: { value: number | string }) {
-  if (loading.value) return
+  if (loading.value) {
+    return
+  }
   const tenant = tenantList.value.find(item => item.id === parseId(value))
   if (tenant) {
     emit('confirm', tenant)
@@ -53,7 +55,9 @@ function handleConfirm({ value }: { value: number | string }) {
 
 /** 加载租户选项 */
 async function loadTenantOptions() {
-  if (loading.value) return
+  if (loading.value) {
+    return
+  }
   loading.value = true
   try {
     tenantList.value = await getTenantSimpleList()

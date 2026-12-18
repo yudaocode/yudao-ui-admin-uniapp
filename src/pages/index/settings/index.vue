@@ -30,13 +30,17 @@ const menuGroups = ref<MenuGroup[]>([]) // 菜单分组列表
 /** 常用服务菜单（从 store 中计算得出） */
 const favoriteMenus = computed<MenuItem[]>(() => {
   const keys = userStore.favoriteMenus
-  if (!keys || keys.length === 0) return []
+  if (!keys || keys.length === 0) {
+    return []
+  }
   return keys.map(key => getMenuItemByKey(key)).filter(Boolean) as MenuItem[]
 })
 
 /** 过滤后的菜单分组 */
 const filteredMenuGroups = computed(() => {
-  if (!searchKeyword.value) return menuGroups.value
+  if (!searchKeyword.value) {
+    return menuGroups.value
+  }
   const keyword = searchKeyword.value.toLowerCase()
   return menuGroups.value
     .map(group => ({
@@ -82,7 +86,9 @@ function moveFavorite(menu: MenuItem, dir: number) {
   const keys = [...userStore.favoriteMenus]
   const i = keys.indexOf(menu.key)
   const j = i + dir
-  if (i < 0 || j < 0 || j >= keys.length) return
+  if (i < 0 || j < 0 || j >= keys.length) {
+    return
+  }
   const tmp = keys[i]
   keys[i] = keys[j]
   keys[j] = tmp

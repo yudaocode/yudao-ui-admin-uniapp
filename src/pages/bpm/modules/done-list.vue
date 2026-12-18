@@ -47,12 +47,14 @@ function handleReset() {
 
 /** 查看已办任务详情 */
 function handleDetail(item: BpmTaskRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstance.id}&taskId=${item.id}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.processInstance.id}&taskId=${item.id}` })
 }
 
 /** 撤回任务 */
 async function handleWithdraw(item: BpmTaskRespVO) {
-  if (withdrawing.value) return
+  if (withdrawing.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

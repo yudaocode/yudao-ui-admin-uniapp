@@ -29,7 +29,9 @@ const contactUser = ref<UserRespVO>() // 当前查看的用户
 const contactActions = ref<Array<{ name: string, value: 'mobile' | 'email' }>>([])
 
 const currentDeptList = computed(() => {
-  if (currentDeptId.value === 0) return deptList.value
+  if (currentDeptId.value === 0) {
+    return deptList.value
+  }
   return findChildren(deptList.value, currentDeptId.value)
 })
 

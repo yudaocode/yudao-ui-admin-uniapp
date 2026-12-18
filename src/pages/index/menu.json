@@ -624,7 +624,7 @@
               "name": "流程实例",
               "icon": "list",
               "iconColor": "#36cfc9",
-              "url": "/pages-bpm/processInstance/manager/index",
+              "url": "/pages-bpm/process-instance/manager/index",
               "permission": "bpm:process-instance:manager-query"
             },
             {
@@ -3447,7 +3447,7 @@
       ]
     },
     {
-      "key": "ai1",
+      "key": "ai",
       "name": "AI Agent 平台（SpringAI）",
       "subGroups": [
         {
@@ -3459,7 +3459,7 @@
               "name": "AI 首页",
               "icon": "dashboard",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/home/index"
+              "url": "/pages-ai/home/index"
             }
           ]
         },
@@ -3472,63 +3472,63 @@
               "name": "Agent 会话",
               "icon": "message",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai1/session/index"
+              "url": "/pages-ai/session/index"
             },
             {
               "key": "aiAgent",
               "name": "Agent 配置",
               "icon": "apps",
               "iconColor": "#722ed1",
-              "url": "/pages-ai1/agent/index"
+              "url": "/pages-ai/agent/index"
             },
             {
               "key": "aiSkill",
               "name": "Skills 配置",
               "icon": "code",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai1/skill/index"
+              "url": "/pages-ai/skill/index"
             },
             {
               "key": "aiMcp",
               "name": "MCP 配置",
               "icon": "link",
               "iconColor": "#fa8c16",
-              "url": "/pages-ai1/mcp/index"
+              "url": "/pages-ai/mcp/index"
             },
             {
               "key": "aiTool",
               "name": "工具配置",
               "icon": "tool",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/tool/index"
+              "url": "/pages-ai/tool/index"
             },
             {
               "key": "aiKnowledge",
               "name": "知识库配置",
               "icon": "folder",
               "iconColor": "#2f54eb",
-              "url": "/pages-ai1/knowledge/index"
+              "url": "/pages-ai/knowledge/index"
             },
             {
               "key": "aiMemory",
               "name": "我的记忆",
               "icon": "book",
               "iconColor": "#52c41a",
-              "url": "/pages-ai1/memory/index"
+              "url": "/pages-ai/memory/index"
             },
             {
               "key": "aiChannel",
               "name": "消息渠道",
               "icon": "send",
               "iconColor": "#eb2f96",
-              "url": "/pages-ai1/channel/my/index"
+              "url": "/pages-ai/channel/my/index"
             },
             {
               "key": "aiWorkflow",
               "name": "AI 工作流",
               "icon": "tool",
               "iconColor": "#36cfc9",
-              "url": "/pages-ai1/workflow/index",
+              "url": "/pages-ai/workflow/index",
               "permission": "ai1:workflow:query"
             },
             {
@@ -3536,7 +3536,7 @@
               "name": "定时任务",
               "icon": "clock-circle",
               "iconColor": "#faad14",
-              "url": "/pages-ai1/automation/index",
+              "url": "/pages-ai/automation/index",
               "permission": "ai1:automation:query"
             }
           ]
@@ -3550,70 +3550,70 @@
               "name": "AI 图片生成",
               "icon": "image",
               "iconColor": "#722ed1",
-              "url": "/pages-ai1/image/index"
+              "url": "/pages-ai/image/index"
             },
             {
               "key": "aiOcr",
               "name": "AI 图片识别",
               "icon": "scan",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/ocr/index"
+              "url": "/pages-ai/ocr/index"
             },
             {
               "key": "aiVideo",
               "name": "AI 视频生成",
               "icon": "video-camera",
               "iconColor": "#eb2f96",
-              "url": "/pages-ai1/video/index"
+              "url": "/pages-ai/video/index"
             },
             {
               "key": "aiDrama",
               "name": "AI 短剧制作",
               "icon": "play-circle",
               "iconColor": "#faad14",
-              "url": "/pages-ai1/drama/index"
+              "url": "/pages-ai/drama/index"
             },
             {
               "key": "aiMusic",
               "name": "AI 音乐生成",
               "icon": "sound",
               "iconColor": "#f5222d",
-              "url": "/pages-ai1/music/index"
+              "url": "/pages-ai/music/index"
             },
             {
               "key": "aiSpeech",
               "name": "AI 语音生成",
               "icon": "notification",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai1/speech/index"
+              "url": "/pages-ai/speech/index"
             },
             {
               "key": "aiAsr",
               "name": "AI 语音识别",
               "icon": "sound",
               "iconColor": "#2f54eb",
-              "url": "/pages-ai1/asr/index"
+              "url": "/pages-ai/asr/index"
             },
             {
               "key": "aiPpt",
               "name": "AI PPT 生成",
               "icon": "desktop",
               "iconColor": "#fa541c",
-              "url": "/pages-ai1/ppt/index"
+              "url": "/pages-ai/ppt/index"
             },
             {
               "key": "aiWrite",
               "name": "AI 写作翻译",
               "icon": "edit",
               "iconColor": "#fa8c16",
-              "url": "/pages-ai1/write/index"
+              "url": "/pages-ai/write/index"
             },
             {
               "key": "aiMindMap",
               "name": "AI 思维导图",
               "icon": "share-alt",
               "iconColor": "#52c41a",
-              "url": "/pages-ai1/mindmap/index"
+              "url": "/pages-ai/mindmap/index"
             }
           ]
         },
@@ -3626,7 +3626,7 @@
               "name": "Agent 配置管理",
               "icon": "apps",
               "iconColor": "#722ed1",
-              "url": "/pages-ai1/agent/manager/index",
+              "url": "/pages-ai/agent/manager/index",
               "permission": "ai1:agent:query"
             },
             {
@@ -3634,7 +3634,7 @@
               "name": "Agent 会话管理",
               "icon": "message",
               "iconColor": "#2f54eb",
-              "url": "/pages-ai1/session/manager/index",
+              "url": "/pages-ai/session/manager/index",
               "permission": "ai1:session:query"
             },
             {
@@ -3642,7 +3642,7 @@
               "name": "Agent 沙箱管理",
               "icon": "code-block",
               "iconColor": "#2f54eb",
-              "url": "/pages-ai1/sandbox/index",
+              "url": "/pages-ai/sandbox/index",
               "permission": "ai1:sandbox:query"
             },
             {
@@ -3650,7 +3650,7 @@
               "name": "内容安全",
               "icon": "safe",
               "iconColor": "#f5222d",
-              "url": "/pages-ai1/safety/index",
+              "url": "/pages-ai/safety/index",
               "permission": "ai1:sensitive-word-config:query"
             },
             {
@@ -3658,7 +3658,7 @@
               "name": "Hook 管理",
               "icon": "thunderbolt",
               "iconColor": "#fa8c16",
-              "url": "/pages-ai1/hook/index",
+              "url": "/pages-ai/hook/index",
               "permission": "ai1:hook:query"
             },
             {
@@ -3666,7 +3666,7 @@
               "name": "模型管理",
               "icon": "settings",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai1/model/model/index",
+              "url": "/pages-ai/model/model/index",
               "permission": "ai1:model:query"
             },
             {
@@ -3674,7 +3674,7 @@
               "name": "模型供应商",
               "icon": "company",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/model/provider/index",
+              "url": "/pages-ai/model/provider/index",
               "permission": "ai1:model-provider:query"
             },
             {
@@ -3682,7 +3682,7 @@
               "name": "Skills 管理",
               "icon": "code",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai1/skill/manager/index",
+              "url": "/pages-ai/skill/manager/index",
               "permission": "ai1:skill:query"
             },
             {
@@ -3690,7 +3690,7 @@
               "name": "MCP 管理",
               "icon": "link",
               "iconColor": "#fa8c16",
-              "url": "/pages-ai1/mcp/manager/index",
+              "url": "/pages-ai/mcp/manager/index",
               "permission": "ai1:mcp:query"
             },
             {
@@ -3698,7 +3698,7 @@
               "name": "工具管理",
               "icon": "tool",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/tool/manager/index",
+              "url": "/pages-ai/tool/manager/index",
               "permission": "ai1:tool:query"
             },
             {
@@ -3706,7 +3706,7 @@
               "name": "记忆管理",
               "icon": "book",
               "iconColor": "#52c41a",
-              "url": "/pages-ai1/memory/manager/index",
+              "url": "/pages-ai/memory/manager/index",
               "permission": "ai1:memory:query"
             },
             {
@@ -3714,7 +3714,7 @@
               "name": "知识库管理",
               "icon": "folder",
               "iconColor": "#2f54eb",
-              "url": "/pages-ai1/knowledge/manager/index",
+              "url": "/pages-ai/knowledge/manager/index",
               "permission": "ai1:knowledge:query"
             },
             {
@@ -3722,7 +3722,7 @@
               "name": "渠道管理",
               "icon": "send",
               "iconColor": "#eb2f96",
-              "url": "/pages-ai1/channel/manager/index",
+              "url": "/pages-ai/channel/manager/index",
               "permission": "ai1:channel:query"
             },
             {
@@ -3730,7 +3730,7 @@
               "name": "工作流管理",
               "icon": "tool",
               "iconColor": "#36cfc9",
-              "url": "/pages-ai1/workflow/manager/index",
+              "url": "/pages-ai/workflow/manager/index",
               "permission": "ai1:workflow:manage"
             },
             {
@@ -3738,7 +3738,7 @@
               "name": "请求日志",
               "icon": "history",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/request-log/index",
+              "url": "/pages-ai/request-log/index",
               "permission": "ai1:request-log:query"
             },
             {
@@ -3746,7 +3746,7 @@
               "name": "用量分析",
               "icon": "dashboard",
               "iconColor": "#722ed1",
-              "url": "/pages-ai1/usage/index",
+              "url": "/pages-ai/usage/index",
               "permission": "ai1:usage:query"
             },
             {
@@ -3754,7 +3754,7 @@
               "name": "图片生成管理",
               "icon": "image",
               "iconColor": "#eb2f96",
-              "url": "/pages-ai1/image/manager/index",
+              "url": "/pages-ai/image/manager/index",
               "permission": "ai1:image:query"
             },
             {
@@ -3762,7 +3762,7 @@
               "name": "图片识别管理",
               "icon": "scan",
               "iconColor": "#1677ff",
-              "url": "/pages-ai1/ocr/manager/index",
+              "url": "/pages-ai/ocr/manager/index",
               "permission": "ai1:ocr:query"
             },
             {
@@ -3770,7 +3770,7 @@
               "name": "视频生成管理",
               "icon": "video-camera",
               "iconColor": "#eb2f96",
-              "url": "/pages-ai1/video/manager/index",
+              "url": "/pages-ai/video/manager/index",
               "permission": "ai1:video:query"
             },
             {
@@ -3778,7 +3778,7 @@
               "name": "短剧制作管理",
               "icon": "play-circle",
               "iconColor": "#faad14",
-              "url": "/pages-ai1/drama/manager/index",
+              "url": "/pages-ai/drama/manager/index",
               "permission": "ai1:drama:query"
             },
             {
@@ -3786,7 +3786,7 @@
               "name": "音乐生成管理",
               "icon": "sound",
               "iconColor": "#f5222d",
-              "url": "/pages-ai1/music/manager/index",
+              "url": "/pages-ai/music/manager/index",
               "permission": "ai1:music:query"
             },
             {
@@ -3794,7 +3794,7 @@
               "name": "语音生成管理",
               "icon": "notification",
               "iconColor": "#13c2c2",
-              "url": "/pages-ai1/speech/manager/index",
+              "url": "/pages-ai/speech/manager/index",
               "permission": "ai1:speech:query"
             },
             {
@@ -3802,7 +3802,7 @@
               "name": "语音识别管理",
               "icon": "sound",
               "iconColor": "#2f54eb",
-              "url": "/pages-ai1/asr/manager/index",
+              "url": "/pages-ai/asr/manager/index",
               "permission": "ai1:asr:query"
             },
             {
@@ -3810,7 +3810,7 @@
               "name": "PPT 生成管理",
               "icon": "desktop",
               "iconColor": "#fa541c",
-              "url": "/pages-ai1/ppt/manager/index",
+              "url": "/pages-ai/ppt/manager/index",
               "permission": "ai1:ppt:query"
             },
             {
@@ -3818,7 +3818,7 @@
               "name": "写作翻译管理",
               "icon": "edit",
               "iconColor": "#faad14",
-              "url": "/pages-ai1/write/manager/index",
+              "url": "/pages-ai/write/manager/index",
               "permission": "ai1:write:query"
             },
             {
@@ -3826,7 +3826,7 @@
               "name": "思维导图管理",
               "icon": "share-alt",
               "iconColor": "#52c41a",
-              "url": "/pages-ai1/mindmap/manager/index",
+              "url": "/pages-ai/mindmap/manager/index",
               "permission": "ai1:mind-map:query"
             }
           ]

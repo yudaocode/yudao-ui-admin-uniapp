@@ -18,17 +18,20 @@ const { navigateToMenu } = useMenuNavigate()
 const keyword = ref('') // 搜索关键词
 const allMenus = ref<SearchableMenuItem[]>([]) // 全部可搜索菜单
 
-/** 去除首尾空格的关键词 */
 const trimmedKeyword = computed(() => keyword.value.trim())
 
 /** 子序列模糊匹配：sub 的字符按顺序出现在 str 中即可（如「订理」匹配「订单管理」） */
 function isSubsequence(str: string, sub: string): boolean {
-  if (!sub) return true
+  if (!sub) {
+    return true
+  }
   let i = 0
   for (const ch of str) {
     if (ch === sub[i]) {
       i += 1
-      if (i === sub.length) return true
+      if (i === sub.length) {
+        return true
+      }
     }
   }
   return false
@@ -63,7 +66,9 @@ function scoreMenu(menu: SearchableMenuItem, tokens: string[]): number {
 /** 模糊匹配 + 相关性排序的结果 */
 const results = computed<SearchableMenuItem[]>(() => {
   const kw = trimmedKeyword.value.toLowerCase()
-  if (!kw) return []
+  if (!kw) {
+    return []
+  }
   const tokens = kw.split(/\s+/).filter(Boolean)
   return allMenus.value
     .map(menu => ({ menu, score: scoreMenu(menu, tokens) }))

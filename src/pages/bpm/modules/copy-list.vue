@@ -41,7 +41,7 @@ function handleReset() {
 
 /** 查看抄送流程详情 */
 function handleDetail(item: BpmProcessInstanceCopyRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.processInstanceId}` })
 }
 
 /** 初始化 */

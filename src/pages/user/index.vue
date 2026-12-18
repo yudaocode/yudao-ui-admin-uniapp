@@ -62,7 +62,9 @@ function handleGoSettings() {
 /** 切换当前访问的租户 */
 async function handleTenantConfirm(tenant: TenantRespVO) {
   const currentTenantId = userStore.visitTenantId || userStore.tenantId
-  if (tenant.id === currentTenantId) return
+  if (tenant.id === currentTenantId) {
+    return
+  }
   const restoreLoginTenant = tenant.id === userStore.tenantId
   try {
     await dialog.confirm({

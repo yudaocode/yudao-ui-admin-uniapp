@@ -29,7 +29,9 @@ watch(() => active.value, () => {
 
 /** 当前选中的分组（active 为空时回退到首个分组） */
 const activeGroup = computed<MenuGroup | null>(() => {
-  if (active.value === FAVORITE_TAB_KEY) return null
+  if (active.value === FAVORITE_TAB_KEY) {
+    return null
+  }
   return props.groups.find(group => group.key === active.value) || props.groups[0] || null
 })
 
