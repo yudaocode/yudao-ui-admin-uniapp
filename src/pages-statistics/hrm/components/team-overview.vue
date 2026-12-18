@@ -1,10 +1,14 @@
 <script lang="ts" setup>
 import type { TeamHomeOverview } from '@/api/hrm/home'
 import type { HrmEmployeeSurveyTypeValue } from '@/utils/constants'
-import dayjs from 'dayjs'
+
 import { computed } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { useAccess } from '@/hooks/useAccess'
 import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 
 const props = defineProps<{
   leaderEmployeeId?: number
@@ -15,7 +19,7 @@ const { hasAccessByCodes } = useAccess()
 const canOpenEmployeeList = computed(
   () => !!props.leaderEmployeeId && hasAccessByCodes(['hrm:employee:query']),
 )
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')} 至 ${dayjs().endOf('month').format('YYYY.MM.DD')}`
+const currentMonthRange = `${formatDate(dayjs().startOf('month'), 'YYYY.MM.DD')} 至 ${formatDate(dayjs().endOf('month'), 'YYYY.MM.DD')}`
 
 const overviewItems = computed(() => [
   { label: '团队人数', value: props.overview?.employeeCount || 0, surveyType: undefined },

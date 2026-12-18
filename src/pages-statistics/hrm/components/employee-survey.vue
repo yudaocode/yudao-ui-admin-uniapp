@@ -1,17 +1,21 @@
 <script lang="ts" setup>
 import type { HrHomeEmployeeSurvey } from '@/api/hrm/home'
 import type { HrmEmployeeSurveyTypeValue } from '@/utils/constants'
-import dayjs from 'dayjs'
+
 import { computed } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { useAccess } from '@/hooks/useAccess'
 import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 
 const props = defineProps<{
   survey?: HrHomeEmployeeSurvey
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')} 至 ${dayjs().endOf('month').format('YYYY.MM.DD')}`
+const currentMonthRange = `${formatDate(dayjs().startOf('month'), 'YYYY.MM.DD')} 至 ${formatDate(dayjs().endOf('month'), 'YYYY.MM.DD')}`
 
 const surveyItems = computed(() => [
   { label: '在职', value: props.survey?.activeCount || 0, surveyType: undefined },

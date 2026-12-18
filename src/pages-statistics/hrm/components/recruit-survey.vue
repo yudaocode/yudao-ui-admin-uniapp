@@ -1,9 +1,13 @@
 <script lang="ts" setup>
 import type { HrHomeRecruitSurvey } from '@/api/hrm/home'
-import dayjs from 'dayjs'
+
 import { computed } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { useAccess } from '@/hooks/useAccess'
 import { HrmRecruitCandidateStatus } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 
 type RecruitAction = 'post' | 'pending-entry' | 'joined'
 
@@ -12,7 +16,7 @@ const props = defineProps<{
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const recruitRange = `${dayjs().subtract(6, 'month').format('YYYY.MM.DD')} 至 ${dayjs().format('YYYY.MM.DD')}`
+const recruitRange = `${formatDate(dayjs().subtract(6, 'month'), 'YYYY.MM.DD')} 至 ${formatDate(dayjs(), 'YYYY.MM.DD')}`
 
 const surveyItems = computed(() => [
   {

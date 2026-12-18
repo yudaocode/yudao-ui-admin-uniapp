@@ -2,11 +2,14 @@
 import type { HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
-import dayjs from 'dayjs'
+
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
+import dayjs from 'dayjs'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getPortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
 import {
   cancelMyAttendanceLeave,
@@ -65,7 +68,7 @@ const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
 const monthText = computed(() => formatHrmYearMonth(yearMonth.value.year, yearMonth.value.month))
 const attendanceCycle = computed(() => {
   const month = dayjs(selectedMonth.value)
-  return `${month.format('MM')}月01日 至 ${month.format('MM')}月${month.endOf('month').format('DD')}日`
+  return `${formatDate(month, 'MM')}月01日 至 ${formatDate(month, 'MM')}月${formatDate(month.endOf('month'), 'DD')}日`
 })
 const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => monthDetail.value?.summary || {})
 const summaryItems = computed(() => [
