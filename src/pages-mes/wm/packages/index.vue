@@ -3,14 +3,17 @@
 import type { MesWmPackagePageReqVO, MesWmPackageRespVO } from '@/api/mes/wm/packages'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref, watch } from 'vue'
 
-import { getPackagePage } from '@/api/mes/wm/packages'
+import { addChildPackage, getPackagePage } from '@/api/mes/wm/packages'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, MesWmPackageStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
+import PackagePicker from './components/package-picker.vue'
+import Breadcrumb from './modules/breadcrumb.vue'
 import SearchForm from './modules/search-form.vue'
 
 definePage({
@@ -21,13 +24,28 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
+const toast = useToast()
 const list = ref<MesWmPackageRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MesWmPackageRespVO>>()
 const queryParams = ref<MesWmPackagePageReqVO>({})
+const currentParentId = ref(0) // 0 表示全部装箱单，其它值只看该父箱的子箱
+const parentMap = ref(new Map<number, MesWmPackageRespVO>()) // 已进入的父箱，按编号缓存
+const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
+const packagePickerRef = ref<InstanceType<typeof PackagePicker>>()
+const canCreate = computed(() => currentParentId.value === 0 && hasAccessByCodes(['mes:wm-package:create']))
+const canAddChild = computed(() => parentMap.value.get(currentParentId.value)?.status === MesWmPackageStatusEnum.PREPARE && hasAccessByCodes(['mes:wm-package:update'])) // 只有草稿父箱能添加子箱
 
-/** 返回上一页 */
+/** 返回上一页或上一层级 */
 function handleBack() {
-  navigateBackPlus('/pages-statistics/mes/home/index')
+  if (!breadcrumbRef.value?.back()) {
+    navigateBackPlus('/pages-statistics/mes/home/index')
+  }
+}
+
+/** 进入子箱层级 */
+function handleEnterChildren(item: MesWmPackageRespVO) {
+  parentMap.value.set(item.id, item)
+  breadcrumbRef.value?.enter({ id: item.id, name: item.code })
 }
 
 /** 客户展示 */
@@ -62,6 +80,7 @@ async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {
       ...queryParams.value,
+      parentId: currentParentId.value === 0 ? undefined : currentParentId.value,
       pageNo,
       pageSize,
     }
@@ -80,6 +99,11 @@ function handleRefresh() {
 /** 搜索列表 */
 function handleQuery(data?: MesWmPackagePageReqVO) {
   queryParams.value = { ...data }
+  // 在子箱层级时回到全部装箱单，由层级监听刷新
+  if (currentParentId.value !== 0) {
+    breadcrumbRef.value?.reset()
+    return
+  }
   handleRefresh()
 }
 
@@ -95,12 +119,27 @@ function handleForm() {
   })
 }
 
+/** 打开子箱选择器 */
+function openPackagePicker() {
+  packagePickerRef.value?.open()
+}
+
+/** 添加子箱 */
+async function handlePackageConfirm(item: MesWmPackageRespVO) {
+  await addChildPackage(currentParentId.value, item.id)
+  toast.success('添加成功')
+  handleRefresh()
+}
+
 /** 查看装箱单详情 */
 function handleDetail(id: number) {
   uni.navigateTo({
     url: `/pages-mes/wm/packages/detail/index?id=${id}`,
   })
 }
+
+/** 切换层级后重新加载 */
+watch(currentParentId, handleRefresh)
 
 /** 初始化 */
 onMounted(() => {
@@ -125,6 +164,9 @@ onUnload(() => {
     <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
+    <!-- 面包屑导航 -->
+    <Breadcrumb ref="breadcrumbRef" v-model="currentParentId" />
+
     <!-- 列表 -->
     <z-paging
       ref="pagingRef"
@@ -135,7 +177,7 @@ onUnload(() => {
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无装箱单数据"
+      :empty-view-text="currentParentId === 0 ? '暂无装箱单数据' : '暂无子箱'"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -186,17 +228,42 @@ onUnload(() => {
               <text class="min-w-0 flex-1 truncate">{{ item.inspectorName }}</text>
             </view>
           </view>
+          <view
+            class="flex items-center justify-end border-t border-[#f0f0f0] px-24rpx py-16rpx"
+            @click.stop="handleEnterChildren(item)"
+          >
+            <text class="text-26rpx text-[#1890ff]">子箱</text>
+            <wd-icon name="arrow-right" size="12px" color="#1890ff" />
+          </view>
         </view>
       </view>
     </z-paging>
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['mes:wm-package:create'])"
+      v-if="canCreate"
       position="right-bottom"
       type="primary"
       :expandable="false"
       @click="handleForm"
+    />
+    <!-- 添加子箱按钮 -->
+    <wd-fab
+      v-else-if="canAddChild"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="openPackagePicker"
+    />
+
+    <!-- 子箱选择弹窗 -->
+    <PackagePicker
+      ref="packagePickerRef"
+      title="选择子箱"
+      empty-tip="暂无可作为子箱的已完成装箱单"
+      :exclude-id="currentParentId || undefined"
+      childable-only
+      @confirm="handlePackageConfirm"
     />
   </view>
 </template>
