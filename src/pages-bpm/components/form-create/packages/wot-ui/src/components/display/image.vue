@@ -22,6 +22,7 @@ const images = computed(() => {
   return list.map(item => String(item)).filter(Boolean)
 })
 
+/** 预览图片 */
 function preview(index: number) {
   uni.previewImage({
     current: images.value[index],

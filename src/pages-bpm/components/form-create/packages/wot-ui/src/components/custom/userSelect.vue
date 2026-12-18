@@ -49,6 +49,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 打开用户选择器，加载失败时先重试 */
 async function open() {
   if (props.disabled) {
     return
@@ -64,6 +65,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = isMultiple.value
     ? Array.isArray(value) ? value : []
@@ -73,6 +75,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 加载用户选项 */
 async function loadOptions() {
   loading.value = true
   loadError.value = ''

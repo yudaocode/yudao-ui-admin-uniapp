@@ -84,14 +84,17 @@ const emit = defineEmits<{
 
 const inputNumberValue = computed(() => props.modelValue === undefined || props.modelValue === null ? '' : props.modelValue)
 
+/** 回写字段值 */
 function emitUpdate(value: any) {
   emit('update:modelValue', value)
 }
 
+/** 抛出规则事件 */
 function emitRuleEvent(eventName: string, ...args: any[]) {
   emit('rule-event', eventName, ...args)
 }
 
+/** 格式化只读显示文本，数组用逗号连接 */
 function formatDisplayValue(value: any) {
   if (Array.isArray(value)) {
     return value.join('，')
@@ -102,6 +105,7 @@ function formatDisplayValue(value: any) {
   return String(value)
 }
 
+/** 获得间距高度，数值按 px，默认 24rpx */
 function getLayoutGapHeight(rule: NormalizedFormCreateRule) {
   const height = rule.props?.height
   if (typeof height === 'number') {

@@ -52,12 +52,14 @@ const inputProps = computed(() => {
   return rest
 })
 
+/** 更新输入的颜色值 */
 function handleInput(value: any) {
   const nextValue = value === '' || value === undefined || value === null ? undefined : String(value)
   emit('update:modelValue', nextValue)
   emit('change', nextValue)
 }
 
+/** 选择预设颜色 */
 function selectColor(color: string) {
   if (props.disabled) {
     return

@@ -10,6 +10,7 @@ export function getRuleChildren(rule: FormCreateRule, includeSubFormRule = false
   return normalizeChildRules(getChildSource(rule, includeSubFormRule), includeSubFormRule)
 }
 
+/** 获得规则的子规则来源 */
 function getChildSource(rule: FormCreateRule, includeSubFormRule: boolean): unknown {
   return rule.children
     || rule.props?.children
@@ -18,6 +19,7 @@ function getChildSource(rule: FormCreateRule, includeSubFormRule: boolean): unkn
     || rule.props?.columns
 }
 
+/** 把子规则来源展开为规则数组 */
 function normalizeChildRules(children: unknown, includeSubFormRule: boolean): FormCreateRule[] {
   if (!children) {
     return []

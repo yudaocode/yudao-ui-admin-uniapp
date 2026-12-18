@@ -39,6 +39,7 @@ export function invokeRuleEventHandlers(
   })
 }
 
+/** 展开事件处理函数，过滤非函数项 */
 function normalizeRuleEventHandlers(handler: unknown): RuleEventHandler[] {
   if (Array.isArray(handler)) {
     return handler.flatMap(normalizeRuleEventHandlers)
@@ -46,11 +47,13 @@ function normalizeRuleEventHandlers(handler: unknown): RuleEventHandler[] {
   return typeof handler === 'function' ? [handler as RuleEventHandler] : []
 }
 
+/** 判断是否以注入参数调用事件处理函数 */
 function shouldInjectRuleEvent(handler: RuleEventHandler, context: RuleEventContext) {
   const inject = context.rule.inject || context.option?.injectEvent
   return handler.__inject === true || (inject !== undefined && inject !== false)
 }
 
+/** 创建事件的注入参数 */
 function createRuleEventInject(context: RuleEventContext) {
   const inject = context.rule.inject || context.option?.injectEvent
   return {

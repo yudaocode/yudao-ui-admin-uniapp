@@ -15,6 +15,7 @@ export default {
   },
 }
 
+/** 获得分组内的子规则 */
 function getGroupChildren(rule: FormCreateRule, indexPath: string, parseRule: ParseRule) {
   const children = parseRuleChildren(rule, indexPath, parseRule)
   if (children.length > 0) {
@@ -23,6 +24,7 @@ function getGroupChildren(rule: FormCreateRule, indexPath: string, parseRule: Pa
   return extractRules(rule.props?.rule).flatMap((child, index) => parseRule(child, `${indexPath}_${index}`))
 }
 
+/** 从分组配置中提取规则 */
 function extractRules(rules: unknown): FormCreateRule[] {
   if (!rules) {
     return []

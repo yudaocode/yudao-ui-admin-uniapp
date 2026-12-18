@@ -43,6 +43,7 @@ const buttonVariant = computed(() => {
   return 'base'
 })
 
+/** 点击按钮 */
 function handleClick() {
   if (props.disabled || props.rule.props?.disabled) {
     return

@@ -68,6 +68,7 @@ watch(
   () => syncOptions(),
 )
 
+/** 打开字典选择器 */
 async function open() {
   if (props.disabled) {
     return
@@ -89,6 +90,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = isMultiple.value
     ? Array.isArray(value) ? value : []
@@ -98,6 +100,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 加载字典选项 */
 async function loadOptions() {
   const dictType = props.rule.props?.dictType || ''
   if (!dictType) {
@@ -130,6 +133,7 @@ function syncOptions() {
   loadError.value = options.value.length === 0 ? '字典选项为空，请稍后重试' : ''
 }
 
+/** 提示无法选择的原因 */
 function showLoadError(message: string) {
   uni.showToast({
     icon: 'none',

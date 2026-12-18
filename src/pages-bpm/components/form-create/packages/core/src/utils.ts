@@ -17,6 +17,7 @@ import {
   isTransferTypeName,
 } from './registry'
 
+/** 展开布局容器，把规则规范化为字段列表 */
 export function normalizeRules(rules: FormCreateRule[] = []): NormalizedFormCreateRule[] {
   const result: NormalizedFormCreateRule[] = []
   function walk(rule: FormCreateRule | undefined, indexPath: string) {
@@ -43,6 +44,7 @@ export function normalizeRules(rules: FormCreateRule[] = []): NormalizedFormCrea
   return result
 }
 
+/** 规范化选项，补齐 label 和 text */
 export function normalizeOptions(options?: FormCreateOptionItem[]) {
   if (!Array.isArray(options)) {
     return []
@@ -54,6 +56,7 @@ export function normalizeOptions(options?: FormCreateOptionItem[]) {
   }))
 }
 
+/** 按组件类型获得默认值 */
 export function getDefaultValueByType(type: string): FormCreateValue {
   if (
     type === 'checkbox'
@@ -82,6 +85,7 @@ export function getDefaultValueByType(type: string): FormCreateValue {
   return ''
 }
 
+/** 创建初始表单数据，已有值优先 */
 export function createInitialFormData(
   rules: NormalizedFormCreateRule[],
   values: Record<string, any> = {},
@@ -102,6 +106,7 @@ export function createInitialFormData(
   return data
 }
 
+/** 获得规则的默认值 */
 export function getDefaultValue(rule: NormalizedFormCreateRule): FormCreateValue {
   if ((rule.type === 'select' || rule.type === 'selectMultiple' || rule.type.endsWith('Select') || rule.type === 'treeSelectMultiple') && isMultipleValueType(rule.type, rule.props)) {
     return []
@@ -126,10 +131,12 @@ export function getDefaultValue(rule: NormalizedFormCreateRule): FormCreateValue
   return getDefaultValueByType(rule.type)
 }
 
+/** 获得规则中的字段名集合 */
 export function getAllowedFieldSet(rules: FormCreateRule[]) {
   return new Set(rules.map(rule => rule.field).filter(Boolean) as string[])
 }
 
+/** 读取规则的 effect 配置，兼容 $ 前缀写法 */
 export function getRuleEffect(rule: FormCreateRule, name: string) {
   const effectKey = `$${name}`
   if (hasOwn(rule, effectKey)) {
@@ -141,6 +148,7 @@ export function getRuleEffect(rule: FormCreateRule, name: string) {
   return undefined
 }
 
+/** 判断规则是否隐藏 */
 export function isRuleHidden(rule: FormCreateRule, state?: { controlHidden?: boolean, hidden?: boolean }) {
   return state?.hidden === true
     || state?.controlHidden === true
@@ -151,6 +159,7 @@ export function isRuleHidden(rule: FormCreateRule, state?: { controlHidden?: boo
     || getRuleEffect(rule, 'show') === false
 }
 
+/** 判断规则是否禁用 */
 export function isRuleDisabled(globalDisabled: boolean, state?: { controlDisabled?: boolean, disabled?: boolean }, rule?: FormCreateRule) {
   return globalDisabled
     || state?.disabled === true

@@ -56,6 +56,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 打开穿梭选择器 */
 async function open() {
   if (props.disabled) {
     return
@@ -65,6 +66,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = Array.isArray(value) ? value : []
   emit('update:modelValue', nextValue)
@@ -72,6 +74,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 整理选项列表 */
 function normalizeOptions(list: unknown): TransferOption[] {
   if (!Array.isArray(list)) {
     return []
@@ -95,6 +98,7 @@ function normalizeOptions(list: unknown): TransferOption[] {
     .filter(Boolean) as TransferOption[]
 }
 
+/** 整理选中值，去掉空值 */
 function normalizeValue(value: any): TransferValue[] {
   if (!Array.isArray(value)) {
     return []
@@ -102,6 +106,7 @@ function normalizeValue(value: any): TransferValue[] {
   return value.filter(item => item !== undefined && item !== null && item !== '')
 }
 
+/** 获得选中值的显示文本 */
 function getOptionLabel(value: TransferValue) {
   const option = columns.value.find(item => String(item.value) === String(value))
   return option?.label || String(value)

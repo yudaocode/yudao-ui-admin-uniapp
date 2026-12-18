@@ -46,6 +46,7 @@ watch(visible, (value) => {
   }
 })
 
+/** 获得选中值的显示文本 */
 function getOptionLabel(value: any) {
   const selected = (columns.value as FormCreateOptionItem[]).find(item =>
     item.value === value || String(item.value) === String(value),
@@ -53,12 +54,14 @@ function getOptionLabel(value: any) {
   return selected?.label || selected?.text || String(value)
 }
 
+/** 打开选择器 */
 function open() {
   if (!props.disabled) {
     visible.value = true
   }
 }
 
+/** 确认单选 */
 function handleConfirm({ value }: { value: any[] }) {
   const nextValue = value?.[0]
   emit('update:modelValue', nextValue)
@@ -66,6 +69,7 @@ function handleConfirm({ value }: { value: any[] }) {
   emit('confirm', nextValue)
 }
 
+/** 更新多选值 */
 function handleMultipleChange({ value }: { value: any[] }) {
   emit('update:modelValue', value)
   emit('change', value)

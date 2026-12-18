@@ -33,6 +33,7 @@ export function parseJson<T = any>(json?: string | T, ...options: [fallbackOrMod
   }
 }
 
+/** 还原序列化的函数 */
 export function parseFn(value: unknown, mode = false) {
   if (typeof value !== 'string' || value.length <= 4) {
     return value
@@ -85,6 +86,7 @@ export function parseFn(value: unknown, mode = false) {
   }
 }
 
+/** 序列化为 JSON，函数按特殊格式保留 */
 export function toJson(value: unknown, space?: number) {
   return JSON.stringify(value, (_, val) => {
     if (val && val._isVue === true) {
@@ -104,6 +106,7 @@ export function toJson(value: unknown, space?: number) {
   }, space)
 }
 
+/** 由函数字符串创建函数，小程序中解释执行 */
 function makeFn(fn: string) {
   let parsed: JsonFunction | undefined
   // #ifdef MP

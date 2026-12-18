@@ -42,6 +42,7 @@ const showDescription = computed(() => props.rule.props?.showDescription !== fal
 const arrayValue = computed(() => toUrlArray(props.modelValue))
 const singleValue = computed(() => arrayValue.value[0] || '')
 
+/** 把值转换为地址数组 */
 function toUrlArray(value: any): string[] {
   if (Array.isArray(value)) {
     return value.filter(Boolean)
@@ -52,16 +53,19 @@ function toUrlArray(value: any): string[] {
   return value ? [value] : []
 }
 
+/** 上传组件值变化时提交 */
 function onUpdate(value: string | string[]) {
   emitValue(Array.isArray(value) ? value : (value ? [value] : []))
 }
 
+/** 提交上传值，单个时提交字符串 */
 function emitValue(urls: string[]) {
   const value = single.value ? (urls[0] || '') : urls
   emit('update:modelValue', value)
   emit('change', value)
 }
 
+/** 转换为正数，非法值返回 undefined */
 function toPositiveNumber(value: any) {
   const num = Number(value)
   return Number.isFinite(num) && num > 0 ? num : undefined

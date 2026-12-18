@@ -52,6 +52,7 @@ watch(visible, (value) => {
   }
 })
 
+/** 打开地区选择 */
 async function open() {
   if (props.disabled) {
     return
@@ -72,6 +73,7 @@ async function open() {
   visible.value = true
 }
 
+/** 确认选择地区 */
 function handleConfirm({ value }: { value: any }) {
   closingByConfirm.value = true
   const nextValue = value === '' ? undefined : value
@@ -80,6 +82,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 加载地区树 */
 async function loadAreaList() {
   if (loading.value) {
     return
@@ -95,6 +98,7 @@ async function loadAreaList() {
   }
 }
 
+/** 查找地区编号对应的层级路径 */
 function findAreaPath(list: AreaNodeRespVO[], targetId: number | string): AreaNodeRespVO[] {
   for (const area of list) {
     if (isSameValue(area.id, targetId)) {
@@ -108,11 +112,13 @@ function findAreaPath(list: AreaNodeRespVO[], targetId: number | string): AreaNo
   return []
 }
 
+/** 规范化地区值，数组取最后一级 */
 function normalizeValue(value: any): number | string | '' {
   const nextValue = Array.isArray(value) ? value[value.length - 1] : value
   return typeof nextValue === 'number' || (typeof nextValue === 'string' && nextValue !== '') ? nextValue : ''
 }
 
+/** 判断编号是否相同，兼容数字和字符串 */
 function isSameValue(left: number | string, right: number | string) {
   return left === right || String(left) === String(right)
 }

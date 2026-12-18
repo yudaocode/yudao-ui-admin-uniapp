@@ -27,6 +27,7 @@ const iframeHeight = computed(() => normalizeSize(
   || '480rpx',
 ))
 
+/** 获得子节点中的地址 */
 function getChildrenUrl() {
   if (!Array.isArray(props.rule.children)) {
     return ''
@@ -34,6 +35,7 @@ function getChildrenUrl() {
   return props.rule.children.find(item => typeof item === 'string') || ''
 }
 
+/** 规范化地址，兼容对象写法 */
 function normalizeUrl(value: any) {
   if (!value) {
     return ''
@@ -44,6 +46,7 @@ function normalizeUrl(value: any) {
   return String(value).trim()
 }
 
+/** 规范化尺寸，数字按 px 处理 */
 function normalizeSize(value: string | number) {
   if (typeof value === 'number') {
     return `${value}px`
@@ -51,6 +54,7 @@ function normalizeSize(value: string | number) {
   return value || '480rpx'
 }
 
+/** 复制地址 */
 function copyUrl() {
   if (!iframeUrl.value) {
     return

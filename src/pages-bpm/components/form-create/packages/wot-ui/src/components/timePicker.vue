@@ -33,12 +33,14 @@ watch(visible, (value) => {
   }
 })
 
+/** 打开时间选择 */
 function open() {
   if (!props.disabled) {
     visible.value = true
   }
 }
 
+/** 确认选择时间 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = normalizeTimeValue(value)
   emit('update:modelValue', nextValue)
@@ -46,6 +48,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 把值转换为时间字符串 */
 function normalizeTimeValue(value: any) {
   if (value === undefined || value === null || value === '') {
     return ''

@@ -110,6 +110,7 @@ watch(multiVisible, (value) => {
   }
 })
 
+/** 打开部门选择器 */
 async function open() {
   if (props.disabled) {
     return
@@ -134,6 +135,7 @@ async function open() {
   cascaderVisible.value = true
 }
 
+/** 单选确认部门 */
 function handleSingleChange(value: string | number | Array<string | number>) {
   const selected = Array.isArray(value) ? value.at(-1) : value
   const nextValue = selected === '' || selected === undefined ? undefined : selected
@@ -142,6 +144,7 @@ function handleSingleChange(value: string | number | Array<string | number>) {
   emit('confirm', nextValue)
 }
 
+/** 多选确认部门 */
 function handleMultiConfirm() {
   const nextValue = [...multiValue.value]
   emit('update:modelValue', nextValue)
@@ -150,11 +153,13 @@ function handleMultiConfirm() {
   multiVisible.value = false
 }
 
+/** 取消多选 */
 function cancelMultiPicker() {
   emit('cancel')
   multiVisible.value = false
 }
 
+/** 切换部门的选中状态 */
 function toggleDept(option: DeptOption) {
   if (option.disabled) {
     return
@@ -166,10 +171,12 @@ function toggleDept(option: DeptOption) {
   multiValue.value = [...multiValue.value, option.value]
 }
 
+/** 清空多选部门 */
 function clearMultiValue() {
   multiValue.value = []
 }
 
+/** 加载部门选项，复用进行中的请求 */
 async function loadOptions() {
   if (loadPromise) {
     return loadPromise
@@ -180,6 +187,7 @@ async function loadOptions() {
   return loadPromise
 }
 
+/** 请求部门列表并构建部门树 */
 async function doLoadOptions() {
   loading.value = true
   loadError.value = ''
@@ -197,6 +205,7 @@ async function doLoadOptions() {
   }
 }
 
+/** 构建部门树，兼容已嵌套和扁平的部门列表 */
 function buildDeptTree(list: DeptTreeNode[]) {
   if (list.some(item => Array.isArray(item.children) && item.children.length > 0)) {
     return buildNestedDeptTree(list)
@@ -204,6 +213,7 @@ function buildDeptTree(list: DeptTreeNode[]) {
   return buildFlatDeptTree(list)
 }
 
+/** 把已嵌套的部门列表转换为部门选项树 */
 function buildNestedDeptTree(list: DeptTreeNode[], parentPath = '', level = 0): DeptOption[] {
   return list
     .map((dept) => {
@@ -217,6 +227,7 @@ function buildNestedDeptTree(list: DeptTreeNode[], parentPath = '', level = 0): 
     .filter(Boolean) as DeptOption[]
 }
 
+/** 按上级部门编号把扁平部门列表组装为部门选项树 */
 function buildFlatDeptTree(list: DeptTreeNode[]) {
   const nodeMap = new Map<number, DeptTreeNode & { children: DeptTreeNode[] }>()
   const roots: Array<DeptTreeNode & { children: DeptTreeNode[] }> = []
@@ -241,6 +252,7 @@ function buildFlatDeptTree(list: DeptTreeNode[]) {
   return buildNestedDeptTree(roots.length ? roots : Array.from(nodeMap.values()))
 }
 
+/** 把部门转换为部门选项，值按 returnType 取编号或名称 */
 function toDeptOption(dept: DeptTreeNode, parentPath: string, level: number): DeptOption | undefined {
   const name = dept.name || String(dept.id || '')
   const value = returnType.value === 'name' ? name : dept.id
@@ -261,18 +273,22 @@ function toDeptOption(dept: DeptTreeNode, parentPath: string, level: number): De
   }
 }
 
+/** 展开部门选项树 */
 function flattenDeptOptions(list: DeptOption[]): DeptOption[] {
   return list.flatMap(item => [item, ...flattenDeptOptions(item.children || [])])
 }
 
+/** 判断部门是否有下级部门 */
 function hasChildren(option: DeptOption) {
   return Array.isArray(option.children) && option.children.length > 0
 }
 
+/** 判断部门是否已选中 */
 function isDeptSelected(option: DeptOption) {
   return multiValue.value.some(value => isSameValue(value, option.value))
 }
 
+/** 获得从根部门到目标部门的路径 */
 function findDeptPath(targetValue: CustomSelectValue) {
   const path: DeptOption[] = []
   const findPath = (list: DeptOption[]): boolean => {
@@ -288,6 +304,7 @@ function findDeptPath(targetValue: CustomSelectValue) {
   return path
 }
 
+/** 格式化已选部门的显示文本，多选最多显示两个 */
 function formatDeptSummary(value: any, multiple: boolean) {
   if (multiple) {
     const values = normalizeSelectValue(value, true) as CustomSelectValue[]
@@ -307,11 +324,13 @@ function formatDeptSummary(value: any, multiple: boolean) {
   return option?.path || option?.name || String(nextValue)
 }
 
+/** 获得部门的显示名称 */
 function getDeptLabel(value: CustomSelectValue) {
   const option = findDeptOption(value)
   return option?.displayLabel || option?.name || String(value)
 }
 
+/** 按值、编号或名称查找部门选项 */
 function findDeptOption(value: CustomSelectValue) {
   return flatDeptOptions.value.find(item =>
     isSameValue(item.value, value)

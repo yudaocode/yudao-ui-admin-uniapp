@@ -13,6 +13,7 @@ const emit = defineEmits<{
   'change': [value: any]
 }>()
 
+/** 回写选中值 */
 function handleChange({ value }: { value: any }) {
   emit('update:modelValue', value)
   emit('change', value)

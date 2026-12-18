@@ -47,6 +47,7 @@ const uploadDirectory = computed(() => props.rule.props?.uploadDirectory || prop
 const uploadEnabled = computed(() => props.rule.props?.upload !== false && props.rule.props?.autoUpload !== false)
 const uploadMimeType = computed(() => fileType.value === 'jpg' ? 'image/jpeg' : 'image/png')
 
+/** 保存签名，按配置上传后回写地址 */
 async function handleConfirm(result: SignatureResult) {
   if (uploading.value) {
     return
@@ -77,16 +78,19 @@ async function handleConfirm(result: SignatureResult) {
   }
 }
 
+/** 清除签名 */
 function handleClear() {
   emitValue('')
   emit('clear')
 }
 
+/** 回写签名值 */
 function emitValue(value: string) {
   emit('update:modelValue', value)
   emit('change', value)
 }
 
+/** 解析签名地址，兼容数组和文件对象 */
 function normalizeSignatureUrl(value: any): string {
   if (!value) {
     return ''

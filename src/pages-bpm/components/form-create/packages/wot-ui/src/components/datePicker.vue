@@ -41,12 +41,14 @@ watch(visible, (value) => {
   }
 })
 
+/** 打开日期选择 */
 function open() {
   if (!props.disabled) {
     visible.value = true
   }
 }
 
+/** 确认选择日期 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = formatSubmitValue(value)
   emit('update:modelValue', nextValue)
@@ -54,6 +56,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 把值转换为选择器使用的毫秒时间戳 */
 function normalizePickerValue(value: any): number | undefined {
   if (value === undefined || value === null || value === '') {
     return undefined
@@ -72,6 +75,7 @@ function normalizePickerValue(value: any): number | undefined {
   return parsedDate.isValid() ? parsedDate.valueOf() : undefined
 }
 
+/** 按值格式把数字转换为毫秒时间戳 */
 function normalizeNumericTimestamp(value: number) {
   if (valueFormat.value === 'X') {
     return value * 1000
@@ -82,6 +86,7 @@ function normalizeNumericTimestamp(value: number) {
   return value < 10000000000 ? value * 1000 : value
 }
 
+/** 按值格式转换提交的值 */
 function formatSubmitValue(value: any) {
   if (value === undefined || value === null || value === '') {
     return undefined
@@ -102,6 +107,7 @@ function formatSubmitValue(value: any) {
   return dayjs(timestamp).format(getDefaultFormat())
 }
 
+/** 按选择器类型获得默认格式 */
 function getDefaultFormat() {
   if (pickerType.value === 'datetime') {
     return props.rule.props?.hideSecond ? 'YYYY-MM-DD HH:mm' : 'YYYY-MM-DD HH:mm:ss'

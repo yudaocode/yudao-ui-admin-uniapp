@@ -23,6 +23,7 @@ const emit = defineEmits<{
 const placeholder = computed(() => props.rule.props?.placeholder || getPlaceholder(props.rule))
 const textValue = computed(() => props.modelValue === undefined || props.modelValue === null ? '' : String(props.modelValue))
 
+/** 更新富文本内容 */
 function handleUpdate(value: string) {
   emit('update:modelValue', value)
   emit('change', value)

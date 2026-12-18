@@ -129,10 +129,12 @@ interface RuleValueChange {
   value: any
 }
 
+/** 获得字段的当前值 */
 function getValue(rule: NormalizedFormCreateRule) {
   return rule.field ? formData.value[rule.field] : undefined
 }
 
+/** 更新字段值，并触发字段事件和联动更新 */
 function handleUpdate(rule: NormalizedFormCreateRule, value: any) {
   if (!rule.field) {
     return
@@ -144,6 +146,7 @@ function handleUpdate(rule: NormalizedFormCreateRule, value: any) {
   runRuleUpdates(rule, value)
 }
 
+/** 同步表单数据并触发变更事件 */
 function emitChange(field?: string, value?: any) {
   changeStatus.value = true
   const data = { ...formData.value }
@@ -154,6 +157,7 @@ function emitChange(field?: string, value?: any) {
   emit('emit-event', 'change', data, field, value, api)
 }
 
+/** 调用表单配置中的回调，失败时只告警 */
 function callOptionHook(name: keyof FormCreateOption, ...args: any[]) {
   const handler = formOption.value[name]
   if (typeof handler !== 'function') {
@@ -166,6 +170,7 @@ function callOptionHook(name: keyof FormCreateOption, ...args: any[]) {
   }
 }
 
+/** 执行规则上配置的字段事件 */
 function handleRuleEvent(rule: NormalizedFormCreateRule, eventName: string, ...args: any[]) {
   const handler = getRuleEventHandler(rule, eventName)
   invokeRuleEventHandlers(handler, {
@@ -182,15 +187,18 @@ function handleRuleEvent(rule: NormalizedFormCreateRule, eventName: string, ...a
   })
 }
 
+/** 转发子表单的 emit-event 事件 */
 function handleSubFormEmitEvent(name: string, ...args: any[]) {
   emit('emit-event', name, ...args)
 }
 
+/** 转发子表单字段触发的自定义事件 */
 function handleSubFormRuleEmit(name: string, ...args: any[]) {
   ;(emit as any)(name, ...args)
   emit('emit-event', name, ...args)
 }
 
+/** 获得规则关联的字段列表 */
 function getRuleLinks(rule: NormalizedFormCreateRule) {
   if (!rule.link) {
     return []
@@ -198,6 +206,7 @@ function getRuleLinks(rule: NormalizedFormCreateRule) {
   return Array.isArray(rule.link) ? rule.link : [rule.link]
 }
 
+/** 判断 update 返回值是否为可合并的规则片段 */
 function isPartialRule(value: unknown): value is Partial<FormCreateRule> {
   return !!value
     && typeof value === 'object'
@@ -205,6 +214,7 @@ function isPartialRule(value: unknown): value is Partial<FormCreateRule> {
     && typeof (value as { then?: unknown }).then !== 'function'
 }
 
+/** 按字段变更执行 update 联动，逐层处理关联规则 */
 function runRuleUpdates(sourceRule: NormalizedFormCreateRule, value: any) {
   if (!sourceRule.field && !sourceRule.name) {
     return
@@ -237,6 +247,7 @@ function runRuleUpdates(sourceRule: NormalizedFormCreateRule, value: any) {
   }
 }
 
+/** 联动超过最大深度时告警 */
 function warnRuleUpdateDepth(task: RuleUpdateTask) {
   console.warn(
     `[form-create] rule.update/link reached max depth ${MAX_RULE_UPDATE_DEPTH}, linked updates stopped.`,
@@ -248,6 +259,7 @@ function warnRuleUpdateDepth(task: RuleUpdateTask) {
   )
 }
 
+/** 执行关联当前变更字段的规则 update，把新的值变更加入队列 */
 function runLinkedRuleUpdates(
   task: RuleUpdateTask,
   sourceFields: string[],
@@ -278,6 +290,7 @@ function runLinkedRuleUpdates(
   })
 }
 
+/** 执行单条规则的 update，返回值有变化的字段 */
 function runRuleUpdate(
   rule: NormalizedFormCreateRule,
   linkField: string | undefined,
@@ -317,28 +330,33 @@ function runRuleUpdate(
   return []
 }
 
+/** 触发表单重置事件 */
 function emitReset() {
   callOptionHook('onReset')
   emit('reset', api)
   emit('emit-event', 'reset', api)
 }
 
+/** 触发表单提交事件 */
 function emitSubmit(data: Record<string, any>) {
   callOptionHook('onSubmit', data)
   emit('submit', data, api)
   emit('emit-event', 'submit', data, api)
 }
 
+/** 触发表单校验失败事件 */
 function emitValidateFail(errors: { prop: string, message: string }[]) {
   callOptionHook('onValidateFail', errors)
   emit('validate-fail', errors, api)
   emit('emit-event', 'validate-fail', errors, api)
 }
 
+/** 判断字段是否禁用 */
 function isDisabled(rule: NormalizedFormCreateRule) {
   return isRuleDisabled(globalDisabled.value || !!rule.props?.disabled, fieldStates[rule.field || ''], rule)
 }
 
+/** 清除指定字段的校验提示 */
 function clearValidateState(fields: string | string[]) {
   const targets = getClearValidateTargets(fields)
   if (targets.length === 0 || !formRef.value) {
@@ -353,6 +371,7 @@ function clearValidateState(fields: string | string[]) {
   void promise
 }
 
+/** 获得要清除校验提示的字段路径，包括子表单子字段 */
 function getClearValidateTargets(fields: string | string[]) {
   const requested = normalizeValidateFields(fields)
   if (requested.length === 0) {
@@ -371,6 +390,7 @@ function getClearValidateTargets(fields: string | string[]) {
   return targets
 }
 
+/** 收集规则的字段路径，包括子表单每行的子字段 */
 function collectRuleFieldPaths(nextRules: NormalizedFormCreateRule[], data: Record<string, any>, prefix = ''): string[] {
   const paths: string[] = []
   nextRules.forEach((rule) => {
@@ -394,12 +414,14 @@ function collectRuleFieldPaths(nextRules: NormalizedFormCreateRule[], data: Reco
   return paths
 }
 
+/** 把字段参数整理为非空字段名数组 */
 function normalizeValidateFields(fields: string | string[]) {
   return (Array.isArray(fields) ? fields : [fields])
     .map(field => String(field).trim())
     .filter(Boolean)
 }
 
+/** 判断校验问题是否属于正在清除的字段 */
 function isClearingValidateIssue(issue: FormSchemaIssue, fields: Set<string>) {
   const path = issue.path.map(item => String(item)).join('.')
   let matched = false
@@ -411,10 +433,12 @@ function isClearingValidateIssue(issue: FormSchemaIssue, fields: Set<string>) {
   return matched
 }
 
+/** 判断校验路径与字段路径是否互为上下级或相同 */
 function isValidatePathMatch(path: string, field: string) {
   return path === field || path.startsWith(`${field}.`) || field.startsWith(`${path}.`)
 }
 
+/** 合并通过表单 API 修改的规则属性 */
 function applyApiRulePatches(nextRules: NormalizedFormCreateRule[]) {
   return nextRules.map((rule) => {
     const patch = apiRulePatches[rule.__fcId]
@@ -460,6 +484,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 按 JSON 序列化结果判断两个值是否相同 */
 function isSamePlainValue(left: unknown, right: unknown) {
   try {
     return JSON.stringify(left) === JSON.stringify(right)
@@ -513,6 +538,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 延迟刷新远程数据源，合并短时间内的多次刷新 */
 function scheduleProviderFetchEffects() {
   if (providerFetchTimer) {
     clearTimeout(providerFetchTimer)
@@ -523,6 +549,7 @@ function scheduleProviderFetchEffects() {
   }, 300)
 }
 
+/** 刷新远程数据源，丢弃过期的结果 */
 async function refreshProviderFetchEffects() {
   const version = ++providerFetchVersion
   const results = await resolveRuleFetchEffects(providerSourceRules.value, providerContext)
@@ -538,6 +565,7 @@ async function refreshProviderFetchEffects() {
   })
 }
 
+/** 清理已移除规则的字段状态和数据源状态 */
 function pruneRuleStateMaps(nextRules: NormalizedFormCreateRule[]) {
   const fieldIds = new Set(nextRules.map(rule => rule.field).filter(Boolean) as string[])
   const ruleIds = new Set(nextRules.map(rule => rule.__fcId))

@@ -51,6 +51,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 打开选择器，未加载时先加载选项 */
 async function open() {
   if (props.disabled) {
     return
@@ -74,6 +75,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = isMultiple.value
     ? Array.isArray(value) ? value : []
@@ -83,6 +85,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 加载接口选项 */
 async function loadOptions() {
   const url = props.rule.props?.url
   if (!url) {
@@ -113,6 +116,7 @@ async function loadOptions() {
   }
 }
 
+/** 提示选项加载失败 */
 function showLoadError(message: string) {
   uni.showToast({
     icon: 'none',

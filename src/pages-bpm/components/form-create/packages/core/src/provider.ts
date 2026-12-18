@@ -33,6 +33,7 @@ export interface FormCreateProviderFetchOptions {
   rawResponse?: boolean
 }
 
+/** 获得必填校验规则 */
 export function getRequiredRule(rule: FormCreateRule, state?: FormCreateFieldState): FormCreateValidateRule | undefined {
   if (state?.required === true || state?.controlRequired === true) {
     return {
@@ -81,6 +82,7 @@ export function getRequiredRule(rule: FormCreateRule, state?: FormCreateFieldSta
   return validate ? { ...validate, required: true } : undefined
 }
 
+/** 获得字段的全部校验规则，含必填和组件校验 */
 export function getValidateRules(rule: FormCreateRule, state?: FormCreateFieldState, context?: FormCreateProviderContext): FormCreateValidateRule[] {
   const rules = [...(rule.validate || [])]
   const requiredRule = getRequiredRule(rule, state)
@@ -94,10 +96,12 @@ export function getValidateRules(rule: FormCreateRule, state?: FormCreateFieldSt
   return rules
 }
 
+/** 为规则应用数据加载、翻译和远程数据 */
 export function applyRuleProviders(rules: NormalizedFormCreateRule[], context: FormCreateProviderContext = {}) {
   return rules.map(rule => applyRuleProvider(rule, context))
 }
 
+/** 请求规则的远程数据 */
 export async function resolveRuleFetchEffects(rules: NormalizedFormCreateRule[], context: FormCreateProviderContext = {}) {
   const results: FormCreateProviderFetchResult[] = []
   for (const rule of rules) {
@@ -109,6 +113,7 @@ export async function resolveRuleFetchEffects(rules: NormalizedFormCreateRule[],
   return results
 }
 
+/** 按编号读取表单数据、全局数据或变量 */
 export function getProviderData(id: string, context: FormCreateProviderContext = {}, defaultValue?: any) {
   if (!id) {
     return defaultValue
@@ -132,6 +137,7 @@ export function getProviderData(id: string, context: FormCreateProviderContext =
   return getGlobalData(id, context, defaultValue)
 }
 
+/** 按配置请求远程数据 */
 export async function fetchProviderData(
   option: string | FormCreateFetchOption,
   context: FormCreateProviderContext = {},
@@ -179,6 +185,7 @@ export async function fetchProviderData(
   return parseFetchBody(body, normalized, rule, context, !fetchOptions.rawResponse)
 }
 
+/** 按编号翻译文案并替换参数 */
 export function translate(id: string, params?: Record<string, any>, context: FormCreateProviderContext = {}) {
   if (!id) {
     return undefined
@@ -191,6 +198,7 @@ export function translate(id: string, params?: Record<string, any>, context: For
   return replaceParams(String(template), params)
 }
 
+/** 为单条规则应用数据加载、翻译和远程数据 */
 function applyRuleProvider(rule: NormalizedFormCreateRule, context: FormCreateProviderContext) {
   const nextRule: NormalizedFormCreateRule = {
     ...rule,
@@ -204,6 +212,7 @@ function applyRuleProvider(rule: NormalizedFormCreateRule, context: FormCreatePr
   return nextRule
 }
 
+/** 把 loadData 读取的数据写入规则 */
 function applyLoadDataEffect(rule: NormalizedFormCreateRule, context: FormCreateProviderContext) {
   const loadDataEffect = getRuleEffect(rule, 'loadData')
   const effects = Array.isArray(loadDataEffect) ? loadDataEffect : loadDataEffect ? [loadDataEffect] : []
@@ -231,6 +240,7 @@ function applyLoadDataEffect(rule: NormalizedFormCreateRule, context: FormCreate
   })
 }
 
+/** 把翻译后的文案写入规则 */
 function applyTranslateEffect(rule: NormalizedFormCreateRule, context: FormCreateProviderContext) {
   const translateEffect = getRuleEffect(rule, 't')
   if (!translateEffect || typeof translateEffect !== 'object') {
@@ -249,6 +259,7 @@ function applyTranslateEffect(rule: NormalizedFormCreateRule, context: FormCreat
   })
 }
 
+/** 把已请求的远程数据写入规则 */
 function applyFetchState(rule: NormalizedFormCreateRule, state?: FormCreateProviderState) {
   if (!state?.fetchPatch) {
     return
@@ -258,6 +269,7 @@ function applyFetchState(rule: NormalizedFormCreateRule, state?: FormCreateProvi
   })
 }
 
+/** 请求单条规则的远程数据 */
 async function resolveRuleFetchEffect(rule: NormalizedFormCreateRule, context: FormCreateProviderContext): Promise<FormCreateProviderFetchResult | undefined> {
   const fetchEffect = getRuleEffect(rule, 'fetch')
   if (!fetchEffect) {
@@ -290,6 +302,7 @@ async function resolveRuleFetchEffect(rule: NormalizedFormCreateRule, context: F
   }
 }
 
+/** 获得组件自身的校验规则 */
 function getComponentValidateRule(rule: FormCreateRule, context?: FormCreateProviderContext): FormCreateValidateRule | undefined {
   const componentValidate = getRuleEffect(rule, 'componentValidate')
   if (!componentValidate) {
@@ -320,6 +333,7 @@ function getComponentValidateRule(rule: FormCreateRule, context?: FormCreateProv
   }
 }
 
+/** 规范化远程请求配置 */
 function normalizeFetchOption(
   option: string | FormCreateFetchOption | ((rule?: FormCreateRule, api?: FormCreateApi) => FormCreateFetchOption | string | undefined) | undefined,
   context: FormCreateProviderContext,
@@ -343,6 +357,7 @@ function normalizeFetchOption(
   }
 }
 
+/** 解析远程请求的响应数据 */
 function parseFetchBody(
   body: any,
   option: FormCreateFetchOption,
@@ -374,6 +389,7 @@ export function normalizeFetchAction(action: string, proxyPrefix = import.meta.e
   return action.startsWith(`${prefix}/`) ? action.slice(prefix.length) : action
 }
 
+/** 读取全局数据 */
 function getGlobalData(id: string, context: FormCreateProviderContext, defaultValue?: any) {
   const source = getGlobalDataSource(id, context)
   if (source === undefined || source === null) {
@@ -392,6 +408,7 @@ function getGlobalData(id: string, context: FormCreateProviderContext, defaultVa
   return getByPath(source, paths.join('.'), defaultValue)
 }
 
+/** 读取全局变量 */
 function getGlobalVar(id: string, context: FormCreateProviderContext, defaultValue?: any) {
   const source = context.option?.globalData?.$var
   if (source === undefined || source === null) {
@@ -406,11 +423,13 @@ function getGlobalVar(id: string, context: FormCreateProviderContext, defaultVal
   return getByPath(source, id, defaultValue)
 }
 
+/** 获得全局数据源配置 */
 function getGlobalDataSource(id: string, context: FormCreateProviderContext) {
   const [key] = id.split('.')
   return context.option?.globalData?.[key]
 }
 
+/** 按点分路径读取值，未定义时返回默认值 */
 function getByPath(source: any, path: string | undefined, defaultValue?: any) {
   if (!path) {
     return source === undefined ? defaultValue : source
@@ -419,6 +438,7 @@ function getByPath(source: any, path: string | undefined, defaultValue?: any) {
   return value === undefined ? defaultValue : value
 }
 
+/** 按点分路径写入值，缺失的层级自动创建 */
 function setProviderPath(target: Record<string, any>, path: string, value: any) {
   const keys = path.split('.').filter(Boolean)
   if (keys.length === 0) {
@@ -434,6 +454,7 @@ function setProviderPath(target: Record<string, any>, path: string, value: any) 
   data[keys[keys.length - 1]] = value
 }
 
+/** 递归替换数据中的模板变量 */
 function interpolateData<T>(value: T, context: FormCreateProviderContext): T {
   if (typeof value === 'string') {
     return interpolateTemplate(value, context) as T
@@ -450,12 +471,14 @@ function interpolateData<T>(value: T, context: FormCreateProviderContext): T {
   return value
 }
 
+/** 替换字符串中的 {{}} 和 ${} 模板变量 */
 function interpolateTemplate(template: string, context: FormCreateProviderContext) {
   return template
     .replace(/\{\{([^}]+)\}\}/g, (_, key) => String(getProviderData(key.trim(), context, '') ?? ''))
     .replace(/\$\{([^}]+)\}/g, (_, key) => String(getProviderData(key.trim(), context, '') ?? ''))
 }
 
+/** 替换文案中的 {参数} */
 function replaceParams(template: string, params?: Record<string, any>) {
   if (!params) {
     return template
@@ -463,6 +486,7 @@ function replaceParams(template: string, params?: Record<string, any>) {
   return Object.entries(params).reduce((result, [key, value]) => result.replace(new RegExp(`\\{${key}\\}`, 'g'), String(value ?? '')), template)
 }
 
+/** 深拷贝数据，无法序列化时返回原值 */
 function cloneData<T>(value: T): T {
   if (value === undefined || value === null) {
     return value

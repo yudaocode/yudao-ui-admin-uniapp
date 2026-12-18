@@ -9,6 +9,7 @@ const PHONE_RE = /^(?:(?:\+|00)86)?1[3-9]\d{9}$/
 // eslint-disable-next-line regexp/no-super-linear-backtracking, regexp/no-unused-capturing-group, regexp/no-useless-assertions -- 保留上游校验正则的匹配语义
 const URL_RE = /^(?!mailto:)(?:http|https|ftp):\/\/(?:\S+@)?(?:(?:[1-9]\d?|1\d\d|2[01]\d|22[0-3])(?:\.(?:1?\d{1,2}|2[0-4]\d|25[0-5])){2}\.(?:\d\d?|1\d\d|2[0-4]\d|25[0-4])|(?:[a-z\u00A1-\uFFFF0-9]+-?)*[a-z\u00A1-\uFFFF0-9](?:\.(?:[a-z\u00A1-\uFFFF0-9]+-?)*[a-z\u00A1-\uFFFF0-9])*\.[a-z\u00A1-\uFFFF]{2,}|localhost)(?::\d{2,5})?(?:([/?#])\S*)?$/i
 
+/** 校验字段值，失败时返回错误提示 */
 export async function validateFormCreateRule(
   value: unknown,
   validateRule: FormCreateValidateRule,
@@ -28,6 +29,7 @@ export async function validateFormCreateRule(
   }
 }
 
+/** 执行内置校验，返回首个失败的校验项 */
 function validateBuiltinRule(
   value: unknown,
   validateRule: FormCreateValidateRule,
@@ -117,6 +119,7 @@ function validateBuiltinRule(
   }
 }
 
+/** 校验长度 */
 function validateLength(value: unknown, key: string, rule: unknown) {
   const length = Array.isArray(value)
     ? value.length
@@ -139,6 +142,7 @@ function validateLength(value: unknown, key: string, rule: unknown) {
   return length >= expected
 }
 
+/** 校验正则 */
 function validatePattern(value: unknown, pattern: unknown) {
   try {
     const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern as RegExp
@@ -148,6 +152,7 @@ function validatePattern(value: unknown, pattern: unknown) {
   }
 }
 
+/** 校验数值范围和数字类型，字符串和数组按长度校验 */
 function validateMinMaxOrNumber(value: unknown, key: string, rule: unknown) {
   if ((key === 'min' || key === 'max') && (typeof value === 'string' || Array.isArray(value))) {
     return validateLength(value, key === 'min' ? 'minLen' : 'maxLen', rule)
@@ -174,6 +179,7 @@ function validateMinMaxOrNumber(value: unknown, key: string, rule: unknown) {
   return true
 }
 
+/** 校验对象是否包含指定键 */
 function validateHasKeys(value: unknown, keys: unknown) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return false
@@ -181,6 +187,7 @@ function validateHasKeys(value: unknown, keys: unknown) {
   return !Array.isArray(keys) || keys.every(key => key in value)
 }
 
+/** 校验邮箱、网址、IP 或手机号格式 */
 function validatePresetPattern(value: unknown, key: string) {
   const text = String(value)
   if (key === 'email') {
@@ -195,6 +202,7 @@ function validatePresetPattern(value: unknown, key: string) {
   return PHONE_RE.test(text)
 }
 
+/** 校验值类型 */
 function validateType(value: unknown, type: unknown) {
   switch (type) {
     case 'array':
@@ -221,6 +229,7 @@ function validateType(value: unknown, type: unknown) {
   }
 }
 
+/** 执行自定义计算校验 */
 function validateComputed(config: unknown, value: unknown, rule: FormCreateRule, api?: FormCreateApi) {
   if (typeof config === 'boolean') {
     return config
@@ -234,6 +243,7 @@ function validateComputed(config: unknown, value: unknown, rule: FormCreateRule,
   return true
 }
 
+/** 获得校验失败的提示 */
 function getValidateMessage(validateRule: FormCreateValidateRule, rule: FormCreateRule, failedKey: string) {
   if (validateRule.message) {
     return validateRule.message
