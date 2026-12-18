@@ -11,7 +11,7 @@ import { nextTick, ref, watch } from 'vue'
 import { getProcessDefinition } from '@/api/bpm/definition'
 import { createProcessInstance, getApprovalDetail, getProcessInstance } from '@/api/bpm/process-instance'
 import FormCreate from '@/pages-bpm/components/form-create/packages/wot-ui/src/index.vue'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
+import ProcessInstanceTimeline from '@/pages-bpm/process-instance/components/time-line.vue'
 import { applyCurrentUserDefaults, applySubFormsPermission, decodeFields, filterFormVariablesByFields, hasSubForm, isSubFieldPermissionField, setConfAndFields2 } from '@/pages-bpm/utils'
 import { useUserStore } from '@/store'
 import { delay, navigateBackPlus } from '@/utils'
@@ -52,7 +52,7 @@ let subFormsPermission: string | undefined // 已写入表单规则的字段权�
 
 /** 返回流程发起页 */
 function handleBack() {
-  navigateBackPlus('/pages-bpm/processInstance/create/index')
+  navigateBackPlus('/pages-bpm/process-instance/create/index')
 }
 
 /** 同步流程表单数据 */
@@ -62,7 +62,9 @@ function handleFormChange(data: Record<string, any>) {
 
 /** 加载流程预览和发起人自选审批节点 */
 async function getProcessApprovalDetail() {
-  if (!processDefinitionId.value) return
+  if (!processDefinitionId.value) {
+    return
+  }
 
   processTimeLineLoading.value = true
   try {
@@ -109,7 +111,9 @@ async function getProcessApprovalDetail() {
 /** 设置子表单的子字段权限：需要写入规则后重新渲染表单，所以仅在权限变化时设置 */
 function setSubFormsPermission(formFieldsPermission: Record<string, string>) {
   const permission = JSON.stringify(formFieldsPermission)
-  if (permission === subFormsPermission || !hasSubForm(detailForm.value.rule)) return
+  if (permission === subFormsPermission || !hasSubForm(detailForm.value.rule)) {
+    return
+  }
   subFormsPermission = permission
   const rule = decodeFields(formFields)
   applySubFormsPermission(rule, formFieldsPermission)
@@ -119,7 +123,9 @@ function setSubFormsPermission(formFieldsPermission: Record<string, string>) {
 
 /** 首次发起时，预填默认选中的当前用户、部门；已有的字段值优先，重新发起保留原流程的值 */
 function applyRuleDefaults(rule: FormCreatePreview['rule']) {
-  if (processInstanceId.value) return
+  if (processInstanceId.value) {
+    return
+  }
   applyCurrentUserDefaults(rule, userStore.userInfo)
 }
 
@@ -156,7 +162,9 @@ async function flushPreview(): Promise<boolean> {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (!fApi.value || submitting.value) return
+  if (!fApi.value || submitting.value) {
+    return
+  }
   // 提交前等待流程预览，再校验
   const previewOk = await flushPreview()
   if (!previewOk) {
@@ -165,7 +173,9 @@ async function handleSubmit() {
   }
 
   const { valid } = await fApi.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   // 校验所有发起人自选审批节点都已选择审批人
   if (startUserSelectTasks.value.length > 0) {
@@ -212,7 +222,9 @@ async function getRestartFormVariables(formFields?: string[]) {
 watch(
   () => detailForm.value.value,
   () => {
-    if (!initialized.value) return
+    if (!initialized.value) {
+      return
+    }
     if (previewTimer) {
       clearTimeout(previewTimer)
     }

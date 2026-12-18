@@ -10,7 +10,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { getApprovalDetail } from '@/api/bpm/process-instance'
 import { resubmitTask } from '@/api/bpm/task'
 import { useAccess } from '@/hooks/useAccess'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
+import ProcessInstanceTimeline from '@/pages-bpm/process-instance/components/time-line.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -111,7 +111,9 @@ function getNormalFormVariables() {
 
 /** 退回修改后，重新提交 */
 async function handleResubmit() {
-  if (!revisionTaskId.value) return
+  if (!revisionTaskId.value) {
+    return
+  }
   // 移动端无法完整编辑的字段，提交会丢失或改写数据，需要前往 PC 端修改
   const unsupportedField = formDetailRef.value?.getUnsupportedWritableField()
   if (unsupportedField) {

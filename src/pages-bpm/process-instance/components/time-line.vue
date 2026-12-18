@@ -124,7 +124,9 @@ function shouldShowAvatar(user?: Partial<UserSimpleRespVO>) {
 
 /** 标记头像加载失败 */
 function handleAvatarError(user?: Partial<UserSimpleRespVO>) {
-  if (!user?.avatar) return
+  if (!user?.avatar) {
+    return
+  }
   const nextKeys = new Set(failedAvatarKeys.value)
   nextKeys.add(getUserAvatarKey(user))
   failedAvatarKeys.value = nextKeys
@@ -156,7 +158,9 @@ function shouldShowCustomUserSelect(activity: BpmApprovalDetailActivityNode) {
 /** 判断是否需要显示审批意见、附件和签名 */
 function shouldShowTaskEvidence(task: BpmApprovalDetailActivityNodeTask, nodeType: number, nodeIndex: number) {
   // 第一个发起人节点是系统自动通过的，不展示审批意见
-  if (nodeType === BpmNodeTypeEnum.START_USER_NODE && nodeIndex === 0) return false
+  if (nodeType === BpmNodeTypeEnum.START_USER_NODE && nodeIndex === 0) {
+    return false
+  }
   return (
     Boolean(task.status === BpmTaskStatusEnum.WAIT_REVISION || task.reason || task.attachments?.length || task.signPicUrl)
     && [
@@ -216,7 +220,9 @@ async function openCustomUserPicker(activityId: string) {
 
 /** 确认自定义审批人 */
 function handleCustomUserConfirm(users: SystemUser[]) {
-  if (!currentActivityId.value) return
+  if (!currentActivityId.value) {
+    return
+  }
   handleCustomUserSelectConfirm(currentActivityId.value, users)
 }
 
@@ -235,9 +241,11 @@ function getSelectedUserIds(activityId: string): number[] {
 
 /** 跳转子流程 */
 function handleChildProcess(activity: BpmApprovalDetailActivityNode) {
-  if (!activity.processInstanceId) return
+  if (!activity.processInstanceId) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${activity.processInstanceId}`,
+    url: `/pages-bpm/process-instance/detail/index?id=${activity.processInstanceId}`,
   })
 }
 

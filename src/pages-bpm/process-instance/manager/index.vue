@@ -63,12 +63,12 @@ function handleReset() {
 
 /** 查看流程实例详情 */
 function handleDetail(item: BpmProcessInstanceRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.id}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.id}` })
 }
 
 /** 查看任务详情 */
 function handleTaskDetail(row: BpmProcessInstanceRespVO, task: { id: string, name: string }) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${row.id}&taskId=${task.id}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${row.id}&taskId=${task.id}` })
 }
 
 /** 取消流程实例 */
@@ -78,7 +78,9 @@ function handleCancel(item: BpmProcessInstanceRespVO) {
     editable: true,
     placeholderText: '请输入取消原因',
     success: async (res) => {
-      if (!res.confirm) return
+      if (!res.confirm) {
+        return
+      }
       const reason = res.content?.trim()
       if (!reason) {
         toast.error('请输入取消原因')

@@ -1,18 +1,17 @@
-<!-- 流程减签页 -->
+<!-- 流程退回页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
 
-import { deleteSignTask } from '@/api/bpm/task'
+import { getTaskListByReturn, returnTask } from '@/api/bpm/task'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
   processInstanceId: string
   taskId: string
-  children?: string // JSON 字符串格式的子任务数据
 }>()
 
 definePage({
@@ -27,49 +26,28 @@ const processInstanceId = computed(() => props.processInstanceId)
 const toast = useToast()
 const formLoading = ref(false)
 const formData = reactive({
-  deleteSignTaskId: '',
+  targetActivityId: '',
   reason: '',
 })
 const formSchema = createFormSchema({
-  deleteSignTaskId: [{ required: true, message: '减签人员不能为空' }],
-  reason: [{ required: true, message: '审批意见不能为空' }],
+  targetActivityId: [{ required: true, message: '退回节点不能为空' }],
+  reason: [{ required: true, message: '退回原因不能为空' }],
 })
 const formRef = ref<FormInstance>()
-const taskOptions = ref<any[]>([]) // 可减签的任务选项
+const activityOptions = ref<any[]>([]) // 可退回的节点选项
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus(`/pages-bpm/processInstance/detail/index?id=${processInstanceId.value}&taskId=${taskId.value}`)
+  navigateBackPlus(`/pages-bpm/process-instance/detail/index?id=${processInstanceId.value}&taskId=${taskId.value}`)
 }
 
-/** 获取减签人员标签 */
-function getDeleteSignUserLabel(task: any): string {
-  const deptName = task?.assigneeUser?.deptName || task?.ownerUser?.deptName
-  const nickname = task?.assigneeUser?.nickname || task?.ownerUser?.nickname
-  return `${nickname} ( 所属部门：${deptName} )`
-}
-
-/** 获取可减签的任务列表 */
-async function loadDeleteSignTaskList() {
-  let childTasks = []
-  // 从 props 中获取子任务数据
-  if (props.children) {
-    try {
-      childTasks = JSON.parse(decodeURIComponent(props.children))
-    } catch (parseError) {
-      console.error('[delete-sign] 解析子任务数据失败:', parseError)
-    }
+/** 获取可退回的节点列表 */
+async function loadReturnTaskList() {
+  const result = await getTaskListByReturn(taskId.value)
+  activityOptions.value = result
+  if (result.length === 0) {
+    toast.show('当前没有可退回的节点')
   }
-  // 提示没有子任务数据
-  if (childTasks.length === 0) {
-    toast.show('没有可减签的任务')
-    return
-  }
-
-  taskOptions.value = childTasks.map(task => ({
-    id: task.id,
-    label: getDeleteSignUserLabel(task),
-  }))
 }
 
 /** 提交表单 */
@@ -82,15 +60,15 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
-
   formLoading.value = true
   try {
     // 提交请求
-    await deleteSignTask({
-      id: formData.deleteSignTaskId,
+    await returnTask({
+      id: taskId.value as string,
+      targetTaskDefinitionKey: formData.targetActivityId,
       reason: formData.reason,
     })
-    toast.success('减签成功')
+    toast.success('退回成功')
     uni.$emit('bpm:processInstance:reload')
     uni.$emit('bpm:task:reload')
     delay(handleBack)
@@ -105,7 +83,7 @@ onMounted(() => {
     toast.show('参数错误')
     return
   }
-  loadDeleteSignTaskList()
+  loadReturnTaskList()
 })
 </script>
 
@@ -113,7 +91,7 @@ onMounted(() => {
   <view class="yd-page-container">
     <!-- 导航栏 -->
     <wd-navbar
-      title="减签任务"
+      title="退回任务"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -123,18 +101,18 @@ onMounted(() => {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <yd-form-picker
-            v-model="formData.deleteSignTaskId"
-            label="减签人员："
-            label-width="180rpx"
-            prop="deleteSignTaskId"
-            :columns="taskOptions"
-            value-key="id"
-            placeholder="请选择减签人员"
+            v-model="formData.targetActivityId"
+            label="退回节点："
+            prop="targetActivityId"
+            :columns="activityOptions"
+            label-key="name"
+            value-key="taskDefinitionKey"
+            placeholder="请选择退回节点"
           />
-          <wd-form-item prop="reason" title="审批意见：" title-width="180rpx">
+          <wd-form-item prop="reason" title="退回原因：" title-width="180rpx">
             <wd-textarea
               v-model="formData.reason"
-              placeholder="请输入审批意见"
+              placeholder="请输入退回原因"
               :maxlength="500"
               show-word-limit
               clearable
@@ -150,7 +128,7 @@ onMounted(() => {
             :disabled="formLoading"
             @click="handleSubmit"
           >
-            减签
+            退回
           </wd-button>
         </view>
       </wd-form>

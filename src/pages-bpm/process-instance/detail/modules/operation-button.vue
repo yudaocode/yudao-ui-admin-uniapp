@@ -173,50 +173,51 @@ async function handleOperation(operationType: number) {
       if (variablesCacheKey === undefined) {
         return
       }
-      const variablesQuery = variablesCacheKey ? `&variablesCacheKey=${encodeURIComponent(variablesCacheKey)}` : ''
-      uni.navigateTo({ url: `/pages-bpm/processInstance/detail/audit/index?processInstanceId=${processInstance.value.id}&taskId=${runningTask.value?.id}&pass=true${variablesQuery}${getRevisionQuery()}` })
+      // 缓存键只含编号和冒号，原样传参，避免编码后 H5 与小程序的解码次数不同导致审批页比对失败
+      const variablesQuery = variablesCacheKey ? `&variablesCacheKey=${variablesCacheKey}` : ''
+      uni.navigateTo({ url: `/pages-bpm/process-instance/detail/audit/index?processInstanceId=${processInstance.value.id}&taskId=${runningTask.value?.id}&pass=true${variablesQuery}${getRevisionQuery()}` })
       break
     }
     case BpmTaskOperationButtonTypeEnum.REJECT:
-      uni.navigateTo({ url: `/pages-bpm/processInstance/detail/audit/index?processInstanceId=${processInstance.value.id}&taskId=${runningTask.value?.id}&pass=false${getRevisionQuery()}` })
+      uni.navigateTo({ url: `/pages-bpm/process-instance/detail/audit/index?processInstanceId=${processInstance.value.id}&taskId=${runningTask.value?.id}&pass=false${getRevisionQuery()}` })
       break
     case BpmTaskOperationButtonTypeEnum.COMMENT:
       openComment()
       break
     case BpmTaskOperationButtonTypeEnum.DELEGATE:
       uni.navigateTo({
-        url: `/pages-bpm/processInstance/detail/reassign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}&type=delegate`,
+        url: `/pages-bpm/process-instance/detail/reassign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}&type=delegate`,
       })
       break
     case BpmTaskOperationButtonTypeEnum.TRANSFER:
       uni.navigateTo({
-        url: `/pages-bpm/processInstance/detail/reassign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}&type=transfer`,
+        url: `/pages-bpm/process-instance/detail/reassign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}&type=transfer`,
       })
       break
     case BpmTaskOperationButtonTypeEnum.ADD_SIGN:
       uni.navigateTo({
-        url: `/pages-bpm/processInstance/detail/add-sign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}`,
+        url: `/pages-bpm/process-instance/detail/add-sign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}`,
       })
       break
     case BpmTaskOperationButtonTypeEnum.RETURN:
       uni.navigateTo({
-        url: `/pages-bpm/processInstance/detail/return/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}`,
+        url: `/pages-bpm/process-instance/detail/return/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}`,
       })
       break
     case BpmTaskOperationButtonTypeEnum.COPY:
       uni.navigateTo({
-        url: `/pages-bpm/processInstance/detail/copy/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}`,
+        url: `/pages-bpm/process-instance/detail/copy/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}`,
       })
       break
     case BpmTaskOperationButtonTypeEnum.DELETE_SIGN:
       uni.navigateTo({
-        url: `/pages-bpm/processInstance/detail/delete-sign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}&children=${encodeURIComponent(JSON.stringify(runningTask.value.children || []))}`,
+        url: `/pages-bpm/process-instance/detail/delete-sign/index?processInstanceId=${runningTask.value.processInstanceId}&taskId=${runningTask.value.id}`,
       })
       break
     case BpmTaskOperationButtonTypeEnum.PROCESS_START_CANCEL: {
       const taskIdQuery = runningTask.value?.id ? `&taskId=${runningTask.value.id}` : ''
       uni.navigateTo({
-        url: `/pages-bpm/processInstance/detail/process-cancel/index?processInstanceId=${processInstance.value.id}${taskIdQuery}`,
+        url: `/pages-bpm/process-instance/detail/process-cancel/index?processInstanceId=${processInstance.value.id}${taskIdQuery}`,
       })
       break
     }

@@ -60,10 +60,12 @@ const filteredDefinitions = computed(() => {
 const groupedDefinitions = computed<Record<string, BpmProcessDefinitionRespVO[]>>(() => {
   const grouped: Record<string, BpmProcessDefinitionRespVO[]> = {}
   filteredDefinitions.value.forEach((item) => {
-    if (!item.category)
+    if (!item.category) {
       return
-    if (!grouped[item.category])
+    }
+    if (!grouped[item.category]) {
       grouped[item.category] = []
+    }
     grouped[item.category].push(item)
   })
   return grouped
@@ -144,7 +146,7 @@ function handleSelect(item: BpmProcessDefinitionRespVO, processInstanceId?: stri
   // 情况一：流程表单，跳转到移动端流程表单填写页
   if (item.formType === BpmModelFormType.NORMAL) {
     const restartQuery = processInstanceId ? `&processInstanceId=${processInstanceId}` : ''
-    uni.navigateTo({ url: `/pages-bpm/processInstance/create/form?processDefinitionId=${item.id}${restartQuery}` })
+    uni.navigateTo({ url: `/pages-bpm/process-instance/create/form?processDefinitionId=${item.id}${restartQuery}` })
     return
   }
 

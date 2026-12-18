@@ -37,15 +37,19 @@ const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus(`/pages-bpm/processInstance/detail/index?id=${processInstanceId.value}&taskId=${taskId.value}`)
+  navigateBackPlus(`/pages-bpm/process-instance/detail/index?id=${processInstanceId.value}&taskId=${taskId.value}`)
 }
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (formLoading.value) return
+  if (formLoading.value) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

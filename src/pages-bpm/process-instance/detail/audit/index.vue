@@ -15,7 +15,7 @@ import { getApprovalDetail, getNextApprovalNodes } from '@/api/bpm/process-insta
 import { approveTask, rejectTask } from '@/api/bpm/task'
 import { uploadFile as uploadFileToServer } from '@/api/infra/file'
 import FormCreate from '@/pages-bpm/components/form-create/packages/wot-ui/src/index.vue'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
+import ProcessInstanceTimeline from '@/pages-bpm/process-instance/components/time-line.vue'
 import { setConfAndFields2 } from '@/pages-bpm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum } from '@/utils/constants'
@@ -84,6 +84,7 @@ const approveForm = ref<FormCreatePreview>({
 }) // 节点表单配置和数据
 let nextAssigneeTimer: ReturnType<typeof setTimeout> | undefined // 下一节点审批人刷新防抖定时器
 let nextAssigneePromise: Promise<void> | undefined // 进行中的下一节点审批人重算
+let attachmentUploadingCount = 0 // 上传中的附件数：wd-upload 上传结束前不回写 fileList，提交前需单独判断
 
 const showSignatureModal = ref(false)
 
@@ -98,7 +99,7 @@ const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {
-  navigateBackPlus(`/pages-bpm/processInstance/detail/index?id=${processInstanceId.value}&taskId=${taskId.value}`)
+  navigateBackPlus(`/pages-bpm/process-instance/detail/index?id=${processInstanceId.value}&taskId=${taskId.value}`)
 }
 
 /** 加载任务信息 */
@@ -128,34 +129,42 @@ async function loadTaskInfo() {
   }
 }
 
-/** 加载下一个节点审批人 */
-async function loadNextApproveNodes() {
+/** 加载下一个节点审批人，只写回最新一轮 */
+function loadNextApproveNodes(): Promise<void> {
   if (!isApprove.value) {
-    return
+    return Promise.resolve()
   }
   const params = {
     processInstanceId: processInstanceId.value,
     taskId: taskId.value,
     processVariablesStr: JSON.stringify(getApprovalVariables()),
   }
-  const data = await getNextApprovalNodes(params)
-  nextAssigneesActivityNode.value = []
-  approveUserSelectTasks.value = []
-  approveUserSelectAssignees.value = {}
-  if (data && data.length > 0) {
-    nextAssigneesActivityNode.value = data
-    // 获取需要自选审批人的节点（已返回 candidateUsers，则无需自选）
-    approveUserSelectTasks.value = data.filter(
-      (node: BpmApprovalDetailActivityNode) =>
-        // 审批人自选
-        (BpmCandidateStrategyEnum.APPROVE_USER_SELECT === node.candidateStrategy
-          && isEmptyValue(node.candidateUsers))
-        // 发起人自选（仅当节点尚无任务时才要求选人）
-        || (BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy
-          && isEmptyValue(node.tasks)
-          && isEmptyValue(node.candidateUsers)),
-    ) || []
-  }
+  // 记为最新一轮，提交时等待它
+  const task: Promise<void> = getNextApprovalNodes(params).then((data) => {
+    // 表单已改动并发起新一轮时丢弃，避免旧分支的节点和自选审批人覆盖当前分支
+    if (task !== nextAssigneePromise) {
+      return
+    }
+    nextAssigneesActivityNode.value = []
+    approveUserSelectTasks.value = []
+    approveUserSelectAssignees.value = {}
+    if (data && data.length > 0) {
+      nextAssigneesActivityNode.value = data
+      // 获取需要自选审批人的节点（已返回 candidateUsers，则无需自选）
+      approveUserSelectTasks.value = data.filter(
+        (node: BpmApprovalDetailActivityNode) =>
+          // 审批人自选
+          (BpmCandidateStrategyEnum.APPROVE_USER_SELECT === node.candidateStrategy
+            && isEmptyValue(node.candidateUsers))
+          // 发起人自选（仅当节点尚无任务时才要求选人）
+          || (BpmCandidateStrategyEnum.START_USER_SELECT === node.candidateStrategy
+            && isEmptyValue(node.tasks)
+            && isEmptyValue(node.candidateUsers)),
+      ) || []
+    }
+  })
+  nextAssigneePromise = task
+  return task
 }
 
 /** 选择下一个节点审批人确认 */
@@ -212,17 +221,23 @@ function clearNextAssigneeTimer() {
 
 /** 提交前等待下一节点审批人，失败返回 false */
 async function flushNextApproveNodes(): Promise<boolean> {
-  if (nextAssigneeTimer) {
-    clearNextAssigneeTimer()
-    nextAssigneePromise = loadNextApproveNodes()
-  } else if (!nextAssigneePromise) {
-    nextAssigneePromise = loadNextApproveNodes()
-  }
+  let task: Promise<void> | undefined
   try {
-    await nextAssigneePromise
+    // 等待期间表单再次改动时，继续等待最新一轮
+    do {
+      if (nextAssigneeTimer || !nextAssigneePromise) {
+        clearNextAssigneeTimer()
+        loadNextApproveNodes()
+      }
+      task = nextAssigneePromise
+      await task
+    } while (nextAssigneeTimer || task !== nextAssigneePromise)
     return true
   } catch {
-    nextAssigneePromise = undefined
+    // 只清理失败的最新一轮，下次提交重新加载
+    if (task === nextAssigneePromise) {
+      nextAssigneePromise = undefined
+    }
     return false
   }
 }
@@ -263,6 +278,7 @@ const attachmentUploadMethod: UploadMethod = (file, formData, options) => {
     return
   }
 
+  attachmentUploadingCount++
   return uploadFileToServer(filePath)
     .then((url) => {
       options.onSuccess({
@@ -276,6 +292,10 @@ const attachmentUploadMethod: UploadMethod = (file, formData, options) => {
       toast.show(message)
       options.onError({ errMsg: message } as UniApp.GeneralCallbackResult, file, formData)
     })
+    .finally(() => {
+      // 成功、失败回调已回写 fileList 后再减计数
+      attachmentUploadingCount--
+    })
 }
 
 /** 获取提交附件列表：上传成功时 response 即文件 URL */
@@ -287,7 +307,7 @@ function getSubmitAttachments() {
 
 /** 校验附件上传状态 */
 function validateAttachmentFiles() {
-  const hasUploadingFile = attachmentFiles.value.some(file =>
+  const hasUploadingFile = attachmentUploadingCount > 0 || attachmentFiles.value.some(file =>
     file.status === 'pending' || file.status === 'loading',
   )
   if (hasUploadingFile) {
@@ -398,7 +418,7 @@ watch(
     clearNextAssigneeTimer()
     nextAssigneeTimer = setTimeout(() => {
       nextAssigneeTimer = undefined
-      nextAssigneePromise = loadNextApproveNodes()
+      loadNextApproveNodes()
     }, 300)
   },
   { deep: true },
@@ -415,17 +435,14 @@ onMounted(async () => {
     toast.loading('加载中...')
     // 加载任务信息和下一个节点审批人
     await loadTaskInfo()
-    nextAssigneePromise = loadNextApproveNodes()
-    await nextAssigneePromise
+    await loadNextApproveNodes()
   } finally {
     toast.close()
   }
 })
 
 /** 卸载 */
-onBeforeUnmount(() => {
-  clearNextAssigneeTimer()
-})
+onBeforeUnmount(clearNextAssigneeTimer)
 </script>
 
 <template>
