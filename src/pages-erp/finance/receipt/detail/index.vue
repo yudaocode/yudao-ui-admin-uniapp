@@ -3,9 +3,10 @@
 import type { ErpFinanceReceiptRespVO } from '@/api/erp/finance/receipt'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteFinanceReceipt, getFinanceReceipt, updateFinanceReceiptStatus } from '@/api/erp/finance/receipt'
 import { useAccess } from '@/hooks/useAccess'

@@ -5,9 +5,10 @@ import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { getProductCategorySimpleList } from '@/api/erp/product/category'
 import { deleteProduct, getProduct } from '@/api/erp/product/product'

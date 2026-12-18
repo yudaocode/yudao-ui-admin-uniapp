@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getStockCount } from '@/api/erp/stock/stock'
 import { calculateTaxPrice, roundPrice } from '@/pages-erp/utils'

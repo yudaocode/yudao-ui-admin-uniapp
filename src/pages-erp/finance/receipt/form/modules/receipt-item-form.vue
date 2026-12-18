@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import SaleOutReceiptPicker from '@/pages-erp/sale/out/components/sale-out-receipt-picker.vue'
 import SaleReturnRefundPicker from '@/pages-erp/sale/return/components/sale-return-refund-picker.vue'

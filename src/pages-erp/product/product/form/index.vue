@@ -4,8 +4,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
 import type { ProductSaveReqVO } from '@/api/erp/product/product'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getProductCategorySimpleList } from '@/api/erp/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
