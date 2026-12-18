@@ -2,9 +2,9 @@
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { TenantRespVO } from '@/api/system/tenant'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getTenantSimpleList } from '@/api/login'
 import { useUserStore } from '@/store/user'
 

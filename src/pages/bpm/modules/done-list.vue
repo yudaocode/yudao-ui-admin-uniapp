@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { BpmTaskPageReqVO, BpmTaskRespVO } from '@/api/bpm/task'
 
+import { onMounted, onUnmounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref } from 'vue'
 
 import { getTaskDonePage, withdrawTask } from '@/api/bpm/task'
 import { DICT_TYPE } from '@/utils/constants'

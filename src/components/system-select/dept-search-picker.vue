@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { handleTree } from '@/utils/tree'
 

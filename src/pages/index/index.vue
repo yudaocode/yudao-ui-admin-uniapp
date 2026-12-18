@@ -1,8 +1,10 @@
+<!-- 工作台页 -->
 <script lang="ts" setup>
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import HomeBanner from './components/banner.vue'
 import MenuSection from './components/menu-section.vue'
 import UserHeader from './components/user-header.vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 defineOptions({
   name: 'Home',

@@ -1,6 +1,7 @@
 <!-- 单点位置地图预览：H5 使用百度地图（BD09），小程序 / App 使用原生 map（GCJ02），坐标按 coordType 在组件内转换 -->
 <script lang="ts" setup>
 import type { MapCoordinate, MapCoordType } from '@/utils/coordinate'
+
 import { computed } from 'vue'
 
 import { bd09ToGcj02, gcj02ToBd09, NATIVE_MAP_MARKER } from '@/utils/coordinate'

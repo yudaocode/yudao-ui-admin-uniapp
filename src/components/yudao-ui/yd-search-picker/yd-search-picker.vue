@@ -96,11 +96,9 @@ const allOptionSentinel = computed(() => {
   }
   return sentinel
 }) // 控件内部「全部」值，避开真实选项和当前业务值
-const resolvedColumns = computed(() => {
-  return hasAllOption.value
-    ? [{ [props.labelKey]: props.allLabel, [props.valueKey]: allOptionSentinel.value }, ...baseColumns.value]
-    : baseColumns.value
-}) // allOption 时前插控件内部「全部」项
+const resolvedColumns = computed(() => hasAllOption.value
+  ? [{ [props.labelKey]: props.allLabel, [props.valueKey]: allOptionSentinel.value }, ...baseColumns.value]
+  : baseColumns.value) // allOption 时前插控件内部「全部」项
 const useSelectPicker = computed(() => {
   if (selectionType.value === 'checkbox') {
     return true

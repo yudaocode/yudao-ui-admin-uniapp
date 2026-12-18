@@ -122,12 +122,11 @@ export async function uploadFileFromPath(
   }
 }
 
-/** 旧版 Office 扩展名同时放行对应的新版扩展名，例如 doc 放行 docx */
 const FILE_TYPE_ALIASES: Record<string, string[]> = {
   doc: ['docx'],
   ppt: ['pptx'],
   xls: ['xlsx'],
-}
+} // 旧版 Office 扩展名同时放行新版扩展名，如 doc 放行 docx
 
 const MIME_SUBTYPE_EXTENSIONS: Record<string, string[]> = {
   'apng': ['apng', 'png'],

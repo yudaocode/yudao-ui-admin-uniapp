@@ -1,3 +1,4 @@
+<!-- 菜单搜索页 -->
 <script lang="ts" setup>
 import type { SearchableMenuItem } from '../index'
 import { navigateBackPlus } from '@/utils'
@@ -87,6 +88,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
+/** 初始化 */
 onLoad(() => {
   allMenus.value = getSearchableMenus()
 })

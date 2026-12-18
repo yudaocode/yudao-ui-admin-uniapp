@@ -1,3 +1,4 @@
+<!-- 工作台常用服务编辑页 -->
 <script lang="ts" setup>
 import type { MenuGroup, MenuItem, MenuLayout } from '../index'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -108,6 +109,7 @@ function scrollToGroups() {
   })
 }
 
+/** 初始化 */
 onLoad(() => {
   initData()
 })

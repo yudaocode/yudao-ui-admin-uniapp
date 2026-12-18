@@ -7,9 +7,12 @@ import type {
   ILoginForm,
 } from '@/api/login'
 import type { IAuthLoginRes } from '@/api/types/login'
+
+import { computed, ref } from 'vue' // 修复：导入 computed
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue' // 修复：导入 computed
+
 import {
   login as _login,
   logout as _logout,
@@ -20,6 +23,7 @@ import {
 } from '@/api/login'
 import { isDoubleTokenRes, isSingleTokenRes } from '@/api/types/login'
 import { isDoubleTokenMode } from '@/utils'
+
 import { useDictStore } from './dict'
 import { useUserStore } from './user'
 

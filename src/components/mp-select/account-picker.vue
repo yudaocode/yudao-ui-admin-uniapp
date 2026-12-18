@@ -3,12 +3,11 @@
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { MpAccountSimpleRespVO } from '@/api/mp/account'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import { getSimpleAccountList } from '@/api/mp/account'
 
 const props = withDefaults(defineProps<{
