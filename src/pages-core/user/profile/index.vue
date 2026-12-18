@@ -1,13 +1,17 @@
 <script lang="ts" setup>
 import type { UserProfileRespVO } from '@/api/system/user/profile'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getUserProfile, updateUserProfile } from '@/api/system/user/profile'
 import { getDictLabel } from '@/hooks/useDict'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { uploadFileFromPath } from '@/utils/uploadFile'
+
 import Form from './components/form.vue'
 
 definePage({

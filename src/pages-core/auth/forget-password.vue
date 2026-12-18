@@ -1,9 +1,12 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { smsResetPassword } from '@/api/login'
 import { LOGIN_PAGE } from '@/router/config'
 import { isMobile } from '@/utils/validator'
+
 import CodeInput from './components/code-input.vue'
 import Header from './components/header.vue'
 import TenantPicker from './components/tenant-picker.vue'

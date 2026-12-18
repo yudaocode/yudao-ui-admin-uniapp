@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { updateUserProfile } from '@/api/system/user/profile'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'

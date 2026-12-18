@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { SocialLoginBindingContext } from '@/utils/social'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   CODE_LOGIN_PAGE,
   FORGET_PASSWORD_PAGE,
@@ -9,6 +12,7 @@ import {
 } from '@/router/config'
 import { useTokenStore } from '@/store/token'
 import { ensureDecodeURIComponent, redirectAfterLogin } from '@/utils'
+
 import Header from './components/header.vue'
 import SocialLoginPanel from './components/social-login-panel.vue'
 import TenantPicker from './components/tenant-picker.vue'

@@ -1,9 +1,11 @@
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
+
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
 import {
   bindSocialUser,
   getBindSocialUserList,
@@ -13,6 +15,7 @@ import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { SystemUserSocialTypeEnum } from '@/utils/constants/biz-system-enum'
 import { startH5SocialAuth } from '@/utils/social'
+
 import PasswordForm from './components/password-form.vue'
 
 /** 已绑定的社交用户，接口只返回精简字段 */

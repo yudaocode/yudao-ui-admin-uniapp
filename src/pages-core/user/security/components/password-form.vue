@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, reactive, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { updateUserPassword } from '@/api/system/user/profile'
 import { createFormSchema } from '@/utils/wot'
 

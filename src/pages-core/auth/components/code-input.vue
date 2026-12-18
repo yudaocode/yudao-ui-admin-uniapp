@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { sendSmsCode } from '@/api/login'
 import { isMobile } from '@/utils/validator'
 

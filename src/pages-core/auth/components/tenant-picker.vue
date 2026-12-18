@@ -3,8 +3,10 @@ import type { TenantRespVO } from '@/api/system/tenant'
 
 import { isPositiveId, parseId } from '@/utils/id'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   getTenantByWebsite,
   getTenantSimpleList,

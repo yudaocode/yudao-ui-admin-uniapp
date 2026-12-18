@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import type { SocialLoginBindingContext } from '@/utils/social'
+
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
 import { AUTH_THIRD_LOGIN_NOT_BIND_CODE } from '@/api/login'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'

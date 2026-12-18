@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { navigateBackPlus } from '@/utils'
 import { saveImageToAlbum, staticUrl } from '@/utils/download'
 
