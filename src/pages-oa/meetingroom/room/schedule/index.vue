@@ -45,7 +45,6 @@ const dayBookings = computed(() => {
   )
 }) // 当前日期的预定，包含跨日会议
 
-/** 半小时占用格，审批中的预定也占用时段 */
 const slots = computed(() => Array.from({ length: 48 }, (_, index) => {
   const startTime = selectedDate.value + index * 30 * 60 * 1000
   const endTime = startTime + 30 * 60 * 1000
@@ -56,7 +55,7 @@ const slots = computed(() => Array.from({ length: 48 }, (_, index) => {
   const title = `${formatDate(startTime, 'HH:mm')}-${formatDate(endTime, 'HH:mm')} - ${
     expired ? '已过期' : booking ? `${booking.title}（${booking.moderatorName}）` : '可预约'}`
   return { startTime, booking, expired, title }
-}))
+})) // 半小时占用格，审批中的预定也占用时段
 
 /** 返回上一页 */
 function handleBack() {
