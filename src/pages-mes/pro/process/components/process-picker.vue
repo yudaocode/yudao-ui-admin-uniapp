@@ -36,7 +36,9 @@ const canClear = computed(() => Boolean(selected.value || selectedItem.value || 
 
 /** 打开选择器 */
 async function open(currentId?: number | null) {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   const selectedId = currentId ?? props.modelValue
   visible.value = true
   selected.value = selectedItem.value?.id === selectedId ? selectedItem.value : undefined
@@ -85,8 +87,12 @@ function reload() {
 
 /** 根据编号加载工序回显 */
 async function resolveItemById(id?: number) {
-  if (id == null) return undefined
-  if (selectedItem.value?.id === id) return selectedItem.value
+  if (id == null) {
+    return undefined
+  }
+  if (selectedItem.value?.id === id) {
+    return selectedItem.value
+  }
   try {
     return await getProcess(id)
   } catch {
@@ -131,7 +137,9 @@ function handleClear() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selected.value) return
+  if (!selected.value) {
+    return
+  }
   selectedItem.value = selected.value
   emit('update:modelValue', selected.value.id)
   emit('change', selected.value)

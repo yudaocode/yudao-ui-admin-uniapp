@@ -112,7 +112,9 @@ function handleBack() {
 
 /** 加载维修工单详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getRepair(props.id as number)
   formData.value = data
   acceptedUserName.value = data.acceptedUserNickname || ''
@@ -180,7 +182,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -204,8 +208,12 @@ async function handleSubmit() {
 async function handleSubmitRepair() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.id) return
+  if (!valid) {
+    return
+  }
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -230,8 +238,12 @@ async function handleSubmitRepair() {
 async function handleConfirmRepair() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.id) return
+  if (!valid) {
+    return
+  }
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -256,7 +268,9 @@ async function handleConfirmRepair() {
 
 /** 完成验收 */
 async function handleFinishRepair(result: number) {
-  if (!props.id || finishLoading.value) return
+  if (!props.id || finishLoading.value) {
+    return
+  }
   const label = result === MesDvRepairResultEnum.PASS ? '通过' : '不通过'
   try {
     await dialog.confirm({
@@ -278,9 +292,7 @@ async function handleFinishRepair(result: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initPage()
-})
+onMounted(initPage)
 </script>
 
 <template>

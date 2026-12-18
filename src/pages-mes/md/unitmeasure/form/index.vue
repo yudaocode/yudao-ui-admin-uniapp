@@ -67,16 +67,22 @@ async function loadUnitMeasureList() {
 
 /** 加载计量单位详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getUnitMeasure(props.id as number)
 }
 
 /** 提交表单 */
 async function handleSubmit() {
   // 校验表单
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 主单位不需要主单位编号和换算比例
   const data: Partial<MesMdUnitMeasureSaveReqVO> = {
     ...formData.value,

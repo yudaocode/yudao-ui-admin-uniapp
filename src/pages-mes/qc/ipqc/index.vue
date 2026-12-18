@@ -66,7 +66,9 @@ function handleForm() {
 
 /** 查看过程检验单详情 */
 function handleDetail(id: number) {
-  if (!hasAccessByCodes(['mes:qc-ipqc:query'])) return
+  if (!hasAccessByCodes(['mes:qc-ipqc:query'])) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/qc/ipqc/detail/index?id=${id}` })
 }
 

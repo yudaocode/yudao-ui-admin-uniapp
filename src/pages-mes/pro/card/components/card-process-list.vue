@@ -35,7 +35,9 @@ const formSchema = createFormSchema({
   inputTime: [
     {
       validator: (value, model) => {
-        if (!value || !model.outputTime) return true
+        if (!value || !model.outputTime) {
+          return true
+        }
         return model.inputTime <= model.outputTime || '进入时间不能晚于出工序时间'
       },
     },
@@ -109,7 +111,9 @@ function openForm(row?: MesProCardProcessRespVO) {
 /** 提交工序记录 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -129,7 +133,9 @@ async function handleSubmit() {
 
 /** 删除工序记录 */
 async function removeProcess(item: MesProCardProcessRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: `确定要删除「${item.processName || item.processCode || item.sort}」工序记录吗？` })
   } catch {

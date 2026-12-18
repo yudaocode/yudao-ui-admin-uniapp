@@ -93,7 +93,9 @@ function reload() {
 async function openLineForm(item?: MesWmPackageLineRespVO) {
   lineFormVisible.value = true
   lineFormData.value = getDefaultLineFormData()
-  if (!item?.id) return
+  if (!item?.id) {
+    return
+  }
   lineFormLoading.value = true
   try {
     const detail = await getPackageLine(item.id)
@@ -123,7 +125,9 @@ function openItemPicker() {
 /** 确认选择物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) return
+  if (!item) {
+    return
+  }
   lineFormData.value.itemId = item.id
   lineFormData.value.itemCode = item.code
   lineFormData.value.itemName = item.name
@@ -134,8 +138,12 @@ function handleItemConfirm(items: MesMdItemRespVO[]) {
 /** 提交明细 */
 async function handleSubmitLine() {
   const { valid } = await lineFormRef.value.validate()
-  if (!valid) return
-  if (!props.packageId) return
+  if (!valid) {
+    return
+  }
+  if (!props.packageId) {
+    return
+  }
   lineFormLoading.value = true
   try {
     if (lineFormData.value.id) {

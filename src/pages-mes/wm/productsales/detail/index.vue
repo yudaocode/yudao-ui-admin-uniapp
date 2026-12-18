@@ -42,7 +42,7 @@ const canDeletePrepare = computed(() => (
   && detailData.value?.status === MesWmProductSalesStatusEnum.PREPARE
 ))
 const canSubmitPrepare = computed(() => (
-  hasAccessByCodes(['mes:wm-product-sales:update'])
+  hasAccessByCodes(['mes:wm-product-sales:submit'])
   && detailData.value?.status === MesWmProductSalesStatusEnum.PREPARE
 ))
 const canStock = computed(() => (
@@ -171,9 +171,7 @@ async function handleSubmitProductSales() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

@@ -50,7 +50,9 @@ function handleBack() {
 
 /** 加载库存台账详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getMaterialStock(props.id as number)
   frozen.value = formData.value.frozen
 }
@@ -88,9 +90,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

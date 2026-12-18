@@ -35,7 +35,9 @@ function isDisabled(id: number) {
 
 /** 选择项目 */
 function handleSelect(item: MesDvSubjectRespVO) {
-  if (isDisabled(item.id)) return
+  if (isDisabled(item.id)) {
+    return
+  }
   selected.value = item
 }
 
@@ -102,7 +104,9 @@ function handleClose() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selected.value) return
+  if (!selected.value) {
+    return
+  }
   emit('confirm', selected.value)
   visible.value = false
 }

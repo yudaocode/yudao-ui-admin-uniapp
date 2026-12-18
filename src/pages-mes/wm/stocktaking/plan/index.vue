@@ -34,7 +34,9 @@ function handleBack() {
 function getPlanTimeText(item: MesWmStockTakingPlanRespVO) {
   const start = formatDateTime(item.startTime)
   const end = formatDateTime(item.endTime)
-  if (!start && !end) return ''
+  if (!start && !end) {
+    return ''
+  }
   return `${start} 至 ${end}`
 }
 

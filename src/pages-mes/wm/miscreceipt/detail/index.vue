@@ -42,7 +42,7 @@ const canDeletePrepare = computed(() => (
   && detailData.value?.status === MesWmMiscReceiptStatusEnum.PREPARE
 ))
 const canSubmitPrepare = computed(() => (
-  hasAccessByCodes(['mes:wm:misc-receipt:update'])
+  hasAccessByCodes(['mes:wm:misc-receipt:submit'])
   && detailData.value?.status === MesWmMiscReceiptStatusEnum.PREPARE
 ))
 const canFinishApproved = computed(() => (
@@ -50,7 +50,7 @@ const canFinishApproved = computed(() => (
   && detailData.value?.status === MesWmMiscReceiptStatusEnum.APPROVED
 ))
 const canCancelApproved = computed(() => (
-  hasAccessByCodes(['mes:wm:misc-receipt:update'])
+  hasAccessByCodes(['mes:wm:misc-receipt:cancel'])
   && detailData.value?.status === MesWmMiscReceiptStatusEnum.APPROVED
 ))
 const hasFooter = computed(() => (
@@ -170,9 +170,7 @@ async function handleCancelReceipt() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

@@ -72,9 +72,7 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 
 defineExpose({ getFirstId })
 </script>

@@ -43,14 +43,18 @@ function getClientText(item: MesWmPackageRespVO) {
 /** 尺寸展示 */
 function getSizeText(item: MesWmPackageRespVO) {
   const sizes = [item.length, item.width, item.height]
-  if (sizes.every(value => value == null)) return ''
+  if (sizes.every(value => value == null)) {
+    return ''
+  }
   const values = sizes.map(value => value ?? '').join(' x ')
   return `${values} ${item.sizeUnitName || ''}`.trim()
 }
 
 /** 重量展示 */
 function getWeightText(item: MesWmPackageRespVO) {
-  if (item.netWeight == null && item.grossWeight == null) return ''
+  if (item.netWeight == null && item.grossWeight == null) {
+    return ''
+  }
   const net = item.netWeight ?? ''
   const gross = item.grossWeight ?? ''
   return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
@@ -131,7 +135,9 @@ function handleClose() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!tempSelected.value) return
+  if (!tempSelected.value) {
+    return
+  }
   emit('confirm', tempSelected.value)
   visible.value = false
 }

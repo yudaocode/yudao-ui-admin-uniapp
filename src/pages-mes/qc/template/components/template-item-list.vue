@@ -74,7 +74,9 @@ function resetList() {
 
 /** 加载下一页产品关联 */
 async function loadNextPage() {
-  if (!props.templateId) return
+  if (!props.templateId) {
+    return
+  }
   const nextPageNo = pageNo.value + 1
   loading.value = true
   loadFailed.value = false
@@ -130,7 +132,9 @@ async function handleEdit(item: MesQcTemplateItemRespVO) {
 /** 选择产品物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) return
+  if (!item) {
+    return
+  }
   selectedItem.value = item
   formData.value.itemId = item.id
   formData.value.itemCode = item.code
@@ -150,7 +154,9 @@ function buildSubmitData(): MesQcTemplateItemSaveReqVO {
 /** 提交产品关联 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     const data = buildSubmitData()
@@ -185,7 +191,9 @@ async function handleDelete(item: MesQcTemplateItemRespVO) {
 
 /** 格式化最大不合格数 */
 function formatQuantityUnqualified(value?: number) {
-  if (value === 0) return '不启用'
+  if (value === 0) {
+    return '不启用'
+  }
   return formatDisplayValue(value)
 }
 

@@ -62,7 +62,9 @@ const detailQuantityMax = ref<number>()
 const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
 const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
 const selectedItemText = computed(() => {
-  if (!formData.value.itemId) return ''
+  if (!formData.value.itemId) {
+    return ''
+  }
   return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
 })
 const detailSelectedItemText = computed(() => {
@@ -141,7 +143,9 @@ function reload() {
 
 /** 查询单行上架明细 */
 async function getDetailListByLine(lineId?: number) {
-  if (!lineId) return
+  if (!lineId) {
+    return
+  }
   detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
   try {
     const data = await getOutsourceReceiptDetailListByLineId(lineId)
@@ -153,15 +157,21 @@ async function getDetailListByLine(lineId?: number) {
 
 /** 获取单行上架明细 */
 function getDetailList(lineId?: number) {
-  if (!lineId) return []
+  if (!lineId) {
+    return []
+  }
   return detailMap.value[lineId] || []
 }
 
 /** 计算剩余可上架数量 */
 function getDetailRemainingQuantity(line?: OutsourceReceiptLine, editingDetailId?: number) {
-  if (!line) return undefined
+  if (!line) {
+    return undefined
+  }
   const usedQuantity = getDetailList(line.id).reduce((total, item) => {
-    if (editingDetailId && item.id === editingDetailId) return total
+    if (editingDetailId && item.id === editingDetailId) {
+      return total
+    }
     return total + Number(item.quantity || 0)
   }, 0)
   return Math.max(Number(line.quantity || 0) - usedQuantity, 0)
@@ -169,7 +179,9 @@ function getDetailRemainingQuantity(line?: OutsourceReceiptLine, editingDetailId
 
 /** 判断单行上架明细是否加载中 */
 function isDetailLoading(lineId?: number) {
-  if (!lineId) return false
+  if (!lineId) {
+    return false
+  }
   return !!detailLoadingMap.value[lineId]
 }
 
@@ -193,7 +205,9 @@ function openItemPicker() {
 /** 选择物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item || item.id == null) return
+  if (!item || item.id == null) {
+    return
+  }
   formData.value = {
     ...formData.value,
     itemId: item.id,
@@ -207,8 +221,12 @@ function handleItemConfirm(items: MesMdItemRespVO[]) {
 /** 提交入库物料 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.receiptId) return
+  if (!valid) {
+    return
+  }
+  if (!props.receiptId) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -279,8 +297,12 @@ function handleLocationChange() {
 /** 提交上架明细 */
 async function handleSubmitDetail() {
   const { valid } = await detailFormRef.value.validate()
-  if (!valid) return
-  if (!props.receiptId) return
+  if (!valid) {
+    return
+  }
+  if (!props.receiptId) {
+    return
+  }
 
   detailFormLoading.value = true
   try {

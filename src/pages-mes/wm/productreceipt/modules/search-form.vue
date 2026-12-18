@@ -15,7 +15,7 @@ const emit = defineEmits<{
 const visible = ref(false)
 const workOrderSearchPickerRef = ref<InstanceType<typeof WorkOrderSearchPicker>>()
 const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>()
-const formData = reactive<Record<string, any>>({
+const formData = reactive<MesWmProductReceiptPageReqVO>({
   code: undefined,
   name: undefined,
   workOrderId: undefined,

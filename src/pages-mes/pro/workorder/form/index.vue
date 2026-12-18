@@ -47,6 +47,7 @@ const dateVisible = ref<Record<string, boolean>>({})
 const parentWorkOrder = ref<MesProWorkOrderRespVO>()
 type MesProWorkOrderFormData = Partial<MesProWorkOrderSaveReqVO & Pick<MesProWorkOrderRespVO, 'status'>>
 const formData = ref<MesProWorkOrderFormData>(getDefaultFormData())
+const savedSnapshot = ref('') // 最近一次加载或保存后的表单快照，确认前据此判断是否有未保存的修改
 const formSchema = createFormSchema({
   code: [{ required: true, message: '工单编码不能为空' }],
   name: [{ required: true, message: '工单名称不能为空' }],
@@ -86,8 +87,11 @@ async function getDetail() {
     await applyChildWorkOrderPreset(parentWorkOrder.value)
     return
   }
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getWorkOrder(props.id as number)
+  savedSnapshot.value = JSON.stringify(formData.value)
 }
 
 /** 应用子工单预填 */
@@ -154,6 +158,17 @@ function handleGenerateWorkOrder(row: MesProWorkOrderBomRespVO) {
   uni.navigateTo({ url: `/pages-mes/pro/workorder/form/index?${query}` })
 }
 
+/** 构建提交数据 */
+function buildSubmitData(): MesProWorkOrderSaveReqVO {
+  const isOrderSource = formData.value.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER
+  return {
+    ...formData.value,
+    orderSourceCode: isOrderSource ? formData.value.orderSourceCode || undefined : undefined,
+    clientId: isOrderSource ? formData.value.clientId : undefined,
+    vendorId: showVendor.value ? formData.value.vendorId : undefined,
+  } as MesProWorkOrderSaveReqVO
+}
+
 /** 提交表单 */
 async function handleSubmit() {
   // 校验表单
@@ -163,23 +178,18 @@ async function handleSubmit() {
   }
 
   formLoading.value = true
-  const isOrderSource = formData.value.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER
-  const data: Partial<MesProWorkOrderSaveReqVO> = {
-    ...formData.value,
-    orderSourceCode: isOrderSource ? formData.value.orderSourceCode || undefined : undefined,
-    clientId: isOrderSource ? formData.value.clientId : undefined,
-    vendorId: showVendor.value ? formData.value.vendorId : undefined,
-  }
+  const data = buildSubmitData()
   try {
     // 提交请求
     if (formData.value.id) {
-      await updateWorkOrder(data as MesProWorkOrderSaveReqVO)
+      await updateWorkOrder(data)
       toast.success('修改成功')
     } else {
-      formData.value.id = await createWorkOrder(data as MesProWorkOrderSaveReqVO)
+      formData.value.id = await createWorkOrder(data)
       formData.value.status = MesProWorkOrderStatusEnum.PREPARE
       toast.success('新增成功')
     }
+    savedSnapshot.value = JSON.stringify(formData.value)
     uni.$emit('mes:pro:workorder:reload')
   } finally {
     formLoading.value = false
@@ -191,6 +201,10 @@ async function handleConfirm() {
   if (!formData.value.id) {
     return
   }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确认要完成工单编制吗？确认后将不能更改。' })
   } catch {
@@ -199,6 +213,11 @@ async function handleConfirm() {
 
   formLoading.value = true
   try {
+    // 有未保存的修改时先保存，再确认
+    if (JSON.stringify(formData.value) !== savedSnapshot.value) {
+      await updateWorkOrder(buildSubmitData())
+      savedSnapshot.value = JSON.stringify(formData.value)
+    }
     await confirmWorkOrder(formData.value.id)
     toast.success('工单已确认')
     uni.$emit('mes:pro:workorder:reload')
@@ -209,9 +228,7 @@ async function handleConfirm() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

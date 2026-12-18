@@ -61,7 +61,9 @@ function handleBack() {
 
 /** 加载点检方案详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getCheckPlan(props.id as number)
@@ -72,7 +74,9 @@ async function getDetail() {
 
 /** 编辑点检方案 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/checkplan/form/index?id=${props.id}`,
   })
@@ -80,7 +84,9 @@ function handleEdit() {
 
 /** 删除点检方案 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) return
+  if (!props.id || !detailData.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -104,7 +110,9 @@ async function handleDelete() {
 
 /** 启用 */
 async function handleEnable() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -121,7 +129,9 @@ async function handleEnable() {
 
 /** 停用 */
 async function handleDisable() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -137,9 +147,7 @@ async function handleDisable() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

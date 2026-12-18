@@ -64,8 +64,9 @@ function handleForm() {
 
 /** 查看设备条码 */
 function handleBarcode(item: MesDvMachineryRespVO) {
-  if (!item.id)
+  if (!item.id) {
     return
+  }
   barcodeDetailPopupRef.value?.openByBusiness(item.id, BarcodeBizTypeEnum.MACHINERY)
 }
 

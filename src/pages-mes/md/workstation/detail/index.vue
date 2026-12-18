@@ -63,7 +63,9 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 加载工作站详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const data = await getWorkstation(props.id as number)
@@ -102,13 +104,17 @@ function handleBarcode() {
 
 /** 编辑工作站 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/workstation/form/index?id=${props.id}` })
 }
 
 /** 删除工作站 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该工作站吗？' })
   } catch {
@@ -128,9 +134,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

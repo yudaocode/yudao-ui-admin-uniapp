@@ -96,9 +96,7 @@ async function handleClockOut() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadCurrent()
-})
+onMounted(loadCurrent)
 
 defineExpose({ loadCurrent })
 </script>

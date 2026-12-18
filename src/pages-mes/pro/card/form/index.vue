@@ -62,7 +62,9 @@ function handleBack() {
 
 /** 加载生产流转卡详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getCard(props.id as number)
   originalFormData.value = JSON.stringify(formData.value)
 }
@@ -171,9 +173,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

@@ -37,7 +37,9 @@ function handleBack() {
 
 /** 加载点检项目详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getSubject(props.id as number)
@@ -48,7 +50,9 @@ async function getDetail() {
 
 /** 编辑点检项目 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/subject/form/index?id=${props.id}`,
   })
@@ -56,7 +60,9 @@ function handleEdit() {
 
 /** 删除点检项目 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) return
+  if (!props.id || !detailData.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -79,9 +85,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

@@ -63,7 +63,9 @@ function handleBack() {
 
 /** 加载质检指标详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getIndicator(props.id as number)
 }
 
@@ -90,7 +92,9 @@ function handleResultTypeChange() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -115,9 +119,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

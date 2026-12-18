@@ -53,7 +53,9 @@ function handleBack() {
 
 /** 组装提交参数 */
 function buildSubmitData(): MesWmSnGenerateReqVO | undefined {
-  if (!formData.value.itemId || !formData.value.count) return undefined
+  if (!formData.value.itemId || !formData.value.count) {
+    return undefined
+  }
   const count = Number(formData.value.count)
   return {
     itemId: formData.value.itemId,
@@ -66,10 +68,14 @@ function buildSubmitData(): MesWmSnGenerateReqVO | undefined {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   const submitData = buildSubmitData()
-  if (!submitData) return
+  if (!submitData) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

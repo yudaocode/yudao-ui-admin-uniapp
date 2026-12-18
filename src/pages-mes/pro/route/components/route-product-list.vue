@@ -164,9 +164,7 @@ async function handleDelete(item: MesProRouteProductRespVO) {
 watch(() => props.routeId, reload)
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 
 /** 监听刷新事件 */
 onMounted(() => {

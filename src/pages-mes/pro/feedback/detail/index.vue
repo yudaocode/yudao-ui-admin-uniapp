@@ -71,7 +71,9 @@ function formatNumber(value?: number) {
 
 /** 加载生产报工详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   tabType.value = 'basic'
   try {
     toast.loading('加载中...')
@@ -83,7 +85,9 @@ async function getDetail() {
 
 /** 编辑生产报工 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/pro/feedback/form/index?id=${props.id}&mode=update`,
   })
@@ -115,7 +119,9 @@ async function handleSubmitFeedback() {
 
 /** 审批生产报工 */
 function handleApprove() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/pro/feedback/form/index?id=${props.id}&mode=approve`,
   })
@@ -123,7 +129,9 @@ function handleApprove() {
 
 /** 删除生产报工 */
 async function handleDelete() {
-  if (!props.id || !detailData.value?.id) return
+  if (!props.id || !detailData.value?.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '删除报工单',
@@ -146,9 +154,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

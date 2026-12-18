@@ -29,7 +29,7 @@ const list = ref<MesProRouteProcessRespVO[]>([])
 const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
-type MesProRouteProcessFormData = Partial<MesProRouteProcessSaveReqVO & Pick<MesProRouteProcessRespVO, 'nextProcessId'>>
+type MesProRouteProcessFormData = Partial<MesProRouteProcessSaveReqVO>
 const formData = ref<MesProRouteProcessFormData>(createDefaultFormData(props.routeId, 1))
 const formRef = ref<FormInstance>()
 const colorOptions = ['#00AEF3', '#67C23A', '#E6A23C', '#F56C6C', '#909399'] // 甘特图预设色
@@ -40,9 +40,6 @@ const formSchema = createFormSchema({
     { validator: value => Number(value) >= 1 || '序号必须大于 0' },
   ],
   processId: [{ required: true, message: '工序不能为空' }],
-  nextProcessId: [
-    { validator: value => value == null || value !== formData.value.processId || '下一道工序不能与当前工序相同' },
-  ],
   linkType: [{ required: true, message: '工序关系不能为空' }],
   keyFlag: [{ required: true, message: '是否关键工序不能为空' }],
   checkFlag: [{ required: true, message: '是否需要质检确认不能为空' }],
@@ -93,13 +90,6 @@ function openForm(row?: MesProRouteProcessRespVO) {
   nextTick(() => formRef.value?.reset())
 }
 
-/** 选择工序 */
-function handleProcessChange() {
-  if (formData.value.nextProcessId === formData.value.processId) {
-    formData.value.nextProcessId = undefined
-  }
-}
-
 /** 提交路线工序 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
@@ -140,9 +130,7 @@ async function handleDelete(item: MesProRouteProcessRespVO) {
 watch(() => props.routeId, reload)
 
 /** 初始化 */
-onMounted(async () => {
-  await getList()
-})
+onMounted(getList)
 
 /** 监听刷新事件 */
 onMounted(() => {
@@ -233,8 +221,7 @@ onUnmounted(() => {
             <wd-form-item title="序号" title-width="220rpx" prop="sort" center>
               <wd-input-number v-model="formData.sort" :min="1" :precision="0" />
             </wd-form-item>
-            <ProcessFormPicker v-model="formData.processId" label="工序" label-width="220rpx" prop="processId" placeholder="请选择工序" @change="handleProcessChange" />
-            <ProcessFormPicker v-model="formData.nextProcessId" label="下一道工序" label-width="220rpx" prop="nextProcessId" placeholder="请选择下一道工序" clearable />
+            <ProcessFormPicker v-model="formData.processId" label="工序" label-width="220rpx" prop="processId" placeholder="请选择工序" />
             <yd-form-picker v-model="formData.linkType" label="与下道关系" label-width="220rpx" prop="linkType" :dict-type="DICT_TYPE.MES_PRO_LINK_TYPE" placeholder="请选择与下道关系" />
             <wd-cell title="关键工序" center>
               <view class="flex justify-end">

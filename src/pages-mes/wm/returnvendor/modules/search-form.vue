@@ -13,7 +13,7 @@ const emit = defineEmits<{
 
 const visible = ref(false)
 const vendorSearchPickerRef = ref<InstanceType<typeof VendorSearchPicker>>() // 供应商搜索选择器
-const formData = reactive<Record<string, any>>({
+const formData = reactive<MesWmReturnVendorPageReqVO>({
   code: undefined,
   name: undefined,
   purchaseOrderCode: undefined,

@@ -163,19 +163,25 @@ function reload() {
 
 /** 获取上架明细列表 */
 function getDetailList(lineId?: number) {
-  if (!lineId) return []
+  if (!lineId) {
+    return []
+  }
   return detailListMap.value[lineId] || []
 }
 
 /** 是否加载上架明细 */
 function isDetailLoading(lineId?: number) {
-  if (!lineId) return false
+  if (!lineId) {
+    return false
+  }
   return !!detailLoadingMap.value[lineId]
 }
 
 /** 加载上架明细 */
 async function loadDetailList(lineId?: number) {
-  if (!lineId) return
+  if (!lineId) {
+    return
+  }
   detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
   try {
     const data = await getReturnIssueDetailListByLineId(lineId)
@@ -235,7 +241,9 @@ function openStockPicker(target: 'line' | 'detail') {
 /** 确认选择库存记录 */
 function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
-  if (!stock) return
+  if (!stock) {
+    return
+  }
   if (stockPickerTarget.value === 'line') {
     applyLineStock(stock)
   } else {
@@ -282,8 +290,12 @@ function applyDetailStock(stock: MesWmMaterialStockRespVO) {
 /** 提交退料物料 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.issueId) return
+  if (!valid) {
+    return
+  }
+  if (!props.issueId) {
+    return
+  }
   formLoading.value = true
   try {
     if (formData.value.id) {
@@ -317,7 +329,9 @@ async function handleDelete(item: MesWmReturnIssueLineRespVO) {
 
 /** 查看物料条码 */
 function handleBarcode(item: MesWmReturnIssueLineRespVO) {
-  if (!item.itemId) return
+  if (!item.itemId) {
+    return
+  }
   barcodeDetailPopupRef.value?.openByBusiness(
     item.itemId,
     BarcodeBizTypeEnum.ITEM,
@@ -372,8 +386,12 @@ async function handleDeleteDetail(detail: MesWmReturnIssueDetailRespVO) {
 /** 提交上架明细 */
 async function handleSubmitDetail() {
   const { valid } = await detailFormRef.value.validate()
-  if (!valid) return
-  if (!props.issueId || !detailFormData.value.lineId) return
+  if (!valid) {
+    return
+  }
+  if (!props.issueId || !detailFormData.value.lineId) {
+    return
+  }
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {

@@ -32,14 +32,18 @@ const pendingSelectedId = ref<number>() // 待回显编号
 const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null))
 const filteredList = computed(() => {
   const word = keyword.value.trim().toLowerCase()
-  if (!word) return list.value
+  if (!word) {
+    return list.value
+  }
   return list.value.filter(item => item.reason?.toLowerCase().includes(word))
 })
 const canConfirm = computed(() => selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)) // 当前选中项是否仍在搜索结果中
 
 /** 打开选择器 */
 async function open(currentId?: number) {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   const selectedId = currentId ?? props.modelValue
   visible.value = true
   keyword.value = ''
@@ -49,7 +53,9 @@ async function open(currentId?: number) {
   }
   pendingSelectedId.value = selectedId
   await loadList()
-  if (selectedId == null || pendingSelectedId.value !== selectedId) return
+  if (selectedId == null || pendingSelectedId.value !== selectedId) {
+    return
+  }
   const listItem = list.value.find(item => item.id === selectedId)
   if (listItem) {
     selectedItem.value = listItem
@@ -77,8 +83,12 @@ async function loadList() {
 
 /** 根据编号加载配置回显 */
 async function resolveItemById(id?: number) {
-  if (id == null) return undefined
-  if (selectedItem.value?.id === id) return selectedItem.value
+  if (id == null) {
+    return undefined
+  }
+  if (selectedItem.value?.id === id) {
+    return selectedItem.value
+  }
   try {
     return await getAndonConfig(id)
   } catch {
@@ -111,7 +121,9 @@ function handleClear() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!canConfirm.value || !selected.value) return
+  if (!canConfirm.value || !selected.value) {
+    return
+  }
   selectedItem.value = selected.value
   emit('update:modelValue', selected.value.id)
   emit('change', selected.value)

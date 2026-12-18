@@ -40,14 +40,18 @@ const displayValue = computed(() => {
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   pickerRef.value?.open()
 }
 
 /** 选择客户 */
 function handleConfirm(items: MesMdClientRespVO[]) {
   const item = items[0]
-  if (!item || item.id == null) return
+  if (!item || item.id == null) {
+    return
+  }
   selectedClient.value = item
   emit('update:modelValue', item.id)
   emit('change', item)
@@ -59,7 +63,9 @@ async function resolveClient(id?: number) {
     selectedClient.value = undefined
     return
   }
-  if (selectedClient.value?.id === id) return
+  if (selectedClient.value?.id === id) {
+    return
+  }
   try {
     selectedClient.value = await getClient(id)
   } catch {

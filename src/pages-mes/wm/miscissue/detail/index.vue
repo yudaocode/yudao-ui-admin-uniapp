@@ -171,9 +171,7 @@ async function handleCancelIssue() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

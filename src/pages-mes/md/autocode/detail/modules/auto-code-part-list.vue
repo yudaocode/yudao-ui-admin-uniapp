@@ -144,7 +144,9 @@ async function handleDeletePart(item: MesMdAutoCodePartRespVO) {
 async function handleSubmitForm() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     const data = normalizeSubmitData()
@@ -187,9 +189,7 @@ function normalizeSubmitData(): MesMdAutoCodePartSaveReqVO {
 }
 
 /** 初始化 */
-onMounted(() => {
-  queryList()
-})
+onMounted(queryList)
 
 /** 监听刷新事件 */
 onMounted(() => {

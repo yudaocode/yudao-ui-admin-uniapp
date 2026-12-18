@@ -13,7 +13,7 @@ const emit = defineEmits<{
 
 const visible = ref(false)
 const clientSearchPickerRef = ref<InstanceType<typeof ClientSearchPicker>>()
-const formData = reactive<Record<string, any>>({
+const formData = reactive<MesWmSalesNoticePageReqVO>({
   code: undefined,
   name: undefined,
   salesOrderCode: undefined,

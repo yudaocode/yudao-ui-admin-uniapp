@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载工具类型详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getToolType(props.id as number)
@@ -65,7 +67,9 @@ function formatMaintenPeriod(data?: MesTmToolTypeRespVO) {
 
 /** 删除工具类型 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该工具类型吗？' })
   } catch {
@@ -85,9 +89,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

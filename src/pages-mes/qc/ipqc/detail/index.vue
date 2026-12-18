@@ -48,7 +48,9 @@ function handleBack() {
 
 /** 加载过程检验单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getIpqc(props.id as number)
@@ -59,13 +61,17 @@ async function getDetail() {
 
 /** 编辑过程检验单 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/qc/ipqc/form/index?id=${props.id}` })
 }
 
 /** 完成过程检验单 */
 async function handleFinish() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '完成确认',
@@ -89,7 +95,9 @@ async function handleFinish() {
 
 /** 删除过程检验单 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) return
+  if (!props.id || !detailData.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '删除确认',
@@ -112,9 +120,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

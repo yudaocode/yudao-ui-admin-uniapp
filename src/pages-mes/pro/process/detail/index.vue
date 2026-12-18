@@ -37,7 +37,9 @@ function handleBack() {
 
 /** 加载生产工序详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getProcess(props.id as number)
@@ -48,13 +50,17 @@ async function getDetail() {
 
 /** 编辑生产工序 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/pro/process/form/index?id=${props.id}` })
 }
 
 /** 删除生产工序 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该生产工序吗？' })
   } catch {
@@ -74,9 +80,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

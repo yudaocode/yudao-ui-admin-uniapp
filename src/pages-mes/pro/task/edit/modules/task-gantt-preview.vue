@@ -407,9 +407,7 @@ watch(
 )
 
 /** 卸载 */
-onBeforeUnmount(() => {
-  removeMouseListeners()
-})
+onBeforeUnmount(removeMouseListeners)
 </script>
 
 <template>

@@ -46,7 +46,9 @@ function handleBack() {
 
 /** 加载库存台账详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMaterialStock(props.id as number)
@@ -104,9 +106,7 @@ async function handleFrozenChange() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

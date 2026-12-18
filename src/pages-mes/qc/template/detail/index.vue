@@ -46,7 +46,9 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 加载质检方案详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getTemplate(props.id as number)
@@ -57,13 +59,17 @@ async function getDetail() {
 
 /** 编辑质检方案 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/qc/template/form/index?id=${props.id}` })
 }
 
 /** 删除质检方案 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -86,9 +92,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

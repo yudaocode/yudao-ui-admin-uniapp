@@ -193,9 +193,7 @@ async function handleFinishIssue() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

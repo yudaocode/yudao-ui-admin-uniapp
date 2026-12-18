@@ -46,7 +46,9 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 加载供应商详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getVendor(props.id as number)
@@ -57,13 +59,17 @@ async function getDetail() {
 
 /** 编辑供应商 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/vendor/form/index?id=${props.id}` })
 }
 
 /** 删除供应商 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该供应商吗？' })
   } catch {
@@ -83,9 +89,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

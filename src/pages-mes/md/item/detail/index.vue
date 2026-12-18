@@ -70,7 +70,9 @@ function formatStock(value?: number) {
 
 /** 加载物料产品详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getItem(props.id as number)
@@ -94,13 +96,17 @@ function handleBarcode() {
 
 /** 编辑物料产品 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/item/form/index?id=${props.id}` })
 }
 
 /** 删除物料产品 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该物料产品吗？' })
   } catch {
@@ -120,9 +126,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

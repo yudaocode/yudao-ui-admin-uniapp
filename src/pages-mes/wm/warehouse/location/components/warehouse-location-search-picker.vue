@@ -45,7 +45,9 @@ function handleUpdate(value?: number) {
 
 /** 格式化库区编号 */
 function format(id?: number | string) {
-  if (id == null || id === '') return ''
+  if (id == null || id === '') {
+    return ''
+  }
   return options.value.find(item => item.id === parseId(id))?.name || String(id)
 }
 

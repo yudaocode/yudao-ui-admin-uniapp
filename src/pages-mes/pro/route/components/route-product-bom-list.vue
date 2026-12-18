@@ -127,7 +127,9 @@ function handleBomItemConfirm(bom: MesMdProductBomRespVO) {
 /** 提交 BOM 配置 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     const data: Partial<MesProRouteProductBomSaveReqVO> = {
@@ -153,7 +155,9 @@ async function handleSubmit() {
 
 /** 删除 BOM 配置 */
 async function handleDelete(item: MesProRouteProductBomRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: `确定要删除「${item.itemName || item.itemCode}」BOM 物料吗？` })
   } catch {

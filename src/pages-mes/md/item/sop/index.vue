@@ -121,7 +121,9 @@ function handleForm(type: 'create' | 'update', sop?: MesMdProductSopRespVO) {
 async function submitForm() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (formType.value === 'update' && formData.value.id === undefined) {
     toast.warning('缺少 SOP 编号')
     return
@@ -155,7 +157,9 @@ async function submitForm() {
 
 /** 删除 SOP */
 async function handleDelete(sop: MesMdProductSopRespVO) {
-  if (deletingId.value !== undefined) return
+  if (deletingId.value !== undefined) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

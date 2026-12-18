@@ -74,7 +74,9 @@ function handleDetail(id: number) {
 
 /** 切换物料状态 */
 async function handleStatusAction(item: MesMdItemRespVO) {
-  if (statusTogglingId.value || !item.id) return
+  if (statusTogglingId.value || !item.id) {
+    return
+  }
   const newStatus = item.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
   const actionName = newStatus === CommonStatusEnum.ENABLE ? '启用' : '停用'
   try {

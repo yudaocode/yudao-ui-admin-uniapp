@@ -57,7 +57,9 @@ function handleBack() {
 
 /** 加载条码配置详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getBarcodeConfig(props.id as number)
 }
 
@@ -88,9 +90,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

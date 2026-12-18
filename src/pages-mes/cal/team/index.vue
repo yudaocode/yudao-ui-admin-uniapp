@@ -63,7 +63,9 @@ function handleForm() {
 
 /** 查看班组详情 */
 function handleDetail(item: MesCalTeamRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/cal/team/detail/index?id=${item.id}` })
 }
 

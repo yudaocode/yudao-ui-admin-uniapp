@@ -58,9 +58,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 
 /** 供父组件获取选项的显示文本 */
 defineExpose({ format })

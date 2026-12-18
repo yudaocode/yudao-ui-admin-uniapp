@@ -125,13 +125,17 @@ function getItemKey(item: PendingInspect) {
 /** 获取创建动作 */
 function getCreateAction(item: PendingInspect): CreateAction | undefined {
   const action = createActions[item.qcType]
-  if (!action || !hasAccessByCodes([action.permission])) return undefined
+  if (!action || !hasAccessByCodes([action.permission])) {
+    return undefined
+  }
   return action
 }
 
 /** 添加 URL 查询参数 */
 function addQueryParam(params: string[], key: string, value: unknown) {
-  if (value === undefined || value === null || value === '') return
+  if (value === undefined || value === null || value === '') {
+    return
+  }
   params.push(`${key}=${encodeURIComponent(String(value))}`)
 }
 
@@ -182,7 +186,9 @@ function buildCreateQuery(item: PendingInspect) {
 /** 创建检验单 */
 function handleCreateInspect(item: PendingInspect) {
   const action = getCreateAction(item)
-  if (!action) return
+  if (!action) {
+    return
+  }
   const query = buildCreateQuery(item)
   uni.navigateTo({
     url: `${action.url}?${query}`,

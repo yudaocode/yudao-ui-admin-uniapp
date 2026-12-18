@@ -37,7 +37,9 @@ const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
 const currentMode = ref<string>()
 const title = computed(() => {
-  if (currentMode.value === 'finish') return '执行出库'
+  if (currentMode.value === 'finish') {
+    return '执行出库'
+  }
   return formData.value.id ? '编辑发货通知' : '新增发货通知'
 })
 const formLoading = ref(false)
@@ -54,7 +56,9 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isEditable = computed(() => {
-  if (!formData.value.id) return true
+  if (!formData.value.id) {
+    return true
+  }
   return (!currentMode.value || currentMode.value === 'update')
     && formData.value.status === MesWmSalesNoticeStatusEnum.PREPARE
 })
@@ -78,13 +82,17 @@ function handleBack() {
 
 /** 加载发货通知详情 */
 async function getDetail() {
-  if (!formData.value.id) return
+  if (!formData.value.id) {
+    return
+  }
   formData.value = await getSalesNotice(formData.value.id)
 }
 
 /** 打开发货日期选择 */
 function openSalesDatePicker() {
-  if (isHeaderReadonly.value) return
+  if (isHeaderReadonly.value) {
+    return
+  }
   pickerVisible.value.salesDate = true
 }
 
@@ -97,7 +105,9 @@ function handleClientChange(client?: MesMdClientRespVO) {
 
 /** 生成通知单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) return
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_SALES_NOTICE_CODE)
@@ -110,7 +120,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -135,8 +147,12 @@ async function handleSubmit() {
 async function handleSubmitSalesNotice() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!formData.value.id) return
+  if (!valid) {
+    return
+  }
+  if (!formData.value.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -160,7 +176,9 @@ async function handleSubmitSalesNotice() {
 
 /** 执行出库 */
 function handleFinishSalesNotice() {
-  if (!formData.value.id) return
+  if (!formData.value.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/wm/productsales/form/index?noticeId=${formData.value.id}` })
 }
 

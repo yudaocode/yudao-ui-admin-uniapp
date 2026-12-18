@@ -116,7 +116,9 @@ function openCreateForm() {
 
 /** 打开编辑表单 */
 async function openUpdateForm(item: MesWmStockTakingPlanParamRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   formMode.value = 'update'
   resetCascadeData()
   formVisible.value = true
@@ -151,7 +153,9 @@ function resetCascadeData() {
 
 /** 加载编辑级联数据 */
 async function loadCascadeData() {
-  if (!formData.value.valueId) return
+  if (!formData.value.valueId) {
+    return
+  }
   if (formData.value.type === MesWmStockTakingParamTypeEnum.LOCATION) {
     const location = await getWarehouseLocation(formData.value.valueId)
     locationWarehouseId.value = location.warehouseId
@@ -190,7 +194,9 @@ function openItemPicker() {
 /** 物料选择确认 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) return
+  if (!item) {
+    return
+  }
   formData.value.valueId = item.id
   formData.value.valueCode = item.code
   formData.value.valueName = item.name
@@ -203,7 +209,9 @@ function openBatchPicker() {
 
 /** 批次选择确认 */
 function handleBatchConfirm(batch: MesWmBatchRespVO) {
-  if (!batch) return
+  if (!batch) {
+    return
+  }
   formData.value.valueId = batch.id
   formData.value.valueCode = batch.code
   formData.value.valueName = batch.code
@@ -243,7 +251,9 @@ function clearSelectedValue() {
 
 /** 删除参数 */
 async function handleDelete(item: MesWmStockTakingPlanParamRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -261,8 +271,12 @@ async function handleDelete(item: MesWmStockTakingPlanParamRespVO) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.planId) return
+  if (!valid) {
+    return
+  }
+  if (!props.planId) {
+    return
+  }
   formLoading.value = true
   try {
     formData.value.planId = props.planId

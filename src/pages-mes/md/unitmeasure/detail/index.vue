@@ -48,7 +48,9 @@ function formatChangeRate(value?: number) {
 
 /** 加载计量单位详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const [detail, units] = await Promise.all([
@@ -64,13 +66,17 @@ async function getDetail() {
 
 /** 编辑计量单位 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/unitmeasure/form/index?id=${props.id}` })
 }
 
 /** 删除计量单位 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -93,9 +99,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

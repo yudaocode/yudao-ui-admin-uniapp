@@ -69,7 +69,9 @@ function handleForm() {
 
 /** 查看编码规则详情 */
 function handleDetail(item: MesMdAutoCodeRuleRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/md/autocode/detail/index?id=${item.id}`,
   })

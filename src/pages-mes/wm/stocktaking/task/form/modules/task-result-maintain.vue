@@ -115,7 +115,9 @@ async function openCreateForm() {
 
 /** 打开编辑表单 */
 async function openUpdateForm(item: MesWmStockTakingTaskResultRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   formData.value = { ...getDefaultFormData(), id: item.id }
   formVisible.value = true
   formLoading.value = true
@@ -134,7 +136,9 @@ async function openUpdateForm(item: MesWmStockTakingTaskResultRespVO) {
 async function handleLineConfirm(value: number) {
   const lineId = parseId(value)
   const line = taskLineOptions.value.find(item => item.id === lineId)
-  if (!line) return
+  if (!line) {
+    return
+  }
   formData.value.lineId = line.id
   formData.value.materialStockId = line.materialStockId
   formData.value.itemId = line.itemId
@@ -170,14 +174,18 @@ function clearLine() {
 
 /** 打开物料选择 */
 function openItemPicker() {
-  if (isLineSelected.value) return
+  if (isLineSelected.value) {
+    return
+  }
   itemPickerRef.value?.open()
 }
 
 /** 确认物料选择 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) return
+  if (!item) {
+    return
+  }
   formData.value.itemId = item.id
   formData.value.itemCode = item.code
   formData.value.itemName = item.name
@@ -197,7 +205,9 @@ function handleLocationChange() {
 /** 提交表单 */
 async function handleSubmitForm() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     if (formData.value.id) {
@@ -214,7 +224,9 @@ async function handleSubmitForm() {
 
 /** 删除盘点结果 */
 async function handleDeleteResult(item: MesWmStockTakingTaskResultRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '删除确认',

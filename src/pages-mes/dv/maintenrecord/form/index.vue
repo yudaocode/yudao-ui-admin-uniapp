@@ -83,7 +83,9 @@ function handleBack() {
 
 /** 加载保养记录详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getMaintenRecord(props.id as number)
 }
 
@@ -137,7 +139,9 @@ function handlePlanConfirm(item: MesDvCheckPlanRespVO) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -165,8 +169,12 @@ async function handleSubmit() {
 async function handleSubmitRecord() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.id) return
+  if (!valid) {
+    return
+  }
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -193,9 +201,7 @@ async function handleSubmitRecord() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initPage()
-})
+onMounted(initPage)
 </script>
 
 <template>

@@ -97,7 +97,9 @@ function changeMonth(step: number) {
 
 /** 点击日期 */
 async function handleDayClick(day: CalendarDay) {
-  if (!day.isCurrentMonth) return
+  if (!day.isCurrentMonth) {
+    return
+  }
   if (!hasAccessByCodes(['mes:cal-holiday:create'])) {
     toast.warning('没有假期设置权限')
     return
@@ -125,7 +127,9 @@ async function handleDayClick(day: CalendarDay) {
 /** 保存假期设置 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

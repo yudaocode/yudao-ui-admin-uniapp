@@ -41,7 +41,9 @@ function handleBack() {
 
 /** 加载安灯呼叫记录详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getAndonRecord(props.id as number)
@@ -52,13 +54,17 @@ async function getDetail() {
 
 /** 处置安灯呼叫记录 */
 function handleDispose() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/pro/andon/record/form/index?id=${props.id}&mode=update` })
 }
 
 /** 删除安灯呼叫记录 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) return
+  if (!props.id || !detailData.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -81,9 +87,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

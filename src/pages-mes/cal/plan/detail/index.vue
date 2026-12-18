@@ -41,7 +41,9 @@ function handleBack() {
 
 /** 加载排班计划详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getPlan(props.id as number)
@@ -52,13 +54,17 @@ async function getDetail() {
 
 /** 编辑排班计划 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/cal/plan/form/index?id=${props.id}` })
 }
 
 /** 删除排班计划 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '删除确认',
@@ -85,9 +91,7 @@ watch(() => props.id, () => {
 })
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

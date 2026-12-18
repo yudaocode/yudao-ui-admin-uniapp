@@ -86,28 +86,36 @@ function reload() {
 
 /** 打开新增表单 */
 function openCreateForm() {
-  if (props.readonly) return
+  if (props.readonly) {
+    return
+  }
   formData.value = getDefaultFormData()
   formVisible.value = true
 }
 
 /** 打开编辑表单 */
 function openUpdateForm(item: MesWmMiscReceiptLineRespVO) {
-  if (props.readonly) return
+  if (props.readonly) {
+    return
+  }
   formData.value = { ...item }
   formVisible.value = true
 }
 
 /** 打开物料选择器 */
 function openItemPicker() {
-  if (props.readonly) return
+  if (props.readonly) {
+    return
+  }
   itemPickerRef.value?.open()
 }
 
 /** 确认选择物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) return
+  if (!item) {
+    return
+  }
   formData.value.itemId = item.id
   formData.value.itemCode = item.code
   formData.value.itemName = item.name
@@ -128,10 +136,16 @@ function handleLocationChange() {
 
 /** 提交入库物料 */
 async function handleSubmit() {
-  if (props.readonly) return
+  if (props.readonly) {
+    return
+  }
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.receiptId) return
+  if (!valid) {
+    return
+  }
+  if (!props.receiptId) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -151,7 +165,9 @@ async function handleSubmit() {
 
 /** 删除入库物料 */
 async function handleDelete(item: MesWmMiscReceiptLineRespVO) {
-  if (props.readonly) return
+  if (props.readonly) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

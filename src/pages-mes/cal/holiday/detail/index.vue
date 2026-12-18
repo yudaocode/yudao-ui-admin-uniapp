@@ -33,7 +33,9 @@ function handleBack() {
 
 /** 加载假期详情 */
 async function getDetail() {
-  if (!dayText.value) return
+  if (!dayText.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getHolidayByDay(formatDateStartTime(dayText.value))
@@ -44,14 +46,14 @@ async function getDetail() {
 
 /** 设置假期 */
 function handleEdit() {
-  if (!dayText.value) return
+  if (!dayText.value) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/cal/holiday/form/index?day=${dayText.value}` })
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

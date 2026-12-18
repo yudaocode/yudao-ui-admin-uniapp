@@ -40,7 +40,9 @@ const teamOptions = computed(() => {
   const existingTeamIds = new Set(list.value.map(item => item.teamId))
   const keyword = teamKeyword.value.trim().toLowerCase()
   return teamList.value.filter((team) => {
-    if (!team.id || existingTeamIds.has(team.id)) return false
+    if (!team.id || existingTeamIds.has(team.id)) {
+      return false
+    }
     return !keyword
       || team.code.toLowerCase().includes(keyword)
       || team.name.toLowerCase().includes(keyword)
@@ -85,7 +87,9 @@ async function loadTeamOptions() {
 
 /** 选择或取消班组 */
 function toggleTeam(team: MesCalTeamRespVO) {
-  if (!team.id) return
+  if (!team.id) {
+    return
+  }
   const id = team.id
   if (selectedTeamIds.value.includes(id)) {
     selectedTeamIds.value = selectedTeamIds.value.filter(item => item !== id)
@@ -115,7 +119,9 @@ async function handleCreateTeams() {
 
 /** 删除计划班组 */
 async function handleDelete(item: MesCalPlanTeamRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '删除确认',

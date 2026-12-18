@@ -64,7 +64,9 @@ function handleReset() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selected.value) return
+  if (!selected.value) {
+    return
+  }
   emit('confirm', selected.value)
   visible.value = false
 }

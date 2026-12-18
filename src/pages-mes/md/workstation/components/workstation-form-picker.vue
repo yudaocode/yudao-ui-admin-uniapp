@@ -40,7 +40,9 @@ const displayValue = computed(() => {
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   pickerRef.value?.open(props.modelValue)
 }
 
@@ -61,7 +63,9 @@ async function resolveItem(id?: number) {
     selectedItem.value = undefined
     return
   }
-  if (selectedItem.value?.id === id) return
+  if (selectedItem.value?.id === id) {
+    return
+  }
   try {
     const item = await getWorkstation(id)
     if (props.modelValue === id) {

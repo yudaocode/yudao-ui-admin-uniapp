@@ -38,7 +38,9 @@ const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选�
 const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
 const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')
 const selectedSubjectText = computed(() => {
-  if (!formData.value.subjectId) return ''
+  if (!formData.value.subjectId) {
+    return ''
+  }
   return `${formData.value.subjectCode || ''} ${formData.value.subjectName || ''}`.trim()
 })
 const formSchema = createFormSchema({
@@ -130,8 +132,12 @@ function handleSubjectConfirm(item: MesDvSubjectRespVO) {
 /** 提交明细 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.recordId) return
+  if (!valid) {
+    return
+  }
+  if (!props.recordId) {
+    return
+  }
 
   formLoading.value = true
   try {

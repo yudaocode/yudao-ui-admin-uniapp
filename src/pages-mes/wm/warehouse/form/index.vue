@@ -49,7 +49,9 @@ function handleBack() {
 
 /** 加载仓库详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getWarehouse(props.id as number)
 }
 
@@ -93,9 +95,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

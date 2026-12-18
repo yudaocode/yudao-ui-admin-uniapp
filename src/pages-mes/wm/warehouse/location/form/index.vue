@@ -55,19 +55,25 @@ function handleBack() {
 
 /** 加载库区详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getWarehouseLocation(props.id as number)
 }
 
 /** 应用路由上下文 */
 function applyRouteContext() {
-  if (props.id || !routeWarehouseId.value) return
+  if (props.id || !routeWarehouseId.value) {
+    return
+  }
   formData.value.warehouseId = routeWarehouseId.value
 }
 
 /** 生成库区编码 */
 async function handleGenerateCode() {
-  if (codeLoading.value) return
+  if (codeLoading.value) {
+    return
+  }
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_LOCATION_CODE)
@@ -81,7 +87,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || formData.value.warehouseId === undefined) return
+  if (!valid || formData.value.warehouseId === undefined) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

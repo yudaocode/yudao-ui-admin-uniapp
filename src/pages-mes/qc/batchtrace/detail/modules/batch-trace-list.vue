@@ -36,9 +36,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  loadList()
-})
+onMounted(loadList)
 </script>
 
 <template>

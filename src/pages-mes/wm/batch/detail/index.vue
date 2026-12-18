@@ -32,7 +32,9 @@ function handleBack() {
 
 /** 加载批次详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getBatch(props.id as number)
@@ -42,9 +44,7 @@ async function getDetail() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

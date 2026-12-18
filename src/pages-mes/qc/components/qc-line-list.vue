@@ -79,9 +79,15 @@ function reloadList() {
 
 /** 获取刷新事件 */
 function getReloadEvent() {
-  if (props.qcType === MesQcTypeEnum.IQC) return 'mes:qc:iqc:reload'
-  if (props.qcType === MesQcTypeEnum.IPQC) return 'mes:qc:ipqc:reload'
-  if (props.qcType === MesQcTypeEnum.OQC) return 'mes:qc:oqc:reload'
+  if (props.qcType === MesQcTypeEnum.IQC) {
+    return 'mes:qc:iqc:reload'
+  }
+  if (props.qcType === MesQcTypeEnum.IPQC) {
+    return 'mes:qc:ipqc:reload'
+  }
+  if (props.qcType === MesQcTypeEnum.OQC) {
+    return 'mes:qc:oqc:reload'
+  }
   return 'mes:qc:rqc:reload'
 }
 
@@ -166,7 +172,9 @@ function handleEditDefect(record: MesQcDefectRecordRespVO) {
 /** 提交缺陷记录 */
 async function handleSubmitDefect() {
   const { valid } = await defectFormRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!props.orderId || !currentLine.value?.id) {
     toast.warning('请先选择检验项')
     return

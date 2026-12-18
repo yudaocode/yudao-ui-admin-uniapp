@@ -70,7 +70,9 @@ function handleForm() {
 
 /** 查看点检记录详情 */
 function handleDetail(id: number) {
-  if (!hasAccessByCodes(['mes:dv-check-record:query'])) return
+  if (!hasAccessByCodes(['mes:dv-check-record:query'])) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/checkrecord/detail/index?id=${id}`,
   })

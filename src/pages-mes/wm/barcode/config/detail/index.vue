@@ -37,7 +37,9 @@ function handleBack() {
 
 /** 加载条码配置详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getBarcodeConfig(props.id as number)
@@ -48,7 +50,9 @@ async function getDetail() {
 
 /** 编辑条码配置 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/wm/barcode/config/form/index?id=${props.id}`,
   })
@@ -56,7 +60,9 @@ function handleEdit() {
 
 /** 删除条码配置 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -79,9 +85,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

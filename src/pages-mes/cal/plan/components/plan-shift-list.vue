@@ -38,8 +38,14 @@ const formData = reactive<Partial<MesCalPlanShiftSaveReqVO>>({
 const formSchema = createFormSchema({
   sort: [{ required: true, message: '顺序不能为空' }],
   name: [{ required: true, message: '班次名称不能为空' }],
-  startTime: [{ required: true, message: '开始时间不能为空' }],
-  endTime: [{ required: true, message: '结束时间不能为空' }],
+  startTime: [
+    { required: true, message: '开始时间不能为空' },
+    { pattern: /^([01]?\d|2[0-3]):[0-5]\d$/, message: '开始时间格式应为 HH:mm' },
+  ],
+  endTime: [
+    { required: true, message: '结束时间不能为空' },
+    { pattern: /^(([01]?\d|2[0-3]):[0-5]\d|24:00)$/, message: '结束时间格式应为 HH:mm，可填 24:00' },
+  ],
 })
 
 /** 查询班次列表 */

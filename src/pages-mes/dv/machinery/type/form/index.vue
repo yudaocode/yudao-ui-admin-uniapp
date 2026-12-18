@@ -73,7 +73,9 @@ function buildTreeNodes(nodes: MachineryTypeTreeNode[], parentDisabled = false):
 
 /** 加载设备类型详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getMachineryType(props.id as number)
   formData.value = {
     id: data.id,
@@ -93,7 +95,7 @@ async function handleGenerateCode() {
   }
   codeLoading.value = true
   try {
-    formData.value.code = await generateAutoCode('MD_MACHINERY_TYPE_CODE')
+    formData.value.code = await generateAutoCode('DV_MACHINERY_TYPE_CODE')
     toast.success('生成成功')
   } finally {
     codeLoading.value = false
@@ -104,7 +106,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

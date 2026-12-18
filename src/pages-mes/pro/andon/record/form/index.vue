@@ -136,7 +136,9 @@ function handleConfigConfirm(item: MesProAndonConfigRespVO) {
 
 /** 加载安灯呼叫记录详情 */
 async function getDetail() {
-  if (!props.id || isCreateMode.value) return
+  if (!props.id || isCreateMode.value) {
+    return
+  }
   formData.value = await getAndonRecord(props.id as number)
 }
 
@@ -222,9 +224,7 @@ async function handleFinish() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

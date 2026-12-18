@@ -117,9 +117,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  loadRecords()
-})
+onMounted(loadRecords)
 </script>
 
 <template>

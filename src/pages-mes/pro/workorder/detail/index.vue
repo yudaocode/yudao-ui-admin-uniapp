@@ -71,7 +71,9 @@ function handleBack() {
 
 /** 加载生产工单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getWorkOrder(props.id as number)
@@ -82,7 +84,9 @@ async function getDetail() {
 
 /** 编辑生产工单 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/pro/workorder/form/index?id=${props.id}` })
 }
 
@@ -153,7 +157,9 @@ async function handleCancel() {
 
 /** 删除生产工单 */
 async function handleDelete() {
-  if (!props.id || !detailData.value?.id) return
+  if (!props.id || !detailData.value?.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -176,9 +182,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

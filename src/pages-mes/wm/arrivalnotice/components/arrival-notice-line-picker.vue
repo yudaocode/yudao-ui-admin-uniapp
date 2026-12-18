@@ -61,7 +61,9 @@ function handleClose() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selectedLine.value) return
+  if (!selectedLine.value) {
+    return
+  }
   emit('confirm', selectedLine.value)
   visible.value = false
 }

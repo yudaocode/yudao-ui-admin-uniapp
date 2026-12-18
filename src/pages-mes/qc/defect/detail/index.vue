@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载缺陷类型详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getDefect(props.id as number)
@@ -46,13 +48,17 @@ async function getDetail() {
 
 /** 编辑缺陷类型 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/qc/defect/form/index?id=${props.id}` })
 }
 
 /** 删除缺陷类型 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -75,9 +81,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

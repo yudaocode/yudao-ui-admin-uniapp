@@ -68,7 +68,9 @@ function handleBack() {
 
 /** 加载维修工单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getRepair(props.id as number)
@@ -79,7 +81,9 @@ async function getDetail() {
 
 /** 编辑维修工单 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/repair/form/index?id=${props.id}`,
   })
@@ -87,7 +91,9 @@ function handleEdit() {
 
 /** 删除维修工单 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) return
+  if (!props.id || !detailData.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -111,7 +117,9 @@ async function handleDelete() {
 
 /** 提交维修工单 */
 async function handleSubmitRepair() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -133,7 +141,9 @@ async function handleSubmitRepair() {
 
 /** 完成维修 */
 function handleConfirm() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/repair/form/index?id=${props.id}&mode=confirm`,
   })
@@ -141,16 +151,16 @@ function handleConfirm() {
 
 /** 验收 */
 function handleFinish() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/repair/form/index?id=${props.id}&mode=finish`,
   })
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

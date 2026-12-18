@@ -94,7 +94,9 @@ function getPrimaryShift(day: string) {
 function getShiftSummary(day: string) {
   const shifts = getTeamShifts(day)
   const first = shifts[0]
-  if (!first) return ''
+  if (!first) {
+    return ''
+  }
   const label = `${first.shiftName || ''} · ${first.teamName || ''}`
   return shifts.length > 1 ? `${label} +${shifts.length - 1}` : label
 }
@@ -102,8 +104,12 @@ function getShiftSummary(day: string) {
 /** 班次配色 */
 function getShiftClass(day: string, sort: number) {
   const shiftType = calendarDayMap.value[day]?.shiftType
-  if (sort === 1) return 'bg-[#95d475]'
-  if (sort === 2 && shiftType === MesCalShiftTypeEnum.THREE) return 'bg-[#f0a020]'
+  if (sort === 1) {
+    return 'bg-[#95d475]'
+  }
+  if (sort === 2 && shiftType === MesCalShiftTypeEnum.THREE) {
+    return 'bg-[#f0a020]'
+  }
   return 'bg-[#909399]'
 }
 
@@ -157,14 +163,20 @@ async function fetchCalendar() {
 function buildCalendarParams(): Record<string, any> | undefined {
   const { startDay, endDay } = getMonthRange()
   if (activeTab.value === 'type') {
-    if (!selectedCalendarType.value) return undefined
+    if (!selectedCalendarType.value) {
+      return undefined
+    }
     return { queryType: 'TYPE', calendarType: selectedCalendarType.value, startDay, endDay }
   }
   if (activeTab.value === 'team') {
-    if (!selectedTeamId.value) return undefined
+    if (!selectedTeamId.value) {
+      return undefined
+    }
     return { queryType: 'TEAM', teamId: selectedTeamId.value, startDay, endDay }
   }
-  if (!selectedUserId.value) return undefined
+  if (!selectedUserId.value) {
+    return undefined
+  }
   return { queryType: 'USER', userId: selectedUserId.value, startDay, endDay }
 }
 

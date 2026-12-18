@@ -48,7 +48,9 @@ function handleBack() {
 
 /** 加载生产流转卡详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getCard(props.id as number)
@@ -72,7 +74,9 @@ function handleBarcode() {
 
 /** 编辑生产流转卡 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/pro/card/form/index?id=${props.id}` })
 }
 
@@ -132,9 +136,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

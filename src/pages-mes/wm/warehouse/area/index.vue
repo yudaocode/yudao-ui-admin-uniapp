@@ -99,7 +99,9 @@ function handleBarcode(item: MesWmWarehouseAreaRespVO) {
 
 /** 加载库区上下文 */
 async function loadLocationContext() {
-  if (!routeLocationId.value) return
+  if (!routeLocationId.value) {
+    return
+  }
   queryParams.value = {
     ...queryParams.value,
     locationId: routeLocationId.value,

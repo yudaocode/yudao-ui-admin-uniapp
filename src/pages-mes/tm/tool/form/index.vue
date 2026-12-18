@@ -64,7 +64,9 @@ function handleBack() {
 
 /** 加载工具详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getTool(props.id as number)
   if (formData.value.toolTypeId) {
     selectedToolType.value = await getToolType(formData.value.toolTypeId)
@@ -105,7 +107,9 @@ function handleQuantityChange(value: number) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     if (formData.value.maintenType !== MesMaintenTypeEnum.REGULAR) {
@@ -131,9 +135,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

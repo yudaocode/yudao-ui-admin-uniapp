@@ -36,7 +36,9 @@ async function queryList(currentPageNo: number, currentPageSize: number) {
 
 /** 查看工作站详情 */
 function handleDetail(item: MesMdWorkstationRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/workstation/detail/index?id=${item.id}` })
 }
 

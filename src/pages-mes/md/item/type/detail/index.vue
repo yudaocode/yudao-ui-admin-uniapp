@@ -45,7 +45,9 @@ function getParentName(): string {
 
 /** 加载物料产品分类详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getItemType(props.id as number)
@@ -56,7 +58,9 @@ async function getDetail() {
 
 /** 新增子分类 */
 function handleAddChild() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/md/item/type/form/index?parentId=${props.id}`,
   })
@@ -64,7 +68,9 @@ function handleAddChild() {
 
 /** 编辑物料产品分类 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/md/item/type/form/index?id=${props.id}`,
   })
@@ -72,7 +78,9 @@ function handleEdit() {
 
 /** 删除物料产品分类 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -100,9 +108,7 @@ onMounted(async () => {
 })
 
 /** 加载详情 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

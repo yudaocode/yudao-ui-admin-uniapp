@@ -54,7 +54,9 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 加载设备详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMachinery(props.id as number)
@@ -78,13 +80,17 @@ function handleBarcode() {
 
 /** 编辑设备 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/dv/machinery/form/index?id=${props.id}` })
 }
 
 /** 删除设备 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该设备吗？' })
   } catch {
@@ -104,9 +110,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

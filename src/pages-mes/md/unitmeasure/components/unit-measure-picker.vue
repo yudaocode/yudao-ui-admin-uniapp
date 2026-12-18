@@ -18,7 +18,9 @@ const keyword = ref('')
 
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
-  if (!value) return list.value
+  if (!value) {
+    return list.value
+  }
   return list.value.filter(item =>
     item.name.toLowerCase().includes(value) || item.code.toLowerCase().includes(value),
   )
@@ -37,7 +39,9 @@ function open(currentId?: number) {
 
 /** 加载计量单位列表 */
 async function loadList() {
-  if (list.value.length > 0) return
+  if (list.value.length > 0) {
+    return
+  }
   loading.value = true
   try {
     list.value = await getSimpleUnitMeasureList()
@@ -48,7 +52,9 @@ async function loadList() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!canConfirm.value || !selected.value) return
+  if (!canConfirm.value || !selected.value) {
+    return
+  }
   emit('confirm', selected.value)
   visible.value = false
 }

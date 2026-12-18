@@ -141,19 +141,25 @@ function reload() {
 
 /** 获取单行上架明细 */
 function getDetailList(lineId?: number) {
-  if (!lineId) return []
+  if (!lineId) {
+    return []
+  }
   return detailListMap.value[lineId] || []
 }
 
 /** 判断单行上架明细是否加载中 */
 function isDetailLoading(lineId?: number) {
-  if (!lineId) return false
+  if (!lineId) {
+    return false
+  }
   return !!detailLoadingMap.value[lineId]
 }
 
 /** 加载单行上架明细 */
 async function loadDetailList(lineId?: number) {
-  if (!lineId) return
+  if (!lineId) {
+    return
+  }
   detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
   try {
     const data = await getReturnSalesDetailListByLineId(lineId)
@@ -188,7 +194,9 @@ function openItemPicker() {
 /** 确认选择物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) return
+  if (!item) {
+    return
+  }
   formData.value.itemId = item.id
   formData.value.itemCode = item.code
   formData.value.itemName = item.name
@@ -251,7 +259,9 @@ async function queryBatchList(pageNo: number, pageSize: number) {
 
 /** 确认选择批次 */
 function handleBatchConfirm() {
-  if (!selectedBatch.value) return
+  if (!selectedBatch.value) {
+    return
+  }
   formData.value.batchId = selectedBatch.value.id
   formData.value.batchCode = selectedBatch.value.code
   batchPickerVisible.value = false
@@ -323,8 +333,12 @@ async function handleDeleteDetail(detail: MesWmReturnSalesDetailRespVO) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!props.returnId) return
+  if (!valid) {
+    return
+  }
+  if (!props.returnId) {
+    return
+  }
   formLoading.value = true
   try {
     if (formData.value.id) {
@@ -344,8 +358,12 @@ async function handleSubmit() {
 /** 提交上架明细 */
 async function handleSubmitDetail() {
   const { valid } = await detailFormRef.value.validate()
-  if (!valid) return
-  if (!props.returnId || !detailFormData.value.lineId) return
+  if (!valid) {
+    return
+  }
+  if (!props.returnId || !detailFormData.value.lineId) {
+    return
+  }
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {

@@ -63,7 +63,9 @@ function handleForm() {
 
 /** 查看排班计划详情 */
 function handleDetail(item: MesCalPlanRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/cal/plan/detail/index?id=${item.id}` })
 }
 

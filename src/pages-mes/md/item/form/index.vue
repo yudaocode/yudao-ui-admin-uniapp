@@ -58,25 +58,33 @@ const itemTypeFlat = ref<MesMdItemTypeRespVO[]>([])
 
 /** 进入 BOM 组成 */
 function handleBom() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/item/bom/index?itemId=${props.id}&mode=edit` })
 }
 
 /** 进入批次属性配置 */
 function handleBatchConfig() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/item/batch-config/index?itemId=${props.id}&mode=edit` })
 }
 
 /** 进入产品 SIP */
 function handleSip() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/item/sip/index?itemId=${props.id}&mode=edit` })
 }
 
 /** 进入产品 SOP */
 function handleSop() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/md/item/sop/index?itemId=${props.id}&mode=edit` })
 }
 
@@ -94,7 +102,9 @@ async function loadOptions() {
 
 /** 加载物料产品详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getItem(props.id as number)
 }
 
@@ -118,7 +128,9 @@ function handleItemTypeChange(value: number | string | undefined) {
 
 /** 自动生成物料编码 */
 async function handleGenerateCode() {
-  if (codeLoading.value) return
+  if (codeLoading.value) {
+    return
+  }
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode('MD_ITEM_CODE')
@@ -132,7 +144,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

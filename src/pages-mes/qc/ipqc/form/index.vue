@@ -78,7 +78,9 @@ const formData = ref<Partial<QcIpqc>>({
 const isDraft = computed(() => !props.id || formData.value.status === MesQcStatusEnum.DRAFT)
 const isFromPendingTask = computed(() => !props.id && formData.value.sourceDocId != null)
 const selectedItemText = computed(() => {
-  if (!formData.value.itemId) return ''
+  if (!formData.value.itemId) {
+    return ''
+  }
   return `${formData.value.itemCode || ''} / ${formData.value.itemName || ''}`
 })
 const formSchema = createFormSchema({
@@ -157,7 +159,9 @@ function handleBack() {
 
 /** 生成检验单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value) return
+  if (codeLoading.value) {
+    return
+  }
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.QC_IPQC_CODE)
@@ -169,7 +173,9 @@ async function handleGenerateCode() {
 
 /** 工单变更 */
 function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
-  if (!workOrder) return
+  if (!workOrder) {
+    return
+  }
   formData.value.workOrderId = workOrder.id
   formData.value.workOrderCode = workOrder.code || ''
   formData.value.workOrderName = workOrder.name || ''
@@ -219,7 +225,9 @@ function handleTaskChange(task?: MesProTaskRespVO) {
 
 /** 加载过程检验单详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getIpqc(props.id as number)
 }
 
@@ -234,7 +242,9 @@ function hasPendingInspectPreset() {
 
 /** 应用待检任务预填 */
 function applyPendingInspectPreset() {
-  if (props.id || !hasPendingInspectPreset()) return
+  if (props.id || !hasPendingInspectPreset()) {
+    return
+  }
   const sourceDocCode = decodeUrlText(props.sourceDocCode)
   formData.value.name = sourceDocCode ? `${sourceDocCode} 过程检验单` : formData.value.name
   formData.value.sourceDocType = toFiniteNumber(props.sourceDocType)
@@ -268,7 +278,9 @@ async function handleSubmit() {
   }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

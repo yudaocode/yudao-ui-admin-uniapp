@@ -47,7 +47,9 @@ const formSchema = createFormSchema({
     { required: () => isDynamicType.value, message: '结束时间不能为空' },
     {
       validator: () => {
-        if (!isDynamicType.value || !formData.value.startTime || !formData.value.endTime) return true
+        if (!isDynamicType.value || !formData.value.startTime || !formData.value.endTime) {
+          return true
+        }
         return formData.value.endTime > formData.value.startTime
           || '结束时间必须晚于开始时间'
       },
@@ -71,13 +73,17 @@ function handleBack() {
 
 /** 加载盘点方案详情 */
 async function getDetail() {
-  if (!formData.value.id) return
+  if (!formData.value.id) {
+    return
+  }
   formData.value = await getStockTakingPlan(formData.value.id)
 }
 
 /** 生成方案编码 */
 async function handleGenerateCode() {
-  if (codeLoading.value) return
+  if (codeLoading.value) {
+    return
+  }
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_STOCK_TAKING_PLAN_CODE)
@@ -90,7 +96,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

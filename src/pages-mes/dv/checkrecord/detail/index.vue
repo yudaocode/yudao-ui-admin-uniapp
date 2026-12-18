@@ -54,7 +54,9 @@ function handleBack() {
 
 /** 加载点检记录详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getCheckRecord(props.id as number)
@@ -65,7 +67,9 @@ async function getDetail() {
 
 /** 编辑点检记录 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/checkrecord/form/index?id=${props.id}`,
   })
@@ -73,7 +77,9 @@ function handleEdit() {
 
 /** 删除点检记录 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) return
+  if (!props.id || !detailData.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -97,7 +103,9 @@ async function handleDelete() {
 
 /** 提交点检记录 */
 async function handleSubmitRecord() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -118,9 +126,7 @@ async function handleSubmitRecord() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

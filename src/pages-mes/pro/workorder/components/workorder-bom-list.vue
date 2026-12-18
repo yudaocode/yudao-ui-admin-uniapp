@@ -110,7 +110,9 @@ async function handleAdd() {
 
 /** 确认产品 BOM */
 function handleConfirmBom(bom: MesMdProductBomRespVO) {
-  if (!bom.bomItemId) return
+  if (!bom.bomItemId) {
+    return
+  }
   formData.value = {
     workOrderId: props.workOrderId,
     itemId: bom.bomItemId,
@@ -134,7 +136,9 @@ function handleEdit(item: MesProWorkOrderBomRespVO) {
 /** 提交 BOM */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!formData.value.workOrderId || !formData.value.itemId) {
     toast.warning('BOM 物料不能为空')
     return

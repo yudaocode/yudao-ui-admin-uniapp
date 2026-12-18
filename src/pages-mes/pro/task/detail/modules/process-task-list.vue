@@ -72,7 +72,9 @@ async function getList(currentPage = 1) {
 
 /** 加载更多 */
 function loadMore() {
-  if (!hasMore.value || loading.value || loadingMore.value) return
+  if (!hasMore.value || loading.value || loadingMore.value) {
+    return
+  }
   getList(pageNo.value + 1)
 }
 

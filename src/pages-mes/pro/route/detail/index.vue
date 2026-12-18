@@ -48,7 +48,9 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 加载工艺路线详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getRoute(props.id as number)
@@ -115,9 +117,7 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

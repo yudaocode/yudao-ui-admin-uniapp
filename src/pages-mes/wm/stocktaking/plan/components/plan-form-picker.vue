@@ -42,7 +42,9 @@ const displayValue = computed(() => {
 
 /** 打开选择器 */
 async function handleOpen() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   if (props.modelValue != null && selectedPlan.value?.id !== props.modelValue) {
     await resolvePlan(props.modelValue)
   }
@@ -51,7 +53,9 @@ async function handleOpen() {
 
 /** 选择盘点方案 */
 function handleConfirm(item: MesWmStockTakingPlanRespVO) {
-  if (item.id == null) return
+  if (item.id == null) {
+    return
+  }
   selectedPlan.value = item
   emit('update:modelValue', item.id)
   emit('change', item)
@@ -60,7 +64,9 @@ function handleConfirm(item: MesWmStockTakingPlanRespVO) {
 
 /** 清空盘点方案 */
 function handleClear() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   selectedPlan.value = undefined
   emit('update:modelValue', undefined)
   emit('change', undefined)
@@ -73,7 +79,9 @@ async function resolvePlan(id?: number) {
     selectedPlan.value = undefined
     return
   }
-  if (selectedPlan.value?.id === id) return
+  if (selectedPlan.value?.id === id) {
+    return
+  }
   try {
     const item = await getStockTakingPlan(id)
     if (props.modelValue === id) {

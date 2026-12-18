@@ -116,7 +116,9 @@ function handleBack() {
 
 /** 生成检验单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value) return
+  if (codeLoading.value) {
+    return
+  }
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.QC_OQC_CODE)
@@ -143,7 +145,9 @@ function handleItemChange(item?: MesMdItemRespVO) {
 
 /** 加载出货检验单详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getOqc(props.id as number)
 }
 
@@ -158,7 +162,9 @@ function hasPendingInspectPreset() {
 
 /** 应用待检任务预填 */
 function applyPendingInspectPreset() {
-  if (props.id || !hasPendingInspectPreset()) return
+  if (props.id || !hasPendingInspectPreset()) {
+    return
+  }
   const sourceDocCode = decodeUrlText(props.sourceDocCode)
   formData.value.name = sourceDocCode ? `${sourceDocCode} 出货检验单` : formData.value.name
   formData.value.sourceDocType = toFiniteNumber(props.sourceDocType)
@@ -187,7 +193,9 @@ async function handleSubmit() {
   }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

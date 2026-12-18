@@ -42,7 +42,9 @@ const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
 const currentMode = ref<string>()
 const title = computed(() => {
-  if (currentMode.value === 'finish') return '完成装箱单'
+  if (currentMode.value === 'finish') {
+    return '完成装箱单'
+  }
   return formData.value.id ? '编辑装箱单' : '新增装箱单'
 })
 const formLoading = ref(false)
@@ -79,13 +81,17 @@ function handleBack() {
 
 /** 加载装箱单详情 */
 async function getDetail() {
-  if (!formData.value.id) return
+  if (!formData.value.id) {
+    return
+  }
   formData.value = await getPackage(formData.value.id)
 }
 
 /** 打开装箱日期选择 */
 function openPackageDatePicker() {
-  if (isHeaderReadonly.value) return
+  if (isHeaderReadonly.value) {
+    return
+  }
   pickerVisible.value.packageDate = true
 }
 
@@ -108,7 +114,9 @@ function handleWeightUnitChange(unit?: MesMdUnitMeasureRespVO) {
 
 /** 生成装箱单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) return
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_PACKAGE_CODE)
@@ -121,7 +129,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -147,8 +157,12 @@ async function handleSubmit() {
 async function handleFinishPackage() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!formData.value.id) return
+  if (!valid) {
+    return
+  }
+  if (!formData.value.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

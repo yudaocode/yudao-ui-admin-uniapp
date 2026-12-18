@@ -70,7 +70,9 @@ function handleBack() {
 
 /** 加载工单与工艺路线 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     loading.value = true
@@ -101,7 +103,9 @@ async function handleTaskReload() {
 
 /** 进入排产 */
 function handleSchedule() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.redirectTo({ url: `/pages-mes/pro/task/detail/index?id=${props.id}&mode=schedule` })
 }
 
@@ -132,9 +136,7 @@ async function handleFinish() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

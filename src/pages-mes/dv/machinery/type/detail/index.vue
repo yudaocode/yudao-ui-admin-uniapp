@@ -45,7 +45,9 @@ function getParentName(): string {
 
 /** 加载设备类型详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMachineryType(props.id as number)
@@ -56,19 +58,25 @@ async function getDetail() {
 
 /** 新增子类型 */
 function handleAddChild() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/dv/machinery/type/form/index?parentId=${props.id}` })
 }
 
 /** 编辑设备类型 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/dv/machinery/type/form/index?id=${props.id}` })
 }
 
 /** 删除设备类型 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: `确定要删除设备类型「${detailData.value?.name || ''}」吗？` })
   } catch {
@@ -93,9 +101,7 @@ onMounted(async () => {
 })
 
 /** 加载设备类型详情 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

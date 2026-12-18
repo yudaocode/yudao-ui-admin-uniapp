@@ -47,7 +47,9 @@ async function loadTree() {
 
 /** 判断物料是否禁用 */
 function isDisabled(item: MesMdItemRespVO): boolean {
-  if (props.itemId && item.id === props.itemId) return true
+  if (props.itemId && item.id === props.itemId) {
+    return true
+  }
   return props.existingIds.includes(item.id)
 }
 
@@ -58,8 +60,9 @@ function isTempSelected(id: number): boolean {
 
 /** 切换选中 */
 function toggleItem(item: MesMdItemRespVO) {
-  if (isDisabled(item))
+  if (isDisabled(item)) {
     return
+  }
   const idx = tempSelected.value.findIndex(i => i.id === item.id)
   if (idx >= 0) {
     tempSelected.value.splice(idx, 1)

@@ -98,7 +98,9 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     const shiftMethod = showShiftMethod.value ? formData.value.shiftMethod : undefined
@@ -125,10 +127,14 @@ async function handleSubmit() {
 
 /** 确认计划 */
 async function handleConfirm() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '确认计划',
@@ -155,9 +161,7 @@ async function handleConfirm() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

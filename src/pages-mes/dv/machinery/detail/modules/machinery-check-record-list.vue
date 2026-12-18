@@ -18,7 +18,9 @@ const pagingRef = ref<ZPagingRef<MesDvCheckRecordRespVO>>()
 
 /** 格式化计划频率 */
 function formatCycle(count?: number, type?: number) {
-  if (count == null && type == null) return ''
+  if (count == null && type == null) {
+    return ''
+  }
   const typeLabel = type != null ? getDictLabel(DICT_TYPE.MES_DV_CYCLE_TYPE, type) : ''
   return [count != null ? `${count}` : '', typeLabel].filter(Boolean).join(' / ')
 }
@@ -45,7 +47,9 @@ async function queryList(currentPageNo: number, currentPageSize: number) {
 
 /** 查看点检记录详情 */
 function handleDetail(item: MesDvCheckRecordRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mes/dv/checkrecord/detail/index?id=${item.id}` })
 }
 

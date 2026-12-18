@@ -135,7 +135,9 @@ function handleConfirm() {
 
 /** 回显预选库存 */
 function applyPresetSelected(rows: MesWmMaterialStockRespVO[]) {
-  if (presetSelectedIds.value.length === 0) return
+  if (presetSelectedIds.value.length === 0) {
+    return
+  }
   const hits = rows.filter(item => presetSelectedIds.value.includes(item.id))
   presetSelectedIds.value = presetSelectedIds.value.filter(id => !hits.some(item => item.id === id))
   if (!props.multiple) {

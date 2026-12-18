@@ -70,7 +70,9 @@ function handleForm() {
 
 /** 查看保养记录详情 */
 function handleDetail(id: number) {
-  if (!hasAccessByCodes(['mes:dv-mainten-record:query'])) return
+  if (!hasAccessByCodes(['mes:dv-mainten-record:query'])) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mes/dv/maintenrecord/detail/index?id=${id}`,
   })
