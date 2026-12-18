@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MemberSignInConfigSaveReqVO } from '@/api/member/signin/config'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createSignInConfig, getSignInConfig, updateSignInConfig } from '@/api/member/signin/config'
 import { getIntDictOptions } from '@/hooks/useDict'

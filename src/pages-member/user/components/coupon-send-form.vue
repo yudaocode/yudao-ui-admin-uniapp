@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { CouponTemplatePageReqVO, CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
 import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { MemberSignInConfigRespVO } from '@/api/member/signin/config'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteSignInConfig, getSignInConfig } from '@/api/member/signin/config'
 import { useAccess } from '@/hooks/useAccess'

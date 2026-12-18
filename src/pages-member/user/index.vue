@@ -3,8 +3,9 @@
 import type { MemberUserPageReqVO, MemberUserRespVO } from '@/api/member/user'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getUserPage } from '@/api/member/user'
 import { useAccess } from '@/hooks/useAccess'
