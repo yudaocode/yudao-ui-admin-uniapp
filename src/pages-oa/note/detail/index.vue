@@ -1,120 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="笔记详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell :title="detailData?.title">
-          <template v-if="detailData?.favorite">
-            <wd-icon name="star-fill" size="28rpx" color="#fa8c16" />
-          </template>
-        </wd-cell>
-        <wd-cell title="笔记类型">
-          <dict-tag :type="DICT_TYPE.OA_NOTE_TYPE" :value="detailData?.type" />
-        </wd-cell>
-        <wd-cell title="优先级">
-          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PRIORITY" :value="detailData.priority" />
-        </wd-cell>
-        <wd-cell title="笔记目录" :value="detailData?.categoryName || '未分类'" />
-        <wd-cell title="创建人" :value="detailData?.creatorUserName" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
-      </wd-cell-group>
-
-      <!-- 笔记内容：富文本消毒后渲染；纯文本（移动端自产）用 pre-wrap 保留换行 -->
-      <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
-        <rich-text
-          v-if="detailData?.content && isHtmlContent(detailData.content)"
-          :nodes="sanitizeRichText(detailData.content)"
-        />
-        <view
-          v-else-if="detailData?.content"
-          class="whitespace-pre-wrap text-28rpx text-[#333]"
-        >
-          {{ detailData.content }}
-        </view>
-        <view v-else class="text-28rpx text-[#999]">
-          暂无内容
-        </view>
-      </view>
-
-      <!-- 附件 -->
-      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ detailData.fileUrls.length }}）
-        </view>
-        <view
-          v-for="(url, index) in detailData.fileUrls"
-          :key="index"
-          class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
-          @click="openAttachment(url)"
-        >
-          <wd-icon name="link" size="26rpx" />
-          <text class="line-clamp-1">{{ getFileNameFromUrl(url) || '附件' }}</text>
-        </view>
-      </view>
-
-      <!-- 共享接收人 -->
-      <view v-if="detailData?.receiverUserNames?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-          共享给（{{ detailData.receiverUserNames.length }}）
-        </view>
-        <view class="text-26rpx text-[#666]">
-          {{ detailData.receiverUserNames.join('、') }}
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view v-if="scene === 'mine'" class="yd-detail-footer-actions">
-        <wd-button
-          class="flex-1" variant="plain" @click="handleFavorite"
-        >
-          {{ detailData?.favorite ? '取消收藏' : '收藏' }}
-        </wd-button>
-        <UserPicker
-          v-if="hasAccessByCodes(['oa:note:update'])"
-          v-model="shareUserIds"
-          type="checkbox"
-          title="共享给"
-          @confirm="handleShareConfirm"
-        >
-          <view class="flex-1">
-            <wd-button type="primary" block>
-              共享
-            </wd-button>
-          </view>
-        </UserPicker>
-        <wd-button
-          v-if="hasAccessByCodes(['oa:note:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['oa:note:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-      <view v-else class="yd-detail-footer-actions">
-        <wd-button
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaNoteRespVO } from '@/api/oa/note'
 import { onUnload } from '@dcloudio/uni-app'
@@ -252,3 +135,120 @@ onUnload(() => {
   uni.$off('oa:note:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="笔记详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell :title="detailData?.title">
+          <template v-if="detailData?.favorite">
+            <wd-icon name="star-fill" size="28rpx" color="#fa8c16" />
+          </template>
+        </wd-cell>
+        <wd-cell title="笔记类型">
+          <dict-tag :type="DICT_TYPE.OA_NOTE_TYPE" :value="detailData?.type" />
+        </wd-cell>
+        <wd-cell title="优先级">
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_PRIORITY" :value="detailData.priority" />
+        </wd-cell>
+        <wd-cell title="笔记目录" :value="detailData?.categoryName || '未分类'" />
+        <wd-cell title="创建人" :value="detailData?.creatorUserName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <!-- 笔记内容：富文本消毒后渲染；纯文本（移动端自产）用 pre-wrap 保留换行 -->
+      <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+        <rich-text
+          v-if="detailData?.content && isHtmlContent(detailData.content)"
+          :nodes="sanitizeRichText(detailData.content)"
+        />
+        <view
+          v-else-if="detailData?.content"
+          class="whitespace-pre-wrap text-28rpx text-[#333]"
+        >
+          {{ detailData.content }}
+        </view>
+        <view v-else class="text-28rpx text-[#999]">
+          暂无内容
+        </view>
+      </view>
+
+      <!-- 附件 -->
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+          附件（{{ detailData.fileUrls.length }}）
+        </view>
+        <view
+          v-for="(url, index) in detailData.fileUrls"
+          :key="index"
+          class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
+          @click="openAttachment(url)"
+        >
+          <wd-icon name="link" size="26rpx" />
+          <text class="line-clamp-1">{{ getFileNameFromUrl(url) || '附件' }}</text>
+        </view>
+      </view>
+
+      <!-- 共享接收人 -->
+      <view v-if="detailData?.receiverUserNames?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
+          共享给（{{ detailData.receiverUserNames.length }}）
+        </view>
+        <view class="text-26rpx text-[#666]">
+          {{ detailData.receiverUserNames.join('、') }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view v-if="scene === 'mine'" class="yd-detail-footer-actions">
+        <wd-button
+          class="flex-1" variant="plain" @click="handleFavorite"
+        >
+          {{ detailData?.favorite ? '取消收藏' : '收藏' }}
+        </wd-button>
+        <UserPicker
+          v-if="hasAccessByCodes(['oa:note:update'])"
+          v-model="shareUserIds"
+          type="checkbox"
+          title="共享给"
+          @confirm="handleShareConfirm"
+        >
+          <view class="flex-1">
+            <wd-button type="primary" block>
+              共享
+            </wd-button>
+          </view>
+        </UserPicker>
+        <wd-button
+          v-if="hasAccessByCodes(['oa:note:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['oa:note:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+      <view v-else class="yd-detail-footer-actions">
+        <wd-button
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

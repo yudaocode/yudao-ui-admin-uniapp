@@ -1,16 +1,3 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="code"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
@@ -53,3 +40,16 @@ onMounted(async () => {
 /** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="code"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

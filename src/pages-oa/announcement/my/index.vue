@@ -1,3 +1,78 @@
+<script lang="ts" setup>
+import type { OaAnnouncementPageReqVO, OaAnnouncementRespVO } from '@/api/oa/announcement'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import SearchForm from '../components/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<OaAnnouncementRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaAnnouncementRespVO>>()
+const queryParams = ref<OaAnnouncementPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getReceivedAnnouncementPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: OaAnnouncementPageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看详情（接收人视角，打开后标记已读） */
+function handleDetail(item: OaAnnouncementRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/announcement/detail/index?id=${item.id}&scene=received`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:announcement:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:announcement:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
@@ -73,78 +148,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaAnnouncementPageReqVO, OaAnnouncementRespVO } from '@/api/oa/announcement'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from '../components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<OaAnnouncementRespVO[]>([])
-const pagingRef = ref<ZPagingRef<OaAnnouncementRespVO>>()
-const queryParams = ref<OaAnnouncementPageReqVO>({})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载分页数据 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getReceivedAnnouncementPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: OaAnnouncementPageReqVO) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情（接收人视角，打开后标记已读） */
-function handleDetail(item: OaAnnouncementRespVO) {
-  uni.navigateTo({
-    url: `/pages-oa/announcement/detail/index?id=${item.id}&scene=received`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:announcement:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:announcement:reload', reload)
-})
-</script>

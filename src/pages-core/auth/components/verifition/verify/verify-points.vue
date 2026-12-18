@@ -1,56 +1,3 @@
-<template>
-  <view style="position: relative">
-    <view class="verify-img-out">
-      <view
-        :style="{
-          'width': setSize.imgWidth,
-          'height': setSize.imgHeight,
-          'background-size': `${setSize.imgWidth} ${setSize.imgHeight}`,
-          'margin-bottom': `${pSpace}px`,
-        }" class="verify-img-panel"
-      >
-        <view v-show="showRefresh" class="verify-refresh" style="z-index: 3" @click="refresh">
-          <i class="iconfont icon-refresh" />
-        </view>
-        <img
-          id="image" ref="canvas" :src="`data:image/png;base64,${pointBackImgBase}`"
-          alt="" style="display: block; width: 100%; height: 100%"
-          @click="bindingClick ? canvasClick($event) : undefined"
-        >
-
-        <view
-          v-for="(tempPoint, index) in tempPoints" :key="index" :style="{
-            'background-color': '#1abd6c',
-            'color': '#fff',
-            'z-index': 9999,
-            'width': '20px',
-            'height': '20px',
-            'text-align': 'center',
-            'line-height': '20px',
-            'border-radius': '50%',
-            'position': 'absolute',
-            'top': `${parseInt(tempPoint.y - 10)}px`,
-            'left': `${parseInt(tempPoint.x - 10)}px`,
-          }" class="point-area"
-        >
-          {{ index + 1 }}
-        </view>
-      </view>
-    </view>
-    <!-- 'height': this.barSize.height, -->
-    <view
-      :style="{
-        'width': setSize.imgWidth,
-        'color': barAreaColor,
-        'border-color': barAreaBorderColor,
-        'line-height': barSize.height,
-      }" class="verify-bar-area"
-    >
-      <span class="verify-msg">{{ text }}</span>
-    </view>
-  </view>
-</template>
-
 <script setup type="text/babel" name="VerifyPoints">
 import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
 import { checkCaptcha, getCode } from '@/api/login'
@@ -256,3 +203,56 @@ onMounted(() => {
   }
 })
 </script>
+
+<template>
+  <view style="position: relative">
+    <view class="verify-img-out">
+      <view
+        :style="{
+          'width': setSize.imgWidth,
+          'height': setSize.imgHeight,
+          'background-size': `${setSize.imgWidth} ${setSize.imgHeight}`,
+          'margin-bottom': `${pSpace}px`,
+        }" class="verify-img-panel"
+      >
+        <view v-show="showRefresh" class="verify-refresh" style="z-index: 3" @click="refresh">
+          <i class="iconfont icon-refresh" />
+        </view>
+        <img
+          id="image" ref="canvas" :src="`data:image/png;base64,${pointBackImgBase}`"
+          alt="" style="display: block; width: 100%; height: 100%"
+          @click="bindingClick ? canvasClick($event) : undefined"
+        >
+
+        <view
+          v-for="(tempPoint, index) in tempPoints" :key="index" :style="{
+            'background-color': '#1abd6c',
+            'color': '#fff',
+            'z-index': 9999,
+            'width': '20px',
+            'height': '20px',
+            'text-align': 'center',
+            'line-height': '20px',
+            'border-radius': '50%',
+            'position': 'absolute',
+            'top': `${parseInt(tempPoint.y - 10)}px`,
+            'left': `${parseInt(tempPoint.x - 10)}px`,
+          }" class="point-area"
+        >
+          {{ index + 1 }}
+        </view>
+      </view>
+    </view>
+    <!-- 'height': this.barSize.height, -->
+    <view
+      :style="{
+        'width': setSize.imgWidth,
+        'color': barAreaColor,
+        'border-color': barAreaBorderColor,
+        'line-height': barSize.height,
+      }" class="verify-bar-area"
+    >
+      <span class="verify-msg">{{ text }}</span>
+    </view>
+  </view>
+</template>

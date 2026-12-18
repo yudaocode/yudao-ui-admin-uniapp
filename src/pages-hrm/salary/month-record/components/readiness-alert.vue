@@ -1,3 +1,51 @@
+<script lang="ts" setup>
+import type { HrmSalaryPayrollReadinessRespVO, SalaryPayrollReadinessEmployee } from '@/api/hrm/salary/month-record'
+import { computed, ref, watch } from 'vue'
+import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
+import { formatHrmDate } from '@/pages-hrm/utils'
+
+const props = defineProps<{
+  monthRecordId?: number
+}>()
+
+const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
+const listVisible = ref(false) // 员工列表弹窗
+const listType = ref<'noSalaryGroup' | 'noSalary'>('noSalaryGroup') // 当前查看类型
+
+const listTitle = computed(() => listType.value === 'noSalaryGroup' ? '未加入薪资组的员工' : '未设置薪资档案的员工') // 弹窗标题
+
+const currentEmployees = computed<SalaryPayrollReadinessEmployee[]>(() => {
+  if (listType.value === 'noSalaryGroup') {
+    return readiness.value?.noSalaryGroupEmployees || []
+  }
+  return readiness.value?.noSalaryEmployees || []
+}) // 当前弹窗员工
+
+/** 刷新薪资核算准备状态 */
+async function refresh() {
+  if (!props.monthRecordId) {
+    readiness.value = undefined
+    return
+  }
+  readiness.value = await getSalaryPayrollReadiness(props.monthRecordId)
+}
+
+/** 打开员工列表 */
+function openEmployeeList(type: 'noSalaryGroup' | 'noSalary') {
+  listType.value = type
+  listVisible.value = true
+}
+
+watch(
+  () => props.monthRecordId,
+  () => {
+    refresh()
+  },
+)
+
+defineExpose({ refresh })
+</script>
+
 <template>
   <view v-if="readiness?.noSalaryGroupEmployeeCount" class="mx-24rpx mt-16rpx rounded-8rpx bg-[#fff7e6] px-16rpx py-16rpx">
     <view class="text-26rpx text-[#d48806]">
@@ -56,51 +104,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { HrmSalaryPayrollReadinessRespVO, SalaryPayrollReadinessEmployee } from '@/api/hrm/salary/month-record'
-import { computed, ref, watch } from 'vue'
-import { getSalaryPayrollReadiness } from '@/api/hrm/salary/month-record'
-import { formatHrmDate } from '@/pages-hrm/utils'
-
-const props = defineProps<{
-  monthRecordId?: number
-}>()
-
-const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
-const listVisible = ref(false) // 员工列表弹窗
-const listType = ref<'noSalaryGroup' | 'noSalary'>('noSalaryGroup') // 当前查看类型
-
-const listTitle = computed(() => listType.value === 'noSalaryGroup' ? '未加入薪资组的员工' : '未设置薪资档案的员工') // 弹窗标题
-
-const currentEmployees = computed<SalaryPayrollReadinessEmployee[]>(() => {
-  if (listType.value === 'noSalaryGroup') {
-    return readiness.value?.noSalaryGroupEmployees || []
-  }
-  return readiness.value?.noSalaryEmployees || []
-}) // 当前弹窗员工
-
-/** 刷新薪资核算准备状态 */
-async function refresh() {
-  if (!props.monthRecordId) {
-    readiness.value = undefined
-    return
-  }
-  readiness.value = await getSalaryPayrollReadiness(props.monthRecordId)
-}
-
-/** 打开员工列表 */
-function openEmployeeList(type: 'noSalaryGroup' | 'noSalary') {
-  listType.value = type
-  listVisible.value = true
-}
-
-watch(
-  () => props.monthRecordId,
-  () => {
-    refresh()
-  },
-)
-
-defineExpose({ refresh })
-</script>

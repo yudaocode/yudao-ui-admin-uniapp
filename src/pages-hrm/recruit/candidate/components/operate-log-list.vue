@@ -1,3 +1,40 @@
+<script lang="ts" setup>
+import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
+import { ref, watch } from 'vue'
+import { getHrmOperateLogPage } from '@/api/hrm/operate-log'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  bizId: number
+  bizType: number
+}>()
+
+const list = ref<HrmOperateLogRespVO[]>([]) // 操作日志
+const pagingRef = ref<ZPagingRef<HrmOperateLogRespVO>>()
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.bizId || !props.bizType) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getHrmOperateLogPage({
+      pageNo,
+      pageSize,
+      bizId: props.bizId,
+      bizType: props.bizType,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+watch(() => [props.bizType, props.bizId], () => pagingRef.value?.reload())
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <z-paging
@@ -36,40 +73,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
-import { ref, watch } from 'vue'
-import { getHrmOperateLogPage } from '@/api/hrm/operate-log'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  bizId: number
-  bizType: number
-}>()
-
-const list = ref<HrmOperateLogRespVO[]>([]) // 操作日志
-const pagingRef = ref<ZPagingRef<HrmOperateLogRespVO>>()
-
-/** 加载分页数据 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.bizId || !props.bizType) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getHrmOperateLogPage({
-      pageNo,
-      pageSize,
-      bizId: props.bizId,
-      bizType: props.bizType,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-watch(() => [props.bizType, props.bizId], () => pagingRef.value?.reload())
-</script>

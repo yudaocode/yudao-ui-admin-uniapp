@@ -1,29 +1,3 @@
-<template>
-  <!-- 无可用账套引导弹窗：账套列表已加载但无可用账套时由账套切换组件弹出 -->
-  <wd-popup
-    :model-value="visible"
-    custom-style="border-radius: 24rpx;"
-    :close-on-click-modal="false"
-  >
-    <view class="w-600rpx flex flex-col items-center px-48rpx py-56rpx">
-      <view class="text-34rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <view class="mt-24rpx text-center text-28rpx text-[#666] leading-44rpx">
-        {{ description }}
-      </view>
-      <view class="mt-48rpx w-full flex flex-col gap-24rpx">
-        <wd-button v-if="canHandle" block type="primary" @click="goAccountSet">
-          前往账套管理
-        </wd-button>
-        <wd-button block variant="plain" @click="handleBack">
-          {{ canHandle ? '稍后处理' : '我知道了' }}
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
@@ -62,3 +36,29 @@ function handleBack() {
   navigateBackPlus()
 }
 </script>
+
+<template>
+  <!-- 无可用账套引导弹窗：账套列表已加载但无可用账套时由账套切换组件弹出 -->
+  <wd-popup
+    :model-value="visible"
+    custom-style="border-radius: 24rpx;"
+    :close-on-click-modal="false"
+  >
+    <view class="w-600rpx flex flex-col items-center px-48rpx py-56rpx">
+      <view class="text-34rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <view class="mt-24rpx text-center text-28rpx text-[#666] leading-44rpx">
+        {{ description }}
+      </view>
+      <view class="mt-48rpx w-full flex flex-col gap-24rpx">
+        <wd-button v-if="canHandle" block type="primary" @click="goAccountSet">
+          前往账套管理
+        </wd-button>
+        <wd-button block variant="plain" @click="handleBack">
+          {{ canHandle ? '稍后处理' : '我知道了' }}
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

@@ -1,52 +1,3 @@
-<template>
-  <view class="fc-select">
-    <wd-form-item
-      v-if="isMultiple"
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      center
-    >
-      <wd-checkbox-group
-        :model-value="Array.isArray(modelValue) ? modelValue : []"
-        :disabled="disabled"
-        :type="rule.props?.type || 'button'"
-        :direction="rule.props?.direction || 'horizontal'"
-        @change="handleMultipleChange"
-      >
-        <wd-checkbox
-          v-for="option in columns"
-          :key="String(option.value)"
-          :name="option.value"
-          :disabled="option.disabled"
-        >
-          {{ option.label || option.text || option.value }}
-        </wd-checkbox>
-      </wd-checkbox-group>
-    </wd-form-item>
-
-    <wd-form-item
-      v-else
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      is-link
-      @click="open"
-    />
-    <wd-picker
-      v-model:visible="visible"
-      :model-value="pickerValue"
-      :columns="columns"
-      label-key="label"
-      value-key="value"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormCreateOptionItem, NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, ref, watch } from 'vue'
@@ -119,3 +70,52 @@ function handleMultipleChange({ value }: { value: any[] }) {
   emit('change', value)
 }
 </script>
+
+<template>
+  <view class="fc-select">
+    <wd-form-item
+      v-if="isMultiple"
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      center
+    >
+      <wd-checkbox-group
+        :model-value="Array.isArray(modelValue) ? modelValue : []"
+        :disabled="disabled"
+        :type="rule.props?.type || 'button'"
+        :direction="rule.props?.direction || 'horizontal'"
+        @change="handleMultipleChange"
+      >
+        <wd-checkbox
+          v-for="option in columns"
+          :key="String(option.value)"
+          :name="option.value"
+          :disabled="option.disabled"
+        >
+          {{ option.label || option.text || option.value }}
+        </wd-checkbox>
+      </wd-checkbox-group>
+    </wd-form-item>
+
+    <wd-form-item
+      v-else
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      is-link
+      @click="open"
+    />
+    <wd-picker
+      v-model:visible="visible"
+      :model-value="pickerValue"
+      :columns="columns"
+      label-key="label"
+      value-key="value"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

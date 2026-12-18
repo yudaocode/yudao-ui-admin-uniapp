@@ -1,48 +1,3 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <!-- 统一复用封装的 yd-upload 三件套，与静态表单保持同一套组件 -->
-    <yd-upload-img
-      v-if="isImage && single"
-      :model-value="singleValue"
-      :directory="directory"
-      :disabled="disabled"
-      :max-size="maxSize"
-      :accept="acceptList"
-      @update:model-value="onUpdate"
-      @success="emit('success', $event)"
-      @fail="emit('fail', $event)"
-      @remove="emit('remove', $event)"
-    />
-    <yd-upload-imgs
-      v-else-if="isImage"
-      :model-value="arrayValue"
-      :directory="directory"
-      :disabled="disabled"
-      :max-number="configuredLimit"
-      :max-size="maxSize"
-      :accept="acceptList"
-      @update:model-value="onUpdate"
-      @success="emit('success', $event)"
-      @fail="emit('fail', $event)"
-      @remove="emit('remove', $event)"
-    />
-    <yd-upload-file
-      v-else
-      :model-value="single ? singleValue : arrayValue"
-      :directory="directory"
-      :disabled="disabled"
-      :max-number="single ? 1 : configuredLimit"
-      :max-size="maxSize"
-      :accept="acceptList"
-      :show-description="showDescription"
-      @update:model-value="onUpdate"
-      @success="emit('success', $event)"
-      @fail="emit('fail', $event)"
-      @remove="emit('remove', $event)"
-    />
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
@@ -112,3 +67,48 @@ function toPositiveNumber(value: any) {
   return Number.isFinite(num) && num > 0 ? num : undefined
 }
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <!-- 统一复用封装的 yd-upload 三件套，与静态表单保持同一套组件 -->
+    <yd-upload-img
+      v-if="isImage && single"
+      :model-value="singleValue"
+      :directory="directory"
+      :disabled="disabled"
+      :max-size="maxSize"
+      :accept="acceptList"
+      @update:model-value="onUpdate"
+      @success="emit('success', $event)"
+      @fail="emit('fail', $event)"
+      @remove="emit('remove', $event)"
+    />
+    <yd-upload-imgs
+      v-else-if="isImage"
+      :model-value="arrayValue"
+      :directory="directory"
+      :disabled="disabled"
+      :max-number="configuredLimit"
+      :max-size="maxSize"
+      :accept="acceptList"
+      @update:model-value="onUpdate"
+      @success="emit('success', $event)"
+      @fail="emit('fail', $event)"
+      @remove="emit('remove', $event)"
+    />
+    <yd-upload-file
+      v-else
+      :model-value="single ? singleValue : arrayValue"
+      :directory="directory"
+      :disabled="disabled"
+      :max-number="single ? 1 : configuredLimit"
+      :max-size="maxSize"
+      :accept="acceptList"
+      :show-description="showDescription"
+      @update:model-value="onUpdate"
+      @success="emit('success', $event)"
+      @fail="emit('fail', $event)"
+      @remove="emit('remove', $event)"
+    />
+  </wd-form-item>
+</template>

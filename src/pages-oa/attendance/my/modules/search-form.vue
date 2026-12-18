@@ -1,55 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          考勤类型
-        </view>
-        <yd-search-picker
-          v-model="formData.type"
-          :columns="getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_TYPE)"
-          all-option
-          all-label="全部类型"
-          placeholder="请选择考勤类型"
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          考勤状态
-        </view>
-        <yd-search-picker
-          v-model="formData.status"
-          :columns="getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS)"
-          all-option
-          all-label="全部状态"
-          placeholder="请选择考勤状态"
-        />
-      </view>
-      <yd-search-date-range v-model="formData.attendanceTime" label="考勤时间" />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { OaAttendancePageReqVO } from '@/api/oa/attendance'
 import { computed, reactive, ref } from 'vue'
@@ -103,3 +51,55 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          考勤类型
+        </view>
+        <yd-search-picker
+          v-model="formData.type"
+          :columns="getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_TYPE)"
+          all-option
+          all-label="全部类型"
+          placeholder="请选择考勤类型"
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          考勤状态
+        </view>
+        <yd-search-picker
+          v-model="formData.status"
+          :columns="getIntDictOptions(DICT_TYPE.OA_ATTENDANCE_STATUS)"
+          all-option
+          all-label="全部状态"
+          placeholder="请选择考勤状态"
+        />
+      </view>
+      <yd-search-date-range v-model="formData.attendanceTime" label="考勤时间" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

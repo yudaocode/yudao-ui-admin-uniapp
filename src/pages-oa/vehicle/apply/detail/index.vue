@@ -1,111 +1,3 @@
-<template>
-  <view class="yd-page-container pb-160rpx">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="用车申请详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="申请单号" :value="detailData?.no" />
-        <wd-cell title="审批状态">
-          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
-          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
-        </wd-cell>
-        <wd-cell title="还车状态">
-          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_VEHICLE_RETURN_STATUS" :value="detailData.returnStatus" />
-        </wd-cell>
-        <wd-cell title="车牌号" :value="detailData?.vehicleNo" />
-        <wd-cell title="预计出车时间" :value="formatDateTime(detailData?.startTime)" />
-        <wd-cell title="预计回车时间" :value="formatDateTime(detailData?.endTime)" />
-        <wd-cell title="出车地点" :value="detailData?.startLocation" />
-        <wd-cell title="预计回车地点" :value="detailData?.endLocation" />
-        <wd-cell title="随行人" :value="detailData?.passenger" />
-        <wd-cell title="申请人" :value="detailData?.userName" />
-        <wd-cell title="申请部门" :value="detailData?.deptName" />
-        <wd-cell title="备注" :value="detailData?.remark" />
-        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
-      </wd-cell-group>
-
-      <!-- 用车事由 -->
-      <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-8rpx text-26rpx text-[#999]">
-          用车事由
-        </view>
-        <view v-if="detailData?.reason" class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ detailData.reason }}
-        </view>
-        <view v-else class="text-28rpx text-[#999]">
-          暂无事由
-        </view>
-      </view>
-
-      <!-- 附件 -->
-      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          附件（{{ detailData.fileUrls.length }}）
-        </view>
-        <view
-          v-for="(url, index) in detailData.fileUrls"
-          :key="index"
-          class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
-          @click="openAttachment(url)"
-        >
-          <wd-icon name="link" size="26rpx" />
-          <text class="line-clamp-1">{{ getFileNameFromUrl(url) || '附件' }}</text>
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="detailData?.processInstanceId || showActions" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
-          <wd-button
-            v-if="hasAccessByCodes(['oa:vehicle-apply:update'])"
-            class="flex-1" type="warning" @click="handleEdit"
-          >
-            编辑
-          </wd-button>
-          <wd-button
-            v-if="hasAccessByCodes(['oa:vehicle-apply:delete'])"
-            class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-          >
-            删除
-          </wd-button>
-          <wd-button
-            v-if="hasAccessByCodes(['oa:vehicle-apply:create'])"
-            class="flex-1" type="primary" :loading="submitting" @click="handleSubmitApply"
-          >
-            提交审批
-          </wd-button>
-        </template>
-        <wd-button
-          v-if="detailData?.status === BpmProcessInstanceStatus.RUNNING && hasAccessByCodes(['oa:vehicle-apply:update'])"
-          class="flex-1" type="danger" :loading="cancelling" @click="handleCancel"
-        >
-          取消申请
-        </wd-button>
-        <wd-button
-          v-if="canReturn"
-          class="flex-1" type="primary" @click="handleReturn"
-        >
-          发起还车
-        </wd-button>
-        <wd-button
-          v-if="detailData?.processInstanceId"
-          class="flex-1" type="primary" @click="handleViewProcess"
-        >
-          审批进度
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { onUnload } from '@dcloudio/uni-app'
@@ -269,3 +161,111 @@ onUnload(() => {
   uni.$off('oa:vehicle-apply:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container pb-160rpx">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="用车申请详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="申请单号" :value="detailData?.no" />
+        <wd-cell title="审批状态">
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
+        </wd-cell>
+        <wd-cell title="还车状态">
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_VEHICLE_RETURN_STATUS" :value="detailData.returnStatus" />
+        </wd-cell>
+        <wd-cell title="车牌号" :value="detailData?.vehicleNo" />
+        <wd-cell title="预计出车时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="预计回车时间" :value="formatDateTime(detailData?.endTime)" />
+        <wd-cell title="出车地点" :value="detailData?.startLocation" />
+        <wd-cell title="预计回车地点" :value="detailData?.endLocation" />
+        <wd-cell title="随行人" :value="detailData?.passenger" />
+        <wd-cell title="申请人" :value="detailData?.userName" />
+        <wd-cell title="申请部门" :value="detailData?.deptName" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <!-- 用车事由 -->
+      <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-8rpx text-26rpx text-[#999]">
+          用车事由
+        </view>
+        <view v-if="detailData?.reason" class="whitespace-pre-wrap text-28rpx text-[#333]">
+          {{ detailData.reason }}
+        </view>
+        <view v-else class="text-28rpx text-[#999]">
+          暂无事由
+        </view>
+      </view>
+
+      <!-- 附件 -->
+      <view v-if="detailData?.fileUrls?.length" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+          附件（{{ detailData.fileUrls.length }}）
+        </view>
+        <view
+          v-for="(url, index) in detailData.fileUrls"
+          :key="index"
+          class="mb-12rpx flex items-center gap-12rpx text-26rpx text-[#1677ff]"
+          @click="openAttachment(url)"
+        >
+          <wd-icon name="link" size="26rpx" />
+          <text class="line-clamp-1">{{ getFileNameFromUrl(url) || '附件' }}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="detailData?.processInstanceId || showActions" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
+          <wd-button
+            v-if="hasAccessByCodes(['oa:vehicle-apply:update'])"
+            class="flex-1" type="warning" @click="handleEdit"
+          >
+            编辑
+          </wd-button>
+          <wd-button
+            v-if="hasAccessByCodes(['oa:vehicle-apply:delete'])"
+            class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+          >
+            删除
+          </wd-button>
+          <wd-button
+            v-if="hasAccessByCodes(['oa:vehicle-apply:create'])"
+            class="flex-1" type="primary" :loading="submitting" @click="handleSubmitApply"
+          >
+            提交审批
+          </wd-button>
+        </template>
+        <wd-button
+          v-if="detailData?.status === BpmProcessInstanceStatus.RUNNING && hasAccessByCodes(['oa:vehicle-apply:update'])"
+          class="flex-1" type="danger" :loading="cancelling" @click="handleCancel"
+        >
+          取消申请
+        </wd-button>
+        <wd-button
+          v-if="canReturn"
+          class="flex-1" type="primary" @click="handleReturn"
+        >
+          发起还车
+        </wd-button>
+        <wd-button
+          v-if="detailData?.processInstanceId"
+          class="flex-1" type="primary" @click="handleViewProcess"
+        >
+          审批进度
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

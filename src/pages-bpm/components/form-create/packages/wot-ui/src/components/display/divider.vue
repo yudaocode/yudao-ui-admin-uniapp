@@ -1,3 +1,14 @@
+<script lang="ts" setup>
+import type { NormalizedFormCreateRule } from '../../../../../types/typing'
+import { computed } from 'vue'
+
+const props = defineProps<{
+  rule: NormalizedFormCreateRule
+}>()
+
+const text = computed(() => props.rule.props?.text || props.rule.props?.title || props.rule.title || '')
+</script>
+
 <template>
   <view class="fc-display-divider">
     <wd-divider
@@ -9,17 +20,6 @@
     </wd-divider>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { NormalizedFormCreateRule } from '../../../../../types/typing'
-import { computed } from 'vue'
-
-const props = defineProps<{
-  rule: NormalizedFormCreateRule
-}>()
-
-const text = computed(() => props.rule.props?.text || props.rule.props?.title || props.rule.title || '')
-</script>
 
 <style lang="scss" scoped>
 .fc-display-divider {

@@ -1,3 +1,38 @@
+<script lang="ts" setup>
+import { onMounted, ref } from 'vue'
+import { useAccess } from '@/hooks/useAccess'
+import { redirectBoundEmployeeFromOpeningGuide } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const visible = ref(false) // 页面是否展示
+const description = hasAccessByCodes(['hrm:employee:create'])
+  ? '请先在员工管理中创建员工档案，并将绑定用户设置为当前后台账号。'
+  : '请联系公司管理员在员工管理中创建员工档案，并绑定当前后台账号。'
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 前往员工档案列表 */
+function goEmployee() {
+  uni.navigateTo({ url: '/pages-hrm/employee/index' })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  visible.value = !(await redirectBoundEmployeeFromOpeningGuide())
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -42,38 +77,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { onMounted, ref } from 'vue'
-import { useAccess } from '@/hooks/useAccess'
-import { redirectBoundEmployeeFromOpeningGuide } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const visible = ref(false) // 页面是否展示
-const description = hasAccessByCodes(['hrm:employee:create'])
-  ? '请先在员工管理中创建员工档案，并将绑定用户设置为当前后台账号。'
-  : '请联系公司管理员在员工管理中创建员工档案，并绑定当前后台账号。'
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 前往员工档案列表 */
-function goEmployee() {
-  uni.navigateTo({ url: '/pages-hrm/employee/index' })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  visible.value = !(await redirectBoundEmployeeFromOpeningGuide())
-})
-</script>

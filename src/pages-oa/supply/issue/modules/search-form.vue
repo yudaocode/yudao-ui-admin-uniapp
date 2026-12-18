@@ -1,3 +1,52 @@
+<script lang="ts" setup>
+import type { OaSupplyIssuePageReqVO } from '@/api/oa/supply/issue'
+import { reactive, ref } from 'vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: OaSupplyIssuePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive({
+  itemName: undefined as string | undefined,
+  creatorName: undefined as string | undefined,
+  manageType: undefined as number | undefined,
+  useType: undefined as number | undefined,
+  status: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+}) // 搜索表单数据
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    itemName: formData.itemName || undefined,
+    creatorName: formData.creatorName || undefined,
+    manageType: formData.manageType,
+    useType: formData.useType,
+    status: formData.status,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.itemName = undefined
+  formData.creatorName = undefined
+  formData.manageType = undefined
+  formData.useType = undefined
+  formData.status = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -81,52 +130,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { OaSupplyIssuePageReqVO } from '@/api/oa/supply/issue'
-import { reactive, ref } from 'vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: OaSupplyIssuePageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  itemName: undefined as string | undefined,
-  creatorName: undefined as string | undefined,
-  manageType: undefined as number | undefined,
-  useType: undefined as number | undefined,
-  status: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    itemName: formData.itemName || undefined,
-    creatorName: formData.creatorName || undefined,
-    manageType: formData.manageType,
-    useType: formData.useType,
-    status: formData.status,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.itemName = undefined
-  formData.creatorName = undefined
-  formData.manageType = undefined
-  formData.useType = undefined
-  formData.status = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

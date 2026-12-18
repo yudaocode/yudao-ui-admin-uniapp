@@ -1,62 +1,3 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-    safe-area-inset-bottom
-    @close="handleClose"
-  >
-    <view class="p-32rpx">
-      <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <!-- 昵称输入 -->
-      <template v-if="field === 'nickname'">
-        <wd-input
-          v-model="formValue"
-          placeholder="请输入昵称"
-          clearable
-          :focus="visible"
-        />
-      </template>
-      <!-- 性别选择 -->
-      <template v-else-if="field === 'sex'">
-        <wd-radio-group v-model="formValue">
-          <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)" :key="dict.value" :value="dict.value">
-            {{ dict.label }}
-          </wd-radio>
-        </wd-radio-group>
-      </template>
-      <!-- 手机输入 -->
-      <template v-else-if="field === 'mobile'">
-        <wd-input
-          v-model="formValue"
-          placeholder="请输入手机号"
-          type="number"
-          clearable
-          :focus="visible"
-          :maxlength="11"
-        />
-      </template>
-      <!-- 邮箱输入 -->
-      <template v-else-if="field === 'email'">
-        <wd-input
-          v-model="formValue"
-          placeholder="请输入邮箱"
-          clearable
-          :focus="visible"
-        />
-      </template>
-      <!-- 按钮 -->
-      <view class="mt-30rpx">
-        <wd-button block type="primary" :loading="submitting" @click="handleConfirm">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
@@ -146,3 +87,62 @@ async function handleConfirm() {
   }
 }
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+    safe-area-inset-bottom
+    @close="handleClose"
+  >
+    <view class="p-32rpx">
+      <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <!-- 昵称输入 -->
+      <template v-if="field === 'nickname'">
+        <wd-input
+          v-model="formValue"
+          placeholder="请输入昵称"
+          clearable
+          :focus="visible"
+        />
+      </template>
+      <!-- 性别选择 -->
+      <template v-else-if="field === 'sex'">
+        <wd-radio-group v-model="formValue">
+          <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)" :key="dict.value" :value="dict.value">
+            {{ dict.label }}
+          </wd-radio>
+        </wd-radio-group>
+      </template>
+      <!-- 手机输入 -->
+      <template v-else-if="field === 'mobile'">
+        <wd-input
+          v-model="formValue"
+          placeholder="请输入手机号"
+          type="number"
+          clearable
+          :focus="visible"
+          :maxlength="11"
+        />
+      </template>
+      <!-- 邮箱输入 -->
+      <template v-else-if="field === 'email'">
+        <wd-input
+          v-model="formValue"
+          placeholder="请输入邮箱"
+          clearable
+          :focus="visible"
+        />
+      </template>
+      <!-- 按钮 -->
+      <view class="mt-30rpx">
+        <wd-button block type="primary" :loading="submitting" @click="handleConfirm">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

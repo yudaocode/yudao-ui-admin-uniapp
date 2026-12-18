@@ -1,82 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="领用发放"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 发放明细列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无发放明细"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
-        >
-          <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.itemName }}</text>
-            <dict-tag :type="DICT_TYPE.OA_SUPPLY_ITEM_STATUS" :value="item.status" />
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">申请单号：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.no }}</text>
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">申请人：</text>
-            <text>{{ item.creatorName }}</text>
-            <text v-if="item.deptName" class="ml-16rpx text-[#999]">{{ item.deptName }}</text>
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <dict-tag :type="DICT_TYPE.OA_SUPPLY_USE_TYPE" :value="item.useType" />
-            <dict-tag class="ml-16rpx" :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="item.manageType" />
-            <text v-if="item.model" class="ml-16rpx text-[#999]">{{ item.model }}</text>
-          </view>
-          <view class="flex items-center justify-between">
-            <text class="text-26rpx text-[#666]">
-              申请 {{ item.applyQuantity ?? 0 }} · 实发 {{ item.issuedQuantity ?? 0 }} · 已归还 {{ item.returnedQuantity ?? 0 }}
-            </text>
-            <view class="flex items-center gap-16rpx">
-              <wd-button
-                v-if="item.status === OA_SUPPLY_ISSUE_STATUS.PENDING_ISSUE && hasAccessByCodes(['oa:supply-issue:issue'])"
-                size="small" type="primary" @click="handleIssue(item)"
-              >
-                发放
-              </wd-button>
-              <wd-button
-                v-if="item.status === OA_SUPPLY_ISSUE_STATUS.PENDING_RETURN && hasAccessByCodes(['oa:supply-issue:return'])"
-                size="small" type="warning" @click="handleReturn(item)"
-              >
-                归还
-              </wd-button>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 发放弹窗 -->
-    <IssueForm ref="issueFormRef" @success="reload" />
-    <!-- 归还弹窗 -->
-    <ReturnForm ref="returnFormRef" @success="reload" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
 import { onUnload } from '@dcloudio/uni-app'
@@ -161,3 +82,82 @@ onUnload(() => {
   uni.$off('oa:supply-issue:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="领用发放"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 发放明细列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无发放明细"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
+        >
+          <view class="mb-16rpx flex items-center justify-between gap-12rpx">
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.itemName }}</text>
+            <dict-tag :type="DICT_TYPE.OA_SUPPLY_ITEM_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">申请单号：</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.no }}</text>
+          </view>
+          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">申请人：</text>
+            <text>{{ item.creatorName }}</text>
+            <text v-if="item.deptName" class="ml-16rpx text-[#999]">{{ item.deptName }}</text>
+          </view>
+          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+            <dict-tag :type="DICT_TYPE.OA_SUPPLY_USE_TYPE" :value="item.useType" />
+            <dict-tag class="ml-16rpx" :type="DICT_TYPE.OA_SUPPLY_MANAGE_TYPE" :value="item.manageType" />
+            <text v-if="item.model" class="ml-16rpx text-[#999]">{{ item.model }}</text>
+          </view>
+          <view class="flex items-center justify-between">
+            <text class="text-26rpx text-[#666]">
+              申请 {{ item.applyQuantity ?? 0 }} · 实发 {{ item.issuedQuantity ?? 0 }} · 已归还 {{ item.returnedQuantity ?? 0 }}
+            </text>
+            <view class="flex items-center gap-16rpx">
+              <wd-button
+                v-if="item.status === OA_SUPPLY_ISSUE_STATUS.PENDING_ISSUE && hasAccessByCodes(['oa:supply-issue:issue'])"
+                size="small" type="primary" @click="handleIssue(item)"
+              >
+                发放
+              </wd-button>
+              <wd-button
+                v-if="item.status === OA_SUPPLY_ISSUE_STATUS.PENDING_RETURN && hasAccessByCodes(['oa:supply-issue:return'])"
+                size="small" type="warning" @click="handleReturn(item)"
+              >
+                归还
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 发放弹窗 -->
+    <IssueForm ref="issueFormRef" @success="reload" />
+    <!-- 归还弹窗 -->
+    <ReturnForm ref="returnFormRef" @success="reload" />
+  </view>
+</template>

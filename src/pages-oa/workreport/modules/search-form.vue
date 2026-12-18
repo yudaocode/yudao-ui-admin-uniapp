@@ -1,72 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          汇报编号
-        </view>
-        <wd-input
-          v-model="formData.no"
-          placeholder="请输入汇报编号"
-          clearable
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          汇报类型
-        </view>
-        <yd-search-picker
-          v-model="formData.type"
-          :columns="getIntDictOptions(DICT_TYPE.OA_WORK_REPORT_TYPE)"
-          all-option
-          all-label="全部类型"
-          placeholder="请选择汇报类型"
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          汇报状态
-        </view>
-        <yd-search-picker
-          v-model="formData.status"
-          :columns="getIntDictOptions(DICT_TYPE.OA_WORK_REPORT_STATUS)"
-          all-option
-          all-label="全部状态"
-          placeholder="请选择汇报状态"
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          申请部门
-        </view>
-        <DeptSearchPicker v-model="formData.deptId" placeholder="请选择申请部门" />
-      </view>
-      <yd-search-date-range v-model="formData.periodTime" label="汇报周期" />
-      <yd-search-date-range v-model="formData.createTime" label="创建时间" />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { OaWorkReportPageReqVO } from '@/api/oa/workreport'
 import { computed, reactive, ref } from 'vue'
@@ -136,3 +67,72 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          汇报编号
+        </view>
+        <wd-input
+          v-model="formData.no"
+          placeholder="请输入汇报编号"
+          clearable
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          汇报类型
+        </view>
+        <yd-search-picker
+          v-model="formData.type"
+          :columns="getIntDictOptions(DICT_TYPE.OA_WORK_REPORT_TYPE)"
+          all-option
+          all-label="全部类型"
+          placeholder="请选择汇报类型"
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          汇报状态
+        </view>
+        <yd-search-picker
+          v-model="formData.status"
+          :columns="getIntDictOptions(DICT_TYPE.OA_WORK_REPORT_STATUS)"
+          all-option
+          all-label="全部状态"
+          placeholder="请选择汇报状态"
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          申请部门
+        </view>
+        <DeptSearchPicker v-model="formData.deptId" placeholder="请选择申请部门" />
+      </view>
+      <yd-search-date-range v-model="formData.periodTime" label="汇报周期" />
+      <yd-search-date-range v-model="formData.createTime" label="创建时间" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

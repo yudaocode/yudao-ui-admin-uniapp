@@ -1,34 +1,3 @@
-<template>
-  <UserPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :title="label || placeholder"
-    :disabled="disabled"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  >
-    <template #default="{ value }">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          {{ label }}
-        </view>
-        <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx">
-          <text class="min-w-0 flex-1 truncate" :class="value ? 'text-[#333]' : 'text-[#999]'">
-            {{ value || placeholder }}
-          </text>
-          <wd-icon
-            v-if="clearable && value"
-            name="close-circle"
-            size="30rpx"
-            custom-style="color: #c0c4cc;"
-            @click.stop="handleClear"
-          />
-        </view>
-      </view>
-    </template>
-  </UserPicker>
-</template>
-
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { ref } from 'vue'
@@ -83,3 +52,34 @@ function format(value?: number) {
 /** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <UserPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :title="label || placeholder"
+    :disabled="disabled"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  >
+    <template #default="{ value }">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          {{ label }}
+        </view>
+        <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx">
+          <text class="min-w-0 flex-1 truncate" :class="value ? 'text-[#333]' : 'text-[#999]'">
+            {{ value || placeholder }}
+          </text>
+          <wd-icon
+            v-if="clearable && value"
+            name="close-circle"
+            size="30rpx"
+            custom-style="color: #c0c4cc;"
+            @click.stop="handleClear"
+          />
+        </view>
+      </view>
+    </template>
+  </UserPicker>
+</template>

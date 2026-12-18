@@ -1,61 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="套红模板详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="模板名称" :value="detailData?.name" />
-        <wd-cell title="红头名称" :value="detailData?.authorityName" />
-        <wd-cell title="红头字号" :value="detailData?.fontSize" />
-        <wd-cell title="发文字号前缀" :value="detailData?.noPrefix" />
-        <wd-cell title="分隔线类型">
-          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE" :value="detailData.separatorType" />
-        </wd-cell>
-        <wd-cell title="状态">
-          <text v-if="detailData" class="text-28rpx" :class="detailData.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
-            {{ detailData.status === 0 ? '正常' : '停用' }}
-          </text>
-        </wd-cell>
-        <wd-cell title="显示顺序" :value="detailData?.sort" />
-        <wd-cell title="备注" :value="detailData?.remark" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
-      </wd-cell-group>
-
-      <!-- 印章图片 -->
-      <view v-if="detailData?.sealPicUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          印章图片
-        </view>
-        <wd-img :src="detailData.sealPicUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['oa:officialdoc-template:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['oa:officialdoc-template:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { onUnload } from '@dcloudio/uni-app'
@@ -146,3 +88,61 @@ onUnload(() => {
   uni.$off('oa:officialdoc-template:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="套红模板详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="模板名称" :value="detailData?.name" />
+        <wd-cell title="红头名称" :value="detailData?.authorityName" />
+        <wd-cell title="红头字号" :value="detailData?.fontSize" />
+        <wd-cell title="发文字号前缀" :value="detailData?.noPrefix" />
+        <wd-cell title="分隔线类型">
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_OFFICIAL_DOC_SEPARATOR_TYPE" :value="detailData.separatorType" />
+        </wd-cell>
+        <wd-cell title="状态">
+          <text v-if="detailData" class="text-28rpx" :class="detailData.status === 0 ? 'text-[#07c160]' : 'text-[#ee0a24]'">
+            {{ detailData.status === 0 ? '正常' : '停用' }}
+          </text>
+        </wd-cell>
+        <wd-cell title="显示顺序" :value="detailData?.sort" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <!-- 印章图片 -->
+      <view v-if="detailData?.sealPicUrl" class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+          印章图片
+        </view>
+        <wd-img :src="detailData.sealPicUrl" width="200rpx" height="200rpx" radius="12rpx" mode="aspectFill" enable-preview />
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['oa:officialdoc-template:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['oa:officialdoc-template:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

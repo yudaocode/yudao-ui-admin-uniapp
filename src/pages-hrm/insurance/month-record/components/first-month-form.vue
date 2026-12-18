@@ -1,44 +1,3 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-    @close="visible = false"
-  >
-    <view class="bg-white px-24rpx pb-24rpx pt-32rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        新建首月社保表
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-form-item
-          title="社保月份"
-          title-width="180rpx"
-          prop="yearMonth"
-          is-link
-          :value="formatDate(formData.yearMonth, 'YYYY-MM')"
-          placeholder="请选择社保月份"
-          @click="monthVisible = true"
-        />
-        <wd-datetime-picker
-          v-model="formData.yearMonth"
-          v-model:visible="monthVisible"
-          title="请选择社保月份"
-          type="year-month"
-        />
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" :disabled="formLoading" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -93,3 +52,44 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+    @close="visible = false"
+  >
+    <view class="bg-white px-24rpx pb-24rpx pt-32rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        新建首月社保表
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-form-item
+          title="社保月份"
+          title-width="180rpx"
+          prop="yearMonth"
+          is-link
+          :value="formatDate(formData.yearMonth, 'YYYY-MM')"
+          placeholder="请选择社保月份"
+          @click="monthVisible = true"
+        />
+        <wd-datetime-picker
+          v-model="formData.yearMonth"
+          v-model:visible="monthVisible"
+          title="请选择社保月份"
+          type="year-month"
+        />
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" :disabled="formLoading" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

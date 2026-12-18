@@ -1,26 +1,3 @@
-<template>
-  <!-- 单个总结卡片：标签 + 数值 + 环比，复用基础 card 壳 -->
-  <view v-if="!item" class="rounded-12rpx p-20rpx" :class="highlight ? 'bg-[#ecf5ff]' : 'bg-[#f8fafc]'">
-    <view class="text-24rpx text-[#999]">
-      {{ title }}
-    </view>
-    <view class="mt-8rpx text-32rpx font-semibold" :class="simpleValueClass">
-      {{ prefix }}{{ simpleValueText }}
-    </view>
-  </view>
-  <Card v-else>
-    <text class="text-26rpx text-[#999]">{{ item.label }}</text>
-    <view class="mt-12rpx flex items-end gap-4rpx">
-      <text v-if="item.prefix" class="text-28rpx text-[#333] font-semibold">{{ item.prefix }}</text>
-      <text class="text-40rpx text-[#333] font-semibold leading-none">{{ formattedValue }}</text>
-    </view>
-    <view v-if="item.reference !== undefined" class="mt-12rpx flex items-center gap-6rpx text-24rpx">
-      <text class="text-[#bbb]">{{ referenceLabel }}</text>
-      <text :class="rateClass">{{ rateText }}</text>
-    </view>
-  </Card>
-</template>
-
 <script lang="ts" setup>
 import type { SummaryItem } from './summary-grid.vue'
 import { computed } from 'vue'
@@ -69,3 +46,26 @@ const rateClass = computed(() => {
   return 'text-[#999]'
 })
 </script>
+
+<template>
+  <!-- 单个总结卡片：标签 + 数值 + 环比，复用基础 card 壳 -->
+  <view v-if="!item" class="rounded-12rpx p-20rpx" :class="highlight ? 'bg-[#ecf5ff]' : 'bg-[#f8fafc]'">
+    <view class="text-24rpx text-[#999]">
+      {{ title }}
+    </view>
+    <view class="mt-8rpx text-32rpx font-semibold" :class="simpleValueClass">
+      {{ prefix }}{{ simpleValueText }}
+    </view>
+  </view>
+  <Card v-else>
+    <text class="text-26rpx text-[#999]">{{ item.label }}</text>
+    <view class="mt-12rpx flex items-end gap-4rpx">
+      <text v-if="item.prefix" class="text-28rpx text-[#333] font-semibold">{{ item.prefix }}</text>
+      <text class="text-40rpx text-[#333] font-semibold leading-none">{{ formattedValue }}</text>
+    </view>
+    <view v-if="item.reference !== undefined" class="mt-12rpx flex items-center gap-6rpx text-24rpx">
+      <text class="text-[#bbb]">{{ referenceLabel }}</text>
+      <text :class="rateClass">{{ rateText }}</text>
+    </view>
+  </Card>
+</template>

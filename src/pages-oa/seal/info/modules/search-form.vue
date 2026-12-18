@@ -1,3 +1,66 @@
+<script lang="ts" setup>
+import type { OaSealPageReqVO } from '@/api/oa/seal'
+import { reactive, ref } from 'vue'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: OaSealPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  deptId: undefined as number | undefined,
+  keeperUserId: undefined as number | undefined,
+  purchaseTime: [undefined, undefined] as [number | undefined, number | undefined],
+  enableTime: [undefined, undefined] as [number | undefined, number | undefined],
+  disableTime: [undefined, undefined] as [number | undefined, number | undefined],
+  no: undefined as string | undefined,
+  name: undefined as string | undefined,
+  type: undefined as number | undefined,
+  category: undefined as number | undefined,
+  status: undefined as number | undefined,
+})
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    deptId: formData.deptId,
+    keeperUserId: formData.keeperUserId,
+    purchaseTime: formatDateRange(formData.purchaseTime),
+    enableTime: formatDateRange(formData.enableTime),
+    disableTime: formatDateRange(formData.disableTime),
+    no: formData.no || undefined,
+    name: formData.name || undefined,
+    type: formData.type,
+    category: formData.category,
+    status: formData.status,
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.deptId = undefined
+  formData.keeperUserId = undefined
+  formData.purchaseTime = [undefined, undefined]
+  formData.enableTime = [undefined, undefined]
+  formData.disableTime = [undefined, undefined]
+  formData.no = undefined
+  formData.name = undefined
+  formData.type = undefined
+  formData.category = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -95,66 +158,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { OaSealPageReqVO } from '@/api/oa/seal'
-import { reactive, ref } from 'vue'
-import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: OaSealPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false)
-const formData = reactive({
-  deptId: undefined as number | undefined,
-  keeperUserId: undefined as number | undefined,
-  purchaseTime: [undefined, undefined] as [number | undefined, number | undefined],
-  enableTime: [undefined, undefined] as [number | undefined, number | undefined],
-  disableTime: [undefined, undefined] as [number | undefined, number | undefined],
-  no: undefined as string | undefined,
-  name: undefined as string | undefined,
-  type: undefined as number | undefined,
-  category: undefined as number | undefined,
-  status: undefined as number | undefined,
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    deptId: formData.deptId,
-    keeperUserId: formData.keeperUserId,
-    purchaseTime: formatDateRange(formData.purchaseTime),
-    enableTime: formatDateRange(formData.enableTime),
-    disableTime: formatDateRange(formData.disableTime),
-    no: formData.no || undefined,
-    name: formData.name || undefined,
-    type: formData.type,
-    category: formData.category,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.deptId = undefined
-  formData.keeperUserId = undefined
-  formData.purchaseTime = [undefined, undefined]
-  formData.enableTime = [undefined, undefined]
-  formData.disableTime = [undefined, undefined]
-  formData.no = undefined
-  formData.name = undefined
-  formData.type = undefined
-  formData.category = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

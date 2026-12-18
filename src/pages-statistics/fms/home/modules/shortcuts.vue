@@ -1,37 +1,3 @@
-<template>
-  <!-- 常用功能：按权限和账套可写状态过滤 -->
-  <view v-if="visibleShortcuts.length > 0" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        常用功能
-      </view>
-      <view class="mt-4rpx text-24rpx text-[#999]">
-        快速进入日常财务工作
-      </view>
-    </view>
-    <view class="grid grid-cols-4 gap-16rpx p-24rpx">
-      <view
-        v-for="(shortcut, index) in visibleShortcuts"
-        :key="shortcut.path"
-        class="flex flex-col items-center gap-12rpx active:opacity-80"
-        @click="goTo(shortcut.path)"
-      >
-        <view
-          class="h-88rpx w-88rpx flex items-center justify-center rounded-16rpx"
-          :style="{ backgroundColor: `${FMS_HOME_METRIC_COLORS[index % FMS_HOME_METRIC_COLORS.length]}1a` }"
-        >
-          <wd-icon
-            :name="shortcut.icon"
-            size="44rpx"
-            :color="FMS_HOME_METRIC_COLORS[index % FMS_HOME_METRIC_COLORS.length]"
-          />
-        </view>
-        <text class="text-24rpx text-[#333]">{{ shortcut.name }}</text>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { FMS_HOME_METRIC_COLORS } from '../constants'
 import { useAccess } from '@/hooks/useAccess'
@@ -88,3 +54,37 @@ function goTo(path: string) {
   uni.navigateTo({ url: path })
 }
 </script>
+
+<template>
+  <!-- 常用功能：按权限和账套可写状态过滤 -->
+  <view v-if="visibleShortcuts.length > 0" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        常用功能
+      </view>
+      <view class="mt-4rpx text-24rpx text-[#999]">
+        快速进入日常财务工作
+      </view>
+    </view>
+    <view class="grid grid-cols-4 gap-16rpx p-24rpx">
+      <view
+        v-for="(shortcut, index) in visibleShortcuts"
+        :key="shortcut.path"
+        class="flex flex-col items-center gap-12rpx active:opacity-80"
+        @click="goTo(shortcut.path)"
+      >
+        <view
+          class="h-88rpx w-88rpx flex items-center justify-center rounded-16rpx"
+          :style="{ backgroundColor: `${FMS_HOME_METRIC_COLORS[index % FMS_HOME_METRIC_COLORS.length]}1a` }"
+        >
+          <wd-icon
+            :name="shortcut.icon"
+            size="44rpx"
+            :color="FMS_HOME_METRIC_COLORS[index % FMS_HOME_METRIC_COLORS.length]"
+          />
+        </view>
+        <text class="text-24rpx text-[#333]">{{ shortcut.name }}</text>
+      </view>
+    </view>
+  </view>
+</template>

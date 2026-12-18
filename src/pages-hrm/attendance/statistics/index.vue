@@ -1,3 +1,71 @@
+<script lang="ts" setup>
+import type { HrmAttendanceMonthRecordPageReqVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import { ref } from 'vue'
+import { getAttendanceMonthRecordPage } from '@/api/hrm/attendance/statistics'
+import { formatHrmDays, getAttendanceYearMonth } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import SearchForm from './modules/search-form.vue'
+import { formatYuan } from '@/utils/number'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<HrmAttendanceMonthRecordRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmAttendanceMonthRecordRespVO>>()
+const queryParams = ref<HrmAttendanceMonthRecordPageReqVO>({
+  ...getAttendanceYearMonth(),
+}) // 查询参数；默认当前月
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAttendanceMonthRecordPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: HrmAttendanceMonthRecordPageReqVO) {
+  queryParams.value = {
+    ...getAttendanceYearMonth(),
+    ...data,
+  }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery(getAttendanceYearMonth())
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmAttendanceMonthRecordRespVO) {
+  uni.navigateTo({
+    url: `/pages-hrm/attendance/statistics/detail/index?employeeId=${item.employeeId}&year=${item.year}&month=${item.month}`,
+  })
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
@@ -76,71 +144,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmAttendanceMonthRecordPageReqVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
-import { ref } from 'vue'
-import { getAttendanceMonthRecordPage } from '@/api/hrm/attendance/statistics'
-import { formatHrmDays, getAttendanceYearMonth } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import SearchForm from './modules/search-form.vue'
-import { formatYuan } from '@/utils/number'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<HrmAttendanceMonthRecordRespVO[]>([])
-const pagingRef = ref<ZPagingRef<HrmAttendanceMonthRecordRespVO>>()
-const queryParams = ref<HrmAttendanceMonthRecordPageReqVO>({
-  ...getAttendanceYearMonth(),
-}) // 查询参数；默认当前月
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载分页数据 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAttendanceMonthRecordPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: HrmAttendanceMonthRecordPageReqVO) {
-  queryParams.value = {
-    ...getAttendanceYearMonth(),
-    ...data,
-  }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery(getAttendanceYearMonth())
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: HrmAttendanceMonthRecordRespVO) {
-  uni.navigateTo({
-    url: `/pages-hrm/attendance/statistics/detail/index?employeeId=${item.employeeId}&year=${item.year}&month=${item.month}`,
-  })
-}
-</script>

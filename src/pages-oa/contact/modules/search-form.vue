@@ -1,51 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          关键词
-        </view>
-        <wd-input
-          v-model="formData.keyword"
-          placeholder="姓名 / 手机号 / 公司"
-          clearable
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <yd-search-picker
-          v-model="formData.alphabet"
-          label="拼音首字母"
-          :columns="alphabetOptions"
-          all-option
-          all-label="全部"
-          placeholder="请选择拼音首字母"
-        />
-      </view>
-      <yd-search-picker v-if="showHandleStatus" v-model="formData.handleStatus" label="处理状态" :columns="handleStatusOptions" all-option />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { OaContactPageReqVO } from '@/api/oa/contact'
 import { computed, reactive, ref } from 'vue'
@@ -108,3 +60,51 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          关键词
+        </view>
+        <wd-input
+          v-model="formData.keyword"
+          placeholder="姓名 / 手机号 / 公司"
+          clearable
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <yd-search-picker
+          v-model="formData.alphabet"
+          label="拼音首字母"
+          :columns="alphabetOptions"
+          all-option
+          all-label="全部"
+          placeholder="请选择拼音首字母"
+        />
+      </view>
+      <yd-search-picker v-if="showHandleStatus" v-model="formData.handleStatus" label="处理状态" :columns="handleStatusOptions" all-option />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

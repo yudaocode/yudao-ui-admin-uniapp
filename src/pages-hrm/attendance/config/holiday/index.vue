@@ -1,63 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="节假日设置"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 节假日列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无节假日数据"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ formatDate(item.date) }}
-            </view>
-            <dict-tag
-              v-if="item.type != null"
-              :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
-              :value="item.type"
-            />
-          </view>
-          <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['hrm:attendance:holiday:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmAttendanceHolidayPageReqVO, HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import { onUnload } from '@dcloudio/uni-app'
@@ -140,3 +80,63 @@ onUnload(() => {
   uni.$off('hrm:attendance:holiday:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="节假日设置"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 节假日列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无节假日数据"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+              {{ formatDate(item.date) }}
+            </view>
+            <dict-tag
+              v-if="item.type != null"
+              :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
+              :value="item.type"
+            />
+          </view>
+          <view class="text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['hrm:attendance:holiday:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+  </view>
+</template>

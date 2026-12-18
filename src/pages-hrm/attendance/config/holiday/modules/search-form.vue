@@ -1,37 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <yd-search-date-range v-model="formData.date" label="日期" />
-      <yd-search-picker
-        v-model="formData.type"
-        label="日期类型"
-        :dict-type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
-        all-option
-      />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { HrmAttendanceHolidayPageReqVO } from '@/api/hrm/attendance/holiday'
 import { computed, reactive, ref } from 'vue'
@@ -79,3 +45,37 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <yd-search-date-range v-model="formData.date" label="日期" />
+      <yd-search-picker
+        v-model="formData.type"
+        label="日期类型"
+        :dict-type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
+        all-option
+      />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

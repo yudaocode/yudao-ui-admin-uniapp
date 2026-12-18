@@ -1,61 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="员工业绩"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 统计分类（固定 tab，避免一页过长） -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
-        <wd-tab v-for="section in sections" :key="section.title" :title="section.title" />
-      </wd-tabs>
-    </view>
-
-    <!-- 统计概览 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 筛选条件 -->
-        <view class="mb-24rpx rounded-12rpx bg-white p-8rpx shadow-sm">
-          <wd-form-item title="选择年份" title-width="160rpx" is-link :value="formatDate(filters.year, 'YYYY')" placeholder="请选择年份" @click="yearVisible = true" />
-          <wd-datetime-picker v-model="filters.year" v-model:visible="yearVisible" title="请选择年份" type="year" @confirm="loadData" />
-          <DeptFormPicker
-            ref="deptPickerRef"
-            v-model="filters.deptId"
-            label="归属部门"
-            label-width="160rpx"
-            placeholder="请选择归属部门"
-            @change="handleDeptChange"
-          />
-          <UserFormPicker
-            ref="userPickerRef"
-            v-model="filters.userId"
-            label="员工"
-            label-width="160rpx"
-            placeholder="请选择员工"
-            @confirm="loadData"
-          />
-        </view>
-
-        <!-- 统计周期与刷新 -->
-        <view class="mb-24rpx flex items-center justify-between">
-          <view class="text-26rpx text-[#999]">
-            {{ periodText }}
-          </view>
-          <wd-button size="small" type="primary" variant="plain" :loading="!!loadingMap[activeSection.title]" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-
-        <!-- 统计列表（当前分类） -->
-        <StatisticsCard :section="activeSection" :rows="sectionData[activeSection.title] || []" />
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
@@ -244,3 +186,61 @@ onMounted(async () => {
   await loadData()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="员工业绩"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 统计分类（固定 tab，避免一页过长） -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
+        <wd-tab v-for="section in sections" :key="section.title" :title="section.title" />
+      </wd-tabs>
+    </view>
+
+    <!-- 统计概览 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 筛选条件 -->
+        <view class="mb-24rpx rounded-12rpx bg-white p-8rpx shadow-sm">
+          <wd-form-item title="选择年份" title-width="160rpx" is-link :value="formatDate(filters.year, 'YYYY')" placeholder="请选择年份" @click="yearVisible = true" />
+          <wd-datetime-picker v-model="filters.year" v-model:visible="yearVisible" title="请选择年份" type="year" @confirm="loadData" />
+          <DeptFormPicker
+            ref="deptPickerRef"
+            v-model="filters.deptId"
+            label="归属部门"
+            label-width="160rpx"
+            placeholder="请选择归属部门"
+            @change="handleDeptChange"
+          />
+          <UserFormPicker
+            ref="userPickerRef"
+            v-model="filters.userId"
+            label="员工"
+            label-width="160rpx"
+            placeholder="请选择员工"
+            @confirm="loadData"
+          />
+        </view>
+
+        <!-- 统计周期与刷新 -->
+        <view class="mb-24rpx flex items-center justify-between">
+          <view class="text-26rpx text-[#999]">
+            {{ periodText }}
+          </view>
+          <wd-button size="small" type="primary" variant="plain" :loading="!!loadingMap[activeSection.title]" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+
+        <!-- 统计列表（当前分类） -->
+        <StatisticsCard :section="activeSection" :rows="sectionData[activeSection.title] || []" />
+      </view>
+    </scroll-view>
+  </view>
+</template>

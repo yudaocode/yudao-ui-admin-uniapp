@@ -1,75 +1,3 @@
-<template>
-  <view class="yd-page-container pb-160rpx">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="加班详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="标题" :value="detailData?.title" />
-        <wd-cell title="审批状态">
-          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
-          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
-        </wd-cell>
-        <wd-cell title="紧急程度">
-          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="detailData.urgency" />
-        </wd-cell>
-        <wd-cell title="加班类型">
-          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_OVERTIME_TYPE" :value="detailData.type" />
-        </wd-cell>
-        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
-        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
-        <wd-cell title="加班天数" :value="detailData?.days != null ? `${detailData.days} 天` : ''" />
-        <wd-cell title="申请人" :value="detailData?.creatorName" />
-        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
-      </wd-cell-group>
-
-      <!-- 申请原因 -->
-      <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-8rpx text-26rpx text-[#999]">
-          申请原因
-        </view>
-        <view v-if="detailData?.reason" class="whitespace-pre-wrap text-28rpx text-[#333]">
-          {{ detailData.reason }}
-        </view>
-        <view v-else class="text-28rpx text-[#999]">
-          暂无原因
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="detailData?.processInstanceId || detailData?.status === BpmProcessInstanceStatus.NOT_START" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
-          <wd-button
-            v-if="hasAccessByCodes(['oa:overtime-apply:create'])"
-            class="flex-1" type="warning" @click="handleEdit"
-          >
-            编辑
-          </wd-button>
-          <wd-button
-            v-if="hasAccessByCodes(['oa:overtime-apply:create'])"
-            class="flex-1" type="primary" :loading="submitting" @click="handleSubmitApply"
-          >
-            提交审批
-          </wd-button>
-        </template>
-        <wd-button
-          v-if="detailData?.processInstanceId"
-          class="flex-1" type="primary" @click="handleViewProcess"
-        >
-          审批进度
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaOvertimeApplyRespVO } from '@/api/oa/overtime'
 import { onUnload } from '@dcloudio/uni-app'
@@ -167,3 +95,75 @@ onUnload(() => {
   uni.$off('oa:overtime:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container pb-160rpx">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="加班详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="标题" :value="detailData?.title" />
+        <wd-cell title="审批状态">
+          <text v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START" class="text-28rpx text-[#999]">未提交</text>
+          <dict-tag v-else-if="detailData" :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="detailData.status" />
+        </wd-cell>
+        <wd-cell title="紧急程度">
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="detailData.urgency" />
+        </wd-cell>
+        <wd-cell title="加班类型">
+          <dict-tag v-if="detailData" :type="DICT_TYPE.OA_OVERTIME_TYPE" :value="detailData.type" />
+        </wd-cell>
+        <wd-cell title="开始时间" :value="formatDateTime(detailData?.startTime)" />
+        <wd-cell title="结束时间" :value="formatDateTime(detailData?.endTime)" />
+        <wd-cell title="加班天数" :value="detailData?.days != null ? `${detailData.days} 天` : ''" />
+        <wd-cell title="申请人" :value="detailData?.creatorName" />
+        <wd-cell title="申请时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <!-- 申请原因 -->
+      <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-8rpx text-26rpx text-[#999]">
+          申请原因
+        </view>
+        <view v-if="detailData?.reason" class="whitespace-pre-wrap text-28rpx text-[#333]">
+          {{ detailData.reason }}
+        </view>
+        <view v-else class="text-28rpx text-[#999]">
+          暂无原因
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="detailData?.processInstanceId || detailData?.status === BpmProcessInstanceStatus.NOT_START" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <template v-if="detailData?.status === BpmProcessInstanceStatus.NOT_START">
+          <wd-button
+            v-if="hasAccessByCodes(['oa:overtime-apply:create'])"
+            class="flex-1" type="warning" @click="handleEdit"
+          >
+            编辑
+          </wd-button>
+          <wd-button
+            v-if="hasAccessByCodes(['oa:overtime-apply:create'])"
+            class="flex-1" type="primary" :loading="submitting" @click="handleSubmitApply"
+          >
+            提交审批
+          </wd-button>
+        </template>
+        <wd-button
+          v-if="detailData?.processInstanceId"
+          class="flex-1" type="primary" @click="handleViewProcess"
+        >
+          审批进度
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

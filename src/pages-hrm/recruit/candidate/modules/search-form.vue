@@ -1,82 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          候选人
-        </view>
-        <wd-input v-model="formData.search" placeholder="姓名、手机号或邮箱" clearable />
-      </view>
-      <PostSearchPicker v-model="formData.postId" />
-      <EmployeeSearchPicker
-        v-model="formData.ownerEmployeeId"
-        label="招聘负责人"
-        placeholder="请选择招聘负责人"
-        :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-      />
-      <ChannelSearchPicker v-model="formData.channelId" />
-      <yd-search-picker
-        v-model="formData.sex"
-        label="性别"
-        :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
-        all-option
-      />
-      <yd-search-picker
-        v-model="formData.education"
-        label="学历"
-        :dict-type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
-        all-option
-      />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          毕业院校
-        </view>
-        <wd-input v-model="formData.graduateSchool" placeholder="请输入毕业院校" clearable />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          最近单位
-        </view>
-        <wd-input v-model="formData.latestWorkPlace" placeholder="请输入最近工作单位" clearable />
-      </view>
-      <EmployeeSearchPicker
-        v-model="formData.interviewEmployeeId"
-        label="面试官"
-        placeholder="请选择面试官"
-        :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-      />
-      <yd-search-date-range
-        v-model="formData.interviewTime"
-        label="面试时间"
-      />
-      <yd-search-date-range
-        v-model="formData.createTime"
-        label="创建时间"
-      />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { HrmRecruitCandidatePageReqVO } from '@/api/hrm/recruit/candidate'
 import { computed, reactive, ref } from 'vue'
@@ -181,3 +102,82 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          候选人
+        </view>
+        <wd-input v-model="formData.search" placeholder="姓名、手机号或邮箱" clearable />
+      </view>
+      <PostSearchPicker v-model="formData.postId" />
+      <EmployeeSearchPicker
+        v-model="formData.ownerEmployeeId"
+        label="招聘负责人"
+        placeholder="请选择招聘负责人"
+        :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+      />
+      <ChannelSearchPicker v-model="formData.channelId" />
+      <yd-search-picker
+        v-model="formData.sex"
+        label="性别"
+        :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
+        all-option
+      />
+      <yd-search-picker
+        v-model="formData.education"
+        label="学历"
+        :dict-type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
+        all-option
+      />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          毕业院校
+        </view>
+        <wd-input v-model="formData.graduateSchool" placeholder="请输入毕业院校" clearable />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          最近单位
+        </view>
+        <wd-input v-model="formData.latestWorkPlace" placeholder="请输入最近工作单位" clearable />
+      </view>
+      <EmployeeSearchPicker
+        v-model="formData.interviewEmployeeId"
+        label="面试官"
+        placeholder="请选择面试官"
+        :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+      />
+      <yd-search-date-range
+        v-model="formData.interviewTime"
+        label="面试时间"
+      />
+      <yd-search-date-range
+        v-model="formData.createTime"
+        label="创建时间"
+      />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

@@ -1,3 +1,27 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file'
+import { ref } from 'vue'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+defineProps<{ formSchema: Record<string, any>, loading: boolean }>()
+const emit = defineEmits<{ submit: [] }>()
+const visible = defineModel<boolean>({ default: false })
+const formData = defineModel<Partial<OaFilePermissionSaveReqVO & Pick<OaFilePermissionRespVO, 'id'>>>('formData', { default: () => ({}) })
+const expireTimeVisible = ref(false) // 到期时间选择器显示状态
+const formRef = ref<FormInstance>()
+
+/** 校验共享表单 */
+async function validate() {
+  return formRef.value?.validate()
+}
+
+defineExpose({ validate })
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
     <view class="bg-white p-24rpx">
@@ -37,27 +61,3 @@
     />
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file'
-import { ref } from 'vue'
-import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-defineProps<{ formSchema: Record<string, any>, loading: boolean }>()
-const emit = defineEmits<{ submit: [] }>()
-const visible = defineModel<boolean>({ default: false })
-const formData = defineModel<Partial<OaFilePermissionSaveReqVO & Pick<OaFilePermissionRespVO, 'id'>>>('formData', { default: () => ({}) })
-const expireTimeVisible = ref(false) // 到期时间选择器显示状态
-const formRef = ref<FormInstance>()
-
-/** 校验共享表单 */
-async function validate() {
-  return formRef.value?.validate()
-}
-
-defineExpose({ validate })
-</script>

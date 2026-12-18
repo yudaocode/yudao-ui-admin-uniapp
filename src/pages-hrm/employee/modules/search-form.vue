@@ -1,82 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          员工姓名
-        </view>
-        <wd-input v-model="formData.name" placeholder="请输入员工姓名" clearable />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          手机号
-        </view>
-        <wd-input v-model="formData.mobile" placeholder="请输入手机号" clearable />
-      </view>
-      <yd-search-picker
-        v-model="formData.sex"
-        label="性别"
-        :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
-        all-option
-      />
-      <yd-search-date-range
-        v-model="formData.entryTime"
-        label="入职时间"
-      />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          工号
-        </view>
-        <wd-input v-model="formData.jobNumber" placeholder="请输入工号" clearable />
-      </view>
-      <DeptSearchPicker v-model="formData.deptId" label="部门" />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          岗位
-        </view>
-        <wd-input v-model="formData.postName" placeholder="请输入岗位" clearable />
-      </view>
-      <yd-search-date-range
-        v-model="formData.regularTime"
-        label="转正时间"
-      />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          工作地点
-        </view>
-        <wd-input v-model="formData.workAddress" placeholder="请输入工作地点" clearable />
-      </view>
-      <ChannelSearchPicker v-model="formData.channelId" />
-      <yd-search-picker
-        v-model="formData.type"
-        label="聘用形式"
-        :dict-type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-        all-option
-      />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { HrmEmployeePageReqVO } from '@/api/hrm/employee'
 import { computed, reactive, ref } from 'vue'
@@ -158,3 +79,82 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          员工姓名
+        </view>
+        <wd-input v-model="formData.name" placeholder="请输入员工姓名" clearable />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          手机号
+        </view>
+        <wd-input v-model="formData.mobile" placeholder="请输入手机号" clearable />
+      </view>
+      <yd-search-picker
+        v-model="formData.sex"
+        label="性别"
+        :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
+        all-option
+      />
+      <yd-search-date-range
+        v-model="formData.entryTime"
+        label="入职时间"
+      />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          工号
+        </view>
+        <wd-input v-model="formData.jobNumber" placeholder="请输入工号" clearable />
+      </view>
+      <DeptSearchPicker v-model="formData.deptId" label="部门" />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          岗位
+        </view>
+        <wd-input v-model="formData.postName" placeholder="请输入岗位" clearable />
+      </view>
+      <yd-search-date-range
+        v-model="formData.regularTime"
+        label="转正时间"
+      />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          工作地点
+        </view>
+        <wd-input v-model="formData.workAddress" placeholder="请输入工作地点" clearable />
+      </view>
+      <ChannelSearchPicker v-model="formData.channelId" />
+      <yd-search-picker
+        v-model="formData.type"
+        label="聘用形式"
+        :dict-type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+        all-option
+      />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

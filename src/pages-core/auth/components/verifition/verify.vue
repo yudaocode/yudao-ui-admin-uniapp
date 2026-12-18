@@ -1,28 +1,3 @@
-<template>
-  <view v-show="showBox" :class="mode === 'pop' ? 'mask' : ''">
-    <view :class="mode === 'pop' ? 'verifybox' : ''" :style="{ 'max-width': `${parseInt(imgSize.width) + 20}px` }">
-      <view v-if="mode === 'pop'" class="verifybox-top">
-        请完成安全验证
-        <view class="verifybox-close" @click="closeBox">
-          <view class="iconfont icon-close" />
-        </view>
-      </view>
-      <view :style="{ padding: mode === 'pop' ? '10px' : '0' }" class="verifybox-bottom">
-        <VerifyPoints
-          v-if="componentType === 'VerifyPoints'" ref="instance" :arith="arith" :bar-size="barSize"
-          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
-          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
-        />
-        <VerifySlide
-          v-if="componentType === 'VerifySlide'" ref="instance" :arith="arith" :bar-size="barSize"
-          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
-          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
-        />
-      </view>
-    </view>
-  </view>
-</template>
-
 <script setup lang="ts" name="Verify">
 /**
  * Verify 验证码组件，支持滑动和文字点击
@@ -142,6 +117,31 @@ function success(captchaValue: { captchaVerification: string }) {
 
 defineExpose({ show })
 </script>
+
+<template>
+  <view v-show="showBox" :class="mode === 'pop' ? 'mask' : ''">
+    <view :class="mode === 'pop' ? 'verifybox' : ''" :style="{ 'max-width': `${parseInt(imgSize.width) + 20}px` }">
+      <view v-if="mode === 'pop'" class="verifybox-top">
+        请完成安全验证
+        <view class="verifybox-close" @click="closeBox">
+          <view class="iconfont icon-close" />
+        </view>
+      </view>
+      <view :style="{ padding: mode === 'pop' ? '10px' : '0' }" class="verifybox-bottom">
+        <VerifyPoints
+          v-if="componentType === 'VerifyPoints'" ref="instance" :arith="arith" :bar-size="barSize"
+          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
+          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
+        />
+        <VerifySlide
+          v-if="componentType === 'VerifySlide'" ref="instance" :arith="arith" :bar-size="barSize"
+          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
+          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
+        />
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 ::v-deep .verifybox {

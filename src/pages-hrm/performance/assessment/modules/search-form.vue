@@ -1,3 +1,36 @@
+<script lang="ts" setup>
+import type { HrmPerformanceArchiveEmployeePageReqVO } from '@/api/hrm/performance/assessment'
+import { computed, reactive, ref } from 'vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: HrmPerformanceArchiveEmployeePageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive({
+  search: undefined as string | undefined,
+}) // 搜索表单数据
+
+const placeholder = computed(() => formData.search ? `员工:${formData.search}` : '搜索绩效档案')
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    search: formData.search || undefined,
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.search = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -31,36 +64,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPerformanceArchiveEmployeePageReqVO } from '@/api/hrm/performance/assessment'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{
-  search: [data: HrmPerformanceArchiveEmployeePageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  search: undefined as string | undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => formData.search ? `员工:${formData.search}` : '搜索绩效档案')
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    search: formData.search || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.search = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

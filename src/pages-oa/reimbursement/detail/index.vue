@@ -1,3 +1,110 @@
+<script lang="ts" setup>
+import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { getReimbursement, submitReimbursement } from '@/api/oa/reimbursement'
+import { getSimpleUserList } from '@/api/system/user'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaReimbursementRespVO>()
+const submitting = ref(false)
+const userList = ref<UserSimpleRespVO[]>([]) // 用户列表，用于证明人昵称回显
+const witnessUserName = computed(() =>
+  userList.value.find(user => user.id === detailData.value?.witnessUserId)?.nickname)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载报销详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id) return
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getReimbursement(id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑报销草稿 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({
+    url: `/pages-oa/reimbursement/form/index?id=${id}`,
+  })
+}
+
+/** 提交审批 */
+async function handleSubmitApply() {
+  const id = parseId(props.id)
+  if (!id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要提交审批吗？',
+    })
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await submitReimbursement(id)
+    toast.success('提交成功')
+    uni.$emit('oa:reimbursement:reload')
+    delay(handleBack)
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 查看审批进度 */
+function handleViewProcess() {
+  uni.navigateTo({
+    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:reimbursement:reload', getDetail)
+  getDetail()
+  getSimpleUserList().then((list) => {
+    userList.value = list
+  })
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:reimbursement:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container pb-160rpx">
     <!-- 导航栏 -->
@@ -105,110 +212,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaReimbursementRespVO } from '@/api/oa/reimbursement'
-import type { UserSimpleRespVO } from '@/api/system/user'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getReimbursement, submitReimbursement } from '@/api/oa/reimbursement'
-import { getSimpleUserList } from '@/api/system/user'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { parseId } from '@/utils/id'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaReimbursementRespVO>()
-const submitting = ref(false)
-const userList = ref<UserSimpleRespVO[]>([]) // 用户列表，用于证明人昵称回显
-const witnessUserName = computed(() =>
-  userList.value.find(user => user.id === detailData.value?.witnessUserId)?.nickname)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载报销详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    toast.loading('加载中...')
-    detailData.value = await getReimbursement(id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑报销草稿 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/reimbursement/form/index?id=${id}`,
-  })
-}
-
-/** 提交审批 */
-async function handleSubmitApply() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要提交审批吗？',
-    })
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await submitReimbursement(id)
-    toast.success('提交成功')
-    uni.$emit('oa:reimbursement:reload')
-    delay(handleBack)
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 查看审批进度 */
-function handleViewProcess() {
-  uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:reimbursement:reload', getDetail)
-  getDetail()
-  getSimpleUserList().then((list) => {
-    userList.value = list
-  })
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:reimbursement:reload', getDetail)
-})
-</script>

@@ -1,34 +1,3 @@
-<template>
-  <view class="yd-search-form-item" @click="open">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="flex items-center justify-between">
-      <text :class="displayValue ? 'text-[#333]' : 'text-[#bfbfbf]'">{{ displayValue || placeholder }}</text>
-      <view class="flex items-center gap-8rpx">
-        <wd-icon
-          v-if="displayValue"
-          name="close-circle-filled"
-          size="32rpx"
-          color="#c8c9cc"
-          @click.stop="handleClear"
-        />
-        <wd-icon name="arrow-right" size="32rpx" color="#c8c9cc" />
-      </view>
-    </view>
-  </view>
-
-  <EmployeePicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    type="radio"
-    :title="label"
-    :entry-status="entryStatus"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref } from 'vue'
@@ -86,3 +55,34 @@ function format(value?: number | null) {
 /** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <view class="yd-search-form-item" @click="open">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="flex items-center justify-between">
+      <text :class="displayValue ? 'text-[#333]' : 'text-[#bfbfbf]'">{{ displayValue || placeholder }}</text>
+      <view class="flex items-center gap-8rpx">
+        <wd-icon
+          v-if="displayValue"
+          name="close-circle-filled"
+          size="32rpx"
+          color="#c8c9cc"
+          @click.stop="handleClear"
+        />
+        <wd-icon name="arrow-right" size="32rpx" color="#c8c9cc" />
+      </view>
+    </view>
+  </view>
+
+  <EmployeePicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    type="radio"
+    :title="label"
+    :entry-status="entryStatus"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

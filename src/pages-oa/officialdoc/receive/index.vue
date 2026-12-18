@@ -1,69 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="公文收文"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 收文列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无公文收文"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title }}</text>
-            <text v-if="item.status === BpmProcessInstanceStatus.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
-            <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">来文字号：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.documentNo }}</text>
-            <dict-tag v-if="item.handleStatus != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_HANDLE_STATUS" :value="item.handleStatus" />
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">发文部门：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.sendDeptName }}</text>
-            <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_RECEIVE_TYPE" :value="item.receiveType" />
-          </view>
-          <view class="flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">收文时间：</text>
-            <text>{{ formatDateTime(item.receiveTime) }}</text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['oa:officialdoc-receive:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaOfficialDocReceivePageReqVO, OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import { onUnload } from '@dcloudio/uni-app'
@@ -146,3 +80,69 @@ onUnload(() => {
   uni.$off('oa:officialdoc-receive:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="公文收文"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 收文列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无公文收文"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-16rpx flex items-center justify-between gap-12rpx">
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title }}</text>
+            <text v-if="item.status === BpmProcessInstanceStatus.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
+            <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">来文字号：</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.documentNo }}</text>
+            <dict-tag v-if="item.handleStatus != null" :type="DICT_TYPE.OA_OFFICIAL_DOC_HANDLE_STATUS" :value="item.handleStatus" />
+          </view>
+          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">发文部门：</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.sendDeptName }}</text>
+            <dict-tag :type="DICT_TYPE.OA_OFFICIAL_DOC_RECEIVE_TYPE" :value="item.receiveType" />
+          </view>
+          <view class="flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">收文时间：</text>
+            <text>{{ formatDateTime(item.receiveTime) }}</text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['oa:officialdoc-receive:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+  </view>
+</template>

@@ -1,3 +1,31 @@
+<script lang="ts" setup>
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
+import dayjs from 'dayjs'
+import { computed } from 'vue'
+import { formatHrmDate } from '@/pages-hrm/utils'
+
+const props = defineProps<{
+  employee?: HrmPortalEmployeeRespVO
+  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
+}>()
+
+const showRegularDate = computed(() => {
+  const regularTime = props.employee?.regularTime
+  return regularTime ? dayjs().isBefore(dayjs(regularTime)) : false
+}) // 未到转正日才展示预计转正
+
+/** 前往我的工资条 */
+function goSalarySlip() {
+  uni.navigateTo({ url: '/pages-hrm/portal/salary/slip/index' })
+}
+
+/** 前往员工端打卡 */
+function goClock() {
+  uni.navigateTo({ url: '/pages-hrm/portal/attendance/clock/index' })
+}
+</script>
+
 <template>
   <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
     <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
@@ -87,31 +115,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
-import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
-import dayjs from 'dayjs'
-import { computed } from 'vue'
-import { formatHrmDate } from '@/pages-hrm/utils'
-
-const props = defineProps<{
-  employee?: HrmPortalEmployeeRespVO
-  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
-}>()
-
-const showRegularDate = computed(() => {
-  const regularTime = props.employee?.regularTime
-  return regularTime ? dayjs().isBefore(dayjs(regularTime)) : false
-}) // 未到转正日才展示预计转正
-
-/** 前往我的工资条 */
-function goSalarySlip() {
-  uni.navigateTo({ url: '/pages-hrm/portal/salary/slip/index' })
-}
-
-/** 前往员工端打卡 */
-function goClock() {
-  uni.navigateTo({ url: '/pages-hrm/portal/attendance/clock/index' })
-}
-</script>

@@ -1,21 +1,3 @@
-<template>
-  <yd-upload
-    :model-value="list"
-    media-type="image"
-    :accept="imageAccept"
-    :multiple="false"
-    :max-number="1"
-    :directory="directory"
-    :disabled="disabled"
-    :max-size="maxSize"
-    @update:model-value="handleUpdate"
-    @uploaded="emit('uploaded', $event)"
-    @success="emit('success', $event)"
-    @fail="emit('fail', $event)"
-    @remove="emit('remove', $event)"
-  />
-</template>
-
 <script lang="ts" setup>
 import { computed } from 'vue'
 import { DEFAULT_IMAGE_EXTENSIONS } from '@/utils/uploadFile'
@@ -52,3 +34,21 @@ function handleUpdate(urls: string[]) {
   emit('update:modelValue', urls[0] || '')
 }
 </script>
+
+<template>
+  <yd-upload
+    :model-value="list"
+    media-type="image"
+    :accept="imageAccept"
+    :multiple="false"
+    :max-number="1"
+    :directory="directory"
+    :disabled="disabled"
+    :max-size="maxSize"
+    @update:model-value="handleUpdate"
+    @uploaded="emit('uploaded', $event)"
+    @success="emit('success', $event)"
+    @fail="emit('fail', $event)"
+    @remove="emit('remove', $event)"
+  />
+</template>

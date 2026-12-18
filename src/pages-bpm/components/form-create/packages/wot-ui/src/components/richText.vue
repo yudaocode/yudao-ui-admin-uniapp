@@ -1,15 +1,3 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <wd-textarea
-      :model-value="textValue"
-      :placeholder="placeholder"
-      :disabled="disabled || !!rule.props?.readonly"
-      clearable
-      @update:model-value="handleUpdate"
-    />
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
@@ -39,3 +27,15 @@ function handleUpdate(value: string) {
   emit('change', value)
 }
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <wd-textarea
+      :model-value="textValue"
+      :placeholder="placeholder"
+      :disabled="disabled || !!rule.props?.readonly"
+      clearable
+      @update:model-value="handleUpdate"
+    />
+  </wd-form-item>
+</template>

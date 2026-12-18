@@ -1,15 +1,3 @@
-<template>
-  <!-- 总结 grid：两列排布多个总结卡片 -->
-  <view class="grid grid-cols-2 gap-16rpx">
-    <SummaryCard
-      v-for="item in items"
-      :key="item.label"
-      :item="item"
-      :reference-label="referenceLabel"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import SummaryCard from './summary-card.vue'
 
@@ -27,3 +15,15 @@ withDefaults(defineProps<{
   referenceLabel: '较昨日',
 })
 </script>
+
+<template>
+  <!-- 总结 grid：两列排布多个总结卡片 -->
+  <view class="grid grid-cols-2 gap-16rpx">
+    <SummaryCard
+      v-for="item in items"
+      :key="item.label"
+      :item="item"
+      :reference-label="referenceLabel"
+    />
+  </view>
+</template>

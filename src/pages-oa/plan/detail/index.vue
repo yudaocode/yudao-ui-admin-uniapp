@@ -1,3 +1,95 @@
+<script lang="ts" setup>
+import type { OaPlanRespVO } from '@/api/oa/plan'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { deletePlan, getPlan } from '@/api/oa/plan'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaPlanRespVO>()
+const deleting = ref(false) // 删除状态
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载计划详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getPlan(id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑计划 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({
+    url: `/pages-oa/plan/form/index?id=${id}`,
+  })
+}
+
+/** 删除计划 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该计划吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deletePlan(id)
+    toast.success('删除成功')
+    uni.$emit('oa:plan:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:plan:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:plan:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -97,95 +189,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaPlanRespVO } from '@/api/oa/plan'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deletePlan, getPlan } from '@/api/oa/plan'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { parseId } from '@/utils/id'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaPlanRespVO>()
-const deleting = ref(false) // 删除状态
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载计划详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id || deleting.value) return
-  try {
-    toast.loading('加载中...')
-    detailData.value = await getPlan(id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑计划 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/plan/form/index?id=${id}`,
-  })
-}
-
-/** 删除计划 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该计划吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deletePlan(id)
-    toast.success('删除成功')
-    uni.$emit('oa:plan:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:plan:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:plan:reload', getDetail)
-})
-</script>

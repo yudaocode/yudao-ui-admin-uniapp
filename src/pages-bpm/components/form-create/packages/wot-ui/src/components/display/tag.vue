@@ -1,17 +1,3 @@
-<template>
-  <view class="fc-display-tags">
-    <wd-tag
-      v-for="(item, index) in tags"
-      :key="index"
-      :type="tagType"
-      :variant="tagVariant"
-      class="fc-display-tags__item"
-    >
-      {{ item }}
-    </wd-tag>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import { computed } from 'vue'
@@ -38,6 +24,20 @@ const tagVariant = computed(() => {
   return effectMap[effect] || props.rule.props?.variant || 'light'
 })
 </script>
+
+<template>
+  <view class="fc-display-tags">
+    <wd-tag
+      v-for="(item, index) in tags"
+      :key="index"
+      :type="tagType"
+      :variant="tagVariant"
+      class="fc-display-tags__item"
+    >
+      {{ item }}
+    </wd-tag>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .fc-display-tags {

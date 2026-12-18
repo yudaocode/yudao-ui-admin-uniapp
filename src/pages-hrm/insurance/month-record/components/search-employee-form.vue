@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import type { HrmInsuranceMonthEmployeeRecordPageReqVO } from '@/api/hrm/insurance/month-record/employee'
+import type { AreaNodeRespVO } from '@/api/system/area'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { getAreaTree } from '@/api/system/area'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import SchemeSearchPicker from './scheme-search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: Omit<HrmInsuranceMonthEmployeeRecordPageReqVO, 'monthRecordId'>]
+  reset: []
+}>()
+
+const visible = ref(false)
+const areaTree = ref<AreaNodeRespVO[]>([])
+const formData = reactive({
+  employeeName: undefined as string | undefined,
+  schemeId: undefined as number | undefined,
+  areaId: undefined as number | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.employeeName) {
+    conditions.push(`姓名:${formData.employeeName}`)
+  }
+  if (formData.schemeId !== undefined) {
+    conditions.push('方案已选')
+  }
+  if (formData.areaId !== undefined) {
+    conditions.push('城市已选')
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索参保员工'
+})
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    employeeName: formData.employeeName || undefined,
+    schemeId: formData.schemeId,
+    areaId: formData.areaId,
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.employeeName = undefined
+  formData.schemeId = undefined
+  formData.areaId = undefined
+  visible.value = false
+  emit('reset')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  areaTree.value = await getAreaTree()
+})
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -63,63 +123,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { HrmInsuranceMonthEmployeeRecordPageReqVO } from '@/api/hrm/insurance/month-record/employee'
-import type { AreaNodeRespVO } from '@/api/system/area'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { getAreaTree } from '@/api/system/area'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import SchemeSearchPicker from './scheme-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: Omit<HrmInsuranceMonthEmployeeRecordPageReqVO, 'monthRecordId'>]
-  reset: []
-}>()
-
-const visible = ref(false)
-const areaTree = ref<AreaNodeRespVO[]>([])
-const formData = reactive({
-  employeeName: undefined as string | undefined,
-  schemeId: undefined as number | undefined,
-  areaId: undefined as number | undefined,
-})
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.employeeName) {
-    conditions.push(`姓名:${formData.employeeName}`)
-  }
-  if (formData.schemeId !== undefined) {
-    conditions.push('方案已选')
-  }
-  if (formData.areaId !== undefined) {
-    conditions.push('城市已选')
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索参保员工'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    employeeName: formData.employeeName || undefined,
-    schemeId: formData.schemeId,
-    areaId: formData.areaId,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.employeeName = undefined
-  formData.schemeId = undefined
-  formData.areaId = undefined
-  visible.value = false
-  emit('reset')
-}
-
-/** 初始化 */
-onMounted(async () => {
-  areaTree.value = await getAreaTree()
-})
-</script>

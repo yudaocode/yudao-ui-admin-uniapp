@@ -1,42 +1,3 @@
-<template>
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="yd-search-form-date-range-container">
-      <view class="flex-1" @click="openPicker(0)">
-        <view class="yd-search-form-date-range-picker">
-          {{ formatDate(currentValue[0]) || '开始日期' }}
-        </view>
-      </view>
-      -
-      <view class="flex-1" @click="openPicker(1)">
-        <view class="yd-search-form-date-range-picker">
-          {{ formatDate(currentValue[1]) || '结束日期' }}
-        </view>
-      </view>
-    </view>
-    <wd-datetime-picker-view v-if="visible[0]" v-model="tempValue[0]" type="date" />
-    <view v-if="visible[0]" class="yd-search-form-date-range-actions">
-      <wd-button size="small" variant="plain" @click="visible[0] = false">
-        取消
-      </wd-button>
-      <wd-button size="small" type="primary" @click="handleStartConfirm">
-        确定
-      </wd-button>
-    </view>
-    <wd-datetime-picker-view v-if="visible[1]" v-model="tempValue[1]" type="date" />
-    <view v-if="visible[1]" class="yd-search-form-date-range-actions">
-      <wd-button size="small" variant="plain" @click="visible[1] = false">
-        取消
-      </wd-button>
-      <wd-button size="small" type="primary" @click="handleEndConfirm">
-        确定
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 import { formatDate } from '@/utils/date'
@@ -82,3 +43,42 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="yd-search-form-date-range-container">
+      <view class="flex-1" @click="openPicker(0)">
+        <view class="yd-search-form-date-range-picker">
+          {{ formatDate(currentValue[0]) || '开始日期' }}
+        </view>
+      </view>
+      -
+      <view class="flex-1" @click="openPicker(1)">
+        <view class="yd-search-form-date-range-picker">
+          {{ formatDate(currentValue[1]) || '结束日期' }}
+        </view>
+      </view>
+    </view>
+    <wd-datetime-picker-view v-if="visible[0]" v-model="tempValue[0]" type="date" />
+    <view v-if="visible[0]" class="yd-search-form-date-range-actions">
+      <wd-button size="small" variant="plain" @click="visible[0] = false">
+        取消
+      </wd-button>
+      <wd-button size="small" type="primary" @click="handleStartConfirm">
+        确定
+      </wd-button>
+    </view>
+    <wd-datetime-picker-view v-if="visible[1]" v-model="tempValue[1]" type="date" />
+    <view v-if="visible[1]" class="yd-search-form-date-range-actions">
+      <wd-button size="small" variant="plain" @click="visible[1] = false">
+        取消
+      </wd-button>
+      <wd-button size="small" type="primary" @click="handleEndConfirm">
+        确定
+      </wd-button>
+    </view>
+  </view>
+</template>

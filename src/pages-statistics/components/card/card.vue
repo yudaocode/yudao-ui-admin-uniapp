@@ -1,3 +1,9 @@
+<script lang="ts" setup>
+defineProps<{
+  title?: string // 卡片标题，缺省则不渲染标题行
+}>()
+</script>
+
 <template>
   <!-- 基础卡片壳：白底圆角阴影 + 内边距，可选标题行（右侧 extra 插槽） -->
   <view class="rounded-12rpx bg-white p-24rpx shadow-sm">
@@ -8,9 +14,3 @@
     <slot />
   </view>
 </template>
-
-<script lang="ts" setup>
-defineProps<{
-  title?: string // 卡片标题，缺省则不渲染标题行
-}>()
-</script>

@@ -1,23 +1,3 @@
-<template>
-  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-      团队概况
-    </view>
-    <view class="p-24rpx space-y-24rpx">
-      <view v-for="chart in charts" :key="chart.title">
-        <view class="mb-8rpx text-center text-26rpx text-[#666]">
-          {{ chart.title }}
-        </view>
-        <YdChart
-          :option="buildChartOptions(chart.data, chart.formatType)"
-          :empty="!hasData(chart.data)"
-          height="420rpx"
-        />
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { TeamHomeAnalysisItem, TeamHomeSurvey } from '@/api/hrm/home'
 import { computed } from 'vue'
@@ -109,3 +89,23 @@ function buildChartOptions(
   }
 }
 </script>
+
+<template>
+  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+      团队概况
+    </view>
+    <view class="p-24rpx space-y-24rpx">
+      <view v-for="chart in charts" :key="chart.title">
+        <view class="mb-8rpx text-center text-26rpx text-[#666]">
+          {{ chart.title }}
+        </view>
+        <YdChart
+          :option="buildChartOptions(chart.data, chart.formatType)"
+          :empty="!hasData(chart.data)"
+          height="420rpx"
+        />
+      </view>
+    </view>
+  </view>
+</template>

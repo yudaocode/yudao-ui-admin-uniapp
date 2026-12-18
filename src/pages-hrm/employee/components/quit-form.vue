@@ -1,108 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
-    <view class="px-32rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx text-26rpx text-[#666]">
-        <view>员工：{{ employee?.name }}</view>
-        <view class="mt-8rpx">
-          岗位：{{ employee?.postName }}
-        </view>
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="计划离职时间" title-width="220rpx" prop="planQuitTime" center>
-            <view class="w-full" @click="planQuitVisible = true">
-              <wd-input
-                :model-value="formatDateTime(formData.planQuitTime)"
-                readonly
-                align-right
-                placeholder="请选择"
-              />
-            </view>
-          </wd-form-item>
-          <wd-datetime-picker
-            v-model:visible="planQuitVisible"
-            :model-value="formData.planQuitTime ?? ''"
-            type="datetime"
-            title="计划离职时间"
-            @update:model-value="formData.planQuitTime = $event === '' ? undefined : $event"
-          />
-          <wd-form-item title="申请离职日期" title-width="220rpx" prop="applyQuitTime" center>
-            <view class="w-full" @click="applyQuitVisible = true">
-              <wd-input
-                :model-value="formatDate(formData.applyQuitTime)"
-                readonly
-                align-right
-                placeholder="请选择"
-              />
-            </view>
-          </wd-form-item>
-          <wd-datetime-picker
-            v-model:visible="applyQuitVisible"
-            :model-value="formData.applyQuitTime ?? ''"
-            type="date"
-            title="申请离职日期"
-            @update:model-value="formData.applyQuitTime = $event === '' ? undefined : $event"
-          />
-          <yd-form-picker
-            v-model="formData.type"
-            label="离职类型"
-            label-width="220rpx"
-            prop="type"
-            :columns="quitTypeColumns"
-            placeholder="请选择离职类型"
-            @confirm="handleQuitTypeChange"
-          />
-          <yd-form-picker
-            v-if="formData.type !== HrmEmployeeQuitType.RETIREMENT"
-            v-model="formData.reason"
-            label="离职原因"
-            label-width="220rpx"
-            prop="reason"
-            :columns="quitReasonColumns"
-            placeholder="请选择离职原因"
-          />
-          <wd-form-item title="薪资结算日期" title-width="220rpx" prop="salarySettlementTime" center>
-            <view class="w-full" @click="salarySettlementVisible = true">
-              <wd-input
-                :model-value="formatDate(formData.salarySettlementTime)"
-                readonly
-                align-right
-                placeholder="请选择"
-              />
-            </view>
-          </wd-form-item>
-          <wd-datetime-picker
-            v-model:visible="salarySettlementVisible"
-            :model-value="formData.salarySettlementTime ?? ''"
-            type="date"
-            title="薪资结算日期"
-            @update:model-value="formData.salarySettlementTime = $event === '' ? undefined : $event"
-          />
-          <wd-form-item title="备注" title-width="220rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              placeholder="请输入备注"
-              :maxlength="500"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { HrmEmployeeQuitReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
@@ -220,3 +115,108 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
+    <view class="px-32rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx text-26rpx text-[#666]">
+        <view>员工：{{ employee?.name }}</view>
+        <view class="mt-8rpx">
+          岗位：{{ employee?.postName }}
+        </view>
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="计划离职时间" title-width="220rpx" prop="planQuitTime" center>
+            <view class="w-full" @click="planQuitVisible = true">
+              <wd-input
+                :model-value="formatDateTime(formData.planQuitTime)"
+                readonly
+                align-right
+                placeholder="请选择"
+              />
+            </view>
+          </wd-form-item>
+          <wd-datetime-picker
+            v-model:visible="planQuitVisible"
+            :model-value="formData.planQuitTime ?? ''"
+            type="datetime"
+            title="计划离职时间"
+            @update:model-value="formData.planQuitTime = $event === '' ? undefined : $event"
+          />
+          <wd-form-item title="申请离职日期" title-width="220rpx" prop="applyQuitTime" center>
+            <view class="w-full" @click="applyQuitVisible = true">
+              <wd-input
+                :model-value="formatDate(formData.applyQuitTime)"
+                readonly
+                align-right
+                placeholder="请选择"
+              />
+            </view>
+          </wd-form-item>
+          <wd-datetime-picker
+            v-model:visible="applyQuitVisible"
+            :model-value="formData.applyQuitTime ?? ''"
+            type="date"
+            title="申请离职日期"
+            @update:model-value="formData.applyQuitTime = $event === '' ? undefined : $event"
+          />
+          <yd-form-picker
+            v-model="formData.type"
+            label="离职类型"
+            label-width="220rpx"
+            prop="type"
+            :columns="quitTypeColumns"
+            placeholder="请选择离职类型"
+            @confirm="handleQuitTypeChange"
+          />
+          <yd-form-picker
+            v-if="formData.type !== HrmEmployeeQuitType.RETIREMENT"
+            v-model="formData.reason"
+            label="离职原因"
+            label-width="220rpx"
+            prop="reason"
+            :columns="quitReasonColumns"
+            placeholder="请选择离职原因"
+          />
+          <wd-form-item title="薪资结算日期" title-width="220rpx" prop="salarySettlementTime" center>
+            <view class="w-full" @click="salarySettlementVisible = true">
+              <wd-input
+                :model-value="formatDate(formData.salarySettlementTime)"
+                readonly
+                align-right
+                placeholder="请选择"
+              />
+            </view>
+          </wd-form-item>
+          <wd-datetime-picker
+            v-model:visible="salarySettlementVisible"
+            :model-value="formData.salarySettlementTime ?? ''"
+            type="date"
+            title="薪资结算日期"
+            @update:model-value="formData.salarySettlementTime = $event === '' ? undefined : $event"
+          />
+          <wd-form-item title="备注" title-width="220rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              placeholder="请输入备注"
+              :maxlength="500"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

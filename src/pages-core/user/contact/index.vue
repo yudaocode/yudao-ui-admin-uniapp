@@ -1,3 +1,42 @@
+<script lang="ts" setup>
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+import { navigateBackPlus } from '@/utils'
+import { saveImageToAlbum, staticUrl } from '@/utils/download'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+
+const qrCodeUrl = ref(staticUrl('/static/qrcode.png')) // 客服二维码图片地址
+const servicePhone = ref('18818818818') // 客服电话号码
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages/user/index')
+}
+
+/** 拨打电话 */
+function handleCallPhone() {
+  uni.makePhoneCall({
+    phoneNumber: servicePhone.value,
+    fail: (_err) => {
+      toast.show('拨打失败')
+    },
+  })
+}
+
+/** 保存二维码图片 */
+async function handleSaveQRCode() {
+  await saveImageToAlbum(qrCodeUrl.value, 'weixin_qrcode.png')
+}
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -50,42 +89,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { navigateBackPlus } from '@/utils'
-import { saveImageToAlbum, staticUrl } from '@/utils/download'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-
-const qrCodeUrl = ref(staticUrl('/static/qrcode.png')) // 客服二维码图片地址
-const servicePhone = ref('18818818818') // 客服电话号码
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages/user/index')
-}
-
-/** 拨打电话 */
-function handleCallPhone() {
-  uni.makePhoneCall({
-    phoneNumber: servicePhone.value,
-    fail: (_err) => {
-      toast.show('拨打失败')
-    },
-  })
-}
-
-/** 保存二维码图片 */
-async function handleSaveQRCode() {
-  await saveImageToAlbum(qrCodeUrl.value, 'weixin_qrcode.png')
-}
-</script>

@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+import { validateResultLevels } from '@/pages-hrm/utils'
+import LevelForm from './level-form.vue'
+
+const props = withDefaults(defineProps<{
+  modelValue: ResultLevel[]
+  disabled?: boolean
+}>(), {
+  disabled: false,
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: ResultLevel[]]
+}>()
+
+const toast = useToast()
+const levelFormRef = ref<InstanceType<typeof LevelForm>>() // 等级表单
+const editingIndex = ref<number>() // 编辑中的等级下标
+const levels = computed(() => props.modelValue || [])
+
+/** 打开等级表单 */
+function openLevelForm(index?: number) {
+  editingIndex.value = index
+  levelFormRef.value?.open(index === undefined ? undefined : levels.value[index])
+}
+
+/** 确认等级 */
+function handleLevelConfirm(level: ResultLevel) {
+  const next = [...levels.value]
+  if (editingIndex.value === undefined) {
+    next.push(level)
+  } else {
+    next[editingIndex.value] = level
+  }
+  emit('update:modelValue', next)
+}
+
+/** 删除等级 */
+function removeLevel(index: number) {
+  emit(
+    'update:modelValue',
+    levels.value.filter((_, levelIndex) => levelIndex !== index),
+  )
+}
+
+/** 校验结果等级 */
+function validate() {
+  const message = validateResultLevels(levels.value)
+  if (message) {
+    toast.warning(message)
+    return false
+  }
+  return true
+}
+
+defineExpose({ validate })
+</script>
+
 <template>
   <view>
     <view class="mb-16rpx flex items-center justify-between px-24rpx">
@@ -59,64 +120,3 @@
     <LevelForm ref="levelFormRef" @confirm="handleLevelConfirm" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { validateResultLevels } from '@/pages-hrm/utils'
-import LevelForm from './level-form.vue'
-
-const props = withDefaults(defineProps<{
-  modelValue: ResultLevel[]
-  disabled?: boolean
-}>(), {
-  disabled: false,
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: ResultLevel[]]
-}>()
-
-const toast = useToast()
-const levelFormRef = ref<InstanceType<typeof LevelForm>>() // 等级表单
-const editingIndex = ref<number>() // 编辑中的等级下标
-const levels = computed(() => props.modelValue || [])
-
-/** 打开等级表单 */
-function openLevelForm(index?: number) {
-  editingIndex.value = index
-  levelFormRef.value?.open(index === undefined ? undefined : levels.value[index])
-}
-
-/** 确认等级 */
-function handleLevelConfirm(level: ResultLevel) {
-  const next = [...levels.value]
-  if (editingIndex.value === undefined) {
-    next.push(level)
-  } else {
-    next[editingIndex.value] = level
-  }
-  emit('update:modelValue', next)
-}
-
-/** 删除等级 */
-function removeLevel(index: number) {
-  emit(
-    'update:modelValue',
-    levels.value.filter((_, levelIndex) => levelIndex !== index),
-  )
-}
-
-/** 校验结果等级 */
-function validate() {
-  const message = validateResultLevels(levels.value)
-  if (message) {
-    toast.warning(message)
-    return false
-  }
-  return true
-}
-
-defineExpose({ validate })
-</script>

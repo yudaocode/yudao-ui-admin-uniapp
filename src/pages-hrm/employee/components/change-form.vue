@@ -1,117 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
-    <view class="px-32rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx text-26rpx text-[#666]">
-        <view>员工：{{ employee?.name }}</view>
-        <view class="mt-8rpx">
-          岗位：{{ employee?.postName }}
-        </view>
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <yd-form-picker
-            v-model="formData.reason"
-            label="异动原因"
-            label-width="200rpx"
-            prop="reason"
-            :columns="reasonColumns"
-            placeholder="请选择异动原因"
-          />
-          <wd-form-item title="生效日期" title-width="200rpx" prop="effectTime" center>
-            <view class="w-full" @click="effectTimeVisible = true">
-              <wd-input
-                :model-value="formatDate(formData.effectTime)"
-                readonly
-                align-right
-                placeholder="请选择"
-              />
-            </view>
-          </wd-form-item>
-          <wd-datetime-picker
-            v-model="formData.effectTime"
-            v-model:visible="effectTimeVisible"
-            type="date"
-            title="生效日期"
-          />
-          <wd-form-item
-            v-if="showProbation"
-            title="试用期（月）"
-            title-width="200rpx"
-            prop="probation"
-          >
-            <wd-input-number
-              v-model="formData.probation"
-              allow-null
-              :min="0"
-              :max="6"
-              :precision="0"
-            />
-          </wd-form-item>
-          <DeptFormPicker
-            v-model="formData.newDeptId"
-            label="新部门"
-            label-width="200rpx"
-            prop="newDeptId"
-            placeholder="请选择新部门"
-          />
-          <wd-form-item title="新岗位" title-width="200rpx" prop="newPostName">
-            <wd-input
-              v-model="formData.newPostName"
-              clearable
-              :placeholder="optionalPlaceholder"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <wd-form-item title="新岗位职级" title-width="200rpx" prop="newPostLevel">
-            <wd-input
-              v-model="formData.newPostLevel"
-              clearable
-              :placeholder="optionalPlaceholder"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <EmployeeFormPicker
-            v-model="formData.newLeaderEmployeeId"
-            label="新直属上级"
-            label-width="200rpx"
-            prop="newLeaderEmployeeId"
-            :placeholder="optionalPlaceholder"
-            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-            :disabled-ids="employee?.id ? [employee.id] : []"
-          />
-          <wd-form-item title="新工作地点" title-width="200rpx" prop="newWorkAddress">
-            <wd-input
-              v-model="formData.newWorkAddress"
-              clearable
-              :placeholder="optionalPlaceholder"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="200rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              placeholder="请输入备注"
-              :maxlength="500"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { EmployeeTransferReq, HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
@@ -238,3 +124,117 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
+    <view class="px-32rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx text-26rpx text-[#666]">
+        <view>员工：{{ employee?.name }}</view>
+        <view class="mt-8rpx">
+          岗位：{{ employee?.postName }}
+        </view>
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker
+            v-model="formData.reason"
+            label="异动原因"
+            label-width="200rpx"
+            prop="reason"
+            :columns="reasonColumns"
+            placeholder="请选择异动原因"
+          />
+          <wd-form-item title="生效日期" title-width="200rpx" prop="effectTime" center>
+            <view class="w-full" @click="effectTimeVisible = true">
+              <wd-input
+                :model-value="formatDate(formData.effectTime)"
+                readonly
+                align-right
+                placeholder="请选择"
+              />
+            </view>
+          </wd-form-item>
+          <wd-datetime-picker
+            v-model="formData.effectTime"
+            v-model:visible="effectTimeVisible"
+            type="date"
+            title="生效日期"
+          />
+          <wd-form-item
+            v-if="showProbation"
+            title="试用期（月）"
+            title-width="200rpx"
+            prop="probation"
+          >
+            <wd-input-number
+              v-model="formData.probation"
+              allow-null
+              :min="0"
+              :max="6"
+              :precision="0"
+            />
+          </wd-form-item>
+          <DeptFormPicker
+            v-model="formData.newDeptId"
+            label="新部门"
+            label-width="200rpx"
+            prop="newDeptId"
+            placeholder="请选择新部门"
+          />
+          <wd-form-item title="新岗位" title-width="200rpx" prop="newPostName">
+            <wd-input
+              v-model="formData.newPostName"
+              clearable
+              :placeholder="optionalPlaceholder"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <wd-form-item title="新岗位职级" title-width="200rpx" prop="newPostLevel">
+            <wd-input
+              v-model="formData.newPostLevel"
+              clearable
+              :placeholder="optionalPlaceholder"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <EmployeeFormPicker
+            v-model="formData.newLeaderEmployeeId"
+            label="新直属上级"
+            label-width="200rpx"
+            prop="newLeaderEmployeeId"
+            :placeholder="optionalPlaceholder"
+            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+            :disabled-ids="employee?.id ? [employee.id] : []"
+          />
+          <wd-form-item title="新工作地点" title-width="200rpx" prop="newWorkAddress">
+            <wd-input
+              v-model="formData.newWorkAddress"
+              clearable
+              :placeholder="optionalPlaceholder"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="200rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              placeholder="请输入备注"
+              :maxlength="500"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

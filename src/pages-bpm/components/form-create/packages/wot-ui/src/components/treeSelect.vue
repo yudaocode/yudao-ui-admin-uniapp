@@ -1,29 +1,3 @@
-<template>
-  <view class="fc-tree-select">
-    <yd-tree-select
-      :model-value="modelValue"
-      :data="treeOptions"
-      :props="treeProps"
-      :label="rule.title"
-      :label-width="treeLabelWidth"
-      :prop="rule.field"
-      :placeholder="placeholder"
-      :title="rule.title || '请选择'"
-      :disabled="disabled"
-      :check-strictly="checkStrictly"
-      :show-checkbox="isMultiple"
-      :multiple="isMultiple"
-      :filterable="isMultiple"
-      @update:model-value="handleUpdate"
-      @change="handleChange"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-      @open="emit('open')"
-      @close="emit('close')"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
@@ -95,3 +69,29 @@ function getFieldNames() {
   }
 }
 </script>
+
+<template>
+  <view class="fc-tree-select">
+    <yd-tree-select
+      :model-value="modelValue"
+      :data="treeOptions"
+      :props="treeProps"
+      :label="rule.title"
+      :label-width="treeLabelWidth"
+      :prop="rule.field"
+      :placeholder="placeholder"
+      :title="rule.title || '请选择'"
+      :disabled="disabled"
+      :check-strictly="checkStrictly"
+      :show-checkbox="isMultiple"
+      :multiple="isMultiple"
+      :filterable="isMultiple"
+      @update:model-value="handleUpdate"
+      @change="handleChange"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+      @open="emit('open')"
+      @close="emit('close')"
+    />
+  </view>
+</template>

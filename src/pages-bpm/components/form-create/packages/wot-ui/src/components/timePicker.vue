@@ -1,25 +1,3 @@
-<template>
-  <view class="fc-time-picker">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      is-link
-      @click="open"
-    />
-    <wd-datetime-picker
-      v-model:visible="visible"
-      :model-value="pickerValue"
-      type="time"
-      :title="placeholder"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, ref, watch } from 'vue'
@@ -77,3 +55,25 @@ function normalizeTimeValue(value: any) {
   return String(value)
 }
 </script>
+
+<template>
+  <view class="fc-time-picker">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      is-link
+      @click="open"
+    />
+    <wd-datetime-picker
+      v-model:visible="visible"
+      :model-value="pickerValue"
+      type="time"
+      :title="placeholder"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

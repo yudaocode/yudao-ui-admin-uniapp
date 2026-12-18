@@ -1,10 +1,3 @@
-<template>
-  <!-- 上传文件并登记云盘节点 -->
-  <wd-button type="primary" :loading="uploadLoading" @click="handleChoose">
-    上传文件
-  </wd-button>
-</template>
-
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -74,3 +67,10 @@ async function handleUpload(filePath: string, name: string, size?: number) {
   }
 }
 </script>
+
+<template>
+  <!-- 上传文件并登记云盘节点 -->
+  <wd-button type="primary" :loading="uploadLoading" @click="handleChoose">
+    上传文件
+  </wd-button>
+</template>

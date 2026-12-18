@@ -1,87 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          任务标题
-        </view>
-        <wd-input
-          v-model="formData.title"
-          placeholder="请输入任务标题"
-          clearable
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          任务类型
-        </view>
-        <yd-search-picker
-          v-model="formData.type"
-          :columns="getIntDictOptions(DICT_TYPE.OA_TASK_TYPE)"
-          all-option
-          all-label="全部类型"
-          placeholder="请选择任务类型"
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          任务状态
-        </view>
-        <yd-search-picker
-          v-model="formData.status"
-          :columns="getIntDictOptions(DICT_TYPE.OA_TASK_STATUS)"
-          all-option
-          all-label="全部状态"
-          placeholder="请选择任务状态"
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          取消状态
-        </view>
-        <yd-search-picker
-          v-model="formData.canceled"
-          :columns="canceledOptions"
-          all-option
-          all-label="全部"
-          placeholder="请选择取消状态"
-        />
-      </view>
-      <view v-if="showPublisher" class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          发布人
-        </view>
-        <UserSearchPicker
-          v-model="formData.publisherUserId"
-          placeholder="请选择发布人"
-          @change="publisherName = $event?.nickname"
-        />
-      </view>
-      <yd-search-date-range v-model="formData.publishTime" label="发布时间" />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { OaTaskPageReqVO } from '@/api/oa/task'
 import { computed, reactive, ref } from 'vue'
@@ -166,3 +82,87 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          任务标题
+        </view>
+        <wd-input
+          v-model="formData.title"
+          placeholder="请输入任务标题"
+          clearable
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          任务类型
+        </view>
+        <yd-search-picker
+          v-model="formData.type"
+          :columns="getIntDictOptions(DICT_TYPE.OA_TASK_TYPE)"
+          all-option
+          all-label="全部类型"
+          placeholder="请选择任务类型"
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          任务状态
+        </view>
+        <yd-search-picker
+          v-model="formData.status"
+          :columns="getIntDictOptions(DICT_TYPE.OA_TASK_STATUS)"
+          all-option
+          all-label="全部状态"
+          placeholder="请选择任务状态"
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          取消状态
+        </view>
+        <yd-search-picker
+          v-model="formData.canceled"
+          :columns="canceledOptions"
+          all-option
+          all-label="全部"
+          placeholder="请选择取消状态"
+        />
+      </view>
+      <view v-if="showPublisher" class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          发布人
+        </view>
+        <UserSearchPicker
+          v-model="formData.publisherUserId"
+          placeholder="请选择发布人"
+          @change="publisherName = $event?.nickname"
+        />
+      </view>
+      <yd-search-date-range v-model="formData.publishTime" label="发布时间" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

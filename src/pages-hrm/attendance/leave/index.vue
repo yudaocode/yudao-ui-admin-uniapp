@@ -1,3 +1,72 @@
+<script lang="ts" setup>
+import type { HrmAttendanceLeavePageReqVO, HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import { ref } from 'vue'
+import { getAttendanceLeavePage } from '@/api/hrm/attendance/leave'
+import { getAttendanceMonthRange } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<HrmAttendanceLeaveRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmAttendanceLeaveRespVO>>()
+const queryParams = ref<HrmAttendanceLeavePageReqVO>({
+  startTime: getAttendanceMonthRange(),
+}) // 查询参数；默认当前月
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAttendanceLeavePage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: HrmAttendanceLeavePageReqVO) {
+  queryParams.value = {
+    startTime: getAttendanceMonthRange(),
+    ...data,
+  }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery({ startTime: getAttendanceMonthRange() })
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmAttendanceLeaveRespVO) {
+  uni.navigateTo({
+    url: `/pages-hrm/attendance/leave/detail/index?id=${item.id}`,
+  })
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
@@ -75,72 +144,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmAttendanceLeavePageReqVO, HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
-import { ref } from 'vue'
-import { getAttendanceLeavePage } from '@/api/hrm/attendance/leave'
-import { getAttendanceMonthRange } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<HrmAttendanceLeaveRespVO[]>([])
-const pagingRef = ref<ZPagingRef<HrmAttendanceLeaveRespVO>>()
-const queryParams = ref<HrmAttendanceLeavePageReqVO>({
-  startTime: getAttendanceMonthRange(),
-}) // 查询参数；默认当前月
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载分页数据 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAttendanceLeavePage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: HrmAttendanceLeavePageReqVO) {
-  queryParams.value = {
-    startTime: getAttendanceMonthRange(),
-    ...data,
-  }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery({ startTime: getAttendanceMonthRange() })
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: HrmAttendanceLeaveRespVO) {
-  uni.navigateTo({
-    url: `/pages-hrm/attendance/leave/detail/index?id=${item.id}`,
-  })
-}
-</script>

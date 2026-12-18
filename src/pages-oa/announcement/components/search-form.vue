@@ -1,66 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          公告标题
-        </view>
-        <wd-input
-          v-model="formData.title"
-          placeholder="请输入公告标题"
-          clearable
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          公告类型
-        </view>
-        <yd-search-picker
-          v-model="formData.type"
-          :columns="getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE)"
-          all-option
-          all-label="全部类型"
-          placeholder="请选择公告类型"
-        />
-      </view>
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          优先级
-        </view>
-        <yd-search-picker
-          v-model="formData.priority"
-          :columns="getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
-          all-option
-          all-label="全部优先级"
-          placeholder="请选择优先级"
-        />
-      </view>
-      <yd-search-picker v-if="showReadStatus" v-model="formData.readStatus" label="阅读状态" :columns="readStatusOptions" all-option />
-      <yd-search-date-range v-model="formData.createTime" label="发布时间" />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { OaAnnouncementPageReqVO } from '@/api/oa/announcement'
 import { computed, reactive, ref } from 'vue'
@@ -134,3 +71,66 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          公告标题
+        </view>
+        <wd-input
+          v-model="formData.title"
+          placeholder="请输入公告标题"
+          clearable
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          公告类型
+        </view>
+        <yd-search-picker
+          v-model="formData.type"
+          :columns="getIntDictOptions(DICT_TYPE.OA_ANNOUNCEMENT_TYPE)"
+          all-option
+          all-label="全部类型"
+          placeholder="请选择公告类型"
+        />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          优先级
+        </view>
+        <yd-search-picker
+          v-model="formData.priority"
+          :columns="getIntDictOptions(DICT_TYPE.OA_PRIORITY)"
+          all-option
+          all-label="全部优先级"
+          placeholder="请选择优先级"
+        />
+      </view>
+      <yd-search-picker v-if="showReadStatus" v-model="formData.readStatus" label="阅读状态" :columns="readStatusOptions" all-option />
+      <yd-search-date-range v-model="formData.createTime" label="发布时间" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

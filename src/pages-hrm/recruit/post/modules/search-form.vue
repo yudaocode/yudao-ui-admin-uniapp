@@ -1,3 +1,78 @@
+<script lang="ts" setup>
+import type { HrmRecruitPostPageReqVO } from '@/api/hrm/recruit/post'
+import type { AreaNodeRespVO } from '@/api/system/area'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { getAreaTree } from '@/api/system/area'
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE, HrmEmployeeEntryStatus } from '@/utils/constants'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
+import EmployeeSearchPicker from '@/pages-hrm/employee/components/employee-search-picker.vue'
+
+const emit = defineEmits<{
+  search: [data: HrmRecruitPostPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const areaTree = ref<AreaNodeRespVO[]>([])
+const formData = reactive({
+  postName: undefined as string | undefined,
+  jobNature: undefined as number | undefined,
+  areaId: undefined as number | undefined,
+  deptId: undefined as number | undefined,
+  ownerEmployeeId: undefined as number | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.postName) {
+    conditions.push(`职位:${formData.postName}`)
+  }
+  if (formData.jobNature !== undefined) {
+    conditions.push(`性质:${getDictLabel(DICT_TYPE.HRM_RECRUIT_JOB_NATURE, formData.jobNature)}`)
+  }
+  if (formData.areaId !== undefined) {
+    conditions.push('城市已选')
+  }
+  if (formData.deptId !== undefined) {
+    conditions.push('部门已选')
+  }
+  if (formData.ownerEmployeeId !== undefined) {
+    conditions.push('负责人已选')
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索招聘职位'
+})
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    postName: formData.postName || undefined,
+    jobNature: formData.jobNature,
+    areaId: formData.areaId,
+    deptId: formData.deptId,
+    ownerEmployeeId: formData.ownerEmployeeId,
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.postName = undefined
+  formData.jobNature = undefined
+  formData.areaId = undefined
+  formData.deptId = undefined
+  formData.ownerEmployeeId = undefined
+  visible.value = false
+  emit('reset')
+}
+
+/** 初始化 */
+onMounted(async () => {
+  areaTree.value = await getAreaTree()
+})
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -75,78 +150,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { HrmRecruitPostPageReqVO } from '@/api/hrm/recruit/post'
-import type { AreaNodeRespVO } from '@/api/system/area'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { getAreaTree } from '@/api/system/area'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE, HrmEmployeeEntryStatus } from '@/utils/constants'
-import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
-import EmployeeSearchPicker from '@/pages-hrm/employee/components/employee-search-picker.vue'
-
-const emit = defineEmits<{
-  search: [data: HrmRecruitPostPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false)
-const areaTree = ref<AreaNodeRespVO[]>([])
-const formData = reactive({
-  postName: undefined as string | undefined,
-  jobNature: undefined as number | undefined,
-  areaId: undefined as number | undefined,
-  deptId: undefined as number | undefined,
-  ownerEmployeeId: undefined as number | undefined,
-})
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.postName) {
-    conditions.push(`职位:${formData.postName}`)
-  }
-  if (formData.jobNature !== undefined) {
-    conditions.push(`性质:${getDictLabel(DICT_TYPE.HRM_RECRUIT_JOB_NATURE, formData.jobNature)}`)
-  }
-  if (formData.areaId !== undefined) {
-    conditions.push('城市已选')
-  }
-  if (formData.deptId !== undefined) {
-    conditions.push('部门已选')
-  }
-  if (formData.ownerEmployeeId !== undefined) {
-    conditions.push('负责人已选')
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索招聘职位'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    postName: formData.postName || undefined,
-    jobNature: formData.jobNature,
-    areaId: formData.areaId,
-    deptId: formData.deptId,
-    ownerEmployeeId: formData.ownerEmployeeId,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.postName = undefined
-  formData.jobNature = undefined
-  formData.areaId = undefined
-  formData.deptId = undefined
-  formData.ownerEmployeeId = undefined
-  visible.value = false
-  emit('reset')
-}
-
-/** 初始化 */
-onMounted(async () => {
-  areaTree.value = await getAreaTree()
-})
-</script>

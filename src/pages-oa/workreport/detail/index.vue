@@ -1,3 +1,149 @@
+<script lang="ts" setup>
+import type { OaWorkReportRespVO } from '@/api/oa/workreport'
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import {
+  cancelWorkReport,
+  deleteWorkReport,
+  getWorkReport,
+  submitWorkReport,
+} from '@/api/oa/workreport'
+import { useAccess } from '@/hooks/useAccess'
+import { useUserStore } from '@/store/user'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const userStore = useUserStore()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaWorkReportRespVO>()
+const deleting = ref(false) // 删除状态
+const submitting = ref(false) // 提交状态
+const isDraft = computed(() => detailData.value?.status === OA_WORK_REPORT_STATUS.DRAFT) // 草稿状态
+const isOwner = computed(() => detailData.value?.userId === userStore.userInfo.userId) // 当前用户是否汇报人
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载汇报详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id || deleting.value) return
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getWorkReport(id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑汇报 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) return
+  uni.navigateTo({
+    url: `/pages-oa/workreport/form/index?id=${id}`,
+  })
+}
+
+/** 删除汇报 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该汇报吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteWorkReport(id)
+    toast.success('删除成功')
+    uni.$emit('oa:work-report:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 提交汇报 */
+async function handleSubmit() {
+  const id = parseId(props.id)
+  if (!id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要提交该汇报吗？提交后不可编辑。',
+    })
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await submitWorkReport(id)
+    toast.success('提交成功')
+    uni.$emit('oa:work-report:reload')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 取消提交汇报 */
+async function handleCancel() {
+  const id = parseId(props.id)
+  if (!id) return
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要取消提交该汇报吗？取消后回到草稿状态。',
+    })
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await cancelWorkReport(id)
+    toast.success('取消成功')
+    uni.$emit('oa:work-report:reload')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:work-report:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:work-report:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -146,149 +292,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaWorkReportRespVO } from '@/api/oa/workreport'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  cancelWorkReport,
-  deleteWorkReport,
-  getWorkReport,
-  submitWorkReport,
-} from '@/api/oa/workreport'
-import { useAccess } from '@/hooks/useAccess'
-import { useUserStore } from '@/store/user'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, OA_WORK_REPORT_STATUS, OA_WORK_REPORT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { parseId } from '@/utils/id'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const userStore = useUserStore()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaWorkReportRespVO>()
-const deleting = ref(false) // 删除状态
-const submitting = ref(false) // 提交状态
-const isDraft = computed(() => detailData.value?.status === OA_WORK_REPORT_STATUS.DRAFT) // 草稿状态
-const isOwner = computed(() => detailData.value?.userId === userStore.userInfo.userId) // 当前用户是否汇报人
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载汇报详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id || deleting.value) return
-  try {
-    toast.loading('加载中...')
-    detailData.value = await getWorkReport(id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑汇报 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/workreport/form/index?id=${id}`,
-  })
-}
-
-/** 删除汇报 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该汇报吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteWorkReport(id)
-    toast.success('删除成功')
-    uni.$emit('oa:work-report:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 提交汇报 */
-async function handleSubmit() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要提交该汇报吗？提交后不可编辑。',
-    })
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await submitWorkReport(id)
-    toast.success('提交成功')
-    uni.$emit('oa:work-report:reload')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 取消提交汇报 */
-async function handleCancel() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要取消提交该汇报吗？取消后回到草稿状态。',
-    })
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await cancelWorkReport(id)
-    toast.success('取消成功')
-    uni.$emit('oa:work-report:reload')
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:work-report:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:work-report:reload', getDetail)
-})
-</script>

@@ -1,46 +1,3 @@
-<template>
-  <view>
-    <wd-cell-group border title="结果设置">
-      <yd-form-picker
-        v-model="model.resultTemplateId"
-        label="结果模板"
-        label-width="200rpx"
-        prop="resultTemplateId"
-        :columns="resultTemplateColumns"
-        placeholder="请选择结果模板"
-        :disabled="disabled"
-        @confirm="handleResultTemplateChange"
-      />
-      <wd-cell title="结果等级" :value="resultLevelText" />
-      <wd-form-item title="同步薪资" title-width="200rpx" prop="syncToSalary">
-        <wd-switch v-model="model.syncToSalary" :disabled="disabled" />
-      </wd-form-item>
-      <wd-form-item
-        v-if="model.syncToSalary"
-        title="计薪月份"
-        title-width="200rpx"
-        prop="paidForMonth"
-      >
-        <view
-          class="min-h-72rpx flex items-center justify-end text-28rpx"
-          :class="model.paidForMonth ? 'text-[#333]' : 'text-[#999]'"
-          @click="!disabled && (paidMonthVisible = true)"
-        >
-          {{ model.paidForMonth || '请选择计薪月份' }}
-        </view>
-      </wd-form-item>
-    </wd-cell-group>
-
-    <wd-datetime-picker
-      v-model="paidMonthPickerValue"
-      v-model:visible="paidMonthVisible"
-      type="year-month"
-      title="请选择计薪月份"
-      @confirm="handlePaidMonthConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
@@ -87,3 +44,46 @@ function handlePaidMonthConfirm({ value }: { value: number | string }) {
   model.value.paidForMonth = dayjs(value).format('YYYY-MM')
 }
 </script>
+
+<template>
+  <view>
+    <wd-cell-group border title="结果设置">
+      <yd-form-picker
+        v-model="model.resultTemplateId"
+        label="结果模板"
+        label-width="200rpx"
+        prop="resultTemplateId"
+        :columns="resultTemplateColumns"
+        placeholder="请选择结果模板"
+        :disabled="disabled"
+        @confirm="handleResultTemplateChange"
+      />
+      <wd-cell title="结果等级" :value="resultLevelText" />
+      <wd-form-item title="同步薪资" title-width="200rpx" prop="syncToSalary">
+        <wd-switch v-model="model.syncToSalary" :disabled="disabled" />
+      </wd-form-item>
+      <wd-form-item
+        v-if="model.syncToSalary"
+        title="计薪月份"
+        title-width="200rpx"
+        prop="paidForMonth"
+      >
+        <view
+          class="min-h-72rpx flex items-center justify-end text-28rpx"
+          :class="model.paidForMonth ? 'text-[#333]' : 'text-[#999]'"
+          @click="!disabled && (paidMonthVisible = true)"
+        >
+          {{ model.paidForMonth || '请选择计薪月份' }}
+        </view>
+      </wd-form-item>
+    </wd-cell-group>
+
+    <wd-datetime-picker
+      v-model="paidMonthPickerValue"
+      v-model:visible="paidMonthVisible"
+      type="year-month"
+      title="请选择计薪月份"
+      @confirm="handlePaidMonthConfirm"
+    />
+  </view>
+</template>

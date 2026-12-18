@@ -1,28 +1,3 @@
-<template>
-  <EmployeePicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :type="type"
-    :title="label || placeholder"
-    :disabled="disabled"
-    :entry-status="entryStatus"
-    :disabled-ids="disabledIds"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  >
-    <template #default="{ value }">
-      <wd-form-item
-        :title="label"
-        :title-width="labelWidth"
-        :prop="prop || undefined"
-        :is-link="!disabled"
-        :value="value"
-        :placeholder="placeholder"
-      />
-    </template>
-  </EmployeePicker>
-</template>
-
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { ref } from 'vue'
@@ -73,3 +48,28 @@ function format(value?: number | number[]) {
 /** format 供父组件获取选项的显示文本 */
 defineExpose({ format, open: () => pickerRef.value?.open() })
 </script>
+
+<template>
+  <EmployeePicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :type="type"
+    :title="label || placeholder"
+    :disabled="disabled"
+    :entry-status="entryStatus"
+    :disabled-ids="disabledIds"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  >
+    <template #default="{ value }">
+      <wd-form-item
+        :title="label"
+        :title-width="labelWidth"
+        :prop="prop || undefined"
+        :is-link="!disabled"
+        :value="value"
+        :placeholder="placeholder"
+      />
+    </template>
+  </EmployeePicker>
+</template>

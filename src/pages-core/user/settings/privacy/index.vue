@@ -1,3 +1,19 @@
+<script lang="ts" setup>
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -141,19 +157,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-</script>

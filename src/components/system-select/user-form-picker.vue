@@ -1,29 +1,3 @@
-<template>
-  <UserPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :type="type"
-    :title="label || placeholder"
-    :disabled="disabled"
-    :hide-ids="hideIds"
-    :disabled-ids="disabledIds"
-    :disabled-text="disabledText"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  >
-    <template #default="{ value }">
-      <wd-form-item
-        :title="label"
-        :title-width="labelWidth"
-        :prop="prop || undefined"
-        :is-link="!disabled"
-        :value="value"
-        :placeholder="placeholder"
-      />
-    </template>
-  </UserPicker>
-</template>
-
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { ref } from 'vue'
@@ -77,3 +51,29 @@ function format(value?: number | number[]) {
 /** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <UserPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :type="type"
+    :title="label || placeholder"
+    :disabled="disabled"
+    :hide-ids="hideIds"
+    :disabled-ids="disabledIds"
+    :disabled-text="disabledText"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  >
+    <template #default="{ value }">
+      <wd-form-item
+        :title="label"
+        :title-width="labelWidth"
+        :prop="prop || undefined"
+        :is-link="!disabled"
+        :value="value"
+        :placeholder="placeholder"
+      />
+    </template>
+  </UserPicker>
+</template>

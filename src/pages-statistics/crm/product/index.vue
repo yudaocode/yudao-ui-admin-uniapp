@@ -1,81 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="产品分析"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 统计分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
-        <wd-tab v-for="section in sections" :key="section.title" :title="section.title" />
-      </wd-tabs>
-    </view>
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 筛选条件 -->
-        <view class="mb-24rpx rounded-12rpx bg-white p-8rpx shadow-sm">
-          <wd-form-item title="开始日期" title-width="160rpx" is-link :value="formatDate(filters.startTime)" placeholder="请选择开始日期" @click="startVisible = true" />
-          <wd-datetime-picker v-model="filters.startTime" v-model:visible="startVisible" title="请选择开始日期" type="date" @confirm="loadData" />
-          <wd-form-item title="结束日期" title-width="160rpx" is-link :value="formatDate(filters.endTime)" placeholder="请选择结束日期" @click="endVisible = true" />
-          <wd-datetime-picker v-model="filters.endTime" v-model:visible="endVisible" title="请选择结束日期" type="date" @confirm="loadData" />
-          <DeptFormPicker
-            ref="deptPickerRef"
-            v-model="filters.deptId"
-            label="归属部门"
-            label-width="160rpx"
-            placeholder="请选择归属部门"
-            @change="handleDeptChange"
-          />
-          <UserFormPicker
-            ref="userPickerRef"
-            v-model="filters.userId"
-            label="员工"
-            label-width="160rpx"
-            placeholder="请选择员工"
-            @confirm="loadData"
-          />
-          <yd-tree-select
-            v-model="filters.categoryId"
-            label="产品分类"
-            label-width="160rpx"
-            filterable
-            :data="categoryTree"
-            :props="{ value: 'id', label: 'name', children: 'children' }"
-            placeholder="请选择产品分类"
-            @change="loadData"
-          />
-          <yd-search-picker
-            v-model="filters.productId"
-            label="产品"
-            :columns="productList"
-            label-key="name"
-            value-key="id"
-            placeholder="请选择产品"
-            @update:model-value="loadData"
-          />
-        </view>
-
-        <!-- 统计周期与刷新 -->
-        <view class="mb-24rpx flex items-center justify-between">
-          <view class="text-26rpx text-[#999]">
-            {{ periodText }}
-          </view>
-          <wd-button size="small" type="primary" variant="plain" :loading="!!loadingMap[activeSection.title]" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-
-        <!-- 统计列表 -->
-        <StatisticsCard :section="activeSection" :rows="sectionData[activeSection.title] || []" />
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { CrmProductRespVO } from '@/api/crm/product'
 import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
@@ -220,3 +142,81 @@ onMounted(async () => {
   await loadData()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="产品分析"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 统计分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
+        <wd-tab v-for="section in sections" :key="section.title" :title="section.title" />
+      </wd-tabs>
+    </view>
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 筛选条件 -->
+        <view class="mb-24rpx rounded-12rpx bg-white p-8rpx shadow-sm">
+          <wd-form-item title="开始日期" title-width="160rpx" is-link :value="formatDate(filters.startTime)" placeholder="请选择开始日期" @click="startVisible = true" />
+          <wd-datetime-picker v-model="filters.startTime" v-model:visible="startVisible" title="请选择开始日期" type="date" @confirm="loadData" />
+          <wd-form-item title="结束日期" title-width="160rpx" is-link :value="formatDate(filters.endTime)" placeholder="请选择结束日期" @click="endVisible = true" />
+          <wd-datetime-picker v-model="filters.endTime" v-model:visible="endVisible" title="请选择结束日期" type="date" @confirm="loadData" />
+          <DeptFormPicker
+            ref="deptPickerRef"
+            v-model="filters.deptId"
+            label="归属部门"
+            label-width="160rpx"
+            placeholder="请选择归属部门"
+            @change="handleDeptChange"
+          />
+          <UserFormPicker
+            ref="userPickerRef"
+            v-model="filters.userId"
+            label="员工"
+            label-width="160rpx"
+            placeholder="请选择员工"
+            @confirm="loadData"
+          />
+          <yd-tree-select
+            v-model="filters.categoryId"
+            label="产品分类"
+            label-width="160rpx"
+            filterable
+            :data="categoryTree"
+            :props="{ value: 'id', label: 'name', children: 'children' }"
+            placeholder="请选择产品分类"
+            @change="loadData"
+          />
+          <yd-search-picker
+            v-model="filters.productId"
+            label="产品"
+            :columns="productList"
+            label-key="name"
+            value-key="id"
+            placeholder="请选择产品"
+            @update:model-value="loadData"
+          />
+        </view>
+
+        <!-- 统计周期与刷新 -->
+        <view class="mb-24rpx flex items-center justify-between">
+          <view class="text-26rpx text-[#999]">
+            {{ periodText }}
+          </view>
+          <wd-button size="small" type="primary" variant="plain" :loading="!!loadingMap[activeSection.title]" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+
+        <!-- 统计列表 -->
+        <StatisticsCard :section="activeSection" :rows="sectionData[activeSection.title] || []" />
+      </view>
+    </scroll-view>
+  </view>
+</template>

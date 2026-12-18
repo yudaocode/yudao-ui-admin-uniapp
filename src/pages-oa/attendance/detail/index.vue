@@ -1,79 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="考勤详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <wd-cell-group border>
-      <wd-cell title="成员" :value="detailData?.userName" />
-      <wd-cell title="部门" :value="detailData?.deptName" />
-      <wd-cell title="考勤类型">
-        <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="detailData.type" />
-      </wd-cell>
-      <wd-cell title="考勤状态">
-        <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="detailData.status" />
-      </wd-cell>
-      <wd-cell title="考勤时间" :value="formatDateTime(detailData?.attendanceTime)" />
-      <wd-cell title="考勤IP" :value="detailData?.attendanceIp" />
-      <wd-cell title="备注" :value="detailData?.remark" />
-      <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
-    </wd-cell-group>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['oa:attendance:update'])"
-          class="flex-1" type="warning" @click="handleOpenEdit"
-        >
-          修改状态
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['oa:attendance:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 修改状态弹窗：状态选项按考勤类型限定，上班仅正常/迟到，下班仅正常/早退 -->
-    <wd-popup
-      v-model="editVisible"
-      position="bottom"
-      root-portal
-      custom-style="border-radius: 24rpx 24rpx 0 0;"
-      @close="editVisible = false"
-    >
-      <view class="p-24rpx">
-        <view class="mb-16rpx text-32rpx text-[#333] font-semibold">
-          修改考勤状态
-        </view>
-        <yd-form-picker v-model="editStatus" label="考勤状态" :columns="statusOptions" />
-        <wd-textarea
-          v-model="editRemark"
-          :maxlength="500"
-          show-word-limit
-          placeholder="请输入备注"
-        />
-        <wd-button
-          class="mt-24rpx"
-          type="primary"
-          block
-          :loading="updating"
-          @click="handleSubmitEdit"
-        >
-          保存
-        </wd-button>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { Attendance } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
@@ -199,3 +123,79 @@ onUnload(() => {
   uni.$off('oa:attendance:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="考勤详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <wd-cell-group border>
+      <wd-cell title="成员" :value="detailData?.userName" />
+      <wd-cell title="部门" :value="detailData?.deptName" />
+      <wd-cell title="考勤类型">
+        <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="detailData.type" />
+      </wd-cell>
+      <wd-cell title="考勤状态">
+        <dict-tag v-if="detailData" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="detailData.status" />
+      </wd-cell>
+      <wd-cell title="考勤时间" :value="formatDateTime(detailData?.attendanceTime)" />
+      <wd-cell title="考勤IP" :value="detailData?.attendanceIp" />
+      <wd-cell title="备注" :value="detailData?.remark" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+    </wd-cell-group>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['oa:attendance:update'])"
+          class="flex-1" type="warning" @click="handleOpenEdit"
+        >
+          修改状态
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['oa:attendance:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 修改状态弹窗：状态选项按考勤类型限定，上班仅正常/迟到，下班仅正常/早退 -->
+    <wd-popup
+      v-model="editVisible"
+      position="bottom"
+      root-portal
+      custom-style="border-radius: 24rpx 24rpx 0 0;"
+      @close="editVisible = false"
+    >
+      <view class="p-24rpx">
+        <view class="mb-16rpx text-32rpx text-[#333] font-semibold">
+          修改考勤状态
+        </view>
+        <yd-form-picker v-model="editStatus" label="考勤状态" :columns="statusOptions" />
+        <wd-textarea
+          v-model="editRemark"
+          :maxlength="500"
+          show-word-limit
+          placeholder="请输入备注"
+        />
+        <wd-button
+          class="mt-24rpx"
+          type="primary"
+          block
+          :loading="updating"
+          @click="handleSubmitEdit"
+        >
+          保存
+        </wd-button>
+      </view>
+    </wd-popup>
+  </view>
+</template>

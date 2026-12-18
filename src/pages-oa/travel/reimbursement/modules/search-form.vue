@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import type { OaTravelReimbursementPageReqVO } from '@/api/oa/travel/reimbursement'
+import { reactive, ref } from 'vue'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: OaTravelReimbursementPageReqVO]
+  reset: []
+}>()
+
+const statusOptions = [
+  { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
+  ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(item => item.value !== BpmProcessInstanceStatus.NOT_START),
+] // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
+const visible = ref(false)
+const payStatusOptions = [
+  { label: '已支付', value: true },
+  { label: '未支付', value: false },
+] // 支付状态选项：true 已支付 false 未支付
+const formData = reactive({
+  no: undefined as string | undefined,
+  status: undefined as number | undefined,
+  payStatus: undefined as boolean | undefined,
+  deptId: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    no: formData.no || undefined,
+    status: formData.status,
+    payStatus: formData.payStatus,
+    deptId: formData.deptId,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.no = undefined
+  formData.status = undefined
+  formData.payStatus = undefined
+  formData.deptId = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -65,58 +120,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { OaTravelReimbursementPageReqVO } from '@/api/oa/travel/reimbursement'
-import { reactive, ref } from 'vue'
-import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: OaTravelReimbursementPageReqVO]
-  reset: []
-}>()
-
-const statusOptions = [
-  { label: '未提交', value: BpmProcessInstanceStatus.NOT_START },
-  ...getIntDictOptions(DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS).filter(item => item.value !== BpmProcessInstanceStatus.NOT_START),
-] // 审批状态选项：补「未提交」承接草稿（status=-1），字典仅含审批中及以后
-const visible = ref(false)
-const payStatusOptions = [
-  { label: '已支付', value: true },
-  { label: '未支付', value: false },
-] // 支付状态选项：true 已支付 false 未支付
-const formData = reactive({
-  no: undefined as string | undefined,
-  status: undefined as number | undefined,
-  payStatus: undefined as boolean | undefined,
-  deptId: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    no: formData.no || undefined,
-    status: formData.status,
-    payStatus: formData.payStatus,
-    deptId: formData.deptId,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.no = undefined
-  formData.status = undefined
-  formData.payStatus = undefined
-  formData.deptId = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

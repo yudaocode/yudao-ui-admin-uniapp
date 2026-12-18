@@ -1,68 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="费用报销"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 报销列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无费用报销"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title }}</text>
-            <text v-if="item.status === BpmProcessInstanceStatus.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
-            <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">报销金额：</text>
-            <text class="text-[#ee0a24] font-semibold">{{ item.totalPrice != null ? `${item.totalPrice} 元` : '' }}</text>
-          </view>
-          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">报销方式：</text>
-            <dict-tag :type="DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD" :value="item.paymentMethod" />
-            <dict-tag class="ml-8rpx" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="item.urgency" />
-          </view>
-          <view class="flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">申请时间：</text>
-            <text>{{ formatDateTime(item.createTime) }}</text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['oa:reimbursement:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaReimbursementPageReqVO, OaReimbursementRespVO } from '@/api/oa/reimbursement'
 import { onUnload } from '@dcloudio/uni-app'
@@ -145,3 +80,68 @@ onUnload(() => {
   uni.$off('oa:reimbursement:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="费用报销"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 报销列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无费用报销"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-16rpx flex items-center justify-between gap-12rpx">
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.title }}</text>
+            <text v-if="item.status === BpmProcessInstanceStatus.NOT_START" class="shrink-0 text-24rpx text-[#999]">未提交</text>
+            <dict-tag v-else :type="DICT_TYPE.BPM_PROCESS_INSTANCE_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">报销金额：</text>
+            <text class="text-[#ee0a24] font-semibold">{{ item.totalPrice != null ? `${item.totalPrice} 元` : '' }}</text>
+          </view>
+          <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">报销方式：</text>
+            <dict-tag :type="DICT_TYPE.OA_REIMBURSEMENT_PAYMENT_METHOD" :value="item.paymentMethod" />
+            <dict-tag class="ml-8rpx" :type="DICT_TYPE.OA_APPLY_URGENCY" :value="item.urgency" />
+          </view>
+          <view class="flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">申请时间：</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['oa:reimbursement:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+  </view>
+</template>

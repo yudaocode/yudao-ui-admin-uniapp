@@ -1,3 +1,36 @@
+<script lang="ts" setup>
+import type { HrmPortalPerformanceAssessmentPageReqVO } from '@/api/hrm/portal/performance/assessment'
+import { computed, reactive, ref } from 'vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+const emit = defineEmits<{
+  search: [data: Omit<HrmPortalPerformanceAssessmentPageReqVO, 'archived'>] // 归档状态由列表页注入
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const formData = reactive({
+  search: undefined as string | undefined,
+}) // 搜索表单数据
+
+const placeholder = computed(() => formData.search?.trim() ? `考核名称:${formData.search.trim()}` : '搜索我的绩效档案')
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    search: formData.search?.trim() || undefined,
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.search = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -34,36 +67,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPortalPerformanceAssessmentPageReqVO } from '@/api/hrm/portal/performance/assessment'
-import { computed, reactive, ref } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-const emit = defineEmits<{
-  search: [data: Omit<HrmPortalPerformanceAssessmentPageReqVO, 'archived'>] // 归档状态由列表页注入
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  search: undefined as string | undefined,
-}) // 搜索表单数据
-
-const placeholder = computed(() => formData.search?.trim() ? `考核名称:${formData.search.trim()}` : '搜索我的绩效档案')
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    search: formData.search?.trim() || undefined,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.search = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

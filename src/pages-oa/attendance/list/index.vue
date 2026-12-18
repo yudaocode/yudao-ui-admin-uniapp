@@ -1,57 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="团队考勤"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 考勤列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无考勤数据"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white"
-          @click="handleDetail(item)"
-        >
-          <view class="p-24rpx">
-            <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-              <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
-                {{ item.userName }}<text v-if="item.deptName" class="ml-12rpx text-24rpx text-[#999] font-normal">{{ item.deptName }}</text>
-              </text>
-              <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="item.status" />
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">考勤类型：</text>
-              <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="item.type" />
-            </view>
-            <view class="flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">考勤时间：</text>
-              <text>{{ formatDateTime(item.attendanceTime) }}</text>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { Attendance, OaAttendancePageReqVO } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
@@ -125,3 +71,57 @@ onUnload(() => {
   uni.$off('oa:attendance:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="团队考勤"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 考勤列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无考勤数据"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white"
+          @click="handleDetail(item)"
+        >
+          <view class="p-24rpx">
+            <view class="mb-16rpx flex items-center justify-between gap-12rpx">
+              <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
+                {{ item.userName }}<text v-if="item.deptName" class="ml-12rpx text-24rpx text-[#999] font-normal">{{ item.deptName }}</text>
+              </text>
+              <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="item.status" />
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">考勤类型：</text>
+              <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="item.type" />
+            </view>
+            <view class="flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">考勤时间：</text>
+              <text>{{ formatDateTime(item.attendanceTime) }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+</template>

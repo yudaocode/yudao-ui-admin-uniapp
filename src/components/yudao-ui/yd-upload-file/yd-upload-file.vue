@@ -1,32 +1,3 @@
-<template>
-  <view class="w-full">
-    <yd-upload
-      :model-value="list"
-      :media-type="mediaType"
-      :accept="accept"
-      :multiple="!isSingle"
-      :max-number="maxNumber"
-      :directory="directory"
-      :disabled="disabled"
-      :max-size="maxSize"
-      @update:model-value="handleUpdate"
-      @uploaded="handleUploaded"
-      @success="emit('success', $event)"
-      @fail="emit('fail', $event)"
-      @remove="emit('remove', $event)"
-    >
-      <!-- 自定义占位：文件上传用加号 + 数量，替代默认的相机图标 -->
-      <view class="yd-upload-file__trigger">
-        <wd-icon name="plus" custom-class="yd-upload-file__icon" />
-        <text class="yd-upload-file__num">{{ maxNumber > 0 ? `${list.length}/${maxNumber}` : list.length }}</text>
-      </view>
-    </yd-upload>
-    <view v-if="showDescription && tipText" class="mt-8rpx text-22rpx text-[#999]">
-      <text>{{ tipText }}</text>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { UploadFileType } from '@wot-ui/ui/components/wd-upload/types'
 import { computed } from 'vue'
@@ -96,6 +67,35 @@ function handleUploaded(url: string, name?: string, size?: number) {
   emit('uploaded', url, name, size)
 }
 </script>
+
+<template>
+  <view class="w-full">
+    <yd-upload
+      :model-value="list"
+      :media-type="mediaType"
+      :accept="accept"
+      :multiple="!isSingle"
+      :max-number="maxNumber"
+      :directory="directory"
+      :disabled="disabled"
+      :max-size="maxSize"
+      @update:model-value="handleUpdate"
+      @uploaded="handleUploaded"
+      @success="emit('success', $event)"
+      @fail="emit('fail', $event)"
+      @remove="emit('remove', $event)"
+    >
+      <!-- 自定义占位：文件上传用加号 + 数量，替代默认的相机图标 -->
+      <view class="yd-upload-file__trigger">
+        <wd-icon name="plus" custom-class="yd-upload-file__icon" />
+        <text class="yd-upload-file__num">{{ maxNumber > 0 ? `${list.length}/${maxNumber}` : list.length }}</text>
+      </view>
+    </yd-upload>
+    <view v-if="showDescription && tipText" class="mt-8rpx text-22rpx text-[#999]">
+      <text>{{ tipText }}</text>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .yd-upload-file__trigger {

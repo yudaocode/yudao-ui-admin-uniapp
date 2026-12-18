@@ -1,3 +1,52 @@
+<script lang="ts" setup>
+import type { OaSupplyItemPageReqVO } from '@/api/oa/supply/item'
+import { reactive, ref } from 'vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: OaSupplyItemPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const statusOptions = [
+  { label: '正常', value: 0 },
+  { label: '停用', value: 1 },
+] // 用品状态选项：0 正常 1 停用
+const formData = reactive({
+  name: undefined as string | undefined,
+  no: undefined as string | undefined,
+  category: undefined as number | undefined,
+  manageType: undefined as number | undefined,
+  status: undefined as number | undefined,
+}) // 搜索表单数据
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    name: formData.name || undefined,
+    no: formData.no || undefined,
+    category: formData.category,
+    manageType: formData.manageType,
+    status: formData.status,
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.name = undefined
+  formData.no = undefined
+  formData.category = undefined
+  formData.manageType = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -80,52 +129,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { OaSupplyItemPageReqVO } from '@/api/oa/supply/item'
-import { reactive, ref } from 'vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  search: [data: OaSupplyItemPageReqVO]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const statusOptions = [
-  { label: '正常', value: 0 },
-  { label: '停用', value: 1 },
-] // 用品状态选项：0 正常 1 停用
-const formData = reactive({
-  name: undefined as string | undefined,
-  no: undefined as string | undefined,
-  category: undefined as number | undefined,
-  manageType: undefined as number | undefined,
-  status: undefined as number | undefined,
-}) // 搜索表单数据
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    name: formData.name || undefined,
-    no: formData.no || undefined,
-    category: formData.category,
-    manageType: formData.manageType,
-    status: formData.status,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.no = undefined
-  formData.category = undefined
-  formData.manageType = undefined
-  formData.status = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

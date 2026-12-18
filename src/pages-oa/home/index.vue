@@ -1,3 +1,31 @@
+<script lang="ts" setup>
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import Announcement from './components/announcement.vue'
+import Attendance from './components/attendance.vue'
+import Calendar from './components/calendar.vue'
+import ContactCount from './components/contact-count.vue'
+import DiscussionCount from './components/discussion-count.vue'
+import Note from './components/note.vue'
+import Plan from './components/plan.vue'
+import TaskCount from './components/task-count.vue'
+import TaskStatistics from './components/task-statistics.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -35,31 +63,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import Announcement from './components/announcement.vue'
-import Attendance from './components/attendance.vue'
-import Calendar from './components/calendar.vue'
-import ContactCount from './components/contact-count.vue'
-import DiscussionCount from './components/discussion-count.vue'
-import Note from './components/note.vue'
-import Plan from './components/plan.vue'
-import TaskCount from './components/task-count.vue'
-import TaskStatistics from './components/task-statistics.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-</script>

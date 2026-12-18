@@ -1,88 +1,3 @@
-<template>
-  <view>
-    <view
-      v-for="(scope, index) in model"
-      :key="index"
-      class="border-b border-[#f0f0f0] px-24rpx py-20rpx"
-    >
-      <view class="mb-12rpx flex items-center justify-between">
-        <text class="text-28rpx text-[#333] font-semibold">
-          考核范围 {{ index + 1 }}
-        </text>
-        <wd-button
-          v-if="!disabled && model.length > 1"
-          size="small"
-          type="danger"
-          variant="text"
-          @click="removeScope(index)"
-        >
-          删除
-        </wd-button>
-      </view>
-      <yd-form-picker
-        v-model="scope.type"
-        label="范围类型"
-        label-width="160rpx"
-        :columns="scopeTypeColumns(scope)"
-        placeholder="请选择范围类型"
-        :disabled="disabled"
-        @confirm="handleScopeTypeChange(scope)"
-      />
-      <template v-if="scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT">
-        <EmployeeFormPicker
-          v-model="scope.employeeIds"
-          type="checkbox"
-          label="参评员工"
-          label-width="160rpx"
-          placeholder="请选择参评员工"
-          :disabled="disabled"
-        />
-        <yd-tree-select
-          v-model="scope.deptIds"
-          label="参评部门"
-          label-width="160rpx"
-          placeholder="请选择参评部门"
-          :data="deptOptions"
-          :props="treeProps"
-          multiple
-          check-strictly
-          filterable
-          :disabled="disabled"
-        />
-      </template>
-      <template v-else>
-        <yd-form-picker
-          v-model="scope.employeeType"
-          label="聘用形式"
-          label-width="160rpx"
-          :dict-type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-          placeholder="请选择聘用形式"
-          :disabled="disabled"
-          @confirm="handleEmployTypeChange(scope)"
-        />
-        <yd-form-picker
-          v-model="scope.employeeStatuses"
-          label="员工状态"
-          label-width="160rpx"
-          type="checkbox"
-          :columns="employeeStatusColumns(scope.employeeType)"
-          placeholder="请选择员工状态"
-          :disabled="disabled"
-        />
-      </template>
-    </view>
-
-    <view v-if="!disabled && model.length < 3" class="px-24rpx py-16rpx">
-      <wd-button size="small" type="primary" variant="plain" @click="addScope">
-        新增考核范围
-      </wd-button>
-    </view>
-    <view v-if="!model.length" class="px-24rpx py-24rpx text-28rpx text-[#999]">
-      暂无考核范围，请新增
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { PerformanceScope } from '@/api/hrm/performance/plan'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
@@ -200,3 +115,88 @@ onMounted(async () => {
   deptList.value = await getSimpleDeptList()
 })
 </script>
+
+<template>
+  <view>
+    <view
+      v-for="(scope, index) in model"
+      :key="index"
+      class="border-b border-[#f0f0f0] px-24rpx py-20rpx"
+    >
+      <view class="mb-12rpx flex items-center justify-between">
+        <text class="text-28rpx text-[#333] font-semibold">
+          考核范围 {{ index + 1 }}
+        </text>
+        <wd-button
+          v-if="!disabled && model.length > 1"
+          size="small"
+          type="danger"
+          variant="text"
+          @click="removeScope(index)"
+        >
+          删除
+        </wd-button>
+      </view>
+      <yd-form-picker
+        v-model="scope.type"
+        label="范围类型"
+        label-width="160rpx"
+        :columns="scopeTypeColumns(scope)"
+        placeholder="请选择范围类型"
+        :disabled="disabled"
+        @confirm="handleScopeTypeChange(scope)"
+      />
+      <template v-if="scope.type === HrmPerformancePlanScopeType.EMPLOYEE_DEPT">
+        <EmployeeFormPicker
+          v-model="scope.employeeIds"
+          type="checkbox"
+          label="参评员工"
+          label-width="160rpx"
+          placeholder="请选择参评员工"
+          :disabled="disabled"
+        />
+        <yd-tree-select
+          v-model="scope.deptIds"
+          label="参评部门"
+          label-width="160rpx"
+          placeholder="请选择参评部门"
+          :data="deptOptions"
+          :props="treeProps"
+          multiple
+          check-strictly
+          filterable
+          :disabled="disabled"
+        />
+      </template>
+      <template v-else>
+        <yd-form-picker
+          v-model="scope.employeeType"
+          label="聘用形式"
+          label-width="160rpx"
+          :dict-type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+          placeholder="请选择聘用形式"
+          :disabled="disabled"
+          @confirm="handleEmployTypeChange(scope)"
+        />
+        <yd-form-picker
+          v-model="scope.employeeStatuses"
+          label="员工状态"
+          label-width="160rpx"
+          type="checkbox"
+          :columns="employeeStatusColumns(scope.employeeType)"
+          placeholder="请选择员工状态"
+          :disabled="disabled"
+        />
+      </template>
+    </view>
+
+    <view v-if="!disabled && model.length < 3" class="px-24rpx py-16rpx">
+      <wd-button size="small" type="primary" variant="plain" @click="addScope">
+        新增考核范围
+      </wd-button>
+    </view>
+    <view v-if="!model.length" class="px-24rpx py-24rpx text-28rpx text-[#999]">
+      暂无考核范围，请新增
+    </view>
+  </view>
+</template>

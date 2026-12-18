@@ -1,66 +1,3 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-if="visible"
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          员工信息
-        </view>
-        <wd-input v-model="formData.search" placeholder="姓名、工号或手机号" clearable />
-      </view>
-      <DeptSearchPicker
-        v-model="formData.deptId"
-        label="部门"
-        placeholder="请选择部门"
-      />
-      <yd-search-picker
-        v-model="formData.employeeType"
-        label="聘用形式"
-        :dict-type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-        all-option
-      />
-      <yd-search-picker
-        v-model="formData.employeeStatus"
-        label="员工状态"
-        :dict-type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-        all-option
-      />
-      <yd-search-picker
-        v-model="formData.stageType"
-        label="当前阶段"
-        :dict-type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-        all-option
-      />
-      <yd-search-picker
-        v-model="formData.resultLevel"
-        label="结果等级"
-        :columns="resultLevelColumns"
-        all-option
-      />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentPageReqVO } from '@/api/hrm/performance/assessment'
 import { computed, reactive, ref, watch } from 'vue'
@@ -159,3 +96,66 @@ watch(() => props.levelList, () => {
   }
 })
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-if="visible"
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          员工信息
+        </view>
+        <wd-input v-model="formData.search" placeholder="姓名、工号或手机号" clearable />
+      </view>
+      <DeptSearchPicker
+        v-model="formData.deptId"
+        label="部门"
+        placeholder="请选择部门"
+      />
+      <yd-search-picker
+        v-model="formData.employeeType"
+        label="聘用形式"
+        :dict-type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+        all-option
+      />
+      <yd-search-picker
+        v-model="formData.employeeStatus"
+        label="员工状态"
+        :dict-type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
+        all-option
+      />
+      <yd-search-picker
+        v-model="formData.stageType"
+        label="当前阶段"
+        :dict-type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
+        all-option
+      />
+      <yd-search-picker
+        v-model="formData.resultLevel"
+        label="结果等级"
+        :columns="resultLevelColumns"
+        all-option
+      />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>
