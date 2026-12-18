@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getDictLabel } from '@/hooks/useDict'
 import {
   calculateHrmInsuranceProjectAmount,

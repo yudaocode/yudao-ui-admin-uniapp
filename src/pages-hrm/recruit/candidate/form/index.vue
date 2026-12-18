@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmRecruitCandidateSaveReqVO } from '@/api/hrm/recruit/candidate'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createRecruitCandidate,
   getRecruitCandidate,

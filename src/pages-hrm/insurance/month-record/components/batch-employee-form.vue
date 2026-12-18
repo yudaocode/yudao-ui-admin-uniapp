@@ -2,8 +2,11 @@
 import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   updateInsuranceMonthEmployeeRecord,
 } from '@/api/hrm/insurance/month-record/employee'
@@ -11,6 +14,7 @@ import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch } from '@/pages-hrm/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+
 import SchemeFormPicker from './scheme-form-picker.vue'
 import { formatDisplayPercent } from '@/utils/number'
 

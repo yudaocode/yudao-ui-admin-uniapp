@@ -3,8 +3,11 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import type { HrmRecruitPostSaveReqVO } from '@/api/hrm/recruit/post'
 import type { HrmRecruitPostTypeRespVO } from '@/api/hrm/recruit/post/type'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createRecruitPost,
   getRecruitPost,

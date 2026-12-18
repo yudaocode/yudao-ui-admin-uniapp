@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmPerformanceResultTemplateSaveReqVO } from '@/api/hrm/performance/config/result-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createPerformanceResultTemplate,
   getPerformanceResultTemplate,
@@ -11,6 +14,7 @@ import {
 import { createDefaultResultLevels } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
+
 import LevelList from '../components/level-list.vue'
 
 const props = defineProps<{

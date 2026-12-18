@@ -77,7 +77,7 @@ onHide(() => {
   pageVisible.value = false
 })
 
-/** 页面卸载 */
+/** 卸载 */
 onUnload(() => {
   pageVisible.value = false
 })

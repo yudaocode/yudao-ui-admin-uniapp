@@ -6,9 +6,11 @@ import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 import { parseId } from '@/utils/id'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
+
 import {
   deleteRecruitCandidate,
   getRecruitCandidate,
@@ -28,6 +30,7 @@ import {
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+
 import EliminateForm from '../components/eliminate-form.vue'
 import InterviewForm from '../components/interview-form.vue'
 import InterviewResultForm from '../components/interview-result-form.vue'
@@ -289,7 +292,7 @@ async function handleActionSuccess() {
   await getDetail()
 }
 
-/** 初始化 / 返回刷新 */
+/** 初始化 */
 onShow(getDetail)
 </script>
 

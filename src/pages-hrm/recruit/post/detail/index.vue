@@ -5,9 +5,11 @@ import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { parseId } from '@/utils/id'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import {
   getRecruitPost,
   updateRecruitPostStatus,
@@ -21,6 +23,7 @@ import {
   formatRecruitPostProgress,
   formatRecruitPostSalary,
 } from '@/pages-hrm/utils'
+
 import OperateLogList from '../components/operate-log-list.vue'
 import StatusForm from '../components/status-form.vue'
 

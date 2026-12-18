@@ -1,8 +1,12 @@
 <script lang="ts" setup>
 import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { validateResultLevels } from '@/pages-hrm/utils'
+
 import LevelForm from './level-form.vue'
 
 const props = withDefaults(defineProps<{

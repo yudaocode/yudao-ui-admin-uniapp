@@ -2,8 +2,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { updateRecruitCandidateStatus } from '@/api/hrm/recruit/candidate'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, HrmRecruitCandidateStatus } from '@/utils/constants'

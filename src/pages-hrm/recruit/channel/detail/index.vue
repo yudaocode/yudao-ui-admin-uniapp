@@ -1,15 +1,19 @@
 <!-- 招聘渠道详情页 -->
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { getRecruitChannel, updateRecruitChannelStatus } from '@/api/hrm/recruit/channel'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import ChannelDeleteForm from '../components/channel-delete-form.vue'
 
 const props = defineProps<{

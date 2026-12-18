@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
+
 import {
   createNextInsuranceMonthRecord,
   getInsuranceMonthRecordList,
@@ -12,6 +15,7 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+
 import FirstMonthForm from './components/first-month-form.vue'
 import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'

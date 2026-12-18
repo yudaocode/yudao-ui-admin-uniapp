@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
+
+import { onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
+
 import {
   deleteEmployeeContract,
   getEmployeeContractList,
@@ -15,6 +18,7 @@ import {
   formatEmployeeContractType,
   formatHrmDateRange,
 } from '@/pages-hrm/utils'
+
 import ContractForm from './contract-form.vue'
 
 const props = defineProps<{

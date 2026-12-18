@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
+
+import { onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
+
 import {
   deleteEmployeeCertificate,
   getEmployeeCertificateList,
@@ -10,6 +13,7 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { formatDate } from '@/utils/date'
 import { formatHrmDateRange } from '@/pages-hrm/utils'
+
 import CertificateForm from './certificate-form.vue'
 
 const props = defineProps<{ employeeId: number }>()

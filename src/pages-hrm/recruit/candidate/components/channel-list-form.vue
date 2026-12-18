@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { updateRecruitCandidateChannel } from '@/api/hrm/recruit/candidate'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch } from '@/pages-hrm/utils'

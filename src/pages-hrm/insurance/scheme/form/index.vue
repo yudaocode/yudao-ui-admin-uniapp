@@ -3,9 +3,12 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmInsuranceSchemeProjectSaveReqVO, HrmInsuranceSchemeSaveReqVO } from '@/api/hrm/insurance/scheme'
 import type { HrmInsuranceStandardTypeRespVO } from '@/api/hrm/insurance/standard'
 import type { AreaNodeRespVO } from '@/api/system/area'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import {
   createInsuranceScheme,
   getInsuranceScheme,
@@ -21,6 +24,7 @@ import { isHrmInsuranceCustomProject } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
+
 import ProjectList from '../components/project-list.vue'
 
 const props = defineProps<{

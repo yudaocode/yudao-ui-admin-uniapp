@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import type { HrmSalarySlipPageReqVO, HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
 import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { getSalarySlipPage, updateSalarySlipRemark } from '@/api/hrm/salary/slip'
 import {
   deleteSalarySlipSendRecord,
@@ -14,6 +17,7 @@ import { executeBatch, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import SearchSlipForm from '../components/search-slip-form.vue'
 import { formatYuan } from '@/utils/number'
 

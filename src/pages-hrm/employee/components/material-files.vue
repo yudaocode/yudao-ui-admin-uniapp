@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { HrmEmployeeFileRespVO } from '@/api/hrm/employee/file'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getEmployeeFileList, saveEmployeeFiles } from '@/api/hrm/employee/file'
 import { useAccess } from '@/hooks/useAccess'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'

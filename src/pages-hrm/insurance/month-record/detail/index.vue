@@ -5,9 +5,11 @@ import type { HrmInsuranceMonthEmployeeRecordPageReqVO, HrmInsuranceMonthEmploye
 import { parseId } from '@/utils/id'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import {
   deleteInsuranceMonthRecord,
   getInsuranceMonthRecord,
@@ -21,6 +23,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
+
 import AddEmployeeForm from '../components/add-employee-form.vue'
 import BatchEmployeeForm from '../components/batch-employee-form.vue'
 import SearchEmployeeForm from '../components/search-employee-form.vue'

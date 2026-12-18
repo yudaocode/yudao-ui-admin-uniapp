@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { AssessmentConfig, AssessmentDimension, AssessmentQuota } from '@/api/hrm/performance/assessment'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getIntDictOptions } from '@/hooks/useDict'
 import {
   formatHrmPerformanceQuotaType,
@@ -15,6 +18,7 @@ import {
   HrmPerformanceQuotaScoreType,
   HrmPerformanceUpperLimitType,
 } from '@/utils/constants'
+
 import DimensionForm from './dimension-form.vue'
 import QuotaForm from './quota-form.vue'
 

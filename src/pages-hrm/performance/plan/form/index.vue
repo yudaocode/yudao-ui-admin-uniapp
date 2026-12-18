@@ -10,9 +10,12 @@ import type {
   PerformanceScope,
 } from '@/api/hrm/performance/plan'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { computed, onMounted, ref } from 'vue'
+
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { getPerformanceAssessmentTemplateSimpleList } from '@/api/hrm/performance/config/assessment-template'
 import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
 import {
@@ -38,6 +41,7 @@ import {
 } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { formatHrmPerformanceReviewStageName, validateAssessmentConfig } from '@/pages-hrm/utils'
+
 import PlanAssessmentSection from '../components/plan-assessment-section.vue'
 import PlanBasicSection from '../components/plan-basic-section.vue'
 import PlanProcessSection from '../components/plan-process-section.vue'

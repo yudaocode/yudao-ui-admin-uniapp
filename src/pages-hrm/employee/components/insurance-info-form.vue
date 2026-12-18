@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmInsuranceEmployeeInfoRespVO, HrmInsuranceEmployeeInfoSaveReqVO } from '@/api/hrm/insurance/employee-info'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { saveInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
 import SchemeFormPicker from '@/pages-hrm/insurance/month-record/components/scheme-form-picker.vue'
 import { formatHrmMonth } from '@/pages-hrm/utils'

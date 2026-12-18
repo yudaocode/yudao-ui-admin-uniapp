@@ -1,13 +1,17 @@
 <script lang="ts" setup>
 import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
+
+import { onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
+
 import {
   deleteEmployeeSalaryCard,
   getEmployeeSalaryCard,
 } from '@/api/hrm/employee/salary-card'
 import { useAccess } from '@/hooks/useAccess'
+
 import InsuranceInfo from './insurance-info.vue'
 import SalaryCardForm from './salary-card-form.vue'
 

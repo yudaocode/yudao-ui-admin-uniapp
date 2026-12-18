@@ -1,14 +1,18 @@
 <script lang="ts" setup>
 import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
+
+import { onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
+
 import {
   deleteEmployeeTrainingExperience,
   getEmployeeTrainingExperienceList,
 } from '@/api/hrm/employee/training-experience'
 import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDateRange } from '@/pages-hrm/utils'
+
 import TrainingExperienceForm from './training-experience-form.vue'
 
 const props = defineProps<{ employeeId: number }>()

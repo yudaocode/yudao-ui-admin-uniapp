@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmPerformanceAssessmentTemplateSaveReqVO } from '@/api/hrm/performance/config/assessment-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createPerformanceAssessmentTemplate,
   getPerformanceAssessmentTemplate,
@@ -11,6 +14,7 @@ import {
 import { HrmPerformanceScoreCalculation, HrmPerformanceUpperLimitType } from '@/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
+
 import AssessmentConfigEditor from '../components/assessment-config-editor.vue'
 
 const props = defineProps<{

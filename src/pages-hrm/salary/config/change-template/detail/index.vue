@@ -1,10 +1,13 @@
 <!-- 调薪模板详情页 -->
 <script lang="ts" setup>
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import {
   deleteSalaryChangeTemplate,
   getSalaryChangeTemplate,

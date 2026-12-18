@@ -1,8 +1,11 @@
 <!-- 请假记录详情页 -->
 <script lang="ts" setup>
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

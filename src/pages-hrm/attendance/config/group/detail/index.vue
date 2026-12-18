@@ -1,10 +1,13 @@
 <!-- 考勤组详情页 -->
 <script lang="ts" setup>
 import type { AttendancePoint, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { deleteAttendanceGroup, getAttendanceGroup } from '@/api/hrm/attendance/group'
 import { useAccess } from '@/hooks/useAccess'
 import {

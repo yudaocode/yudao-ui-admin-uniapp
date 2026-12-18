@@ -76,7 +76,7 @@ function handleEdit() {
   })
 }
 
-/** 初始化 / 返回刷新 */
+/** 初始化 */
 onShow(getDetail)
 </script>
 

@@ -1,10 +1,14 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { deleteRecruitChannel } from '@/api/hrm/recruit/channel'
 import { createFormSchema } from '@/utils/wot'
+
 import ChannelFormPicker from './channel-form-picker.vue'
 
 const props = defineProps<{

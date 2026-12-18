@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   getRecruitEliminateReasonList,
   saveRecruitEliminateReason,

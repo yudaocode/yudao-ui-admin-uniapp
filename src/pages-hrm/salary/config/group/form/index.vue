@@ -5,8 +5,10 @@ import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
 
 import { isIdType, parseId } from '@/utils/id'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createSalaryGroup,
   getSalaryGroup,

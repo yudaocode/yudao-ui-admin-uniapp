@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
-import { ref } from 'vue'
+
 import { createFirstInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
 import { createFormSchema } from '@/utils/wot'
 import { formatDate } from '@/utils/date'

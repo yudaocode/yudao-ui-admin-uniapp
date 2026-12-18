@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
+
+import { onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
+
 import {
   cancelSalaryChangeRecord,
   deleteSalaryChangeRecord,

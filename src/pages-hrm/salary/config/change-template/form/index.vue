@@ -2,8 +2,11 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryChangeTemplateSaveReqVO } from '@/api/hrm/salary/config/change-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createSalaryChangeTemplate,
   getSalaryChangeTemplate,

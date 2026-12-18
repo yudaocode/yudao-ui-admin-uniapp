@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { HrmSalarySlipSendEmployeeRespVO } from '@/api/hrm/salary/slip/send-record'
 import type { HrmSalarySlipTemplateRespVO } from '@/api/hrm/salary/slip/template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   getSalarySlipSendEmployeePage,
   sendSalarySlip,

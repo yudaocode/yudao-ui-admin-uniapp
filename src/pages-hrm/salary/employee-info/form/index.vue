@@ -6,9 +6,11 @@ import type { HrmSalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee
 
 import { parseId } from '@/utils/id'
 
+import { computed, onMounted, ref } from 'vue'
+
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { getSalaryChangeRecord } from '@/api/hrm/salary/change-record'
 import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'

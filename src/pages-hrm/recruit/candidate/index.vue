@@ -3,9 +3,11 @@ import type { HrmRecruitCandidatePageReqVO, HrmRecruitCandidateRespVO } from '@/
 import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import {
   deleteRecruitCandidate,
   getRecruitCandidatePage,
@@ -17,6 +19,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmRecruitCandidateStatus, HrmRecruitInterviewResult } from '@/utils/constants'
 import { executeBatch } from '@/pages-hrm/utils'
+
 import SearchForm from './modules/search-form.vue'
 import StatusListForm from './components/status-list-form.vue'
 import PostListForm from './components/post-list-form.vue'

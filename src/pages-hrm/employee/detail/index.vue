@@ -4,9 +4,11 @@ import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { parseId } from '@/utils/id'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
+
 import { cancelEmployeeQuit, deleteEmployee, getEmployee } from '@/api/hrm/employee'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
@@ -19,6 +21,7 @@ import {
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatEmployeeIdType } from '@/pages-hrm/utils'
+
 import CertificateList from '../components/certificate-list.vue'
 import ChangeForm from '../components/change-form.vue'
 import ChangeRecordList from '../components/change-record-list.vue'

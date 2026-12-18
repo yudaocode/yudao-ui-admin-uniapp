@@ -1,13 +1,17 @@
 <script lang="ts" setup>
 import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
+
+import { onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
+
 import {
   deleteEmployeeContact,
   getEmployeeContactList,
 } from '@/api/hrm/employee/contact'
 import { useAccess } from '@/hooks/useAccess'
+
 import ContactForm from './contact-form.vue'
 
 const props = defineProps<{
