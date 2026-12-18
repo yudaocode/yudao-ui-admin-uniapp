@@ -219,7 +219,6 @@ async function getRestartFormVariables(formFields?: string[]) {
   return filterFormVariablesByFields(formFields, processInstance.formVariables || {})
 }
 
-/** 表单变化后防抖刷新流程预览 */
 watch(
   () => detailForm.value.value,
   () => {

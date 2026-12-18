@@ -46,9 +46,7 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>()
 
-const eventOptions = computed(() => {
-  return formData.value.type === 'execution' ? BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS : BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS
-})
+const eventOptions = computed(() => formData.value.type === 'execution' ? BPM_PROCESS_LISTENER_EXECUTION_EVENT_OPTIONS : BPM_PROCESS_LISTENER_TASK_EVENT_OPTIONS)
 
 const valueLabel = computed(() => formData.value.valueType === 'class' ? '类路径' : '表达式')
 
