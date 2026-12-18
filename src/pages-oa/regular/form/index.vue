@@ -1,3 +1,111 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaRegularApplySaveReqVO } from '@/api/oa/regular'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createRegularApply, getRegularApply, updateRegularApply } from '@/api/oa/regular'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}转正申请`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaRegularApplySaveReqVO>>({
+  id: undefined,
+  title: '',
+  urgency: undefined,
+  experience: '',
+  understanding: '',
+  growth: '',
+  deficiency: '',
+  improvement: '',
+  suggestion: '',
+}) // 表单数据
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const formSchema = createFormSchema({
+  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
+  urgency: [{ required: true, message: '紧急程度不能为空' }],
+  experience: [{ required: true, message: '试用期心得不能为空' }, { max: 255 }],
+  understanding: [{ required: true, message: '岗位职责理解不能为空' }, { max: 255 }],
+  growth: [{ required: true, message: '试用期成长不能为空' }, { max: 255 }],
+  deficiency: [{ required: true, message: '目前不足不能为空' }, { max: 255 }],
+  improvement: [{ required: true, message: '工作改进不能为空' }, { max: 255 }],
+  suggestion: [{ required: true, message: '产品意见建议不能为空' }, { max: 255 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const dayCount = computed(() => // 试用天数预览，按毫秒差向上取整
+  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
+    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
+    : 0)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/regular/index')
+}
+
+/** 加载转正申请详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getRegularApply(id)
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.startTime == null || formData.value.endTime == null) {
+    toast.warning('请选择开始时间和结束时间')
+    return
+  }
+  if (formData.value.startTime > formData.value.endTime) {
+    toast.warning('开始时间不能晚于结束时间')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaRegularApplySaveReqVO
+    if (props.id) {
+      await updateRegularApply(data)
+      toast.success('修改成功')
+    } else {
+      await createRegularApply(data)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:regular:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -135,109 +243,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaRegularApplySaveReqVO } from '@/api/oa/regular'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createRegularApply, getRegularApply, updateRegularApply } from '@/api/oa/regular'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}转正申请`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaRegularApplySaveReqVO>>({
-  id: undefined,
-  title: '',
-  urgency: undefined,
-  experience: '',
-  understanding: '',
-  growth: '',
-  deficiency: '',
-  improvement: '',
-  suggestion: '',
-}) // 表单数据
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const formSchema = createFormSchema({
-  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
-  urgency: [{ required: true, message: '紧急程度不能为空' }],
-  experience: [{ required: true, message: '试用期心得不能为空' }, { max: 255 }],
-  understanding: [{ required: true, message: '岗位职责理解不能为空' }, { max: 255 }],
-  growth: [{ required: true, message: '试用期成长不能为空' }, { max: 255 }],
-  deficiency: [{ required: true, message: '目前不足不能为空' }, { max: 255 }],
-  improvement: [{ required: true, message: '工作改进不能为空' }, { max: 255 }],
-  suggestion: [{ required: true, message: '产品意见建议不能为空' }, { max: 255 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const dayCount = computed(() => // 试用天数预览，按毫秒差向上取整
-  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
-    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
-    : 0)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/regular/index')
-}
-
-/** 加载转正申请详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getRegularApply(id)
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.startTime == null || formData.value.endTime == null) {
-    toast.warning('请选择开始时间和结束时间')
-    return
-  }
-  if (formData.value.startTime > formData.value.endTime) {
-    toast.warning('开始时间不能晚于结束时间')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaRegularApplySaveReqVO
-    if (props.id) {
-      await updateRegularApply(data)
-      toast.success('修改成功')
-    } else {
-      await createRegularApply(data)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:regular:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

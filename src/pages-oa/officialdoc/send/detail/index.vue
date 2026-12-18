@@ -48,7 +48,9 @@ function handleBack() {
 /** 加载发文详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getOfficialDocSend(id)
@@ -60,7 +62,9 @@ async function getDetail() {
 /** 编辑发文 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/officialdoc/send/form/index?id=${id}`,
   })
@@ -69,7 +73,9 @@ function handleEdit() {
 /** 删除发文草稿 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -92,7 +98,9 @@ async function handleDelete() {
 /** 提交审批 */
 async function handleSubmitApply() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -115,7 +123,9 @@ async function handleSubmitApply() {
 /** 撤销发文 */
 async function handleCancel() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -138,7 +148,7 @@ async function handleCancel() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
+    url: `/pages-bpm/process-instance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

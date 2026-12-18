@@ -1,53 +1,3 @@
-<template>
-  <!-- 发放弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-  >
-    <view class="p-24rpx">
-      <view class="mb-24rpx flex items-center justify-between">
-        <text class="text-32rpx text-[#333] font-semibold">发放 - {{ item?.itemName || '' }}</text>
-        <wd-icon name="close" size="32rpx" color="#999" @click="visible = false" />
-      </view>
-      <view class="mb-16rpx text-26rpx text-[#999]">
-        申请数量：{{ item?.applyQuantity ?? 0 }}{{ item?.unit || '' }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="实发数量" title-width="180rpx" prop="issuedQuantity">
-            <wd-input-number
-              v-model="formData.issuedQuantity"
-              :min="1"
-              :precision="0"
-              placeholder="请输入实发数量"
-            />
-          </wd-form-item>
-          <wd-form-item title="发放备注" title-width="180rpx" prop="issueRemark">
-            <wd-textarea
-              v-model="formData.issueRemark"
-              clearable
-              :maxlength="500"
-              show-word-limit
-              placeholder="请输入发放备注"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <wd-button
-        class="mt-24rpx"
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        确认发放
-      </wd-button>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaSupplyIssueReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
@@ -109,3 +59,53 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 发放弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+  >
+    <view class="p-24rpx">
+      <view class="mb-24rpx flex items-center justify-between">
+        <text class="text-32rpx text-[#333] font-semibold">发放 - {{ item?.itemName || '' }}</text>
+        <wd-icon name="close" size="32rpx" color="#999" @click="visible = false" />
+      </view>
+      <view class="mb-16rpx text-26rpx text-[#999]">
+        申请数量：{{ item?.applyQuantity ?? 0 }}{{ item?.unit || '' }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="实发数量" title-width="180rpx" prop="issuedQuantity">
+            <wd-input-number
+              v-model="formData.issuedQuantity"
+              :min="1"
+              :precision="0"
+              placeholder="请输入实发数量"
+            />
+          </wd-form-item>
+          <wd-form-item title="发放备注" title-width="180rpx" prop="issueRemark">
+            <wd-textarea
+              v-model="formData.issueRemark"
+              clearable
+              :maxlength="500"
+              show-word-limit
+              placeholder="请输入发放备注"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <wd-button
+        class="mt-24rpx"
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        确认发放
+      </wd-button>
+    </view>
+  </wd-popup>
+</template>

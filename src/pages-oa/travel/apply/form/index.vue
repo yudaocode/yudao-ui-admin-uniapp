@@ -1,3 +1,165 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaTravelApplySaveReqVO } from '@/api/oa/travel/apply'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/travel/apply'
+import { getAreaTree } from '@/api/system/area'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+/** 行程明细行：时间字段本地用时间戳承接，提交时直接传给后端 */
+interface TravelItemRow {
+  departureAreaId?: number
+  arrivalAreaId?: number
+  startTime?: Date
+  endTime?: Date
+  transportType?: number
+  remark?: string
+}
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}出差申请`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<Omit<OaTravelApplySaveReqVO, 'items'>>>({
+  id: undefined,
+  reason: '',
+  companion: '',
+  estimatedPrice: undefined,
+  remark: '',
+  fileUrls: [],
+}) // 表单数据
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const dayCount = computed(() => // 出差天数预览，按毫秒向上取整
+  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
+    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
+    : 0)
+const items = ref<TravelItemRow[]>([]) // 行程明细
+const areaTree = ref<any[]>([]) // 地区树数据
+const formSchema = createFormSchema({
+  reason: [{ required: true, message: '出差事由不能为空' }, { max: 500 }],
+  companion: [{ max: 128 }],
+  remark: [{ max: 500 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const itemDateVisible = ref(false) // 行程日期选择器显示状态
+const editingItemDate = ref({ index: 0, key: 'startTime' as 'startTime' | 'endTime', value: '' as Date | '' }) // 当前编辑的行程日期
+
+/** 打开行程日期选择器 */
+function openItemDatePicker(index: number, key: 'startTime' | 'endTime') {
+  editingItemDate.value = { index, key, value: items.value[index][key] ?? '' }
+  itemDateVisible.value = true
+}
+
+/** 确认行程日期 */
+function handleItemDateConfirm({ value }: { value: Date }) {
+  items.value[editingItemDate.value.index][editingItemDate.value.key] = value
+}
+
+/** 添加行程 */
+function handleAddItem() {
+  items.value.push({ remark: '' })
+}
+
+/** 移除行程 */
+function handleRemoveItem(index: number) {
+  items.value.splice(index, 1)
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/travel/apply/index')
+}
+
+/** 加载出差申请详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  const data = await getTravelApply(id)
+  formData.value = data
+  items.value = (data.items || []).map(row => ({
+    departureAreaId: row.departureAreaId,
+    arrivalAreaId: row.arrivalAreaId,
+    startTime: row.startTime,
+    endTime: row.endTime,
+    transportType: row.transportType,
+    remark: row.remark || '',
+  }))
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.startTime == null || formData.value.endTime == null) {
+    toast.warning('请选择开始时间和结束时间')
+    return
+  }
+  if (formData.value.endTime < formData.value.startTime) {
+    toast.warning('结束时间不能早于开始时间')
+    return
+  }
+  if (items.value.length === 0) {
+    toast.warning('请添加行程明细')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = {
+      ...formData.value,
+      items: items.value.map(row => ({
+        departureAreaId: row.departureAreaId,
+        arrivalAreaId: row.arrivalAreaId,
+        startTime: row.startTime,
+        endTime: row.endTime,
+        transportType: row.transportType,
+        remark: row.remark || undefined,
+      })),
+    } as OaTravelApplySaveReqVO
+    if (props.id) {
+      await updateTravelApply(data)
+      toast.success('修改成功')
+    } else {
+      await createTravelApply(data)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:travel-apply:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  areaTree.value = await getAreaTree()
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -177,161 +339,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaTravelApplySaveReqVO } from '@/api/oa/travel/apply'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createTravelApply, getTravelApply, updateTravelApply } from '@/api/oa/travel/apply'
-import { getAreaTree } from '@/api/system/area'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-/** 行程明细行：时间字段本地用时间戳承接，提交时直接传给后端 */
-interface TravelItemRow {
-  departureAreaId?: number
-  arrivalAreaId?: number
-  startTime?: Date
-  endTime?: Date
-  transportType?: number
-  remark?: string
-}
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}出差申请`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Omit<OaTravelApplySaveReqVO, 'items'>>>({
-  id: undefined,
-  reason: '',
-  companion: '',
-  estimatedPrice: undefined,
-  remark: '',
-  fileUrls: [],
-}) // 表单数据
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const dayCount = computed(() => // 出差天数预览，按毫秒向上取整
-  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
-    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
-    : 0)
-const items = ref<TravelItemRow[]>([]) // 行程明细
-const areaTree = ref<any[]>([]) // 地区树数据
-const formSchema = createFormSchema({
-  reason: [{ required: true, message: '出差事由不能为空' }, { max: 500 }],
-  companion: [{ max: 128 }],
-  remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const itemDateVisible = ref(false) // 行程日期选择器显示状态
-const editingItemDate = ref({ index: 0, key: 'startTime' as 'startTime' | 'endTime', value: '' as Date | '' }) // 当前编辑的行程日期
-
-/** 打开行程日期选择器 */
-function openItemDatePicker(index: number, key: 'startTime' | 'endTime') {
-  editingItemDate.value = { index, key, value: items.value[index][key] ?? '' }
-  itemDateVisible.value = true
-}
-
-/** 确认行程日期 */
-function handleItemDateConfirm({ value }: { value: Date }) {
-  items.value[editingItemDate.value.index][editingItemDate.value.key] = value
-}
-
-/** 添加行程 */
-function handleAddItem() {
-  items.value.push({ remark: '' })
-}
-
-/** 移除行程 */
-function handleRemoveItem(index: number) {
-  items.value.splice(index, 1)
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/travel/apply/index')
-}
-
-/** 加载出差申请详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  const data = await getTravelApply(id)
-  formData.value = data
-  items.value = (data.items || []).map(row => ({
-    departureAreaId: row.departureAreaId,
-    arrivalAreaId: row.arrivalAreaId,
-    startTime: row.startTime,
-    endTime: row.endTime,
-    transportType: row.transportType,
-    remark: row.remark || '',
-  }))
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.startTime == null || formData.value.endTime == null) {
-    toast.warning('请选择开始时间和结束时间')
-    return
-  }
-  if (formData.value.endTime < formData.value.startTime) {
-    toast.warning('结束时间不能早于开始时间')
-    return
-  }
-  if (items.value.length === 0) {
-    toast.warning('请添加行程明细')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = {
-      ...formData.value,
-      items: items.value.map(row => ({
-        departureAreaId: row.departureAreaId,
-        arrivalAreaId: row.arrivalAreaId,
-        startTime: row.startTime,
-        endTime: row.endTime,
-        transportType: row.transportType,
-        remark: row.remark || undefined,
-      })),
-    } as OaTravelApplySaveReqVO
-    if (props.id) {
-      await updateTravelApply(data)
-      toast.success('修改成功')
-    } else {
-      await createTravelApply(data)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:travel-apply:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  areaTree.value = await getAreaTree()
-  getDetail()
-})
-</script>

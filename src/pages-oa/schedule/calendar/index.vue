@@ -1,116 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="我的日历"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 范围与搜索 -->
-    <view class="flex items-center gap-32rpx bg-white px-24rpx py-16rpx">
-      <wd-checkbox v-model="queryParams.includeMine" @change="getList">
-        我的日程
-      </wd-checkbox>
-      <wd-checkbox v-model="queryParams.includeReceived" @change="getList">
-        共享给我
-      </wd-checkbox>
-    </view>
-    <SearchForm :show-start-time="false" @search="handleQuery" @reset="handleReset" />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 月历网格 -->
-        <view class="rounded-12rpx bg-white p-16rpx">
-          <!-- 月份切换 -->
-          <view class="mb-16rpx flex items-center justify-between px-8rpx">
-            <wd-icon name="arrow-left" size="36rpx" color="#666" @click="handleMonthChange(-1)" />
-            <view class="flex items-center gap-16rpx">
-              <text class="text-30rpx text-[#333] font-semibold">{{ formatDate(currentMonth, 'YYYY 年 MM 月') }}</text>
-              <text class="text-24rpx text-[#1677ff]" @click="handleToday">今天</text>
-            </view>
-            <wd-icon name="arrow-right" size="36rpx" color="#666" @click="handleMonthChange(1)" />
-          </view>
-          <!-- 星期表头 -->
-          <view class="grid grid-cols-7 mb-4rpx">
-            <text
-              v-for="day in weekDays"
-              :key="day"
-              class="py-8rpx text-center text-24rpx text-[#999]"
-            >
-              {{ day }}
-            </text>
-          </view>
-          <!-- 日期网格 -->
-          <view class="grid grid-cols-7">
-            <view
-              v-for="cell in dayCells"
-              :key="cell.key"
-              class="min-h-96rpx border border-[#f5f5f5] border-solid p-4rpx"
-              :class="cell.key === selectedDate ? 'bg-[#e8f4ff]' : ''"
-              @click="selectedDate = cell.key"
-            >
-              <view
-                class="mx-auto h-36rpx w-36rpx flex items-center justify-center rounded-full text-24rpx"
-                :class="getDayClass(cell)"
-              >
-                {{ cell.date.date() }}
-              </view>
-              <!-- 当日日程，最多 2 条 -->
-              <view
-                v-for="schedule in getDaySchedules(cell.key).slice(0, 2)"
-                :key="schedule.id"
-                class="mt-2rpx truncate rounded-4rpx px-4rpx text-18rpx leading-28rpx"
-                :style="getPriorityStyle(schedule.priority)"
-                @click.stop="handleDetail(schedule)"
-              >
-                {{ dayjs(schedule.startTime).isSame(cell.key, 'day') ? formatDate(schedule.startTime, 'HH:mm') : '持续' }} {{ schedule.title }}
-              </view>
-              <view
-                v-if="getDaySchedules(cell.key).length > 2"
-                class="text-center text-18rpx text-[#1677ff] leading-24rpx"
-              >
-                还有 {{ getDaySchedules(cell.key).length - 2 }} 项
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <!-- 选中日期日程 -->
-        <view class="mb-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
-          <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-            {{ formatDate(selectedDate, 'MM 月 DD 日日程') }}
-          </view>
-          <view v-if="!selectedSchedules.length" class="py-16rpx text-center text-24rpx text-[#999]">
-            暂无日程
-          </view>
-          <view
-            v-for="item in selectedSchedules"
-            :key="item.id"
-            class="mb-12rpx flex items-center gap-16rpx"
-            @click="handleDetail(item)"
-          >
-            <text class="w-88rpx shrink-0 text-24rpx text-[#1677ff]">
-              {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? formatDate(item.startTime, 'HH:mm') : '持续' }}
-            </text>
-            <text class="line-clamp-1 min-w-0 flex-1 text-28rpx text-[#333]">{{ item.title }}</text>
-            <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="item.priority" />
-          </view>
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['oa:schedule:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { Dayjs } from 'dayjs'
 import type { OaSchedulePageReqVO, OaScheduleRespVO } from '@/api/oa/schedule'
@@ -299,3 +186,116 @@ onUnload(() => {
   uni.$off('oa:schedule:reload', getList)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="我的日历"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 范围与搜索 -->
+    <view class="flex items-center gap-32rpx bg-white px-24rpx py-16rpx">
+      <wd-checkbox v-model="queryParams.includeMine" @change="getList">
+        我的日程
+      </wd-checkbox>
+      <wd-checkbox v-model="queryParams.includeReceived" @change="getList">
+        共享给我
+      </wd-checkbox>
+    </view>
+    <SearchForm :show-start-time="false" @search="handleQuery" @reset="handleReset" />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 月历网格 -->
+        <view class="rounded-12rpx bg-white p-16rpx">
+          <!-- 月份切换 -->
+          <view class="mb-16rpx flex items-center justify-between px-8rpx">
+            <wd-icon name="arrow-left" size="36rpx" color="#666" @click="handleMonthChange(-1)" />
+            <view class="flex items-center gap-16rpx">
+              <text class="text-30rpx text-[#333] font-semibold">{{ formatDate(currentMonth, 'YYYY 年 MM 月') }}</text>
+              <text class="text-24rpx text-[#1677ff]" @click="handleToday">今天</text>
+            </view>
+            <wd-icon name="arrow-right" size="36rpx" color="#666" @click="handleMonthChange(1)" />
+          </view>
+          <!-- 星期表头 -->
+          <view class="grid grid-cols-7 mb-4rpx">
+            <text
+              v-for="day in weekDays"
+              :key="day"
+              class="py-8rpx text-center text-24rpx text-[#999]"
+            >
+              {{ day }}
+            </text>
+          </view>
+          <!-- 日期网格 -->
+          <view class="grid grid-cols-7">
+            <view
+              v-for="cell in dayCells"
+              :key="cell.key"
+              class="min-h-96rpx border border-[#f5f5f5] border-solid p-4rpx"
+              :class="cell.key === selectedDate ? 'bg-[#e8f4ff]' : ''"
+              @click="selectedDate = cell.key"
+            >
+              <view
+                class="mx-auto h-36rpx w-36rpx flex items-center justify-center rounded-full text-24rpx"
+                :class="getDayClass(cell)"
+              >
+                {{ cell.date.date() }}
+              </view>
+              <!-- 当日日程，最多 2 条 -->
+              <view
+                v-for="schedule in getDaySchedules(cell.key).slice(0, 2)"
+                :key="schedule.id"
+                class="mt-2rpx truncate rounded-4rpx px-4rpx text-18rpx leading-28rpx"
+                :style="getPriorityStyle(schedule.priority)"
+                @click.stop="handleDetail(schedule)"
+              >
+                {{ dayjs(schedule.startTime).isSame(cell.key, 'day') ? formatDate(schedule.startTime, 'HH:mm') : '持续' }} {{ schedule.title }}
+              </view>
+              <view
+                v-if="getDaySchedules(cell.key).length > 2"
+                class="text-center text-18rpx text-[#1677ff] leading-24rpx"
+              >
+                还有 {{ getDaySchedules(cell.key).length - 2 }} 项
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 选中日期日程 -->
+        <view class="mb-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
+          <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
+            {{ formatDate(selectedDate, 'MM 月 DD 日日程') }}
+          </view>
+          <view v-if="!selectedSchedules.length" class="py-16rpx text-center text-24rpx text-[#999]">
+            暂无日程
+          </view>
+          <view
+            v-for="item in selectedSchedules"
+            :key="item.id"
+            class="mb-12rpx flex items-center gap-16rpx"
+            @click="handleDetail(item)"
+          >
+            <text class="w-88rpx shrink-0 text-24rpx text-[#1677ff]">
+              {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? formatDate(item.startTime, 'HH:mm') : '持续' }}
+            </text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-28rpx text-[#333]">{{ item.title }}</text>
+            <dict-tag :type="DICT_TYPE.OA_PRIORITY" :value="item.priority" />
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['oa:schedule:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+  </view>
+</template>

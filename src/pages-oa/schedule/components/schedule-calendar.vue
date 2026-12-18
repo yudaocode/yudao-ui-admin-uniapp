@@ -1,45 +1,3 @@
-<template>
-  <!-- 月历网格：日程打点，纯样式实现 -->
-  <view class="rounded-12rpx bg-white p-24rpx">
-    <!-- 月份切换 -->
-    <view class="mb-16rpx flex items-center justify-between">
-      <wd-icon name="arrow-left" size="36rpx" color="#666" @click="handleMonthChange(-1)" />
-      <text class="text-30rpx text-[#333] font-semibold">{{ formatDate(currentMonth, 'YYYY 年 MM 月') }}</text>
-      <wd-icon name="arrow-right" size="36rpx" color="#666" @click="handleMonthChange(1)" />
-    </view>
-    <!-- 星期表头 -->
-    <view class="grid grid-cols-7 mb-8rpx">
-      <text
-        v-for="day in weekDays"
-        :key="day"
-        class="py-8rpx text-center text-24rpx text-[#999]"
-      >
-        {{ day }}
-      </text>
-    </view>
-    <!-- 日期网格 -->
-    <view class="grid grid-cols-7">
-      <view
-        v-for="cell in dayCells"
-        :key="cell.key"
-        class="flex flex-col items-center py-8rpx"
-        @click="handleSelect(cell)"
-      >
-        <view
-          class="h-56rpx w-56rpx flex items-center justify-center rounded-full text-26rpx"
-          :class="getDayClass(cell)"
-        >
-          {{ cell.date.date() }}
-        </view>
-        <view
-          class="mt-2rpx h-8rpx w-8rpx rounded-full"
-          :class="hasSchedule(cell) ? 'bg-[#3b82f6]' : 'bg-transparent'"
-        />
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import type { Dayjs } from 'dayjs'
@@ -132,3 +90,45 @@ watch(() => props.modelValue, (value) => {
   }
 })
 </script>
+
+<template>
+  <!-- 月历网格：日程打点，纯样式实现 -->
+  <view class="rounded-12rpx bg-white p-24rpx">
+    <!-- 月份切换 -->
+    <view class="mb-16rpx flex items-center justify-between">
+      <wd-icon name="arrow-left" size="36rpx" color="#666" @click="handleMonthChange(-1)" />
+      <text class="text-30rpx text-[#333] font-semibold">{{ formatDate(currentMonth, 'YYYY 年 MM 月') }}</text>
+      <wd-icon name="arrow-right" size="36rpx" color="#666" @click="handleMonthChange(1)" />
+    </view>
+    <!-- 星期表头 -->
+    <view class="grid grid-cols-7 mb-8rpx">
+      <text
+        v-for="day in weekDays"
+        :key="day"
+        class="py-8rpx text-center text-24rpx text-[#999]"
+      >
+        {{ day }}
+      </text>
+    </view>
+    <!-- 日期网格 -->
+    <view class="grid grid-cols-7">
+      <view
+        v-for="cell in dayCells"
+        :key="cell.key"
+        class="flex flex-col items-center py-8rpx"
+        @click="handleSelect(cell)"
+      >
+        <view
+          class="h-56rpx w-56rpx flex items-center justify-center rounded-full text-26rpx"
+          :class="getDayClass(cell)"
+        >
+          {{ cell.date.date() }}
+        </view>
+        <view
+          class="mt-2rpx h-8rpx w-8rpx rounded-full"
+          :class="hasSchedule(cell) ? 'bg-[#3b82f6]' : 'bg-transparent'"
+        />
+      </view>
+    </view>
+  </view>
+</template>

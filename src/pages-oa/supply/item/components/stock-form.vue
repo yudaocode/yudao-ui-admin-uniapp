@@ -22,8 +22,9 @@ function reset() {
 /** 提交入库 */
 async function submit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid || formData.value.quantity == null)
+  if (!valid || formData.value.quantity == null) {
     return
+  }
   loading.value = true
   try {
     await stockInSupplyItem({ id: props.id, quantity: Number(formData.value.quantity) })

@@ -1,82 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="邮件详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view v-if="detailData.id" class="p-24rpx">
-        <!-- 邮件头 -->
-        <view class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx text-32rpx text-[#333] font-semibold">
-            {{ detailData.subject || '（无主题）' }}
-          </view>
-          <view class="text-26rpx text-[#666] leading-40rpx">
-            <view>发件人：{{ detailData.sender }}</view>
-            <view>收件人：{{ detailData.recipients?.join('、') }}</view>
-            <view v-if="detailData.ccs?.length">
-              抄送人：{{ detailData.ccs.join('、') }}
-            </view>
-            <view>时间：{{ formatDateTime(detailData.receiveTime) }}</view>
-          </view>
-          <!-- 附件 -->
-          <view v-if="detailData.attachments?.length" class="mt-16rpx border-t border-[#f5f5f5] border-t-solid pt-16rpx">
-            <view
-              v-for="attachment in detailData.attachments"
-              :key="attachment.part"
-              class="mb-8rpx flex items-center gap-8rpx text-26rpx text-[#1677ff]"
-              @click="handleDownload(attachment)"
-            >
-              <wd-icon name="link" size="26rpx" color="#1677ff" />
-              <text class="line-clamp-1">{{ attachment.name }}</text>
-              <text class="shrink-0 text-22rpx text-[#999]">{{ formatFileSize(attachment.size) }}</text>
-            </view>
-          </view>
-        </view>
-
-        <!-- 邮件正文 -->
-        <view class="mail-content rounded-12rpx bg-white p-24rpx shadow-sm">
-          <rich-text :nodes="sanitizeRichText(detailData.content || '')" />
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- 底部操作 -->
-    <view v-if="detailData.id" class="mail-footer shrink-0 bg-white p-24rpx">
-      <view v-if="folderKey === OA_MAIL_FOLDER_KEY.TRASH" class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" :loading="operating" @click="handleRestore">
-          恢复到收件箱
-        </wd-button>
-        <wd-button class="flex-1" type="danger" variant="plain" :disabled="operating" @click="handleDelete">
-          彻底删除
-        </wd-button>
-      </view>
-      <view v-else class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" :disabled="operating" @click="handleCompose(OA_MAIL_COMPOSE_MODE.REPLY)">
-          回复
-        </wd-button>
-        <wd-button class="flex-1" variant="plain" :disabled="operating" @click="handleCompose(OA_MAIL_COMPOSE_MODE.FORWARD)">
-          转发
-        </wd-button>
-        <wd-button class="flex-1" type="info" variant="plain" :loading="operating" @click="moreActionVisible = true">
-          更多
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 更多操作 -->
-    <wd-action-sheet
-      v-model="moreActionVisible"
-      :actions="moreActions"
-      cancel-text="取消"
-      @select="handleMoreAction"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { MailAttachment, OaMailMessageRespVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'
@@ -132,7 +53,9 @@ function emitRefreshFolders() {
 /** 加载详情，读取成功后同步已读状态 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   detailData.value = await getMailMessage(id)
   if (!detailData.value.readStatus) {
     try {
@@ -220,10 +143,87 @@ async function handleDownload(attachment: MailAttachment) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="邮件详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view v-if="detailData.id" class="p-24rpx">
+        <!-- 邮件头 -->
+        <view class="mb-16rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx text-32rpx text-[#333] font-semibold">
+            {{ detailData.subject || '（无主题）' }}
+          </view>
+          <view class="text-26rpx text-[#666] leading-40rpx">
+            <view>发件人：{{ detailData.sender }}</view>
+            <view>收件人：{{ detailData.recipients?.join('、') }}</view>
+            <view v-if="detailData.ccs?.length">
+              抄送人：{{ detailData.ccs.join('、') }}
+            </view>
+            <view>时间：{{ formatDateTime(detailData.receiveTime) }}</view>
+          </view>
+          <!-- 附件 -->
+          <view v-if="detailData.attachments?.length" class="mt-16rpx border-t border-[#f5f5f5] border-t-solid pt-16rpx">
+            <view
+              v-for="attachment in detailData.attachments"
+              :key="attachment.part"
+              class="mb-8rpx flex items-center gap-8rpx text-26rpx text-[#1677ff]"
+              @click="handleDownload(attachment)"
+            >
+              <wd-icon name="link" size="26rpx" color="#1677ff" />
+              <text class="line-clamp-1">{{ attachment.name }}</text>
+              <text class="shrink-0 text-22rpx text-[#999]">{{ formatFileSize(attachment.size) }}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 邮件正文 -->
+        <view class="mail-content rounded-12rpx bg-white p-24rpx shadow-sm">
+          <rich-text :nodes="sanitizeRichText(detailData.content || '')" />
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view v-if="detailData.id" class="mail-footer shrink-0 bg-white p-24rpx">
+      <view v-if="folderKey === OA_MAIL_FOLDER_KEY.TRASH" class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" :loading="operating" @click="handleRestore">
+          恢复到收件箱
+        </wd-button>
+        <wd-button class="flex-1" type="danger" variant="plain" :disabled="operating" @click="handleDelete">
+          彻底删除
+        </wd-button>
+      </view>
+      <view v-else class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" :disabled="operating" @click="handleCompose(OA_MAIL_COMPOSE_MODE.REPLY)">
+          回复
+        </wd-button>
+        <wd-button class="flex-1" variant="plain" :disabled="operating" @click="handleCompose(OA_MAIL_COMPOSE_MODE.FORWARD)">
+          转发
+        </wd-button>
+        <wd-button class="flex-1" type="info" variant="plain" :loading="operating" @click="moreActionVisible = true">
+          更多
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 更多操作 -->
+    <wd-action-sheet
+      v-model="moreActionVisible"
+      :actions="moreActions"
+      cancel-text="取消"
+      @select="handleMoreAction"
+    />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .mail-footer {

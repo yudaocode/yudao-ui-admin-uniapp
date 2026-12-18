@@ -1,3 +1,126 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaSealApplySaveReqVO } from '@/api/oa/seal/apply'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/apply'
+import { delay, navigateBackPlus } from '@/utils'
+import SealPicker from '@/pages-oa/seal/info/components/seal-picker.vue'
+import { DICT_TYPE, OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}用印申请`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaSealApplySaveReqVO>>({
+  id: undefined,
+  sealId: undefined,
+  reason: '',
+  type: OA_SEAL_APPLY_TYPE.CONTRACT, // 默认合同
+  mode: OA_SEAL_USE_MODE.ONSITE, // 默认现场用印
+  documentTitle: '',
+  documentType: '',
+  documentCount: 1,
+  contractPrice: undefined,
+  contractParty: '',
+  urgent: false,
+  remark: '',
+  fileUrls: [],
+}) // 表单数据
+const expectedUseVisible = ref(false) // 预计用印时间选择器显示状态
+const expectedReturnVisible = ref(false) // 预计归还时间选择器显示状态
+const actualReturnVisible = ref(false) // 实际归还时间选择器显示状态
+const formSchema = createFormSchema({
+  sealId: [{ required: true, message: '印章不能为空' }],
+  reason: [{ required: true, message: '用印事由不能为空' }, { max: 500 }],
+  type: [{ required: true, message: '用印类型不能为空' }],
+  mode: [{ required: true, message: '用印方式不能为空' }],
+  documentTitle: [{ max: 255 }],
+  documentType: [{ max: 64 }],
+  documentCount: [{ required: true, message: '文件份数不能为空' }],
+  contractParty: [{ max: 255 }],
+  remark: [{ max: 500 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const sealPickerVisible = ref(false) // 印章选择弹窗显示状态
+const selectedSealName = ref('') // 已选印章名称回显
+
+/** 打开印章选择弹窗 */
+function openSealPicker() {
+  sealPickerVisible.value = true
+}
+
+/** 选择印章 */
+function handleSealSelect(item: { id?: number, name?: string }) {
+  formData.value.sealId = item.id
+  selectedSealName.value = item.name || ''
+  sealPickerVisible.value = false
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/seal/apply/index')
+}
+
+/** 加载用印申请详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  const data = await getSealApply(id)
+  selectedSealName.value = data.sealName || ''
+  formData.value = data
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.expectedUseTime == null) {
+    toast.warning('请选择预计用印时间')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaSealApplySaveReqVO
+    if (props.id) {
+      await updateSealApply(data)
+      toast.success('修改成功')
+    } else {
+      await createSealApply(data)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:seal-apply:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -178,124 +301,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaSealApplySaveReqVO } from '@/api/oa/seal/apply'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createSealApply, getSealApply, updateSealApply } from '@/api/oa/seal/apply'
-import { delay, navigateBackPlus } from '@/utils'
-import SealPicker from '@/pages-oa/seal/info/components/seal-picker.vue'
-import { DICT_TYPE, OA_SEAL_APPLY_TYPE, OA_SEAL_USE_MODE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}用印申请`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaSealApplySaveReqVO>>({
-  id: undefined,
-  sealId: undefined,
-  reason: '',
-  type: OA_SEAL_APPLY_TYPE.CONTRACT, // 默认合同
-  mode: OA_SEAL_USE_MODE.ONSITE, // 默认现场用印
-  documentTitle: '',
-  documentType: '',
-  documentCount: 1,
-  contractPrice: undefined,
-  contractParty: '',
-  urgent: false,
-  remark: '',
-  fileUrls: [],
-}) // 表单数据
-const expectedUseVisible = ref(false) // 预计用印时间选择器显示状态
-const expectedReturnVisible = ref(false) // 预计归还时间选择器显示状态
-const actualReturnVisible = ref(false) // 实际归还时间选择器显示状态
-const formSchema = createFormSchema({
-  sealId: [{ required: true, message: '印章不能为空' }],
-  reason: [{ required: true, message: '用印事由不能为空' }, { max: 500 }],
-  type: [{ required: true, message: '用印类型不能为空' }],
-  mode: [{ required: true, message: '用印方式不能为空' }],
-  documentTitle: [{ max: 255 }],
-  documentType: [{ max: 64 }],
-  documentCount: [{ required: true, message: '文件份数不能为空' }],
-  contractParty: [{ max: 255 }],
-  remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const sealPickerVisible = ref(false) // 印章选择弹窗显示状态
-const selectedSealName = ref('') // 已选印章名称回显
-
-/** 打开印章选择弹窗 */
-function openSealPicker() {
-  sealPickerVisible.value = true
-}
-
-/** 选择印章 */
-function handleSealSelect(item: { id?: number, name?: string }) {
-  formData.value.sealId = item.id
-  selectedSealName.value = item.name || ''
-  sealPickerVisible.value = false
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/seal/apply/index')
-}
-
-/** 加载用印申请详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  const data = await getSealApply(id)
-  selectedSealName.value = data.sealName || ''
-  formData.value = data
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.expectedUseTime == null) {
-    toast.warning('请选择预计用印时间')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaSealApplySaveReqVO
-    if (props.id) {
-      await updateSealApply(data)
-      toast.success('修改成功')
-    } else {
-      await createSealApply(data)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:seal-apply:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

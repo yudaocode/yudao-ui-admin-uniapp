@@ -1,70 +1,3 @@
-<template>
-  <!-- 新建文件夹、重命名、移动、复制弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-    @close="handleClose"
-  >
-    <view class="bg-white p-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ dialogTitle }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item v-if="formType === 'create' || formType === 'rename'" title="名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              :maxlength="255"
-              placeholder="请输入名称"
-            />
-          </wd-form-item>
-          <wd-form-item v-else title="目标目录" title-width="180rpx" prop="parentId">
-            <view class="flex items-center justify-end gap-12rpx" @click="treeVisible = true">
-              <text class="text-28rpx" :class="formData.parentId === undefined ? 'text-[#999]' : 'text-[#333]'">
-                {{ parentName || '请选择目标目录' }}
-              </text>
-            </view>
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-24rpx flex gap-16rpx">
-        <wd-button class="flex-1" variant="plain" :disabled="formLoading" @click="handleClose">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          确定
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 目标目录树选择 -->
-    <wd-popup v-model="treeVisible" position="bottom" custom-style="height: 60vh; border-radius: 24rpx 24rpx 0 0;">
-      <view class="h-full flex flex-col bg-white">
-        <view class="border-b border-[#f0f0f0] border-b-solid p-24rpx text-center text-30rpx text-[#333] font-semibold">
-          选择目标目录
-        </view>
-        <scroll-view class="min-h-0 flex-1" scroll-y>
-          <view
-            v-for="item in flatDirectoryList"
-            :key="item.id"
-            class="flex items-center justify-between border-b border-[#f5f5f5] border-b-solid px-24rpx py-20rpx"
-            @click="handleSelectDirectory(item)"
-          >
-            <view class="flex items-center gap-8rpx" :style="{ paddingLeft: `${item.depth * 40}rpx` }">
-              <wd-icon name="folder" size="32rpx" color="#e6a23c" />
-              <text class="text-28rpx text-[#333]">{{ item.name }}</text>
-            </view>
-            <wd-icon v-if="formData.parentId === item.id" name="check" size="32rpx" color="#1677ff" />
-          </view>
-        </scroll-view>
-      </view>
-    </wd-popup>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaFileNodeRespVO } from '@/api/oa/file'
@@ -210,3 +143,70 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 新建文件夹、重命名、移动、复制弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+    @close="handleClose"
+  >
+    <view class="bg-white p-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ dialogTitle }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item v-if="formType === 'create' || formType === 'rename'" title="名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              :maxlength="255"
+              placeholder="请输入名称"
+            />
+          </wd-form-item>
+          <wd-form-item v-else title="目标目录" title-width="180rpx" prop="parentId">
+            <view class="flex items-center justify-end gap-12rpx" @click="treeVisible = true">
+              <text class="text-28rpx" :class="formData.parentId === undefined ? 'text-[#999]' : 'text-[#333]'">
+                {{ parentName || '请选择目标目录' }}
+              </text>
+            </view>
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-24rpx flex gap-16rpx">
+        <wd-button class="flex-1" variant="plain" :disabled="formLoading" @click="handleClose">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          确定
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 目标目录树选择 -->
+    <wd-popup v-model="treeVisible" position="bottom" custom-style="height: 60vh; border-radius: 24rpx 24rpx 0 0;">
+      <view class="h-full flex flex-col bg-white">
+        <view class="border-b border-[#f0f0f0] border-b-solid p-24rpx text-center text-30rpx text-[#333] font-semibold">
+          选择目标目录
+        </view>
+        <scroll-view class="min-h-0 flex-1" scroll-y>
+          <view
+            v-for="item in flatDirectoryList"
+            :key="item.id"
+            class="flex items-center justify-between border-b border-[#f5f5f5] border-b-solid px-24rpx py-20rpx"
+            @click="handleSelectDirectory(item)"
+          >
+            <view class="flex items-center gap-8rpx" :style="{ paddingLeft: `${item.depth * 40}rpx` }">
+              <wd-icon name="folder" size="32rpx" color="#e6a23c" />
+              <text class="text-28rpx text-[#333]">{{ item.name }}</text>
+            </view>
+            <wd-icon v-if="formData.parentId === item.id" name="check" size="32rpx" color="#1677ff" />
+          </view>
+        </scroll-view>
+      </view>
+    </wd-popup>
+  </wd-popup>
+</template>

@@ -1,3 +1,167 @@
+<script lang="ts" setup>
+import type { OaPlanReportRespVO } from '@/api/oa/plan'
+import dayjs from 'dayjs'
+import { computed, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
+import { useAccess } from '@/hooks/useAccess'
+import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_PLAN_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const tabs = [ // 计划类型页签，对应日 / 周 / 月统计周期
+  { title: '日计划', type: OA_PLAN_TYPE.DAY },
+  { title: '周计划', type: OA_PLAN_TYPE.WEEK },
+  { title: '月计划', type: OA_PLAN_TYPE.MONTH },
+]
+const tabIndex = ref(0) // 当前类型页签下标
+const periodDate = ref<number>(Date.now()) // 统计日期，周期内任意一天
+const periodPickerVisible = ref(false) // 周期日期选择器显示状态
+const searchVisible = ref(false) // 成员搜索弹窗显示状态
+const searchNameInput = ref('') // 成员姓名输入
+const searchName = ref('') // 成员姓名搜索条件
+const list = ref<OaPlanReportRespVO[]>([]) // 列表数据
+const pagingRef = ref<ZPagingRef<OaPlanReportRespVO>>() // 分页组件引用
+const detailVisible = ref(false) // 计划详情弹窗显示状态
+const currentReport = ref<OaPlanReportRespVO>() // 当前查看的报表行
+const commentVisible = ref(false) // 点评弹窗显示状态
+const commentContent = ref('') // 点评内容
+const commenting = ref(false) // 点评提交状态
+
+/** 统计周期范围：[开始, 结束]，周报固定周一开始 */
+const periodRange = computed(() => {
+  const date = dayjs(periodDate.value)
+  const type = tabs[tabIndex.value]!.type
+  if (type === OA_PLAN_TYPE.DAY) {
+    const begin = date.startOf('day')
+    return [begin, begin]
+  }
+  if (type === OA_PLAN_TYPE.WEEK) {
+    const dayOfWeek = date.day()
+    const begin = date.subtract(dayOfWeek === 0 ? 6 : dayOfWeek - 1, 'day').startOf('day')
+    return [begin, begin.add(6, 'day')]
+  }
+  return [date.startOf('month'), date.endOf('month')]
+})
+
+/** 周期展示文本 */
+const periodText = computed(() => {
+  const [begin, end] = periodRange.value
+  return `${formatDate(begin.toDate())} 至 ${formatDate(end.toDate())}`
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询报表列表 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const [begin, end] = periodRange.value
+    const data = await getPlanReportPage({
+      userName: searchName.value || undefined,
+      type: tabs[tabIndex.value]!.type,
+      createTime: [
+        formatDate(begin.startOf('day'), 'YYYY-MM-DD HH:mm:ss'),
+        formatDate(end.endOf('day'), 'YYYY-MM-DD HH:mm:ss'),
+      ],
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 切换计划类型 */
+function handleTypeChange({ index }: { index: number }) {
+  tabIndex.value = index
+  periodDate.value = Date.now()
+  reload()
+}
+
+/** 切换上一个或下一个统计周期 */
+function handlePeriodChange(step: number) {
+  const unit = tabIndex.value === 0 ? 'day' : tabIndex.value === 1 ? 'week' : 'month'
+  periodDate.value = dayjs(periodDate.value).add(step, unit).valueOf()
+  reload()
+}
+
+/** 选择统计日期 */
+function handlePeriodDateChange() {
+  reload()
+}
+
+/** 搜索成员姓名 */
+function handleNameSearch() {
+  searchName.value = searchNameInput.value
+  searchVisible.value = false
+  reload()
+}
+
+/** 重置成员姓名 */
+function handleNameReset() {
+  searchNameInput.value = ''
+  searchName.value = ''
+  searchVisible.value = false
+  reload()
+}
+
+/** 查看计划详情：仅已提交计划的行可查看 */
+function handleView(item: OaPlanReportRespVO) {
+  if (!item.planId) {
+    return
+  }
+  currentReport.value = item
+  detailVisible.value = true
+}
+
+/** 打开点评弹窗 */
+function handleOpenComment() {
+  commentContent.value = ''
+  commentVisible.value = true
+}
+
+/** 提交计划点评 */
+async function handleSubmitComment() {
+  const comment = commentContent.value.trim()
+  if (!currentReport.value?.planId) {
+    return
+  }
+  if (!comment) {
+    toast.warning('请输入点评内容')
+    return
+  }
+  commenting.value = true
+  try {
+    await addPlanComment(currentReport.value.planId, comment)
+    toast.success('点评成功')
+    commentVisible.value = false
+    detailVisible.value = false
+    reload()
+  } finally {
+    commenting.value = false
+  }
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 顶部导航栏 -->
@@ -214,167 +378,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaPlanReportRespVO } from '@/api/oa/plan'
-import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { addPlanComment, getPlanReportPage } from '@/api/oa/plan'
-import { useAccess } from '@/hooks/useAccess'
-import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, OA_PLAN_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const tabs = [ // 计划类型页签，对应日 / 周 / 月统计周期
-  { title: '日计划', type: OA_PLAN_TYPE.DAY },
-  { title: '周计划', type: OA_PLAN_TYPE.WEEK },
-  { title: '月计划', type: OA_PLAN_TYPE.MONTH },
-]
-const tabIndex = ref(0) // 当前类型页签下标
-const periodDate = ref<number>(Date.now()) // 统计日期，周期内任意一天
-const periodPickerVisible = ref(false) // 周期日期选择器显示状态
-const searchVisible = ref(false) // 成员搜索弹窗显示状态
-const searchNameInput = ref('') // 成员姓名输入
-const searchName = ref('') // 成员姓名搜索条件
-const list = ref<OaPlanReportRespVO[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<OaPlanReportRespVO>>() // 分页组件引用
-const detailVisible = ref(false) // 计划详情弹窗显示状态
-const currentReport = ref<OaPlanReportRespVO>() // 当前查看的报表行
-const commentVisible = ref(false) // 点评弹窗显示状态
-const commentContent = ref('') // 点评内容
-const commenting = ref(false) // 点评提交状态
-
-/** 统计周期范围：[开始, 结束]，周报固定周一开始 */
-const periodRange = computed(() => {
-  const date = dayjs(periodDate.value)
-  const type = tabs[tabIndex.value]!.type
-  if (type === OA_PLAN_TYPE.DAY) {
-    const begin = date.startOf('day')
-    return [begin, begin]
-  }
-  if (type === OA_PLAN_TYPE.WEEK) {
-    const dayOfWeek = date.day()
-    const begin = date.subtract(dayOfWeek === 0 ? 6 : dayOfWeek - 1, 'day').startOf('day')
-    return [begin, begin.add(6, 'day')]
-  }
-  return [date.startOf('month'), date.endOf('month')]
-})
-
-/** 周期展示文本 */
-const periodText = computed(() => {
-  const [begin, end] = periodRange.value
-  return `${formatDate(begin.toDate())} 至 ${formatDate(end.toDate())}`
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询报表列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const [begin, end] = periodRange.value
-    const data = await getPlanReportPage({
-      userName: searchName.value || undefined,
-      type: tabs[tabIndex.value]!.type,
-      createTime: [
-        formatDate(begin.startOf('day'), 'YYYY-MM-DD HH:mm:ss'),
-        formatDate(end.endOf('day'), 'YYYY-MM-DD HH:mm:ss'),
-      ],
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 切换计划类型 */
-function handleTypeChange({ index }: { index: number }) {
-  tabIndex.value = index
-  periodDate.value = Date.now()
-  reload()
-}
-
-/** 切换上一个或下一个统计周期 */
-function handlePeriodChange(step: number) {
-  const unit = tabIndex.value === 0 ? 'day' : tabIndex.value === 1 ? 'week' : 'month'
-  periodDate.value = dayjs(periodDate.value).add(step, unit).valueOf()
-  reload()
-}
-
-/** 选择统计日期 */
-function handlePeriodDateChange() {
-  reload()
-}
-
-/** 搜索成员姓名 */
-function handleNameSearch() {
-  searchName.value = searchNameInput.value
-  searchVisible.value = false
-  reload()
-}
-
-/** 重置成员姓名 */
-function handleNameReset() {
-  searchNameInput.value = ''
-  searchName.value = ''
-  searchVisible.value = false
-  reload()
-}
-
-/** 查看计划详情：仅已提交计划的行可查看 */
-function handleView(item: OaPlanReportRespVO) {
-  if (!item.planId) {
-    return
-  }
-  currentReport.value = item
-  detailVisible.value = true
-}
-
-/** 打开点评弹窗 */
-function handleOpenComment() {
-  commentContent.value = ''
-  commentVisible.value = true
-}
-
-/** 提交计划点评 */
-async function handleSubmitComment() {
-  const comment = commentContent.value.trim()
-  if (!currentReport.value?.planId) {
-    return
-  }
-  if (!comment) {
-    toast.warning('请输入点评内容')
-    return
-  }
-  commenting.value = true
-  try {
-    await addPlanComment(currentReport.value.planId, comment)
-    toast.success('点评成功')
-    commentVisible.value = false
-    detailVisible.value = false
-    reload()
-  } finally {
-    commenting.value = false
-  }
-}
-</script>

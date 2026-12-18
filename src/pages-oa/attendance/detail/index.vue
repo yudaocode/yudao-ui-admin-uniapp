@@ -50,7 +50,9 @@ function handleBack() {
 /** 加载考勤详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getAttendance(id)
@@ -69,7 +71,9 @@ function handleOpenEdit() {
 /** 提交修改 */
 async function handleSubmitEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   if (editStatus.value === undefined) {
     toast.warning('请选择考勤状态')
     return
@@ -92,7 +96,9 @@ async function handleSubmitEdit() {
 /** 删除考勤记录 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

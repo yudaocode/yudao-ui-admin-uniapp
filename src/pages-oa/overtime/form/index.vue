@@ -1,3 +1,105 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaOvertimeApplySaveReqVO } from '@/api/oa/overtime'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createOvertimeApply, getOvertimeApply, updateOvertimeApply } from '@/api/oa/overtime'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}加班申请`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaOvertimeApplySaveReqVO>>({
+  id: undefined,
+  title: '',
+  urgency: undefined,
+  type: undefined,
+  reason: '',
+}) // 表单数据
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const formSchema = createFormSchema({
+  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
+  urgency: [{ required: true, message: '紧急程度不能为空' }],
+  type: [{ required: true, message: '加班类型不能为空' }],
+  reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const dayCount = computed(() => {
+  if (formData.value.startTime == null || formData.value.endTime == null || formData.value.endTime <= formData.value.startTime) {
+    return 0
+  }
+  return Math.round((Number(formData.value.endTime) - Number(formData.value.startTime)) / (24 * 60 * 60 * 100)) / 10
+}) // 加班天数预览，保留一位小数
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/overtime/index')
+}
+
+/** 加载加班申请详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getOvertimeApply(id)
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.startTime == null || formData.value.endTime == null) {
+    toast.warning('请选择开始时间和结束时间')
+    return
+  }
+  if (formData.value.startTime > formData.value.endTime) {
+    toast.warning('开始时间不能晚于结束时间')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaOvertimeApplySaveReqVO
+    if (props.id) {
+      await updateOvertimeApply(data)
+      toast.success('修改成功')
+    } else {
+      await createOvertimeApply(data)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:overtime:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -98,103 +200,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaOvertimeApplySaveReqVO } from '@/api/oa/overtime'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createOvertimeApply, getOvertimeApply, updateOvertimeApply } from '@/api/oa/overtime'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}加班申请`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaOvertimeApplySaveReqVO>>({
-  id: undefined,
-  title: '',
-  urgency: undefined,
-  type: undefined,
-  reason: '',
-}) // 表单数据
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const formSchema = createFormSchema({
-  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
-  urgency: [{ required: true, message: '紧急程度不能为空' }],
-  type: [{ required: true, message: '加班类型不能为空' }],
-  reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const dayCount = computed(() => {
-  if (formData.value.startTime == null || formData.value.endTime == null || formData.value.endTime <= formData.value.startTime) {
-    return 0
-  }
-  return Math.round((Number(formData.value.endTime) - Number(formData.value.startTime)) / (24 * 60 * 60 * 100)) / 10
-}) // 加班天数预览，保留一位小数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/overtime/index')
-}
-
-/** 加载加班申请详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getOvertimeApply(id)
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.startTime == null || formData.value.endTime == null) {
-    toast.warning('请选择开始时间和结束时间')
-    return
-  }
-  if (formData.value.startTime > formData.value.endTime) {
-    toast.warning('开始时间不能晚于结束时间')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaOvertimeApplySaveReqVO
-    if (props.id) {
-      await updateOvertimeApply(data)
-      toast.success('修改成功')
-    } else {
-      await createOvertimeApply(data)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:overtime:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

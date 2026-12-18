@@ -14,8 +14,9 @@ const input = ref('')
 /** 添加并校验地址 */
 function addAddress() {
   const address = input.value.trim()
-  if (!address)
+  if (!address) {
     return
+  }
   if (!address.includes('@')) {
     toast.warning('请输入正确的邮箱地址')
     return

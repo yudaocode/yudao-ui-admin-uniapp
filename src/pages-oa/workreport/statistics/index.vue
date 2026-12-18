@@ -1,3 +1,108 @@
+<script lang="ts" setup>
+import type { OaWorkReportStatisticsRespVO, WorkReportUserStatistics } from '@/api/oa/workreport'
+import dayjs from 'dayjs'
+import { computed, onMounted, ref } from 'vue'
+import { getWorkReportStatistics } from '@/api/oa/workreport'
+import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
+import { navigateBackPlus } from '@/utils'
+import { formatDate, formatDateEndTime, formatDateStartTime } from '@/utils/date'
+import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
+import StatisticsDetail from './components/statistics-detail.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const tabs = [
+  { title: '日报', type: OA_WORK_REPORT_TYPE.DAILY },
+  { title: '周报', type: OA_WORK_REPORT_TYPE.WEEKLY },
+  { title: '月报', type: OA_WORK_REPORT_TYPE.MONTHLY },
+] // 汇报类型页签
+const tabIndex = ref(0) // 当前类型页签下标
+const rangeStart = ref<number>(dayjs().startOf('month').valueOf()) // 统计开始日期
+const rangeEnd = ref<number>(Date.now()) // 统计结束日期
+const startDateVisible = ref(false)
+const endDateVisible = ref(false)
+const statistics = ref<OaWorkReportStatisticsRespVO>()
+const queryDeptId = ref<number>() // 部门筛选，空为默认管理范围
+const loading = ref(false)
+const detailRef = ref<InstanceType<typeof StatisticsDetail>>() // 成员汇报明细弹窗引用
+const lastQueryParams = ref<{ type: number, startTime: string, endTime: string }>() // 最近一次统计条件，明细弹窗展示使用
+const fillRate = computed(() => calculateFillRate(statistics.value?.submittedCount ?? 0, statistics.value?.expectedCount ?? 0)) // 整体填写率
+
+/** 计算填写率，四舍五入保留一位小数 */
+function calculateFillRate(submittedCount: number, expectedCount: number) {
+  if (!expectedCount) {
+    return 0
+  }
+  return Math.round((submittedCount * 1000) / expectedCount) / 10
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询工作汇报统计 */
+async function getStatistics() {
+  if (rangeStart.value > rangeEnd.value) {
+    return
+  }
+  const type = tabs[tabIndex.value]!.type
+  // 1. 统计时间范围，包含首日零点和末日最后一秒
+  const startTime = formatDateStartTime(rangeStart.value)
+  const endTime = formatDateEndTime(rangeEnd.value)
+  // 2. 查询范围扩展到完整自然周期，避免从周中、月中开始时漏掉汇报
+  let queryStart = dayjs(rangeStart.value)
+  let queryEnd = dayjs(rangeEnd.value)
+  if (type === OA_WORK_REPORT_TYPE.WEEKLY) {
+    queryStart = queryStart.subtract((queryStart.day() + 6) % 7, 'day')
+    queryEnd = queryEnd.add((7 - queryEnd.day()) % 7, 'day')
+  } else if (type === OA_WORK_REPORT_TYPE.MONTHLY) {
+    queryStart = queryStart.startOf('month')
+    queryEnd = queryEnd.endOf('month')
+  }
+
+  loading.value = true
+  try {
+    statistics.value = await getWorkReportStatistics({
+      type,
+      startTime,
+      endTime,
+      queryStartTime: formatDateStartTime(queryStart.toDate()),
+      queryEndTime: formatDateEndTime(queryEnd.toDate()),
+      deptId: queryDeptId.value,
+    })
+    lastQueryParams.value = { type, startTime, endTime }
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 切换汇报类型：月报默认从年初开始，日报和周报从月初开始 */
+function handleTypeChange({ index }: { index: number }) {
+  tabIndex.value = index
+  const type = tabs[index]!.type
+  rangeStart.value = dayjs().startOf(type === OA_WORK_REPORT_TYPE.MONTHLY ? 'year' : 'month').valueOf()
+  rangeEnd.value = Date.now()
+  getStatistics()
+}
+
+/** 查看成员汇报明细，tab 0 已填、1 未填 */
+function handleUserDetail(user: WorkReportUserStatistics, tab: number) {
+  if (!lastQueryParams.value) {
+    return
+  }
+  detailRef.value?.open(user, tab, lastQueryParams.value)
+}
+
+/** 初始化 */
+onMounted(getStatistics)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -125,110 +230,3 @@
     <StatisticsDetail ref="detailRef" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaWorkReportStatisticsRespVO, WorkReportUserStatistics } from '@/api/oa/workreport'
-import dayjs from 'dayjs'
-import { computed, onMounted, ref } from 'vue'
-import { getWorkReportStatistics } from '@/api/oa/workreport'
-import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
-import { navigateBackPlus } from '@/utils'
-import { formatDate, formatDateEndTime, formatDateStartTime } from '@/utils/date'
-import { OA_WORK_REPORT_TYPE } from '@/utils/constants'
-import StatisticsDetail from './components/statistics-detail.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const tabs = [
-  { title: '日报', type: OA_WORK_REPORT_TYPE.DAILY },
-  { title: '周报', type: OA_WORK_REPORT_TYPE.WEEKLY },
-  { title: '月报', type: OA_WORK_REPORT_TYPE.MONTHLY },
-] // 汇报类型页签
-const tabIndex = ref(0) // 当前类型页签下标
-const rangeStart = ref<number>(dayjs().startOf('month').valueOf()) // 统计开始日期
-const rangeEnd = ref<number>(Date.now()) // 统计结束日期
-const startDateVisible = ref(false)
-const endDateVisible = ref(false)
-const statistics = ref<OaWorkReportStatisticsRespVO>()
-const queryDeptId = ref<number>() // 部门筛选，空为默认管理范围
-const loading = ref(false)
-const detailRef = ref<InstanceType<typeof StatisticsDetail>>() // 成员汇报明细弹窗引用
-const lastQueryParams = ref<{ type: number, startTime: string, endTime: string }>() // 最近一次统计条件，明细弹窗展示使用
-const fillRate = computed(() => calculateFillRate(statistics.value?.submittedCount ?? 0, statistics.value?.expectedCount ?? 0)) // 整体填写率
-
-/** 计算填写率，四舍五入保留一位小数 */
-function calculateFillRate(submittedCount: number, expectedCount: number) {
-  if (!expectedCount) {
-    return 0
-  }
-  return Math.round((submittedCount * 1000) / expectedCount) / 10
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询工作汇报统计 */
-async function getStatistics() {
-  if (rangeStart.value > rangeEnd.value) {
-    return
-  }
-  const type = tabs[tabIndex.value]!.type
-  // 1. 统计时间范围，包含首日零点和末日最后一秒
-  const startTime = formatDateStartTime(rangeStart.value)
-  const endTime = formatDateEndTime(rangeEnd.value)
-  // 2. 查询范围扩展到完整自然周期，避免从周中、月中开始时漏掉汇报
-  let queryStart = dayjs(rangeStart.value)
-  let queryEnd = dayjs(rangeEnd.value)
-  if (type === OA_WORK_REPORT_TYPE.WEEKLY) {
-    queryStart = queryStart.subtract((queryStart.day() + 6) % 7, 'day')
-    queryEnd = queryEnd.add((7 - queryEnd.day()) % 7, 'day')
-  } else if (type === OA_WORK_REPORT_TYPE.MONTHLY) {
-    queryStart = queryStart.startOf('month')
-    queryEnd = queryEnd.endOf('month')
-  }
-
-  loading.value = true
-  try {
-    statistics.value = await getWorkReportStatistics({
-      type,
-      startTime,
-      endTime,
-      queryStartTime: formatDateStartTime(queryStart.toDate()),
-      queryEndTime: formatDateEndTime(queryEnd.toDate()),
-      deptId: queryDeptId.value,
-    })
-    lastQueryParams.value = { type, startTime, endTime }
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 切换汇报类型：月报默认从年初开始，日报和周报从月初开始 */
-function handleTypeChange({ index }: { index: number }) {
-  tabIndex.value = index
-  const type = tabs[index]!.type
-  rangeStart.value = dayjs().startOf(type === OA_WORK_REPORT_TYPE.MONTHLY ? 'year' : 'month').valueOf()
-  rangeEnd.value = Date.now()
-  getStatistics()
-}
-
-/** 查看成员汇报明细，tab 0 已填、1 未填 */
-function handleUserDetail(user: WorkReportUserStatistics, tab: number) {
-  if (!lastQueryParams.value) {
-    return
-  }
-  detailRef.value?.open(user, tab, lastQueryParams.value)
-}
-
-/** 初始化 */
-onMounted(() => {
-  getStatistics()
-})
-</script>

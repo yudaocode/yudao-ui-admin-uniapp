@@ -1,3 +1,146 @@
+<script lang="ts" setup>
+import type { OaTaskRespVO } from '@/api/oa/task'
+
+import { parseId } from '@/utils/id'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { deleteReceivedTask, deleteTask, getTask } from '@/api/oa/task'
+import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
+import { useUserStore } from '@/store/user'
+import { delay, navigateBackPlus } from '@/utils'
+import FeedbackForm from '../components/feedback-form.vue'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getTaskStatusProgress } from '@/pages-oa/utils'
+
+const props = defineProps<{
+  id?: string
+  scene?: string // 入口场景：received 我接收的、published 我发布的
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const userStore = useUserStore()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaTaskRespVO>()
+const deleting = ref(false) // 删除状态
+const feedbackVisible = ref(false) // 反馈弹窗显示状态
+const feedbackStatus = ref<number>() // 反馈状态
+const feedbackFormRef = ref<InstanceType<typeof FeedbackForm>>() // 反馈表单引用
+const isPublisher = computed(() => {
+  if (props.scene) {
+    return props.scene === 'published'
+  }
+  return detailData.value?.publisherUserId === userStore.userInfo.userId
+}) // 发布人视角：优先按入口场景判断，未传场景时回退到发布人身份
+const canFeedback = computed(() => {
+  if (!detailData.value || detailData.value.canceled) {
+    return false
+  }
+  return isPublisher.value
+    || (detailData.value.receiverStatus != null && detailData.value.receiverStatus < OA_TASK_STATUS.SUBMITTED)
+}) // 可反馈：未取消；接收人需在提交前，发布人不受限
+const feedbackStatusOptions = computed(() => {
+  const values = isPublisher.value
+    ? Object.values(OA_TASK_STATUS)
+    : Object.values(OA_TASK_STATUS).filter(value => value <= OA_TASK_STATUS.SUBMITTED)
+  return values.map(value => ({ label: getDictLabel(DICT_TYPE.OA_TASK_STATUS, value), value }))
+}) // 反馈状态选项：接收人最多到已提交，发布人可到已完成
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载任务详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getTask(id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑任务 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-oa/task/form/index?id=${id}`,
+  })
+}
+
+/** 删除任务：发布人删除任务，接收人仅删除自己的接收关系 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: isPublisher.value ? '确定要删除该任务吗？' : '确定要删除该任务的接收记录吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    if (isPublisher.value) {
+      await deleteTask(id)
+    } else {
+      await deleteReceivedTask(id)
+    }
+    toast.success('删除成功')
+    uni.$emit('oa:task:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 打开反馈弹窗 */
+function handleOpenFeedback() {
+  feedbackStatus.value = isPublisher.value ? detailData.value?.status : detailData.value?.receiverStatus
+  feedbackFormRef.value?.resetContent()
+  feedbackVisible.value = true
+}
+
+/** 反馈成功后刷新详情 */
+function handleFeedbackSuccess() {
+  uni.$emit('oa:task:reload')
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:task:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:task:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -140,139 +283,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { OaTaskRespVO } from '@/api/oa/task'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteReceivedTask, deleteTask, getTask } from '@/api/oa/task'
-import { useAccess } from '@/hooks/useAccess'
-import { getDictLabel } from '@/hooks/useDict'
-import { useUserStore } from '@/store/user'
-import { delay, navigateBackPlus } from '@/utils'
-import FeedbackForm from '../components/feedback-form.vue'
-import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { getTaskStatusProgress } from '@/pages-oa/utils'
-
-const props = defineProps<{
-  id?: string
-  scene?: string // 入口场景：received 我接收的、published 我发布的
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const userStore = useUserStore()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaTaskRespVO>()
-const deleting = ref(false) // 删除状态
-const feedbackVisible = ref(false) // 反馈弹窗显示状态
-const feedbackStatus = ref<number>() // 反馈状态
-const feedbackFormRef = ref<InstanceType<typeof FeedbackForm>>() // 反馈表单引用
-const isPublisher = computed(() => {
-  if (props.scene) {
-    return props.scene === 'published'
-  }
-  return detailData.value?.publisherUserId === userStore.userInfo.userId
-}) // 发布人视角：优先按入口场景判断，未传场景时回退到发布人身份
-const canFeedback = computed(() => {
-  if (!detailData.value || detailData.value.canceled) {
-    return false
-  }
-  return isPublisher.value
-    || (detailData.value.receiverStatus != null && detailData.value.receiverStatus < OA_TASK_STATUS.SUBMITTED)
-}) // 可反馈：未取消；接收人需在提交前，发布人不受限
-const feedbackStatusOptions = computed(() => {
-  const values = isPublisher.value
-    ? Object.values(OA_TASK_STATUS)
-    : Object.values(OA_TASK_STATUS).filter(value => value <= OA_TASK_STATUS.SUBMITTED)
-  return values.map(value => ({ label: getDictLabel(DICT_TYPE.OA_TASK_STATUS, value), value }))
-}) // 反馈状态选项：接收人最多到已提交，发布人可到已完成
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载任务详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id || deleting.value) return
-  try {
-    toast.loading('加载中...')
-    detailData.value = await getTask(id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑任务 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/task/form/index?id=${id}`,
-  })
-}
-
-/** 删除任务：发布人删除任务，接收人仅删除自己的接收关系 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: isPublisher.value ? '确定要删除该任务吗？' : '确定要删除该任务的接收记录吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    if (isPublisher.value) {
-      await deleteTask(id)
-    } else {
-      await deleteReceivedTask(id)
-    }
-    toast.success('删除成功')
-    uni.$emit('oa:task:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 打开反馈弹窗 */
-function handleOpenFeedback() {
-  feedbackStatus.value = isPublisher.value ? detailData.value?.status : detailData.value?.receiverStatus
-  feedbackFormRef.value?.resetContent()
-  feedbackVisible.value = true
-}
-
-/** 反馈成功后刷新详情 */
-function handleFeedbackSuccess() {
-  uni.$emit('oa:task:reload')
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:task:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:task:reload', getDetail)
-})
-</script>

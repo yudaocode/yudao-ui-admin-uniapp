@@ -1,3 +1,165 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaSupplyApplySaveReqVO } from '@/api/oa/supply/apply'
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
+import ItemPicker from '@/pages-oa/supply/item/components/item-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+/** 领用明细行：itemId/applyQuantity 提交给后端，其余字段仅用于展示 */
+interface ApplyItemRow {
+  itemId: number
+  applyQuantity: number
+  itemName?: string
+  model?: string
+  unit?: string
+  manageType?: number
+}
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}领用申请`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<Omit<OaSupplyApplySaveReqVO, 'items'>>>({
+  id: undefined,
+  applyTime: new Date().setHours(0, 0, 0, 0), // 领用日期，默认当天零点
+  useType: 1,
+  pickupMethod: 1,
+  reason: '',
+  remark: '',
+  fileUrls: [],
+}) // 表单数据
+const applyTimeVisible = ref(false) // 领用日期选择器显示状态
+const items = ref<ApplyItemRow[]>([]) // 领用明细
+const formSchema = createFormSchema({
+  useType: [{ required: true, message: '使用类型不能为空' }],
+  pickupMethod: [{ required: true, message: '领取方式不能为空' }],
+  reason: [{ required: true, message: '申请事由不能为空' }, { max: 500 }],
+  remark: [{ max: 500 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const itemPickerVisible = ref(false) // 用品选择弹窗显示状态
+
+/** 打开用品选择弹窗 */
+function openItemPicker() {
+  itemPickerVisible.value = true
+}
+
+/** 选择用品：已添加过的用品不重复添加 */
+function handleItemSelect(item: OaSupplyItemRespVO) {
+  if (items.value.some(row => row.itemId === item.id)) {
+    toast.warning('该用品已添加')
+    return
+  }
+  items.value.push({
+    itemId: item.id,
+    applyQuantity: 1,
+    itemName: item.name,
+    model: item.model,
+    unit: item.unit,
+    manageType: item.manageType,
+  })
+}
+
+/** 移除领用明细行 */
+function handleRemoveItem(index: number) {
+  items.value.splice(index, 1)
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/supply/apply/index')
+}
+
+/** 加载领用申请详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  const data = await getSupplyApply(id)
+  // 只回填可保存字段，单号、状态等只读字段不随保存提交
+  formData.value = {
+    id: data.id,
+    applyTime: data.applyTime,
+    useType: data.useType,
+    pickupMethod: data.pickupMethod,
+    reason: data.reason,
+    fileUrls: data.fileUrls,
+    remark: data.remark,
+  }
+  items.value = (data.items || []).map(row => ({
+    itemId: row.itemId!,
+    applyQuantity: row.applyQuantity ?? 1,
+    itemName: row.itemName,
+    model: row.model,
+    unit: row.unit,
+    manageType: row.manageType,
+  }))
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.applyTime == null) {
+    toast.warning('请选择领用日期')
+    return
+  }
+  if (items.value.length === 0) {
+    toast.warning('请添加领用明细')
+    return
+  }
+  if (items.value.some(row => !row.applyQuantity || row.applyQuantity < 1)) {
+    toast.warning('领用数量不能小于 1')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data: OaSupplyApplySaveReqVO = {
+      ...formData.value,
+      items: items.value.map(row => ({ itemId: row.itemId, applyQuantity: row.applyQuantity })),
+    }
+    if (props.id) {
+      await updateSupplyApply(data)
+      toast.success('修改成功')
+    } else {
+      await createSupplyApply(data)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:supply-apply:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -121,163 +283,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaSupplyApplySaveReqVO } from '@/api/oa/supply/apply'
-import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
-import ItemPicker from '@/pages-oa/supply/item/components/item-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-/** 领用明细行：itemId/applyQuantity 提交给后端，其余字段仅用于展示 */
-interface ApplyItemRow {
-  itemId: number
-  applyQuantity: number
-  itemName?: string
-  model?: string
-  unit?: string
-  manageType?: number
-}
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}领用申请`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Omit<OaSupplyApplySaveReqVO, 'items'>>>({
-  id: undefined,
-  applyTime: new Date().setHours(0, 0, 0, 0), // 领用日期，默认当天零点
-  useType: 1,
-  pickupMethod: 1,
-  reason: '',
-  remark: '',
-  fileUrls: [],
-}) // 表单数据
-const applyTimeVisible = ref(false) // 领用日期选择器显示状态
-const items = ref<ApplyItemRow[]>([]) // 领用明细
-const formSchema = createFormSchema({
-  useType: [{ required: true, message: '使用类型不能为空' }],
-  pickupMethod: [{ required: true, message: '领取方式不能为空' }],
-  reason: [{ required: true, message: '申请事由不能为空' }, { max: 500 }],
-  remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const itemPickerVisible = ref(false) // 用品选择弹窗显示状态
-
-/** 打开用品选择弹窗 */
-function openItemPicker() {
-  itemPickerVisible.value = true
-}
-
-/** 选择用品：已添加过的用品不重复添加 */
-function handleItemSelect(item: OaSupplyItemRespVO) {
-  if (items.value.some(row => row.itemId === item.id)) {
-    toast.warning('该用品已添加')
-    return
-  }
-  items.value.push({
-    itemId: item.id,
-    applyQuantity: 1,
-    itemName: item.name,
-    model: item.model,
-    unit: item.unit,
-    manageType: item.manageType,
-  })
-}
-
-/** 移除领用明细行 */
-function handleRemoveItem(index: number) {
-  items.value.splice(index, 1)
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/supply/apply/index')
-}
-
-/** 加载领用申请详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  const data = await getSupplyApply(id)
-  // 只回填可保存字段，单号、状态等只读字段不随保存提交
-  formData.value = {
-    id: data.id,
-    applyTime: data.applyTime,
-    useType: data.useType,
-    pickupMethod: data.pickupMethod,
-    reason: data.reason,
-    fileUrls: data.fileUrls,
-    remark: data.remark,
-  }
-  items.value = (data.items || []).map(row => ({
-    itemId: row.itemId!,
-    applyQuantity: row.applyQuantity ?? 1,
-    itemName: row.itemName,
-    model: row.model,
-    unit: row.unit,
-    manageType: row.manageType,
-  }))
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.applyTime == null) {
-    toast.warning('请选择领用日期')
-    return
-  }
-  if (items.value.length === 0) {
-    toast.warning('请添加领用明细')
-    return
-  }
-  if (items.value.some(row => !row.applyQuantity || row.applyQuantity < 1)) {
-    toast.warning('领用数量不能小于 1')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data: OaSupplyApplySaveReqVO = {
-      ...formData.value,
-      items: items.value.map(row => ({ itemId: row.itemId, applyQuantity: row.applyQuantity })),
-    }
-    if (props.id) {
-      await updateSupplyApply(data)
-      toast.success('修改成功')
-    } else {
-      await createSupplyApply(data)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:supply-apply:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

@@ -1,3 +1,83 @@
+<script lang="ts" setup>
+import type { OaMailProviderRespVO } from '@/api/oa/mail'
+import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { deleteMailProvider, getMailProvider } from '@/api/oa/mail'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaMailProviderRespVO>() // 服务配置详情
+const deleting = ref(false) // 删除状态
+
+/** 返回服务配置列表 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/mail/provider/index')
+}
+
+/** 加载服务配置详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
+    return
+  }
+  detailData.value = await getMailProvider(id)
+}
+
+/** 编辑服务配置 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-oa/mail/provider/form/index?id=${id}` })
+}
+
+/** 删除服务配置 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除服务配置「${detailData.value?.name}」？`,
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteMailProvider(id)
+    toast.success('删除成功')
+    handleBack()
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化与编辑返回刷新 */
+onShow(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -48,79 +128,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaMailProviderRespVO } from '@/api/oa/mail'
-import { onShow } from '@dcloudio/uni-app'
-import { ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteMailProvider, getMailProvider } from '@/api/oa/mail'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { parseId } from '@/utils/id'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaMailProviderRespVO>() // 服务配置详情
-const deleting = ref(false) // 删除状态
-
-/** 返回服务配置列表 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/mail/provider/index')
-}
-
-/** 加载服务配置详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id || deleting.value) return
-  detailData.value = await getMailProvider(id)
-}
-
-/** 编辑服务配置 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({ url: `/pages-oa/mail/provider/form/index?id=${id}` })
-}
-
-/** 删除服务配置 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除服务配置「${detailData.value?.name}」？`,
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteMailProvider(id)
-    toast.success('删除成功')
-    handleBack()
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化与编辑返回刷新 */
-onShow(() => {
-  getDetail()
-})
-</script>

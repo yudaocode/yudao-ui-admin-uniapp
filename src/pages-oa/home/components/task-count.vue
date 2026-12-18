@@ -1,22 +1,3 @@
-<template>
-  <view class="rounded-12rpx bg-[linear-gradient(135deg,#fa8c16,#ffa940)] p-24rpx text-white" @click="handleGo('/pages-oa/task/my/index')">
-    <view v-if="loadError" class="py-24rpx text-center text-26rpx" @click.stop="loadData">
-      新任务加载失败，点击重试
-    </view>
-    <template v-else>
-      <view class="mb-8rpx text-26rpx opacity-90">
-        新任务
-      </view>
-      <view class="truncate text-36rpx font-semibold">
-        {{ newTaskCount }}
-      </view>
-      <view v-if="hasAccessByCodes(['oa:announcement:query'])" class="mt-4rpx truncate text-22rpx opacity-85">
-        未读公告 {{ unreadAnnouncementTotal }} 条
-      </view>
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
 import { getReceivedAnnouncementPage } from '@/api/oa/announcement'
@@ -62,3 +43,22 @@ async function loadData() {
 /** 初始化 */
 onMounted(loadData)
 </script>
+
+<template>
+  <view class="rounded-12rpx bg-[linear-gradient(135deg,#fa8c16,#ffa940)] p-24rpx text-white" @click="handleGo('/pages-oa/task/my/index')">
+    <view v-if="loadError" class="py-24rpx text-center text-26rpx" @click.stop="loadData">
+      新任务加载失败，点击重试
+    </view>
+    <template v-else>
+      <view class="mb-8rpx text-26rpx opacity-90">
+        新任务
+      </view>
+      <view class="truncate text-36rpx font-semibold">
+        {{ newTaskCount }}
+      </view>
+      <view v-if="hasAccessByCodes(['oa:announcement:query'])" class="mt-4rpx truncate text-22rpx opacity-85">
+        未读公告 {{ unreadAnnouncementTotal }} 条
+      </view>
+    </template>
+  </view>
+</template>

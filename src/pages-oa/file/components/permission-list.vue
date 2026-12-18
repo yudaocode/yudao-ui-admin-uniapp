@@ -1,67 +1,3 @@
-<template>
-  <!-- 共享设置弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;"
-  >
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <text class="text-32rpx text-[#333] font-semibold">共享设置</text>
-        <wd-button size="small" type="primary" :disabled="loading" @click="openForm('create')">
-          新增
-        </wd-button>
-      </view>
-
-      <!-- 共享权限列表 -->
-      <scroll-view class="min-h-0 flex-1" scroll-y>
-        <view class="p-24rpx">
-          <view
-            v-for="item in list"
-            :key="item.id"
-            class="mb-16rpx rounded-12rpx bg-white p-24rpx"
-          >
-            <view class="mb-8rpx flex items-center justify-between">
-              <text class="text-28rpx text-[#333] font-medium">{{ getSubjectName(item) }}</text>
-              <wd-tag size="small">
-                {{ getDictLabel(DICT_TYPE.OA_FILE_SUBJECT_TYPE, item.subjectType) }}
-              </wd-tag>
-            </view>
-            <view class="text-24rpx text-[#666]">
-              权限：{{ getDictLabel(DICT_TYPE.OA_FILE_PERMISSION_LEVEL, item.level) }} · 继承：{{ item.inherit ? '是' : '否' }}
-            </view>
-            <view class="mt-4rpx text-24rpx text-[#999]">
-              到期时间：{{ item.expireTime ? formatDateTime(item.expireTime) : '长期有效' }}
-            </view>
-            <view class="mt-12rpx flex gap-16rpx">
-              <wd-button size="small" variant="plain" :disabled="loading" @click="openForm('update', item)">
-                修改
-              </wd-button>
-              <wd-button size="small" type="danger" variant="plain" :disabled="loading" @click="handleDelete(item.id!)">
-                取消共享
-              </wd-button>
-            </view>
-          </view>
-          <view v-if="!loading && !list.length" class="py-60rpx text-center text-28rpx text-[#999]">
-            暂无共享权限
-          </view>
-        </view>
-      </scroll-view>
-    </view>
-
-    <!-- 新增、修改共享权限 -->
-    <PermissionForm
-      ref="permissionFormRef"
-      v-model="formVisible"
-      v-model:form-data="formData"
-      :form-schema="formSchema"
-      :loading="formLoading"
-      @submit="handleSubmit"
-    />
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
@@ -195,3 +131,67 @@ async function handleDelete(id: number) {
 /** 供父组件打开弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <!-- 共享设置弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;"
+  >
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <text class="text-32rpx text-[#333] font-semibold">共享设置</text>
+        <wd-button size="small" type="primary" :disabled="loading" @click="openForm('create')">
+          新增
+        </wd-button>
+      </view>
+
+      <!-- 共享权限列表 -->
+      <scroll-view class="min-h-0 flex-1" scroll-y>
+        <view class="p-24rpx">
+          <view
+            v-for="item in list"
+            :key="item.id"
+            class="mb-16rpx rounded-12rpx bg-white p-24rpx"
+          >
+            <view class="mb-8rpx flex items-center justify-between">
+              <text class="text-28rpx text-[#333] font-medium">{{ getSubjectName(item) }}</text>
+              <wd-tag size="small">
+                {{ getDictLabel(DICT_TYPE.OA_FILE_SUBJECT_TYPE, item.subjectType) }}
+              </wd-tag>
+            </view>
+            <view class="text-24rpx text-[#666]">
+              权限：{{ getDictLabel(DICT_TYPE.OA_FILE_PERMISSION_LEVEL, item.level) }} · 继承：{{ item.inherit ? '是' : '否' }}
+            </view>
+            <view class="mt-4rpx text-24rpx text-[#999]">
+              到期时间：{{ item.expireTime ? formatDateTime(item.expireTime) : '长期有效' }}
+            </view>
+            <view class="mt-12rpx flex gap-16rpx">
+              <wd-button size="small" variant="plain" :disabled="loading" @click="openForm('update', item)">
+                修改
+              </wd-button>
+              <wd-button size="small" type="danger" variant="plain" :disabled="loading" @click="handleDelete(item.id!)">
+                取消共享
+              </wd-button>
+            </view>
+          </view>
+          <view v-if="!loading && !list.length" class="py-60rpx text-center text-28rpx text-[#999]">
+            暂无共享权限
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 新增、修改共享权限 -->
+    <PermissionForm
+      ref="permissionFormRef"
+      v-model="formVisible"
+      v-model:form-data="formData"
+      :form-schema="formSchema"
+      :loading="formLoading"
+      @submit="handleSubmit"
+    />
+  </wd-popup>
+</template>

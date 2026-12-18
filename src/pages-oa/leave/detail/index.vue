@@ -37,7 +37,9 @@ function handleBack() {
 /** 加载请假申请详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getLeaveApply(id)
@@ -49,7 +51,9 @@ async function getDetail() {
 /** 编辑请假申请 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/leave/form/index?id=${id}`,
   })
@@ -58,7 +62,9 @@ function handleEdit() {
 /** 提交审批 */
 async function handleSubmitApply() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -81,7 +87,7 @@ async function handleSubmitApply() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
+    url: `/pages-bpm/process-instance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

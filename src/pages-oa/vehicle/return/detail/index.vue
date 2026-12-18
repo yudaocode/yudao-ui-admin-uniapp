@@ -39,7 +39,9 @@ function handleBack() {
 /** 加载还车申请详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getVehicleReturn(id)
@@ -51,7 +53,9 @@ async function getDetail() {
 /** 编辑还车申请 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/vehicle/return/form/index?id=${id}`,
   })
@@ -60,7 +64,9 @@ function handleEdit() {
 /** 删除还车申请草稿 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -83,7 +89,9 @@ async function handleDelete() {
 /** 提交审批 */
 async function handleSubmitApply() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -106,7 +114,9 @@ async function handleSubmitApply() {
 /** 取消申请 */
 async function handleCancel() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -129,7 +139,7 @@ async function handleCancel() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
+    url: `/pages-bpm/process-instance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

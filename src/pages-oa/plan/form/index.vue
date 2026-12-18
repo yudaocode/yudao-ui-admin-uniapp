@@ -1,3 +1,140 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaPlanRespVO, OaPlanSaveReqVO } from '@/api/oa/plan'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}计划`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaPlanSaveReqVO> & Pick<OaPlanRespVO, 'comment'>>({
+  id: undefined,
+  type: OA_PLAN_TYPE.DAY,
+  status: OA_PLAN_STATUS.UNFINISHED,
+  title: '',
+  label: '',
+  content: '',
+  summary: '',
+  fileUrls: [],
+}) // 表单数据
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const formSchema = createFormSchema({
+  type: [{ required: true, message: '计划类型不能为空' }],
+  status: [{ required: true, message: '计划状态不能为空' }],
+  title: [{ required: true, message: '标题不能为空' }, { max: 50 }],
+  label: [{ max: 255 }],
+  content: [{ required: true, message: '计划内容不能为空' }, { min: 20, message: '计划内容不能少于 20 个字符' }],
+  summary: [{ min: 20, message: '计划总结不能少于 20 个字符' }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+let syncingPeriod = false // 编辑加载数据期间不触发计划周期初始化
+
+/** 按日、周、月计划初始化周期，用户仍可手动调整起止时间 */
+function initPlanPeriod(type?: number) {
+  const begin = new Date()
+  begin.setSeconds(0, 0)
+  const end = new Date(begin)
+  if (type === OA_PLAN_TYPE.WEEK) {
+    end.setDate(end.getDate() + 7)
+  } else if (type === OA_PLAN_TYPE.MONTH) {
+    end.setMonth(end.getMonth() + 1)
+  } else {
+    end.setDate(end.getDate() + 1)
+  }
+  formData.value.startTime = begin.getTime()
+  formData.value.endTime = end.getTime()
+}
+
+/** 切换计划类型时，按日、周、月初始化计划周期 */
+watch(() => formData.value.type, (type) => {
+  if (!syncingPeriod) {
+    initPlanPeriod(type)
+  }
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/plan/index')
+}
+
+/** 加载计划详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  syncingPeriod = true
+  try {
+    const data = await getPlan(id)
+    formData.value = { ...data, fileUrls: data.fileUrls ?? [] }
+  } finally {
+    syncingPeriod = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.startTime == null || formData.value.endTime == null) {
+    toast.warning('请选择开始时间和结束时间')
+    return
+  }
+  if (formData.value.startTime >= formData.value.endTime) {
+    toast.warning('开始时间必须早于结束时间')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaPlanSaveReqVO
+    if (props.id) {
+      await updatePlan(data)
+      toast.success('修改成功')
+    } else {
+      await createPlan(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('oa:plan:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+  if (!props.id) {
+    // 新增时，按默认计划类型初始化周期
+    initPlanPeriod(formData.value.type)
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -120,136 +257,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaPlanRespVO, OaPlanSaveReqVO } from '@/api/oa/plan'
-import { computed, onMounted, ref, watch } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createPlan, getPlan, updatePlan } from '@/api/oa/plan'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, OA_PLAN_STATUS, OA_PLAN_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}计划`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaPlanSaveReqVO> & Pick<OaPlanRespVO, 'comment'>>({
-  id: undefined,
-  type: OA_PLAN_TYPE.DAY,
-  status: OA_PLAN_STATUS.UNFINISHED,
-  title: '',
-  label: '',
-  content: '',
-  summary: '',
-  fileUrls: [],
-}) // 表单数据
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '计划类型不能为空' }],
-  status: [{ required: true, message: '计划状态不能为空' }],
-  title: [{ required: true, message: '标题不能为空' }, { max: 50 }],
-  label: [{ max: 255 }],
-  content: [{ required: true, message: '计划内容不能为空' }, { min: 20, message: '计划内容不能少于 20 个字符' }],
-  summary: [{ min: 20, message: '计划总结不能少于 20 个字符' }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-let syncingPeriod = false // 编辑加载数据期间不触发计划周期初始化
-
-/** 按日、周、月计划初始化周期，用户仍可手动调整起止时间 */
-function initPlanPeriod(type?: number) {
-  const begin = new Date()
-  begin.setSeconds(0, 0)
-  const end = new Date(begin)
-  if (type === OA_PLAN_TYPE.WEEK) {
-    end.setDate(end.getDate() + 7)
-  } else if (type === OA_PLAN_TYPE.MONTH) {
-    end.setMonth(end.getMonth() + 1)
-  } else {
-    end.setDate(end.getDate() + 1)
-  }
-  formData.value.startTime = begin.getTime()
-  formData.value.endTime = end.getTime()
-}
-
-/** 切换计划类型时，按日、周、月初始化计划周期 */
-watch(() => formData.value.type, (type) => {
-  if (!syncingPeriod) {
-    initPlanPeriod(type)
-  }
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/plan/index')
-}
-
-/** 加载计划详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  syncingPeriod = true
-  try {
-    const data = await getPlan(id)
-    formData.value = { ...data, fileUrls: data.fileUrls ?? [] }
-  } finally {
-    syncingPeriod = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.startTime == null || formData.value.endTime == null) {
-    toast.warning('请选择开始时间和结束时间')
-    return
-  }
-  if (formData.value.startTime >= formData.value.endTime) {
-    toast.warning('开始时间必须早于结束时间')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaPlanSaveReqVO
-    if (props.id) {
-      await updatePlan(data)
-      toast.success('修改成功')
-    } else {
-      await createPlan(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('oa:plan:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-  if (!props.id) {
-    // 新增时，按默认计划类型初始化周期
-    initPlanPeriod(formData.value.type)
-  }
-})
-</script>

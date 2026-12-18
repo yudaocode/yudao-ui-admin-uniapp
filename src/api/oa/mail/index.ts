@@ -278,7 +278,9 @@ export async function downloadMailAttachment(id: number, part: string, name: str
   }
   // #ifdef H5
   const res = await fetch(url, { headers: header })
-  if (!res.ok) throw new Error('附件下载失败')
+  if (!res.ok) {
+    throw new Error('附件下载失败')
+  }
   const blob = await res.blob()
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)

@@ -1,3 +1,91 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaResignApplySaveReqVO } from '@/api/oa/resign'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}离职申请`)
+const formLoading = ref(false)
+const formData = ref<Partial<OaResignApplySaveReqVO>>({
+  id: undefined,
+  title: '',
+  urgency: undefined,
+  handoverUserId: undefined,
+  unfinishedWork: '',
+  reason: '',
+  hasPendingReimbursement: false,
+})
+const formSchema = createFormSchema({
+  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
+  urgency: [{ required: true, message: '紧急程度不能为空' }],
+  handoverUserId: [{ required: true, message: '工作交接人不能为空' }],
+  unfinishedWork: [{ required: true, message: '未完成事宜不能为空' }],
+  reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/resign/index')
+}
+
+/** 加载离职申请详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getResignApply(id)
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateResignApply(formData.value as OaResignApplySaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createResignApply(formData.value as OaResignApplySaveReqVO)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:resign:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -71,89 +159,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaResignApplySaveReqVO } from '@/api/oa/resign'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createResignApply, getResignApply, updateResignApply } from '@/api/oa/resign'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}离职申请`)
-const formLoading = ref(false)
-const formData = ref<Partial<OaResignApplySaveReqVO>>({
-  id: undefined,
-  title: '',
-  urgency: undefined,
-  handoverUserId: undefined,
-  unfinishedWork: '',
-  reason: '',
-  hasPendingReimbursement: false,
-})
-const formSchema = createFormSchema({
-  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
-  urgency: [{ required: true, message: '紧急程度不能为空' }],
-  handoverUserId: [{ required: true, message: '工作交接人不能为空' }],
-  unfinishedWork: [{ required: true, message: '未完成事宜不能为空' }],
-  reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
-})
-const formRef = ref<FormInstance>()
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/resign/index')
-}
-
-/** 加载离职申请详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getResignApply(id)
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateResignApply(formData.value as OaResignApplySaveReqVO)
-      toast.success('修改成功')
-    } else {
-      await createResignApply(formData.value as OaResignApplySaveReqVO)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:resign:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

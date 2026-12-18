@@ -1,3 +1,136 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaOfficialDocSendRespVO, OaOfficialDocSendSaveReqVO } from '@/api/oa/officialdoc/send'
+import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
+
+import { parseId } from '@/utils/id'
+
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createOfficialDocSend, getOfficialDocSend, updateOfficialDocSend } from '@/api/oa/officialdoc/send'
+import { getOfficialDocTemplate, getSimpleOfficialDocTemplateList } from '@/api/oa/officialdoc/template'
+import { getSimpleDeptList } from '@/api/system/dept'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { handleTree } from '@/utils/tree'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}公文发文`)
+const formLoading = ref(false)
+const formData = ref<Partial<OaOfficialDocSendSaveReqVO> & Pick<OaOfficialDocSendRespVO, 'signerName'>>({
+  id: undefined,
+  templateId: undefined,
+  title: '',
+  noPrefix: '',
+  year: new Date().getFullYear(),
+  sequence: undefined,
+  secrecyLevel: undefined,
+  urgencyLevel: undefined,
+  disclosureType: undefined,
+  sendDeptId: undefined,
+  mainDeptIds: [],
+  copyDeptIds: [],
+  content: '',
+  fileUrls: [],
+  formalFileUrl: '',
+  remark: '',
+})
+const issueTimeVisible = ref(false) // 发文日期选择器显示状态
+const templateOptions = ref<{ label: string, value: number }[]>([]) // 套红模板选项
+const deptTree = ref<any[]>([])
+const formSchema = createFormSchema({
+  templateId: [{ required: true, message: '套红模板不能为空' }],
+  title: [{ required: true, message: '公文标题不能为空' }, { max: 255 }],
+  noPrefix: [{ max: 64 }],
+  secrecyLevel: [{ required: true, message: '密级不能为空' }],
+  urgencyLevel: [{ required: true, message: '紧急程度不能为空' }],
+  disclosureType: [{ required: true, message: '公开类别不能为空' }],
+  sendDeptId: [{ required: true, message: '发文部门不能为空' }],
+  remark: [{ max: 500 }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/officialdoc/send/index')
+}
+
+/** 选择套红模板：带出模板的字号前缀，模板无前缀时清空旧值 */
+async function handleTemplateChange() {
+  if (!formData.value.templateId) {
+    return
+  }
+  const template = await getOfficialDocTemplate(parseId(formData.value.templateId) as number)
+  formData.value.noPrefix = template.noPrefix || ''
+}
+
+/** 加载发文详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getOfficialDocSend(id)
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.issueTime == null) {
+    toast.warning('请选择发文日期')
+    return
+  }
+  if (!formData.value.mainDeptIds?.length) {
+    toast.warning('请选择主送部门')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaOfficialDocSendSaveReqVO
+    if (props.id) {
+      await updateOfficialDocSend(data)
+      toast.success('修改成功')
+    } else {
+      await createOfficialDocSend(data)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:officialdoc-send:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  templateOptions.value = (await getSimpleOfficialDocTemplateList())
+    .map((item: OaOfficialDocTemplateRespVO) => ({ label: item.name || '', value: item.id }))
+  deptTree.value = handleTree(await getSimpleDeptList())
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -157,131 +290,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaOfficialDocSendRespVO, OaOfficialDocSendSaveReqVO } from '@/api/oa/officialdoc/send'
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createOfficialDocSend, getOfficialDocSend, updateOfficialDocSend } from '@/api/oa/officialdoc/send'
-import { getOfficialDocTemplate, getSimpleOfficialDocTemplateList } from '@/api/oa/officialdoc/template'
-import { getSimpleDeptList } from '@/api/system/dept'
-import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { handleTree } from '@/utils/tree'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}公文发文`)
-const formLoading = ref(false)
-const formData = ref<Partial<OaOfficialDocSendSaveReqVO> & Pick<OaOfficialDocSendRespVO, 'signerName'>>({
-  id: undefined,
-  templateId: undefined,
-  title: '',
-  noPrefix: '',
-  year: new Date().getFullYear(),
-  sequence: undefined,
-  secrecyLevel: undefined,
-  urgencyLevel: undefined,
-  disclosureType: undefined,
-  sendDeptId: undefined,
-  mainDeptIds: [],
-  copyDeptIds: [],
-  content: '',
-  fileUrls: [],
-  formalFileUrl: '',
-  remark: '',
-})
-const issueTimeVisible = ref(false) // 发文日期选择器显示状态
-const templateOptions = ref<{ label: string, value: number }[]>([]) // 套红模板选项
-const deptTree = ref<any[]>([])
-const formSchema = createFormSchema({
-  templateId: [{ required: true, message: '套红模板不能为空' }],
-  title: [{ required: true, message: '公文标题不能为空' }, { max: 255 }],
-  noPrefix: [{ max: 64 }],
-  secrecyLevel: [{ required: true, message: '密级不能为空' }],
-  urgencyLevel: [{ required: true, message: '紧急程度不能为空' }],
-  disclosureType: [{ required: true, message: '公开类别不能为空' }],
-  sendDeptId: [{ required: true, message: '发文部门不能为空' }],
-  remark: [{ max: 500 }],
-})
-const formRef = ref<FormInstance>()
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/officialdoc/send/index')
-}
-
-/** 选择套红模板：带出模板的字号前缀，模板无前缀时清空旧值 */
-async function handleTemplateChange() {
-  if (!formData.value.templateId) {
-    return
-  }
-  const template = await getOfficialDocTemplate(parseId(formData.value.templateId) as number)
-  formData.value.noPrefix = template.noPrefix || ''
-}
-
-/** 加载发文详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getOfficialDocSend(id)
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.issueTime == null) {
-    toast.warning('请选择发文日期')
-    return
-  }
-  if (!formData.value.mainDeptIds?.length) {
-    toast.warning('请选择主送部门')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaOfficialDocSendSaveReqVO
-    if (props.id) {
-      await updateOfficialDocSend(data)
-      toast.success('修改成功')
-    } else {
-      await createOfficialDocSend(data)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:officialdoc-send:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  templateOptions.value = (await getSimpleOfficialDocTemplateList())
-    .map((item: OaOfficialDocTemplateRespVO) => ({ label: item.name || '', value: item.id }))
-  deptTree.value = handleTree(await getSimpleDeptList())
-  getDetail()
-})
-</script>

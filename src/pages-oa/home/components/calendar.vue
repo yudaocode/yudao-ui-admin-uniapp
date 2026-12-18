@@ -1,34 +1,3 @@
-<template>
-  <view>
-    <view v-if="loadError" class="py-24rpx text-center text-26rpx" @click.stop="loadData">
-      行事历加载失败，点击重试
-    </view>
-    <view v-show="!loadError">
-      <ScheduleCalendar v-model="selectedDate" :schedules="schedules" @month-change="handleMonthChange" />
-      <view class="mt-16rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-12rpx flex items-center justify-between">
-          <text class="text-28rpx text-[#333] font-semibold">{{ formatDate(selectedDate, 'MM 月 DD 日日程') }}</text>
-          <text class="text-26rpx text-[#1677ff]" @click="handleGo('/pages-oa/schedule/calendar/index')">日程管理</text>
-        </view>
-        <view v-if="!selectedSchedules.length" class="py-16rpx text-center text-24rpx text-[#999]">
-          暂无日程
-        </view>
-        <view
-          v-for="item in selectedSchedules"
-          :key="item.id"
-          class="mb-8rpx flex items-center gap-16rpx"
-          @click="handleGo(`/pages-oa/schedule/detail/index?id=${item.id}`)"
-        >
-          <text class="w-88rpx shrink-0 text-24rpx text-[#1677ff]">
-            {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? formatDate(item.startTime, 'HH:mm') : '持续' }}
-          </text>
-          <text class="line-clamp-1 min-w-0 flex-1 text-28rpx text-[#333]">{{ item.title }}</text>
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaScheduleRespVO } from '@/api/oa/schedule'
 import dayjs from 'dayjs'
@@ -103,3 +72,34 @@ async function loadData() {
 /** 初始化 */
 onMounted(loadData)
 </script>
+
+<template>
+  <view>
+    <view v-if="loadError" class="py-24rpx text-center text-26rpx" @click.stop="loadData">
+      行事历加载失败，点击重试
+    </view>
+    <view v-show="!loadError">
+      <ScheduleCalendar v-model="selectedDate" :schedules="schedules" @month-change="handleMonthChange" />
+      <view class="mt-16rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-12rpx flex items-center justify-between">
+          <text class="text-28rpx text-[#333] font-semibold">{{ formatDate(selectedDate, 'MM 月 DD 日日程') }}</text>
+          <text class="text-26rpx text-[#1677ff]" @click="handleGo('/pages-oa/schedule/calendar/index')">日程管理</text>
+        </view>
+        <view v-if="!selectedSchedules.length" class="py-16rpx text-center text-24rpx text-[#999]">
+          暂无日程
+        </view>
+        <view
+          v-for="item in selectedSchedules"
+          :key="item.id"
+          class="mb-8rpx flex items-center gap-16rpx"
+          @click="handleGo(`/pages-oa/schedule/detail/index?id=${item.id}`)"
+        >
+          <text class="w-88rpx shrink-0 text-24rpx text-[#1677ff]">
+            {{ dayjs(item.startTime).isSame(selectedDate, 'day') ? formatDate(item.startTime, 'HH:mm') : '持续' }}
+          </text>
+          <text class="line-clamp-1 min-w-0 flex-1 text-28rpx text-[#333]">{{ item.title }}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

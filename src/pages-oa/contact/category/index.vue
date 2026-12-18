@@ -1,82 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="联系人分类"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 分类列表 -->
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name }}
-            </view>
-            <view class="flex items-center gap-16rpx">
-              <wd-button size="small" variant="plain" @click="handleEdit(item)">
-                编辑
-              </wd-button>
-              <wd-button size="small" type="danger" variant="plain" @click="handleDelete(item)">
-                删除
-              </wd-button>
-            </view>
-          </view>
-          <view class="mt-12rpx text-24rpx text-[#999]">
-            排序：{{ item.sort ?? 0 }}
-          </view>
-        </view>
-
-        <wd-empty v-if="!list.length" description="暂无分类" />
-      </view>
-    </scroll-view>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
-
-    <!-- 分类表单弹窗 -->
-    <wd-popup v-model="formVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="p-32rpx">
-        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ formData.id ? '编辑分类' : '新增分类' }}
-        </view>
-        <wd-input
-          v-model.trim="formData.name"
-          label="分类名称"
-          label-width="160rpx"
-          placeholder="请输入分类名称"
-          clearable
-          :maxlength="50"
-          show-word-limit
-        />
-        <view class="mt-24rpx flex items-center">
-          <text class="w-160rpx text-28rpx text-[#333]">显示排序</text>
-          <wd-input-number v-model="formData.sort" :min="0" />
-        </view>
-        <view class="mt-32rpx flex gap-24rpx">
-          <wd-button class="flex-1" variant="plain" @click="formVisible = false">
-            取消
-          </wd-button>
-          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-            确定
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaContactCategoryRespVO, OaContactCategorySaveReqVO } from '@/api/oa/contact/category'
 import { onMounted, ref } from 'vue'
@@ -165,7 +86,84 @@ async function handleDelete(item: OaContactCategoryRespVO) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="联系人分类"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 分类列表 -->
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+              {{ item.name }}
+            </view>
+            <view class="flex items-center gap-16rpx">
+              <wd-button size="small" variant="plain" @click="handleEdit(item)">
+                编辑
+              </wd-button>
+              <wd-button size="small" type="danger" variant="plain" @click="handleDelete(item)">
+                删除
+              </wd-button>
+            </view>
+          </view>
+          <view class="mt-12rpx text-24rpx text-[#999]">
+            排序：{{ item.sort ?? 0 }}
+          </view>
+        </view>
+
+        <wd-empty v-if="!list.length" description="暂无分类" />
+      </view>
+    </scroll-view>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+
+    <!-- 分类表单弹窗 -->
+    <wd-popup v-model="formVisible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="p-32rpx">
+        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+          {{ formData.id ? '编辑分类' : '新增分类' }}
+        </view>
+        <wd-input
+          v-model.trim="formData.name"
+          label="分类名称"
+          label-width="160rpx"
+          placeholder="请输入分类名称"
+          clearable
+          :maxlength="50"
+          show-word-limit
+        />
+        <view class="mt-24rpx flex items-center">
+          <text class="w-160rpx text-28rpx text-[#333]">显示排序</text>
+          <wd-input-number v-model="formData.sort" :min="0" />
+        </view>
+        <view class="mt-32rpx flex gap-24rpx">
+          <wd-button class="flex-1" variant="plain" @click="formVisible = false">
+            取消
+          </wd-button>
+          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+            确定
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

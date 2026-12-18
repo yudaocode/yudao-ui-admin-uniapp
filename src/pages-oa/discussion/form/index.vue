@@ -1,3 +1,147 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaDiscussionSaveReqVO } from '@/api/oa/discussion'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const isUpdate = computed(() => !!props.id) // 是否修改
+const title = computed(() => `${props.id ? '修改' : '发布'}讨论`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaDiscussionSaveReqVO>>(createDefaultFormData()) // 表单数据；正文为纯文本编辑
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const colorPalette = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#9B59B6'] // 投票选项预设颜色
+const formSchema = createFormSchema({
+  type: [{ required: true, message: '讨论类型不能为空' }],
+  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/discussion/manage/index')
+}
+
+/** 创建讨论默认表单数据 */
+function createDefaultFormData(): Partial<OaDiscussionSaveReqVO> {
+  return {
+    type: OA_DISCUSSION_TYPE.DISCUSSION,
+    title: '',
+    content: '',
+    fileUrls: [],
+    voteMultiple: false,
+    voteOptions: [
+      { title: '', color: '#409EFF', sort: 0 },
+      { title: '', color: '#67C23A', sort: 1 },
+    ],
+  }
+}
+
+/** 加载讨论详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getDiscussion(id)
+}
+
+/** 新增投票选项 */
+function handleAddVoteOption() {
+  formData.value.voteOptions!.push({
+    title: '',
+    color: colorPalette[formData.value.voteOptions!.length % colorPalette.length],
+    sort: formData.value.voteOptions!.length,
+  })
+}
+
+/** 删除投票选项 */
+function handleDeleteVoteOption(index: number) {
+  if (formData.value.voteOptions!.length <= 2) {
+    return
+  }
+  formData.value.voteOptions!.splice(index, 1)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  // 投票类型校验选项和时间
+  const isVote = formData.value.type === OA_DISCUSSION_TYPE.VOTE
+  if (isVote) {
+    const options = formData.value.voteOptions || []
+    if (options.length < 2 || options.some(item => !item.title.trim())) {
+      toast.warning('请至少填写两个投票选项')
+      return
+    }
+    if (formData.value.voteStartTime == null || formData.value.voteEndTime == null) {
+      toast.warning('请选择投票开始时间和结束时间')
+      return
+    }
+    if (formData.value.voteEndTime <= formData.value.voteStartTime) {
+      toast.warning('投票结束时间必须晚于开始时间')
+      return
+    }
+  }
+
+  formLoading.value = true
+  try {
+    // 非投票类型清空投票配置
+    const data = {
+      ...formData.value,
+      voteMultiple: isVote ? formData.value.voteMultiple : undefined,
+      voteStartTime: isVote ? formData.value.voteStartTime : undefined,
+      voteEndTime: isVote ? formData.value.voteEndTime : undefined,
+      voteOptions: isVote
+        ? formData.value.voteOptions?.map((item, index) => ({
+            title: item.title,
+            color: item.color,
+            sort: index,
+          }))
+        : [],
+    } as OaDiscussionSaveReqVO
+    if (props.id) {
+      await updateDiscussion(data)
+      toast.success('修改成功')
+    } else {
+      await createDiscussion(data)
+      toast.success('发布成功')
+    }
+    uni.$emit('oa:discussion:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -143,145 +287,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaDiscussionSaveReqVO } from '@/api/oa/discussion'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createDiscussion, getDiscussion, updateDiscussion } from '@/api/oa/discussion'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, OA_DISCUSSION_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const isUpdate = computed(() => !!props.id) // 是否修改
-const title = computed(() => `${props.id ? '修改' : '发布'}讨论`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaDiscussionSaveReqVO>>(createDefaultFormData()) // 表单数据；正文为纯文本编辑
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const colorPalette = ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399', '#9B59B6'] // 投票选项预设颜色
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '讨论类型不能为空' }],
-  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/discussion/manage/index')
-}
-
-/** 创建讨论默认表单数据 */
-function createDefaultFormData(): Partial<OaDiscussionSaveReqVO> {
-  return {
-    type: OA_DISCUSSION_TYPE.DISCUSSION,
-    title: '',
-    content: '',
-    fileUrls: [],
-    voteMultiple: false,
-    voteOptions: [
-      { title: '', color: '#409EFF', sort: 0 },
-      { title: '', color: '#67C23A', sort: 1 },
-    ],
-  }
-}
-
-/** 加载讨论详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getDiscussion(id)
-}
-
-/** 新增投票选项 */
-function handleAddVoteOption() {
-  formData.value.voteOptions!.push({
-    title: '',
-    color: colorPalette[formData.value.voteOptions!.length % colorPalette.length],
-    sort: formData.value.voteOptions!.length,
-  })
-}
-
-/** 删除投票选项 */
-function handleDeleteVoteOption(index: number) {
-  if (formData.value.voteOptions!.length <= 2) {
-    return
-  }
-  formData.value.voteOptions!.splice(index, 1)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  // 投票类型校验选项和时间
-  const isVote = formData.value.type === OA_DISCUSSION_TYPE.VOTE
-  if (isVote) {
-    const options = formData.value.voteOptions || []
-    if (options.length < 2 || options.some(item => !item.title.trim())) {
-      toast.warning('请至少填写两个投票选项')
-      return
-    }
-    if (formData.value.voteStartTime == null || formData.value.voteEndTime == null) {
-      toast.warning('请选择投票开始时间和结束时间')
-      return
-    }
-    if (formData.value.voteEndTime <= formData.value.voteStartTime) {
-      toast.warning('投票结束时间必须晚于开始时间')
-      return
-    }
-  }
-
-  formLoading.value = true
-  try {
-    // 非投票类型清空投票配置
-    const data = {
-      ...formData.value,
-      voteMultiple: isVote ? formData.value.voteMultiple : undefined,
-      voteStartTime: isVote ? formData.value.voteStartTime : undefined,
-      voteEndTime: isVote ? formData.value.voteEndTime : undefined,
-      voteOptions: isVote
-        ? formData.value.voteOptions?.map((item, index) => ({
-            title: item.title,
-            color: item.color,
-            sort: index,
-          }))
-        : [],
-    } as OaDiscussionSaveReqVO
-    if (props.id) {
-      await updateDiscussion(data)
-      toast.success('修改成功')
-    } else {
-      await createDiscussion(data)
-      toast.success('发布成功')
-    }
-    uni.$emit('oa:discussion:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

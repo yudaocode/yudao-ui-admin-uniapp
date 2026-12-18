@@ -1,129 +1,8 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <view class="min-h-0 flex-1 overflow-auto p-24rpx">
-      <!-- 表单区域 -->
-      <wd-cell-group border>
-        <AddressInput v-model="formData.recipients" label="收件人" required />
-        <AddressInput v-model="formData.ccs" label="抄送人" />
-        <wd-input
-          v-model="formData.subject"
-          label="主题"
-          label-width="140rpx"
-          placeholder="请输入主题"
-          clearable
-        />
-        <view class="px-24rpx py-16rpx">
-          <view class="mb-8rpx text-26rpx text-[#666]">
-            正文
-          </view>
-          <wd-textarea
-            v-model="contentText"
-            placeholder="请输入正文"
-            :maxlength="500000"
-            auto-height
-            clearable
-          />
-        </view>
-      </wd-cell-group>
-
-      <!-- 回复或转发的原文引用 -->
-      <view v-if="quoteContent" class="mt-24rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-12rpx text-26rpx text-[#999]">
-          原文引用
-        </view>
-        <rich-text :nodes="sanitizeRichText(quoteContent)" />
-      </view>
-
-      <!-- 附件 -->
-      <view v-if="draftNeedsRefresh" class="mt-24rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-16rpx text-26rpx text-[#666]">
-          草稿已保存，附件信息尚未加载完成。请刷新后继续保存或发送。
-        </view>
-        <wd-button size="small" variant="plain" :loading="refreshingDraft" @click="refreshDraftAttachments">
-          刷新附件
-        </wd-button>
-      </view>
-      <view v-if="formData.attachments?.length || newFiles.length" class="mt-24rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-12rpx flex items-center justify-between">
-          <text class="text-26rpx text-[#333] font-medium">附件</text>
-          <!-- 仅 H5 支持选择本地文件，小程序端受 multipart 限制不新增附件 -->
-          <!-- #ifdef H5 -->
-          <wd-button size="small" variant="plain" :disabled="draftNeedsRefresh" @click="handleAddAttachment">
-            添加附件
-          </wd-button>
-          <!-- #endif -->
-        </view>
-        <view
-          v-for="attachment in formData.attachments"
-          :key="attachment.part"
-          class="mb-8rpx flex items-center gap-8rpx text-26rpx text-[#666]"
-        >
-          <wd-icon name="attach" size="26rpx" />
-          <text class="line-clamp-1 min-w-0 flex-1">{{ attachment.name }}</text>
-          <text v-if="!draftNeedsRefresh" class="shrink-0 text-[#f56c6c]" @click="handleRemoveAttachment(attachment.part)">移除</text>
-        </view>
-        <view
-          v-for="(file, index) in newFiles"
-          :key="file.name"
-          class="mb-8rpx flex items-center gap-8rpx text-26rpx text-[#1677ff]"
-        >
-          <wd-icon name="attach" size="26rpx" />
-          <text class="line-clamp-1 min-w-0 flex-1">{{ file.name }}</text>
-          <text class="shrink-0 text-[#f56c6c]" @click="newFiles.splice(index, 1)">移除</text>
-        </view>
-      </view>
-      <!-- #ifdef H5 -->
-      <view v-else class="mt-24rpx">
-        <wd-button size="small" variant="plain" :disabled="draftNeedsRefresh" @click="handleAddAttachment">
-          添加附件
-        </wd-button>
-      </view>
-      <!-- #endif -->
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="formData.draftId"
-          class="flex-1" type="danger" variant="plain"
-          :disabled="formLoading || savingDraft"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-        <wd-button
-          class="flex-1" variant="plain"
-          :loading="savingDraft"
-          :disabled="formLoading || draftNeedsRefresh"
-          @click="handleSaveDraft"
-        >
-          存草稿
-        </wd-button>
-        <wd-button
-          class="flex-1" type="primary"
-          :loading="formLoading"
-          :disabled="savingDraft || draftNeedsRefresh"
-          @click="handleSend"
-        >
-          发送
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
+import type { OaMailMessageSaveReqVO } from '@/api/oa/mail'
+
 import { parseId } from '@/utils/id'
 
-import type { OaMailMessageSaveReqVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -320,7 +199,9 @@ onMounted(async () => {
   // 回复、转发或草稿：获取写信预填数据
   if (props.id !== undefined && props.mode && props.mode !== OA_MAIL_COMPOSE_MODE.NEW) {
     const id = parseId(props.id)
-    if (!id) return handleBack()
+    if (!id) {
+      return handleBack()
+    }
     const data = await getMailMessageCompose(id, props.mode)
     if (props.mode === OA_MAIL_COMPOSE_MODE.DRAFT) {
       // 草稿：原正文回填为可编辑纯文本，不作为只读引用
@@ -335,3 +216,125 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <view class="min-h-0 flex-1 overflow-auto p-24rpx">
+      <!-- 表单区域 -->
+      <wd-cell-group border>
+        <AddressInput v-model="formData.recipients" label="收件人" required />
+        <AddressInput v-model="formData.ccs" label="抄送人" />
+        <wd-input
+          v-model="formData.subject"
+          label="主题"
+          label-width="140rpx"
+          placeholder="请输入主题"
+          clearable
+        />
+        <view class="px-24rpx py-16rpx">
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            正文
+          </view>
+          <wd-textarea
+            v-model="contentText"
+            placeholder="请输入正文"
+            :maxlength="500000"
+            auto-height
+            clearable
+          />
+        </view>
+      </wd-cell-group>
+
+      <!-- 回复或转发的原文引用 -->
+      <view v-if="quoteContent" class="mt-24rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-12rpx text-26rpx text-[#999]">
+          原文引用
+        </view>
+        <rich-text :nodes="sanitizeRichText(quoteContent)" />
+      </view>
+
+      <!-- 附件 -->
+      <view v-if="draftNeedsRefresh" class="mt-24rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-16rpx text-26rpx text-[#666]">
+          草稿已保存，附件信息尚未加载完成。请刷新后继续保存或发送。
+        </view>
+        <wd-button size="small" variant="plain" :loading="refreshingDraft" @click="refreshDraftAttachments">
+          刷新附件
+        </wd-button>
+      </view>
+      <view v-if="formData.attachments?.length || newFiles.length" class="mt-24rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-12rpx flex items-center justify-between">
+          <text class="text-26rpx text-[#333] font-medium">附件</text>
+          <!-- 仅 H5 支持选择本地文件，小程序端受 multipart 限制不新增附件 -->
+          <!-- #ifdef H5 -->
+          <wd-button size="small" variant="plain" :disabled="draftNeedsRefresh" @click="handleAddAttachment">
+            添加附件
+          </wd-button>
+          <!-- #endif -->
+        </view>
+        <view
+          v-for="attachment in formData.attachments"
+          :key="attachment.part"
+          class="mb-8rpx flex items-center gap-8rpx text-26rpx text-[#666]"
+        >
+          <wd-icon name="attach" size="26rpx" />
+          <text class="line-clamp-1 min-w-0 flex-1">{{ attachment.name }}</text>
+          <text v-if="!draftNeedsRefresh" class="shrink-0 text-[#f56c6c]" @click="handleRemoveAttachment(attachment.part)">移除</text>
+        </view>
+        <view
+          v-for="(file, index) in newFiles"
+          :key="file.name"
+          class="mb-8rpx flex items-center gap-8rpx text-26rpx text-[#1677ff]"
+        >
+          <wd-icon name="attach" size="26rpx" />
+          <text class="line-clamp-1 min-w-0 flex-1">{{ file.name }}</text>
+          <text class="shrink-0 text-[#f56c6c]" @click="newFiles.splice(index, 1)">移除</text>
+        </view>
+      </view>
+      <!-- #ifdef H5 -->
+      <view v-else class="mt-24rpx">
+        <wd-button size="small" variant="plain" :disabled="draftNeedsRefresh" @click="handleAddAttachment">
+          添加附件
+        </wd-button>
+      </view>
+      <!-- #endif -->
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="formData.draftId"
+          class="flex-1" type="danger" variant="plain"
+          :disabled="formLoading || savingDraft"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+        <wd-button
+          class="flex-1" variant="plain"
+          :loading="savingDraft"
+          :disabled="formLoading || draftNeedsRefresh"
+          @click="handleSaveDraft"
+        >
+          存草稿
+        </wd-button>
+        <wd-button
+          class="flex-1" type="primary"
+          :loading="formLoading"
+          :disabled="savingDraft || draftNeedsRefresh"
+          @click="handleSend"
+        >
+          发送
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

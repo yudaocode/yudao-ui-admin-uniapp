@@ -1,3 +1,112 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaVehicleSaveReqVO } from '@/api/oa/vehicle'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}车辆`)
+const formLoading = ref(false)
+const formData = ref<Partial<OaVehicleSaveReqVO>>({
+  id: undefined,
+  no: '',
+  name: '',
+  deptId: undefined,
+  type: '',
+  category: undefined,
+  brandModel: '',
+  seatCount: undefined,
+  barePrice: undefined,
+  picUrl: '',
+  sort: 0,
+  status: 0,
+  remark: '',
+})
+const compulsoryVisible = ref(false) // 交强险到期时间选择器显示状态
+const commercialVisible = ref(false) // 商业险到期时间选择器显示状态
+const inspectionVisible = ref(false) // 年检到期时间选择器显示状态
+const formSchema = createFormSchema({
+  no: [{ required: true, message: '车牌号不能为空' }, { max: 32 }],
+  name: [{ required: true, message: '车辆名称不能为空' }, { max: 128 }],
+  type: [{ required: true, message: '车型不能为空' }, { max: 64 }],
+  brandModel: [{ max: 128 }],
+  seatCount: [{ required: true, message: '座位数不能为空' }],
+  barePrice: [{ required: true, message: '裸车价格不能为空' }],
+  sort: [{ required: true, message: '显示顺序不能为空' }],
+  status: [{ required: true, message: '状态不能为空' }],
+  remark: [{ max: 500 }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/vehicle/list/index')
+}
+
+/** 加载车辆详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getVehicle(id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 到期时间取当天零点时间戳，由后端 Jackson 反序列化为 LocalDateTime
+    const data = {
+      ...formData.value,
+      seatCount: formData.value.seatCount !== undefined ? Number(formData.value.seatCount) : undefined,
+      barePrice: formData.value.barePrice !== undefined ? Number(formData.value.barePrice) : undefined,
+      sort: formData.value.sort !== undefined ? Number(formData.value.sort) : undefined,
+    } as OaVehicleSaveReqVO
+    if (props.id) {
+      await updateVehicle(data)
+      toast.success('修改成功')
+    } else {
+      await createVehicle(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('oa:vehicle:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -165,110 +274,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaVehicleSaveReqVO } from '@/api/oa/vehicle'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createVehicle, getVehicle, updateVehicle } from '@/api/oa/vehicle'
-import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}车辆`)
-const formLoading = ref(false)
-const formData = ref<Partial<OaVehicleSaveReqVO>>({
-  id: undefined,
-  no: '',
-  name: '',
-  deptId: undefined,
-  type: '',
-  category: undefined,
-  brandModel: '',
-  seatCount: undefined,
-  barePrice: undefined,
-  picUrl: '',
-  sort: 0,
-  status: 0,
-  remark: '',
-})
-const compulsoryVisible = ref(false) // 交强险到期时间选择器显示状态
-const commercialVisible = ref(false) // 商业险到期时间选择器显示状态
-const inspectionVisible = ref(false) // 年检到期时间选择器显示状态
-const formSchema = createFormSchema({
-  no: [{ required: true, message: '车牌号不能为空' }, { max: 32 }],
-  name: [{ required: true, message: '车辆名称不能为空' }, { max: 128 }],
-  type: [{ required: true, message: '车型不能为空' }, { max: 64 }],
-  brandModel: [{ max: 128 }],
-  seatCount: [{ required: true, message: '座位数不能为空' }],
-  barePrice: [{ required: true, message: '裸车价格不能为空' }],
-  sort: [{ required: true, message: '显示顺序不能为空' }],
-  status: [{ required: true, message: '状态不能为空' }],
-  remark: [{ max: 500 }],
-})
-const formRef = ref<FormInstance>()
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/vehicle/list/index')
-}
-
-/** 加载车辆详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getVehicle(id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    // 到期时间取当天零点时间戳，由后端 Jackson 反序列化为 LocalDateTime
-    const data = {
-      ...formData.value,
-      seatCount: formData.value.seatCount !== undefined ? Number(formData.value.seatCount) : undefined,
-      barePrice: formData.value.barePrice !== undefined ? Number(formData.value.barePrice) : undefined,
-      sort: formData.value.sort !== undefined ? Number(formData.value.sort) : undefined,
-    } as OaVehicleSaveReqVO
-    if (props.id) {
-      await updateVehicle(data)
-      toast.success('修改成功')
-    } else {
-      await createVehicle(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('oa:vehicle:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

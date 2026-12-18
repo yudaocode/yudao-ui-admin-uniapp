@@ -40,7 +40,9 @@ function handleBack() {
 /** 加载会议室详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMeetingRoom(id)
@@ -52,7 +54,9 @@ async function getDetail() {
 /** 编辑会议室 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/meetingroom/room/form/index?id=${id}`,
   })
@@ -61,7 +65,9 @@ function handleEdit() {
 /** 查看会议室预定排期 */
 function handleSchedule() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/meetingroom/room/schedule/index?roomId=${id}&roomName=${encodeURIComponent(detailData.value?.name || '')}`,
   })
@@ -70,7 +76,9 @@ function handleSchedule() {
 /** 删除会议室 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

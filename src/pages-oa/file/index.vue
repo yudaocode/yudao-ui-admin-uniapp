@@ -1,124 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="企业云盘"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 云盘概览 -->
-    <Storage :storage="storage" />
-
-    <!-- 范围页签 -->
-    <wd-tabs v-model="tabIndex" @change="handleTabChange">
-      <wd-tab
-        v-for="tab in scopeTabs"
-        :key="tab.value"
-        :title="tab.title"
-      />
-    </wd-tabs>
-
-    <!-- 搜索 -->
-    <SearchForm :show-category="scope !== OA_FILE_SCOPE.RECYCLE" @search="handleQuery" @reset="handleReset" />
-
-    <!-- 新建与上传 -->
-    <view v-if="canCreate" class="flex gap-16rpx bg-white px-24rpx py-16rpx">
-      <wd-button
-        v-if="hasAccessByCodes(['oa:file:create'])"
-        class="flex-1" variant="plain" @click="openNodeForm('create')"
-      >
-        新建文件夹
-      </wd-button>
-      <FileUpload
-        v-if="hasAccessByCodes(['oa:file:create'])"
-        class="flex-1"
-        :parent-id="currentParentId"
-        @success="handleSuccess"
-      />
-    </view>
-
-    <!-- 目录面包屑 -->
-    <view class="flex items-center gap-8rpx overflow-x-auto whitespace-nowrap bg-white px-24rpx py-12rpx text-26rpx">
-      <template v-for="(item, index) in paths" :key="item.id">
-        <text
-          :class="index === paths.length - 1 ? 'text-[#333]' : 'text-[#1677ff]'"
-          @click="handlePath(index)"
-        >
-          {{ item.name }}
-        </text>
-        <text v-if="index < paths.length - 1" class="text-[#999]">/</text>
-      </template>
-    </view>
-
-    <!-- 文件列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="20"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无文件"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-16rpx flex items-center gap-16rpx rounded-12rpx bg-white p-24rpx"
-          @click="handleOpen(item)"
-        >
-          <wd-icon
-            :name="item.type === OA_FILE_NODE_TYPE.FOLDER ? 'folder' : 'file'"
-            size="44rpx"
-            :color="item.type === OA_FILE_NODE_TYPE.FOLDER ? '#e6a23c' : '#1677ff'"
-          />
-          <view class="min-w-0 flex-1">
-            <view class="line-clamp-1 text-28rpx text-[#333]">
-              {{ item.name }}
-              <wd-icon v-if="item.favorite" name="star-fill" size="24rpx" color="#f7ba2a" />
-            </view>
-            <view class="mt-4rpx text-24rpx text-[#999]">
-              {{ formatNodeMeta(item) }}
-            </view>
-          </view>
-          <!-- 回收站操作 -->
-          <view v-if="scope === OA_FILE_SCOPE.RECYCLE" class="flex shrink-0 gap-12rpx" @click.stop>
-            <wd-button
-              v-if="hasAccessByCodes(['oa:file:delete'])"
-              size="small" variant="plain" @click="handleRestore(item)"
-            >
-              恢复
-            </wd-button>
-            <wd-button
-              v-if="hasAccessByCodes(['oa:file:delete'])"
-              size="small" type="danger" variant="plain" @click="handleDelete(item)"
-            >
-              彻底删除
-            </wd-button>
-          </view>
-          <wd-icon v-else name="more" size="36rpx" color="#999" @click.stop="handleMore(item)" />
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 更多操作 -->
-    <wd-action-sheet
-      v-model="moreVisible"
-      :actions="moreActions"
-      @select="handleMoreSelect"
-    />
-
-    <!-- 新建、重命名、移动及复制弹窗 -->
-    <NodeForm ref="nodeFormRef" @success="handleSuccess" />
-    <!-- 共享设置弹窗 -->
-    <PermissionList ref="permissionRef" @success="handleSuccess" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaFileNodePageReqVO, OaFileNodeRespVO, OaFileStorageRespVO } from '@/api/oa/file'
 import { onUnload } from '@dcloudio/uni-app'
@@ -462,3 +341,124 @@ onUnload(() => {
   uni.$off('oa:file:reload', handleSuccess)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="企业云盘"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 云盘概览 -->
+    <Storage :storage="storage" />
+
+    <!-- 范围页签 -->
+    <wd-tabs v-model="tabIndex" @change="handleTabChange">
+      <wd-tab
+        v-for="tab in scopeTabs"
+        :key="tab.value"
+        :title="tab.title"
+      />
+    </wd-tabs>
+
+    <!-- 搜索 -->
+    <SearchForm :show-category="scope !== OA_FILE_SCOPE.RECYCLE" @search="handleQuery" @reset="handleReset" />
+
+    <!-- 新建与上传 -->
+    <view v-if="canCreate" class="flex gap-16rpx bg-white px-24rpx py-16rpx">
+      <wd-button
+        v-if="hasAccessByCodes(['oa:file:create'])"
+        class="flex-1" variant="plain" @click="openNodeForm('create')"
+      >
+        新建文件夹
+      </wd-button>
+      <FileUpload
+        v-if="hasAccessByCodes(['oa:file:create'])"
+        class="flex-1"
+        :parent-id="currentParentId"
+        @success="handleSuccess"
+      />
+    </view>
+
+    <!-- 目录面包屑 -->
+    <view class="flex items-center gap-8rpx overflow-x-auto whitespace-nowrap bg-white px-24rpx py-12rpx text-26rpx">
+      <template v-for="(item, index) in paths" :key="item.id">
+        <text
+          :class="index === paths.length - 1 ? 'text-[#333]' : 'text-[#1677ff]'"
+          @click="handlePath(index)"
+        >
+          {{ item.name }}
+        </text>
+        <text v-if="index < paths.length - 1" class="text-[#999]">/</text>
+      </template>
+    </view>
+
+    <!-- 文件列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="20"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无文件"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-16rpx flex items-center gap-16rpx rounded-12rpx bg-white p-24rpx"
+          @click="handleOpen(item)"
+        >
+          <wd-icon
+            :name="item.type === OA_FILE_NODE_TYPE.FOLDER ? 'folder' : 'file'"
+            size="44rpx"
+            :color="item.type === OA_FILE_NODE_TYPE.FOLDER ? '#e6a23c' : '#1677ff'"
+          />
+          <view class="min-w-0 flex-1">
+            <view class="line-clamp-1 text-28rpx text-[#333]">
+              {{ item.name }}
+              <wd-icon v-if="item.favorite" name="star-fill" size="24rpx" color="#f7ba2a" />
+            </view>
+            <view class="mt-4rpx text-24rpx text-[#999]">
+              {{ formatNodeMeta(item) }}
+            </view>
+          </view>
+          <!-- 回收站操作 -->
+          <view v-if="scope === OA_FILE_SCOPE.RECYCLE" class="flex shrink-0 gap-12rpx" @click.stop>
+            <wd-button
+              v-if="hasAccessByCodes(['oa:file:delete'])"
+              size="small" variant="plain" @click="handleRestore(item)"
+            >
+              恢复
+            </wd-button>
+            <wd-button
+              v-if="hasAccessByCodes(['oa:file:delete'])"
+              size="small" type="danger" variant="plain" @click="handleDelete(item)"
+            >
+              彻底删除
+            </wd-button>
+          </view>
+          <wd-icon v-else name="more" size="36rpx" color="#999" @click.stop="handleMore(item)" />
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 更多操作 -->
+    <wd-action-sheet
+      v-model="moreVisible"
+      :actions="moreActions"
+      @select="handleMoreSelect"
+    />
+
+    <!-- 新建、重命名、移动及复制弹窗 -->
+    <NodeForm ref="nodeFormRef" @success="handleSuccess" />
+    <!-- 共享设置弹窗 -->
+    <PermissionList ref="permissionRef" @success="handleSuccess" />
+  </view>
+</template>

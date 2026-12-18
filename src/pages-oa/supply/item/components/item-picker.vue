@@ -1,3 +1,42 @@
+<script lang="ts" setup>
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+import { ref, watch } from 'vue'
+import { getSupplyItemSelectPage } from '@/api/oa/supply/item'
+
+const props = defineProps<{ selectedIds: number[] }>()
+const emit = defineEmits<{ select: [item: OaSupplyItemRespVO] }>()
+const visible = defineModel<boolean>({ default: false })
+const list = ref<OaSupplyItemRespVO[]>([]) // 可领用用品列表
+const pagingRef = ref<ZPagingRef<OaSupplyItemRespVO>>()
+const keyword = ref('') // 搜索关键词
+
+watch(visible, (value) => {
+  if (value) {
+    pagingRef.value?.reload()
+  }
+})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSupplyItemSelectPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索用品 */
+function handleSearch() {
+  pagingRef.value?.reload()
+}
+
+/** 选择用品 */
+function handleSelect(item: OaSupplyItemRespVO) {
+  emit('select', item)
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;">
     <view class="h-full flex flex-col">
@@ -26,41 +65,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
-import { ref, watch } from 'vue'
-import { getSupplyItemSelectPage } from '@/api/oa/supply/item'
-
-const props = defineProps<{ selectedIds: number[] }>()
-const emit = defineEmits<{ select: [item: OaSupplyItemRespVO] }>()
-const visible = defineModel<boolean>({ default: false })
-const list = ref<OaSupplyItemRespVO[]>([]) // 可领用用品列表
-const pagingRef = ref<ZPagingRef<OaSupplyItemRespVO>>()
-const keyword = ref('') // 搜索关键词
-
-watch(visible, (value) => {
-  if (value)
-    pagingRef.value?.reload()
-})
-
-/** 加载分页数据 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSupplyItemSelectPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索用品 */
-function handleSearch() {
-  pagingRef.value?.reload()
-}
-
-/** 选择用品 */
-function handleSelect(item: OaSupplyItemRespVO) {
-  emit('select', item)
-}
-</script>

@@ -28,8 +28,7 @@ definePage({
   },
 })
 
-/** 收文办理状态 */
-const HANDLE_STATUS = { PENDING_CLAIM: 0 } as const
+const HANDLE_STATUS = { PENDING_CLAIM: 0 } as const // 收文办理状态
 
 const { hasAccessByCodes } = useAccess()
 const userStore = useUserStore()
@@ -68,7 +67,9 @@ function handleBack() {
 /** 加载收文详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getOfficialDocReceive(id)
@@ -80,7 +81,9 @@ async function getDetail() {
 /** 编辑收文 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/officialdoc/receive/form/index?id=${id}`,
   })
@@ -89,7 +92,9 @@ function handleEdit() {
 /** 删除收文草稿 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -112,7 +117,9 @@ async function handleDelete() {
 /** 提交审批 */
 async function handleSubmitApply() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -135,7 +142,9 @@ async function handleSubmitApply() {
 /** 撤销收文 */
 async function handleCancel() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -158,7 +167,9 @@ async function handleCancel() {
 /** 签收公文 */
 async function handleClaim() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -188,7 +199,7 @@ function handleViewSend() {
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
+    url: `/pages-bpm/process-instance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

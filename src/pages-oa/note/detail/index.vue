@@ -48,7 +48,9 @@ function handleBack() {
 /** 加载笔记详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const data = await getNote(id)
@@ -62,7 +64,9 @@ async function getDetail() {
 /** 收藏 / 取消收藏 */
 async function handleFavorite() {
   const id = parseId(props.id)
-  if (!id || !detailData.value) return
+  if (!id || !detailData.value) {
+    return
+  }
   const favorite = !detailData.value.favorite
   await updateNoteFavorite(id, favorite)
   detailData.value.favorite = favorite
@@ -73,7 +77,9 @@ async function handleFavorite() {
 /** 编辑笔记 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/note/form/index?id=${id}`,
   })
@@ -82,7 +88,9 @@ function handleEdit() {
 /** 保存共享接收人 */
 async function handleShareConfirm() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   await updateNoteShare(id, shareUserIds.value)
   toast.success('共享设置已保存')
   uni.$emit('oa:note:reload')
@@ -92,7 +100,9 @@ async function handleShareConfirm() {
 /** 删除笔记 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   // 已共享的笔记删除后接收人也无法查看，确认时补充连带提示
   const receiverCount = detailData.value?.receiverUserNames?.length ?? 0
   const msg = scene.value === 'received'

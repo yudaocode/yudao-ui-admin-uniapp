@@ -1,3 +1,140 @@
+<script lang="ts" setup>
+import type { OaDiscussionRespVO } from '@/api/oa/discussion'
+
+import { parseId } from '@/utils/id'
+
+import { onShow } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createDiscussionLike, deleteDiscussion, deleteDiscussionLike, getDiscussion } from '@/api/oa/discussion'
+import { useAccess } from '@/hooks/useAccess'
+import { useUserStore } from '@/store/user'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { isHtmlContent, sanitizeRichText } from '@/utils/format'
+import { OA_DISCUSSION_TYPE } from '@/utils/constants'
+import ReplyList from './components/reply-list.vue'
+import VotePanel from './components/vote-panel.vue'
+
+const props = defineProps<{
+  id?: string
+  scene?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const userStore = useUserStore() // 用户信息 Store
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaDiscussionRespVO>()
+const likeLoading = ref(false) // 点赞提交中
+const deleting = ref(false) // 删除状态
+const replyListRef = ref<InstanceType<typeof ReplyList>>() // 回复楼层引用
+const likePopupVisible = ref(false) // 点赞人名单弹窗状态
+let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
+const isManageScene = computed(() => props.scene === 'manage') // 是否讨论管理场景
+const isOwner = computed(() => detailData.value?.userId === parseId(userStore.userInfo?.userId)) // 是否本人发布
+const isSuperAdmin = computed(() => userStore.roles?.includes('super_admin')) // 是否为超级管理员
+const canEdit = computed(() => isManageScene.value && isOwner.value && hasAccessByCodes(['oa:discussion:update'])) // 仅本人发布可修改
+const canDelete = computed(() =>
+  isManageScene.value && (isOwner.value || isSuperAdmin.value) && hasAccessByCodes(['oa:discussion:delete'])) // 本人或超管可删除
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus(props.scene === 'manage' ? '/pages-oa/discussion/manage/index' : '/pages-oa/discussion/list/index')
+}
+
+/** 查看点赞人名单 */
+function handleShowLikers() {
+  likePopupVisible.value = true
+}
+
+/** 加载讨论详情，visit 为 true 时记录本次访问 */
+async function getDetail(visit = false) {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
+    return
+  }
+  detailData.value = await getDiscussion(id, visit)
+}
+
+/** 点赞或取消点赞 */
+async function handleDiscussionLike() {
+  if (!detailData.value?.id || likeLoading.value) {
+    return
+  }
+  likeLoading.value = true
+  try {
+    if (detailData.value.liked) {
+      await deleteDiscussionLike(detailData.value.id)
+    } else {
+      await createDiscussionLike(detailData.value.id)
+    }
+    await getDetail()
+  } finally {
+    likeLoading.value = false
+  }
+}
+
+/** 修改讨论 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-oa/discussion/form/index?id=${id}`,
+  })
+}
+
+/** 删除讨论 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该讨论吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteDiscussion(id)
+    toast.success('删除成功')
+    uni.$emit('oa:discussion:reload')
+    handleBack()
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail(true)
+})
+
+/** 从编辑页返回时刷新详情 */
+onShow(() => {
+  if (firstShow) {
+    firstShow = false
+    return
+  }
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -121,133 +258,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { OaDiscussionRespVO } from '@/api/oa/discussion'
-import { onShow } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createDiscussionLike, deleteDiscussion, deleteDiscussionLike, getDiscussion } from '@/api/oa/discussion'
-import { useAccess } from '@/hooks/useAccess'
-import { useUserStore } from '@/store/user'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { isHtmlContent, sanitizeRichText } from '@/utils/format'
-import { OA_DISCUSSION_TYPE } from '@/utils/constants'
-import ReplyList from './components/reply-list.vue'
-import VotePanel from './components/vote-panel.vue'
-
-const props = defineProps<{
-  id?: string
-  scene?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const userStore = useUserStore() // 用户信息 Store
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaDiscussionRespVO>()
-const likeLoading = ref(false) // 点赞提交中
-const deleting = ref(false) // 删除状态
-const replyListRef = ref<InstanceType<typeof ReplyList>>() // 回复楼层引用
-const likePopupVisible = ref(false) // 点赞人名单弹窗状态
-let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
-const isManageScene = computed(() => props.scene === 'manage') // 是否讨论管理场景
-const isOwner = computed(() => detailData.value?.userId === parseId(userStore.userInfo?.userId)) // 是否本人发布
-const isSuperAdmin = computed(() => userStore.roles?.includes('super_admin')) // 是否为超级管理员
-const canEdit = computed(() => isManageScene.value && isOwner.value && hasAccessByCodes(['oa:discussion:update'])) // 仅本人发布可修改
-const canDelete = computed(() =>
-  isManageScene.value && (isOwner.value || isSuperAdmin.value) && hasAccessByCodes(['oa:discussion:delete'])) // 本人或超管可删除
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus(props.scene === 'manage' ? '/pages-oa/discussion/manage/index' : '/pages-oa/discussion/list/index')
-}
-
-/** 查看点赞人名单 */
-function handleShowLikers() {
-  likePopupVisible.value = true
-}
-
-/** 加载讨论详情，visit 为 true 时记录本次访问 */
-async function getDetail(visit = false) {
-  const id = parseId(props.id)
-  if (!id || deleting.value) return
-  detailData.value = await getDiscussion(id, visit)
-}
-
-/** 点赞或取消点赞 */
-async function handleDiscussionLike() {
-  if (!detailData.value?.id || likeLoading.value) {
-    return
-  }
-  likeLoading.value = true
-  try {
-    if (detailData.value.liked) {
-      await deleteDiscussionLike(detailData.value.id)
-    } else {
-      await createDiscussionLike(detailData.value.id)
-    }
-    await getDetail()
-  } finally {
-    likeLoading.value = false
-  }
-}
-
-/** 修改讨论 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/discussion/form/index?id=${id}`,
-  })
-}
-
-/** 删除讨论 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该讨论吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteDiscussion(id)
-    toast.success('删除成功')
-    uni.$emit('oa:discussion:reload')
-    handleBack()
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail(true)
-})
-
-/** 从编辑页返回时刷新详情 */
-onShow(() => {
-  if (firstShow) {
-    firstShow = false
-    return
-  }
-  getDetail()
-})
-</script>

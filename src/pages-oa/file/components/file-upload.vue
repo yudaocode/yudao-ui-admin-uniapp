@@ -17,7 +17,9 @@ const uploadLoading = ref(false) // 文件上传中
 
 /** 选择文件 */
 function handleChoose() {
-  if (uploadLoading.value) return
+  if (uploadLoading.value) {
+    return
+  }
   // #ifdef MP-WEIXIN
   uni.chooseMessageFile({
     count: 1,

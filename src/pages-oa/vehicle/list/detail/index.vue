@@ -36,7 +36,9 @@ function handleBack() {
 /** 加载车辆详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getVehicle(id)
@@ -48,7 +50,9 @@ async function getDetail() {
 /** 编辑车辆 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/vehicle/list/form/index?id=${id}`,
   })
@@ -57,7 +61,9 @@ function handleEdit() {
 /** 删除车辆 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

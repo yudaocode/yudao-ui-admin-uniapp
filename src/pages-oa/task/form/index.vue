@@ -1,3 +1,124 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaTaskSaveReqVO } from '@/api/oa/task'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createTask, getTask, updateTask } from '@/api/oa/task'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { getDictLabel } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}任务`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaTaskSaveReqVO>>({
+  id: undefined,
+  type: OA_TASK_TYPE.WORK,
+  status: OA_TASK_STATUS.NEW,
+  title: '',
+  description: '',
+  comment: '',
+  top: false,
+  canceled: false,
+  receiverUserIds: [],
+}) // 表单数据
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const taskStatusOptions = Object.values(OA_TASK_STATUS).map(value => ({
+  label: getDictLabel(DICT_TYPE.OA_TASK_STATUS, value),
+  value,
+})) // 任务状态选项，标签取字典
+const formSchema = createFormSchema({
+  type: [{ required: true, message: '任务类型不能为空' }],
+  status: [{ required: true, message: '任务状态不能为空' }],
+  title: [{ required: true, message: '任务标题不能为空' }, { max: 255 }],
+  description: [{ required: true, message: '任务描述不能为空' }, { max: 2000 }],
+  comment: [{ max: 1000 }],
+  receiverUserIds: [{ required: true, message: '任务接收人不能为空' }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/task/list/index')
+}
+
+/** 加载任务详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  const data = await getTask(id)
+  formData.value = {
+    ...data,
+    receiverUserIds: data.receivers?.map(item => item.userId) ?? [],
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.startTime == null || formData.value.endTime == null) {
+    toast.warning('请选择开始时间和结束时间')
+    return
+  }
+  if (formData.value.startTime >= formData.value.endTime) {
+    toast.warning('开始时间必须早于结束时间')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaTaskSaveReqVO
+    if (props.id) {
+      await updateTask(data)
+      toast.success('修改成功')
+    } else {
+      await createTask(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('oa:task:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+  if (!props.id) {
+    // 新增时默认任务周期为当前时间起的一天
+    const now = new Date()
+    now.setSeconds(0, 0)
+    formData.value.startTime = now.getTime()
+    formData.value.endTime = now.getTime() + 24 * 60 * 60 * 1000
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -118,120 +239,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaTaskSaveReqVO } from '@/api/oa/task'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createTask, getTask, updateTask } from '@/api/oa/task'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, OA_TASK_STATUS, OA_TASK_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}任务`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaTaskSaveReqVO>>({
-  id: undefined,
-  type: OA_TASK_TYPE.WORK,
-  status: OA_TASK_STATUS.NEW,
-  title: '',
-  description: '',
-  comment: '',
-  top: false,
-  canceled: false,
-  receiverUserIds: [],
-}) // 表单数据
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const taskStatusOptions = Object.values(OA_TASK_STATUS).map(value => ({
-  label: getDictLabel(DICT_TYPE.OA_TASK_STATUS, value),
-  value,
-})) // 任务状态选项，标签取字典
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '任务类型不能为空' }],
-  status: [{ required: true, message: '任务状态不能为空' }],
-  title: [{ required: true, message: '任务标题不能为空' }, { max: 255 }],
-  description: [{ required: true, message: '任务描述不能为空' }, { max: 2000 }],
-  comment: [{ max: 1000 }],
-  receiverUserIds: [{ required: true, message: '任务接收人不能为空' }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/task/list/index')
-}
-
-/** 加载任务详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  const data = await getTask(id)
-  formData.value = {
-    ...data,
-    receiverUserIds: data.receivers?.map(item => item.userId) ?? [],
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.startTime == null || formData.value.endTime == null) {
-    toast.warning('请选择开始时间和结束时间')
-    return
-  }
-  if (formData.value.startTime >= formData.value.endTime) {
-    toast.warning('开始时间必须早于结束时间')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaTaskSaveReqVO
-    if (props.id) {
-      await updateTask(data)
-      toast.success('修改成功')
-    } else {
-      await createTask(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('oa:task:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-  if (!props.id) {
-    // 新增时默认任务周期为当前时间起的一天
-    const now = new Date()
-    now.setSeconds(0, 0)
-    formData.value.startTime = now.getTime()
-    formData.value.endTime = now.getTime() + 24 * 60 * 60 * 1000
-  }
-})
-</script>

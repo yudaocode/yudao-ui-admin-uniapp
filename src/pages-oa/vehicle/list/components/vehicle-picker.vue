@@ -1,3 +1,47 @@
+<script lang="ts" setup>
+import { ref, watch } from 'vue'
+import { getAvailableVehiclePage } from '@/api/oa/vehicle/apply'
+
+interface VehicleOption {
+  id: number
+  no: string
+  name?: string
+}
+const props = defineProps<{ selectedId?: number }>()
+const emit = defineEmits<{ select: [item: VehicleOption] }>()
+const visible = defineModel<boolean>({ default: false })
+const list = ref<VehicleOption[]>([]) // 可申请车辆列表
+const pagingRef = ref<ZPagingRef<VehicleOption>>()
+const keyword = ref('') // 车牌号搜索关键词
+
+watch(visible, (value) => {
+  if (value) {
+    pagingRef.value?.reload()
+  }
+})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAvailableVehiclePage({ pageNo, pageSize, no: keyword.value || undefined })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索车辆 */
+function handleSearch() {
+  pagingRef.value?.reload()
+}
+
+/** 选择车辆 */
+function handleSelect(item: VehicleOption) {
+  emit('select', item)
+  visible.value = false
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;">
     <view class="h-full flex flex-col">
@@ -24,46 +68,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { ref, watch } from 'vue'
-import { getAvailableVehiclePage } from '@/api/oa/vehicle/apply'
-
-interface VehicleOption {
-  id: number
-  no: string
-  name?: string
-}
-const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: VehicleOption] }>()
-const visible = defineModel<boolean>({ default: false })
-const list = ref<VehicleOption[]>([]) // 可申请车辆列表
-const pagingRef = ref<ZPagingRef<VehicleOption>>()
-const keyword = ref('') // 车牌号搜索关键词
-
-watch(visible, (value) => {
-  if (value)
-    pagingRef.value?.reload()
-})
-
-/** 加载分页数据 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAvailableVehiclePage({ pageNo, pageSize, no: keyword.value || undefined })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索车辆 */
-function handleSearch() {
-  pagingRef.value?.reload()
-}
-
-/** 选择车辆 */
-function handleSelect(item: VehicleOption) {
-  emit('select', item)
-  visible.value = false
-}
-</script>

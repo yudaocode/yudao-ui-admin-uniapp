@@ -1,3 +1,36 @@
+<script lang="ts" setup>
+import type { OaAttendanceMonthReportRespVO } from '@/api/oa/attendance'
+import dayjs from 'dayjs'
+import { onMounted, ref } from 'vue'
+import { getAttendanceMonthReport } from '@/api/oa/attendance'
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { formatDate } from '@/utils/date'
+
+const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
+const periodPickerVisible = ref(false) // 周期选择器显示状态
+const queryUserId = ref<number>() // 成员筛选，空为管理范围
+const list = ref<OaAttendanceMonthReportRespVO[]>([]) // 月报数据
+
+/** 查询考勤月报 */
+async function getList() {
+  const date = dayjs(periodDate.value)
+  list.value = await getAttendanceMonthReport({
+    year: date.year(),
+    month: date.month() + 1,
+    userId: queryUserId.value,
+  })
+}
+
+/** 切换上一个或下一个统计周期 */
+function handlePeriodChange(step: number) {
+  periodDate.value = dayjs(periodDate.value).add(step, 'month').valueOf()
+  getList()
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <view>
     <!-- 统计周期 -->
@@ -111,38 +144,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OaAttendanceMonthReportRespVO } from '@/api/oa/attendance'
-import dayjs from 'dayjs'
-import { onMounted, ref } from 'vue'
-import { getAttendanceMonthReport } from '@/api/oa/attendance'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { formatDate } from '@/utils/date'
-
-const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
-const periodPickerVisible = ref(false) // 周期选择器显示状态
-const queryUserId = ref<number>() // 成员筛选，空为管理范围
-const list = ref<OaAttendanceMonthReportRespVO[]>([]) // 月报数据
-
-/** 查询考勤月报 */
-async function getList() {
-  const date = dayjs(periodDate.value)
-  list.value = await getAttendanceMonthReport({
-    year: date.year(),
-    month: date.month() + 1,
-    userId: queryUserId.value,
-  })
-}
-
-/** 切换上一个或下一个统计周期 */
-function handlePeriodChange(step: number) {
-  periodDate.value = dayjs(periodDate.value).add(step, 'month').valueOf()
-  getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

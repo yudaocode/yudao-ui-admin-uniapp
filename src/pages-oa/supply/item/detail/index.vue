@@ -1,3 +1,117 @@
+<script lang="ts" setup>
+import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
+
+import { parseId } from '@/utils/id'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { deleteSupplyItem, getSupplyItem } from '@/api/oa/supply/item'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import StockForm from '../components/stock-form.vue'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaSupplyItemRespVO>()
+const deleting = ref(false) // 删除状态
+const stockInVisible = ref(false) // 入库弹窗显示状态
+const stockFormRef = ref<InstanceType<typeof StockForm>>() // 入库表单引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/supply/item/index')
+}
+
+/** 加载用品详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getSupplyItem(id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑用品 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-oa/supply/item/form/index?id=${id}`,
+  })
+}
+
+/** 打开入库弹窗 */
+function handleStockIn() {
+  stockFormRef.value?.reset()
+  stockInVisible.value = true
+}
+
+/** 入库成功后刷新详情 */
+function handleStockInSuccess() {
+  uni.$emit('oa:supply-item:reload')
+  getDetail()
+}
+
+/** 删除用品 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该办公用品吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteSupplyItem(id)
+    toast.success('删除成功')
+    uni.$emit('oa:supply-item:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:supply-item:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:supply-item:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -78,110 +192,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteSupplyItem, getSupplyItem } from '@/api/oa/supply/item'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import StockForm from '../components/stock-form.vue'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaSupplyItemRespVO>()
-const deleting = ref(false) // 删除状态
-const stockInVisible = ref(false) // 入库弹窗显示状态
-const stockFormRef = ref<InstanceType<typeof StockForm>>() // 入库表单引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/supply/item/index')
-}
-
-/** 加载用品详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    toast.loading('加载中...')
-    detailData.value = await getSupplyItem(id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑用品 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/supply/item/form/index?id=${id}`,
-  })
-}
-
-/** 打开入库弹窗 */
-function handleStockIn() {
-  stockFormRef.value?.reset()
-  stockInVisible.value = true
-}
-
-/** 入库成功后刷新详情 */
-function handleStockInSuccess() {
-  uni.$emit('oa:supply-item:reload')
-  getDetail()
-}
-
-/** 删除用品 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该办公用品吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteSupplyItem(id)
-    toast.success('删除成功')
-    uni.$emit('oa:supply-item:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:supply-item:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:supply-item:reload', getDetail)
-})
-</script>

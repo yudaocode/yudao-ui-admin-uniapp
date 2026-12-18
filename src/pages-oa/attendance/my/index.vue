@@ -1,82 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="我的考勤"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 今日打卡 -->
-    <view class="m-24rpx rounded-12rpx bg-white p-24rpx">
-      <view class="mb-16rpx flex items-center justify-between">
-        <text class="text-32rpx text-[#333] font-semibold">{{ formatDate(Date.now()) }} 今日考勤</text>
-        <wd-button size="small" type="primary" :loading="clocking" @click="handleClock">
-          {{ clockButtonText }}
-        </wd-button>
-      </view>
-      <view class="flex gap-24rpx">
-        <view class="flex-1 rounded-12rpx bg-[#f7f8fa] p-20rpx">
-          <view class="mb-8rpx text-26rpx text-[#999]">
-            上班打卡
-          </view>
-          <view class="text-28rpx text-[#333]">
-            {{ todayClockIn ? formatDate(todayClockIn.attendanceTime, 'HH:mm:ss') : '未打卡' }}
-          </view>
-          <dict-tag v-if="todayClockIn" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="todayClockIn.status" />
-        </view>
-        <view class="flex-1 rounded-12rpx bg-[#f7f8fa] p-20rpx">
-          <view class="mb-8rpx text-26rpx text-[#999]">
-            下班打卡
-          </view>
-          <view class="text-28rpx text-[#333]">
-            {{ todayClockOut ? formatDate(todayClockOut.attendanceTime, 'HH:mm:ss') : '未打卡' }}
-          </view>
-          <dict-tag v-if="todayClockOut" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="todayClockOut.status" />
-        </view>
-      </view>
-    </view>
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 考勤列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无考勤数据"
-      @query="queryList"
-    >
-      <view class="px-24rpx pb-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
-        >
-          <view class="mb-12rpx flex items-center justify-between gap-12rpx">
-            <text class="text-32rpx text-[#333] font-semibold">{{ formatDate(item.attendanceTime) }}</text>
-            <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="item.status" />
-          </view>
-          <view class="mb-8rpx flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">考勤类型：</text>
-            <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="item.type" />
-          </view>
-          <view class="flex items-center text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">考勤时间：</text>
-            <text>{{ formatDateTime(item.attendanceTime) }}</text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { Attendance, OaAttendancePageReqVO } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
@@ -174,3 +95,82 @@ onUnload(() => {
   uni.$off('oa:attendance:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="我的考勤"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 今日打卡 -->
+    <view class="m-24rpx rounded-12rpx bg-white p-24rpx">
+      <view class="mb-16rpx flex items-center justify-between">
+        <text class="text-32rpx text-[#333] font-semibold">{{ formatDate(Date.now()) }} 今日考勤</text>
+        <wd-button size="small" type="primary" :loading="clocking" @click="handleClock">
+          {{ clockButtonText }}
+        </wd-button>
+      </view>
+      <view class="flex gap-24rpx">
+        <view class="flex-1 rounded-12rpx bg-[#f7f8fa] p-20rpx">
+          <view class="mb-8rpx text-26rpx text-[#999]">
+            上班打卡
+          </view>
+          <view class="text-28rpx text-[#333]">
+            {{ todayClockIn ? formatDate(todayClockIn.attendanceTime, 'HH:mm:ss') : '未打卡' }}
+          </view>
+          <dict-tag v-if="todayClockIn" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="todayClockIn.status" />
+        </view>
+        <view class="flex-1 rounded-12rpx bg-[#f7f8fa] p-20rpx">
+          <view class="mb-8rpx text-26rpx text-[#999]">
+            下班打卡
+          </view>
+          <view class="text-28rpx text-[#333]">
+            {{ todayClockOut ? formatDate(todayClockOut.attendanceTime, 'HH:mm:ss') : '未打卡' }}
+          </view>
+          <dict-tag v-if="todayClockOut" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="todayClockOut.status" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 考勤列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无考勤数据"
+      @query="queryList"
+    >
+      <view class="px-24rpx pb-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx"
+        >
+          <view class="mb-12rpx flex items-center justify-between gap-12rpx">
+            <text class="text-32rpx text-[#333] font-semibold">{{ formatDate(item.attendanceTime) }}</text>
+            <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="item.status" />
+          </view>
+          <view class="mb-8rpx flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">考勤类型：</text>
+            <dict-tag :type="DICT_TYPE.OA_ATTENDANCE_TYPE" :value="item.type" />
+          </view>
+          <view class="flex items-center text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">考勤时间：</text>
+            <text>{{ formatDateTime(item.attendanceTime) }}</text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+</template>

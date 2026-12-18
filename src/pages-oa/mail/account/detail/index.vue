@@ -1,52 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="邮箱账号详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 账号信息 -->
-    <wd-cell-group v-if="detailData" border>
-      <wd-cell title="邮箱地址" :value="detailData.mail" />
-      <wd-cell title="邮箱服务" :value="providerName" />
-      <wd-cell title="登录名" :value="detailData.username" />
-      <wd-cell title="默认发件账号" :value="detailData.defaultStatus ? '是' : '否'" />
-      <wd-cell title="状态">
-        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-      </wd-cell>
-    </wd-cell-group>
-
-    <!-- 底部操作 -->
-    <view v-if="detailData" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['oa:mail-account:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['oa:mail-account:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          移除绑定
-        </wd-button>
-        <wd-button
-          v-if="moreActions.length"
-          class="flex-1" type="info" :loading="operating" @click="moreActionVisible = true"
-        >
-          更多
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 更多操作 -->
-    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaMailAccountRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
@@ -97,7 +48,9 @@ function handleBack() {
 /** 加载账号详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   detailData.value = await getMailAccount(id)
   const providers = await getSimpleMailProviderList()
   providerName.value = providers.find(item => item.id === detailData.value?.providerId)?.name || ''
@@ -106,14 +59,18 @@ async function getDetail() {
 /** 编辑账号 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-oa/mail/account/form/index?id=${id}` })
 }
 
 /** 执行账号操作，测试连接不发送邮件 */
 async function handleMoreAction({ item }: { item: { value: string } }) {
   const id = parseId(props.id)
-  if (!id || operating.value) return
+  if (!id || operating.value) {
+    return
+  }
   operating.value = true
   try {
     if (item.value === 'default') {
@@ -138,7 +95,9 @@ async function handleMoreAction({ item }: { item: { value: string } }) {
 /** 移除账号绑定 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -158,7 +117,54 @@ async function handleDelete() {
 }
 
 /** 初始化与编辑返回刷新 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="邮箱账号详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 账号信息 -->
+    <wd-cell-group v-if="detailData" border>
+      <wd-cell title="邮箱地址" :value="detailData.mail" />
+      <wd-cell title="邮箱服务" :value="providerName" />
+      <wd-cell title="登录名" :value="detailData.username" />
+      <wd-cell title="默认发件账号" :value="detailData.defaultStatus ? '是' : '否'" />
+      <wd-cell title="状态">
+        <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
+      </wd-cell>
+    </wd-cell-group>
+
+    <!-- 底部操作 -->
+    <view v-if="detailData" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['oa:mail-account:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['oa:mail-account:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          移除绑定
+        </wd-button>
+        <wd-button
+          v-if="moreActions.length"
+          class="flex-1" type="info" :loading="operating" @click="moreActionVisible = true"
+        >
+          更多
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 更多操作 -->
+    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
+  </view>
+</template>

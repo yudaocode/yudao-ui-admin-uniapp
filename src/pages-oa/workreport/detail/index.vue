@@ -47,7 +47,9 @@ function handleBack() {
 /** 加载汇报详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getWorkReport(id)
@@ -59,7 +61,9 @@ async function getDetail() {
 /** 编辑汇报 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/workreport/form/index?id=${id}`,
   })
@@ -68,7 +72,9 @@ function handleEdit() {
 /** 删除汇报 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -91,7 +97,9 @@ async function handleDelete() {
 /** 提交汇报 */
 async function handleSubmit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -113,7 +121,9 @@ async function handleSubmit() {
 /** 取消提交汇报 */
 async function handleCancel() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

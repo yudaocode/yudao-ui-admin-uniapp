@@ -1,3 +1,103 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaContactSaveReqVO } from '@/api/oa/contact'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createContact, getContact, updateContact } from '@/api/oa/contact'
+import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}联系人`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaContactSaveReqVO>>({
+  id: undefined,
+  name: '',
+  categoryId: undefined,
+  sex: 0,
+  mobile: '',
+  email: '',
+  companyPhone: '',
+  companyName: '',
+  address: '',
+  avatar: '',
+  remark: '',
+}) // 表单数据
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '姓名不能为空' }],
+  mobile: [{ required: true, message: '手机号码不能为空' }],
+  email: [
+    { required: true, message: '邮箱不能为空' },
+    { type: 'email', message: '邮箱格式不正确' },
+  ],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
+const categoryOptions = computed(() => // 分类选择器选项
+  categoryList.value.map(item => ({ label: item.name, value: item.id })))
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/contact/index')
+}
+
+/** 加载联系人详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getContact(id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaContactSaveReqVO
+    if (props.id) {
+      await updateContact(data)
+      toast.success('修改成功')
+    } else {
+      await createContact(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('oa:contact:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  categoryList.value = await getSimpleContactCategoryList()
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -110,99 +210,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaContactSaveReqVO } from '@/api/oa/contact'
-import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createContact, getContact, updateContact } from '@/api/oa/contact'
-import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
-import { delay, navigateBackPlus } from '@/utils'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}联系人`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaContactSaveReqVO>>({
-  id: undefined,
-  name: '',
-  categoryId: undefined,
-  sex: 0,
-  mobile: '',
-  email: '',
-  companyPhone: '',
-  companyName: '',
-  address: '',
-  avatar: '',
-  remark: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '姓名不能为空' }],
-  mobile: [{ required: true, message: '手机号码不能为空' }],
-  email: [
-    { required: true, message: '邮箱不能为空' },
-    { type: 'email', message: '邮箱格式不正确' },
-  ],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
-const categoryOptions = computed(() => // 分类选择器选项
-  categoryList.value.map(item => ({ label: item.name, value: item.id })))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/contact/index')
-}
-
-/** 加载联系人详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getContact(id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaContactSaveReqVO
-    if (props.id) {
-      await updateContact(data)
-      toast.success('修改成功')
-    } else {
-      await createContact(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('oa:contact:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  categoryList.value = await getSimpleContactCategoryList()
-  getDetail()
-})
-</script>

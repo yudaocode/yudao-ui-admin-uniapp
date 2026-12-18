@@ -1,3 +1,188 @@
+<script lang="ts" setup>
+import type { AreaNodeRespVO } from '@/api/system/area'
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { cancelTravelApply, deleteTravelApply, getTravelApply, submitTravelApply } from '@/api/oa/travel/apply'
+import { getAreaTree } from '@/api/system/area'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaTravelApplyRespVO>()
+const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树数据，用于行程城市回显
+const submitting = ref(false)
+const deleting = ref(false)
+const cancelling = ref(false) // 撤回申请状态
+const canRework = computed(() =>
+  ([BpmProcessInstanceStatus.NOT_START, BpmProcessInstanceStatus.REJECT, BpmProcessInstanceStatus.CANCEL] as number[]).includes(detailData.value?.status ?? 0)) // 草稿、审批不通过、已取消可返工
+const showActions = computed(() =>
+  canRework.value || detailData.value?.status === BpmProcessInstanceStatus.RUNNING)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 地区名称：行程明细只有地区编号，从地区树解析 */
+function getAreaName(areaId?: number) {
+  if (areaId == null) {
+    return ''
+  }
+  const find = (list: AreaNodeRespVO[]): AreaNodeRespVO | undefined => {
+    for (const area of list) {
+      if (area.id === areaId) {
+        return area
+      }
+      const child = find(area.children || [])
+      if (child) {
+        return child
+      }
+    }
+    return undefined
+  }
+  return find(areaTree.value)?.name || ''
+}
+
+/** 加载出差申请详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getTravelApply(id)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑出差申请 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-oa/travel/apply/form/index?id=${id}`,
+  })
+}
+
+/** 删除出差申请草稿 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该出差申请吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteTravelApply(id)
+    toast.success('删除成功')
+    uni.$emit('oa:travel-apply:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 提交审批 */
+async function handleSubmitApply() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要提交审批吗？',
+    })
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
+    await submitTravelApply(id)
+    toast.success('提交成功')
+    uni.$emit('oa:travel-apply:reload')
+    delay(handleBack)
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 撤回申请 */
+async function handleCancel() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要撤回该出差申请吗？',
+    })
+  } catch {
+    return
+  }
+  cancelling.value = true
+  try {
+    await cancelTravelApply(id)
+    toast.success('撤回成功')
+    uni.$emit('oa:travel-apply:reload')
+    getDetail()
+  } finally {
+    cancelling.value = false
+  }
+}
+
+/** 查看审批进度 */
+function handleViewProcess() {
+  uni.navigateTo({
+    url: `/pages-bpm/process-instance/detail/index?id=${detailData.value?.processInstanceId}`,
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  uni.$on('oa:travel-apply:reload', getDetail)
+  areaTree.value = await getAreaTree()
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:travel-apply:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container pb-160rpx">
     <!-- 导航栏 -->
@@ -124,178 +309,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AreaNodeRespVO } from '@/api/system/area'
-import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { cancelTravelApply, deleteTravelApply, getTravelApply, submitTravelApply } from '@/api/oa/travel/apply'
-import { getAreaTree } from '@/api/system/area'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { parseId } from '@/utils/id'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaTravelApplyRespVO>()
-const areaTree = ref<AreaNodeRespVO[]>([]) // 地区树数据，用于行程城市回显
-const submitting = ref(false)
-const deleting = ref(false)
-const cancelling = ref(false) // 撤回申请状态
-const canRework = computed(() =>
-  ([BpmProcessInstanceStatus.NOT_START, BpmProcessInstanceStatus.REJECT, BpmProcessInstanceStatus.CANCEL] as number[]).includes(detailData.value?.status ?? 0)) // 草稿、审批不通过、已取消可返工
-const showActions = computed(() =>
-  canRework.value || detailData.value?.status === BpmProcessInstanceStatus.RUNNING)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 地区名称：行程明细只有地区编号，从地区树解析 */
-function getAreaName(areaId?: number) {
-  if (areaId == null) {
-    return ''
-  }
-  const find = (list: AreaNodeRespVO[]): AreaNodeRespVO | undefined => {
-    for (const area of list) {
-      if (area.id === areaId) {
-        return area
-      }
-      const child = find(area.children || [])
-      if (child) {
-        return child
-      }
-    }
-    return undefined
-  }
-  return find(areaTree.value)?.name || ''
-}
-
-/** 加载出差申请详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    toast.loading('加载中...')
-    detailData.value = await getTravelApply(id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑出差申请 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/travel/apply/form/index?id=${id}`,
-  })
-}
-
-/** 删除出差申请草稿 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该出差申请吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteTravelApply(id)
-    toast.success('删除成功')
-    uni.$emit('oa:travel-apply:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 提交审批 */
-async function handleSubmitApply() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要提交审批吗？',
-    })
-  } catch {
-    return
-  }
-  submitting.value = true
-  try {
-    await submitTravelApply(id)
-    toast.success('提交成功')
-    uni.$emit('oa:travel-apply:reload')
-    delay(handleBack)
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 撤回申请 */
-async function handleCancel() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要撤回该出差申请吗？',
-    })
-  } catch {
-    return
-  }
-  cancelling.value = true
-  try {
-    await cancelTravelApply(id)
-    toast.success('撤回成功')
-    uni.$emit('oa:travel-apply:reload')
-    getDetail()
-  } finally {
-    cancelling.value = false
-  }
-}
-
-/** 查看审批进度 */
-function handleViewProcess() {
-  uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
-  })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  uni.$on('oa:travel-apply:reload', getDetail)
-  areaTree.value = await getAreaTree()
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:travel-apply:reload', getDetail)
-})
-</script>

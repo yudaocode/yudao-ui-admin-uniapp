@@ -1,78 +1,3 @@
-<template>
-  <view class="mt-24rpx rounded-20rpx bg-white p-28rpx">
-    <!-- 投票标题与状态 -->
-    <view class="mb-8rpx flex items-center justify-between">
-      <text class="text-30rpx text-[#333] font-semibold">投票（{{ detail.voteMultiple ? '多选' : '单选' }}）</text>
-      <wd-tag :type="voteStatusTagType">
-        {{ voteStatusText }}
-      </wd-tag>
-    </view>
-    <view class="mb-16rpx text-24rpx text-[#999]">
-      {{ formatDateTime(detail.voteStartTime) }} 至 {{ formatDateTime(detail.voteEndTime) }}
-    </view>
-
-    <!-- 投票选项 -->
-    <view v-for="option in detail.voteOptions" :key="option.id" class="mb-20rpx">
-      <view class="mb-8rpx flex items-center justify-between gap-12rpx" @click="handleSelect(option)">
-        <view class="min-w-0 flex flex-1 items-center gap-12rpx">
-          <!-- 选中态图标：纯 CSS 圆点/方块，避免依赖图标库 -->
-          <view
-            class="h-32rpx w-32rpx flex shrink-0 items-center justify-center border-2rpx border-solid"
-            :class="[
-              detail.voteMultiple ? 'rounded-6rpx' : 'rounded-full',
-              isSelected(option) ? 'border-[#1677ff] bg-[#1677ff]' : 'border-[#ccc]',
-            ]"
-          >
-            <view v-if="isSelected(option)" class="h-14rpx w-14rpx" :class="detail.voteMultiple ? 'bg-white' : 'rounded-full bg-white'" />
-          </view>
-          <text class="line-clamp-1 text-28rpx text-[#333]">{{ option.title }}</text>
-        </view>
-        <text class="shrink-0 text-24rpx text-[#999]">{{ option.voteCount || 0 }} 票</text>
-      </view>
-      <!-- 票数占比条 -->
-      <view class="h-12rpx overflow-hidden rounded-full bg-[#f5f5f5]">
-        <view
-          class="h-full rounded-full"
-          :style="{ width: `${getVotePercentage(option)}%`, backgroundColor: option.color || '#409EFF' }"
-        />
-      </view>
-      <view
-        v-if="option.voterUserNames?.length"
-        class="mt-4rpx text-24rpx text-[#1677ff]"
-        @click="handleShowVoters(option)"
-      >
-        查看投票人
-      </view>
-    </view>
-
-    <!-- 提交投票 -->
-    <wd-button
-      v-if="!voteDisabled"
-      type="primary"
-      block
-      :loading="submitLoading"
-      @click="submitVote"
-    >
-      提交投票
-    </wd-button>
-    <wd-tag v-else-if="hasVoted" type="success">
-      已投票
-    </wd-tag>
-
-    <!-- 投票人名单弹窗 -->
-    <wd-popup v-model="voterPopupVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="p-32rpx">
-        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          投票人（{{ currentVoters.length }}）
-        </view>
-        <view class="break-words text-28rpx text-[#666] leading-relaxed">
-          {{ currentVoters.join('、') }}
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaDiscussionRespVO, OaVoteOptionRespVO } from '@/api/oa/discussion'
 import { computed, ref, toRef, watch } from 'vue'
@@ -184,3 +109,78 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <view class="mt-24rpx rounded-20rpx bg-white p-28rpx">
+    <!-- 投票标题与状态 -->
+    <view class="mb-8rpx flex items-center justify-between">
+      <text class="text-30rpx text-[#333] font-semibold">投票（{{ detail.voteMultiple ? '多选' : '单选' }}）</text>
+      <wd-tag :type="voteStatusTagType">
+        {{ voteStatusText }}
+      </wd-tag>
+    </view>
+    <view class="mb-16rpx text-24rpx text-[#999]">
+      {{ formatDateTime(detail.voteStartTime) }} 至 {{ formatDateTime(detail.voteEndTime) }}
+    </view>
+
+    <!-- 投票选项 -->
+    <view v-for="option in detail.voteOptions" :key="option.id" class="mb-20rpx">
+      <view class="mb-8rpx flex items-center justify-between gap-12rpx" @click="handleSelect(option)">
+        <view class="min-w-0 flex flex-1 items-center gap-12rpx">
+          <!-- 选中态图标：纯 CSS 圆点/方块，避免依赖图标库 -->
+          <view
+            class="h-32rpx w-32rpx flex shrink-0 items-center justify-center border-2rpx border-solid"
+            :class="[
+              detail.voteMultiple ? 'rounded-6rpx' : 'rounded-full',
+              isSelected(option) ? 'border-[#1677ff] bg-[#1677ff]' : 'border-[#ccc]',
+            ]"
+          >
+            <view v-if="isSelected(option)" class="h-14rpx w-14rpx" :class="detail.voteMultiple ? 'bg-white' : 'rounded-full bg-white'" />
+          </view>
+          <text class="line-clamp-1 text-28rpx text-[#333]">{{ option.title }}</text>
+        </view>
+        <text class="shrink-0 text-24rpx text-[#999]">{{ option.voteCount || 0 }} 票</text>
+      </view>
+      <!-- 票数占比条 -->
+      <view class="h-12rpx overflow-hidden rounded-full bg-[#f5f5f5]">
+        <view
+          class="h-full rounded-full"
+          :style="{ width: `${getVotePercentage(option)}%`, backgroundColor: option.color || '#409EFF' }"
+        />
+      </view>
+      <view
+        v-if="option.voterUserNames?.length"
+        class="mt-4rpx text-24rpx text-[#1677ff]"
+        @click="handleShowVoters(option)"
+      >
+        查看投票人
+      </view>
+    </view>
+
+    <!-- 提交投票 -->
+    <wd-button
+      v-if="!voteDisabled"
+      type="primary"
+      block
+      :loading="submitLoading"
+      @click="submitVote"
+    >
+      提交投票
+    </wd-button>
+    <wd-tag v-else-if="hasVoted" type="success">
+      已投票
+    </wd-tag>
+
+    <!-- 投票人名单弹窗 -->
+    <wd-popup v-model="voterPopupVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="p-32rpx">
+        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+          投票人（{{ currentVoters.length }}）
+        </view>
+        <view class="break-words text-28rpx text-[#666] leading-relaxed">
+          {{ currentVoters.join('、') }}
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

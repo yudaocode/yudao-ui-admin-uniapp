@@ -1,3 +1,111 @@
+<script lang="ts" setup>
+import type { OaScheduleRespVO } from '@/api/oa/schedule'
+
+import { parseId } from '@/utils/id'
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { deleteSchedule, getSchedule, updateScheduleReadStatus } from '@/api/oa/schedule'
+import { useAccess } from '@/hooks/useAccess'
+import { useUserStore } from '@/store/user'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const userStore = useUserStore()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<OaScheduleRespVO>()
+const deleting = ref(false) // 删除状态
+const isCreator = computed(() => parseId(detailData.value?.creator) === userStore.userInfo.userId) // 当前用户是否创建人
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载日程详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    const data = await getSchedule(id)
+    detailData.value = data
+    // 本人是参与人且未读时，同步阅读状态并重拉详情，拿到阅读时间等最新数据
+    const mine = data.participants?.find(item => item.userId === userStore.userInfo.userId)
+    if (mine && !mine.readStatus) {
+      await updateScheduleReadStatus(id)
+      detailData.value = await getSchedule(id)
+    }
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑日程 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-oa/schedule/form/index?id=${id}`,
+  })
+}
+
+/** 删除日程 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该日程吗？',
+    })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteSchedule(id)
+    toast.success('删除成功')
+    uni.$emit('oa:schedule:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:schedule:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:schedule:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -84,104 +192,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-import type { OaScheduleRespVO } from '@/api/oa/schedule'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteSchedule, getSchedule, updateScheduleReadStatus } from '@/api/oa/schedule'
-import { useAccess } from '@/hooks/useAccess'
-import { useUserStore } from '@/store/user'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const userStore = useUserStore()
-const dialog = useDialog()
-const toast = useToast()
-const detailData = ref<OaScheduleRespVO>()
-const deleting = ref(false) // 删除状态
-const isCreator = computed(() => parseId(detailData.value?.creator) === userStore.userInfo.userId) // 当前用户是否创建人
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载日程详情 */
-async function getDetail() {
-  const id = parseId(props.id)
-  if (!id || deleting.value) return
-  try {
-    toast.loading('加载中...')
-    const data = await getSchedule(id)
-    detailData.value = data
-    // 本人是参与人且未读时，同步阅读状态并重拉详情，拿到阅读时间等最新数据
-    const mine = data.participants?.find(item => item.userId === userStore.userInfo.userId)
-    if (mine && !mine.readStatus) {
-      await updateScheduleReadStatus(id)
-      detailData.value = await getSchedule(id)
-    }
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑日程 */
-function handleEdit() {
-  const id = parseId(props.id)
-  if (!id) return
-  uni.navigateTo({
-    url: `/pages-oa/schedule/form/index?id=${id}`,
-  })
-}
-
-/** 删除日程 */
-async function handleDelete() {
-  const id = parseId(props.id)
-  if (!id) return
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该日程吗？',
-    })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteSchedule(id)
-    toast.success('删除成功')
-    uni.$emit('oa:schedule:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:schedule:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:schedule:reload', getDetail)
-})
-</script>

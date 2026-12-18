@@ -1,3 +1,104 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaLeaveApplySaveReqVO } from '@/api/oa/leave'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { createLeaveApply, getLeaveApply, updateLeaveApply } from '@/api/oa/leave'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}请假申请`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaLeaveApplySaveReqVO>>({
+  id: undefined,
+  title: '',
+  urgency: undefined,
+  type: undefined,
+  reason: '',
+  fileUrls: [],
+}) // 表单数据
+const startTimeVisible = ref(false) // 开始时间选择器显示状态
+const endTimeVisible = ref(false) // 结束时间选择器显示状态
+const formSchema = createFormSchema({
+  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
+  urgency: [{ required: true, message: '紧急程度不能为空' }],
+  type: [{ required: true, message: '请假类型不能为空' }],
+  reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const dayCount = computed(() => // 请假天数预览，按毫秒差向上取整
+  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
+    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
+    : 0)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/leave/index')
+}
+
+/** 加载请假申请详情 */
+async function getDetail() {
+  if (!props.id) {
+    return // 微信小程序未传 id 时是 null 或空串，按新增处理
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getLeaveApply(id)
+}
+
+/** 提交表单：保存为草稿，提交审批在详情页操作 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (formData.value.startTime == null || formData.value.endTime == null) {
+    toast.warning('请选择开始时间和结束时间')
+    return
+  }
+  if (formData.value.startTime > formData.value.endTime) {
+    toast.warning('开始时间不能晚于结束时间')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data = formData.value as OaLeaveApplySaveReqVO
+    if (props.id) {
+      await updateLeaveApply(data)
+      toast.success('修改成功')
+    } else {
+      await createLeaveApply(data)
+      toast.success('保存成功')
+    }
+    uni.$emit('oa:leave:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -101,102 +202,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaLeaveApplySaveReqVO } from '@/api/oa/leave'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createLeaveApply, getLeaveApply, updateLeaveApply } from '@/api/oa/leave'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { parseId } from '@/utils/id'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}请假申请`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaLeaveApplySaveReqVO>>({
-  id: undefined,
-  title: '',
-  urgency: undefined,
-  type: undefined,
-  reason: '',
-  fileUrls: [],
-}) // 表单数据
-const startTimeVisible = ref(false) // 开始时间选择器显示状态
-const endTimeVisible = ref(false) // 结束时间选择器显示状态
-const formSchema = createFormSchema({
-  title: [{ required: true, message: '标题不能为空' }, { max: 255 }],
-  urgency: [{ required: true, message: '紧急程度不能为空' }],
-  type: [{ required: true, message: '请假类型不能为空' }],
-  reason: [{ required: true, message: '申请原因不能为空' }, { max: 5000 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const dayCount = computed(() => // 请假天数预览，按毫秒差向上取整
-  formData.value.startTime != null && formData.value.endTime != null && formData.value.endTime > formData.value.startTime
-    ? Math.ceil((Number(formData.value.endTime) - Number(formData.value.startTime)) / 86400000)
-    : 0)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/leave/index')
-}
-
-/** 加载请假申请详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getLeaveApply(id)
-}
-
-/** 提交表单：保存为草稿，提交审批在详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formData.value.startTime == null || formData.value.endTime == null) {
-    toast.warning('请选择开始时间和结束时间')
-    return
-  }
-  if (formData.value.startTime > formData.value.endTime) {
-    toast.warning('开始时间不能晚于结束时间')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as OaLeaveApplySaveReqVO
-    if (props.id) {
-      await updateLeaveApply(data)
-      toast.success('修改成功')
-    } else {
-      await createLeaveApply(data)
-      toast.success('保存成功')
-    }
-    uni.$emit('oa:leave:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

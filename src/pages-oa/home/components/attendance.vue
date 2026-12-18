@@ -1,23 +1,3 @@
-<template>
-  <view class="rounded-12rpx bg-[linear-gradient(135deg,#409eff,#66b1ff)] p-24rpx text-white" @click="handleGo('/pages-oa/attendance/my/index')">
-    <view v-if="loadError" class="py-24rpx text-center text-26rpx" @click.stop="loadData">
-      今日考勤加载失败，点击重试
-    </view>
-    <template v-else>
-      <view class="mb-8rpx flex items-center justify-between">
-        <text class="text-26rpx opacity-90">今日考勤</text>
-        <text class="text-24rpx underline" @click.stop="handleClock">立即打卡</text>
-      </view>
-      <view class="truncate text-36rpx font-semibold">
-        {{ attendanceText }}
-      </view>
-      <view class="mt-4rpx truncate text-22rpx opacity-85">
-        {{ attendanceDescription }}
-      </view>
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { Attendance } from '@/api/oa/attendance'
 import { computed, onMounted, ref } from 'vue'
@@ -87,3 +67,23 @@ async function loadData() {
 /** 初始化 */
 onMounted(loadData)
 </script>
+
+<template>
+  <view class="rounded-12rpx bg-[linear-gradient(135deg,#409eff,#66b1ff)] p-24rpx text-white" @click="handleGo('/pages-oa/attendance/my/index')">
+    <view v-if="loadError" class="py-24rpx text-center text-26rpx" @click.stop="loadData">
+      今日考勤加载失败，点击重试
+    </view>
+    <template v-else>
+      <view class="mb-8rpx flex items-center justify-between">
+        <text class="text-26rpx opacity-90">今日考勤</text>
+        <text class="text-24rpx underline" @click.stop="handleClock">立即打卡</text>
+      </view>
+      <view class="truncate text-36rpx font-semibold">
+        {{ attendanceText }}
+      </view>
+      <view class="mt-4rpx truncate text-22rpx opacity-85">
+        {{ attendanceDescription }}
+      </view>
+    </template>
+  </view>
+</template>

@@ -1,3 +1,32 @@
+<script lang="ts" setup>
+import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
+import { computed, ref, watch } from 'vue'
+import { getApprovedTravelApplyList } from '@/api/oa/travel/apply'
+import { formatDate } from '@/utils/date'
+
+const props = defineProps<{ selectedId?: number }>()
+const emit = defineEmits<{ select: [item: OaTravelApplyRespVO] }>()
+const visible = defineModel<boolean>({ default: false })
+const list = ref<OaTravelApplyRespVO[]>([]) // 可关联的已通过出差申请
+const keyword = ref('') // 搜索关键词
+const filteredList = computed(() => {
+  const value = keyword.value.trim()
+  return value ? list.value.filter(item => item.no?.includes(value) || item.reason?.includes(value)) : list.value
+})
+
+watch(visible, async (value) => {
+  if (value) {
+    list.value = await getApprovedTravelApplyList()
+  }
+})
+
+/** 选择出差申请 */
+function handleSelect(item: OaTravelApplyRespVO) {
+  emit('select', item)
+  visible.value = false
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;">
     <view class="h-full flex flex-col">
@@ -27,31 +56,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
-import { computed, ref, watch } from 'vue'
-import { getApprovedTravelApplyList } from '@/api/oa/travel/apply'
-import { formatDate } from '@/utils/date'
-
-const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: OaTravelApplyRespVO] }>()
-const visible = defineModel<boolean>({ default: false })
-const list = ref<OaTravelApplyRespVO[]>([]) // 可关联的已通过出差申请
-const keyword = ref('') // 搜索关键词
-const filteredList = computed(() => {
-  const value = keyword.value.trim()
-  return value ? list.value.filter(item => item.no?.includes(value) || item.reason?.includes(value)) : list.value
-})
-
-watch(visible, async (value) => {
-  if (value)
-    list.value = await getApprovedTravelApplyList()
-})
-
-/** 选择出差申请 */
-function handleSelect(item: OaTravelApplyRespVO) {
-  emit('select', item)
-  visible.value = false
-}
-</script>

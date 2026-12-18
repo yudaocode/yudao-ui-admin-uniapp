@@ -1,3 +1,98 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaMailProviderSaveReqVO } from '@/api/oa/mail'
+import { computed, onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import {
+  createMailProvider,
+  getMailProvider,
+  updateMailProvider,
+} from '@/api/oa/mail'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { isServerHost } from '@/utils/validator'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}服务配置`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaMailProviderSaveReqVO>>({
+  name: '',
+  imap: { host: '', port: 993, sslEnable: true, starttlsEnable: false },
+  smtp: { host: '', port: 465, sslEnable: true, starttlsEnable: false },
+  status: CommonStatusEnum.ENABLE,
+}) // 表单数据
+const formSchema = createFormSchema({
+  'name': [{ required: true, message: '名称不能为空' }],
+  'imap.host': [{ required: true, message: '收信服务器域名不能为空' }, { validator: value => isServerHost(String(value)), message: '请输入有效的服务器域名或 IP 地址' }],
+  'smtp.host': [{ required: true, message: '发信服务器域名不能为空' }, { validator: value => isServerHost(String(value)), message: '请输入有效的服务器域名或 IP 地址' }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** SSL 与 STARTTLS 互斥：后端要求两者只能开启一个 */
+function handleSslChange(protocol: 'imap' | 'smtp') {
+  formData.value[protocol]!.starttlsEnable = !formData.value[protocol]!.sslEnable
+}
+
+/** STARTTLS 与 SSL 互斥 */
+function handleStarttlsChange(protocol: 'imap' | 'smtp') {
+  formData.value[protocol]!.sslEnable = !formData.value[protocol]!.starttlsEnable
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/mail/provider/index')
+}
+
+/** 加载服务配置详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getMailProvider(id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateMailProvider(formData.value)
+    } else {
+      await createMailProvider(formData.value)
+    }
+    toast.success('保存成功')
+    navigateBackPlus('/pages-oa/mail/provider/index')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -84,96 +179,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaMailProviderSaveReqVO } from '@/api/oa/mail'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createMailProvider,
-  getMailProvider,
-  updateMailProvider,
-} from '@/api/oa/mail'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { parseId } from '@/utils/id'
-import { isServerHost } from '@/utils/validator'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}服务配置`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OaMailProviderSaveReqVO>>({
-  name: '',
-  imap: { host: '', port: 993, sslEnable: true, starttlsEnable: false },
-  smtp: { host: '', port: 465, sslEnable: true, starttlsEnable: false },
-  status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formSchema = createFormSchema({
-  'name': [{ required: true, message: '名称不能为空' }],
-  'imap.host': [{ required: true, message: '收信服务器域名不能为空' }, { validator: value => isServerHost(String(value)), message: '请输入有效的服务器域名或 IP 地址' }],
-  'smtp.host': [{ required: true, message: '发信服务器域名不能为空' }, { validator: value => isServerHost(String(value)), message: '请输入有效的服务器域名或 IP 地址' }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** SSL 与 STARTTLS 互斥：后端要求两者只能开启一个 */
-function handleSslChange(protocol: 'imap' | 'smtp') {
-  formData.value[protocol]!.starttlsEnable = !formData.value[protocol]!.sslEnable
-}
-
-/** STARTTLS 与 SSL 互斥 */
-function handleStarttlsChange(protocol: 'imap' | 'smtp') {
-  formData.value[protocol]!.sslEnable = !formData.value[protocol]!.starttlsEnable
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/mail/provider/index')
-}
-
-/** 加载服务配置详情 */
-async function getDetail() {
-  if (props.id === undefined) return
-  const id = parseId(props.id)
-  if (!id) return handleBack()
-  formData.value = await getMailProvider(id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateMailProvider(formData.value)
-    } else {
-      await createMailProvider(formData.value)
-    }
-    toast.success('保存成功')
-    navigateBackPlus('/pages-oa/mail/provider/index')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

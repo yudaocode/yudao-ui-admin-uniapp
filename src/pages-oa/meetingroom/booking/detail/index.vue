@@ -58,7 +58,9 @@ function handleBack() {
 /** 加载会议室预定详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMeetingRoomBooking(id)
@@ -70,7 +72,9 @@ async function getDetail() {
 /** 编辑会议室预定 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-oa/meetingroom/booking/form/index?id=${id}`,
   })
@@ -96,7 +100,9 @@ async function confirmThen(msg: string, action: () => Promise<any>, successText:
 /** 删除预定草稿 */
 function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   confirmThen('确定要删除该会议室预定吗？', async () => {
     await deleteMeetingRoomBooking(id)
     delay(handleBack)
@@ -106,7 +112,9 @@ function handleDelete() {
 /** 提交审批 */
 function handleSubmitApply() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   confirmThen('确定要提交审批吗？', async () => {
     await submitMeetingRoomBooking(id)
     delay(handleBack)
@@ -116,28 +124,34 @@ function handleSubmitApply() {
 /** 取消预定 */
 function handleCancel() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   confirmThen('确定要取消该会议室预定吗？', () => cancelMeetingRoomBooking(id), '取消成功')
 }
 
 /** 开始使用 */
 function handleStart() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   confirmThen('确定要开始使用该会议室吗？', () => startMeetingRoomBooking(id), '已开始使用')
 }
 
 /** 完成使用 */
 function handleFinish() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   confirmThen('确定要完成使用该会议室吗？', () => finishMeetingRoomBooking(id), '已完成使用')
 }
 
 /** 查看审批进度 */
 function handleViewProcess() {
   uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${detailData.value?.processInstanceId}`,
+    url: `/pages-bpm/process-instance/detail/index?id=${detailData.value?.processInstanceId}`,
   })
 }
 

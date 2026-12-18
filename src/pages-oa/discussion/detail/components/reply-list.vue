@@ -1,212 +1,3 @@
-<template>
-  <view class="mt-24rpx overflow-hidden rounded-20rpx bg-white">
-    <!-- 回复标题和筛选 -->
-    <view class="px-28rpx pt-28rpx">
-      <view class="mb-24rpx flex items-center justify-between">
-        <view class="flex items-center gap-12rpx">
-          <text class="text-30rpx text-[#1f2937] font-semibold">回复</text>
-          <text class="rounded-8rpx bg-[#f3f5f8] px-12rpx py-2rpx text-24rpx text-[#64748b]">{{ detail.replyCount || 0 }}</text>
-        </view>
-        <view class="flex items-center gap-6rpx py-8rpx text-24rpx text-[#64748b]" @click="handleSortToggle">
-          <wd-icon :name="sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'" size="24rpx" />
-          <text>{{ sortOrder === 'asc' ? '时间正序' : '时间倒序' }}</text>
-        </view>
-      </view>
-      <view class="max-w-640rpx flex gap-8rpx rounded-14rpx bg-[#f3f5f8] p-6rpx">
-        <view
-          v-for="scope in replyScopes"
-          :key="scope.value"
-          class="flex-1 rounded-10rpx py-14rpx text-center text-26rpx"
-          :class="replyScope === scope.value ? 'bg-white text-[#1677ff] font-medium shadow-sm' : 'text-[#64748b]'"
-          @click="handleScopeChange(scope.value)"
-        >
-          {{ scope.label }}
-        </view>
-      </view>
-    </view>
-
-    <!-- 发表主回复 -->
-    <view class="px-28rpx py-24rpx">
-      <view
-        v-if="!composing"
-        class="flex items-center gap-12rpx rounded-12rpx bg-[#f7f8fa] px-20rpx py-20rpx text-26rpx text-[#94a3b8]"
-        @click="focusReply"
-      >
-        <wd-icon name="edit" size="28rpx" />
-        <text>写下你的回复…</text>
-      </view>
-      <template v-else>
-        <wd-textarea
-          v-model="replyContent"
-          placeholder="分享你的看法，参与讨论"
-          :maxlength="2000"
-          show-word-limit
-          :focus="mainReplyFocus"
-          @blur="mainReplyFocus = false"
-        />
-        <view class="mt-12rpx flex justify-end gap-16rpx">
-          <wd-button size="small" variant="plain" :disabled="submitLoading" @click="handleCancelMainReply">
-            取消
-          </wd-button>
-          <wd-button
-            size="small"
-            type="primary"
-            :loading="submitLoading"
-            :disabled="!replyContent.trim()"
-            @click="submitReply()"
-          >
-            发表回复
-          </wd-button>
-        </view>
-      </template>
-    </view>
-
-    <!-- 主回复按楼层分页，固定高度内滚动并点击加载更多 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      height="640rpx"
-      :default-page-size="10"
-      :refresher-enabled="false"
-      :inside-more="true"
-      :to-bottom-loading-more-enabled="false"
-      loading-more-default-text="点击加载更多"
-      loading-more-no-more-text="没有更多回复了"
-      empty-view-text="暂无回复"
-      @query="queryList"
-    >
-      <view
-        v-for="(reply, index) in list"
-        :key="reply.id"
-        class="border-0 border-t border-[#f1f3f6] border-solid px-28rpx py-28rpx"
-      >
-        <view class="flex items-center gap-12rpx">
-          <view class="h-60rpx w-60rpx flex shrink-0 items-center justify-center rounded-full bg-[#edf4ff] text-26rpx text-[#4380d9] font-medium">
-            {{ reply.userName?.charAt(0) }}
-          </view>
-          <view class="min-w-0 flex-1">
-            <view class="flex items-center gap-8rpx">
-              <text class="text-28rpx text-[#333] font-medium">{{ reply.userName }}</text>
-              <text v-if="reply.userId === detail.userId" class="rounded-6rpx bg-[#edf4ff] px-8rpx py-2rpx text-20rpx text-[#4380d9]">
-                楼主
-              </text>
-            </view>
-            <view class="mt-4rpx text-22rpx text-[#94a3b8]">
-              {{ formatDateTime(reply.createTime) }}
-            </view>
-          </view>
-          <text class="shrink-0 text-22rpx text-[#999]">{{ floorNumber(index) }} 楼</text>
-        </view>
-        <view class="my-20rpx whitespace-pre-wrap break-words text-28rpx text-[#334155] leading-relaxed">
-          {{ reply.content }}
-        </view>
-        <!-- 楼层操作 -->
-        <view class="flex flex-wrap items-center gap-24rpx text-24rpx text-[#64748b]">
-          <view class="flex items-center gap-6rpx" @click="handleReply(reply)">
-            <wd-icon name="message" size="26rpx" />
-            <text>回复</text>
-          </view>
-          <view class="flex items-center gap-6rpx" :class="{ 'text-[#1677ff]': reply.liked }" @click="handleReplyLike(reply)">
-            <wd-icon :name="reply.liked ? 'thumb-up-fill' : 'thumb-up'" size="26rpx" />
-            <text>{{ reply.liked ? '已赞' : '点赞' }} {{ reply.likeCount || 0 }}</text>
-          </view>
-          <text
-            v-if="getChildReplies(reply).length"
-            class="text-[#1677ff]"
-            @click="toggleExpand(reply.id!)"
-          >
-            {{ expandedMap[reply.id!] ? '收起评论' : '展开评论' }}（{{ getChildReplies(reply).length }}）
-          </text>
-          <text
-            v-if="detail.userId === currentUserId || isSuperAdmin"
-            class="ml-auto text-[#94a3b8]"
-            @click="handleDeleteReply(reply.id!)"
-          >
-            删除
-          </text>
-        </view>
-        <!-- 点赞摘要，点击展开完整名单 -->
-        <view
-          v-if="reply.likeUserNames?.length"
-          class="mt-8rpx text-24rpx text-[#999]"
-          @click="handleShowLikers(reply)"
-        >
-          {{ reply.likeUserNames.slice(0, 3).join('、') }}<text v-if="(reply.likeCount || 0) > 3"> 等 {{ reply.likeCount }} 人觉得很赞</text><text v-else> 觉得很赞</text>
-        </view>
-        <!-- 楼层内评论 -->
-        <view
-          v-if="expandedMap[reply.id!] && getChildReplies(reply).length"
-          class="mt-20rpx rounded-12rpx bg-[#f7f8fa] px-20rpx py-4rpx"
-        >
-          <view
-            v-for="child in getChildReplies(reply)"
-            :key="child.id"
-            class="border-0 border-t border-[#f5f5f5] border-solid py-12rpx"
-          >
-            <view class="flex items-start gap-8rpx">
-              <view class="h-32rpx w-32rpx flex shrink-0 items-center justify-center rounded-full bg-[#8cbcff] text-20rpx text-white">
-                {{ child.userName?.charAt(0) }}
-              </view>
-              <view class="min-w-0 flex-1 break-words text-26rpx leading-normal">
-                <text class="text-[#1677ff]">{{ child.userName }}</text>
-                <text v-if="child.replyUserName" class="text-[#999]"> 回复 @{{ child.replyUserName }}</text>
-                <text class="text-[#333]">：{{ child.content }}</text>
-              </view>
-            </view>
-            <view class="mt-4rpx flex items-center gap-16rpx pl-40rpx text-22rpx text-[#999]">
-              <text>{{ formatDateTime(child.createTime) }}</text>
-              <text class="text-[#1677ff]" @click="handleReply(child)">回复</text>
-              <text
-                v-if="detail.userId === currentUserId || isSuperAdmin"
-                class="text-[#f5222d]"
-                @click="handleDeleteReply(child.id!)"
-              >
-                删除
-              </text>
-            </view>
-          </view>
-        </view>
-        <!-- 在所选楼层内回复 -->
-        <view v-if="replyTarget && replyRootId === reply.id" class="mt-12rpx">
-          <wd-textarea
-            v-model="inlineContent"
-            :placeholder="`回复 ${replyTarget.userName}`"
-            :maxlength="255"
-            show-word-limit
-          />
-          <view class="mt-8rpx flex justify-end gap-16rpx">
-            <wd-button size="small" variant="plain" :disabled="submitLoading" @click="handleCancelReply">
-              取消
-            </wd-button>
-            <wd-button
-              size="small"
-              type="primary"
-              :loading="submitLoading"
-              :disabled="!inlineContent.trim()"
-              @click="submitReply(replyTarget)"
-            >
-              发表回复
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 点赞人名单弹窗 -->
-    <wd-popup v-model="likePopupVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="p-32rpx">
-        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          点赞人
-        </view>
-        <view class="break-words text-28rpx text-[#666] leading-relaxed">
-          {{ currentLikers.join('、') }}
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { OaDiscussionReplyPageReqVO, OaDiscussionReplyRespVO, OaDiscussionRespVO } from '@/api/oa/discussion'
 import { computed, nextTick, reactive, ref, toRef } from 'vue'
@@ -418,3 +209,212 @@ async function handleDeleteReply(id: number) {
 /** 提供正文区回复入口 */
 defineExpose({ focusReply })
 </script>
+
+<template>
+  <view class="mt-24rpx overflow-hidden rounded-20rpx bg-white">
+    <!-- 回复标题和筛选 -->
+    <view class="px-28rpx pt-28rpx">
+      <view class="mb-24rpx flex items-center justify-between">
+        <view class="flex items-center gap-12rpx">
+          <text class="text-30rpx text-[#1f2937] font-semibold">回复</text>
+          <text class="rounded-8rpx bg-[#f3f5f8] px-12rpx py-2rpx text-24rpx text-[#64748b]">{{ detail.replyCount || 0 }}</text>
+        </view>
+        <view class="flex items-center gap-6rpx py-8rpx text-24rpx text-[#64748b]" @click="handleSortToggle">
+          <wd-icon :name="sortOrder === 'asc' ? 'arrow-up' : 'arrow-down'" size="24rpx" />
+          <text>{{ sortOrder === 'asc' ? '时间正序' : '时间倒序' }}</text>
+        </view>
+      </view>
+      <view class="max-w-640rpx flex gap-8rpx rounded-14rpx bg-[#f3f5f8] p-6rpx">
+        <view
+          v-for="scope in replyScopes"
+          :key="scope.value"
+          class="flex-1 rounded-10rpx py-14rpx text-center text-26rpx"
+          :class="replyScope === scope.value ? 'bg-white text-[#1677ff] font-medium shadow-sm' : 'text-[#64748b]'"
+          @click="handleScopeChange(scope.value)"
+        >
+          {{ scope.label }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 发表主回复 -->
+    <view class="px-28rpx py-24rpx">
+      <view
+        v-if="!composing"
+        class="flex items-center gap-12rpx rounded-12rpx bg-[#f7f8fa] px-20rpx py-20rpx text-26rpx text-[#94a3b8]"
+        @click="focusReply"
+      >
+        <wd-icon name="edit" size="28rpx" />
+        <text>写下你的回复…</text>
+      </view>
+      <template v-else>
+        <wd-textarea
+          v-model="replyContent"
+          placeholder="分享你的看法，参与讨论"
+          :maxlength="2000"
+          show-word-limit
+          :focus="mainReplyFocus"
+          @blur="mainReplyFocus = false"
+        />
+        <view class="mt-12rpx flex justify-end gap-16rpx">
+          <wd-button size="small" variant="plain" :disabled="submitLoading" @click="handleCancelMainReply">
+            取消
+          </wd-button>
+          <wd-button
+            size="small"
+            type="primary"
+            :loading="submitLoading"
+            :disabled="!replyContent.trim()"
+            @click="submitReply()"
+          >
+            发表回复
+          </wd-button>
+        </view>
+      </template>
+    </view>
+
+    <!-- 主回复按楼层分页，固定高度内滚动并点击加载更多 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      height="640rpx"
+      :default-page-size="10"
+      :refresher-enabled="false"
+      :inside-more="true"
+      :to-bottom-loading-more-enabled="false"
+      loading-more-default-text="点击加载更多"
+      loading-more-no-more-text="没有更多回复了"
+      empty-view-text="暂无回复"
+      @query="queryList"
+    >
+      <view
+        v-for="(reply, index) in list"
+        :key="reply.id"
+        class="border-0 border-t border-[#f1f3f6] border-solid px-28rpx py-28rpx"
+      >
+        <view class="flex items-center gap-12rpx">
+          <view class="h-60rpx w-60rpx flex shrink-0 items-center justify-center rounded-full bg-[#edf4ff] text-26rpx text-[#4380d9] font-medium">
+            {{ reply.userName?.charAt(0) }}
+          </view>
+          <view class="min-w-0 flex-1">
+            <view class="flex items-center gap-8rpx">
+              <text class="text-28rpx text-[#333] font-medium">{{ reply.userName }}</text>
+              <text v-if="reply.userId === detail.userId" class="rounded-6rpx bg-[#edf4ff] px-8rpx py-2rpx text-20rpx text-[#4380d9]">
+                楼主
+              </text>
+            </view>
+            <view class="mt-4rpx text-22rpx text-[#94a3b8]">
+              {{ formatDateTime(reply.createTime) }}
+            </view>
+          </view>
+          <text class="shrink-0 text-22rpx text-[#999]">{{ floorNumber(index) }} 楼</text>
+        </view>
+        <view class="my-20rpx whitespace-pre-wrap break-words text-28rpx text-[#334155] leading-relaxed">
+          {{ reply.content }}
+        </view>
+        <!-- 楼层操作 -->
+        <view class="flex flex-wrap items-center gap-24rpx text-24rpx text-[#64748b]">
+          <view class="flex items-center gap-6rpx" @click="handleReply(reply)">
+            <wd-icon name="message" size="26rpx" />
+            <text>回复</text>
+          </view>
+          <view class="flex items-center gap-6rpx" :class="{ 'text-[#1677ff]': reply.liked }" @click="handleReplyLike(reply)">
+            <wd-icon :name="reply.liked ? 'thumb-up-fill' : 'thumb-up'" size="26rpx" />
+            <text>{{ reply.liked ? '已赞' : '点赞' }} {{ reply.likeCount || 0 }}</text>
+          </view>
+          <text
+            v-if="getChildReplies(reply).length"
+            class="text-[#1677ff]"
+            @click="toggleExpand(reply.id!)"
+          >
+            {{ expandedMap[reply.id!] ? '收起评论' : '展开评论' }}（{{ getChildReplies(reply).length }}）
+          </text>
+          <text
+            v-if="detail.userId === currentUserId || isSuperAdmin"
+            class="ml-auto text-[#94a3b8]"
+            @click="handleDeleteReply(reply.id!)"
+          >
+            删除
+          </text>
+        </view>
+        <!-- 点赞摘要，点击展开完整名单 -->
+        <view
+          v-if="reply.likeUserNames?.length"
+          class="mt-8rpx text-24rpx text-[#999]"
+          @click="handleShowLikers(reply)"
+        >
+          {{ reply.likeUserNames.slice(0, 3).join('、') }}<text v-if="(reply.likeCount || 0) > 3"> 等 {{ reply.likeCount }} 人觉得很赞</text><text v-else> 觉得很赞</text>
+        </view>
+        <!-- 楼层内评论 -->
+        <view
+          v-if="expandedMap[reply.id!] && getChildReplies(reply).length"
+          class="mt-20rpx rounded-12rpx bg-[#f7f8fa] px-20rpx py-4rpx"
+        >
+          <view
+            v-for="child in getChildReplies(reply)"
+            :key="child.id"
+            class="border-0 border-t border-[#f5f5f5] border-solid py-12rpx"
+          >
+            <view class="flex items-start gap-8rpx">
+              <view class="h-32rpx w-32rpx flex shrink-0 items-center justify-center rounded-full bg-[#8cbcff] text-20rpx text-white">
+                {{ child.userName?.charAt(0) }}
+              </view>
+              <view class="min-w-0 flex-1 break-words text-26rpx leading-normal">
+                <text class="text-[#1677ff]">{{ child.userName }}</text>
+                <text v-if="child.replyUserName" class="text-[#999]"> 回复 @{{ child.replyUserName }}</text>
+                <text class="text-[#333]">：{{ child.content }}</text>
+              </view>
+            </view>
+            <view class="mt-4rpx flex items-center gap-16rpx pl-40rpx text-22rpx text-[#999]">
+              <text>{{ formatDateTime(child.createTime) }}</text>
+              <text class="text-[#1677ff]" @click="handleReply(child)">回复</text>
+              <text
+                v-if="detail.userId === currentUserId || isSuperAdmin"
+                class="text-[#f5222d]"
+                @click="handleDeleteReply(child.id!)"
+              >
+                删除
+              </text>
+            </view>
+          </view>
+        </view>
+        <!-- 在所选楼层内回复 -->
+        <view v-if="replyTarget && replyRootId === reply.id" class="mt-12rpx">
+          <wd-textarea
+            v-model="inlineContent"
+            :placeholder="`回复 ${replyTarget.userName}`"
+            :maxlength="255"
+            show-word-limit
+          />
+          <view class="mt-8rpx flex justify-end gap-16rpx">
+            <wd-button size="small" variant="plain" :disabled="submitLoading" @click="handleCancelReply">
+              取消
+            </wd-button>
+            <wd-button
+              size="small"
+              type="primary"
+              :loading="submitLoading"
+              :disabled="!inlineContent.trim()"
+              @click="submitReply(replyTarget)"
+            >
+              发表回复
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 点赞人名单弹窗 -->
+    <wd-popup v-model="likePopupVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="p-32rpx">
+        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+          点赞人
+        </view>
+        <view class="break-words text-28rpx text-[#666] leading-relaxed">
+          {{ currentLikers.join('、') }}
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>
