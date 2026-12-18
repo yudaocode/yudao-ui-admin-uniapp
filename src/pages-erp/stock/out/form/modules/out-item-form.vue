@@ -105,7 +105,6 @@ function validate() {
   return true
 }
 
-/** 同步外部明细并回填默认仓库 */
 watch(() => props.modelValue, (value) => {
   items.value = Array.isArray(value) ? value : []
   applyDefaultWarehouse()
@@ -113,7 +112,6 @@ watch(() => props.modelValue, (value) => {
 
 watch(() => props.warehouseOptions, applyDefaultWarehouse, { deep: true })
 
-/** 明细变更后刷新金额并回写表单 */
 watch(items, (value) => {
   value.forEach(item => refreshErpItemAmount(item, true))
   emit('update:modelValue', value)

@@ -103,7 +103,6 @@ watch(() => props.modelValue, (value) => {
   items.value = Array.isArray(value) ? value : []
 }, { immediate: true })
 
-/** 明细变更后刷新金额并回写表单 */
 watch(items, (value) => {
   value.forEach(item => refreshItemAmount(item))
   emit('update:modelValue', value)
