@@ -49,7 +49,6 @@ const valueArr = computed<string[]>(() => {
   return String(value).split(props.separator)
 })
 
-/** 命中的字典标签（遍历字典项保持定义顺序、天然去重） */
 const dictTags = computed(() => {
   if (!props.type) {
     return []
@@ -62,7 +61,7 @@ const dictTags = computed(() => {
       cssClass: dict.cssClass,
       color: /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(dict.cssClass || '') ? dict.cssClass : undefined,
     }))
-})
+}) // 命中的字典标签（遍历字典项保持定义顺序、天然去重）
 </script>
 
 <template>
