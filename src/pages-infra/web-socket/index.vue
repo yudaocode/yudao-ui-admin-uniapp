@@ -332,7 +332,7 @@ onMounted(async () => {
   userList.value = await getSimpleUserList()
 })
 
-/** 页面卸载 */
+/** 卸载 */
 onUnmounted(() => {
   // 页面销毁时断开连接
   disconnect()

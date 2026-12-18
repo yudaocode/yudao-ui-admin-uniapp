@@ -6,8 +6,10 @@ import type {
   MpStatisticsUserSummaryRespVO,
 } from '@/api/mp/statistics'
 
-import dayjs from 'dayjs'
 import { computed, reactive, ref } from 'vue'
+
+import dayjs from 'dayjs'
+
 import {
   getInterfaceSummary,
   getUpstreamMessage,
@@ -17,6 +19,7 @@ import {
 import { navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
 import AccountPicker from '@/components/mp-select/account-picker.vue'
+
 import YdChart from '../components/yd-chart/yd-chart.vue'
 
 const CHART_COLORS = ['#67C23A', '#E5323E', '#E6A23C', '#409EFF']

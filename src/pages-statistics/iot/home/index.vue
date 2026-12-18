@@ -513,7 +513,7 @@ async function handleTabChange({ index }: { index: number }) {
 /** 初始化 */
 onMounted(loadActiveTab)
 
-/** 页面卸载 */
+/** 卸载 */
 onUnmounted(destroyDeviceMap)
 </script>
 

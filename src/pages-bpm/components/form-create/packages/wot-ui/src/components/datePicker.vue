@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
-import dayjs from 'dayjs'
+
 import { computed, ref, watch } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { getPlaceholder } from '../core/utils'
 
 const props = defineProps<{

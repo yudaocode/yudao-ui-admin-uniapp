@@ -1,10 +1,14 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { reactive, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getDataTypeOptions, IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { buildStructDataSpec, seedDataSpecs, validateThingModelDataSpecs } from '@/pages-iot/utils'
+
 import SimpleDataSpecsForm from './simple-data-specs-form.vue'
 
 const props = defineProps<{ modelValue?: any[] }>()

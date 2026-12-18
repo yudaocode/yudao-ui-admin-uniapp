@@ -206,7 +206,7 @@ onMounted(async () => {
   ssePath.value = config?.ssePath || '/infra/sse'
 })
 
-/** 卸载时关闭本地连接 */
+/** 卸载 */
 onUnmounted(closeSource)
 </script>
 

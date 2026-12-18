@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { CalendarType } from '@wot-ui/ui/components/wd-calendar-view/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
-import dayjs from 'dayjs'
+
 import { computed, ref, watch } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { getPlaceholder } from '../core/utils'
 
 const props = defineProps<{
