@@ -95,7 +95,9 @@ function handleBack() {
 
 /** 加载商品详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const item = await getItem(props.id)
   formData.value = {
     ...item,
@@ -153,7 +155,9 @@ function buildSubmitData(): WmsItemSaveReqVO {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || !validateSkus()) return
+  if (!valid || !validateSkus()) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

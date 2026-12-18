@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载商品品牌详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getItemBrand(props.id)
 }
 
@@ -48,7 +50,9 @@ function handleEdit() {
 
 /** 删除商品品牌 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

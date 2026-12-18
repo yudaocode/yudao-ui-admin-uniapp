@@ -78,7 +78,9 @@ function handleBack() {
 
 /** 加载入库单详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const order = await getReceiptOrder(props.id)
   formData.value = {
     ...order,
@@ -123,7 +125,9 @@ function handleSelectSku(skus: WmsItemSkuRespVO[]) {
   const selectedSkuIds = new Set(getSelectedSkuIds())
   formData.value.details = formData.value.details || []
   skus.forEach((sku) => {
-    if (!sku.id || selectedSkuIds.has(sku.id)) return
+    if (!sku.id || selectedSkuIds.has(sku.id)) {
+      return
+    }
     formData.value.details!.push(buildDetail(sku))
     selectedSkuIds.add(sku.id)
   })
@@ -196,7 +200,9 @@ async function handleSubmit() {
   }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || !validateDetails()) return
+  if (!valid || !validateDetails()) {
+    return
+  }
 
   formLoading.value = true
   try {

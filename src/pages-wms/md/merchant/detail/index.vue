@@ -36,7 +36,9 @@ function handleBack() {
 
 /** 加载往来企业详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getMerchant(props.id)
 }
 
@@ -49,7 +51,9 @@ function handleEdit() {
 
 /** 删除往来企业 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

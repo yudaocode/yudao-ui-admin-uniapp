@@ -37,7 +37,9 @@ function handleBack() {
 
 /** 加载商品详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getItem(props.id)
 }
 
@@ -50,7 +52,9 @@ function handleEdit() {
 
 /** 删除商品 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

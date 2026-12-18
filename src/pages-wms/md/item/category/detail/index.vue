@@ -31,7 +31,9 @@ const categoryList = ref<WmsItemCategoryRespVO[]>([])
 const deleting = ref(false)
 
 const parentName = computed(() => {
-  if (!detailData.value?.parentId) return '顶级分类'
+  if (!detailData.value?.parentId) {
+    return '顶级分类'
+  }
   return categoryList.value.find(item => item.id === detailData.value?.parentId)?.name
 })
 
@@ -42,7 +44,9 @@ function handleBack() {
 
 /** 加载商品分类详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const [detail, categories] = await Promise.all([
     getItemCategory(props.id),
     getSimpleItemCategoryList(),
@@ -60,7 +64,9 @@ function handleEdit() {
 
 /** 删除商品分类 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

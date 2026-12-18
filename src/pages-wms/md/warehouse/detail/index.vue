@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载仓库详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getWarehouse(props.id)
 }
 
@@ -48,7 +50,9 @@ function handleEdit() {
 
 /** 删除仓库 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

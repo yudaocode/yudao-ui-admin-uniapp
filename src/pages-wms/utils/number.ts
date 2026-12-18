@@ -32,7 +32,9 @@ export function getLossClass(value?: number | string | null) {
 export function multiplyPrice(quantity?: DecimalValue, price?: DecimalValue) {
   const quantityValue = toFiniteNumber(quantity)
   const priceValue = toFiniteNumber(price)
-  if (quantityValue === undefined || priceValue === undefined) return undefined
+  if (quantityValue === undefined || priceValue === undefined) {
+    return undefined
+  }
   return roundPrice(quantityValue * priceValue)
 }
 
@@ -40,7 +42,9 @@ export function multiplyPrice(quantity?: DecimalValue, price?: DecimalValue) {
 export function dividePrice(totalPrice?: DecimalValue, quantity?: DecimalValue) {
   const totalPriceValue = toFiniteNumber(totalPrice)
   const quantityValue = toFiniteNumber(quantity)
-  if (totalPriceValue === undefined || !quantityValue) return undefined
+  if (totalPriceValue === undefined || !quantityValue) {
+    return undefined
+  }
   return roundPrice(totalPriceValue / quantityValue)
 }
 

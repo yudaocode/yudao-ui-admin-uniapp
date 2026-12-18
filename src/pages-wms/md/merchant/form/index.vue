@@ -57,7 +57,9 @@ function handleBack() {
 
 /** 加载往来企业详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getMerchant(props.id) as typeof formData.value
 }
 
@@ -65,7 +67,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
