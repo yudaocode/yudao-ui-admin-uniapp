@@ -81,6 +81,7 @@ function commit(event: any, ...args: any[]) {
   nextTick(() => renderKey.value++)
 }
 
+/** 移动或复制关键帧 */
 function handleMoveKey(from: number, to: number, copy: boolean) {
   emit('move-key', from, to, copy)
 }

@@ -33,10 +33,12 @@ const graph = computed(() => buildDramaResourceGraph(props.detail))
 const shots = computed(() => graph.value.resources.filter(item => item.kind === 'shot'))
 const assets = computed(() => graph.value.resources.filter(item => item.kind !== 'shot'))
 
+/** 按编号查找资源 */
 function findResource(id: string) {
   return graph.value.resources.find(item => item.id === id)
 }
 
+/** 获取资源作为来源或目标的引用 */
 function linksOf(id: string, side: 'source' | 'target') {
   return graph.value.links.filter(link => link[side] === id)
 }
@@ -71,6 +73,7 @@ function openAssetPicker(asset: DramaResource) {
   pickerVisible.value = true
 }
 
+/** 保存选中资源的引用 */
 function handlePick({ item }: { item: { value: string } }) {
   if (!pickerFixed) {
     return
@@ -95,6 +98,7 @@ async function saveReference(sourceId: string, targetId: string, remove: boolean
   emit('refresh')
 }
 
+/** 断开资源引用 */
 async function handleUnbind(link: DramaResourceLink) {
   try {
     await dialog.confirm({

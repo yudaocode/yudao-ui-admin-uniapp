@@ -131,6 +131,7 @@ function previewImage() {
 
 // ========== 识别 ==========
 
+/** 开始识别 */
 async function recognize() {
   if (!image.value || !modelId.value) {
     return

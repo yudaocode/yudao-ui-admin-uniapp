@@ -148,14 +148,18 @@ export const directorEases: Record<DirectorEase, string> = {
 }
 
 const JOINTS = Object.keys(directorJoints) as DirectorJoint[]
+/** 判断对象是否有该字符串自有键 */
 const has = (record: object, key: unknown) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(record, key)
 
 // ========== 核心操作：插值、校验、关键帧 ==========
 
+/** 深拷贝导演数据 */
 export const cloneDirector = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 
+/** 计算总帧数 */
 export const totalFrames = (doc: DirectorDocument) => doc.duration * doc.fps
 
+/** 创建空的导演文档 */
 export function emptyDirector(): DirectorDocument {
   return {
     schema: 1,
@@ -167,6 +171,7 @@ export function emptyDirector(): DirectorDocument {
   }
 }
 
+/** 创建场景对象 */
 export function newDirectorObject(kind: DirectorKind, count = 0): DirectorObject {
   return {
     id: newUuid(),
@@ -187,10 +192,13 @@ function interval<T extends { frame: number }>(keys: T[], frame: number): [T, T,
   return [a, b, a === b ? 0 : Math.max(0, (frame - a.frame) / (b.frame - a.frame))]
 }
 
+/** 数值线性插值 */
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
+/** 三维向量线性插值 */
 const vector = (a: Vec3, b: Vec3, t: number): Vec3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
 
+/** 按缓动类型换算插值进度 */
 export const easeValue = (t: number, ease?: DirectorEase) => ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t
 
 // ---------- 四元数：按 three 的 XYZ 欧拉角顺序 ----------
@@ -198,6 +206,7 @@ export const easeValue = (t: number, ease?: DirectorEase) => ease === 'hold' ? 0
 type Quat = [number, number, number, number] // x, y, z, w
 const DEG = Math.PI / 180
 
+/** 欧拉角（角度）转四元数 */
 function quatFromEuler(degrees: Vec3): Quat {
   const [x, y, z] = degrees.map(value => value * DEG)
   const c1 = Math.cos(x / 2)
@@ -214,6 +223,7 @@ function quatFromEuler(degrees: Vec3): Quat {
   ]
 }
 
+/** 四元数球面插值 */
 function quatSlerp(a: Quat, b: Quat, t: number): Quat {
   let [bx, by, bz, bw] = b
   let cos = a[3] * bw + a[0] * bx + a[1] * by + a[2] * bz
@@ -241,6 +251,7 @@ function quatSlerp(a: Quat, b: Quat, t: number): Quat {
   return [a[0] * ratioA + bx * ratioB, a[1] * ratioA + by * ratioB, a[2] * ratioA + bz * ratioB, a[3] * ratioA + bw * ratioB]
 }
 
+/** 四元数转欧拉角 */
 function eulerFromQuat([x, y, z, w]: Quat): Vec3 {
   const x2 = x + x
   const y2 = y + y
@@ -257,6 +268,7 @@ function eulerFromQuat([x, y, z, w]: Quat): Vec3 {
   return [rx / DEG, ry / DEG, rz / DEG]
 }
 
+/** 插值两个姿态的关节旋转 */
 export function interpolatePose(a: DirectorPose = {}, b: DirectorPose = {}, t: number, quaternion = false): DirectorPose {
   const pose: DirectorPose = {}
   for (const joint of JOINTS) {
@@ -330,6 +342,7 @@ export function cameraAt(doc: DirectorDocument, frame: number): CameraKey {
   return key
 }
 
+/** 新增或替换同帧关键帧，并按帧排序 */
 export function upsertKey<T extends { frame: number }>(keys: T[], key: T): T[] {
   return [...keys.filter(k => k.frame !== key.frame), cloneDirector(key)].sort((a, b) => a.frame - b.frame)
 }
@@ -561,6 +574,7 @@ export function newActionClip(object: DirectorObject, frame: number, last: numbe
   return { id: newUuid(), action, start: frame, end, speed: 1, strength: 1, blend: Math.min(6, Math.floor((end - frame) / 2)) }
 }
 
+/** 左右镜像姿态 */
 export function mirrorDirectorPose(pose: DirectorPose): DirectorPose {
   const next: DirectorPose = { height: pose.height }
   for (const joint of JOINTS) {

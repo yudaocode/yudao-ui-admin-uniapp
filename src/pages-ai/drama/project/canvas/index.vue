@@ -113,6 +113,7 @@ const running = computed(() => {
 })
 let timer: ReturnType<typeof setInterval> | undefined
 
+/** 刷新项目详情 */
 async function refreshDetail() {
   detail.value = await getDramaProjectDetailMy(projectId)
 }
@@ -129,6 +130,7 @@ watch(running, (value) => {
 
 // ========== 文档：加载、保存 ==========
 
+/** 等待保存结束 */
 async function waitSaved() {
   while (saving.value) {
     await new Promise(resolve => setTimeout(resolve, 100))
@@ -138,6 +140,7 @@ async function waitSaved() {
 /** 加载代次：重新加载后，旧的保存回包不写入修订号与保存基线 */
 let generation = 0
 
+/** 加载画布 */
 async function loadCanvas() {
   const current = ++generation
   autoSave.cancel()
@@ -188,6 +191,7 @@ async function persist() {
   }
 }
 
+/** 保存画布 */
 async function handleSave() {
   if (await persist()) {
     toast.success('画布已保存')
@@ -195,6 +199,7 @@ async function handleSave() {
   }
 }
 
+/** 重新加载画布 */
 async function handleReload() {
   if (dirty.value) {
     try {
@@ -260,6 +265,7 @@ const kindFilters = computed(() => [
     .filter(item => item.count),
 ])
 
+/** 按编号拼接节点名称 */
 function getNodeNames(ids: string[]) {
   return ids
     .map(id => doc.value.nodes.find(item => item.id === id))
@@ -268,14 +274,17 @@ function getNodeNames(ids: string[]) {
     .join('、')
 }
 
+/** 获取节点的输入节点名称 */
 function getInputNames(node: DramaCanvasNode) {
   return getNodeNames(doc.value.edges.filter(edge => edge.target === node.id).map(edge => edge.source))
 }
 
+/** 获取节点的下游节点名称 */
 function getOutputNames(node: DramaCanvasNode) {
   return getNodeNames(doc.value.edges.filter(edge => edge.source === node.id).map(edge => edge.target))
 }
 
+/** 获取节点的内容摘要 */
 function getSummary(node: DramaCanvasNode) {
   if (node.kind === 'video') {
     return `${node.data.order ? `顺序 ${node.data.order} · ` : ''}${node.data.content || node.data.prompt || '未填写画面描述'}`
@@ -323,6 +332,7 @@ function getImageUrl(node: DramaCanvasNode) {
   return data.visualAssets.find(item => item.id === business.id)?.imageUrl || node.data.url
 }
 
+/** 点击节点卡片：多选模式下切换选中，否则打开编辑 */
 function handleCardClick(id: string) {
   if (selectMode.value) {
     toggleSelected(id)
@@ -331,11 +341,13 @@ function handleCardClick(id: string) {
   editingId.value = id
 }
 
+/** 切换多选模式并清空已选节点 */
 function toggleSelectMode() {
   selectMode.value = !selectMode.value
   selectedIds.value = []
 }
 
+/** 切换节点的选中状态 */
 function toggleSelected(id: string) {
   selectedIds.value = selectedIds.value.includes(id)
     ? selectedIds.value.filter(item => item !== id)
@@ -344,6 +356,7 @@ function toggleSelected(id: string) {
 
 // ========== 节点、连线的编辑 ==========
 
+/** 更新节点数据 */
 function patchNode(id: string, data: Partial<DramaCanvasData>) {
   const node = doc.value.nodes.find(item => item.id === id)
   if (node) {
@@ -368,6 +381,7 @@ function addNode(kind: DramaCanvasKind, position?: DramaCanvasNode['position']) 
 
 const addActions = DRAMA_CANVAS_ADD_KINDS.map(kind => ({ name: DRAMA_CANVAS_LABELS[kind], value: kind }))
 
+/** 添加节点并打开编辑 */
 function handleAddSelect({ item }: { item: { value: DramaCanvasKind } }) {
   editingId.value = addNode(item.value).id
 }
@@ -399,6 +413,7 @@ function handleAddDownstream(kind: DramaCanvasKind) {
   editingId.value = node.id
 }
 
+/** 将选中的节点成组 */
 function handleGroup() {
   if (!groupDramaCanvasNodes(doc.value, selectedIds.value)) {
     toast.warning('请选择要成组的节点')
@@ -407,6 +422,7 @@ function handleGroup() {
   toggleSelectMode()
 }
 
+/** 复制节点 */
 function handleClone(ids: string[]) {
   const nodes = cloneDramaCanvasNodes(doc.value, ids)
   toast.success(`已复制 ${nodes.length} 个节点；副本不关联原业务数据，保存到项目时新建`)
@@ -456,6 +472,7 @@ async function handleRun(action: () => Promise<boolean>, successText: string) {
   toast.success(successText)
 }
 
+/** 拆分分镜 */
 async function handlePlan() {
   try {
     await dialog.confirm({ title: '提示', msg: '拆分分镜会先分析角色场景，再替换当前剧本的分镜，确认继续？' })
@@ -515,6 +532,7 @@ const moreActions = [
   { name: '返回分步', value: 'steps' },
 ]
 
+/** 处理更多操作菜单 */
 function handleMore({ item }: { item: { value: string } }) {
   if (item.value === 'compose') {
     handleCompose()

@@ -28,6 +28,7 @@ async function waitIdle(saving: Ref<boolean>) {
   }
 }
 
+/** 短剧自动保存 */
 export function useDramaAutoSave(options: DramaAutoSaveOptions) {
   const delay = options.delay ?? 1200
   const stored = uni.getStorageSync(options.storageKey)

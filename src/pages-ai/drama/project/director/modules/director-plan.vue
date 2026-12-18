@@ -81,14 +81,17 @@ const dragPosition = computed<Vec3 | undefined>(() => drag.value
   ? [drag.value.start[0] + drag.value.dx, drag.value.start[1], drag.value.start[2] + drag.value.dz]
   : undefined)
 
+/** X 坐标换算为平面图横向百分比 */
 function percentX(x: number) {
   return `${((x - bounds.value.minX) / bounds.value.spanX) * 100}%`
 }
 
+/** Z 坐标换算为平面图纵向百分比 */
 function percentZ(z: number) {
   return `${((z - bounds.value.minZ) / bounds.value.spanZ) * 100}%`
 }
 
+/** 计算点位在平面图中的定位样式 */
 function pointStyle(x: number, z: number) {
   return { left: percentX(x), top: percentZ(z) }
 }
@@ -151,6 +154,7 @@ function measure() {
     .exec()
 }
 
+/** 获取触点坐标 */
 function getTouch(event: any) {
   const touch = event.touches?.[0] || event.changedTouches?.[0]
   return touch ? { x: touch.clientX ?? touch.pageX, y: touch.clientY ?? touch.pageY } : undefined
@@ -171,6 +175,7 @@ function handleTouchStart(event: any, id: string, position: Vec3) {
   drag.value = { id, start: [...position] as Vec3, x: touch.x, y: touch.y, dx: 0, dz: 0 }
 }
 
+/** 拖动中：按触点位移换算偏移量 */
 function handleTouchMove(event: any) {
   const touch = getTouch(event)
   if (!drag.value || !touch || !planWidth.value) {

@@ -106,10 +106,13 @@ export function newUuid(): string {
   })
 }
 
+/** 生成画布节点编号 */
 const newId = () => `n-${newUuid()}`
 
+/** 创建空画布 */
 export const emptyDramaCanvas = (): DramaCanvasDocument => ({ schema: 1, nodes: [], edges: [] })
 
+/** 创建指定类型的画布节点 */
 export function newDramaCanvasNode(kind: DramaCanvasKind, position: DramaCanvasNode['position']): DramaCanvasNode {
   return {
     id: newId(),

@@ -185,6 +185,7 @@ async function persist(silent = false) {
   }
 }
 
+/** 保存导演文档 */
 async function handleSave() {
   if (await persist()) {
     autoSave.resume()
@@ -230,6 +231,7 @@ async function handleBack() {
 
 // ========== 编辑：每次修改先校验，再记入撤销 ==========
 
+/** 修改导演文档 */
 function mutate(action: (next: DirectorDocument) => void) {
   if (loading.value) {
     return false
@@ -246,12 +248,14 @@ function mutate(action: (next: DirectorDocument) => void) {
   }
 }
 
+/** 替换文档并记录撤销历史 */
 function replace(next: DirectorDocument) {
   undoStack.value = [...undoStack.value, JSON.stringify(doc.value)].slice(-HISTORY_LIMIT)
   redoStack.value = []
   doc.value = next
 }
 
+/** 撤销或重做 */
 function handleHistory(type: 'undo' | 'redo') {
   stop()
   const from = type === 'undo' ? undoStack : redoStack
@@ -293,10 +297,12 @@ function patchObject(id: string, patch: Partial<DirectorObject>) {
   })
 }
 
+/** 更新选中对象在当前帧的关键帧 */
 function patchKey(patch: Partial<ObjectKey>) {
   return mutateObject(item => (item.keys = upsertKey(item.keys, { ...objectAt(item, frame.value), ...patch, frame: frame.value })))
 }
 
+/** 更新摄影机在当前帧的关键帧 */
 function patchCamera(patch: Partial<CameraKey>) {
   return mutate(next => (next.camera.keys = upsertKey(next.camera.keys, { ...cameraAt(next, frame.value), ...patch, frame: frame.value })))
 }
@@ -314,6 +320,7 @@ function handleAddKey() {
   }
 }
 
+/** 添加场景对象 */
 function handleAdd(kind: DirectorKind) {
   let id = ''
   const added = mutate((next) => {
@@ -336,6 +343,7 @@ function handleSelect(id: string) {
   tabIndex.value = 1
 }
 
+/** 删除当前帧的关键帧 */
 function handleDeleteKey() {
   if (!frame.value) {
     return
@@ -370,6 +378,7 @@ function handleRemove() {
   }
 }
 
+/** 复制选中的场景对象 */
 function handleDuplicate() {
   let id = ''
   const duplicated = mutate((next) => {
@@ -401,12 +410,14 @@ function handleMove(id: string, position: Vec3) {
   }
 }
 
+/** 更新关节旋转 */
 function handleJointRotation(name: DirectorJoint, rotation: Vec3) {
   if (object.value) {
     patchKey({ pose: { ...objectAt(object.value, frame.value).pose, [name]: rotation } })
   }
 }
 
+/** 复制当前帧姿态 */
 function handleCopyPose() {
   if (object.value) {
     poseClipboard.value = cloneDirector(objectAt(object.value, frame.value).pose || {})
@@ -414,6 +425,7 @@ function handleCopyPose() {
   }
 }
 
+/** 镜像当前帧姿态 */
 function handleMirrorPose() {
   if (object.value) {
     patchKey({ pose: mirrorDirectorPose(objectAt(object.value, frame.value).pose || {}) })
@@ -440,6 +452,7 @@ function handleMoveKey(from: number, to: number, copy: boolean) {
 
 // ========== 动作片段、相机跟随 ==========
 
+/** 添加动作片段并选中 */
 function handleAddClip(action: DirectorAction) {
   let id = ''
   mutateObject((item) => {
@@ -450,16 +463,19 @@ function handleAddClip(action: DirectorAction) {
   selectedClip.value = id
 }
 
+/** 更新动作片段 */
 function handlePatchClip(id: string, patch: Partial<ActionClip>) {
   mutateObject((item) => {
     item.clips = item.clips?.map(clip => (clip.id === id ? { ...clip, ...patch, id } : clip)).sort((a, b) => a.start - b.start)
   })
 }
 
+/** 删除动作片段 */
 function handleRemoveClip(id: string) {
   mutateObject(item => (item.clips = item.clips?.filter(clip => clip.id !== id)))
 }
 
+/** 选中动作片段并跳到起始帧 */
 function handleSelectClip(id: string) {
   selectedClip.value = id
   const clip = object.value?.clips?.find(item => item.id === id)
@@ -492,6 +508,7 @@ function handleFollow(id: string) {
   })
 }
 
+/** 更新摄影机跟随设置 */
 function handlePatchFollow(patch: Record<string, any>) {
   mutate(next => next.camera.follow && Object.assign(next.camera.follow, patch))
 }
@@ -587,6 +604,7 @@ const moreActions = computed(() => [
   { name: '参考视频动作', description: '需要浏览器视频姿态识别，请在 PC 端操作', value: '', disabled: true },
 ])
 
+/** 处理更多操作菜单 */
 function handleMore({ item }: { item: { value: string } }) {
   const value = item.value
   if (value === 'duration') {
@@ -610,6 +628,7 @@ function handleMore({ item }: { item: { value: string } }) {
 
 let playTimer: ReturnType<typeof setInterval> | undefined
 
+/** 停止播放 */
 function stop() {
   playing.value = false
   if (playTimer) {
@@ -628,6 +647,7 @@ function seek(value: number) {
   frame.value = next
 }
 
+/** 播放或暂停 */
 function handlePlay() {
   if (loading.value) {
     return

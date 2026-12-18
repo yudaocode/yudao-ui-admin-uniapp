@@ -131,6 +131,7 @@ const downstreamActions = computed(() => props.node
   ? getDramaCanvasDownstreamKinds(props.node.kind).map(kind => ({ name: DRAMA_CANVAS_LABELS[kind], value: kind }))
   : [])
 
+/** 打开输入节点选择 */
 function handleOpenInputs() {
   if (!inputCandidates.value.length) {
     toast.warning('没有可以连接的输入节点')
@@ -139,10 +140,12 @@ function handleOpenInputs() {
   inputVisible.value = true
 }
 
+/** 选择输入节点 */
 function handleInputSelect({ item }: { item: { value: string } }) {
   emit('add-input', item.value)
 }
 
+/** 打开下游节点创建菜单 */
 function handleOpenDownstream() {
   if (!downstreamActions.value.length) {
     toast.warning(props.node?.kind === 'previs'
@@ -153,6 +156,7 @@ function handleOpenDownstream() {
   downstreamVisible.value = true
 }
 
+/** 选择要创建的下游节点 */
 function handleDownstreamSelect({ item }: { item: { value: DramaCanvasKind } }) {
   emit('add-downstream', item.value)
 }
@@ -226,6 +230,7 @@ const errorMessage = computed(() => {
   return businessImage.value?.status === AiDramaStatusEnum.FAIL ? businessImage.value.errorMessage : undefined
 }) // 失败原因：仅关联的任务为已失败时展示
 
+/** 选用候选图片 */
 function handleSelectImage(index: number) {
   if (props.busy || index === selectedIndex.value) {
     return
@@ -233,6 +238,7 @@ function handleSelectImage(index: number) {
   emit('select-image', index)
 }
 
+/** 预览图片 */
 function preview(url: string) {
   uni.previewImage({ urls: [url] })
 }
