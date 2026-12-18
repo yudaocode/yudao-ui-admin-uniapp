@@ -125,7 +125,7 @@ onUnload(() => {
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
-      <!-- 底部安全区域 -->
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
       <view class="h-160rpx" />
     </scroll-view>
 

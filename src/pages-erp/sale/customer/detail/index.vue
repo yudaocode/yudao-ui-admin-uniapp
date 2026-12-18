@@ -120,7 +120,7 @@ onUnload(() => {
         <wd-cell title="备注" :value="detailData?.remark" />
       </wd-cell-group>
 
-      <!-- 底部安全区域 -->
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
       <view class="h-160rpx" />
     </scroll-view>
 
