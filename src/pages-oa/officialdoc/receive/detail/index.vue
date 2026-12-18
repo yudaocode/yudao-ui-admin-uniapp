@@ -1,3 +1,4 @@
+<!-- 公文收文详情页 -->
 <script lang="ts" setup>
 import type { OaOfficialDocReceiveRespVO } from '@/api/oa/officialdoc/receive'
 import { onUnload } from '@dcloudio/uni-app'

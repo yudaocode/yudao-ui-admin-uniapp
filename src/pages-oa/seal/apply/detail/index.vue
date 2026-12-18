@@ -1,3 +1,4 @@
+<!-- 用印申请详情页 -->
 <script lang="ts" setup>
 import type { OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { onUnload } from '@dcloudio/uni-app'

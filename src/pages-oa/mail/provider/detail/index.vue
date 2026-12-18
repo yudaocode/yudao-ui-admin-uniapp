@@ -1,3 +1,4 @@
+<!-- 邮箱服务配置详情页 -->
 <script lang="ts" setup>
 import type { OaMailProviderRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'

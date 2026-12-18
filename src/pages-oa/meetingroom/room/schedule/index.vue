@@ -38,13 +38,12 @@ const selectedDate = ref(dayjs().startOf('day').valueOf()) // 当前选中日期
 const dates = Array.from({ length: 5 }, (_, index) => // 最近五天日期选项
   dayjs().startOf('day').add(index, 'day').valueOf())
 
-/** 当前日期的预定，包含跨日会议 */
 const dayBookings = computed(() => {
   const endTime = selectedDate.value + 24 * 60 * 60 * 1000
   return list.value.filter(
     booking => Number(booking.startTime) < endTime && Number(booking.endTime) > selectedDate.value,
   )
-})
+}) // 当前日期的预定，包含跨日会议
 
 /** 半小时占用格，审批中的预定也占用时段 */
 const slots = computed(() => Array.from({ length: 48 }, (_, index) => {

@@ -19,8 +19,7 @@ definePage({
   },
 })
 
-/** 发放明细状态 */
-const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const
+const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const // 发放明细状态
 
 const { hasAccessByCodes } = useAccess()
 const list = ref<OaSupplyIssueRespVO[]>([])

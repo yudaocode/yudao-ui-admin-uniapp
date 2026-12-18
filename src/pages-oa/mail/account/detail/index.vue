@@ -1,3 +1,4 @@
+<!-- 邮箱账号详情页 -->
 <script lang="ts" setup>
 import type { OaMailAccountRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'

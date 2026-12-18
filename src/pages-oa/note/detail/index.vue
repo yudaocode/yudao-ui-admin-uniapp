@@ -1,3 +1,4 @@
+<!-- 笔记详情页 -->
 <script lang="ts" setup>
 import type { OaNoteRespVO } from '@/api/oa/note'
 import { onUnload } from '@dcloudio/uni-app'

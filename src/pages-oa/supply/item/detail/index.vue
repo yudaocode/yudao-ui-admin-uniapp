@@ -1,3 +1,4 @@
+<!-- 用品详情页 -->
 <script lang="ts" setup>
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 

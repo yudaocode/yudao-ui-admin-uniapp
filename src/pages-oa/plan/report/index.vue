@@ -38,7 +38,6 @@ const commentVisible = ref(false) // 点评弹窗显示状态
 const commentContent = ref('') // 点评内容
 const commenting = ref(false) // 点评提交状态
 
-/** 统计周期范围：[开始, 结束]，周报固定周一开始 */
 const periodRange = computed(() => {
   const date = dayjs(periodDate.value)
   const type = tabs[tabIndex.value]!.type
@@ -52,13 +51,12 @@ const periodRange = computed(() => {
     return [begin, begin.add(6, 'day')]
   }
   return [date.startOf('month'), date.endOf('month')]
-})
+}) // 统计周期范围：[开始, 结束]，周报固定周一开始
 
-/** 周期展示文本 */
 const periodText = computed(() => {
   const [begin, end] = periodRange.value
   return `${formatDate(begin.toDate())} 至 ${formatDate(end.toDate())}`
-})
+}) // 周期展示文本
 
 /** 返回上一页 */
 function handleBack() {

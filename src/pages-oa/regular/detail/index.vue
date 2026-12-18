@@ -1,3 +1,4 @@
+<!-- 转正详情页 -->
 <script lang="ts" setup>
 import type { OaRegularApplyRespVO } from '@/api/oa/regular'
 import { onUnload } from '@dcloudio/uni-app'

@@ -1,3 +1,4 @@
+<!-- 套红模板详情页 -->
 <script lang="ts" setup>
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 import { onUnload } from '@dcloudio/uni-app'

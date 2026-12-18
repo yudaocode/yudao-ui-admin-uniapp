@@ -1,3 +1,4 @@
+<!-- 公告详情页 -->
 <script lang="ts" setup>
 import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
 import { onUnload } from '@dcloudio/uni-app'

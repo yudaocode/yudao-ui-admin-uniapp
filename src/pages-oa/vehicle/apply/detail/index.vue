@@ -1,3 +1,4 @@
+<!-- 用车申请详情页 -->
 <script lang="ts" setup>
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
 import { onUnload } from '@dcloudio/uni-app'

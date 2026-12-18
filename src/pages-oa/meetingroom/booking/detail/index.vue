@@ -1,3 +1,4 @@
+<!-- 预定详情页 -->
 <script lang="ts" setup>
 import type { OaMeetingRoomBookingRespVO } from '@/api/oa/meetingroom/booking'
 import { onUnload } from '@dcloudio/uni-app'

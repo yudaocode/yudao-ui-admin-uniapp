@@ -1,3 +1,4 @@
+<!-- 邮件详情页 -->
 <script lang="ts" setup>
 import type { MailAttachment, OaMailMessageRespVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'

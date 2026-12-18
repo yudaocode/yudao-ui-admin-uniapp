@@ -1,3 +1,4 @@
+<!-- 出差申请详情页 -->
 <script lang="ts" setup>
 import type { AreaNodeRespVO } from '@/api/system/area'
 import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'

@@ -1,3 +1,4 @@
+<!-- 离职详情页 -->
 <script lang="ts" setup>
 import type { OaResignApplyRespVO } from '@/api/oa/resign'
 import { onUnload } from '@dcloudio/uni-app'

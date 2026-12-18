@@ -1,3 +1,4 @@
+<!-- 讨论区列表页 -->
 <script lang="ts" setup>
 import type { OaDiscussionPageReqVO, OaDiscussionRespVO } from '@/api/oa/discussion'
 import { onUnload } from '@dcloudio/uni-app'
