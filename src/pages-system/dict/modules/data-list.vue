@@ -79,7 +79,6 @@ function handleDetail(id: number) {
   })
 }
 
-/** 选中的字典类型变化时刷新列表 */
 watch(
   () => props.dictType,
   () => {

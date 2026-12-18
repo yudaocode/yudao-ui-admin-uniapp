@@ -49,7 +49,6 @@ async function handleConfirm() {
   }
 }
 
-/** 弹窗打开时加载角色列表和用户已有角色 */
 watch(
   () => props.modelValue,
   async (val) => {

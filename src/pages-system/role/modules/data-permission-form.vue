@@ -60,7 +60,6 @@ const canSubmit = computed(() => {
   return deptLoaded.value && deptOptions.value.length > 0
 })
 
-/** 弹窗打开时加载数据权限 */
 watch(
   () => props.modelValue,
   async (val) => {

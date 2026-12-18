@@ -19,7 +19,6 @@ const visible = ref(false)
 const ipAddress = ref('')
 const ipResult = ref('')
 
-/** 打开弹窗时清空上次的输入和结果 */
 watch(() => props.modelValue, (value) => {
   visible.value = value
   if (value) {

@@ -40,7 +40,6 @@ const treeProps = {
 const menuOptions = computed(() => handleTree(menuList.value))
 const canSubmit = computed(() => loadSucceeded.value && menuOptions.value.length > 0)
 
-/** 弹窗打开时加载菜单权限 */
 watch(
   () => props.modelValue,
   async (val) => {

@@ -97,7 +97,6 @@ async function handleSendSubmit() {
   }
 }
 
-/** 打开弹窗时重置发送表单 */
 watch(
   () => props.modelValue,
   (val) => {
