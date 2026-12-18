@@ -3,8 +3,10 @@ import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { deleteFilePermission, getFilePermissionList, saveFilePermission } from '@/api/oa/file'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
@@ -12,6 +14,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE, OA_FILE_PERMISSION_LEVEL, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
+
 import PermissionForm from './permission-form.vue'
 
 const emit = defineEmits<{

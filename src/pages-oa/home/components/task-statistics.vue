@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { OaTaskRankingRespVO } from '@/api/oa/task'
 import { computed, onMounted, ref } from 'vue'
+
 import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
 import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
 import { formatRatioAsPercent } from '@/utils/number'

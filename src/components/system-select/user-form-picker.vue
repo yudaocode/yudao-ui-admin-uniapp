@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { ref } from 'vue'
+
 import UserPicker from './user-picker.vue'
 
 const props = withDefaults(defineProps<{

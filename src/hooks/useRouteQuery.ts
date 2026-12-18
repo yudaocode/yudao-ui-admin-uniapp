@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted, ref } from 'vue'
+
 import { parseUrlToObj } from '@/utils'
 
 type RouteProps = object

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { NotifyMessageRespVO } from '@/api/system/notify/message'
 import { ref } from 'vue'
+
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

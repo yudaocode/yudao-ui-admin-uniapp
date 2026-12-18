@@ -2,11 +2,13 @@
 import type { HrmRecruitChannelPageReqVO, HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getRecruitChannelPage } from '@/api/hrm/recruit/channel'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

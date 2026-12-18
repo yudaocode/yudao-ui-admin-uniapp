@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
 import { onMounted, ref, watch } from 'vue'
+
 import { getEmployeeQuitInfo } from '@/api/hrm/employee/quit-info'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDateTime } from '@/utils/date'

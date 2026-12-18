@@ -3,6 +3,7 @@
  */
 
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
+
 import { useTokenStore, useUserStore } from '@/store'
 import { decodeUrlText, getEnvBaseUrl } from '@/utils'
 import { stringifyQuery } from '@/http/tools/queryString'

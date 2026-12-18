@@ -1,13 +1,16 @@
 <script lang="ts" setup>
 import type { FriendRequest } from '../../../types'
 import { ref } from 'vue'
+
 import { storeToRefs } from 'pinia'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { DICT_TYPE, ImFriendRequestHandleResult } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { formatDateTime } from '@/utils/date'
+
 import { useFriendStore } from '../../../store/friend-store'
 
 const userStore = useUserStore()

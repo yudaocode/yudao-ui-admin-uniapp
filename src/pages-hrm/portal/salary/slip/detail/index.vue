@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmPortalSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/portal/salary/slip'
 import { onMounted, ref } from 'vue'
+
 import { getSalarySlip, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'

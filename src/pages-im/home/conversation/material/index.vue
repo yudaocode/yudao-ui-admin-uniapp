@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { ImChannelMaterialRespVO } from '@/api/im/channel/material'
 import { onMounted, ref } from 'vue'
+
 import { getChannelMaterial } from '@/api/im/channel/material'
 import { buildConversationMessageUrl } from '@/pages-im/utils'
 import { ImConversationType } from '@/utils/constants'

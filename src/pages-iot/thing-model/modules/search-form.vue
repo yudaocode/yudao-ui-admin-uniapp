@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { IotThingModelPageReqVO } from '@/api/iot/thing-model'
 import { computed, reactive, ref } from 'vue'
+
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

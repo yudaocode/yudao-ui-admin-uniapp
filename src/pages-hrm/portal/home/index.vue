@@ -3,6 +3,7 @@ import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
 import { onMounted, ref } from 'vue'
+
 import { getPortalEmployee } from '@/api/hrm/portal/employee'
 import { getEmployeeHomeCalendar } from '@/api/hrm/portal/home/calendar'
 import { getUnreadSalarySlipSummary } from '@/api/hrm/portal/salary/slip'
@@ -10,6 +11,7 @@ import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import HomeCalendar from '@/components/hrm-calendar/home-calendar.vue'
+
 import EmployeeSurvey from './components/employee-survey.vue'
 
 definePage({

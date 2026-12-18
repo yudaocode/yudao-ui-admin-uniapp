@@ -5,6 +5,7 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { getDictOptions } from '@/hooks/useDict'
 import { http } from '@/http/http'
+
 import { flattenDeptList } from './utils'
 
 export async function loadUserOptions(): Promise<CustomSelectOption[]> {

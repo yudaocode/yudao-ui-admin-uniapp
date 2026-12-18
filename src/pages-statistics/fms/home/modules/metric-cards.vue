@@ -2,6 +2,7 @@
 import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 
 import { formatFmsAmount } from '@/pages-statistics/fms/utils'
+
 import { FMS_HOME_METRIC_COLORS } from '../constants'
 
 defineProps<{

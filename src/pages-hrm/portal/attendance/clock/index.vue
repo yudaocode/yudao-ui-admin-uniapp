@@ -3,10 +3,12 @@ import type { HrmPortalAttendanceClockDetailRespVO } from '@/api/hrm/portal/atte
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+
 import { getMyAttendanceClockDetail } from '@/api/hrm/portal/attendance/clock'
 import { getPortalEmployee } from '@/api/hrm/portal/employee'
 import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
+
 import ClockPanel from './components/clock-panel.vue'
 import StatisticsPanel from './components/statistics-panel.vue'
 

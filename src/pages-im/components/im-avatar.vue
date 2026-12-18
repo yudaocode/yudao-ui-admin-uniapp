@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import { getAvatarBgColor, getAvatarText } from '@/pages-im/utils'
 
 const props = withDefaults(defineProps<{

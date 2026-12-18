@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { MenuGroup, MenuItem, MenuLayout } from '../index'
 import { useUserStore } from '@/store/user'
+
 import { getMenuGroups, getMenuItemByKey, menuLayout } from '../index'
 import MenuLayoutAccordion from './menu-layout-accordion.vue'
 import MenuLayoutSection from './menu-layout-section.vue'

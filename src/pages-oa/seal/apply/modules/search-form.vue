@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { OaSealApplyPageReqVO } from '@/api/oa/seal/apply'
 import { reactive, ref } from 'vue'
+
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'

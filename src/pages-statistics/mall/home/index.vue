@@ -2,6 +2,7 @@
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getSpuCount } from '@/api/mall/product/spu'
 import { getMemberAnalyse, getMemberRegisterCountList, getMemberTerminalStatisticsList, getOrderComparison, getOrderCount, getTradeStatisticsList, getUserCountComparison, getWalletRechargePrice } from '@/api/mall/statistics'
 import { getDictLabel } from '@/hooks/useDict'
@@ -13,6 +14,7 @@ import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
+
 import SearchForm from '../components/search-form.vue'
 
 definePage({

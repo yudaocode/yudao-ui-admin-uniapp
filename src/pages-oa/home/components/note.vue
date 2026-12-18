@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { OaNoteRespVO } from '@/api/oa/note'
 import { onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { createNote, getMyNotePage } from '@/api/oa/note'
 import { useAccess } from '@/hooks/useAccess'
 import { formatDate } from '@/utils/date'

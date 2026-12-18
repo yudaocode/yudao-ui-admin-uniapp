@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { Attendance } from '@/api/oa/attendance'
 import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { clockAttendance, getMyTodayAttendanceList } from '@/api/oa/attendance'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'

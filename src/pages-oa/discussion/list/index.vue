@@ -2,10 +2,12 @@
 import type { OaDiscussionPageReqVO, OaDiscussionRespVO } from '@/api/oa/discussion'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getDiscussionPage } from '@/api/oa/discussion'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from '../components/search-form.vue'
 
 definePage({

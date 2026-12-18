@@ -1,5 +1,6 @@
 import type { PageMetaDatum, SubPackages } from '@uni-helper/vite-plugin-uni-pages'
 import { isMpWeixin } from '@uni-helper/uni-env'
+
 import { pages, subPackages } from '@/pages.json'
 import { isPageTabbar } from '@/tabbar/store'
 

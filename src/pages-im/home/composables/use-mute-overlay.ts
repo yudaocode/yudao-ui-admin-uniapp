@@ -1,9 +1,11 @@
 import type { ComputedRef } from 'vue'
 import { computed, onScopeDispose, ref } from 'vue'
+
 import { useUserStore } from '@/store/user'
 import { isGroupQuit, toTimestamp } from '@/pages-im/utils'
 import { ImConversationType, ImGroupMemberRole } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+
 import { useConversationStore } from '../store/conversation-store'
 import { useGroupStore } from '../store/group-store'
 

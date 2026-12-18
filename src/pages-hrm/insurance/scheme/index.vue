@@ -2,6 +2,7 @@
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'

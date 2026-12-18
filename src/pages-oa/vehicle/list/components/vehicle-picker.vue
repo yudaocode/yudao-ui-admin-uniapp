@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
+
 import { getAvailableVehiclePage } from '@/api/oa/vehicle/apply'
 
 interface VehicleOption {

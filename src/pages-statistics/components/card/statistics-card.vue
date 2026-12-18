@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, ref, watch } from 'vue'
+
 import {
   buildAxisOption,
   buildFunnelOption,
@@ -13,6 +14,7 @@ import {
 } from '@/pages-statistics/utils'
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
 import { toNumber } from '@/utils/number'
+
 import Card from './card.vue'
 
 const props = withDefaults(defineProps<{

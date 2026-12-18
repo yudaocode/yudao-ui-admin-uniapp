@@ -3,6 +3,7 @@ import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
 import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthEmployeeRecordList } from '@/api/hrm/salary/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
+
 import { getStringDictOptions } from '@/hooks/useDict'
 import { DICT_TYPE, IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 

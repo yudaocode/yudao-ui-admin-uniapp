@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { OaSealPageReqVO } from '@/api/oa/seal'
 import { reactive, ref } from 'vue'
+
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'

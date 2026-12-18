@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 const props = defineProps<{

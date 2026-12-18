@@ -3,12 +3,14 @@ import type { OaNotePageReqVO, OaNoteRespVO } from '@/api/oa/note'
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getMyNotePage, getReceivedNotePage } from '@/api/oa/note'
 import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

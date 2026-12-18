@@ -2,7 +2,9 @@
 import type { ConversationDO } from '@/pages-im/utils'
 import type { Message } from '../../../types'
 import { computed, onUnmounted, ref, watch } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   buildMergeMessagePayload,
   getClientConversationId,
@@ -11,6 +13,7 @@ import {
   serializeMessage,
 } from '@/pages-im/utils'
 import { ImContentType, ImConversationType } from '@/utils/constants'
+
 import { useConversationStore } from '../../../store/conversation-store'
 import { sendMessageToConversation } from '../../../composables/use-message-sender'
 import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'

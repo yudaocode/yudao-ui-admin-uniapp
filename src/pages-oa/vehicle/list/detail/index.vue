@@ -2,8 +2,10 @@
 import type { OaVehicleRespVO } from '@/api/oa/vehicle'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { deleteVehicle, getVehicle } from '@/api/oa/vehicle'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'

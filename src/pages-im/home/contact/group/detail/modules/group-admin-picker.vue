@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
 import { computed, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { addGroupAdmin, removeGroupAdmin } from '@/api/im/group'
 import { GROUP_ADMIN_MAX_COUNT } from '@/pages-im/utils'
 import { CommonStatusEnum, ImGroupMemberRole } from '@/utils/constants'
+
 import GroupMemberPicker from '../../components/group-member-picker.vue'
 
 const props = defineProps<{

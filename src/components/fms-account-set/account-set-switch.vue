@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { updateAccountSetDefaultStatus } from '@/api/fms/config/account-user'
 import { useFmsStore } from '@/store/fms'
+
 import AccountSetGuide from './account-set-guide.vue'
 
 const emit = defineEmits<{

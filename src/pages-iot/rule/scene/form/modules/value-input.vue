@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import { isRangeOperator } from '@/pages-iot/utils'
 
 const props = defineProps<{ modelValue?: string, operator?: string }>()

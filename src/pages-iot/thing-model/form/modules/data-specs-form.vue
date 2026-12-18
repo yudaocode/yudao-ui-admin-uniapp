@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
+
 import { getDataTypeOptions, IoTDataSpecsDataTypeEnum } from '@/utils/constants'
+
 import SimpleDataSpecsForm from './simple-data-specs-form.vue'
 import StructSpecList from './struct-spec-list.vue'
 

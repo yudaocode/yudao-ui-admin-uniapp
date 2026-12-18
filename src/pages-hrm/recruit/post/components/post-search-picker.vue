@@ -2,6 +2,7 @@
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { onMounted, ref } from 'vue'
+
 import { getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
 
 interface RecruitPostOption extends HrmRecruitPostRespVO {

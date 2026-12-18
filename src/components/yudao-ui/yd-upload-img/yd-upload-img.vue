@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import { DEFAULT_IMAGE_EXTENSIONS } from '@/utils/uploadFile'
 
 // 单图上传：对外 v-model 为单个访问地址（string），交互与 yd-upload-imgs 完全一致，仅限一张

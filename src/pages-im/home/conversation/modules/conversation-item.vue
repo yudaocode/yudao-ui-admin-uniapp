@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils'
 import { computed } from 'vue'
+
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import {
   buildConversationMessageUrl,
@@ -10,6 +11,7 @@ import {
 } from '@/pages-im/utils'
 import { ImContentType, ImConversationType, isNormalMessage } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
+
 import { useFriendStore } from '../../store/friend-store'
 import { useGroupRequestStore } from '../../store/group-request-store'
 import { useGroupStore } from '../../store/group-store'

@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { uploadFile } from '@/api/infra/file'
 import { createFileNode } from '@/api/oa/file'
 import { OA_FILE_NODE_TYPE } from '@/utils/constants'

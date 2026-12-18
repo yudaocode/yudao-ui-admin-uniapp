@@ -3,12 +3,14 @@ import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, nextTick, ref } from 'vue'
+
 import { getPortalEmployee } from '@/api/hrm/portal/employee'
 import { getPortalEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { checkHrmPortalAccess } from '@/pages-hrm/utils'
+
 import BaseInfo from './components/base-info.vue'
 import PostInfo from './components/post-info.vue'
 

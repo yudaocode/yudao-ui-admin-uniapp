@@ -2,6 +2,7 @@
 import type { NotifyTemplateSimpleRespVO } from '@/api/system/notify/template'
 import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
+
 import { getSimpleNotifyTemplateList } from '@/api/system/notify/template'
 
 const props = withDefaults(defineProps<{

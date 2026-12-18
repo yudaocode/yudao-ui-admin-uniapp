@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import type { MailAttachment, OaMailMessageRespVO } from '@/api/oa/mail'
 import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   deleteMailMessage,
   downloadMailAttachment,

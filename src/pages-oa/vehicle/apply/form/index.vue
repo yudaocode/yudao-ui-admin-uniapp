@@ -2,7 +2,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaVehicleApplySaveReqVO } from '@/api/oa/vehicle/apply'
 import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { createVehicleApply, getVehicleApply, updateVehicleApply } from '@/api/oa/vehicle/apply'
 import { delay, navigateBackPlus } from '@/utils'
 import VehiclePicker from '@/pages-oa/vehicle/list/components/vehicle-picker.vue'

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { OaNotePageReqVO } from '@/api/oa/note'
 import { computed, reactive, ref } from 'vue'
+
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE, OA_PRIORITY } from '@/utils/constants'

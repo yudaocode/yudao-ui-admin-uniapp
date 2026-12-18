@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { SearchableMenuItem } from '../index'
 import { navigateBackPlus } from '@/utils'
+
 import { getSearchableMenus, useMenuNavigate } from '../index'
 
 defineOptions({

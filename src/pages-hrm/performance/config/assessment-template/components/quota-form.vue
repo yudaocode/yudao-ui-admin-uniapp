@@ -2,6 +2,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AssessmentQuota } from '@/api/hrm/performance/assessment'
 import { computed, ref } from 'vue'
+
 import { HrmPerformanceQuotaScoreType } from '@/utils/constants'
 import { isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
 import { createFormSchema } from '@/utils/wot'

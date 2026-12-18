@@ -5,6 +5,7 @@ import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
 import type { HrmPerformancePlanRespVO, PerformanceReviewStage } from '@/api/hrm/performance/plan'
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import dayjs from 'dayjs'
+
 import { getDictLabel } from '@/hooks/useDict'
 import {
   AGE_UNLIMITED_VALUE,
@@ -32,6 +33,7 @@ import {
   SALARY_NEGOTIABLE_VALUE,
 } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+
 import { HrmSalaryOptionTypeOptions } from './constants'
 
 /** 格式化薪资组适用范围 */

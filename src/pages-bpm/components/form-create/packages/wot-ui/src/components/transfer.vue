@@ -2,6 +2,7 @@
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, nextTick, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 type TransferValue = string | number

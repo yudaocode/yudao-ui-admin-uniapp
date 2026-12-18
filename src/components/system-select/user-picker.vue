@@ -2,6 +2,7 @@
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleUserList } from '@/api/system/user'
 
 interface UserPickerOption extends UserSimpleRespVO {

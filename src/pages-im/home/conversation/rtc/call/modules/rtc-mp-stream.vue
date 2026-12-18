@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, getCurrentInstance, inject, onBeforeUnmount } from 'vue'
+
 import { RTC_MP_STREAM_KEY } from '../../../../composables/use-mp-gateway-room'
 
 const props = defineProps<{

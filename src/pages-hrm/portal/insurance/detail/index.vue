@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
 import { computed, onMounted, ref } from 'vue'
+
 import { getPortalInsuranceRecord } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'

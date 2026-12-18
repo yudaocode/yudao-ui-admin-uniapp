@@ -2,8 +2,10 @@
 import type { HrmInsuranceMonthEmployeeRecordPageReqVO } from '@/api/hrm/insurance/month-record/employee'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getAreaTree } from '@/api/system/area'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
 import SchemeSearchPicker from './scheme-search-picker.vue'
 
 const emit = defineEmits<{

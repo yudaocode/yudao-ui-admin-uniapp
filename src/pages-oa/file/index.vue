@@ -2,8 +2,10 @@
 import type { OaFileNodePageReqVO, OaFileNodeRespVO, OaFileStorageRespVO } from '@/api/oa/file'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createFileFavorite,
   deleteFileFavorite,
@@ -25,6 +27,7 @@ import {
   OA_FILE_PERMISSION_LEVEL,
   OA_FILE_SCOPE,
 } from '@/utils/constants'
+
 import FileUpload from './components/file-upload.vue'
 import NodeForm from './components/node-form.vue'
 import PermissionList from './components/permission-list.vue'

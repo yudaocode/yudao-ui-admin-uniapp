@@ -3,11 +3,13 @@
 import type { AjDataSourcePageReqVO, AjDataSourceRespVO } from '@/api/report/ajreport/data-source'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getDataSourcePage } from '@/api/report/ajreport/data-source'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AJ_DATA_SOURCE_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import ReportCard from '../components/report-card.vue'
 import SearchForm from './modules/search-form.vue'
 

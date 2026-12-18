@@ -2,10 +2,12 @@
 import type { HrmPerformanceAssessmentTemplatePageReqVO, HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getPerformanceAssessmentTemplatePage } from '@/api/hrm/performance/config/assessment-template'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

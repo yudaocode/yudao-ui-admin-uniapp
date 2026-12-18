@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
+
 import { storeToRefs } from 'pinia'
+
 import { useConversationStore } from '../store/conversation-store'
 import { useImRuntimeStore } from '../store/runtime-store'
 import { useImUiStore } from '../store/ui-store'

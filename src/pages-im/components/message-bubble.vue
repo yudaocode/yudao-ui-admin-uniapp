@@ -11,6 +11,7 @@ import type {
   VideoMessage,
 } from '@/pages-im/utils'
 import { computed, onUnmounted } from 'vue'
+
 import { useVoicePlayer } from '@/pages-im/home/composables/use-voice-player'
 import {
   getImageUrl,
@@ -21,6 +22,7 @@ import {
 } from '@/pages-im/utils'
 import { ImContentType } from '@/utils/constants'
 import { formatFileSize, openAttachment } from '@/utils/download'
+
 import CardBubble from './card-bubble.vue'
 import MaterialBubble from './material-bubble.vue'
 import MessageTipSegments from './message-tip-segments.vue'

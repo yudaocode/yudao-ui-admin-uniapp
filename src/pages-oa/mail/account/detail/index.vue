@@ -2,8 +2,10 @@
 import type { OaMailAccountRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { deleteMailAccount, getMailAccount, getSimpleMailProviderList, testMailAccountConnection, updateMailAccountDefault } from '@/api/oa/mail'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'

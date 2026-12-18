@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
 import { formatStatisticsAmount, formatStatisticsTimeLabel } from '@/pages-statistics/utils'
 import { toNumber } from '@/utils/number'

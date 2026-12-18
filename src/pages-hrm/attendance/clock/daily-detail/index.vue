@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
 import { computed, onMounted, ref } from 'vue'
+
 import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
 import { formatHrmDays } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { Message } from '../../../types'
 import { computed, ref } from 'vue'
+
 import { ImForwardMode, isNormalMessage } from '@/utils/constants'
+
 import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'
 
 const props = defineProps<{

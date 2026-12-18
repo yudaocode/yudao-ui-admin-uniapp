@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../types'
 import { computed, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { muteMember } from '@/api/im/group'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { getMemberDisplayName } from '@/pages-im/utils'

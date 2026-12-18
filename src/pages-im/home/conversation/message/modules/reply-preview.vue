@@ -11,6 +11,7 @@ import type {
 } from '@/pages-im/utils'
 import type { QuoteMessage } from '../../../types'
 import { computed } from 'vue'
+
 import { getImageUrl, getMessageSummary, parseMessage } from '@/pages-im/utils'
 import { ImContentType, ImConversationType } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'

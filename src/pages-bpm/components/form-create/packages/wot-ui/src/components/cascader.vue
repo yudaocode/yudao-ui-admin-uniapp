@@ -2,6 +2,7 @@
 import type { CascaderOption } from '@wot-ui/ui/components/wd-cascader/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 type CascaderValue = string | number

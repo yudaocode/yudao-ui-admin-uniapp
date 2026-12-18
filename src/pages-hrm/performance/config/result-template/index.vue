@@ -2,11 +2,13 @@
 import type { HrmPerformanceResultTemplatePageReqVO, HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getPerformanceResultTemplatePage } from '@/api/hrm/performance/config/result-template'
 import { useAccess } from '@/hooks/useAccess'
 import { formatHrmPerformanceResultLevels } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

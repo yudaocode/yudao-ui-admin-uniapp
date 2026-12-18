@@ -2,11 +2,13 @@
 import type { OaSealApplyPageReqVO, OaSealApplyRespVO } from '@/api/oa/seal/apply'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getSealApplyPage } from '@/api/oa/seal/apply'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

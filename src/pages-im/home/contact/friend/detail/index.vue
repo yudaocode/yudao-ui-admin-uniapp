@@ -4,6 +4,7 @@ import type { UserSimpleRespVO } from '@/api/system/user'
 import type { UserInfoRelation } from './modules/user-info.vue'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
 import { getSimpleUser } from '@/api/system/user'
 import {
   buildConversationMessageUrl,
@@ -13,6 +14,7 @@ import { ImConversationType, ImFriendAddSource, ImRtcCallMediaType } from '@/uti
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
+
 import { useImRtc } from '../../../composables/use-im-rtc'
 import { useFriendStore } from '../../../store/friend-store'
 import { useImRuntimeStore } from '../../../store/runtime-store'

@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { MapCoordinate, MapCoordType } from '@/utils/coordinate'
 import { computed } from 'vue'
+
 import { bd09ToGcj02, gcj02ToBd09, NATIVE_MAP_MARKER } from '@/utils/coordinate'
 import { toFiniteNumber } from '@/utils/number'
 // #ifdef H5

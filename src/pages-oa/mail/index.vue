@@ -2,7 +2,9 @@
 import type { OaMailAccountRespVO, OaMailFolderRespVO, OaMailMessagePageReqVO, OaMailMessageRespVO } from '@/api/oa/mail'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   getMailAccountList,
   getMailFolderList,
@@ -11,6 +13,7 @@ import {
 } from '@/api/oa/mail'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
+
 import FolderList from './components/folder-list.vue'
 import MessageList from './components/message-list.vue'
 import SearchForm from './modules/search-form.vue'

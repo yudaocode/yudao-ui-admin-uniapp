@@ -3,6 +3,7 @@ import type { CardMessage, MaterialMessage } from '@/pages-im/utils'
 import { openSafeUrl } from '@/utils/url'
 import { isGroupQuit } from '@/pages-im/utils'
 import { IM_AT_ALL_USER_ID, ImConversationType, ImFriendAddSource } from '@/utils/constants'
+
 import { useGroupStore } from '../store/group-store'
 
 export interface GroupCardPreviewOptions {

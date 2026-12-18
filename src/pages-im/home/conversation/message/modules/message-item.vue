@@ -2,6 +2,7 @@
 import type { CardMessage, MaterialMessage, QuoteMessage } from '@/pages-im/utils'
 import type { GroupMember, Message } from '../../../types'
 import { computed } from 'vue'
+
 import {
   buildRecallTipSegments,
   formatTimeTip,
@@ -34,6 +35,7 @@ import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import MessageBubble from '@/pages-im/components/message-bubble.vue'
 import MessageTipSegments from '@/pages-im/components/message-tip-segments.vue'
 import { compareId } from '@/utils/id'
+
 import MessageReadStatus from './message-read-status.vue'
 import ReplyPreview from './reply-preview.vue'
 

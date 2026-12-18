@@ -2,6 +2,7 @@
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onMounted, ref } from 'vue'
+
 import { getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'
 
 const props = withDefaults(defineProps<{

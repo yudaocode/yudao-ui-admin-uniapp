@@ -2,8 +2,10 @@
 import type { OaMailProviderRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { deleteMailProvider, getMailProvider } from '@/api/oa/mail'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'

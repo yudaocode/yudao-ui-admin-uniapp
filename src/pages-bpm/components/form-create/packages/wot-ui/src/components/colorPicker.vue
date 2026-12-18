@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 defineOptions({

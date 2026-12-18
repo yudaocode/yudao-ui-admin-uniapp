@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import LEchart from '../lime-echart/l-echart.vue'
 
 // #ifdef MP-WEIXIN

@@ -1,7 +1,9 @@
 <script lang="ts" setup>
 import type { Group } from '../../../../types'
 import { computed } from 'vue'
+
 import { getGroupDisplayName } from '@/pages-im/utils'
+
 import GroupAvatar from '../../components/group-avatar.vue'
 
 const props = defineProps<{

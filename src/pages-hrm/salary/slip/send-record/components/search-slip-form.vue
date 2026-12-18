@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmSalarySlipPageReqVO } from '@/api/hrm/salary/slip'
 import { computed, reactive, ref } from 'vue'
+
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'

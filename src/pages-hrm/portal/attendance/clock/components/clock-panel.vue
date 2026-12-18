@@ -5,7 +5,9 @@ import type {
 } from '@/api/hrm/portal/attendance/clock'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { computed, onUnmounted, ref, watch } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { createMyAttendanceClock } from '@/api/hrm/portal/attendance/clock'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAttendanceClockDevice } from '@/pages-hrm/utils'

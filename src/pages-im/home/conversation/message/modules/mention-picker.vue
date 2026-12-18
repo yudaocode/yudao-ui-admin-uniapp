@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../types'
 import { computed, ref, watch } from 'vue'
+
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { getMemberDisplayName } from '@/pages-im/utils'
 import { IM_AT_ALL_NICKNAME } from '@/utils/constants'

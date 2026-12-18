@@ -1,5 +1,6 @@
 import type { AjDocumentFile } from '@/api/report/ajreport/document'
 import { isApp, isH5 } from '@uni-helper/uni-env'
+
 import { AJ_LOCAL_FILE_PREFIX, buildLocalFileName } from '@/api/report/ajreport/document'
 
 const MIME_TYPES: Record<string, string> = { // 文件扩展名对应的 MIME

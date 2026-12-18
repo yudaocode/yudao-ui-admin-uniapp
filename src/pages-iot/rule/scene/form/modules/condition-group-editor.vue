@@ -2,10 +2,12 @@
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 import { ref, watch } from 'vue'
+
 import {
   IotRuleSceneTriggerConditionParameterOperatorEnum,
   IotRuleSceneTriggerConditionTypeEnum,
 } from '@/utils/constants'
+
 import ConditionItem from './condition-item.vue'
 
 const props = defineProps<{ modelValue?: IotSceneRuleTriggerCondition[][], productOptions: IotProductRespVO[] }>()

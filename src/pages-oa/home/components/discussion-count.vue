@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
+
 import { getDiscussionPage } from '@/api/oa/discussion'
 
 const loadError = ref(false) // 加载失败时显示重试入口

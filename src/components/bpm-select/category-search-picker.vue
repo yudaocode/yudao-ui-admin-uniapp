@@ -2,6 +2,7 @@
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import { onMounted, ref } from 'vue'
+
 import { getSimpleCategoryList } from '@/api/bpm/category'
 
 const props = withDefaults(defineProps<{

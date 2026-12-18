@@ -4,6 +4,7 @@ import type { PickerInstance } from '@wot-ui/ui/components/wd-picker/types'
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { WotPickerValue } from '@/utils/wot'
 import { computed, ref } from 'vue'
+
 import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
 import { isEmptyValue } from '@/utils/is'
 import { getWotPickerFormValue, hasWotPickerBooleanValue } from '@/utils/wot'

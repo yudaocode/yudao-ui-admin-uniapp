@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { AjReportPageReqVO } from '@/api/report/ajreport/report'
 import { computed, reactive, ref } from 'vue'
+
 import { getStringDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { AJ_DOCUMENT_TYPES, DICT_TYPE } from '@/utils/constants'

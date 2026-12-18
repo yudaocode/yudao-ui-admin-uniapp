@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import type { HrmHomeCalendarItemRespVO, HrmTeamHomeStatisticsRespVO } from '@/api/hrm/home'
 import { onMounted, ref } from 'vue'
+
 import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'
 import { navigateBackPlus } from '@/utils'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
 import HomeCalendar from '@/components/hrm-calendar/home-calendar.vue'
+
 import TeamOverview from '../components/team-overview.vue'
 import TeamSurvey from '../components/team-survey.vue'
 

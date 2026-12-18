@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import { DEFAULT_IMAGE_EXTENSIONS } from '@/utils/uploadFile'
 
 // 多图上传：对外 v-model 为访问地址数组（string[]）

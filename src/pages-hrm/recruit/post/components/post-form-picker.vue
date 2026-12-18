@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getRecruitPost, getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
 
 interface RecruitPostOption extends HrmRecruitPostRespVO {

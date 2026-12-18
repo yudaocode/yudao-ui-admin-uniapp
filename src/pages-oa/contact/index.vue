@@ -3,11 +3,13 @@ import type { OaContactPageReqVO, OaContactRespVO } from '@/api/oa/contact'
 import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 import { onShow, onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getMyContactPage, getReceivedContactPage, getSharedContactPage } from '@/api/oa/contact'
 import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

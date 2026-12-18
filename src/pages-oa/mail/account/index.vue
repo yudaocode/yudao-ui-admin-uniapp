@@ -2,6 +2,7 @@
 import type { OaMailAccountRespVO } from '@/api/oa/mail'
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+
 import { getMailAccountList, getSimpleMailProviderList } from '@/api/oa/mail'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'

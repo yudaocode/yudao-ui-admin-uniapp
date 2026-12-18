@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import type { SummaryItem } from './summary-grid.vue'
 import { computed } from 'vue'
+
 import { calculateRelativeRate } from '@/pages-statistics/utils'
 import { formatDecimal, formatYuan } from '@/utils/number'
+
 import Card from './card.vue'
 
 const props = withDefaults(defineProps<{

@@ -2,6 +2,7 @@
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'

@@ -4,6 +4,7 @@ import type { DeptListReqVO, DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserSimpleRespVO } from '@/api/system/user'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
 import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
@@ -11,6 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
+
 import Breadcrumb from './components/breadcrumb.vue'
 import SearchForm from './modules/search-form.vue'
 

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import { useGroupRequestStore } from '../../../store/group-request-store'
 
 const props = defineProps<{

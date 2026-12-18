@@ -5,6 +5,7 @@ import type { ImDbClient, MessageDOPageResult } from './client'
 import type { DbStoreName, MessageDO, SettingDO } from './types'
 
 import { compareId } from '@/utils/id'
+
 import { MESSAGE_LOCAL_MAX_COUNT } from '../config'
 import { STORE_SCHEMA } from './types'
 

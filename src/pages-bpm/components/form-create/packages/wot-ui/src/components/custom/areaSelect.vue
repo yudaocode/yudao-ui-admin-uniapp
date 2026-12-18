@@ -2,7 +2,9 @@
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import type { AreaNodeRespVO } from '@/api/system/area'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getAreaTree } from '@/api/system/area'
+
 import { getPlaceholder } from '../../core/utils'
 
 const props = defineProps<{

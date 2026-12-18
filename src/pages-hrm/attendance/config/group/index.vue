@@ -2,6 +2,7 @@
 import type { HrmAttendanceGroupPageReqVO, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getAttendanceGroupPage } from '@/api/hrm/attendance/group'
 import { useAccess } from '@/hooks/useAccess'
 import {
@@ -9,6 +10,7 @@ import {
   formatHrmAttendanceWeeks,
 } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

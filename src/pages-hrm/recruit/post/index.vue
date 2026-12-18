@@ -3,6 +3,7 @@ import type { HrmRecruitPostPageReqVO, HrmRecruitPostRespVO } from '@/api/hrm/re
 import type { HrmRecruitPostStatusValue } from '@/utils/constants'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
 import {
   getRecruitPostPage,
   getRecruitPostStatusCount,
@@ -12,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmRecruitPostStatus } from '@/utils/constants'
 import { formatRecruitPostProgress, formatRecruitPostSalary } from '@/pages-hrm/utils'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

@@ -2,6 +2,7 @@
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
+
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { getThingModelList } from '@/api/iot/thing-model'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
@@ -19,6 +20,7 @@ import {
   statusOperatorOptions,
   timeOperatorOptions,
 } from '@/utils/constants'
+
 import ValueInput from './value-input.vue'
 
 const props = defineProps<{ condition: IotSceneRuleTriggerCondition, productOptions: IotProductRespVO[], index: number }>()

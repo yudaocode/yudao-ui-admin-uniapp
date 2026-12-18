@@ -4,6 +4,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleAction } from '@/api/iot/rule/scene'
 import type { ThingModelParam, ThingModelProperty, ThingModelService } from '@/api/iot/thing-model'
 import { computed, ref, watch } from 'vue'
+
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { getThingModelTSLByProductId } from '@/api/iot/thing-model'
 import AlertConfigFormPicker from '@/pages-iot/alert/config/components/alert-config-form-picker.vue'

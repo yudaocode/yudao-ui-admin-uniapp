@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { confirmQrcode } from '@/api/login'
 import { navigateBackPlus } from '@/utils'
 

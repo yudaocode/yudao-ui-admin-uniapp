@@ -5,6 +5,7 @@ import { useAccess } from '@/hooks/useAccess'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
+
 import HomeShortcuts from './modules/shortcuts.vue'
 import MetricCards from './modules/metric-cards.vue'
 import MetricCharts from './modules/metric-charts.vue'

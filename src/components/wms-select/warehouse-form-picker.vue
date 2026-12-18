@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import { onMounted, ref } from 'vue'
+
 import { getSimpleWarehouseList } from '@/api/wms/md/warehouse'
 
 const props = withDefaults(defineProps<{

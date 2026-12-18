@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { CrmBusinessStatusRespVO } from '@/api/crm/business/status'
 import { onMounted, ref } from 'vue'
+
 import { getSimpleBusinessStatusTypeList } from '@/api/crm/business/status'
 
 const props = withDefaults(defineProps<{

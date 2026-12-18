@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import { BAIDU_MAP_PREVIEW_ERROR, buildBaiduMapPreviewHtml } from '@/utils/baidu-map'
 
 const props = withDefaults(defineProps<{

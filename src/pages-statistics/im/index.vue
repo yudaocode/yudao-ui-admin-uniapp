@@ -8,6 +8,7 @@ import type {
 } from '@/api/im/manager/statistics'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, reactive, ref } from 'vue'
+
 import {
   getGroupSizeDistribution,
   getMessageTrend,
@@ -21,6 +22,7 @@ import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { formatRatioAsPercent } from '@/utils/number'
+
 import YdChart from '../components/yd-chart/yd-chart.vue'
 
 const TABS = [

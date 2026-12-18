@@ -1,5 +1,6 @@
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 import dayjs from 'dayjs'
+
 import { formatDate } from '@/utils/date'
 
 /** 构建凭证字选择项 */

@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
+
 import Announcement from './components/announcement.vue'
 import Attendance from './components/attendance.vue'
 import Calendar from './components/calendar.vue'

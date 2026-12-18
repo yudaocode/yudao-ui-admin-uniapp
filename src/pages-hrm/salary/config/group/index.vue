@@ -2,6 +2,7 @@
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getSalaryGroupPage } from '@/api/hrm/salary/config/group'
 import { useAccess } from '@/hooks/useAccess'
 import { formatSalaryGroupScope } from '@/pages-hrm/utils'

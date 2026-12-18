@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../../types'
 import { computed, nextTick, ref, watch } from 'vue'
+
 import { storeToRefs } from 'pinia'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
+
 import { useFriendBuckets } from '../../../composables/use-friend-buckets'
 import { useSelectedItems } from '../../../composables/use-selected-items'
 import { useFriendStore } from '../../../store/friend-store'

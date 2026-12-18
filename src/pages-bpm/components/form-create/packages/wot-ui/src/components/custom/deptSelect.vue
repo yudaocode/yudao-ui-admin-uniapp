@@ -4,7 +4,9 @@ import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import type { CustomSelectOption, CustomSelectValue } from './types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { computed, ref, watch } from 'vue'
+
 import { getSimpleDeptList } from '@/api/system/dept'
+
 import { getPlaceholder } from '../../core/utils'
 import { isMultipleSelect, isSameValue, normalizeSelectValue } from './utils'
 

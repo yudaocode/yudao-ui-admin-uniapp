@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { DICT_TYPE } from '@/utils/constants'

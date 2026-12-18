@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { OaAnnouncementPageReqVO } from '@/api/oa/announcement'
 import { computed, reactive, ref } from 'vue'
+
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'

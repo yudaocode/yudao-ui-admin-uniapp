@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
 import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { removeGroupMember } from '@/api/im/group/member'
+
 import GroupMemberPicker from '../../components/group-member-picker.vue'
 
 const props = withDefaults(defineProps<{

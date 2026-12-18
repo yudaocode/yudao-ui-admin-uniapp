@@ -6,6 +6,7 @@ import type {
   IotStatisticsSummaryRespVO,
 } from '@/api/iot/statistics'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
+
 import { getDeviceLocationList } from '@/api/iot/device/device'
 import { getDeviceMessageSummaryByDate, getStatisticsSummary } from '@/api/iot/statistics'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'

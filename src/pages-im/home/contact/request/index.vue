@@ -2,8 +2,10 @@
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
 import { computed, nextTick, ref } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
+
 import { useImRuntimeStore } from '../../store/runtime-store'
 import FriendRequestList from './modules/friend-request-list.vue'
 import GroupRequestList from './modules/group-request-list.vue'

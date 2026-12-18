@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import type { MenuGroup, MenuItem, MenuLayout } from '../index'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
+
 import { getMenuGroups, getMenuItemByKey, menuLayout, setMenuLayout } from '../index'
 
 defineOptions({

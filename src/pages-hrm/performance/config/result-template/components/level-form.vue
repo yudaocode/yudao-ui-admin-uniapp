@@ -2,6 +2,7 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
 import { computed, ref } from 'vue'
+
 import { createFormSchema } from '@/utils/wot'
 
 const emit = defineEmits<{

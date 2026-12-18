@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMember, Message } from '../../../types'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getGroupMessageList } from '@/api/im/message/group'
 import { getPrivateMessageList } from '@/api/im/message/private'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
@@ -29,6 +30,7 @@ import {
 import { useUserStore } from '@/store/user'
 import { formatDate } from '@/utils/date'
 import { compareId, parseId } from '@/utils/id'
+
 import { useFriendStore } from '../../../store/friend-store'
 import { useGroupStore } from '../../../store/group-store'
 import { useImRuntimeStore } from '../../../store/runtime-store'

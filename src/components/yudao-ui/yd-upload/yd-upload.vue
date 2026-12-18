@@ -2,6 +2,7 @@
 import type { ImageMode } from '@wot-ui/ui/components/wd-img/types'
 import type { UploadBeforeUpload, UploadFile, UploadFileItem, UploadFileType, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
 import { computed, ref, watch } from 'vue'
+
 import { getFileNameFromUrl } from '@/utils/download'
 import { checkFileType, getAcceptExtensions, getUploadLimit, uploadFileFromPath } from '@/utils/uploadFile'
 

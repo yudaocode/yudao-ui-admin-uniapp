@@ -2,6 +2,7 @@
 import type { SignatureResult } from '@wot-ui/ui/components/wd-signature/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, ref } from 'vue'
+
 import { uploadFileFromPath } from '@/utils/uploadFile'
 
 defineOptions({

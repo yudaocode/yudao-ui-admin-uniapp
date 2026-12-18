@@ -2,8 +2,10 @@
 import type { RedisMonitorRespVO } from '@/api/infra/redis'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
 import { getRedisMonitorInfo } from '@/api/infra/redis'
 import { navigateBackPlus } from '@/utils'
+
 import Card from '../../components/card/card.vue'
 import YdChart from '../../components/yd-chart/yd-chart.vue'
 

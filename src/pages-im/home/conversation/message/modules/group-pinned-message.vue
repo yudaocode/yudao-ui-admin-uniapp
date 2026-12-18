@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import type { Message } from '../../../types'
 import { computed, ref, watch } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { unpinGroupMessage } from '@/api/im/group'
 import { getMessageSummary, getSenderDisplayName } from '@/pages-im/utils'
 import { ImConversationType } from '@/utils/constants'
+
 import { useGroupStore } from '../../../store/group-store'
 
 const props = defineProps<{

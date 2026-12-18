@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import type { HrmSalarySlipSendRecordPageReqVO, HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { ref } from 'vue'
+
 import { getSalarySlipSendRecordPage } from '@/api/hrm/salary/slip/send-record'
 import { formatHrmYearMonth, getAttendanceYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

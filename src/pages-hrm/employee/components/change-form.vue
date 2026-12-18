@@ -2,7 +2,9 @@
 import type { EmployeeTransferReq, HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { computed, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   convertEmployeeToFullTime,
   demoteEmployee,
@@ -20,6 +22,7 @@ import {
   HrmEmployeeChangeType,
   HrmEmployeeEntryStatus,
 } from '@/utils/constants'
+
 import EmployeeFormPicker from './employee-form-picker.vue'
 
 const emit = defineEmits<{

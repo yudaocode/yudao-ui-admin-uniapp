@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getPerformanceTargetSummary } from '@/api/crm/statistics/performance-target'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'

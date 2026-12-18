@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+
 import { useThemeStore } from '@/store'
 import FgTabbar from '@/tabbar/index.vue'
+
 import { isPageTabbar, tabbarStore } from './tabbar/store'
 import { currRoute } from './utils'
 

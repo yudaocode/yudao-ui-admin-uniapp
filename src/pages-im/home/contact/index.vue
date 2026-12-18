@@ -2,7 +2,9 @@
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
+
 import ImTabbar from '../components/im-tabbar.vue'
 import { useImRuntimeStore } from '../store/runtime-store'
 import FriendList from './modules/friend-list.vue'

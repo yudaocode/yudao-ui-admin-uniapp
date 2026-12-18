@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { AjSharePageReqVO } from '@/api/report/ajreport/share'
 import { computed, reactive, ref } from 'vue'
+
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{

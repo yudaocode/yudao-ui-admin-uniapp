@@ -1,5 +1,6 @@
 <script setup name="VerifySlide">
 import { getCurrentInstance, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRefs, watch } from 'vue'
+
 import { checkCaptcha, getCode } from '@/api/login'
 /**
  * VerifySlide
