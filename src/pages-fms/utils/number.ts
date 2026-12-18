@@ -8,7 +8,9 @@ export function formatFmsAmount(value?: DecimalValue): string {
 
 /** 格式化借贷发生额（未发生的一侧以 0 或空值表示，留白） */
 export function formatFmsEntryAmount(value?: DecimalValue): string {
-  if (value === null || value === undefined || value === '' || Number(value) === 0) return ''
+  if (value === null || value === undefined || value === '' || Number(value) === 0) {
+    return ''
+  }
   return formatFmsAmount(value)
 }
 
@@ -87,9 +89,13 @@ function formatIntegerAmount(value: number): string {
 
 /** 格式化金额的中文大写 */
 export function formatFmsUppercaseMoney(value: number): string {
-  if (!Number.isFinite(value)) return ''
+  if (!Number.isFinite(value)) {
+    return ''
+  }
   const amountInCents = Math.round(Math.abs(value) * 100)
-  if (amountInCents === 0) return '零元整'
+  if (amountInCents === 0) {
+    return '零元整'
+  }
 
   const integerAmount = Math.floor(amountInCents / 100)
   const jiao = Math.floor((amountInCents % 100) / 10)

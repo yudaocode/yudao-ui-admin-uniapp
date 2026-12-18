@@ -35,8 +35,8 @@ const rows = computed<ReportDisplayRow[]>(() =>
     rowNo: item.rowNo,
     level: item.level,
     bold: !item.editable,
-    primaryAmount: item.currentAmount,
-    secondaryAmount: item.yearAmount,
+    primaryAmount: item.yearAmount,
+    secondaryAmount: item.currentAmount,
   })),
 ) // 展示行：小计 / 合计行（不可编辑公式）加粗
 
@@ -107,7 +107,7 @@ onMounted(async () => {
             </view>
 
             <!-- 现金流量表行 -->
-            <ReportRowList v-else :rows="rows" primary-label="本期金额" secondary-label="本年累计金额" />
+            <ReportRowList v-else :rows="rows" primary-label="本年累计金额" secondary-label="本期金额" />
           </view>
           <view class="h-40rpx" />
         </scroll-view>

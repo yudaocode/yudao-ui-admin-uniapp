@@ -57,23 +57,31 @@ function handleBack() {
 /** 加载当前类别信息（辅助核算类别无 /get 接口，从账套级列表中查找） */
 async function loadAuxiliaryType() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !props.auxiliaryTypeId) return
+  if (!accountSetId || !props.auxiliaryTypeId) {
+    return
+  }
   const typeList = await getAuxiliaryTypeList(accountSetId)
   auxiliaryType.value = typeList.find(item => item.id === parseId(props.auxiliaryTypeId))
 }
 
 /** 加载项目详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   formData.value = await getAuxiliaryItem(accountSetId, props.id)
 }
 
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

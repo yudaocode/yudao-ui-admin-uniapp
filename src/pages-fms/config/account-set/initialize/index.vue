@@ -63,7 +63,9 @@ function handleBack() {
 /** 提交初始化 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -80,7 +82,9 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value.accountSetId = parseId(props.id) as number
   accountSet.value = await getAccountSet(props.id)
 })

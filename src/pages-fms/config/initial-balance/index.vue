@@ -131,7 +131,9 @@ async function loadPage() {
 
 /** 切换科目类别 */
 async function handleTypeChange() {
-  if (subjectType.value === loadedSubjectType.value) return
+  if (subjectType.value === loadedSubjectType.value) {
+    return
+  }
   if (edited.value) {
     try {
       await dialog.confirm({
@@ -188,7 +190,9 @@ function buildAssistViewRow(subject: ViewRow, assist: AssistRowSource, index: nu
 
 /** 获取行名称，辅助明细行拼接“科目名称_项目名称” */
 function getRowName(row: ViewRow) {
-  if (!row.isAssist) return row.subjectName
+  if (!row.isAssist) {
+    return row.subjectName
+  }
   return `${row.subjectName}_${row.auxiliaries?.map(item => item.name).join('_')}`
 }
 
@@ -219,7 +223,9 @@ function openAssistForm(row: ViewRow) {
 /** 添加辅助核算明细 */
 function handleAssistAdd(auxiliaries: AssistBalance['auxiliaries']) {
   const subject = assistSubject.value
-  if (!subject) return
+  if (!subject) {
+    return
+  }
   const auxiliaryItemIds = auxiliaries.map(item => item.itemId)
   // 相同辅助核算组合的明细只允许添加一次
   const exists = tableData.value.some(row =>
@@ -280,7 +286,9 @@ function aggregateRows() {
   const subjectMap = new Map<number, ViewRow>()
   // 1. 非末级科目和启用辅助核算的科目由明细汇总，先清零
   rows.forEach((row) => {
-    if (row.isAssist) return
+    if (row.isAssist) {
+      return
+    }
     subjectMap.set(row.subjectId, row)
     if (!row.isLeaf || row.auxiliaryAccounting) {
       AMOUNT_FIELDS.forEach(field => (row[field] = 0))
@@ -290,7 +298,9 @@ function aggregateRows() {
   for (let index = rows.length - 1; index >= 0; index--) {
     const row = rows[index]
     const parent = row.isAssist ? subjectMap.get(row.subjectId) : subjectMap.get(row.parentId!)
-    if (!parent) continue
+    if (!parent) {
+      continue
+    }
     AMOUNT_FIELDS.forEach((field) => {
       const amount = Number(row[field] || 0)
       parent[field]
@@ -303,14 +313,18 @@ function aggregateRows() {
 /** 打开试算平衡弹窗 */
 function openTrialBalance() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   trialBalanceRef.value?.open(accountSetId)
 }
 
 /** 保存初始余额 */
 async function handleSave() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !editable.value) return
+  if (!accountSetId || !editable.value) {
+    return
+  }
   const assistRows = tableData.value.filter(row => row.isAssist)
   const balances: FmsInitialBalanceBalanceSaveReqVO[] = tableData.value
     .filter(row => !row.isAssist && row.isLeaf)

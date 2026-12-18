@@ -1,6 +1,7 @@
 <!-- 凭证新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
 import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
@@ -10,7 +11,8 @@ import type { FmsVoucherRespVO, FmsVoucherSaveReqVO } from '@/api/fms/voucher'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 
-import { getSubjectList } from '@/api/fms/config/subject'
+import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { createVoucherTemplate, getSimpleVoucherTemplateList } from '@/api/fms/config/voucher-template'
 import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
 import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
@@ -24,7 +26,7 @@ import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vu
 import { useAccess } from '@/hooks/useAccess'
 import VoucherWordFormPicker from '@/pages-fms/config/voucher-word/components/voucher-word-form-picker.vue'
 import { formatFmsAmount, formatFmsUppercaseMoney } from '@/pages-fms/utils'
-import { FMS_VOUCHER_STATUS } from '@/utils/constants'
+import { FMS_SUBJECT_STATUS, FMS_VOUCHER_STATUS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
@@ -79,6 +81,7 @@ const entryEditorRef = ref<InstanceType<typeof VoucherEntryForm>>()
 const dateVisible = ref(false) // 凭证日期选择器状态
 const voucherWordList = ref<FmsVoucherWordRespVO[]>([])
 const subjectList = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表
+const auxiliaryTypeList = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
 const detail = ref<FmsVoucherRespVO>()
 const templateSelectVisible = ref(false) // 套用模板弹窗状态
 const templateList = ref<FmsVoucherTemplateRespVO[]>([])
@@ -274,8 +277,12 @@ async function handleOpenTemplateApply() {
 
 /** 套用凭证模板：模板分录填入当前分录区 */
 function handleApplyTemplate(template: FmsVoucherTemplateRespVO) {
-  const subjectIds = new Set(subjectList.value.map(item => item.id))
-  if (template.entries.some(entry => !subjectIds.has(entry.subjectId))) {
+  // 模板科目须在当前账套中存在、已启用且为末级科目
+  const parentIds = new Set(subjectList.value.map(item => item.parentId))
+  const usableSubjectIds = new Set(subjectList.value
+    .filter(item => item.status === FMS_SUBJECT_STATUS.ENABLED && !parentIds.has(item.id))
+    .map(item => item.id))
+  if (template.entries.some(entry => !usableSubjectIds.has(entry.subjectId))) {
     toast.warning('模板包含当前账套不可用的会计科目，暂不能套用')
     return
   }
@@ -359,13 +366,15 @@ async function loadBaseData() {
   if (!currentAccountSetId) {
     return
   }
-  const [wordList, subjects] = await Promise.all([
+  const [wordList, subjects, auxiliaryTypes] = await Promise.all([
     getSimpleVoucherWordList(currentAccountSetId),
-    getSubjectList(currentAccountSetId),
+    getSimpleSubjectList(currentAccountSetId),
+    getSimpleAuxiliaryTypeList(currentAccountSetId),
     fmsStore.loadCurrentMonth(),
   ])
   voucherWordList.value = wordList
   subjectList.value = subjects
+  auxiliaryTypeList.value = auxiliaryTypes
 }
 
 /** 账套变化后重载基础数据并重建表单 */
@@ -470,6 +479,7 @@ onMounted(async () => {
               v-model="formData.entries"
               :account-set-id="accountSetId"
               :subjects="subjectList"
+              :auxiliary-types="auxiliaryTypeList"
               :disabled="readOnly"
             />
           </view>

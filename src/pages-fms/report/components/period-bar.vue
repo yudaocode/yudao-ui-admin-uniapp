@@ -97,9 +97,7 @@ watch(() => fmsStore.accountSet?.id, (value, oldValue) => {
 })
 
 /** 初始化 */
-onMounted(() => {
-  initializePeriod()
-})
+onMounted(initializePeriod)
 </script>
 
 <template>

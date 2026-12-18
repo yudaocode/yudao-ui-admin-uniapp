@@ -67,7 +67,9 @@ function getChildCount(item: FmsSubjectRespVO) {
 
 /** 加载当前类型科目树（simple-list 无权限注解，无科目管理权限的记账角色也可用） */
 async function loadTypeTree() {
-  if (props.subjects || typeTreeCache.has(type.value) || !props.accountSetId) return
+  if (props.subjects || typeTreeCache.has(type.value) || !props.accountSetId) {
+    return
+  }
   loading.value = true
   try {
     typeTreeCache.set(type.value, handleTree(await getSimpleSubjectList(props.accountSetId, type.value)))

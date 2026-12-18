@@ -65,7 +65,9 @@ async function getList() {
 async function init() {
   list.value = []
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   const month = await fmsStore.loadCurrentMonth()
   if (fmsStore.accountSet?.id !== accountSetId) {
     return // 数据返回时账套已切换，丢弃过期结果
@@ -85,7 +87,9 @@ async function init() {
 
 /** 查询按钮操作 */
 function handleQuery() {
-  if (!queryParams.value.startMonth || !queryParams.value.endMonth) return
+  if (!queryParams.value.startMonth || !queryParams.value.endMonth) {
+    return
+  }
   // 级次 1~10，凭证号不小于 1；清空最小级次时回退默认 1，避免合计行归零
   const params = queryParams.value
   params.minLevel = clampRange(params.minLevel, 1, 10) ?? 1
@@ -104,7 +108,9 @@ function handleQuery() {
 /** 将输入收敛到 [min, max] 区间，空值或非数字返回 undefined */
 function clampRange(value: number | undefined, min: number, max?: number) {
   const num = Math.trunc(Number(value))
-  if (!value || Number.isNaN(num)) return undefined
+  if (!value || Number.isNaN(num)) {
+    return undefined
+  }
   return Math.min(Math.max(num, min), max ?? num)
 }
 

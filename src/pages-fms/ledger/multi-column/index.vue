@@ -3,7 +3,7 @@
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type { FmsLedgerDetailRespVO, FmsLedgerMultiColumnRespVO } from '@/api/fms/ledger'
 
-import { getSubjectList } from '@/api/fms/config/subject'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { getLedgerMultiColumn } from '@/api/fms/ledger'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
@@ -90,7 +90,7 @@ async function initialize() {
   if (!fmsStore.currentMonth) {
     await fmsStore.loadCurrentMonth()
   }
-  subjects.value = await getSubjectList(accountSetId)
+  subjects.value = await getSimpleSubjectList(accountSetId)
   if (accountSetId !== fmsStore.accountSet?.id) {
     return // 科目返回时账套已切换，丢弃本次初始化
   }

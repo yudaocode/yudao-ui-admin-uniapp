@@ -57,16 +57,22 @@ function handleBack() {
 
 /** 加载财务指标详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   formData.value = await getFinanceIndicator(accountSetId, props.id)
 }
 
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

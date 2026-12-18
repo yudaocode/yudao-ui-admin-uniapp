@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import type { FmsDigestRespVO } from '@/api/fms/config/digest'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 
@@ -27,6 +28,7 @@ const props = defineProps<{
   disabled?: boolean
   modelValue?: EntryFormItem[]
   subjects?: FmsSubjectRespVO[] // 平铺科目列表，用于辅助核算配置与末级校验
+  auxiliaryTypes?: FmsAuxiliaryTypeRespVO[] // 辅助核算类别列表，用于显示类别名称
 }>()
 
 const emit = defineEmits<{
@@ -43,6 +45,11 @@ const auxiliaryPickerRef = ref<InstanceType<typeof AuxiliaryPicker>>()
 const currentAuxiliary = ref<{ entryIndex: number, typeId: number }>()
 const subjectMap = computed(() => new Map((props.subjects || []).map(item => [item.id!, item])))
 const parentIdSet = computed(() => new Set((props.subjects || []).map(item => item.parentId))) // 存在子级的科目编号集合
+const auxiliaryTypeNameMap = computed(() => new Map((props.auxiliaryTypes || []).map(item => [item.id, item.name])))
+const pickerSubjects = computed(() => props.subjects?.map(item => ({
+  ...item,
+  auxiliaryTypeNames: item.auxiliaryTypeIds?.flatMap(typeId => auxiliaryTypeNameMap.value.get(typeId) || []),
+}))) // 补齐辅助核算类别名称，供科目选择器显示辅助核算提示
 const filteredDigestList = computed(() => {
   const keyword = digestKeyword.value.trim()
   return keyword ? digestList.value.filter(item => item.content.includes(keyword)) : digestList.value
@@ -63,9 +70,9 @@ function getSubjectAuxiliaryTypeIds(entry: EntryFormItem) {
   return getSubject(entry.subjectId)?.auxiliaryTypeIds || []
 }
 
-/** 获取辅助核算类别名称（科目返回的类别名称与编号数组按顺序对齐） */
-function getAuxiliaryTypeName(entry: EntryFormItem, auxiliaryIndex: number) {
-  return getSubject(entry.subjectId)?.auxiliaryTypeNames?.[auxiliaryIndex] || '辅助核算'
+/** 获取辅助核算类别名称 */
+function getAuxiliaryTypeName(typeId: number) {
+  return auxiliaryTypeNameMap.value.get(typeId) || '辅助核算'
 }
 
 /** 获取分录辅助核算项目 */
@@ -83,8 +90,15 @@ function handleRemove(index: number) {
   items.value.splice(index, 1)
 }
 
-/** 科目选择确认后重建辅助核算项目，保留已有同类别的选择 */
+/** 科目选择确认：回写科目；切换科目时清空数量单价，并重建辅助核算项目，保留已有同类别的选择 */
 function handleSubjectConfirm(entry: EntryFormItem, subject?: FmsSubjectRespVO) {
+  // 重选同一科目时保留已有数量单价
+  if (subject?.id === entry.subjectId) {
+    return
+  }
+  entry.subjectId = subject?.id
+  entry.quantity = undefined
+  entry.unitPrice = undefined
   entry.auxiliaries = (subject?.auxiliaryTypeIds || []).map((typeId) => {
     const current = entry.auxiliaries.find(item => item.typeId === typeId)
     return current || { typeId }
@@ -98,6 +112,20 @@ function handleAmountChange(entry: EntryFormItem, direction: 'debit' | 'credit')
   } else if (direction === 'credit' && entry.creditAmount != null) {
     entry.debitAmount = undefined
   }
+  clearMismatchedQuantity(entry)
+}
+
+/** 数量乘单价与分录金额不一致时清空数量单价，移动端没有数量录入，无法自行修正 */
+function clearMismatchedQuantity(entry: EntryFormItem) {
+  if (!entry.quantity && !entry.unitPrice) {
+    return
+  }
+  const amount = Math.abs(Number(entry.debitAmount || entry.creditAmount || 0))
+  if (entry.quantity && entry.unitPrice && Math.floor(entry.quantity * entry.unitPrice * 100) / 100 === amount) {
+    return
+  }
+  entry.quantity = undefined
+  entry.unitPrice = undefined
 }
 
 /** 打开摘要库 */
@@ -120,12 +148,12 @@ function handleDigestSelect(digest: FmsDigestRespVO) {
 }
 
 /** 打开辅助核算选择器 */
-function handleOpenAuxiliary(entryIndex: number, typeId: number, auxiliaryIndex: number) {
+function handleOpenAuxiliary(entryIndex: number, typeId: number) {
   if (props.disabled) {
     return
   }
   currentAuxiliary.value = { entryIndex, typeId }
-  auxiliaryPickerRef.value?.open(typeId, getAuxiliaryTypeName(items.value[entryIndex], auxiliaryIndex))
+  auxiliaryPickerRef.value?.open(typeId, getAuxiliaryTypeName(typeId))
 }
 
 /** 辅助核算选择确认 */
@@ -249,25 +277,25 @@ defineExpose({ validate })
         </wd-button>
       </view>
 
-      <!-- 会计科目 -->
+      <!-- 会计科目：确认时先与原科目比较再回写，不用 v-model -->
       <SubjectFormPicker
-        v-model="entry.subjectId"
+        :model-value="entry.subjectId"
         label="科目"
         label-width="80rpx"
         :account-set-id="accountSetId"
-        :subjects="subjects"
+        :subjects="pickerSubjects"
         :disabled="disabled"
         @confirm="subject => handleSubjectConfirm(entry, subject)"
       />
 
       <!-- 辅助核算 -->
       <view
-        v-for="(auxiliaryTypeId, auxiliaryIndex) in getSubjectAuxiliaryTypeIds(entry)"
+        v-for="auxiliaryTypeId in getSubjectAuxiliaryTypeIds(entry)"
         :key="auxiliaryTypeId"
         class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx"
-        @click="handleOpenAuxiliary(index, auxiliaryTypeId, auxiliaryIndex)"
+        @click="handleOpenAuxiliary(index, auxiliaryTypeId)"
       >
-        <text class="text-26rpx text-[#666]">{{ getAuxiliaryTypeName(entry, auxiliaryIndex) }}</text>
+        <text class="text-26rpx text-[#666]">{{ getAuxiliaryTypeName(auxiliaryTypeId) }}</text>
         <view class="flex items-center gap-8rpx">
           <text class="text-26rpx" :class="getEntryAuxiliary(entry, auxiliaryTypeId)?.name ? 'text-[#333]' : 'text-[#999]'">
             {{ getEntryAuxiliary(entry, auxiliaryTypeId)?.name || '请选择' }}

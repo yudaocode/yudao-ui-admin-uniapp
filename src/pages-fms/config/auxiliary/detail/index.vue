@@ -54,9 +54,13 @@ function handleBack() {
 
 /** 加载类别详情（辅助核算类别无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   const list = await getAuxiliaryTypeList(accountSetId)
   const auxiliaryType = list.find(item => item.id === parseId(props.id))
   if (auxiliaryType) {
@@ -71,9 +75,13 @@ function handleEdit() {
 
 /** 删除类别 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

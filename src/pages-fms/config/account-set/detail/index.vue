@@ -47,7 +47,9 @@ function handleBack() {
 
 /** 加载账套详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getAccountSet(props.id)
 }
 

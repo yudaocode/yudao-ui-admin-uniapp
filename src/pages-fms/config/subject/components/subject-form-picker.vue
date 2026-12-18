@@ -67,9 +67,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  loadSubjects()
-})
+onMounted(loadSubjects)
 </script>
 
 <template>

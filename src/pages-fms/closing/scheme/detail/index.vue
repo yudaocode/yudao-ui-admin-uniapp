@@ -5,7 +5,7 @@ import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
 
 import { getClosingSchemeList } from '@/api/fms/closing/scheme'
-import { getSubjectList } from '@/api/fms/config/subject'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { getSimpleVoucherWordList } from '@/api/fms/config/voucher-word'
 import { formatFmsAmount, formatFmsSubjectDisplay } from '@/pages-fms/utils'
 import { FMS_BALANCE_FORMULA_RULE_OPTIONS, FMS_CLOSING_TIME_TYPE_OPTIONS, FMS_CLOSING_TYPE, FMS_CLOSING_VOUCHER_TYPE_OPTIONS, FMS_DEBIT_CREDIT_DIRECTION } from '@/utils/constants'
@@ -88,7 +88,7 @@ async function getDetail() {
   }
   const [list, subjectList, wordList] = await Promise.all([
     getClosingSchemeList({ accountSetId, month: props.month }),
-    getSubjectList(accountSetId),
+    getSimpleSubjectList(accountSetId),
     getSimpleVoucherWordList(accountSetId),
   ])
   subjects.value = subjectList

@@ -28,7 +28,9 @@ const options = computed(() =>
 
 /** 加载辅助核算项目选项 */
 async function loadOptions(typeId: number) {
-  if (optionsCache.has(typeId) || !props.accountSetId) return
+  if (optionsCache.has(typeId) || !props.accountSetId) {
+    return
+  }
   loading.value = true
   try {
     optionsCache.set(typeId, await getSimpleAuxiliaryItemList(props.accountSetId, typeId))
@@ -50,7 +52,9 @@ async function open(typeId: number, typeName: string) {
 function handleConfirm({ value }: { value?: number | string | null }) {
   const itemId = value ? parseId(value) : undefined
   const item = options.value.find(option => option.id === itemId)
-  if (!currentTypeId.value || !item) return
+  if (!currentTypeId.value || !item) {
+    return
+  }
   emit('confirm', { typeId: currentTypeId.value, item })
 }
 

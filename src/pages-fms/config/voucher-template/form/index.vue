@@ -1,6 +1,7 @@
 <!-- 凭证模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import type {
   FmsVoucherTemplateEntryVO,
@@ -10,7 +11,8 @@ import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getSubjectList } from '@/api/fms/config/subject'
+import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import {
   createVoucherTemplate,
   getVoucherTemplateList,
@@ -66,6 +68,7 @@ const formRef = ref<FormInstance>()
 const entryFormRef = ref<InstanceType<typeof TemplateEntryForm>>()
 const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([])
 const subjects = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表，用于分录科目选择与校验
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
 
 /** 返回上一页 */
 function handleBack() {
@@ -147,9 +150,10 @@ onMounted(async () => {
   const accountSetId = fmsStore.accountSet?.id
   formData.value.accountSetId = accountSetId || 0
   if (accountSetId) {
-    ;[categories.value, subjects.value] = await Promise.all([
+    ;[categories.value, subjects.value, auxiliaryTypes.value] = await Promise.all([
       getSimpleVoucherTemplateCategoryList(accountSetId),
-      getSubjectList(accountSetId),
+      getSimpleSubjectList(accountSetId),
+      getSimpleAuxiliaryTypeList(accountSetId),
     ])
   }
   await getDetail()
@@ -201,6 +205,7 @@ onMounted(async () => {
             v-model="formData.entries"
             :account-set-id="fmsStore.accountSet?.id"
             :subjects="subjects"
+            :auxiliary-types="auxiliaryTypes"
           />
         </view>
       </wd-form>

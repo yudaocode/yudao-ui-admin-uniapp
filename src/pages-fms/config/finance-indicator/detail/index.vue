@@ -42,9 +42,13 @@ function handleBack() {
 
 /** 加载财务指标详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   detailData.value = await getFinanceIndicator(accountSetId, props.id)
 }
 
@@ -55,9 +59,13 @@ function handleEdit() {
 
 /** 删除财务指标 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

@@ -60,7 +60,9 @@ function canOpenDetail(node: FmsLedgerSubjectBalanceRespVO) {
 
 /** 节点标题点击：科目节点下钻明细账 */
 function handleNodeClick(node: FmsLedgerSubjectBalanceRespVO) {
-  if (!canOpenDetail(node)) return
+  if (!canOpenDetail(node)) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-fms/ledger/detail/index?subjectId=${node.subjectId}&startMonth=${queryParams.startMonth}&endMonth=${queryParams.endMonth}`,
   })

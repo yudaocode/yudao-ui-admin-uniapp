@@ -6,7 +6,7 @@ import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getSubjectList } from '@/api/fms/config/subject'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { deleteVoucherTemplate, getVoucherTemplateList } from '@/api/fms/config/voucher-template'
 import { useAccess } from '@/hooks/useAccess'
 import { formatFmsAmount, formatFmsQuantity, formatFmsUnitPrice } from '@/pages-fms/utils'
@@ -58,7 +58,7 @@ async function getDetail() {
   }
   const [list, subjectList] = await Promise.all([
     getVoucherTemplateList(accountSetId),
-    getSubjectList(accountSetId),
+    getSimpleSubjectList(accountSetId),
   ])
   subjects.value = subjectList
   const template = list.find(item => item.id === parseId(props.id))

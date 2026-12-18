@@ -73,7 +73,9 @@ function resetForm() {
 async function handleSave() {
   const accountSetId = props.accountSetId
   const name = formData.name.trim()
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   if (!name) {
     toast.warning('请输入分类名称')
     return
@@ -99,7 +101,9 @@ async function handleSave() {
 async function handleDelete() {
   const accountSetId = props.accountSetId
   const id = formData.id
-  if (!accountSetId || !id) return
+  if (!accountSetId || !id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

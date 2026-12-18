@@ -4,7 +4,7 @@ import type { FmsClosingTemplateRespVO } from '@/api/fms/closing/template'
 import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 
 import { getClosingTemplateList } from '@/api/fms/closing/template'
-import { getSubjectList } from '@/api/fms/config/subject'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { formatFmsSubjectDisplay } from '@/pages-fms/utils'
@@ -62,7 +62,7 @@ async function handleRefresh() {
   }
   const [templateList, subjectList] = await Promise.all([
     getClosingTemplateList(accountSetId),
-    getSubjectList(accountSetId),
+    getSimpleSubjectList(accountSetId),
   ])
   list.value = templateList
   subjects.value = subjectList

@@ -29,7 +29,9 @@ const formData = ref<FmsVoucherMoveReqVO>({
 /** 打开移动凭证弹窗 */
 async function open() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) return
+  if (!accountSetId) {
+    return
+  }
   const month = fmsStore.currentMonth || ''
   monthPicker.value = parseFmsMonth(month)
   formData.value = { // 凭证字由单选组在值为空时自动选中默认项
