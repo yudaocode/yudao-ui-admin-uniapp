@@ -1,51 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="商品统计"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 搜索 -->
-        <SearchForm
-          class="mb-24rpx"
-          :initial-start-time="defaultStartTime"
-          :initial-end-time="defaultEndTime"
-          @search="handleQuery"
-          @reset="handleReset"
-        />
-
-        <view class="mb-24rpx flex justify-end">
-          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-
-        <!-- 商品概况 -->
-        <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">商品概况</text>
-          <SummaryGrid :items="summaryItems" reference-label="较前一周期" />
-        </view>
-
-        <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab title="商品趋势" />
-          <wd-tab title="商品排行" />
-        </wd-tabs>
-        <view v-if="activeTab === 0" class="pt-24rpx">
-          <StatisticsCard :section="trendSection" :rows="trendRows" />
-        </view>
-        <view v-if="activeTab === 1" class="pt-24rpx">
-          <StatisticsCard rank :section="rankSection" :rows="rankRows" />
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils'
@@ -212,7 +164,53 @@ function handleReset() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="商品统计"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 搜索 -->
+        <SearchForm
+          class="mb-24rpx"
+          :initial-start-time="defaultStartTime"
+          :initial-end-time="defaultEndTime"
+          @search="handleQuery"
+          @reset="handleReset"
+        />
+
+        <view class="mb-24rpx flex justify-end">
+          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+
+        <!-- 商品概况 -->
+        <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">商品概况</text>
+          <SummaryGrid :items="summaryItems" reference-label="较前一周期" />
+        </view>
+
+        <!-- 分组切换 -->
+        <wd-tabs v-model="activeTab" @change="handleTabChange">
+          <wd-tab title="商品趋势" />
+          <wd-tab title="商品排行" />
+        </wd-tabs>
+        <view v-if="activeTab === 0" class="pt-24rpx">
+          <StatisticsCard :section="trendSection" :rows="trendRows" />
+        </view>
+        <view v-if="activeTab === 1" class="pt-24rpx">
+          <StatisticsCard rank :section="rankSection" :rows="rankRows" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>

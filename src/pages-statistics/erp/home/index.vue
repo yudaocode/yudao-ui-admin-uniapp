@@ -1,84 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="ERP 管理"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <view class="p-24rpx space-y-24rpx">
-        <!-- 操作栏 -->
-        <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-            <text class="text-30rpx text-[#333] font-semibold">ERP 统计</text>
-            <wd-button size="small" type="primary" :loading="isActiveTabLoading" @click="reloadStatistics">
-              刷新
-            </wd-button>
-          </view>
-          <view v-if="activeLoadError" class="border-t border-t-[#f5f5f5] px-24rpx py-16rpx text-24rpx text-[#fa8c16]">
-            部分统计数据加载失败，请稍后刷新
-          </view>
-        </view>
-
-        <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
-        </wd-tabs>
-
-        <view v-if="isActiveTabLoading && !isActiveTabLoaded" class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm">
-          <wd-loading size="32rpx" />
-          <view class="mt-12rpx">
-            正在加载统计数据
-          </view>
-        </view>
-
-        <!-- 销售统计 -->
-        <view v-else-if="activeTab === ERP_HOME_TAB.SALE" class="space-y-24rpx">
-          <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-              销售概况
-            </view>
-            <view class="grid grid-cols-2 gap-16rpx p-24rpx">
-              <SummaryCard
-                v-for="card in saleCards"
-                :key="card.label"
-                :title="card.label"
-                :value="card.value"
-              />
-            </view>
-          </view>
-
-          <TimeSummaryChart title="销售统计" :value="saleTimeSummaryList" color="#1677ff" />
-        </view>
-
-        <!-- 采购统计 -->
-        <view v-else-if="activeTab === ERP_HOME_TAB.PURCHASE" class="space-y-24rpx">
-          <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-            <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-              采购概况
-            </view>
-            <view class="grid grid-cols-2 gap-16rpx p-24rpx">
-              <SummaryCard
-                v-for="card in purchaseCards"
-                :key="card.label"
-                :title="card.label"
-                :value="card.value"
-              />
-            </view>
-          </view>
-
-          <TimeSummaryChart title="采购统计" :value="purchaseTimeSummaryList" color="#fa8c16" />
-        </view>
-      </view>
-
-      <!-- 底部安全区域 -->
-      <view class="h-40rpx" />
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ErpPurchaseSummaryRespVO, ErpPurchaseTimeSummaryRespVO } from '@/api/erp/statistics/purchase'
 import type { ErpSaleSummaryRespVO, ErpSaleTimeSummaryRespVO } from '@/api/erp/statistics/sale'
@@ -203,7 +122,86 @@ function handleTabChange({ index }: { index: number }) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadActiveTab()
-})
+onMounted(loadActiveTab)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="ERP 管理"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <view class="p-24rpx space-y-24rpx">
+        <!-- 操作栏 -->
+        <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+          <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+            <text class="text-30rpx text-[#333] font-semibold">ERP 统计</text>
+            <wd-button size="small" type="primary" :loading="isActiveTabLoading" @click="reloadStatistics">
+              刷新
+            </wd-button>
+          </view>
+          <view v-if="activeLoadError" class="border-t border-t-[#f5f5f5] px-24rpx py-16rpx text-24rpx text-[#fa8c16]">
+            部分统计数据加载失败，请稍后刷新
+          </view>
+        </view>
+
+        <!-- 分组切换 -->
+        <wd-tabs v-model="activeTab" @change="handleTabChange">
+          <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
+        </wd-tabs>
+
+        <view v-if="isActiveTabLoading && !isActiveTabLoaded" class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm">
+          <wd-loading size="32rpx" />
+          <view class="mt-12rpx">
+            正在加载统计数据
+          </view>
+        </view>
+
+        <!-- 销售统计 -->
+        <view v-else-if="activeTab === ERP_HOME_TAB.SALE" class="space-y-24rpx">
+          <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+              销售概况
+            </view>
+            <view class="grid grid-cols-2 gap-16rpx p-24rpx">
+              <SummaryCard
+                v-for="card in saleCards"
+                :key="card.label"
+                :title="card.label"
+                :value="card.value"
+              />
+            </view>
+          </view>
+
+          <TimeSummaryChart title="销售统计" :value="saleTimeSummaryList" color="#1677ff" />
+        </view>
+
+        <!-- 采购统计 -->
+        <view v-else-if="activeTab === ERP_HOME_TAB.PURCHASE" class="space-y-24rpx">
+          <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+            <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+              采购概况
+            </view>
+            <view class="grid grid-cols-2 gap-16rpx p-24rpx">
+              <SummaryCard
+                v-for="card in purchaseCards"
+                :key="card.label"
+                :title="card.label"
+                :value="card.value"
+              />
+            </view>
+          </view>
+
+          <TimeSummaryChart title="采购统计" :value="purchaseTimeSummaryList" color="#fa8c16" />
+        </view>
+      </view>
+
+      <!-- 底部安全区域 -->
+      <view class="h-40rpx" />
+    </scroll-view>
+  </view>
+</template>

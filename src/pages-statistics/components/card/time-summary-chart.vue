@@ -1,16 +1,3 @@
-<template>
-  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <!-- 标题 -->
-    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <text class="text-30rpx text-[#333] font-semibold">{{ title }}</text>
-      <text v-if="totalText" class="text-24rpx text-[#999]">合计 {{ totalText }}</text>
-    </view>
-
-    <!-- 折线图 -->
-    <YdChart :option="chartOption" :empty="value.length === 0" height="420rpx" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed } from 'vue'
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
@@ -89,3 +76,16 @@ const chartOption = computed(() => ({
   },
 }))
 </script>
+
+<template>
+  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <!-- 标题 -->
+    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <text class="text-30rpx text-[#333] font-semibold">{{ title }}</text>
+      <text v-if="totalText" class="text-24rpx text-[#999]">合计 {{ totalText }}</text>
+    </view>
+
+    <!-- 折线图 -->
+    <YdChart :option="chartOption" :empty="value.length === 0" height="420rpx" />
+  </view>
+</template>

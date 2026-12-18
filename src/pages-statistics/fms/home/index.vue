@@ -1,58 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="财务首页"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="hasAccessByCodes(['fms:home:query'])">
-      <!-- 账套切换 -->
-      <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="loadHome" />
-      </view>
-      <template v-if="fmsStore.accountSet">
-        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-          <view class="p-24rpx space-y-24rpx">
-            <!-- 常用功能 -->
-            <HomeShortcuts />
-
-            <!-- 加载状态 -->
-            <view
-              v-if="loading && !home"
-              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
-            >
-              <wd-loading size="32rpx" />
-              <view class="mt-12rpx">
-                正在加载首页数据
-              </view>
-            </view>
-
-            <template v-else>
-              <!-- 财务指标卡片 -->
-              <MetricCards
-                :home="home"
-                :selected-metric-key="selectedMetricKey"
-                @select="selectMetric"
-              />
-
-              <!-- 指标图表 -->
-              <MetricCharts
-                :home="home"
-                :metric-detail="metricDetail"
-                :selected-metric-key="selectedMetricKey"
-                :loading="metricLoading"
-              />
-            </template>
-          </view>
-          <view class="h-40rpx" />
-        </scroll-view>
-      </template>
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FmsHomeMetricDetailRespVO, FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 import { getHome, getHomeMetricDetail } from '@/api/fms/home'
@@ -138,3 +83,58 @@ onMounted(async () => {
   loadHome()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="财务首页"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="hasAccessByCodes(['fms:home:query'])">
+      <!-- 账套切换 -->
+      <view class="p-24rpx pb-0">
+        <AccountSetSwitch @change="loadHome" />
+      </view>
+      <template v-if="fmsStore.accountSet">
+        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+          <view class="p-24rpx space-y-24rpx">
+            <!-- 常用功能 -->
+            <HomeShortcuts />
+
+            <!-- 加载状态 -->
+            <view
+              v-if="loading && !home"
+              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
+            >
+              <wd-loading size="32rpx" />
+              <view class="mt-12rpx">
+                正在加载首页数据
+              </view>
+            </view>
+
+            <template v-else>
+              <!-- 财务指标卡片 -->
+              <MetricCards
+                :home="home"
+                :selected-metric-key="selectedMetricKey"
+                @select="selectMetric"
+              />
+
+              <!-- 指标图表 -->
+              <MetricCharts
+                :home="home"
+                :metric-detail="metricDetail"
+                :selected-metric-key="selectedMetricKey"
+                :loading="metricLoading"
+              />
+            </template>
+          </view>
+          <view class="h-40rpx" />
+        </scroll-view>
+      </template>
+    </template>
+  </view>
+</template>

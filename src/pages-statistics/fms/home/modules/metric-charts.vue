@@ -1,41 +1,9 @@
-<template>
-  <!-- 指标图表：趋势折线图 + 结构饼图 -->
-  <view class="space-y-24rpx">
-    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-      <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-        {{ metricDetail ? `${metricDetail.name}变化趋势（单位：元）` : '财务指标趋势（单位：元）' }}
-      </view>
-      <view class="p-24rpx">
-        <YdChart
-          :option="trendChartOptions"
-          :loading="loading"
-          :empty="!hasTrendData"
-          height="480rpx"
-        />
-      </view>
-    </view>
-
-    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-      <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-        {{ metricDetail ? `${currentMonthText} ${metricDetail.name}结构分析（单位：元）` : '本期指标结构（单位：元）' }}
-      </view>
-      <view class="p-24rpx">
-        <YdChart
-          :option="structureChartOptions"
-          :loading="loading"
-          :empty="structureChartData.length === 0"
-          height="480rpx"
-        />
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { formatFmsAmount } from '@/pages-statistics/fms/utils'
-import { FMS_HOME_METRIC_COLORS } from '../constants'
 import type { FmsHomeMetricDetailRespVO, FmsHomeRespVO } from '@/api/fms/home'
 import type { DecimalValue } from '@/utils/number'
+
+import { formatFmsAmount } from '@/pages-statistics/fms/utils'
+import { FMS_HOME_METRIC_COLORS } from '../constants'
 import YdChart from '../../../components/yd-chart/yd-chart.vue'
 
 const props = defineProps<{
@@ -164,3 +132,36 @@ function formatCompactAmount(amount: number) {
   return value.toFixed(0)
 }
 </script>
+
+<template>
+  <!-- 指标图表：趋势折线图 + 结构饼图 -->
+  <view class="space-y-24rpx">
+    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+      <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+        {{ metricDetail ? `${metricDetail.name}变化趋势（单位：元）` : '财务指标趋势（单位：元）' }}
+      </view>
+      <view class="p-24rpx">
+        <YdChart
+          :option="trendChartOptions"
+          :loading="loading"
+          :empty="!hasTrendData"
+          height="480rpx"
+        />
+      </view>
+    </view>
+
+    <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+      <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+        {{ metricDetail ? `${currentMonthText} ${metricDetail.name}结构分析（单位：元）` : '本期指标结构（单位：元）' }}
+      </view>
+      <view class="p-24rpx">
+        <YdChart
+          :option="structureChartOptions"
+          :loading="loading"
+          :empty="structureChartData.length === 0"
+          height="480rpx"
+        />
+      </view>
+    </view>
+  </view>
+</template>

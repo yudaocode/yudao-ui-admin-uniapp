@@ -135,9 +135,7 @@ export default {
 	},
 	computed: {
 		rootStyle() {
-			if(this.landscape) {
-				return `transform: translate(-50%,-50%) rotate(90deg); top:50%; left:50%;`
-			}
+			if (this.landscape) return `transform: translate(-50%,-50%) rotate(90deg); top:50%; left:50%;`
 		},
 		canvasId() {
 			return `lime-echart${this._ && this._.uid || this._uid}`

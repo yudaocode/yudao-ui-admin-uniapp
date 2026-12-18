@@ -1,83 +1,13 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="公众号统计"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 统计分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" @change="handleTabChange">
-        <wd-tab v-for="section in sections" :key="section.title" :title="section.tabTitle" />
-      </wd-tabs>
-    </view>
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 查询条件 -->
-        <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <AccountPicker v-model="accountId" @change="handleAccountChange" />
-          <wd-cell
-            title="开始日期"
-            is-link
-            :value="formatDate(dateRange[0])"
-            @click="pickerVisible.start = true"
-          />
-          <wd-datetime-picker
-            v-model="dateRange[0]"
-            v-model:visible="pickerVisible.start"
-            title="请选择开始日期"
-            type="date"
-            @confirm="handleQueryChange"
-          />
-          <wd-cell
-            title="结束日期"
-            is-link
-            :value="formatDate(dateRange[1])"
-            @click="pickerVisible.end = true"
-          />
-          <wd-datetime-picker
-            v-model="dateRange[1]"
-            v-model:visible="pickerVisible.end"
-            title="请选择结束日期"
-            type="date"
-            @confirm="handleQueryChange"
-          />
-        </view>
-
-        <!-- 统计数据 -->
-        <view v-if="loading" class="py-60rpx text-center">
-          <wd-loading />
-        </view>
-        <template v-else>
-          <view
-            v-if="activeSection"
-            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          >
-            <YdChart
-              :option="activeSection.chartOption"
-              :empty="activeSection.empty"
-              :height="activeSection.chartHeight"
-              class="mb-8rpx"
-            />
-          </view>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import dayjs from 'dayjs'
-import { computed, reactive, ref } from 'vue'
 import type {
   MpStatisticsInterfaceSummaryRespVO,
   MpStatisticsUpstreamMessageRespVO,
   MpStatisticsUserCumulateRespVO,
   MpStatisticsUserSummaryRespVO,
 } from '@/api/mp/statistics'
+
+import dayjs from 'dayjs'
+import { computed, reactive, ref } from 'vue'
 import {
   getInterfaceSummary,
   getUpstreamMessage,
@@ -366,3 +296,74 @@ function handleTabChange({ index }: { index: number }) {
   getSummary()
 }
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="公众号统计"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 统计分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" @change="handleTabChange">
+        <wd-tab v-for="section in sections" :key="section.title" :title="section.tabTitle" />
+      </wd-tabs>
+    </view>
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 查询条件 -->
+        <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+          <AccountPicker v-model="accountId" @change="handleAccountChange" />
+          <wd-cell
+            title="开始日期"
+            is-link
+            :value="formatDate(dateRange[0])"
+            @click="pickerVisible.start = true"
+          />
+          <wd-datetime-picker
+            v-model="dateRange[0]"
+            v-model:visible="pickerVisible.start"
+            title="请选择开始日期"
+            type="date"
+            @confirm="handleQueryChange"
+          />
+          <wd-cell
+            title="结束日期"
+            is-link
+            :value="formatDate(dateRange[1])"
+            @click="pickerVisible.end = true"
+          />
+          <wd-datetime-picker
+            v-model="dateRange[1]"
+            v-model:visible="pickerVisible.end"
+            title="请选择结束日期"
+            type="date"
+            @confirm="handleQueryChange"
+          />
+        </view>
+
+        <!-- 统计数据 -->
+        <view v-if="loading" class="py-60rpx text-center">
+          <wd-loading />
+        </view>
+        <template v-else>
+          <view
+            v-if="activeSection"
+            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          >
+            <YdChart
+              :option="activeSection.chartOption"
+              :empty="activeSection.empty"
+              :height="activeSection.chartHeight"
+              class="mb-8rpx"
+            />
+          </view>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

@@ -1,3 +1,19 @@
+<script lang="ts" setup>
+import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
+
+import { formatFmsAmount } from '@/pages-statistics/fms/utils'
+import { FMS_HOME_METRIC_COLORS } from '../constants'
+
+defineProps<{
+  home?: FmsHomeRespVO
+  selectedMetricKey?: string
+}>()
+
+const emit = defineEmits<{
+  (e: 'select', metric: FmsHomeMetricRespVO): void
+}>()
+</script>
+
 <template>
   <!-- 财务指标卡片：横向滚动，点击选中指标联动图表 -->
   <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
@@ -35,18 +51,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { formatFmsAmount } from '@/pages-statistics/fms/utils'
-import { FMS_HOME_METRIC_COLORS } from '../constants'
-import type { FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
-
-defineProps<{
-  home?: FmsHomeRespVO
-  selectedMetricKey?: string
-}>()
-
-const emit = defineEmits<{
-  (e: 'select', metric: FmsHomeMetricRespVO): void
-}>()
-</script>

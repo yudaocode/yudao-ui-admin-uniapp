@@ -1,20 +1,3 @@
-<template>
-  <view class="relative w-full" :style="containerStyle">
-    <!-- 图表画布 -->
-    <LEchart v-show="!loading && !empty" ref="chartRef" />
-
-    <!-- 加载状态 -->
-    <view v-if="loading" class="absolute inset-0 flex items-center justify-center">
-      <text class="text-26rpx text-[#999]">加载中...</text>
-    </view>
-
-    <!-- 空状态 -->
-    <view v-else-if="empty" class="absolute inset-0 flex items-center justify-center">
-      <text class="text-26rpx text-[#999]">暂无统计数据</text>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import LEchart from '../lime-echart/l-echart.vue'
@@ -217,3 +200,20 @@ defineExpose({
   getChart: () => chartInstance,
 })
 </script>
+
+<template>
+  <view class="relative w-full" :style="containerStyle">
+    <!-- 图表画布 -->
+    <LEchart v-show="!loading && !empty" ref="chartRef" />
+
+    <!-- 加载状态 -->
+    <view v-if="loading" class="absolute inset-0 flex items-center justify-center">
+      <text class="text-26rpx text-[#999]">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view v-else-if="empty" class="absolute inset-0 flex items-center justify-center">
+      <text class="text-26rpx text-[#999]">暂无统计数据</text>
+    </view>
+  </view>
+</template>

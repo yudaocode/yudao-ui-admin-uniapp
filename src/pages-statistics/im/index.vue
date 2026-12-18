@@ -1,137 +1,3 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="IM 统计"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view class="min-h-0 flex-1" scroll-y>
-      <!-- 统计概览 -->
-      <view class="p-24rpx pb-0">
-        <view class="grid grid-cols-2 gap-20rpx">
-          <view
-            v-for="card in overviewCards"
-            :key="card.label"
-            class="rounded-16rpx bg-white p-24rpx shadow-sm"
-          >
-            <view class="flex items-center gap-16rpx">
-              <view
-                class="h-76rpx w-76rpx flex flex-shrink-0 items-center justify-center rounded-16rpx"
-                :style="{ background: card.gradient }"
-              >
-                <wd-icon :name="card.icon" size="38rpx" color="#fff" />
-              </view>
-              <view class="min-w-0 flex-1">
-                <view class="truncate text-24rpx text-[#888]">
-                  {{ card.label }}
-                </view>
-                <view class="mt-6rpx text-40rpx text-[#333] font-semibold leading-none">
-                  {{ card.value }}
-                </view>
-              </view>
-            </view>
-            <view class="mt-16rpx flex items-center text-22rpx text-[#999]">
-              <text>{{ card.metaLabel }}</text>
-              <text class="ml-8rpx font-medium" :class="card.metaClass">{{ card.metaValue }}</text>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 维度切换 -->
-      <view class="mt-24rpx bg-white">
-        <wd-tabs v-model="tabIndex" slidable="always">
-          <wd-tab v-for="tab in TABS" :key="tab.key" :title="tab.title" />
-        </wd-tabs>
-      </view>
-
-      <view class="p-24rpx">
-        <!-- 消息维度 -->
-        <template v-if="activeTab === 'message'">
-          <!-- 消息趋势（私聊 + 群聊，支持 7 / 15 / 30 天切换） -->
-          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-20rpx flex items-center justify-between">
-              <view class="flex items-baseline">
-                <text class="text-30rpx text-[#333] font-semibold">消息趋势</text>
-                <text class="ml-12rpx text-22rpx text-[#999]">私聊 + 群聊</text>
-              </view>
-              <view class="flex items-center gap-8rpx">
-                <view
-                  v-for="opt in DAY_OPTIONS"
-                  :key="opt"
-                  class="rounded-full px-16rpx py-6rpx text-22rpx"
-                  :class="messageDays === opt ? 'bg-[#1677ff] text-white' : 'bg-[#f0f2f5] text-[#666]'"
-                  @click="changeMessageDays(opt)"
-                >
-                  {{ opt }}天
-                </view>
-              </view>
-            </view>
-            <YdChart :option="messageTrendOption" :loading="loading.messageTrend" :empty="!messageTrend.dates.length" height="460rpx" />
-          </view>
-
-          <!-- 内容类型分布 -->
-          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-20rpx flex items-baseline">
-              <text class="text-30rpx text-[#333] font-semibold">内容类型分布</text>
-              <text class="ml-12rpx text-22rpx text-[#999]">近 30 天</text>
-            </view>
-            <YdChart :option="messageTypeOption" :loading="loading.messageType" :empty="!messageTypes.length" height="440rpx" />
-          </view>
-
-          <!-- 消息发送 TOP 10 -->
-          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-20rpx flex items-baseline">
-              <text class="text-30rpx text-[#333] font-semibold">消息发送 TOP 10</text>
-              <text class="ml-12rpx text-22rpx text-[#999]">近 30 天</text>
-            </view>
-            <YdChart :option="topSenderOption" :loading="loading.topSender" :empty="!topSenders.length" height="520rpx" />
-          </view>
-        </template>
-
-        <!-- 用户维度 -->
-        <template v-else-if="activeTab === 'user'">
-          <!-- 用户趋势（新增注册 + 日活，支持 7 / 15 / 30 天切换） -->
-          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-20rpx flex items-center justify-between">
-              <view class="flex items-baseline">
-                <text class="text-30rpx text-[#333] font-semibold">用户趋势</text>
-                <text class="ml-12rpx text-22rpx text-[#999]">新增注册 + 日活</text>
-              </view>
-              <view class="flex items-center gap-8rpx">
-                <view
-                  v-for="opt in DAY_OPTIONS"
-                  :key="opt"
-                  class="rounded-full px-16rpx py-6rpx text-22rpx"
-                  :class="userDays === opt ? 'bg-[#1677ff] text-white' : 'bg-[#f0f2f5] text-[#666]'"
-                  @click="changeUserDays(opt)"
-                >
-                  {{ opt }}天
-                </view>
-              </view>
-            </view>
-            <YdChart :option="userTrendOption" :loading="loading.userTrend" :empty="!userTrend.dates.length" height="460rpx" />
-          </view>
-        </template>
-
-        <!-- 群组维度 -->
-        <template v-else>
-          <!-- 群规模分布 -->
-          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
-            <view class="mb-20rpx flex items-baseline">
-              <text class="text-30rpx text-[#333] font-semibold">群规模分布</text>
-              <text class="ml-12rpx text-22rpx text-[#999]">按成员数区间</text>
-            </view>
-            <YdChart :option="groupSizeOption" :loading="loading.groupSize" :empty="!groupSizes.length" height="460rpx" />
-          </view>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type {
   ImStatisticsManagerGroupSizeRespVO,
@@ -469,7 +335,139 @@ function loadData() {
 }
 
 /** 初始化 */
-onShow(() => {
-  loadData()
-})
+onShow(loadData)
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="IM 统计"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view class="min-h-0 flex-1" scroll-y>
+      <!-- 统计概览 -->
+      <view class="p-24rpx pb-0">
+        <view class="grid grid-cols-2 gap-20rpx">
+          <view
+            v-for="card in overviewCards"
+            :key="card.label"
+            class="rounded-16rpx bg-white p-24rpx shadow-sm"
+          >
+            <view class="flex items-center gap-16rpx">
+              <view
+                class="h-76rpx w-76rpx flex flex-shrink-0 items-center justify-center rounded-16rpx"
+                :style="{ background: card.gradient }"
+              >
+                <wd-icon :name="card.icon" size="38rpx" color="#fff" />
+              </view>
+              <view class="min-w-0 flex-1">
+                <view class="truncate text-24rpx text-[#888]">
+                  {{ card.label }}
+                </view>
+                <view class="mt-6rpx text-40rpx text-[#333] font-semibold leading-none">
+                  {{ card.value }}
+                </view>
+              </view>
+            </view>
+            <view class="mt-16rpx flex items-center text-22rpx text-[#999]">
+              <text>{{ card.metaLabel }}</text>
+              <text class="ml-8rpx font-medium" :class="card.metaClass">{{ card.metaValue }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 维度切换 -->
+      <view class="mt-24rpx bg-white">
+        <wd-tabs v-model="tabIndex" slidable="always">
+          <wd-tab v-for="tab in TABS" :key="tab.key" :title="tab.title" />
+        </wd-tabs>
+      </view>
+
+      <view class="p-24rpx">
+        <!-- 消息维度 -->
+        <template v-if="activeTab === 'message'">
+          <!-- 消息趋势（私聊 + 群聊，支持 7 / 15 / 30 天切换） -->
+          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-20rpx flex items-center justify-between">
+              <view class="flex items-baseline">
+                <text class="text-30rpx text-[#333] font-semibold">消息趋势</text>
+                <text class="ml-12rpx text-22rpx text-[#999]">私聊 + 群聊</text>
+              </view>
+              <view class="flex items-center gap-8rpx">
+                <view
+                  v-for="opt in DAY_OPTIONS"
+                  :key="opt"
+                  class="rounded-full px-16rpx py-6rpx text-22rpx"
+                  :class="messageDays === opt ? 'bg-[#1677ff] text-white' : 'bg-[#f0f2f5] text-[#666]'"
+                  @click="changeMessageDays(opt)"
+                >
+                  {{ opt }}天
+                </view>
+              </view>
+            </view>
+            <YdChart :option="messageTrendOption" :loading="loading.messageTrend" :empty="!messageTrend.dates.length" height="460rpx" />
+          </view>
+
+          <!-- 内容类型分布 -->
+          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-20rpx flex items-baseline">
+              <text class="text-30rpx text-[#333] font-semibold">内容类型分布</text>
+              <text class="ml-12rpx text-22rpx text-[#999]">近 30 天</text>
+            </view>
+            <YdChart :option="messageTypeOption" :loading="loading.messageType" :empty="!messageTypes.length" height="440rpx" />
+          </view>
+
+          <!-- 消息发送 TOP 10 -->
+          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-20rpx flex items-baseline">
+              <text class="text-30rpx text-[#333] font-semibold">消息发送 TOP 10</text>
+              <text class="ml-12rpx text-22rpx text-[#999]">近 30 天</text>
+            </view>
+            <YdChart :option="topSenderOption" :loading="loading.topSender" :empty="!topSenders.length" height="520rpx" />
+          </view>
+        </template>
+
+        <!-- 用户维度 -->
+        <template v-else-if="activeTab === 'user'">
+          <!-- 用户趋势（新增注册 + 日活，支持 7 / 15 / 30 天切换） -->
+          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-20rpx flex items-center justify-between">
+              <view class="flex items-baseline">
+                <text class="text-30rpx text-[#333] font-semibold">用户趋势</text>
+                <text class="ml-12rpx text-22rpx text-[#999]">新增注册 + 日活</text>
+              </view>
+              <view class="flex items-center gap-8rpx">
+                <view
+                  v-for="opt in DAY_OPTIONS"
+                  :key="opt"
+                  class="rounded-full px-16rpx py-6rpx text-22rpx"
+                  :class="userDays === opt ? 'bg-[#1677ff] text-white' : 'bg-[#f0f2f5] text-[#666]'"
+                  @click="changeUserDays(opt)"
+                >
+                  {{ opt }}天
+                </view>
+              </view>
+            </view>
+            <YdChart :option="userTrendOption" :loading="loading.userTrend" :empty="!userTrend.dates.length" height="460rpx" />
+          </view>
+        </template>
+
+        <!-- 群组维度 -->
+        <template v-else>
+          <!-- 群规模分布 -->
+          <view class="mb-24rpx rounded-16rpx bg-white p-24rpx shadow-sm">
+            <view class="mb-20rpx flex items-baseline">
+              <text class="text-30rpx text-[#333] font-semibold">群规模分布</text>
+              <text class="ml-12rpx text-22rpx text-[#999]">按成员数区间</text>
+            </view>
+            <YdChart :option="groupSizeOption" :loading="loading.groupSize" :empty="!groupSizes.length" height="460rpx" />
+          </view>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

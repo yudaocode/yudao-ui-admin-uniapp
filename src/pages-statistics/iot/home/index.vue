@@ -1,246 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar title="IoT 首页" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <scroll-view scroll-y scroll-with-animation class="min-h-0 flex-1">
-      <view class="p-24rpx space-y-24rpx">
-        <!-- 操作栏 -->
-        <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-            <view>
-              <view class="text-30rpx text-[#333] font-semibold">
-                IoT 首页
-              </view>
-              <view class="mt-4rpx text-24rpx text-[#999]">
-                设备概览 / 消息趋势 / 设备地图
-              </view>
-            </view>
-            <wd-button size="small" type="primary" :loading="isActiveTabLoading" @click="reloadStatistics">
-              刷新
-            </wd-button>
-          </view>
-          <view v-if="activeLoadError" class="border-t border-t-[#f5f5f5] px-24rpx py-16rpx text-24rpx text-[#fa8c16]">
-            部分统计数据加载失败，请稍后刷新
-          </view>
-        </view>
-
-        <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
-        </wd-tabs>
-
-        <!-- 概览 -->
-        <view v-if="activeTab === IOT_HOME_TAB.OVERVIEW" class="space-y-24rpx">
-          <!-- 核心统计 -->
-          <view class="grid grid-cols-2 gap-16rpx">
-            <Card v-for="item in summaryCards" :key="item.key">
-              <view class="flex items-center justify-between">
-                <text class="text-26rpx text-[#999]">{{ item.label }}</text>
-                <text class="text-22rpx text-[#52c41a]">今日 +{{ formatNumber(item.todayCount) }}</text>
-              </view>
-              <view class="mt-16rpx text-42rpx text-[#333] font-semibold leading-none">
-                <wd-loading v-if="summaryLoading" size="28rpx" />
-                <text v-else>{{ formatNumber(item.value) }}</text>
-              </view>
-            </Card>
-          </view>
-
-          <!-- 设备状态 -->
-          <Card title="设备状态统计">
-            <view v-if="summaryLoading" class="flex justify-center py-48rpx">
-              <wd-loading size="32rpx" />
-            </view>
-            <view v-else>
-              <view
-                v-for="item in statusItems"
-                :key="item.state"
-                class="border-b border-[#f5f5f5] py-18rpx last:border-b-0"
-              >
-                <view class="mb-12rpx flex items-center justify-between">
-                  <view class="flex items-center gap-10rpx">
-                    <view class="h-16rpx w-16rpx rounded-full" :style="{ backgroundColor: item.color }" />
-                    <text class="text-28rpx text-[#666]">{{ item.label }}</text>
-                  </view>
-                  <text class="text-28rpx text-[#333] font-semibold">{{ formatNumber(item.count) }} 台</text>
-                </view>
-                <view class="h-12rpx overflow-hidden rounded-full bg-[#f0f2f5]">
-                  <view class="h-full rounded-full" :style="{ width: `${item.percent}%`, backgroundColor: item.color }" />
-                </view>
-                <view class="mt-8rpx text-right text-22rpx text-[#999]">
-                  占比 {{ item.percent }}%
-                </view>
-              </view>
-            </view>
-          </Card>
-
-          <!-- 产品分类设备数 -->
-          <Card title="产品分类设备数">
-            <template #extra>
-              <wd-tag type="primary" variant="plain">
-                {{ categoryRows.length }} 类
-              </wd-tag>
-            </template>
-            <YdChart
-              class="mb-20rpx"
-              :option="categoryOption"
-              height="420rpx"
-              :loading="summaryLoading"
-              :empty="!summaryLoading && categoryRows.length === 0"
-            />
-            <view v-if="categoryRows.length > 0">
-              <view
-                v-for="item in categoryRows"
-                :key="item.name"
-                class="border-t border-[#f5f5f5] py-16rpx"
-              >
-                <view class="flex items-center justify-between gap-16rpx text-28rpx">
-                  <text class="min-w-0 flex-1 truncate text-[#666]">{{ item.name }}</text>
-                  <text class="shrink-0 text-[#333] font-semibold">{{ formatNumber(item.count) }} 台</text>
-                </view>
-              </view>
-            </view>
-          </Card>
-        </view>
-
-        <!-- 消息趋势 -->
-        <Card v-if="activeTab === IOT_HOME_TAB.MESSAGE" title="设备消息趋势">
-          <view class="mb-20rpx rounded-8rpx bg-[#f7f8fa] p-8rpx">
-            <wd-form-item
-              title="开始日期"
-              title-width="160rpx"
-              is-link
-              :value="formatDate(filters.startTime)"
-              placeholder="请选择开始日期"
-              @click="startVisible = true"
-            />
-            <wd-datetime-picker
-              v-model="filters.startTime"
-              v-model:visible="startVisible"
-              title="请选择开始日期"
-              type="date"
-              @confirm="reloadStatistics"
-            />
-            <wd-form-item
-              title="结束日期"
-              title-width="160rpx"
-              is-link
-              :value="formatDate(filters.endTime)"
-              placeholder="请选择结束日期"
-              @click="endVisible = true"
-            />
-            <wd-datetime-picker
-              v-model="filters.endTime"
-              v-model:visible="endVisible"
-              title="请选择结束日期"
-              type="date"
-              @confirm="reloadStatistics"
-            />
-            <yd-form-picker
-              v-model="filters.interval"
-              label="时间间隔"
-              label-width="160rpx"
-              :dict-type="DICT_TYPE.DATE_INTERVAL"
-              placeholder="请选择时间间隔"
-              @confirm="handleIntervalConfirm"
-            />
-          </view>
-          <view class="mb-20rpx text-24rpx text-[#999]">
-            <text class="text-24rpx text-[#999]">{{ periodText }}</text>
-          </view>
-          <view class="grid grid-cols-2 mb-16rpx gap-16rpx">
-            <view class="rounded-8rpx bg-[#f7f8fa] px-20rpx py-16rpx">
-              <text class="block text-24rpx text-[#999]">上行消息</text>
-              <text class="mt-8rpx block text-32rpx text-[#1677ff] font-semibold">{{ formatNumber(messageTotal.upstream) }}</text>
-            </view>
-            <view class="rounded-8rpx bg-[#f7f8fa] px-20rpx py-16rpx">
-              <text class="block text-24rpx text-[#999]">下行消息</text>
-              <text class="mt-8rpx block text-32rpx text-[#52c41a] font-semibold">{{ formatNumber(messageTotal.downstream) }}</text>
-            </view>
-          </view>
-          <YdChart
-            :option="messageTrendOption"
-            height="460rpx"
-            :loading="trendLoading"
-            :empty="!trendLoading && messageRows.length === 0"
-          />
-        </Card>
-
-        <!-- 设备分布 -->
-        <Card v-if="activeTab === IOT_HOME_TAB.MAP" title="设备分布地图">
-          <template #extra>
-            <wd-tag type="primary" variant="plain">
-              {{ deviceLocationList.length }} 台
-            </wd-tag>
-          </template>
-          <view class="mb-20rpx flex flex-wrap gap-16rpx">
-            <view v-for="item in stateOptions" :key="item.value" class="flex items-center gap-8rpx">
-              <view class="h-14rpx w-14rpx rounded-full" :style="{ backgroundColor: getStateColor(Number(item.value)) }" />
-              <text class="text-24rpx text-[#999]">{{ item.label }}</text>
-            </view>
-          </view>
-          <view v-if="deviceLoading" class="flex justify-center py-48rpx">
-            <wd-loading size="32rpx" />
-          </view>
-          <view v-else-if="deviceLocationList.length === 0">
-            <wd-empty icon="content" tip="暂无设备位置数据" />
-          </view>
-          <view v-else>
-            <view class="relative h-360rpx overflow-hidden rounded-12rpx bg-[#f7f8fa]">
-              <!-- #ifdef H5 -->
-              <view ref="mapContainerRef" class="h-full w-full" />
-              <view v-if="mapLoading" class="absolute inset-0 flex items-center justify-center bg-[#f7f8fa]">
-                <wd-loading size="32rpx" />
-              </view>
-              <view v-else-if="mapLoadError" class="absolute inset-0 flex flex-col items-center justify-center bg-[#f7f8fa] px-24rpx text-center">
-                <text class="text-28rpx text-[#666]">{{ mapLoadError }}</text>
-                <text class="mt-12rpx text-24rpx text-[#999]">下方展示设备位置明细</text>
-              </view>
-              <!-- #endif -->
-              <!-- #ifndef H5 -->
-              <map
-                class="h-full w-full"
-                :latitude="nativeMapCenter.latitude"
-                :longitude="nativeMapCenter.longitude"
-                :scale="nativeMarkers.length === 1 ? 12 : 5"
-                :markers="nativeMarkers"
-                :include-points="nativeIncludePoints"
-                @callouttap="handleNativeCalloutTap"
-              />
-              <!-- #endif -->
-            </view>
-            <view class="mt-20rpx">
-              <view
-                v-for="item in visibleDeviceLocations"
-                :key="item.markerId"
-                class="border-t border-[#f5f5f5] py-16rpx"
-                @click="handleDeviceDetail(item.id)"
-              >
-                <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-                  <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
-                    {{ getDeviceTitle(item) }}
-                  </text>
-                  <dict-tag v-if="item.state != null" :type="DICT_TYPE.IOT_DEVICE_STATE" :value="item.state" />
-                </view>
-                <view class="text-24rpx text-[#999]">
-                  {{ item.productName }} | {{ item.longitude }}, {{ item.latitude }}
-                </view>
-              </view>
-              <view
-                v-if="deviceLocationList.length > visibleDeviceLocations.length"
-                class="border-t border-[#f5f5f5] pt-16rpx text-center text-26rpx text-[--wot-color-theme]"
-                @click="handleDeviceList"
-              >
-                查看全部设备
-              </view>
-            </view>
-          </view>
-        </Card>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { ComponentPublicInstance } from 'vue'
@@ -753,12 +510,251 @@ async function handleTabChange({ index }: { index: number }) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadActiveTab()
-})
+onMounted(loadActiveTab)
 
 /** 页面卸载 */
-onUnmounted(() => {
-  destroyDeviceMap()
-})
+onUnmounted(destroyDeviceMap)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar title="IoT 首页" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <scroll-view scroll-y scroll-with-animation class="min-h-0 flex-1">
+      <view class="p-24rpx space-y-24rpx">
+        <!-- 操作栏 -->
+        <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+          <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+            <view>
+              <view class="text-30rpx text-[#333] font-semibold">
+                IoT 首页
+              </view>
+              <view class="mt-4rpx text-24rpx text-[#999]">
+                设备概览 / 消息趋势 / 设备地图
+              </view>
+            </view>
+            <wd-button size="small" type="primary" :loading="isActiveTabLoading" @click="reloadStatistics">
+              刷新
+            </wd-button>
+          </view>
+          <view v-if="activeLoadError" class="border-t border-t-[#f5f5f5] px-24rpx py-16rpx text-24rpx text-[#fa8c16]">
+            部分统计数据加载失败，请稍后刷新
+          </view>
+        </view>
+
+        <!-- 分组切换 -->
+        <wd-tabs v-model="activeTab" @change="handleTabChange">
+          <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
+        </wd-tabs>
+
+        <!-- 概览 -->
+        <view v-if="activeTab === IOT_HOME_TAB.OVERVIEW" class="space-y-24rpx">
+          <!-- 核心统计 -->
+          <view class="grid grid-cols-2 gap-16rpx">
+            <Card v-for="item in summaryCards" :key="item.key">
+              <view class="flex items-center justify-between">
+                <text class="text-26rpx text-[#999]">{{ item.label }}</text>
+                <text class="text-22rpx text-[#52c41a]">今日 +{{ formatNumber(item.todayCount) }}</text>
+              </view>
+              <view class="mt-16rpx text-42rpx text-[#333] font-semibold leading-none">
+                <wd-loading v-if="summaryLoading" size="28rpx" />
+                <text v-else>{{ formatNumber(item.value) }}</text>
+              </view>
+            </Card>
+          </view>
+
+          <!-- 设备状态 -->
+          <Card title="设备状态统计">
+            <view v-if="summaryLoading" class="flex justify-center py-48rpx">
+              <wd-loading size="32rpx" />
+            </view>
+            <view v-else>
+              <view
+                v-for="item in statusItems"
+                :key="item.state"
+                class="border-b border-[#f5f5f5] py-18rpx last:border-b-0"
+              >
+                <view class="mb-12rpx flex items-center justify-between">
+                  <view class="flex items-center gap-10rpx">
+                    <view class="h-16rpx w-16rpx rounded-full" :style="{ backgroundColor: item.color }" />
+                    <text class="text-28rpx text-[#666]">{{ item.label }}</text>
+                  </view>
+                  <text class="text-28rpx text-[#333] font-semibold">{{ formatNumber(item.count) }} 台</text>
+                </view>
+                <view class="h-12rpx overflow-hidden rounded-full bg-[#f0f2f5]">
+                  <view class="h-full rounded-full" :style="{ width: `${item.percent}%`, backgroundColor: item.color }" />
+                </view>
+                <view class="mt-8rpx text-right text-22rpx text-[#999]">
+                  占比 {{ item.percent }}%
+                </view>
+              </view>
+            </view>
+          </Card>
+
+          <!-- 产品分类设备数 -->
+          <Card title="产品分类设备数">
+            <template #extra>
+              <wd-tag type="primary" variant="plain">
+                {{ categoryRows.length }} 类
+              </wd-tag>
+            </template>
+            <YdChart
+              class="mb-20rpx"
+              :option="categoryOption"
+              height="420rpx"
+              :loading="summaryLoading"
+              :empty="!summaryLoading && categoryRows.length === 0"
+            />
+            <view v-if="categoryRows.length > 0">
+              <view
+                v-for="item in categoryRows"
+                :key="item.name"
+                class="border-t border-[#f5f5f5] py-16rpx"
+              >
+                <view class="flex items-center justify-between gap-16rpx text-28rpx">
+                  <text class="min-w-0 flex-1 truncate text-[#666]">{{ item.name }}</text>
+                  <text class="shrink-0 text-[#333] font-semibold">{{ formatNumber(item.count) }} 台</text>
+                </view>
+              </view>
+            </view>
+          </Card>
+        </view>
+
+        <!-- 消息趋势 -->
+        <Card v-if="activeTab === IOT_HOME_TAB.MESSAGE" title="设备消息趋势">
+          <view class="mb-20rpx rounded-8rpx bg-[#f7f8fa] p-8rpx">
+            <wd-form-item
+              title="开始日期"
+              title-width="160rpx"
+              is-link
+              :value="formatDate(filters.startTime)"
+              placeholder="请选择开始日期"
+              @click="startVisible = true"
+            />
+            <wd-datetime-picker
+              v-model="filters.startTime"
+              v-model:visible="startVisible"
+              title="请选择开始日期"
+              type="date"
+              @confirm="reloadStatistics"
+            />
+            <wd-form-item
+              title="结束日期"
+              title-width="160rpx"
+              is-link
+              :value="formatDate(filters.endTime)"
+              placeholder="请选择结束日期"
+              @click="endVisible = true"
+            />
+            <wd-datetime-picker
+              v-model="filters.endTime"
+              v-model:visible="endVisible"
+              title="请选择结束日期"
+              type="date"
+              @confirm="reloadStatistics"
+            />
+            <yd-form-picker
+              v-model="filters.interval"
+              label="时间间隔"
+              label-width="160rpx"
+              :dict-type="DICT_TYPE.DATE_INTERVAL"
+              placeholder="请选择时间间隔"
+              @confirm="handleIntervalConfirm"
+            />
+          </view>
+          <view class="mb-20rpx text-24rpx text-[#999]">
+            <text class="text-24rpx text-[#999]">{{ periodText }}</text>
+          </view>
+          <view class="grid grid-cols-2 mb-16rpx gap-16rpx">
+            <view class="rounded-8rpx bg-[#f7f8fa] px-20rpx py-16rpx">
+              <text class="block text-24rpx text-[#999]">上行消息</text>
+              <text class="mt-8rpx block text-32rpx text-[#1677ff] font-semibold">{{ formatNumber(messageTotal.upstream) }}</text>
+            </view>
+            <view class="rounded-8rpx bg-[#f7f8fa] px-20rpx py-16rpx">
+              <text class="block text-24rpx text-[#999]">下行消息</text>
+              <text class="mt-8rpx block text-32rpx text-[#52c41a] font-semibold">{{ formatNumber(messageTotal.downstream) }}</text>
+            </view>
+          </view>
+          <YdChart
+            :option="messageTrendOption"
+            height="460rpx"
+            :loading="trendLoading"
+            :empty="!trendLoading && messageRows.length === 0"
+          />
+        </Card>
+
+        <!-- 设备分布 -->
+        <Card v-if="activeTab === IOT_HOME_TAB.MAP" title="设备分布地图">
+          <template #extra>
+            <wd-tag type="primary" variant="plain">
+              {{ deviceLocationList.length }} 台
+            </wd-tag>
+          </template>
+          <view class="mb-20rpx flex flex-wrap gap-16rpx">
+            <view v-for="item in stateOptions" :key="item.value" class="flex items-center gap-8rpx">
+              <view class="h-14rpx w-14rpx rounded-full" :style="{ backgroundColor: getStateColor(Number(item.value)) }" />
+              <text class="text-24rpx text-[#999]">{{ item.label }}</text>
+            </view>
+          </view>
+          <view v-if="deviceLoading" class="flex justify-center py-48rpx">
+            <wd-loading size="32rpx" />
+          </view>
+          <view v-else-if="deviceLocationList.length === 0">
+            <wd-empty icon="content" tip="暂无设备位置数据" />
+          </view>
+          <view v-else>
+            <view class="relative h-360rpx overflow-hidden rounded-12rpx bg-[#f7f8fa]">
+              <!-- #ifdef H5 -->
+              <view ref="mapContainerRef" class="h-full w-full" />
+              <view v-if="mapLoading" class="absolute inset-0 flex items-center justify-center bg-[#f7f8fa]">
+                <wd-loading size="32rpx" />
+              </view>
+              <view v-else-if="mapLoadError" class="absolute inset-0 flex flex-col items-center justify-center bg-[#f7f8fa] px-24rpx text-center">
+                <text class="text-28rpx text-[#666]">{{ mapLoadError }}</text>
+                <text class="mt-12rpx text-24rpx text-[#999]">下方展示设备位置明细</text>
+              </view>
+              <!-- #endif -->
+              <!-- #ifndef H5 -->
+              <map
+                class="h-full w-full"
+                :latitude="nativeMapCenter.latitude"
+                :longitude="nativeMapCenter.longitude"
+                :scale="nativeMarkers.length === 1 ? 12 : 5"
+                :markers="nativeMarkers"
+                :include-points="nativeIncludePoints"
+                @callouttap="handleNativeCalloutTap"
+              />
+              <!-- #endif -->
+            </view>
+            <view class="mt-20rpx">
+              <view
+                v-for="item in visibleDeviceLocations"
+                :key="item.markerId"
+                class="border-t border-[#f5f5f5] py-16rpx"
+                @click="handleDeviceDetail(item.id)"
+              >
+                <view class="mb-8rpx flex items-center justify-between gap-16rpx">
+                  <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
+                    {{ getDeviceTitle(item) }}
+                  </text>
+                  <dict-tag v-if="item.state != null" :type="DICT_TYPE.IOT_DEVICE_STATE" :value="item.state" />
+                </view>
+                <view class="text-24rpx text-[#999]">
+                  {{ item.productName }} | {{ item.longitude }}, {{ item.latitude }}
+                </view>
+              </view>
+              <view
+                v-if="deviceLocationList.length > visibleDeviceLocations.length"
+                class="border-t border-[#f5f5f5] pt-16rpx text-center text-26rpx text-[--wot-color-theme]"
+                @click="handleDeviceList"
+              >
+                查看全部设备
+              </view>
+            </view>
+          </view>
+        </Card>
+      </view>
+    </scroll-view>
+  </view>
+</template>

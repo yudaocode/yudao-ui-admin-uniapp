@@ -1,114 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar title="Redis 监控" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-26rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <wd-icon name="refresh" size="40rpx" color="#333" @click="loadData" />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <scroll-view class="min-h-0 flex-1" scroll-y>
-      <!-- 概览卡片 -->
-      <view class="p-24rpx pb-0">
-        <view class="grid grid-cols-2 gap-20rpx">
-          <view
-            v-for="card in overviewCards"
-            :key="card.label"
-            class="rounded-16rpx bg-white p-24rpx shadow-sm"
-          >
-            <view class="flex items-center gap-16rpx">
-              <view
-                class="h-76rpx w-76rpx flex flex-shrink-0 items-center justify-center rounded-16rpx"
-                :style="{ background: card.bg }"
-              >
-                <wd-icon :name="card.icon" size="38rpx" :color="card.color" />
-              </view>
-              <view class="min-w-0 flex-1">
-                <view class="truncate text-24rpx text-[#888]">
-                  {{ card.label }}
-                </view>
-                <view class="mt-6rpx truncate text-40rpx text-[#333] font-semibold leading-none">
-                  {{ card.value }}
-                </view>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 维度切换 -->
-      <view class="mt-24rpx bg-white">
-        <wd-tabs v-model="tabIndex">
-          <wd-tab v-for="tab in TABS" :key="tab.key" :title="tab.title" />
-        </wd-tabs>
-      </view>
-
-      <view class="p-24rpx">
-        <!-- 内存 -->
-        <template v-if="activeTab === 'memory'">
-          <Card title="内存使用率">
-            <YdChart :option="memoryOption" :loading="loading" :empty="!monitor" height="300rpx" />
-            <view class="grid grid-cols-3 mt-12rpx gap-16rpx border-t border-[#f5f5f5] pt-24rpx text-center">
-              <view v-for="stat in memoryStats" :key="stat.label">
-                <view class="text-24rpx text-[#999]">
-                  {{ stat.label }}
-                </view>
-                <view class="mt-8rpx text-30rpx text-[#333] font-semibold">
-                  {{ stat.value }}
-                </view>
-              </view>
-            </view>
-          </Card>
-        </template>
-
-        <!-- 命令统计 -->
-        <template v-else-if="activeTab === 'command'">
-          <Card title="命令统计">
-            <template #extra>
-              <wd-tag type="primary" variant="plain">
-                共 {{ commandStats.length }} 类
-              </wd-tag>
-            </template>
-            <YdChart :option="commandOption" :loading="loading" :empty="!commandStats.length" height="460rpx" />
-          </Card>
-          <Card v-if="topCommands.length" title="命令调用 TOP 10" class="mt-24rpx">
-            <view
-              v-for="item in topCommands"
-              :key="item.command"
-              class="border-t border-[#f5f5f5] py-16rpx first:border-t-0"
-            >
-              <view class="mb-8rpx flex items-center justify-between text-28rpx">
-                <text class="text-[#333]">{{ item.command }}</text>
-                <text class="text-[#999]">{{ item.calls }}</text>
-              </view>
-              <view class="h-8rpx overflow-hidden rounded-full bg-[#f0f2f5]">
-                <view class="h-full rounded-full bg-[#1677ff]" :style="{ width: `${item.percent}%` }" />
-              </view>
-            </view>
-          </Card>
-        </template>
-
-        <!-- 基本信息 -->
-        <template v-else>
-          <Card title="基本信息">
-            <view
-              v-for="item in infoItems"
-              :key="item.label"
-              class="flex items-center justify-between border-t border-[#f5f5f5] py-20rpx first:border-t-0"
-            >
-              <text class="shrink-0 text-26rpx text-[#999]">{{ item.label }}</text>
-              <text class="ml-24rpx min-w-0 flex-1 truncate text-right text-28rpx text-[#333]">{{ item.value }}</text>
-            </view>
-          </Card>
-        </template>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { RedisMonitorRespVO } from '@/api/infra/redis'
 import { onShow } from '@dcloudio/uni-app'
@@ -284,7 +173,116 @@ async function loadData() {
 }
 
 /** 初始化 */
-onShow(() => {
-  loadData()
-})
+onShow(loadData)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="Redis 监控" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon name="refresh" size="40rpx" color="#333" @click="loadData" />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <scroll-view class="min-h-0 flex-1" scroll-y>
+      <!-- 概览卡片 -->
+      <view class="p-24rpx pb-0">
+        <view class="grid grid-cols-2 gap-20rpx">
+          <view
+            v-for="card in overviewCards"
+            :key="card.label"
+            class="rounded-16rpx bg-white p-24rpx shadow-sm"
+          >
+            <view class="flex items-center gap-16rpx">
+              <view
+                class="h-76rpx w-76rpx flex flex-shrink-0 items-center justify-center rounded-16rpx"
+                :style="{ background: card.bg }"
+              >
+                <wd-icon :name="card.icon" size="38rpx" :color="card.color" />
+              </view>
+              <view class="min-w-0 flex-1">
+                <view class="truncate text-24rpx text-[#888]">
+                  {{ card.label }}
+                </view>
+                <view class="mt-6rpx truncate text-40rpx text-[#333] font-semibold leading-none">
+                  {{ card.value }}
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 维度切换 -->
+      <view class="mt-24rpx bg-white">
+        <wd-tabs v-model="tabIndex">
+          <wd-tab v-for="tab in TABS" :key="tab.key" :title="tab.title" />
+        </wd-tabs>
+      </view>
+
+      <view class="p-24rpx">
+        <!-- 内存 -->
+        <template v-if="activeTab === 'memory'">
+          <Card title="内存使用率">
+            <YdChart :option="memoryOption" :loading="loading" :empty="!monitor" height="300rpx" />
+            <view class="grid grid-cols-3 mt-12rpx gap-16rpx border-t border-[#f5f5f5] pt-24rpx text-center">
+              <view v-for="stat in memoryStats" :key="stat.label">
+                <view class="text-24rpx text-[#999]">
+                  {{ stat.label }}
+                </view>
+                <view class="mt-8rpx text-30rpx text-[#333] font-semibold">
+                  {{ stat.value }}
+                </view>
+              </view>
+            </view>
+          </Card>
+        </template>
+
+        <!-- 命令统计 -->
+        <template v-else-if="activeTab === 'command'">
+          <Card title="命令统计">
+            <template #extra>
+              <wd-tag type="primary" variant="plain">
+                共 {{ commandStats.length }} 类
+              </wd-tag>
+            </template>
+            <YdChart :option="commandOption" :loading="loading" :empty="!commandStats.length" height="460rpx" />
+          </Card>
+          <Card v-if="topCommands.length" title="命令调用 TOP 10" class="mt-24rpx">
+            <view
+              v-for="item in topCommands"
+              :key="item.command"
+              class="border-t border-[#f5f5f5] py-16rpx first:border-t-0"
+            >
+              <view class="mb-8rpx flex items-center justify-between text-28rpx">
+                <text class="text-[#333]">{{ item.command }}</text>
+                <text class="text-[#999]">{{ item.calls }}</text>
+              </view>
+              <view class="h-8rpx overflow-hidden rounded-full bg-[#f0f2f5]">
+                <view class="h-full rounded-full bg-[#1677ff]" :style="{ width: `${item.percent}%` }" />
+              </view>
+            </view>
+          </Card>
+        </template>
+
+        <!-- 基本信息 -->
+        <template v-else>
+          <Card title="基本信息">
+            <view
+              v-for="item in infoItems"
+              :key="item.label"
+              class="flex items-center justify-between border-t border-[#f5f5f5] py-20rpx first:border-t-0"
+            >
+              <text class="shrink-0 text-26rpx text-[#999]">{{ item.label }}</text>
+              <text class="ml-24rpx min-w-0 flex-1 truncate text-right text-28rpx text-[#333]">{{ item.value }}</text>
+            </view>
+          </Card>
+        </template>
+      </view>
+    </scroll-view>
+  </view>
+</template>

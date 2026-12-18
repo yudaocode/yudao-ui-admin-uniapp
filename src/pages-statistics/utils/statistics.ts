@@ -47,23 +47,33 @@ export interface StatisticsSection {
 
 /** 统一转换统计结果（数组原样返回，对象包成单元素数组） */
 export function normalizeRows(data: any) {
-  if (Array.isArray(data)) return data
-  if (!data) return []
+  if (Array.isArray(data)) {
+    return data
+  }
+  if (!data) {
+    return []
+  }
   return [data]
 }
 
 /** 计算环比增长率（百分比，整数；参考值为 0 时返回 0 防除零） */
 export function calculateRelativeRate(value?: number, reference?: number) {
-  if (!reference) return 0
+  if (!reference) {
+    return 0
+  }
   return Number(((100 * ((value || 0) - reference)) / reference).toFixed(0))
 }
 
 /** 获取图表高度 */
 export function getChartHeight(section: StatisticsSection, options: { rank?: boolean } = {}) {
   // 漏斗
-  if (options.rank || section.chart?.type === 'funnel') return '480rpx'
+  if (options.rank || section.chart?.type === 'funnel') {
+    return '480rpx'
+  }
   // 饼图
-  if (section.chart?.type === 'pie') return '420rpx'
+  if (section.chart?.type === 'pie') {
+    return '420rpx'
+  }
   return '460rpx'
 }
 
@@ -99,7 +109,9 @@ export function formatStatisticsAmount(value: unknown, prefix = '￥') {
 
 /** 格式化统计时间标签（去除年份，仅展示月日 / 月份） */
 export function formatStatisticsTimeLabel(time?: string) {
-  if (!time) return ''
+  if (!time) {
+    return ''
+  }
   const matched = time.match(/(\d{1,2})-(\d{1,2})$/) // 匹配 月-日
   if (matched) {
     return `${matched[1]}-${matched[2]}`
@@ -114,7 +126,9 @@ export function getChartColors() {
 
 /** 获取图表类目文案 */
 export function getChartCategory(section: StatisticsSection, row: Record<string, any>, prop?: string) {
-  if (!prop) return ''
+  if (!prop) {
+    return ''
+  }
   const column = section.columns?.find(item => item.prop === prop)
   return formatColumnValue(row, column || { prop, label: prop })
 }

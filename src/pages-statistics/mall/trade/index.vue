@@ -1,51 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="交易统计"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 交易概览 -->
-        <SummaryGrid class="mb-24rpx" :items="summaryItems" reference-label="较前一周期" />
-
-        <!-- 搜索 -->
-        <SearchForm
-          class="mb-24rpx"
-          :initial-start-time="defaultStartTime"
-          :initial-end-time="defaultEndTime"
-          @search="handleQuery"
-          @reset="handleReset"
-        />
-
-        <view class="mb-24rpx flex justify-end">
-          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-
-        <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab title="交易状况" />
-          <wd-tab title="交易趋势" />
-        </wd-tabs>
-        <!-- 交易状况 -->
-        <view v-if="activeTab === 0" class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">交易状况</text>
-          <SummaryGrid :items="trendItems" reference-label="较前一周期" />
-        </view>
-        <!-- 交易趋势折线图 -->
-        <view v-if="activeTab === 1" class="pt-24rpx">
-          <StatisticsCard :section="trendSection" :rows="trendRows" />
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils'
@@ -197,7 +149,53 @@ function handleReset() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="交易统计"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 交易概览 -->
+        <SummaryGrid class="mb-24rpx" :items="summaryItems" reference-label="较前一周期" />
+
+        <!-- 搜索 -->
+        <SearchForm
+          class="mb-24rpx"
+          :initial-start-time="defaultStartTime"
+          :initial-end-time="defaultEndTime"
+          @search="handleQuery"
+          @reset="handleReset"
+        />
+
+        <view class="mb-24rpx flex justify-end">
+          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+
+        <!-- 分组切换 -->
+        <wd-tabs v-model="activeTab" @change="handleTabChange">
+          <wd-tab title="交易状况" />
+          <wd-tab title="交易趋势" />
+        </wd-tabs>
+        <!-- 交易状况 -->
+        <view v-if="activeTab === 0" class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">交易状况</text>
+          <SummaryGrid :items="trendItems" reference-label="较前一周期" />
+        </view>
+        <!-- 交易趋势折线图 -->
+        <view v-if="activeTab === 1" class="pt-24rpx">
+          <StatisticsCard :section="trendSection" :rows="trendRows" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>

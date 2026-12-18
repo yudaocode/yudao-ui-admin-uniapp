@@ -1,176 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="MES 工作台"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <view class="mes-home p-24rpx">
-        <view v-if="loading && !loaded" class="rounded-8rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm">
-          <wd-loading size="32rpx" />
-          <view class="mt-12rpx">
-            正在加载生产统计
-          </view>
-        </view>
-
-        <template v-else>
-          <!-- 核心 KPI -->
-          <view class="mes-kpi-grid">
-            <view
-              v-for="item in kpiCards"
-              :key="item.key"
-              class="border border-[#e5e7eb] rounded-8rpx bg-white p-28rpx shadow-sm"
-              @click="handleNavigate(item.url)"
-            >
-              <view class="flex items-center gap-18rpx">
-                <view
-                  class="h-76rpx w-76rpx flex shrink-0 items-center justify-center rounded-14rpx"
-                  :style="{ background: item.color }"
-                >
-                  <wd-icon :name="item.icon" size="42rpx" color="#fff" />
-                </view>
-                <view class="min-w-0 flex-1">
-                  <view class="text-26rpx text-[#8c8c8c]">
-                    {{ item.label }}
-                  </view>
-                  <view class="mt-10rpx flex flex-wrap items-baseline gap-8rpx">
-                    <text class="text-42rpx font-semibold leading-none" :style="{ color: item.color }">
-                      {{ item.value }}
-                    </text>
-                    <text class="text-24rpx text-[#8c8c8c]">{{ item.unit }}</text>
-                  </view>
-                  <view class="mt-12rpx flex flex-wrap gap-x-18rpx gap-y-6rpx text-22rpx">
-                    <text v-for="subItem in item.subItems" :key="subItem.label" :style="{ color: subItem.color || '#9ca3af' }">
-                      {{ subItem.label }}
-                    </text>
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
-
-          <!-- 分组切换 -->
-          <wd-tabs v-model="activeTab" class="mt-28rpx">
-            <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
-          </wd-tabs>
-
-          <!-- 趋势分析 -->
-          <view v-if="activeTab === MES_HOME_TAB.TREND" class="mes-tab-grid mt-24rpx">
-            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
-              <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-28rpx py-24rpx">
-                <view class="text-30rpx text-[#333] font-semibold">
-                  生产趋势
-                </view>
-                <view class="flex shrink-0 border border-[#dcdfe6] rounded-8rpx bg-white">
-                  <view
-                    v-for="item in trendDayOptions"
-                    :key="item.value"
-                    class="h-48rpx min-w-112rpx flex items-center justify-center px-16rpx text-24rpx"
-                    :class="trendDays === item.value ? 'bg-[#409eff] text-white' : 'text-[#606266]'"
-                    @click="handleTrendDaysChange(item.value)"
-                  >
-                    {{ item.label }}
-                  </view>
-                </view>
-              </view>
-              <view class="p-24rpx">
-                <YdChart
-                  :option="trendChartOption"
-                  :empty="productionTrend.length === 0"
-                  height="460rpx"
-                />
-              </view>
-            </view>
-
-            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
-              <view class="border-b border-b-[#f0f0f0] px-28rpx py-24rpx text-30rpx text-[#333] font-semibold">
-                工单状态分布
-              </view>
-              <view class="p-24rpx">
-                <YdChart
-                  :option="workOrderChartOption"
-                  :empty="workOrderStatus.length === 0"
-                  height="520rpx"
-                />
-              </view>
-            </view>
-          </view>
-
-          <!-- 待办异常 -->
-          <view v-else-if="activeTab === MES_HOME_TAB.ALERT" class="mt-24rpx">
-            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
-              <view class="border-b border-b-[#f0f0f0] px-28rpx py-24rpx text-30rpx text-[#333] font-semibold">
-                待办与异常
-              </view>
-              <view class="px-24rpx py-12rpx">
-                <view
-                  v-for="item in alertItems"
-                  :key="item.key"
-                  class="flex items-center gap-20rpx py-24rpx"
-                  @click="handleNavigate(item.url)"
-                >
-                  <view
-                    class="h-72rpx w-72rpx flex shrink-0 items-center justify-center rounded-12rpx"
-                    :style="{ background: item.bgColor }"
-                  >
-                    <wd-icon :name="item.icon" size="38rpx" :color="item.color" />
-                  </view>
-                  <view class="min-w-0 flex-1">
-                    <view class="text-28rpx text-[#333] font-medium">
-                      {{ item.label }}
-                    </view>
-                    <view class="line-clamp-1 mt-6rpx text-24rpx text-[#999]">
-                      {{ item.desc }}
-                    </view>
-                  </view>
-                  <view v-if="item.count > 0" class="min-w-36rpx rounded-999rpx bg-[#f56c6c] px-10rpx py-2rpx text-center text-22rpx text-white">
-                    {{ item.count }}
-                  </view>
-                </view>
-              </view>
-            </view>
-          </view>
-
-          <!-- 快捷入口 -->
-          <view v-else class="mt-24rpx">
-            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
-              <view class="border-b border-b-[#f0f0f0] px-28rpx py-24rpx text-30rpx text-[#333] font-semibold">
-                快捷入口
-              </view>
-              <view v-if="accessibleShortcuts.length > 0" class="mes-shortcut-grid p-32rpx">
-                <view
-                  v-for="item in accessibleShortcuts"
-                  :key="item.key"
-                  class="min-h-150rpx flex flex-col items-center justify-center rounded-8rpx"
-                  @click="handleNavigate(item.url)"
-                >
-                  <view
-                    class="h-84rpx w-84rpx flex items-center justify-center rounded-14rpx"
-                    :style="{ background: item.color }"
-                  >
-                    <wd-icon :name="item.icon" size="44rpx" color="#fff" />
-                  </view>
-                  <text class="line-clamp-2 mt-16rpx text-center text-25rpx text-[#606266]">{{ item.title }}</text>
-                </view>
-              </view>
-              <view v-else class="px-24rpx py-48rpx text-center text-26rpx text-[#999]">
-                暂无可用入口
-              </view>
-            </view>
-          </view>
-        </template>
-
-        <view v-if="loadError" class="mt-24rpx border border-[#fa8c16] rounded-8rpx bg-[#fff7e6] px-24rpx py-16rpx text-24rpx text-[#fa8c16]">
-          统计数据加载失败，已保留默认值，模块入口仍可继续使用
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { MesHomeProductionTrendRespVO, MesHomeSummaryRespVO, MesHomeWorkOrderStatusRespVO } from '@/api/mes/home'
 import { computed, onMounted, ref } from 'vue'
@@ -560,10 +387,181 @@ async function reloadSummary() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  reloadSummary()
-})
+onMounted(reloadSummary)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="MES 工作台"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <view class="mes-home p-24rpx">
+        <view v-if="loading && !loaded" class="rounded-8rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm">
+          <wd-loading size="32rpx" />
+          <view class="mt-12rpx">
+            正在加载生产统计
+          </view>
+        </view>
+
+        <template v-else>
+          <!-- 核心 KPI -->
+          <view class="mes-kpi-grid">
+            <view
+              v-for="item in kpiCards"
+              :key="item.key"
+              class="border border-[#e5e7eb] rounded-8rpx bg-white p-28rpx shadow-sm"
+              @click="handleNavigate(item.url)"
+            >
+              <view class="flex items-center gap-18rpx">
+                <view
+                  class="h-76rpx w-76rpx flex shrink-0 items-center justify-center rounded-14rpx"
+                  :style="{ background: item.color }"
+                >
+                  <wd-icon :name="item.icon" size="42rpx" color="#fff" />
+                </view>
+                <view class="min-w-0 flex-1">
+                  <view class="text-26rpx text-[#8c8c8c]">
+                    {{ item.label }}
+                  </view>
+                  <view class="mt-10rpx flex flex-wrap items-baseline gap-8rpx">
+                    <text class="text-42rpx font-semibold leading-none" :style="{ color: item.color }">
+                      {{ item.value }}
+                    </text>
+                    <text class="text-24rpx text-[#8c8c8c]">{{ item.unit }}</text>
+                  </view>
+                  <view class="mt-12rpx flex flex-wrap gap-x-18rpx gap-y-6rpx text-22rpx">
+                    <text v-for="subItem in item.subItems" :key="subItem.label" :style="{ color: subItem.color || '#9ca3af' }">
+                      {{ subItem.label }}
+                    </text>
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 分组切换 -->
+          <wd-tabs v-model="activeTab" class="mt-28rpx">
+            <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
+          </wd-tabs>
+
+          <!-- 趋势分析 -->
+          <view v-if="activeTab === MES_HOME_TAB.TREND" class="mes-tab-grid mt-24rpx">
+            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
+              <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-28rpx py-24rpx">
+                <view class="text-30rpx text-[#333] font-semibold">
+                  生产趋势
+                </view>
+                <view class="flex shrink-0 border border-[#dcdfe6] rounded-8rpx bg-white">
+                  <view
+                    v-for="item in trendDayOptions"
+                    :key="item.value"
+                    class="h-48rpx min-w-112rpx flex items-center justify-center px-16rpx text-24rpx"
+                    :class="trendDays === item.value ? 'bg-[#409eff] text-white' : 'text-[#606266]'"
+                    @click="handleTrendDaysChange(item.value)"
+                  >
+                    {{ item.label }}
+                  </view>
+                </view>
+              </view>
+              <view class="p-24rpx">
+                <YdChart
+                  :option="trendChartOption"
+                  :empty="productionTrend.length === 0"
+                  height="460rpx"
+                />
+              </view>
+            </view>
+
+            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
+              <view class="border-b border-b-[#f0f0f0] px-28rpx py-24rpx text-30rpx text-[#333] font-semibold">
+                工单状态分布
+              </view>
+              <view class="p-24rpx">
+                <YdChart
+                  :option="workOrderChartOption"
+                  :empty="workOrderStatus.length === 0"
+                  height="520rpx"
+                />
+              </view>
+            </view>
+          </view>
+
+          <!-- 待办异常 -->
+          <view v-else-if="activeTab === MES_HOME_TAB.ALERT" class="mt-24rpx">
+            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
+              <view class="border-b border-b-[#f0f0f0] px-28rpx py-24rpx text-30rpx text-[#333] font-semibold">
+                待办与异常
+              </view>
+              <view class="px-24rpx py-12rpx">
+                <view
+                  v-for="item in alertItems"
+                  :key="item.key"
+                  class="flex items-center gap-20rpx py-24rpx"
+                  @click="handleNavigate(item.url)"
+                >
+                  <view
+                    class="h-72rpx w-72rpx flex shrink-0 items-center justify-center rounded-12rpx"
+                    :style="{ background: item.bgColor }"
+                  >
+                    <wd-icon :name="item.icon" size="38rpx" :color="item.color" />
+                  </view>
+                  <view class="min-w-0 flex-1">
+                    <view class="text-28rpx text-[#333] font-medium">
+                      {{ item.label }}
+                    </view>
+                    <view class="line-clamp-1 mt-6rpx text-24rpx text-[#999]">
+                      {{ item.desc }}
+                    </view>
+                  </view>
+                  <view v-if="item.count > 0" class="min-w-36rpx rounded-999rpx bg-[#f56c6c] px-10rpx py-2rpx text-center text-22rpx text-white">
+                    {{ item.count }}
+                  </view>
+                </view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 快捷入口 -->
+          <view v-else class="mt-24rpx">
+            <view class="overflow-hidden border border-[#e5e7eb] rounded-8rpx bg-white shadow-sm">
+              <view class="border-b border-b-[#f0f0f0] px-28rpx py-24rpx text-30rpx text-[#333] font-semibold">
+                快捷入口
+              </view>
+              <view v-if="accessibleShortcuts.length > 0" class="mes-shortcut-grid p-32rpx">
+                <view
+                  v-for="item in accessibleShortcuts"
+                  :key="item.key"
+                  class="min-h-150rpx flex flex-col items-center justify-center rounded-8rpx"
+                  @click="handleNavigate(item.url)"
+                >
+                  <view
+                    class="h-84rpx w-84rpx flex items-center justify-center rounded-14rpx"
+                    :style="{ background: item.color }"
+                  >
+                    <wd-icon :name="item.icon" size="44rpx" color="#fff" />
+                  </view>
+                  <text class="line-clamp-2 mt-16rpx text-center text-25rpx text-[#606266]">{{ item.title }}</text>
+                </view>
+              </view>
+              <view v-else class="px-24rpx py-48rpx text-center text-26rpx text-[#999]">
+                暂无可用入口
+              </view>
+            </view>
+          </view>
+        </template>
+
+        <view v-if="loadError" class="mt-24rpx border border-[#fa8c16] rounded-8rpx bg-[#fff7e6] px-24rpx py-16rpx text-24rpx text-[#fa8c16]">
+          统计数据加载失败，已保留默认值，模块入口仍可继续使用
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .mes-kpi-grid,
