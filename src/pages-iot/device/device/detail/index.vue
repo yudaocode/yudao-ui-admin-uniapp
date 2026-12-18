@@ -38,9 +38,7 @@ const authInfo = ref<IotDeviceAuthInfoRespVO>()
 const authPasswordVisible = ref(false)
 const moreActionVisible = ref(false)
 const isGateway = computed(() => detailData.value?.deviceType === DeviceTypeEnum.GATEWAY)
-const isModbusProduct = computed(() => {
-  return [ProtocolTypeEnum.MODBUS_TCP_CLIENT, ProtocolTypeEnum.MODBUS_TCP_SERVER].includes(productData.value?.protocolType as ProtocolTypeEnum)
-})
+const isModbusProduct = computed(() => [ProtocolTypeEnum.MODBUS_TCP_CLIENT, ProtocolTypeEnum.MODBUS_TCP_SERVER].includes(productData.value?.protocolType as ProtocolTypeEnum))
 const locationText = computed(() => {
   if (detailData.value?.longitude == null || detailData.value?.latitude == null) {
     return ''

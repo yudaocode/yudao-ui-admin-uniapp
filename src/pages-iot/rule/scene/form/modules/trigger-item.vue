@@ -73,7 +73,6 @@ watch(
   { deep: true },
 )
 
-/** 产品变化时加载该产品的设备与物模型 */
 watch(() => triggerData.value.productId, async (productId) => {
   const devices = productId ? await getDeviceListByProductId(productId) : []
   deviceOptions.value = productId ? [IOT_ALL_DEVICE_OPTION, ...devices] : []

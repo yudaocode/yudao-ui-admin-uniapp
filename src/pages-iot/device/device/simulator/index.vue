@@ -57,10 +57,8 @@ const formData = ref<Record<string, string>>({})
 const propertyList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.PROPERTY))
 const eventList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.EVENT))
 const serviceList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.SERVICE))
-const showPropertyPanel = computed(() => {
-  return (tabType.value === 'upstream' && upstreamMethod.value === IotDeviceMessageMethodEnum.PROPERTY_POST.method)
-    || (tabType.value === 'downstream' && downstreamMethod.value === IotDeviceMessageMethodEnum.PROPERTY_SET.method)
-})
+const showPropertyPanel = computed(() => (tabType.value === 'upstream' && upstreamMethod.value === IotDeviceMessageMethodEnum.PROPERTY_POST.method)
+  || (tabType.value === 'downstream' && downstreamMethod.value === IotDeviceMessageMethodEnum.PROPERTY_SET.method))
 const propertySendText = computed(() => tabType.value === 'upstream' ? '发送属性上报' : '发送属性设置') // 属性调试主操作
 const isModbusProduct = computed(() => isModbusProtocol(productData.value?.protocolType))
 const rawSupported = computed(() => isRawPushSupported(productData.value?.protocolType)) // 是否支持透传下发，产品协议未获取到时也禁发

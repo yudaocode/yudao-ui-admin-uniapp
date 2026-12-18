@@ -30,9 +30,7 @@ const toast = useToast()
 const dialog = useDialog()
 const detailData = ref<IotOtaTaskRespVO>()
 const canceling = ref(false)
-const canCancelTask = computed(() => {
-  return detailData.value?.status === IoTOtaTaskStatusEnum.IN_PROGRESS.value && hasAccessByCodes(['iot:ota-task:cancel'])
-}) // 仅进行中任务可取消
+const canCancelTask = computed(() => detailData.value?.status === IoTOtaTaskStatusEnum.IN_PROGRESS.value && hasAccessByCodes(['iot:ota-task:cancel'])) // 仅进行中任务可取消
 
 /** 返回上一页 */
 function handleBack() {

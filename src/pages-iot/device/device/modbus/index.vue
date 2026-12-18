@@ -116,11 +116,9 @@ const pointFormSchema = createFormSchema({
   status: [{ required: true, message: '请选择状态' }],
 })
 
-const propertyOptions = computed(() => {
-  return thingModelList.value
-    .filter(item => item.type === IoTThingModelTypeEnum.PROPERTY)
-    .map(item => ({ id: item.id!, label: `${item.name} (${item.identifier})` }))
-}) // 属性类型物模型选项（下拉用）
+const propertyOptions = computed(() => thingModelList.value
+  .filter(item => item.type === IoTThingModelTypeEnum.PROPERTY)
+  .map(item => ({ id: item.id!, label: `${item.name} (${item.identifier})` }))) // 属性类型物模型选项（下拉用）
 const rawDataTypeColumns = computed(() => ModbusRawDataTypeOptions.map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 数据类型下拉项
 const byteOrderColumns = computed(() => getByteOrderOptions(pointFormData.value.rawDataType).map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 字节序下拉项（随数据类型变化）
 const registerAddressHex = computed(() => {

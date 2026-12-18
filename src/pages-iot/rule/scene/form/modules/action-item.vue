@@ -38,9 +38,7 @@ const writableAccessModes = [
   IoTThingModelAccessModeEnum.READ_WRITE.value,
   IoTThingModelAccessModeEnum.WRITE_ONLY.value,
 ] as string[]
-const writablePropertyList = computed(() => {
-  return propertyList.value.filter(property => property.accessMode && writableAccessModes.includes(property.accessMode))
-})
+const writablePropertyList = computed(() => propertyList.value.filter(property => property.accessMode && writableAccessModes.includes(property.accessMode)))
 const paramsHintList = computed(() => {
   if (isServiceInvoke.value) {
     return (selectedService.value?.inputParams || []).map(normalizeParam)
@@ -107,7 +105,6 @@ watch(
   { deep: true },
 )
 
-/** 产品变化时加载该产品的设备与物模型 */
 watch(() => actionData.value.productId, async (productId) => {
   if (!productId) {
     deviceOptions.value = []

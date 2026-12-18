@@ -5,10 +5,11 @@ import { reactive, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import DataSpecsForm from './data-specs-form.vue'
 import { getDataTypeOptions, IoTDataSpecsDataTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { seedDataSpecs, validateThingModelDataSpecs } from '@/pages-iot/utils'
+
+import DataSpecsForm from './data-specs-form.vue'
 
 const props = defineProps<{ modelValue: any[], direction: string, title: string }>()
 const emit = defineEmits<{ (e: 'update:modelValue', value: any[]): void }>()

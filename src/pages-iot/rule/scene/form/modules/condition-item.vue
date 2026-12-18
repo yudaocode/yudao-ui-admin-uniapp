@@ -81,7 +81,6 @@ watch(
   { deep: true },
 )
 
-/** 产品变化时加载设备和物模型 */
 watch(() => conditionData.value.productId, async (productId) => {
   const devices = productId ? await getDeviceListByProductId(productId) : []
   deviceOptions.value = productId ? [IOT_ALL_DEVICE_OPTION, ...devices] : []
