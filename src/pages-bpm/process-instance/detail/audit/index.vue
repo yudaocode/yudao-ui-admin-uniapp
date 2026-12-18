@@ -8,8 +8,9 @@ import type { BpmTaskRespVO } from '@/api/bpm/task'
 import type { FormCreateApi } from '@/pages-bpm/components/form-create/packages/wot-ui/types'
 import type { FormCreatePreview } from '@/pages-bpm/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getApprovalDetail, getNextApprovalNodes } from '@/api/bpm/process-instance'
 import { approveTask, rejectTask } from '@/api/bpm/task'

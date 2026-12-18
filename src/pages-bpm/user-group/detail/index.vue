@@ -3,9 +3,10 @@
 import type { BpmUserGroupRespVO } from '@/api/bpm/user-group'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteUserGroup, getUserGroup } from '@/api/bpm/user-group'
 import { getSimpleUserList } from '@/api/system/user'

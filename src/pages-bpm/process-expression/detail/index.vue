@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { BpmProcessExpressionRespVO } from '@/api/bpm/process-expression'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteProcessExpression, getProcessExpression } from '@/api/bpm/process-expression'
 import { useAccess } from '@/hooks/useAccess'

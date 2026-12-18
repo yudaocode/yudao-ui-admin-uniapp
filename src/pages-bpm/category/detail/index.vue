@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { BpmCategoryRespVO } from '@/api/bpm/category'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteCategory, getCategory } from '@/api/bpm/category'
 import { useAccess } from '@/hooks/useAccess'

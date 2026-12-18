@@ -4,8 +4,9 @@ import type { BpmCategoryRespVO } from '@/api/bpm/category'
 import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 
 import { onLoad } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleCategoryList } from '@/api/bpm/category'
 import { getProcessDefinitionList } from '@/api/bpm/definition'

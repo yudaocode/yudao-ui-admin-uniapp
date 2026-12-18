@@ -4,8 +4,9 @@ import type { BpmProcessDefinitionRespVO } from '@/api/bpm/definition'
 import type { BpmApprovalDetailActivityNode, BpmProcessInstanceRespVO } from '@/api/bpm/process-instance'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getApprovalDetail } from '@/api/bpm/process-instance'
 import { resubmitTask } from '@/api/bpm/task'

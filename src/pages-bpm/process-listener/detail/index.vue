@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { BpmProcessListenerRespVO } from '@/api/bpm/process-listener'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteProcessListener, getProcessListener } from '@/api/bpm/process-listener'
 import { useAccess } from '@/hooks/useAccess'

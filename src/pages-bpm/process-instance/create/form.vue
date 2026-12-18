@@ -5,8 +5,9 @@ import type { FormCreateApi } from '@/pages-bpm/components/form-create/packages/
 import type { FormCreatePreview } from '@/pages-bpm/utils'
 
 import { onLoad } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getProcessDefinition } from '@/api/bpm/definition'
 import { createProcessInstance, getApprovalDetail, getProcessInstance } from '@/api/bpm/process-instance'
