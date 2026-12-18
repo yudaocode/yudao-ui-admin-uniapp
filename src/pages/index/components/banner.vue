@@ -1,18 +1,3 @@
-<template>
-  <view class="mx-20rpx mt-20rpx overflow-hidden rounded-16rpx bg-white">
-    <wd-swiper
-      :list="banners"
-      autoplay
-      :interval="5000"
-      indicator-position="bottom-right"
-      image-mode="aspectFill"
-      height="300rpx"
-      custom-class="rounded-16rpx overflow-hidden"
-      @click="handleClick"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { staticUrl } from '@/utils/download'
 
@@ -33,3 +18,18 @@ function handleClick({ index }: { index: number }) {
   console.log('点击了第', index + 1, '张 Banner')
 }
 </script>
+
+<template>
+  <view class="mx-20rpx mt-20rpx overflow-hidden rounded-16rpx bg-white">
+    <wd-swiper
+      :list="banners"
+      autoplay
+      :interval="5000"
+      indicator-position="bottom-right"
+      image-mode="aspectFill"
+      height="300rpx"
+      custom-class="rounded-16rpx overflow-hidden"
+      @click="handleClick"
+    />
+  </view>
+</template>

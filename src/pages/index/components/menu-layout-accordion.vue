@@ -1,3 +1,39 @@
+<script lang="ts" setup>
+import type { MenuGroup, MenuItem } from '../index'
+import MenuFavorite from './menu-favorite.vue'
+import MenuGrid from './menu-grid.vue'
+import MenuRecent from './menu-recent.vue'
+
+defineOptions({
+  name: 'MenuLayoutAccordion',
+})
+
+defineProps<{
+  groups: MenuGroup[] // 菜单分组列表
+  favorites: MenuItem[] // 常用菜单列表
+  recents: MenuItem[] // 最近使用菜单列表
+}>()
+
+const openKeys = ref<Record<string, boolean>>({}) // 折叠展开状态
+
+/** 是否仅含一个无名二级分组（直接平铺，无需折叠） */
+function isSimple(group: MenuGroup): boolean {
+  return group.subGroups.length === 1 && !group.subGroups[0].name
+}
+
+/** 某二级分组是否展开（无显式状态时，每组第一个默认展开） */
+function isOpen(groupKey: string, subKey: string, index: number): boolean {
+  const value = openKeys.value[`${groupKey}/${subKey}`]
+  return value ?? index === 0
+}
+
+/** 切换某二级分组的展开状态 */
+function toggle(groupKey: string, subKey: string, index: number) {
+  const fullKey = `${groupKey}/${subKey}`
+  openKeys.value = { ...openKeys.value, [fullKey]: !isOpen(groupKey, subKey, index) }
+}
+</script>
+
 <template>
   <scroll-view class="h-full min-h-0 flex-1" scroll-y scroll-with-animation>
     <!-- 常用 -->
@@ -35,39 +71,3 @@
     <view class="h-40rpx" />
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import type { MenuGroup, MenuItem } from '../index'
-import MenuFavorite from './menu-favorite.vue'
-import MenuGrid from './menu-grid.vue'
-import MenuRecent from './menu-recent.vue'
-
-defineOptions({
-  name: 'MenuLayoutAccordion',
-})
-
-defineProps<{
-  groups: MenuGroup[] // 菜单分组列表
-  favorites: MenuItem[] // 常用菜单列表
-  recents: MenuItem[] // 最近使用菜单列表
-}>()
-
-const openKeys = ref<Record<string, boolean>>({}) // 折叠展开状态
-
-/** 是否仅含一个无名二级分组（直接平铺，无需折叠） */
-function isSimple(group: MenuGroup): boolean {
-  return group.subGroups.length === 1 && !group.subGroups[0].name
-}
-
-/** 某二级分组是否展开（无显式状态时，每组第一个默认展开） */
-function isOpen(groupKey: string, subKey: string, index: number): boolean {
-  const value = openKeys.value[`${groupKey}/${subKey}`]
-  return value ?? index === 0
-}
-
-/** 切换某二级分组的展开状态 */
-function toggle(groupKey: string, subKey: string, index: number) {
-  const fullKey = `${groupKey}/${subKey}`
-  openKeys.value = { ...openKeys.value, [fullKey]: !isOpen(groupKey, subKey, index) }
-}
-</script>

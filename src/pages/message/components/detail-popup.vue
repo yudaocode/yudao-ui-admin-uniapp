@@ -1,3 +1,27 @@
+<script lang="ts" setup>
+import type { NotifyMessageRespVO } from '@/api/system/notify/message'
+import { ref } from 'vue'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const visible = ref(false)
+const detailData = ref<NotifyMessageRespVO>()
+
+/** 打开弹窗 */
+function open(data: NotifyMessageRespVO) {
+  detailData.value = data
+  visible.value = true
+}
+
+/** 关闭弹窗 */
+function close() {
+  visible.value = false
+}
+
+defineExpose({ open, close })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -56,27 +80,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { NotifyMessageRespVO } from '@/api/system/notify/message'
-import { ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const visible = ref(false)
-const detailData = ref<NotifyMessageRespVO>()
-
-/** 打开弹窗 */
-function open(data: NotifyMessageRespVO) {
-  detailData.value = data
-  visible.value = true
-}
-
-/** 关闭弹窗 */
-function close() {
-  visible.value = false
-}
-
-defineExpose({ open, close })
-</script>

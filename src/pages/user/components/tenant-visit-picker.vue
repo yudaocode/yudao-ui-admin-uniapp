@@ -1,30 +1,9 @@
-<template>
-  <view v-if="$slots.default" @click="open">
-    <slot :value="displayValue" />
-  </view>
-
-  <wd-select-picker
-    ref="pickerRef"
-    :model-value="pickerValue"
-    title="切换租户"
-    :columns="tenantOptions"
-    :loading="loading"
-    value-key="id"
-    label-key="displayName"
-    type="radio"
-    filterable
-    root-portal
-    :z-index="1100"
-    :scroll-into-view="false"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { TenantRespVO } from '@/api/system/tenant'
+
+import { parseId } from '@/utils/id'
+
 import { computed, onMounted, ref } from 'vue'
 import { getTenantSimpleList } from '@/api/login'
 import { useUserStore } from '@/store/user'
@@ -65,9 +44,7 @@ function open() {
 
 /** 确认租户选择 */
 function handleConfirm({ value }: { value: number | string }) {
-  if (loading.value) {
-    return
-  }
+  if (loading.value) return
   const tenant = tenantList.value.find(item => item.id === parseId(value))
   if (tenant) {
     emit('confirm', tenant)
@@ -76,9 +53,7 @@ function handleConfirm({ value }: { value: number | string }) {
 
 /** 加载租户选项 */
 async function loadTenantOptions() {
-  if (loading.value) {
-    return
-  }
+  if (loading.value) return
   loading.value = true
   try {
     tenantList.value = await getTenantSimpleList()
@@ -92,3 +67,25 @@ async function loadTenantOptions() {
 /** 初始化租户选项 */
 onMounted(loadTenantOptions)
 </script>
+
+<template>
+  <view v-if="$slots.default" @click="open">
+    <slot :value="displayValue" />
+  </view>
+
+  <wd-select-picker
+    ref="pickerRef"
+    :model-value="pickerValue"
+    title="切换租户"
+    :columns="tenantOptions"
+    :loading="loading"
+    value-key="id"
+    label-key="displayName"
+    type="radio"
+    filterable
+    root-portal
+    :z-index="1100"
+    :scroll-into-view="false"
+    @confirm="handleConfirm"
+  />
+</template>

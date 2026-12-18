@@ -1,85 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="通讯录"
-      placeholder safe-area-inset-top fixed
-    />
-
-    <!-- 面包屑导航 -->
-    <Breadcrumb ref="breadcrumbRef" v-model="currentDeptId" />
-
-    <!-- 通讯录列表 -->
-    <view class="p-24rpx">
-      <!-- 部门列表 -->
-      <view
-        v-for="item in currentDeptList"
-        :key="`dept-${item.id}`"
-        class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-        @click="handleEnterDept(item)"
-      >
-        <view class="flex items-center p-24rpx">
-          <view class="mr-16rpx h-80rpx w-80rpx flex items-center justify-center rounded-8rpx bg-[#1890ff]">
-            <wd-icon name="folder" size="32px" color="#fff" />
-          </view>
-          <view class="flex-1">
-            <view class="text-28rpx text-[#333] font-medium">
-              {{ item.name }}
-            </view>
-            <view v-if="item.children && item.children.length > 0" class="mt-8rpx text-24rpx text-[#999]">
-              {{ item.children.length }} 个子部门
-            </view>
-          </view>
-          <wd-icon name="arrow-right" size="16px" color="#999" />
-        </view>
-      </view>
-
-      <!-- 用户列表 -->
-      <view v-if="currentDeptList.length > 0 && currentUserList.length > 0" class="my-24rpx flex items-center">
-        <view class="h-1rpx flex-1 bg-[#ddd]" />
-        <text class="mx-16rpx text-24rpx text-[#999]">部门成员</text>
-        <view class="h-1rpx flex-1 bg-[#ddd]" />
-      </view>
-      <view
-        v-for="item in currentUserList"
-        :key="`user-${item.id}`"
-        class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-        @click="handleUserClick(item)"
-      >
-        <view class="flex items-center p-24rpx">
-          <view v-if="item.avatar" class="mr-16rpx shrink-0">
-            <wd-img :src="item.avatar" width="80rpx" height="80rpx" mode="aspectFill" round />
-          </view>
-          <view
-            v-else
-            class="mr-16rpx h-80rpx w-80rpx flex items-center justify-center rounded-full bg-[#1890ff] text-32rpx text-white"
-          >
-            {{ item.nickname?.charAt(0) }}
-          </view>
-          <view class="flex-1">
-            <view class="text-28rpx text-[#333] font-medium">
-              {{ item.nickname }}
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 空状态 -->
-      <view v-if="!loading && currentDeptList.length === 0 && currentUserList.length === 0" class="py-100rpx text-center">
-        <wd-empty icon="content" tip="暂无数据" />
-      </view>
-    </view>
-
-    <!-- 联系方式菜单 -->
-    <wd-action-sheet
-      v-model="contactActionVisible"
-      :actions="contactActions"
-      :title="contactUser?.nickname"
-      @select="handleContactAction"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserRespVO, UserSimpleRespVO } from '@/api/system/user'
@@ -178,3 +96,85 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="通讯录"
+      placeholder safe-area-inset-top fixed
+    />
+
+    <!-- 面包屑导航 -->
+    <Breadcrumb ref="breadcrumbRef" v-model="currentDeptId" />
+
+    <!-- 通讯录列表 -->
+    <view class="p-24rpx">
+      <!-- 部门列表 -->
+      <view
+        v-for="item in currentDeptList"
+        :key="`dept-${item.id}`"
+        class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+        @click="handleEnterDept(item)"
+      >
+        <view class="flex items-center p-24rpx">
+          <view class="mr-16rpx h-80rpx w-80rpx flex items-center justify-center rounded-8rpx bg-[#1890ff]">
+            <wd-icon name="folder" size="32px" color="#fff" />
+          </view>
+          <view class="flex-1">
+            <view class="text-28rpx text-[#333] font-medium">
+              {{ item.name }}
+            </view>
+            <view v-if="item.children && item.children.length > 0" class="mt-8rpx text-24rpx text-[#999]">
+              {{ item.children.length }} 个子部门
+            </view>
+          </view>
+          <wd-icon name="arrow-right" size="16px" color="#999" />
+        </view>
+      </view>
+
+      <!-- 用户列表 -->
+      <view v-if="currentDeptList.length > 0 && currentUserList.length > 0" class="my-24rpx flex items-center">
+        <view class="h-1rpx flex-1 bg-[#ddd]" />
+        <text class="mx-16rpx text-24rpx text-[#999]">部门成员</text>
+        <view class="h-1rpx flex-1 bg-[#ddd]" />
+      </view>
+      <view
+        v-for="item in currentUserList"
+        :key="`user-${item.id}`"
+        class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+        @click="handleUserClick(item)"
+      >
+        <view class="flex items-center p-24rpx">
+          <view v-if="item.avatar" class="mr-16rpx shrink-0">
+            <wd-img :src="item.avatar" width="80rpx" height="80rpx" mode="aspectFill" round />
+          </view>
+          <view
+            v-else
+            class="mr-16rpx h-80rpx w-80rpx flex items-center justify-center rounded-full bg-[#1890ff] text-32rpx text-white"
+          >
+            {{ item.nickname?.charAt(0) }}
+          </view>
+          <view class="flex-1">
+            <view class="text-28rpx text-[#333] font-medium">
+              {{ item.nickname }}
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view v-if="!loading && currentDeptList.length === 0 && currentUserList.length === 0" class="py-100rpx text-center">
+        <wd-empty icon="content" tip="暂无数据" />
+      </view>
+    </view>
+
+    <!-- 联系方式菜单 -->
+    <wd-action-sheet
+      v-model="contactActionVisible"
+      :actions="contactActions"
+      :title="contactUser?.nickname"
+      @select="handleContactAction"
+    />
+  </view>
+</template>

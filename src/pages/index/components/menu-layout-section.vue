@@ -1,3 +1,20 @@
+<script lang="ts" setup>
+import type { MenuGroup, MenuItem } from '../index'
+import MenuFavorite from './menu-favorite.vue'
+import MenuGrid from './menu-grid.vue'
+import MenuRecent from './menu-recent.vue'
+
+defineOptions({
+  name: 'MenuLayoutSection',
+})
+
+defineProps<{
+  groups: MenuGroup[] // 菜单分组列表
+  favorites: MenuItem[] // 常用菜单列表
+  recents: MenuItem[] // 最近使用菜单列表
+}>()
+</script>
+
 <template>
   <scroll-view class="h-full min-h-0 flex-1" scroll-y scroll-with-animation>
     <!-- 常用 -->
@@ -24,20 +41,3 @@
     <view class="h-40rpx" />
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import type { MenuGroup, MenuItem } from '../index'
-import MenuFavorite from './menu-favorite.vue'
-import MenuGrid from './menu-grid.vue'
-import MenuRecent from './menu-recent.vue'
-
-defineOptions({
-  name: 'MenuLayoutSection',
-})
-
-defineProps<{
-  groups: MenuGroup[] // 菜单分组列表
-  favorites: MenuItem[] // 常用菜单列表
-  recents: MenuItem[] // 最近使用菜单列表
-}>()
-</script>

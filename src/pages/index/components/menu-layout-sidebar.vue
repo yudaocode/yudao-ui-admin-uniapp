@@ -1,3 +1,50 @@
+<script lang="ts" setup>
+import type { MenuGroup, MenuItem } from '../index'
+import { FAVORITE_TAB_KEY } from '../index'
+import MenuFavorite from './menu-favorite.vue'
+import MenuGrid from './menu-grid.vue'
+import MenuRecent from './menu-recent.vue'
+
+defineOptions({
+  name: 'MenuLayoutSidebar',
+})
+
+const props = defineProps<{
+  groups: MenuGroup[] // 菜单分组列表
+  favorites: MenuItem[] // 常用菜单列表
+  recents: MenuItem[] // 最近使用菜单列表
+}>()
+
+// 有常用/最近时默认进入快捷区，否则首个分组
+const hasQuickMenus = props.favorites.length > 0 || props.recents.length > 0
+const active = ref<string>(hasQuickMenus ? FAVORITE_TAB_KEY : '')
+
+const topAnchor = ref('') // 切换模块时右侧内容区回到顶部的锚点
+watch(() => active.value, () => {
+  topAnchor.value = ''
+  nextTick(() => {
+    topAnchor.value = 'pane-top'
+  })
+})
+
+/** 当前选中的分组（active 为空时回退到首个分组） */
+const activeGroup = computed<MenuGroup | null>(() => {
+  if (active.value === FAVORITE_TAB_KEY) return null
+  return props.groups.find(group => group.key === active.value) || props.groups[0] || null
+})
+
+/** 判断分组是否选中（兼容 active 为空时的首个分组高亮） */
+function isActiveGroup(group: MenuGroup): boolean {
+  if (active.value === FAVORITE_TAB_KEY) {
+    return false
+  }
+  if (active.value === '') {
+    return props.groups[0]?.key === group.key
+  }
+  return active.value === group.key
+}
+</script>
+
 <template>
   <view class="h-full min-h-0 flex flex-1 overflow-hidden bg-white">
     <!-- 左侧模块栏 -->
@@ -49,52 +96,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MenuGroup, MenuItem } from '../index'
-import { FAVORITE_TAB_KEY } from '../index'
-import MenuFavorite from './menu-favorite.vue'
-import MenuGrid from './menu-grid.vue'
-import MenuRecent from './menu-recent.vue'
-
-defineOptions({
-  name: 'MenuLayoutSidebar',
-})
-
-const props = defineProps<{
-  groups: MenuGroup[] // 菜单分组列表
-  favorites: MenuItem[] // 常用菜单列表
-  recents: MenuItem[] // 最近使用菜单列表
-}>()
-
-// 有常用/最近时默认进入快捷区，否则首个分组
-const hasQuickMenus = props.favorites.length > 0 || props.recents.length > 0
-const active = ref<string>(hasQuickMenus ? FAVORITE_TAB_KEY : '')
-
-const topAnchor = ref('') // 切换模块时右侧内容区回到顶部的锚点
-watch(() => active.value, () => {
-  topAnchor.value = ''
-  nextTick(() => {
-    topAnchor.value = 'pane-top'
-  })
-})
-
-/** 当前选中的分组（active 为空时回退到首个分组） */
-const activeGroup = computed<MenuGroup | null>(() => {
-  if (active.value === FAVORITE_TAB_KEY) {
-    return null
-  }
-  return props.groups.find(group => group.key === active.value) || props.groups[0] || null
-})
-
-/** 判断分组是否选中（兼容 active 为空时的首个分组高亮） */
-function isActiveGroup(group: MenuGroup): boolean {
-  if (active.value === FAVORITE_TAB_KEY) {
-    return false
-  }
-  if (active.value === '') {
-    return props.groups[0]?.key === group.key
-  }
-  return active.value === group.key
-}
-</script>

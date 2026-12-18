@@ -1,30 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar title="工作台" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="pl-4rpx" @click="gotoSearch">
-          <wd-icon name="search-line" size="40rpx" color="#333" />
-        </view>
-      </template>
-      <!-- #ifndef H5 -->
-      <template #right>
-        <view class="pr-4rpx" @click="handleScan">
-          <wd-icon name="scan" size="40rpx" color="#333" />
-        </view>
-      </template>
-      <!-- #endif -->
-    </wd-navbar>
-
-    <!-- 用户信息头部 -->
-    <UserHeader />
-    <!-- Banner 轮播图 -->
-    <HomeBanner />
-    <!-- 菜单区域（占满剩余高度，内部独立滚动），对应 https://t.zsxq.com/RMwwV -->
-    <MenuSection class="min-h-0 flex-1" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import HomeBanner from './components/banner.vue'
 import MenuSection from './components/menu-section.vue'
@@ -70,3 +43,30 @@ function gotoSearch() {
   })
 }
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="工作台" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="pl-4rpx" @click="gotoSearch">
+          <wd-icon name="search-line" size="40rpx" color="#333" />
+        </view>
+      </template>
+      <!-- #ifndef H5 -->
+      <template #right>
+        <view class="pr-4rpx" @click="handleScan">
+          <wd-icon name="scan" size="40rpx" color="#333" />
+        </view>
+      </template>
+      <!-- #endif -->
+    </wd-navbar>
+
+    <!-- 用户信息头部 -->
+    <UserHeader />
+    <!-- Banner 轮播图 -->
+    <HomeBanner />
+    <!-- 菜单区域（占满剩余高度，内部独立滚动），对应 https://t.zsxq.com/RMwwV -->
+    <MenuSection class="min-h-0 flex-1" />
+  </view>
+</template>

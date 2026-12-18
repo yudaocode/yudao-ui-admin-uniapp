@@ -85,9 +85,7 @@ function resolveItem(item: MenuItem): MenuItem {
 /** 判断菜单是否有访问权限 */
 function hasMenuAccess(item: MenuItem, hasAccessByCodes: (codes: string[]) => boolean) {
   // 只有 permission 和 permissions 都没写才算未配置；显式的 []、空串交给权限判断，按无权限处理
-  if (item.permission === undefined && item.permissions === undefined) {
-    return true
-  }
+  if (item.permission === undefined && item.permissions === undefined) return true
   const permissions = [
     item.permission,
     ...(item.permissions || []),
@@ -105,9 +103,7 @@ export function getMenuGroups(): MenuGroup[] {
   const { hasAccessByCodes } = useAccess()
   const result: MenuGroup[] = []
   for (const group of groupsData) {
-    if (group.visible === false) {
-      continue
-    }
+    if (group.visible === false) continue
     const subGroups: MenuSubGroup[] = []
     for (const sub of group.subGroups) {
       if (sub.visible === false) {
@@ -121,9 +117,7 @@ export function getMenuGroups(): MenuGroup[] {
         subGroups.push({ key: sub.key, name: sub.name, menus })
       }
     }
-    if (subGroups.length === 0) {
-      continue
-    }
+    if (subGroups.length === 0) continue
     result.push({
       key: group.key,
       name: group.name,

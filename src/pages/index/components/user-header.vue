@@ -1,21 +1,3 @@
-<template>
-  <view class="mx-20rpx mt-20rpx overflow-hidden rounded-16rpx bg-white">
-    <view class="flex items-center p-24rpx">
-      <view class="avatar-wrapper mr-20rpx">
-        <wd-img :src="userInfo.avatar" width="100rpx" height="100rpx" mode="aspectFill" round />
-      </view>
-      <view class="flex-1">
-        <view class="text-32rpx text-#333 font-500">
-          {{ greeting }}，{{ userInfo.nickname || userInfo.username }}
-        </view>
-        <view class="mt-8rpx text-26rpx text-#999">
-          {{ description }}
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '@/store'
@@ -63,6 +45,24 @@ const description = computed(() => {
   }
 })
 </script>
+
+<template>
+  <view class="mx-20rpx mt-20rpx overflow-hidden rounded-16rpx bg-white">
+    <view class="flex items-center p-24rpx">
+      <view class="avatar-wrapper mr-20rpx">
+        <wd-img :src="userInfo.avatar" width="100rpx" height="100rpx" mode="aspectFill" round />
+      </view>
+      <view class="flex-1">
+        <view class="text-32rpx text-#333 font-500">
+          {{ greeting }}，{{ userInfo.nickname || userInfo.username }}
+        </view>
+        <view class="mt-8rpx text-26rpx text-#999">
+          {{ description }}
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .avatar-wrapper {
