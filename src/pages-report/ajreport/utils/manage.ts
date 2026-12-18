@@ -119,7 +119,9 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
 
   /** 删除：后端同时撤销分享；处理中忽略重复触发，避免重复弹确认框 */
   async function handleDelete(row: AjReportRespVO) {
-    if (deleting) return
+    if (deleting) {
+      return
+    }
     deleting = true
     try {
       try {

@@ -36,7 +36,9 @@ export function buildPrintUrl(page: 'viewer' | 'designer', id: number): string {
 
 /** 数据报表设计器地址：按类型、报表编码打开；只接受 Excel、Word、PDF */
 export function buildDocumentDesignerUrl(reportType: string, reportCode: string): string {
-  if (!AJ_DOCUMENT_TYPES.includes(reportType)) return ''
+  if (!AJ_DOCUMENT_TYPES.includes(reportType)) {
+    return ''
+  }
   return buildAdminUrl(`/report/aj/document/${reportType}/designer`, `reportCode=${encodeURIComponent(reportCode)}`)
 }
 

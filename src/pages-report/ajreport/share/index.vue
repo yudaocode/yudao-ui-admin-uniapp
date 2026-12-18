@@ -107,7 +107,9 @@ function openActions(item: AjShareRespVO) {
 async function handleAction({ item }: { item: { value: string } }) {
   const action = item.value
   const row = actionItem.value
-  if (!action || !row?.id || acting) return
+  if (!action || !row?.id || acting) {
+    return
+  }
   acting = true
   try {
     if (action === 'delete') {

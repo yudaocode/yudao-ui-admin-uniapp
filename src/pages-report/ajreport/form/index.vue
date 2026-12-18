@@ -83,9 +83,13 @@ function handleBack() {
 
 /** 加载详情：带回版本号、可见范围 */
 async function getDetail() {
-  if (props.id == null || !domain.value) return
+  if (props.id == null || !domain.value) {
+    return
+  }
   const id = parseId(props.id)
-  if (!id) return handleBack()
+  if (!id) {
+    return handleBack()
+  }
   detailLoading.value = true
   try {
     const detail = await API[domain.value].get(id)
@@ -112,7 +116,9 @@ async function loadRoles() {
 /** 提交表单：修改时带详情的 version，版本冲突由后端拒绝 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid || !domain.value) return
+  if (!valid || !domain.value) {
+    return
+  }
   formLoading.value = true
   try {
     const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED

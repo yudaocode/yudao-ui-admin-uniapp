@@ -44,7 +44,9 @@ const configFields = computed(() => {
     secret: field.inputType === AJ_DATA_SOURCE_INPUT_TYPE.PASSWORD,
   }))
   for (const [name, value] of Object.entries(config)) {
-    if (known.has(name)) continue
+    if (known.has(name)) {
+      continue
+    }
     if (name === 'auth') { // 第三方鉴权：只显示是否开启，请求头、请求体放凭据，服务端已置空
       list.push({ name, label: '第三方鉴权', value: value?.enabled ? '已开启（凭据不回显）' : '未开启', secret: true })
       continue
@@ -56,7 +58,9 @@ const configFields = computed(() => {
 
 /** 配置值转成显示文本 */
 function toText(value: any) {
-  if (value == null || value === '') return ''
+  if (value == null || value === '') {
+    return ''
+  }
   return typeof value === 'object' ? JSON.stringify(value) : String(value)
 }
 
@@ -68,7 +72,9 @@ function handleBack() {
 /** 加载数据源详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const [detail, typeList] = await Promise.all([getDataSource(id), getDataSourceTypeList()])
@@ -87,7 +93,9 @@ async function getDetail() {
 /** 删除数据源 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: `是否确认删除数据源「${detailData.value!.name}」？` })
   } catch {

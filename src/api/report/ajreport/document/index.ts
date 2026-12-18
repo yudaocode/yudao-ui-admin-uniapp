@@ -97,7 +97,9 @@ async function postDocumentFile(url: string, data: AjDocumentPreviewReqVO, ext: 
   try {
     return await requestFile(url, data, ext)
   } catch (error) {
-    if (!(error instanceof AjFileError) || error.code !== 401) throw error
+    if (!(error instanceof AjFileError) || error.code !== 401) {
+      throw error
+    }
     // 复用全局 http 的 401 处理：能刷新令牌时刷新，否则清理登录态并跳登录页
     await http.get<AjReportRespVO>('/report/aj/report/get-by-code', { code: data.reportCode })
     return await requestFile(url, data, ext)
@@ -220,7 +222,9 @@ function removeAppFile(filePath: string) {
 
 /** 读取响应头：不同端大小写不一致 */
 function getHeader(header: Record<string, any> | undefined, name: string): string {
-  if (!header) return ''
+  if (!header) {
+    return ''
+  }
   const key = Object.keys(header).find(item => item.toLowerCase() === name)
   return key ? String(header[key]) : ''
 }
@@ -229,7 +233,9 @@ function getHeader(header: Record<string, any> | undefined, name: string): strin
 function parseFileName(contentDisposition: string): string {
   const match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i) || contentDisposition.match(/filename="?([^";]+)"?/i)
   const value = match?.[1]?.trim()
-  if (!value) return ''
+  if (!value) {
+    return ''
+  }
   try {
     return decodeURIComponent(value)
   } catch {

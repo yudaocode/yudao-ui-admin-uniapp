@@ -71,9 +71,13 @@ function handleBack() {
 
 /** 加载详情：带回版本号 */
 async function getDetail() {
-  if (props.id == null) return
+  if (props.id == null) {
+    return
+  }
   const id = parseId(props.id)
-  if (!id) return handleBack()
+  if (!id) {
+    return handleBack()
+  }
   detailLoading.value = true
   try {
     const detail = await getPrint(id)
@@ -91,7 +95,9 @@ async function getDetail() {
 /** 提交表单：新增带空白版式；修改只提交基本信息和 version，版本冲突由后端拒绝 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     const { id, code, name, remark, version } = formData.value
