@@ -121,7 +121,9 @@ export const useRtcStore = defineStore('imRtc', () => {
 
   /** 被叫显示来电 */
   function showIncoming(payload: ImRtcCallNotification) {
-    if (isActive.value) return
+    if (isActive.value) {
+      return
+    }
     clearLeftUsers(payload.room)
     incomingPayload.value = payload
     stage.value = ImRtcCallStage.INCOMING
@@ -160,10 +162,14 @@ export const useRtcStore = defineStore('imRtc', () => {
 
   /** 追加被邀请人 */
   function appendInvitees(userIds: number[]) {
-    if (!call.value || userIds.length === 0) return
+    if (!call.value || userIds.length === 0) {
+      return
+    }
     const existing = call.value.inviteeIds || []
     const merged = Array.from(new Set([...existing, ...userIds]))
-    if (merged.length === existing.length) return
+    if (merged.length === existing.length) {
+      return
+    }
     call.value = { ...call.value, inviteeIds: merged }
     syncGroupActiveCall(call.value)
   }
@@ -178,7 +184,9 @@ export const useRtcStore = defineStore('imRtc', () => {
     joinedUserIds?: number[]
     inviteeIds?: number[]
   }) {
-    if (input.conversationType !== ImConversationType.GROUP || !input.groupId) return
+    if (input.conversationType !== ImConversationType.GROUP || !input.groupId) {
+      return
+    }
     setGroupCall({
       room: input.room,
       groupId: input.groupId,
@@ -191,13 +199,17 @@ export const useRtcStore = defineStore('imRtc', () => {
 
   /** 写入群活跃通话 */
   function setGroupCall(payload: ImRtcGroupCallRespVO) {
-    if (!payload.groupId) return
+    if (!payload.groupId) {
+      return
+    }
     useGroupStore().markGroupActiveCallLoaded(payload.groupId)
     const existing = groupActiveCalls.value.get(payload.groupId)
     if (existing?.room && existing.room !== payload.room) {
       clearLeftUsers(existing.room)
     }
-    if (existing && isSameGroupCall(existing, payload)) return
+    if (existing && isSameGroupCall(existing, payload)) {
+      return
+    }
     const next = new Map(groupActiveCalls.value)
     next.set(payload.groupId, payload)
     groupActiveCalls.value = next
@@ -225,9 +237,13 @@ export const useRtcStore = defineStore('imRtc', () => {
 
   /** 移除已结束的群通话 */
   function removeGroupCall(groupId: number, room?: string) {
-    if (!groupId) return
+    if (!groupId) {
+      return
+    }
     const existing = groupActiveCalls.value.get(groupId)
-    if (room && existing && existing.room !== room) return
+    if (room && existing && existing.room !== room) {
+      return
+    }
     const targetRoom = room || existing?.room
     if (targetRoom) {
       clearLeftUsers(targetRoom)
@@ -243,9 +259,13 @@ export const useRtcStore = defineStore('imRtc', () => {
 
   /** 标记指定房间的参与者已退出或拒绝 */
   function markUserLeft(room: string, userId: number) {
-    if (!room || !userId) return
+    if (!room || !userId) {
+      return
+    }
     const userIds = leftUserIdsByRoom.value.get(room) || new Set<number>()
-    if (userIds.has(userId)) return
+    if (userIds.has(userId)) {
+      return
+    }
     const next = new Map(leftUserIdsByRoom.value)
     next.set(room, new Set([...Array.from(userIds), userId]))
     leftUserIdsByRoom.value = next
@@ -254,7 +274,9 @@ export const useRtcStore = defineStore('imRtc', () => {
   /** 恢复指定房间重新加入的参与者 */
   function restoreUser(room: string, userId: number) {
     const userIds = leftUserIdsByRoom.value.get(room)
-    if (!room || !userId || !userIds?.has(userId)) return
+    if (!room || !userId || !userIds?.has(userId)) {
+      return
+    }
     const next = new Map(leftUserIdsByRoom.value)
     const remaining = new Set([...Array.from(userIds)].filter(id => id !== userId))
     if (remaining.size > 0) {
@@ -271,7 +293,9 @@ export const useRtcStore = defineStore('imRtc', () => {
       leftUserIdsByRoom.value = new Map()
       return
     }
-    if (!leftUserIdsByRoom.value.has(room)) return
+    if (!leftUserIdsByRoom.value.has(room)) {
+      return
+    }
     const next = new Map(leftUserIdsByRoom.value)
     next.delete(room)
     leftUserIdsByRoom.value = next
@@ -285,7 +309,9 @@ export const useRtcStore = defineStore('imRtc', () => {
   /** 应用参与者加入通知 */
   function applyParticipantConnected(payload: ImRtcParticipantConnectedNotification) {
     restoreUser(payload.room, payload.userId)
-    if (payload.conversationType !== ImConversationType.GROUP || !payload.groupId) return
+    if (payload.conversationType !== ImConversationType.GROUP || !payload.groupId) {
+      return
+    }
     const existing = groupActiveCalls.value.get(payload.groupId)
     if (!existing) {
       setGroupCall({
@@ -298,7 +324,9 @@ export const useRtcStore = defineStore('imRtc', () => {
       })
       return
     }
-    if (existing.room !== payload.room || existing.joinedUserIds?.includes(payload.userId)) return
+    if (existing.room !== payload.room || existing.joinedUserIds?.includes(payload.userId)) {
+      return
+    }
     setGroupCall({
       ...existing,
       joinedUserIds: [...(existing.joinedUserIds || []), payload.userId],
@@ -317,7 +345,9 @@ export const useRtcStore = defineStore('imRtc', () => {
   function applyParticipantRejected(
     payload: Pick<ImRtcCallNotification, 'room' | 'conversationType' | 'groupId' | 'operatorUserId'>,
   ) {
-    if (!payload.operatorUserId) return
+    if (!payload.operatorUserId) {
+      return
+    }
     markUserLeft(payload.room, payload.operatorUserId)
     if (payload.conversationType === ImConversationType.GROUP && payload.groupId) {
       dropFromGroupActiveCall(payload.groupId, payload.room, payload.operatorUserId)
@@ -334,7 +364,9 @@ export const useRtcStore = defineStore('imRtc', () => {
   /** 从群活跃通话中移除参与者 */
   function dropFromGroupActiveCall(groupId: number, room: string, userId: number) {
     const existing = groupActiveCalls.value.get(groupId)
-    if (!existing || existing.room !== room) return
+    if (!existing || existing.room !== room) {
+      return
+    }
     const joinedUserIds = (existing.joinedUserIds || []).filter(id => id !== userId)
     const inviteeIds = (existing.inviteeIds || []).filter(id => id !== userId)
     if (joinedUserIds.length === existing.joinedUserIds?.length

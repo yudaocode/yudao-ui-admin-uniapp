@@ -32,7 +32,9 @@ async function handleConfirm(memberUserIds: number[]) {
     toast.show('请选择邀请成员')
     return
   }
-  if (!props.groupId || submitting.value) return
+  if (!props.groupId || submitting.value) {
+    return
+  }
   submitting.value = true
   try {
     await inviteGroupMember({ groupId: props.groupId, memberUserIds })

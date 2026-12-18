@@ -1,3 +1,9 @@
+import type { ConversationDO, QuoteMessage } from '@/pages-im/utils'
+import type { ImGroupMessageRespVO } from '@/api/im/message/group'
+import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
+import type { Ref } from 'vue'
+import type { Message } from '../types'
+
 import {
   generateClientMessageId,
   getClientConversationId,
@@ -11,11 +17,6 @@ import {
   withQuotePayload,
 } from '@/pages-im/utils'
 import { ImConversationType, ImMessageReceiptStatus, ImMessageStatus } from '@/utils/constants'
-import type { ConversationDO, QuoteMessage } from '@/pages-im/utils'
-import type { ImGroupMessageRespVO } from '@/api/im/message/group'
-import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
-import type { Ref } from 'vue'
-import type { Message } from '../types'
 import { readChannelMessages } from '@/api/im/message/channel'
 import {
   readGroupMessages,

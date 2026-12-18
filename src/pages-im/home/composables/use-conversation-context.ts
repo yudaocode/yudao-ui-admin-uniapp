@@ -106,7 +106,9 @@ export function useConversationContext(options: {
 
   /** 加载私聊好友关系 */
   async function refreshFriend() {
-    if (options.conversationType.value !== ImConversationType.PRIVATE) return
+    if (options.conversationType.value !== ImConversationType.PRIVATE) {
+      return
+    }
     const targetId = options.targetId.value
     try {
       const friends = await friendStore.fetchFriendList(false)
@@ -128,7 +130,9 @@ export function useConversationContext(options: {
 
   /** 刷新群成员、群资料和活跃通话 */
   async function refreshGroupMembers() {
-    if (options.conversationType.value !== ImConversationType.GROUP || !options.targetId.value) return
+    if (options.conversationType.value !== ImConversationType.GROUP || !options.targetId.value) {
+      return
+    }
     groupMembersReady.value = false
     const targetId = options.targetId.value
     await groupStore.loadGroupMemberList(targetId)
@@ -158,7 +162,9 @@ export function useConversationContext(options: {
 
   /** 刷新群资料和活跃通话 */
   async function refreshGroup() {
-    if (options.conversationType.value !== ImConversationType.GROUP || !options.targetId.value) return
+    if (options.conversationType.value !== ImConversationType.GROUP || !options.targetId.value) {
+      return
+    }
     const targetId = options.targetId.value
     const [groupDetail, activeCall] = await Promise.all([
       groupStore.fetchGroupInfo(targetId, true),
@@ -176,7 +182,9 @@ export function useConversationContext(options: {
 
   /** 加载频道资料 */
   async function refreshChannel() {
-    if (options.conversationType.value !== ImConversationType.CHANNEL) return
+    if (options.conversationType.value !== ImConversationType.CHANNEL) {
+      return
+    }
     const targetId = options.targetId.value
     await channelStore.fetchChannelList(false)
     const currentChannel = channelStore.getChannel(targetId)
@@ -190,10 +198,14 @@ export function useConversationContext(options: {
 
   /** 激活当前会话 */
   async function activate() {
-    if (!await useImRuntimeStore().ensure()) return
+    if (!await useImRuntimeStore().ensure()) {
+      return
+    }
     const conversationType = options.conversationType.value
     const targetId = options.targetId.value
-    if (!targetId) return
+    if (!targetId) {
+      return
+    }
     conversationStore.setActiveConversation({
       type: conversationType,
       targetId,

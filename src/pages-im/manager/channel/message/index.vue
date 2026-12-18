@@ -82,7 +82,9 @@ function handleDetail(id: number) {
 
 /** 删除频道消息 */
 async function handleDelete(id: number) {
-  if (!hasAccessByCodes(['im:manager:channel-message:delete'])) return
+  if (!hasAccessByCodes(['im:manager:channel-message:delete'])) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

@@ -38,7 +38,9 @@ function handleBack() {
 
 /** 加载敏感词详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getManagerSensitiveWord(parseId(props.id) as number)
@@ -56,7 +58,9 @@ function handleEdit() {
 
 /** 删除敏感词 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

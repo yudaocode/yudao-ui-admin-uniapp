@@ -55,14 +55,18 @@ function canOpenFriendDetail(item: FriendRequest) {
 
 /** 打开申请对端的好友资料 */
 function openFriendDetail(item: FriendRequest) {
-  if (!canOpenFriendDetail(item)) return
+  if (!canOpenFriendDetail(item)) {
+    return
+  }
   const peerUserId = item.fromUserId === userStore.userInfo.userId ? item.toUserId : item.fromUserId
   uni.navigateTo({ url: `/pages-im/home/contact/friend/detail/index?friendUserId=${peerUserId}` })
 }
 
 /** 同意好友申请 */
 async function handleAgree(item: FriendRequest) {
-  if (actingId.value != null || !canHandle(item)) return
+  if (actingId.value != null || !canHandle(item)) {
+    return
+  }
   actingId.value = item.id
   actingAction.value = 'agree'
   try {
@@ -77,7 +81,9 @@ async function handleAgree(item: FriendRequest) {
 
 /** 拒绝好友申请 */
 async function handleRefuse(item: FriendRequest) {
-  if (actingId.value != null || !canHandle(item)) return
+  if (actingId.value != null || !canHandle(item)) {
+    return
+  }
   let handleContent: string | undefined
   try {
     const result = await dialog.prompt({
@@ -89,7 +95,9 @@ async function handleRefuse(item: FriendRequest) {
   } catch {
     return
   }
-  if (actingId.value != null || !canHandle(item)) return
+  if (actingId.value != null || !canHandle(item)) {
+    return
+  }
   actingId.value = item.id
   actingAction.value = 'refuse'
   try {
@@ -109,7 +117,9 @@ function load() {
 
 /** 加载更早的好友申请 */
 function loadMore() {
-  if (loadingMore.value || !hasMore.value) return
+  if (loadingMore.value || !hasMore.value) {
+    return
+  }
   return friendStore.loadMoreFriendRequestList()
 }
 

@@ -1,9 +1,10 @@
-import { compareId } from '@/utils/id'
 // IM 本地数据库：H5 IndexedDB 适配层
 // 仅在 H5 端打包（见 ../db.ts 的条件编译导入）
 
 import type { ImDbClient, MessageDOPageResult } from './client'
 import type { DbStoreName, MessageDO, SettingDO } from './types'
+
+import { compareId } from '@/utils/id'
 import { toRaw } from 'vue'
 import { DB_SCHEMA_VERSION, STORE_SCHEMA } from './types'
 

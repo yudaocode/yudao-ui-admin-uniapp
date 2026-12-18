@@ -184,13 +184,17 @@ function toggleSpeaker() {
 
 /** 接听 */
 async function handleAccept() {
-  if (accepting.value || rejecting.value) return
+  if (accepting.value || rejecting.value) {
+    return
+  }
   const context = {
     room: incomingPayload.value?.room || '',
   }
   accepting.value = true
   try {
-    if (!await accept()) return
+    if (!await accept()) {
+      return
+    }
     const acceptedRoom = call.value?.room || ''
     if (pageLeaving
       || finishTask
@@ -210,7 +214,9 @@ async function handleAccept() {
 
 /** 拒绝 */
 async function handleReject() {
-  if (rejecting.value || accepting.value) return
+  if (rejecting.value || accepting.value) {
+    return
+  }
   rejecting.value = true
   try {
     await finishCall('local')
@@ -256,7 +262,9 @@ function emitEnded() {
 
 /** 统一结束通话；远端结束只释放本地资源，不反向发送信令 */
 function finishCall(source: 'local' | 'remote' | 'page-unload') {
-  if (finishTask) return finishTask
+  if (finishTask) {
+    return finishTask
+  }
   const snapshot = snapshotEndContext()
   if (source !== 'remote' && snapshot.room && snapshot.stage !== ImRtcCallStage.IDLE) {
     localEndContext = snapshot
@@ -297,7 +305,9 @@ async function handleConnectFailed(reason?: RtcConnectFailedReason) {
 
 /** Store 进入空闲：本地结束时是 reset 回声，远端结束时才驱动收尾 */
 function handleRtcEnded() {
-  if (localEndContext) return
+  if (localEndContext) {
+    return
+  }
   void finishCall('remote')
 }
 
@@ -309,7 +319,9 @@ function refreshDuration() {
 /** 触发服务端未应答检查 */
 function checkNoAnswer() {
   const source = call.value ?? incomingPayload.value
-  if (!source?.room || !(source.inviteeIds || []).length) return
+  if (!source?.room || !(source.inviteeIds || []).length) {
+    return
+  }
   void noAnswerCallCheck(source.room).catch(() => undefined)
 }
 

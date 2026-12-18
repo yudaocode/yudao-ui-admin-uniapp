@@ -129,7 +129,9 @@ export function useLiveKitAppRoom(options: {
       finishDispose?.()
       return
     }
-    if (!bridgeState.value) return
+    if (!bridgeState.value) {
+      return
+    }
     if (event.type === 'connected') {
       connected = true
       micEnabled.value = event.micEnabled
@@ -164,13 +166,17 @@ export function useLiveKitAppRoom(options: {
 
   /** 连接 LiveKit 房间：下发目标状态，等待视图层连接结果 */
   async function connectRoom() {
-    if (closed) return
+    if (closed) {
+      return
+    }
     await roomDisposeTask
     if (closed) { // 等待其他页面释放期间本页已收尾，不再读取后续通话
       return
     }
     const current = call.value
-    if (!current?.token || !current.livekitUrl || bridgeState.value) return
+    if (!current?.token || !current.livekitUrl || bridgeState.value) {
+      return
+    }
     connected = false
     const task = new Promise<void>((resolve) => {
       finishConnect = resolve
@@ -192,20 +198,26 @@ export function useLiveKitAppRoom(options: {
 
   /** 切换麦克风 */
   async function toggleMic() {
-    if (!bridgeState.value || !connected) return
+    if (!bridgeState.value || !connected) {
+      return
+    }
     updateBridgeState({ micEnabled: !micEnabled.value })
   }
 
   /** 切换摄像头；打开前申请相机权限 */
   async function toggleCamera() {
     const state = bridgeState.value
-    if (!state || !connected) return
+    if (!state || !connected) {
+      return
+    }
     const enabled = !cameraEnabled.value
     if (enabled && !await requestRtcPermissions(true)) {
       toast.show('请在系统设置中允许相机权限')
       return
     }
-    if (bridgeState.value?.token !== state.token) return
+    if (bridgeState.value?.token !== state.token) {
+      return
+    }
     updateBridgeState({ cameraEnabled: enabled })
   }
 

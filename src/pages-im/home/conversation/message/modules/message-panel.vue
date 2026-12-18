@@ -242,7 +242,9 @@ function handleBack() {
 
 /** 打开会话设置：群聊 → 群设置，私聊 → 好友资料 */
 function openSetting() {
-  if (isChannel.value) return
+  if (isChannel.value) {
+    return
+  }
   if (conversationType.value === ImConversationType.GROUP) {
     uni.navigateTo({ url: `/pages-im/home/contact/group/detail/index?id=${targetId.value}` })
   } else {
@@ -302,7 +304,9 @@ async function startCall(mediaType: number, inviteeIds: number[]) {
 
 /** 选择成员后发起群通话 */
 function handleCallMemberConfirm(inviteeIds: number[]) {
-  if (callMediaType.value == null || inviteeIds.length === 0) return
+  if (callMediaType.value == null || inviteeIds.length === 0) {
+    return
+  }
   startCall(callMediaType.value, inviteeIds)
 }
 
@@ -313,7 +317,9 @@ async function scrollToPinnedMessage(messageId: number) {
 
 /** 获取引用发送人名称 */
 function getQuoteSenderName(quote: QuoteMessage) {
-  if (quote.senderId === userStore.userInfo.userId) return '我'
+  if (quote.senderId === userStore.userInfo.userId) {
+    return '我'
+  }
   if (conversationType.value === ImConversationType.GROUP) {
     const member = groupMembers.value.find(member => member.userId === quote.senderId)
     return member ? getMemberDisplayName(member) : `用户 ${quote.senderId}`
@@ -323,7 +329,9 @@ function getQuoteSenderName(quote: QuoteMessage) {
 
 /** 滚动到引用消息 */
 async function scrollToQuote(messageId: number) {
-  if (!messageId) return
+  if (!messageId) {
+    return
+  }
   if (!messageMap.value.has(messageId)) {
     toast.show('原消息不在视野')
     return
@@ -349,7 +357,9 @@ function handleMergeClick(content: string) {
 
 /** 重拨私聊通话 */
 function handleRtcRedial(mediaType: number) {
-  if (conversationType.value !== ImConversationType.PRIVATE || !targetId.value) return
+  if (conversationType.value !== ImConversationType.PRIVATE || !targetId.value) {
+    return
+  }
   startRtcCall({
     conversationType: ImConversationType.PRIVATE,
     mediaType,
@@ -359,7 +369,9 @@ function handleRtcRedial(mediaType: number) {
 
 /** 删除选中消息（当前设备持久移除） */
 async function confirmDelete(messages: Message[]) {
-  if (messages.length === 0) return
+  if (messages.length === 0) {
+    return
+  }
   const clientConversationId = currentCcid.value
   try {
     await dialog.confirm({ title: '提示', msg: `确定删除选中的 ${messages.length} 条消息吗？` })
@@ -419,7 +431,9 @@ function handleRetryMessage(item: Message) {
 
 /** 构造当前草稿 */
 function buildDraft() {
-  if (!draftContent.value && !replyTarget.value) return undefined
+  if (!draftContent.value && !replyTarget.value) {
+    return undefined
+  }
   return { html: '', plain: draftContent.value, reply: replyTarget.value }
 }
 
@@ -436,9 +450,13 @@ watch([draftContent, replyTarget], () => {
 /** 收到实时消息：属于当前会话且页面可见时追加气泡 */
 function onIncoming(data: { message?: MessageDO }) {
   const message = data?.message
-  if (!chatVisible.value || !message || message.clientConversationId !== currentCcid.value) return
+  if (!chatVisible.value || !message || message.clientConversationId !== currentCcid.value) {
+    return
+  }
   const payload = addStoredMessage(message)
-  if (!payload) return
+  if (!payload) {
+    return
+  }
   if (isNearBottom.value) {
     markRead(payload)
   }
@@ -446,7 +464,9 @@ function onIncoming(data: { message?: MessageDO }) {
 
 /** 重连后刷新当前会话的群通话与私聊回执状态 */
 function onStateResync() {
-  if (!chatVisible.value) return
+  if (!chatVisible.value) {
+    return
+  }
   if (conversationType.value === ImConversationType.GROUP) {
     void refreshGroup()
   } else if (conversationType.value === ImConversationType.PRIVATE) {
@@ -456,14 +476,18 @@ function onStateResync() {
 
 /** 接收当前会话的实时状态事件 */
 function onImEvent(data: { conversationType?: number, contentType?: number, payload?: any }) {
-  if (!chatVisible.value || data.conversationType !== conversationType.value || !data.payload) return
+  if (!chatVisible.value || data.conversationType !== conversationType.value || !data.payload) {
+    return
+  }
   const payload = data.payload
   const eventTargetId = conversationType.value === ImConversationType.GROUP
     ? parseId(payload.groupId) as number
     : conversationType.value === ImConversationType.CHANNEL
       ? parseId(payload.channelId) as number
       : parseId(payload.senderId === userStore.userInfo.userId ? payload.receiverId : payload.senderId) as number
-  if (eventTargetId && eventTargetId !== targetId.value) return
+  if (eventTargetId && eventTargetId !== targetId.value) {
+    return
+  }
   if (data.contentType === ImContentType.RECALL) {
     const messageId = parseRecallMessageId(payload.content) || (parseId(payload.messageId) as number)
     markMessageRecalled(messageId)
@@ -484,7 +508,9 @@ function onImEvent(data: { conversationType?: number, contentType?: number, payl
 
 /** 响应资料页清空当前聊天记录 */
 function onConversationCleared(clientConversationId: string) {
-  if (clientConversationId !== currentCcid.value) return
+  if (clientConversationId !== currentCcid.value) {
+    return
+  }
   draftContent.value = ''
   replyTarget.value = undefined
   conversationClearPending.value = !chatVisible.value

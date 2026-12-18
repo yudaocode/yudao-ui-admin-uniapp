@@ -54,7 +54,9 @@ function handleBack() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid || !formData.value.toUserId) return
+  if (!valid || !formData.value.toUserId) {
+    return
+  }
   if (formData.value.toUserId === userStore.userInfo.userId) {
     toast.warning('不能添加自己为好友')
     return

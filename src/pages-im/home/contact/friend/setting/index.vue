@@ -57,10 +57,14 @@ function createGroup(friendUserId: number) {
 /** 创建成功后打开群聊 */
 async function openCreatedGroup() {
   const groupId = pendingCreatedGroupId
-  if (!groupId || openingCreatedGroup) return
+  if (!groupId || openingCreatedGroup) {
+    return
+  }
   openingCreatedGroup = true
   try {
-    if (!await useImRuntimeStore().ensure()) return
+    if (!await useImRuntimeStore().ensure()) {
+      return
+    }
     const group = await useGroupStore().fetchGroupInfo(groupId, true)
     if (!group) {
       toast.show('暂时无法打开新群聊，返回本页后将自动重试')

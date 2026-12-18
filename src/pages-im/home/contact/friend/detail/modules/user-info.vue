@@ -51,7 +51,9 @@ const friendCard = computed(() => props.user?.id
 async function editRemark() {
   const targetId = props.user?.id
   const inputValue = friend.value?.displayName || ''
-  if (!targetId) return
+  if (!targetId) {
+    return
+  }
   let value: string | number | undefined
   try {
     const result = await dialog.prompt({
@@ -94,7 +96,9 @@ async function onBlockedChange() {
 async function handleDelete() {
   const target = props.user
   const targetId = target?.id
-  if (!targetId || !target) return
+  if (!targetId || !target) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定删除该好友吗？' })
   } catch {

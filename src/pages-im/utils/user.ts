@@ -34,8 +34,12 @@ export function getMemberDisplayName(
 
 /** 获取群成员角色标签；普通成员不展示 */
 export function getGroupMemberRoleLabel(role?: number): string {
-  if (role === ImGroupMemberRole.OWNER) return '群主'
-  if (role === ImGroupMemberRole.ADMIN) return '管理员'
+  if (role === ImGroupMemberRole.OWNER) {
+    return '群主'
+  }
+  if (role === ImGroupMemberRole.ADMIN) {
+    return '管理员'
+  }
   return ''
 }
 
@@ -130,7 +134,9 @@ export function getSenderAvatar(
   }
   if (conversationType === ImConversationType.GROUP) {
     const member = useGroupStore().getGroup(conversationTargetId)?.members?.find(item => item.userId === senderId)
-    if (member?.avatar) return member.avatar
+    if (member?.avatar) {
+      return member.avatar
+    }
   }
   return useFriendStore().getFriend(senderId)?.avatar || ''
 }
@@ -140,8 +146,12 @@ export function getMentionCandidates(
   atUserIds: number[] | undefined,
   conversation: Pick<Conversation, 'type' | 'targetId'> | null | undefined,
 ): MentionCandidate[] {
-  if (!atUserIds || atUserIds.length === 0) return EMPTY_MENTIONS
-  if (!conversation || conversation.type !== ImConversationType.GROUP) return EMPTY_MENTIONS
+  if (!atUserIds || atUserIds.length === 0) {
+    return EMPTY_MENTIONS
+  }
+  if (!conversation || conversation.type !== ImConversationType.GROUP) {
+    return EMPTY_MENTIONS
+  }
   const members = useGroupStore().getGroup(conversation.targetId)?.members || []
   const memberById = new Map(members.map(member => [member.userId, member]))
   const friendStore = useFriendStore()
@@ -163,12 +173,18 @@ export function getMentionCandidates(
     const member = memberById.get(userId)
     const friend = friendStore.getFriend(userId)
     const nickname = (member?.nickname || friend?.nickname || '').trim()
-    if (!nickname) continue
+    if (!nickname) {
+      continue
+    }
     for (const literal of [nickname, friend?.displayName, member?.displayUserName]) {
       const trimmed = (literal || '').trim()
-      if (!trimmed) continue
+      if (!trimmed) {
+        continue
+      }
       const key = `${userId}#${trimmed}`
-      if (seen.has(key)) continue
+      if (seen.has(key)) {
+        continue
+      }
       seen.add(key)
       candidates.push({ userId, name: trimmed, displayName: nickname })
     }
@@ -186,10 +202,14 @@ export function getMentionCandidates(
 /** 获取头像色卡文字：中文取首字、英文取前 2 字母大写、其他取首字大写 */
 export function getAvatarText(name?: string): string {
   const trimmed = name?.trim()
-  if (!trimmed) return ''
+  if (!trimmed) {
+    return ''
+  }
   const first = trimmed.charAt(0)
   const code = first.charCodeAt(0)
-  if (code >= 0x4E00 && code <= 0x9FA5) return first
+  if (code >= 0x4E00 && code <= 0x9FA5) {
+    return first
+  }
   const letters = trimmed.match(/[a-z]/gi)
   if (!letters || letters.length === 0) {
     return first.toUpperCase()
@@ -199,7 +219,9 @@ export function getAvatarText(name?: string): string {
 
 /** 获取头像色卡底色 */
 export function getAvatarBgColor(name?: string): string {
-  if (!name) return '#909399'
+  if (!name) {
+    return '#909399'
+  }
   let hash = 0
   for (let i = 0; i < name.length; i++) {
     hash += name.charCodeAt(i)

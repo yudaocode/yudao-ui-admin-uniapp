@@ -43,7 +43,9 @@ function getConversation(targetId = friendUserId.value) {
 async function editRemark() {
   const targetId = friendUserId.value
   const currentFriend = friend.value
-  if (!targetId || !currentFriend) return
+  if (!targetId || !currentFriend) {
+    return
+  }
   let value: string | number | undefined
   try {
     const result = await dialog.prompt({
@@ -129,10 +131,14 @@ watch(
 
 /** 激活时刷新好友与会话状态 */
 watch(() => props.active, (active) => {
-  if (!active || !friendUserId.value) return
+  if (!active || !friendUserId.value) {
+    return
+  }
   const targetId = friendUserId.value
   void (async () => {
-    if (!await useImRuntimeStore().ensure()) return
+    if (!await useImRuntimeStore().ensure()) {
+      return
+    }
     await friendStore.fetchFriendInfo(targetId)
     silent.value = !!friend.value?.silent
     pinned.value = !!getConversation()?.top

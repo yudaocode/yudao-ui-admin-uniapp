@@ -40,7 +40,9 @@ function handleBack() {
 
 /** 加载频道消息详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const [message, users] = await Promise.all([
@@ -55,9 +57,7 @@ async function getDetail() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

@@ -43,11 +43,19 @@ function createImDbClient(): ImDbClient | null {
 /** 初始化当前用户的 IM 本地库 */
 export async function initDb(): Promise<ImDbClient> {
   const userId = useUserStore().userInfo.userId
-  if (!isPositiveId(userId)) throw new Error('当前用户不存在，无法初始化 IM 本地库')
-  if (client?.userId === userId) return client
-  if (initialization?.userId === userId) return initialization.promise
+  if (!isPositiveId(userId)) {
+    throw new Error('当前用户不存在，无法初始化 IM 本地库')
+  }
+  if (client?.userId === userId) {
+    return client
+  }
+  if (initialization?.userId === userId) {
+    return initialization.promise
+  }
   const nextClient = createImDbClient()
-  if (!nextClient) throw new Error('当前平台暂未配置 IM 本地数据库')
+  if (!nextClient) {
+    throw new Error('当前平台暂未配置 IM 本地数据库')
+  }
   const promise = (async () => {
     try {
       await nextClient.open(userId)

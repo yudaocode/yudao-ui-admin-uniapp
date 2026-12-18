@@ -1,8 +1,9 @@
-import { compareId } from '@/utils/id'
 import type { ImFriendRespVO } from '@/api/im/friend'
 import type { ImFriendRequestApplyReqVO, ImFriendRequestRespVO } from '@/api/im/friend/request'
 import type { ImDbClient } from '../../utils/db'
 import type { Friend, FriendDO, FriendLite, FriendRequest, FriendRequestDO } from '../types'
+
+import { compareId } from '@/utils/id'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import {
@@ -441,8 +442,7 @@ export const useFriendStore = defineStore('imFriendStore', () => {
         params => pullMyFriendRequestList(params),
         async (records) => {
           const converted = records.map(convertFriendRequest)
-          await Promise.all(converted.map(request =>
-            upsertFriendRequestForPull(request, db)))
+          await Promise.all(converted.map(request => upsertFriendRequestForPull(request, db)))
           return true
         },
       )

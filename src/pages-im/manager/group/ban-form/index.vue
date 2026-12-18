@@ -40,9 +40,13 @@ function handleBack() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
 
   formLoading.value = true
   try {

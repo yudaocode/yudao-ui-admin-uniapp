@@ -56,7 +56,9 @@ const { selectedCount, selectedItems } = useSelectedItems(
 
 /** 候选变化时重置本地分页 */
 watch(filteredFriends, () => {
-  if (!visible.value) return
+  if (!visible.value) {
+    return
+  }
   void resetLocalPaging()
 })
 
@@ -98,7 +100,9 @@ async function open() {
 
 /** 切换好友选中状态 */
 function toggle(userId: number) {
-  if (isLocked(userId) || isDisabled(userId)) return
+  if (isLocked(userId) || isDisabled(userId)) {
+    return
+  }
   const index = selectedIds.value.indexOf(userId)
   if (index >= 0) {
     selectedIds.value.splice(index, 1)

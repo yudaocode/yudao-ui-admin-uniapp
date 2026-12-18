@@ -35,7 +35,9 @@ function open() {
 async function confirm(memberUserIds: number[]) {
   const groupId = props.groupId
   const targetUserIds = [...memberUserIds]
-  if (!groupId || targetUserIds.length === 0) return
+  if (!groupId || targetUserIds.length === 0) {
+    return
+  }
   try {
     await dialog.confirm({ title: '移出群聊', msg: `确定将选中的 ${targetUserIds.length} 位成员移出群聊吗？` })
   } catch {

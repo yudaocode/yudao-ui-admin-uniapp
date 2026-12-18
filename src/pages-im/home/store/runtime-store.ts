@@ -32,7 +32,9 @@ export const useImRuntimeStore = defineStore('imRuntimeStore', () => {
 
   /** 重连后增量补偿关系与申请状态 */
   async function resyncState() {
-    if (useUserStore().userInfo.userId <= 0) return
+    if (useUserStore().userInfo.userId <= 0) {
+      return
+    }
     const conversationStore = useConversationStore()
     const groupStore = useGroupStore()
     useMessageStore().clearPrivateReadMaxIdCache()
@@ -52,8 +54,12 @@ export const useImRuntimeStore = defineStore('imRuntimeStore', () => {
 
   /** 确保当前分包的 IM 运行时已经启动 */
   async function ensure(): Promise<boolean> {
-    if (useUserStore().userInfo.userId <= 0) return false
-    if (initialization) return initialization
+    if (useUserStore().userInfo.userId <= 0) {
+      return false
+    }
+    if (initialization) {
+      return initialization
+    }
     const conversationStore = useConversationStore()
     const groupStore = useGroupStore()
     const task = (async () => {

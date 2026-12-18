@@ -100,9 +100,13 @@ const canMentionAll = computed(() => {
 
 /** 发送文本消息 */
 function handleSendText() {
-  if (!canSend()) return
+  if (!canSend()) {
+    return
+  }
   const content = inputContent.value.trim()
-  if (!content) return
+  if (!content) {
+    return
+  }
   const atUserIds = isGroup.value ? getValidMentionUserIds(content) : []
   emit('send', {
     type: ImContentType.TEXT,
@@ -135,7 +139,9 @@ function openMentionPicker() {
 
 /** 选中表情：发送表情消息 */
 function handleSelectFace(item: ImFacePackUserItemRespVO | ImFaceUserItemRespVO) {
-  if (!canSend()) return
+  if (!canSend()) {
+    return
+  }
   const payload: FaceMessage = { url: item.url, name: item.name, width: item.width, height: item.height }
   emit('send', { type: ImContentType.FACE, payload })
   faceVisible.value = false
@@ -150,7 +156,9 @@ function handleSelectEmoji(value: string) {
 
 /** 输入 @ 时打开成员面板 */
 function handleTextInput(detail: { value?: string, cursor?: number }) {
-  if (!isGroup.value) return
+  if (!isGroup.value) {
+    return
+  }
   const content = detail.value ?? inputContent.value
   const cursor = detail.cursor ?? content.length
   const triggerIndex = cursor - 1
@@ -159,7 +167,9 @@ function handleTextInput(detail: { value?: string, cursor?: number }) {
     && content[triggerIndex] === '@'
     && triggerIndex >= changedRange.start
     && triggerIndex < changedRange.end
-  if (!isNewMentionTrigger) return
+  if (!isNewMentionTrigger) {
+    return
+  }
   mentionTriggerIndex.value = triggerIndex
   inputFocused.value = false
   mentionVisible.value = true
@@ -241,19 +251,27 @@ watch(inputContent, (value) => {
 
 /** 发送图片消息 */
 function handleSendImage(sourceType: Array<'album' | 'camera'> = ['album', 'camera']) {
-  if (imageSending.value || !canSend()) return
+  if (imageSending.value || !canSend()) {
+    return
+  }
   uni.chooseImage({
     count: 1,
     sourceType,
     success: async (res) => {
       const filePath = res.tempFilePaths?.[0]
-      if (!filePath) return
-      if (!validateFileSize(res.tempFiles?.[0]?.size, MESSAGE_MEDIA_MAX_BYTES)) return
+      if (!filePath) {
+        return
+      }
+      if (!validateFileSize(res.tempFiles?.[0]?.size, MESSAGE_MEDIA_MAX_BYTES)) {
+        return
+      }
       imageSending.value = true
       let clientMessageId: string | undefined
       try {
         const imageInfo = await getLocalImageInfo(filePath)
-        if (!canSend()) return
+        if (!canSend()) {
+          return
+        }
         const quote = consumeReply()
         clientMessageId = startMediaUpload(ImContentType.IMAGE, {
           url: filePath,
@@ -261,7 +279,9 @@ function handleSendImage(sourceType: Array<'album' | 'camera'> = ['album', 'came
           height: imageInfo?.height,
           size: res.tempFiles?.[0]?.size,
         }, quote)
-        if (!clientMessageId) return
+        if (!clientMessageId) {
+          return
+        }
         const url = await uploadLocalFile(filePath, 'im/message', progress =>
           emit('upload-progress', clientMessageId, progress))
         const payload: ImageMessage = {
@@ -290,16 +310,24 @@ function handleSendImage(sourceType: Array<'album' | 'camera'> = ['album', 'came
 
 /** 发送文件消息 */
 async function handleSendFile() {
-  if (fileSending.value || !canSend()) return
+  if (fileSending.value || !canSend()) {
+    return
+  }
   const file = await chooseChatFile()
-  if (!file?.path) return
+  if (!file?.path) {
+    return
+  }
   const extension = file.name?.split('.').pop()?.toLowerCase() || ''
   if (extension && DANGEROUS_FILE_EXTENSIONS.includes(extension)) {
     toast.show(`不允许发送 .${extension} 类型文件`)
     return
   }
-  if (!validateFileSize(file.size, MESSAGE_MEDIA_MAX_BYTES)) return
-  if (!canSend()) return
+  if (!validateFileSize(file.size, MESSAGE_MEDIA_MAX_BYTES)) {
+    return
+  }
+  if (!canSend()) {
+    return
+  }
   const quote = consumeReply()
   fileSending.value = true
   const clientMessageId = startMediaUpload(ImContentType.FILE, {
@@ -332,13 +360,19 @@ async function handleSendFile() {
 
 /** 发送视频消息 */
 function handleSendVideo() {
-  if (videoSending.value || !canSend()) return
+  if (videoSending.value || !canSend()) {
+    return
+  }
   uni.chooseVideo({
     sourceType: ['album', 'camera'],
     compressed: true,
     success: async (res) => {
-      if (!res.tempFilePath) return
-      if (!validateFileSize(res.size, MESSAGE_MEDIA_MAX_BYTES)) return
+      if (!res.tempFilePath) {
+        return
+      }
+      if (!validateFileSize(res.size, MESSAGE_MEDIA_MAX_BYTES)) {
+        return
+      }
       videoSending.value = true
       let clientMessageId: string | undefined
       try {
@@ -347,7 +381,9 @@ function handleSendVideo() {
         const width = Number(videoInfo?.width || (res as any).width || 0) || undefined
         const height = Number(videoInfo?.height || (res as any).height || 0) || undefined
         const duration = Math.round(res.duration || Number(videoInfo?.duration) || 0)
-        if (!canSend()) return
+        if (!canSend()) {
+          return
+        }
         const quote = consumeReply()
         clientMessageId = startMediaUpload(ImContentType.VIDEO, {
           url: res.tempFilePath,
@@ -357,7 +393,9 @@ function handleSendVideo() {
           height,
           size: res.size,
         }, quote)
-        if (!clientMessageId) return
+        if (!clientMessageId) {
+          return
+        }
         const url = await uploadLocalFile(res.tempFilePath, 'im/video', progress =>
           emit('upload-progress', clientMessageId, Math.round(progress * (coverPath ? 0.9 : 1))))
         let coverUrl: string | undefined
@@ -390,7 +428,9 @@ function handleSendVideo() {
 
 /** 发送录音组件产出的语音 */
 function handleSendVoice(payload: AudioMessage) {
-  if (!canSend()) return
+  if (!canSend()) {
+    return
+  }
   emit('send', { type: ImContentType.VOICE, payload })
   moreVisible.value = false
 }
@@ -418,8 +458,12 @@ async function handleH5Paste(event: ClipboardEvent) {
   const image = Array.from(event.clipboardData?.items || [])
     .find(item => item.kind === 'file' && item.type.startsWith('image/'))
     ?.getAsFile()
-  if (!image || imageSending.value || !canSend()) return
-  if (!validateFileSize(image.size, MESSAGE_MEDIA_MAX_BYTES)) return
+  if (!image || imageSending.value || !canSend()) {
+    return
+  }
+  if (!validateFileSize(image.size, MESSAGE_MEDIA_MAX_BYTES)) {
+    return
+  }
   event.preventDefault()
   const quote = consumeReply()
   imageSending.value = true
@@ -454,7 +498,9 @@ async function handleH5Paste(event: ClipboardEvent) {
 
 /** 校验当前是否允许发送 */
 function canSend() {
-  if (!props.disabledTip) return true
+  if (!props.disabledTip) {
+    return true
+  }
   toast.show(props.disabledTip)
   return false
 }

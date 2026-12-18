@@ -16,7 +16,9 @@ const props = withDefaults(defineProps<{
 
 const letter = computed(() => getAvatarText(props.name))
 const fallbackStyle = computed(() => {
-  if (props.src) return {}
+  if (props.src) {
+    return {}
+  }
   return {
     backgroundColor: getAvatarBgColor(props.name),
     color: '#fff',

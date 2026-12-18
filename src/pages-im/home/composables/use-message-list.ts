@@ -1,9 +1,10 @@
-import { compareId, isPositiveId } from '@/utils/id'
 import type { Ref } from 'vue'
 import type { MessageDO } from '@/pages-im/utils'
 import type { Message } from '../types'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
+
+import { compareId, isPositiveId } from '@/utils/id'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, ref } from 'vue'
 import { getGroupMessageList } from '@/api/im/message/group'

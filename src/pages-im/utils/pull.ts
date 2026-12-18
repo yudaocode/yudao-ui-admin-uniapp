@@ -1,5 +1,6 @@
-import { compareId, parseId } from '@/utils/id'
 import type { ImDbClient } from './db'
+
+import { compareId, parseId } from '@/utils/id'
 
 /** 增量拉取游标 */
 interface PullCursor {
@@ -111,11 +112,13 @@ export async function runMinIdPull<T extends { id?: number }>(options: {
 /** 获取最大的消息 ID */
 export function maxImId(...ids: (number | string | null | undefined)[]): number {
   return ids.reduce<number>((max, id) => {
-    if (id == null)
+    if (id == null) {
       return max
+    }
     const current = parseId(id)
-    if (current === undefined)
+    if (current === undefined) {
       throw new Error('无效的消息 ID')
+    }
     return compareId(current, max) > 0 ? current : max
   }, 0)
 }

@@ -1,4 +1,3 @@
-import { compareId } from '@/utils/id'
 // IM 会话列表：基于本地 DB 聚合会话（私聊 + 群聊、本地未读、离线与实时消息）
 // 会话由消息流在客户端聚合，不依赖服务端会话接口
 
@@ -6,6 +5,8 @@ import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImConversationReadRespVO } from '@/api/im/conversation/read'
 import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '../../utils/db'
 import type { Friend, Group } from '../types'
+
+import { compareId } from '@/utils/id'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { pullMyConversationReadList } from '@/api/im/conversation/read'

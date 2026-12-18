@@ -1,10 +1,11 @@
-import { compareId } from '@/utils/id'
 // IM 本地数据库：App SQLite 适配层
 // 使用 HTML5+ plus.sqlite，统一表保存各业务 store 的 JSON 记录
 // noinspection SqlNoDataSourceInspection
 
 import type { ImDbClient, MessageDOPageResult } from './client'
 import type { DbStoreName, MessageDO, SettingDO } from './types'
+
+import { compareId } from '@/utils/id'
 import { STORE_SCHEMA } from './types'
 
 declare const plus: any

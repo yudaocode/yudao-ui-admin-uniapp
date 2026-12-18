@@ -38,7 +38,9 @@ function handleBack() {
 
 /** 加载表情详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getManagerFacePackItem(parseId(props.id) as number)
@@ -56,7 +58,9 @@ function handleEdit() {
 
 /** 删除表情 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

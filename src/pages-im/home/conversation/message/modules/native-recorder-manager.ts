@@ -54,12 +54,16 @@ export function createNativeRecorderManagerAdapter(
 
   /** 停止当前底层录音 */
   function stopSession(session: NativeRecorderSession) {
-    if (activeSession !== session || session.phase !== 'recording') return
+    if (activeSession !== session || session.phase !== 'recording') {
+      return
+    }
     session.phase = 'stopping'
     try {
       recorderManager.stop()
     } catch (error) {
-      if (activeSession !== session) return
+      if (activeSession !== session) {
+        return
+      }
       activeSession = undefined
       if (!session.released) {
         session.callbacks.onError(error, session.intent)
@@ -70,7 +74,9 @@ export function createNativeRecorderManagerAdapter(
   /** 路由全局录音开始事件 */
   recorderManager.onStart(() => {
     const session = activeSession
-    if (!session || session.phase !== 'starting') return
+    if (!session || session.phase !== 'starting') {
+      return
+    }
     session.phase = 'recording'
     session.startedAt = now()
     if (session.stopRequested || session.released) {
@@ -83,9 +89,13 @@ export function createNativeRecorderManagerAdapter(
   /** 路由全局录音停止事件，并统一生成本地时长 */
   recorderManager.onStop((result) => {
     const session = activeSession
-    if (!session) return
+    if (!session) {
+      return
+    }
     activeSession = undefined // 先释放全局锁，业务上传期间允许下一次录音
-    if (session.released) return
+    if (session.released) {
+      return
+    }
     const stoppedAt = session.stopRequestedAt ?? now()
     const durationMs = session.startedAt === undefined
       ? 0
@@ -101,7 +111,9 @@ export function createNativeRecorderManagerAdapter(
   /** 路由全局录音错误事件 */
   recorderManager.onError((error) => {
     const session = activeSession
-    if (!session) return
+    if (!session) {
+      return
+    }
     activeSession = undefined
     if (!session.released) {
       session.callbacks.onError(error, session.intent)
@@ -116,8 +128,12 @@ export function createNativeRecorderManagerAdapter(
     return {
       /** 启动当前组件的录音会话 */
       start() {
-        if (disposed) return 'disposed'
-        if (activeSession) return 'busy'
+        if (disposed) {
+          return 'disposed'
+        }
+        if (activeSession) {
+          return 'busy'
+        }
         const session: NativeRecorderSession = {
           ownerId,
           phase: 'starting',
@@ -140,7 +156,9 @@ export function createNativeRecorderManagerAdapter(
       /** 请求停止当前组件的录音会话 */
       stop(intent) {
         const session = activeSession
-        if (!session || session.ownerId !== ownerId) return
+        if (!session || session.ownerId !== ownerId) {
+          return
+        }
         if (intent === 'discard' || session.phase === 'starting') {
           // 底层尚未真正开始时已经松手，不能发送延迟启动的空录音
           session.intent = 'discard'
@@ -154,7 +172,9 @@ export function createNativeRecorderManagerAdapter(
       dispose() {
         disposed = true
         const session = activeSession
-        if (!session || session.ownerId !== ownerId) return
+        if (!session || session.ownerId !== ownerId) {
+          return
+        }
         session.intent = 'discard'
         session.stopRequestedAt ??= now()
         session.stopRequested = true

@@ -48,8 +48,12 @@ let recordingSessionId = 0
 let disposed = false
 
 const buttonText = computed(() => {
-  if (sending.value) return '发送中'
-  if (!pressing.value) return '按住 说话'
+  if (sending.value) {
+    return '发送中'
+  }
+  if (!pressing.value) {
+    return '按住 说话'
+  }
   return cancelPending.value ? '松开 取消' : '松开 结束'
 })
 
@@ -66,12 +70,16 @@ const nativeRecorderClient = createNativeRecorderClient({
     recording.value = false
     starting.value = false
     resetInteraction()
-    if (disposed || shouldDiscard || !res.tempFilePath) return
+    if (disposed || shouldDiscard || !res.tempFilePath) {
+      return
+    }
     if (res.durationMs < 1000) {
       toast.show('说话时间太短')
       return
     }
-    if (!validateFileSize(res.fileSize, MESSAGE_VOICE_MAX_BYTES)) return
+    if (!validateFileSize(res.fileSize, MESSAGE_VOICE_MAX_BYTES)) {
+      return
+    }
     sending.value = true
     try {
       const url = await uploadLocalFile(res.tempFilePath, 'im/voice')
@@ -103,7 +111,9 @@ const nativeRecorderClient = createNativeRecorderClient({
 
 /** 开始录音 */
 async function startRecording(sessionId: number) {
-  if (sending.value || starting.value || recording.value) return
+  if (sending.value || starting.value || recording.value) {
+    return
+  }
   starting.value = true
   // #ifdef H5
   await startH5Recording(sessionId)
@@ -124,9 +134,13 @@ async function startRecording(sessionId: number) {
 
 /** 按住开始录音 */
 function handlePressStart(event: TouchEvent) {
-  if (sending.value || starting.value || recording.value || pressing.value) return
+  if (sending.value || starting.value || recording.value || pressing.value) {
+    return
+  }
   const touch = event.changedTouches[0] || event.touches[0]
-  if (!touch) return
+  if (!touch) {
+    return
+  }
   pressStartY = touch.clientY
   pressing.value = true
   cancelPending.value = false
@@ -137,7 +151,9 @@ function handlePressStart(event: TouchEvent) {
 
 /** 更新上滑取消状态 */
 function handlePressMove(event: TouchEvent) {
-  if (!pressing.value) return
+  if (!pressing.value) {
+    return
+  }
   const touch = event.touches[0] || event.changedTouches[0]
   if (touch) {
     updateCancelPending(touch.clientY)
@@ -146,7 +162,9 @@ function handlePressMove(event: TouchEvent) {
 
 /** 松开结束录音 */
 function handlePressEnd(event: TouchEvent) {
-  if (!pressing.value) return
+  if (!pressing.value) {
+    return
+  }
   const touch = event.changedTouches[0]
   if (touch) {
     updateCancelPending(touch.clientY)
@@ -163,7 +181,9 @@ function handlePressCancel() {
 
 /** 根据手指纵向位置切换发送 / 取消态 */
 function updateCancelPending(clientY: number) {
-  if (pressStartY === undefined) return
+  if (pressStartY === undefined) {
+    return
+  }
   const distance = pressStartY - clientY
   cancelPending.value = cancelPending.value
     ? distance > cancelExitDistance
@@ -276,7 +296,9 @@ async function startH5Recording(sessionId: number) {
       }
       const blob = new Blob(h5RecorderChunks, { type: recorder.mimeType || 'audio/webm' })
       h5RecorderChunks = []
-      if (!blob.size || !validateFileSize(blob.size, MESSAGE_VOICE_MAX_BYTES)) return
+      if (!blob.size || !validateFileSize(blob.size, MESSAGE_VOICE_MAX_BYTES)) {
+        return
+      }
       sending.value = true
       try {
         const url = await uploadBlob(blob, `voice-${Date.now()}.webm`, 'im/voice')
@@ -297,7 +319,9 @@ async function startH5Recording(sessionId: number) {
     }
     recorder.start()
     h5MaxDurationTimer = setTimeout(() => {
-      if (h5Recorder !== recorder || recorder.state === 'inactive') return
+      if (h5Recorder !== recorder || recorder.state === 'inactive') {
+        return
+      }
       stopIntent = cancelPending.value ? 'discard' : 'send'
       resetInteraction()
       recorder.stop()

@@ -80,7 +80,9 @@ function handleOpenMaterialPicker() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.materialId) return
+  if (!valid || !formData.value.materialId) {
+    return
+  }
   formLoading.value = true
   try {
     await sendManagerChannelMessage({

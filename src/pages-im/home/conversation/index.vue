@@ -87,7 +87,9 @@ function navigateToCreatedGroup(groupId: number) {
 /** 确保新群会话存在并打开消息页 */
 async function openCreatedGroup(runtimeReady: Promise<boolean>) {
   const groupInfo = createdGroup
-  if (!groupInfo) return
+  if (!groupInfo) {
+    return
+  }
   if (createdGroupOpening) {
     createdGroupOpenRequested = true
     return
@@ -95,8 +97,12 @@ async function openCreatedGroup(runtimeReady: Promise<boolean>) {
   createdGroupOpening = true
   createdGroupOpenRequested = false
   try {
-    if (!await runtimeReady) return
-    if (!pageVisible || createdGroup !== groupInfo) return
+    if (!await runtimeReady) {
+      return
+    }
+    if (!pageVisible || createdGroup !== groupInfo) {
+      return
+    }
     const group = useGroupStore().getGroup(groupInfo.id)
     await useConversationStore().ensureConversation({
       type: ImConversationType.GROUP,
@@ -105,7 +111,9 @@ async function openCreatedGroup(runtimeReady: Promise<boolean>) {
       avatar: group?.avatar || groupInfo.avatar || '',
       silent: !!group?.silent,
     })
-    if (!pageVisible || createdGroup !== groupInfo) return
+    if (!pageVisible || createdGroup !== groupInfo) {
+      return
+    }
     await navigateToCreatedGroup(groupInfo.id)
     if (createdGroup === groupInfo) {
       createdGroup = undefined
@@ -127,7 +135,9 @@ async function openCreatedGroup(runtimeReady: Promise<boolean>) {
 /** 再次点击消息入口时进入下一条未读会话 */
 function openNextUnread() {
   const unreadList = useConversationStore().conversations.filter(item => item.unreadCount > 0)
-  if (unreadList.length === 0) return
+  if (unreadList.length === 0) {
+    return
+  }
   const previousIndex = lastJumpedConversationKey
     ? unreadList.findIndex(item => getConversationKey(item) === lastJumpedConversationKey)
     : -1

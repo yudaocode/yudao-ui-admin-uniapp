@@ -74,7 +74,9 @@ const canMultiSelect = computed(() => !!props.message.id
 
 /** 点击发送状态：发送失败时重试 */
 function onStatusClick() {
-  if (props.selectMode) return
+  if (props.selectMode) {
+    return
+  }
   if (props.message.status === ImMessageStatus.FAILED) {
     emit('retry', props.message)
     return
@@ -136,7 +138,9 @@ const isSystemTip = computed(() => {
 }) // 是否系统提示消息（撤回 / 群通知 / 好友提示 / 通话提示）
 
 const privateRtcCallPayload = computed(() => {
-  if (props.message.type !== ImContentType.RTC_CALL_END) return null
+  if (props.message.type !== ImContentType.RTC_CALL_END) {
+    return null
+  }
   const payload = parseRtcCallPayload(props.message.content)
   return payload?.conversationType === ImConversationType.PRIVATE ? payload : null
 })
@@ -150,7 +154,9 @@ function onRtcRedial() {
 
 /** 获取群成员展示名 */
 function getGroupUserName(userId: number) {
-  if (userId === props.selfUserId) return '你'
+  if (userId === props.selfUserId) {
+    return '你'
+  }
   return getSenderDisplayName(userId, props.conversationType, props.targetId)
 }
 
@@ -256,11 +262,19 @@ const showGroupReadStatus = computed(() => isSelf.value
 
 const statusText = computed(() => {
   const message = props.message
-  if (message.type === ImContentType.RECALL || !isSelf.value) return ''
-  if (message.status === ImMessageStatus.FAILED) return '发送失败'
-  if (message.status === ImMessageStatus.SENDING) return '发送中'
+  if (message.type === ImContentType.RECALL || !isSelf.value) {
+    return ''
+  }
+  if (message.status === ImMessageStatus.FAILED) {
+    return '发送失败'
+  }
+  if (message.status === ImMessageStatus.SENDING) {
+    return '发送中'
+  }
   if (props.conversationType === ImConversationType.PRIVATE) {
-    if (!MESSAGE_PRIVATE_READ_ENABLED) return ''
+    if (!MESSAGE_PRIVATE_READ_ENABLED) {
+      return ''
+    }
     if ((message.id && props.privateMaxReadMessageId && compareId(message.id, props.privateMaxReadMessageId) <= 0)
       || message.receiptStatus === ImMessageReceiptStatus.DONE) {
       return '已读'

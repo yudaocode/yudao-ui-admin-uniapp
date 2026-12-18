@@ -37,7 +37,9 @@ function open() {
 
 /** 确认管理员设置 */
 async function confirm(nextIds: number[]) {
-  if (!props.groupId) return
+  if (!props.groupId) {
+    return
+  }
   const previousIdSet = new Set(previousIds.value)
   const nextIdSet = new Set(nextIds)
   const addedIds = nextIds.filter(id => !previousIdSet.has(id))

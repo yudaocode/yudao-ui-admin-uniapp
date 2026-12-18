@@ -1,9 +1,10 @@
-import { compareId } from '@/utils/id'
 import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '../../utils/db'
 import type { Message } from '../types'
 import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
+
+import { compareId } from '@/utils/id'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { pullChannelMessageList } from '@/api/im/message/channel'

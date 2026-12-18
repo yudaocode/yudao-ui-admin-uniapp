@@ -41,7 +41,9 @@ const hiddenTopConversationCount = computed(() =>
 const showTopToggle = computed(() => showTopSection.value
   && (hiddenTopConversationCount.value > 0 || !topCollapsed.value))
 const displayConversations = computed(() => {
-  if (keyword.value.trim() || !showTopSection.value || !topCollapsed.value) return filteredConversations.value
+  if (keyword.value.trim() || !showTopSection.value || !topCollapsed.value) {
+    return filteredConversations.value
+  }
   return [...visibleTopConversations.value, ...normalConversations.value]
 }) // 当前展示会话
 
@@ -73,7 +75,9 @@ function handleLongPress(item: ConversationDO) {
 /** 处理会话操作 */
 async function handleConversationAction({ item: action }: { item: { value: 'top' | 'silent' | 'delete' } }) {
   const item = actionConversation.value
-  if (!item) return
+  if (!item) {
+    return
+  }
   if (action.value === 'top') {
     await setConversationTop(item.type, item.targetId, !item.top)
   } else if (action.value === 'silent') {
@@ -103,7 +107,9 @@ async function confirmRemove(item: ConversationDO) {
 async function onRefresh() {
   refreshing.value = true
   try {
-    if (!await useImRuntimeStore().ensure()) return
+    if (!await useImRuntimeStore().ensure()) {
+      return
+    }
     await loadConversationList(true)
   } catch (error) {
     console.warn('[IM conversation list] 刷新失败', error)

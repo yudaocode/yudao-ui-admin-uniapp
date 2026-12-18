@@ -65,7 +65,9 @@ function handleReset() {
 
 /** 删除用户表情 */
 async function handleDelete(id: number) {
-  if (!hasAccessByCodes(['im:manager:face-user-item:delete'])) return
+  if (!hasAccessByCodes(['im:manager:face-user-item:delete'])) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

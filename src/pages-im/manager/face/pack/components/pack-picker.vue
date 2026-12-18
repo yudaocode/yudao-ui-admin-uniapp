@@ -81,7 +81,9 @@ function handleClose() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!tempSelected.value) return
+  if (!tempSelected.value) {
+    return
+  }
   emit('confirm', tempSelected.value)
   visible.value = false
 }

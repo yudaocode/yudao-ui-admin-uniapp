@@ -34,7 +34,9 @@ function handleBack() {
 
 /** 加载私聊消息详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getManagerPrivateMessage(parseId(props.id) as number)
@@ -44,9 +46,7 @@ async function getDetail() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

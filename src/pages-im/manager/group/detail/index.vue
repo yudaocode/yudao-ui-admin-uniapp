@@ -51,7 +51,9 @@ function handleBack() {
 
 /** 加载群详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const id = parseId(props.id) as number
   detailData.value = await getManagerGroup(id)
   members.value = await getManagerGroupMemberList(id)
@@ -108,9 +110,7 @@ async function handleDissolve() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
 
 <template>

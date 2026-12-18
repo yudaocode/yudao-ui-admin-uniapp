@@ -36,7 +36,9 @@ let audioElement: HTMLMediaElement | undefined
 
 /** 卸载指定媒体元素 */
 function detachElement(track: Track | undefined, element: HTMLMediaElement | undefined) {
-  if (!track || !element) return
+  if (!track || !element) {
+    return
+  }
   track.detach(element)
   element.remove()
 }
@@ -45,7 +47,9 @@ function detachElement(track: Track | undefined, element: HTMLMediaElement | und
 watch([() => props.videoTrack, videoHostRef], ([track, host], [oldTrack]) => {
   detachElement(oldTrack, videoElement)
   videoElement = undefined
-  if (!track || !host) return
+  if (!track || !host) {
+    return
+  }
   const element = track.attach()
   element.autoplay = true
   element.className = 'rtc-video-track'
@@ -57,7 +61,9 @@ watch([() => props.videoTrack, videoHostRef], ([track, host], [oldTrack]) => {
 watch([() => props.audioTrack, audioHostRef, () => props.isLocal], ([track, host, isLocal], [oldTrack]) => {
   detachElement(oldTrack, audioElement)
   audioElement = undefined
-  if (!track || !host || isLocal) return
+  if (!track || !host || isLocal) {
+    return
+  }
   const element = track.attach()
   element.autoplay = true
   element.className = 'rtc-audio-track'

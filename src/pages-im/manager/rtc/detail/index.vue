@@ -32,7 +32,9 @@ function handleBack() {
 
 /** 加载通话详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const id = parseId(props.id) as number
   const [callData, participantList] = await Promise.all([
     getManagerRtcCall(id),
@@ -43,9 +45,7 @@ async function getDetail() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

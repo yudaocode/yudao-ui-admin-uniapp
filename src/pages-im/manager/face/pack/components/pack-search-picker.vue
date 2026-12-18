@@ -31,13 +31,17 @@ const displayValue = computed(() => selectedPack.value?.name || (props.modelValu
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled) return
+  if (props.disabled) {
+    return
+  }
   pickerRef.value?.open(selectedPack.value)
 }
 
 /** 选择表情包 */
 function handleConfirm(pack: ImFacePackRespVO) {
-  if (pack.id == null) return
+  if (pack.id == null) {
+    return
+  }
   selectedPack.value = pack
   emit('update:modelValue', pack.id)
   emit('change', pack)
@@ -56,7 +60,9 @@ async function loadSelected(id?: number) {
     selectedPack.value = undefined
     return
   }
-  if (selectedPack.value?.id === id) return
+  if (selectedPack.value?.id === id) {
+    return
+  }
   const pack = await getManagerFacePack(id)
   if (props.modelValue === id) {
     selectedPack.value = pack

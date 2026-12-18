@@ -31,7 +31,9 @@ const hasDraft = computed(() => !!props.conversation.draft
   && (!!props.conversation.draft.plain.trim() || !!props.conversation.draft.reply))
 const isGroup = computed(() => props.conversation.type === ImConversationType.GROUP)
 const mutedUnreadText = computed(() => {
-  if (!props.conversation.silent || props.conversation.unreadCount <= 0) return ''
+  if (!props.conversation.silent || props.conversation.unreadCount <= 0) {
+    return ''
+  }
   const count = props.conversation.unreadCount > 99 ? '99+' : props.conversation.unreadCount
   return `[${count}条]`
 })
@@ -39,8 +41,12 @@ const mutedUnreadText = computed(() => {
 /** 获取会话发送人名称 */
 function getSenderName() {
   const senderId = props.conversation.lastSenderId
-  if (!senderId) return ''
-  if (senderId === userStore.userInfo.userId) return '我'
+  if (!senderId) {
+    return ''
+  }
+  if (senderId === userStore.userInfo.userId) {
+    return '我'
+  }
   const member = (groupStore.getGroup(props.conversation.targetId)?.members || [])
     .find(candidate => candidate.userId === senderId)
   if (member) {
@@ -53,7 +59,9 @@ function getSenderName() {
 }
 
 const groupRequestText = computed(() => {
-  if (props.conversation.type !== ImConversationType.GROUP) return ''
+  if (props.conversation.type !== ImConversationType.GROUP) {
+    return ''
+  }
   const count = groupRequestStore.getUnhandledGroupRequestCount(props.conversation.targetId)
   return count > 0 ? `[${count}条进群申请]` : ''
 }) // 群聊未处理申请提示

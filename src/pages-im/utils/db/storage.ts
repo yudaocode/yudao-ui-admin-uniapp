@@ -1,9 +1,10 @@
-import { compareId } from '@/utils/id'
 // IM 本地数据库：微信小程序 storage 适配层
 // messages 按「会话 + 分页」分片，限制单 Key 体积并按页淘汰历史消息
 
 import type { ImDbClient, MessageDOPageResult } from './client'
 import type { DbStoreName, MessageDO, SettingDO } from './types'
+
+import { compareId } from '@/utils/id'
 import { MESSAGE_LOCAL_MAX_COUNT } from '../config'
 import { STORE_SCHEMA } from './types'
 

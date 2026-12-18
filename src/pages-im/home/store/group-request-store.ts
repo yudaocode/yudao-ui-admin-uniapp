@@ -1,7 +1,8 @@
-import { compareId } from '@/utils/id'
 import type { ImGroupRequestRespVO } from '@/api/im/group/request'
 import type { ImDbClient } from '../../utils/db'
 import type { GroupRequestDO } from '../types'
+
+import { compareId } from '@/utils/id'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import {
@@ -106,8 +107,7 @@ export const useGroupRequestStore = defineStore('imGroupRequestStore', () => {
       StorageKeys.settings.groupRequestPullCursor,
       params => apiPullMyGroupRequestList(params),
       async (records) => {
-        await Promise.all(records.map(request =>
-          upsertGroupRequestForPull(request, db)))
+        await Promise.all(records.map(request => upsertGroupRequestForPull(request, db)))
         return true
       },
     )

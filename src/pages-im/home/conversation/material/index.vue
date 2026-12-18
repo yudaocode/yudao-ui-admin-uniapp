@@ -39,7 +39,9 @@ function handleBack() {
 
 /** 加载频道素材详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   loading.value = true
   try {
     detailData.value = await getChannelMaterial(parseId(props.id) as number)

@@ -61,7 +61,9 @@ function open(item: GroupMember) {
 async function handleSelect({ item: action }: { item: MemberAction }) {
   const current = member.value
   const groupId = props.groupId
-  if (!current || !groupId) return
+  if (!current || !groupId) {
+    return
+  }
   if (action.value === 'addAdmin') {
     const adminCount = props.members.filter(item => item.role === ImGroupMemberRole.ADMIN).length
     if (adminCount >= GROUP_ADMIN_MAX_COUNT) {

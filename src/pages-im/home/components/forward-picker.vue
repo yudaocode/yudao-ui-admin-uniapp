@@ -52,7 +52,9 @@ function toggle(item: ConversationDO) {
 
 /** 确认转发 */
 function confirm() {
-  if (selectedIds.value.length === 0) return
+  if (selectedIds.value.length === 0) {
+    return
+  }
   const targets = selectedIds.value
     .map(id => forwardCandidates.value.find(item => item.clientConversationId === id))
     .filter((item): item is ConversationDO => !!item)
