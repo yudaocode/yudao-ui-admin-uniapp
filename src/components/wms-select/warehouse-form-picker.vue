@@ -1,22 +1,3 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 import { onMounted, ref } from 'vue'
@@ -74,7 +55,24 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

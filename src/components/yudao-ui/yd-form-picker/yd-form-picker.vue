@@ -1,59 +1,3 @@
-<template>
-  <!-- 表单选择字段：wd-form-item 触发 + wd-picker 弹层 -->
-  <wd-form-item
-    v-if="!clearable"
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-  <wd-form-item
-    v-else
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    center
-  >
-    <view class="min-w-0 flex flex-1 items-center justify-end gap-12rpx">
-      <view class="min-w-0 flex-1 truncate text-right text-28rpx" :class="displayValue ? 'text-[#333]' : 'text-[#999]'" @click="handleOpen">
-        {{ displayValue || placeholder }}
-      </view>
-      <wd-button v-if="!isEmptyValue(modelValue)" size="small" variant="plain" @click.stop="handleClear">
-        清空
-      </wd-button>
-    </view>
-  </wd-form-item>
-
-  <!-- 选择弹层：普通单选使用 wd-picker，可搜索或多选使用 wd-select-picker -->
-  <wd-picker
-    v-if="!useSelectPicker"
-    ref="pickerRef"
-    :model-value="pickerModelValue"
-    :columns="resolvedColumns"
-    :label-key="labelKey"
-    :value-key="valueKey"
-    :root-portal="rootPortal"
-    @confirm="handleConfirm"
-  />
-  <wd-select-picker
-    v-else
-    ref="selectPickerRef"
-    :model-value="selectPickerModelValue"
-    :title="label || placeholder"
-    :columns="resolvedColumns"
-    :label-key="labelKey"
-    :value-key="valueKey"
-    :type="type"
-    :filterable="filterable"
-    :root-portal="rootPortal"
-    :scroll-into-view="!rootPortal"
-    @confirm="handleSelectConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdFormPickerExpose } from './types'
 import type { PickerInstance } from '@wot-ui/ui/components/wd-picker/types'
@@ -184,3 +128,59 @@ function format(value?: null | WotPickerValue | WotPickerValue[]) {
 /** 供父组件获取选项的显示文本 */
 defineExpose<YdFormPickerExpose>({ format })
 </script>
+
+<template>
+  <!-- 表单选择字段：wd-form-item 触发 + wd-picker 弹层 -->
+  <wd-form-item
+    v-if="!clearable"
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+  <wd-form-item
+    v-else
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    center
+  >
+    <view class="min-w-0 flex flex-1 items-center justify-end gap-12rpx">
+      <view class="min-w-0 flex-1 truncate text-right text-28rpx" :class="displayValue ? 'text-[#333]' : 'text-[#999]'" @click="handleOpen">
+        {{ displayValue || placeholder }}
+      </view>
+      <wd-button v-if="!isEmptyValue(modelValue)" size="small" variant="plain" @click.stop="handleClear">
+        清空
+      </wd-button>
+    </view>
+  </wd-form-item>
+
+  <!-- 选择弹层：普通单选使用 wd-picker，可搜索或多选使用 wd-select-picker -->
+  <wd-picker
+    v-if="!useSelectPicker"
+    ref="pickerRef"
+    :model-value="pickerModelValue"
+    :columns="resolvedColumns"
+    :label-key="labelKey"
+    :value-key="valueKey"
+    :root-portal="rootPortal"
+    @confirm="handleConfirm"
+  />
+  <wd-select-picker
+    v-else
+    ref="selectPickerRef"
+    :model-value="selectPickerModelValue"
+    :title="label || placeholder"
+    :columns="resolvedColumns"
+    :label-key="labelKey"
+    :value-key="valueKey"
+    :type="type"
+    :filterable="filterable"
+    :root-portal="rootPortal"
+    :scroll-into-view="!rootPortal"
+    @confirm="handleSelectConfirm"
+  />
+</template>

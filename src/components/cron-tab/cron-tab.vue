@@ -165,7 +165,9 @@ function appointOptions(options: readonly string[], appoint: string[]) {
 /** 选择生成器：自定义打开弹窗，其余预设直接回填表达式 */
 function handleSelect({ index }: { index: number }) {
   const value = options.value[index]?.value
-  if (!value) return
+  if (!value) {
+    return
+  }
   if (value === 'custom') {
     open()
     return

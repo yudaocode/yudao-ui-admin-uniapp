@@ -1,23 +1,8 @@
-<template>
-  <yd-tree-select
-    :model-value="modelValue"
-    :data="deptOptions"
-    :props="treeProps"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop || undefined"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    check-strictly
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+
 import { parseId } from '@/utils/id'
 
-import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { computed, onMounted, ref } from 'vue'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { handleTree } from '@/utils/tree'
@@ -115,9 +100,23 @@ function findFirstDeptId(departments: DeptOption[]): number | undefined {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadDeptList()
-})
+onMounted(loadDeptList)
 
 defineExpose({ getFirstDeptId })
 </script>
+
+<template>
+  <yd-tree-select
+    :model-value="modelValue"
+    :data="deptOptions"
+    :props="treeProps"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop || undefined"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    check-strictly
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

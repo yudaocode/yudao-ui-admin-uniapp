@@ -1,22 +1,3 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    :before-open="ensureOptions"
-    filterable
-    @update:model-value="handleUpdate"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { RoleRespVO } from '@/api/system/role'
 import { onMounted, ref } from 'vue'
@@ -74,7 +55,24 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    :before-open="ensureOptions"
+    filterable
+    @update:model-value="handleUpdate"
+    @clear="handleClear"
+  />
+</template>

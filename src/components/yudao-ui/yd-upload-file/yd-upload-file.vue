@@ -45,7 +45,9 @@ const tipText = computed(() => {
 
 const isSingle = computed(() => props.maxNumber === 1)
 const list = computed<string[]>(() => {
-  if (Array.isArray(props.modelValue)) return props.modelValue
+  if (Array.isArray(props.modelValue)) {
+    return props.modelValue
+  }
   return props.modelValue ? props.modelValue.split(',').filter(Boolean) : []
 }) // 归一化为数组适配内核 yd-upload，字符串按逗号拆分
 

@@ -1,30 +1,3 @@
-<template>
-  <view class="w-full">
-    <wd-upload
-      v-model:file-list="innerFileList"
-      :upload-method="customUpload"
-      :accept="mediaType"
-      :extension="extension"
-      :multiple="multiple"
-      :limit="limit"
-      :disabled="disabled"
-      :max-size="maxSizeBytes"
-      :before-upload="beforeUpload"
-      :image-mode="imageMode"
-      @change="handleChange"
-      @oversize="handleOversize"
-      @success="handleSuccess"
-      @fail="handleFail"
-      @remove="handleRemove"
-    >
-      <!-- 透传自定义占位（如文件上传用文件图标替代默认相机图标） -->
-      <template v-if="$slots.default" #default>
-        <slot />
-      </template>
-    </wd-upload>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ImageMode } from '@wot-ui/ui/components/wd-img/types'
 import type { UploadBeforeUpload, UploadFile, UploadFileItem, UploadFileType, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
@@ -163,3 +136,30 @@ function handleOversize() {
   uni.showToast({ icon: 'none', title: `文件大小不能超过 ${props.maxSize}MB` })
 }
 </script>
+
+<template>
+  <view class="w-full">
+    <wd-upload
+      v-model:file-list="innerFileList"
+      :upload-method="customUpload"
+      :accept="mediaType"
+      :extension="extension"
+      :multiple="multiple"
+      :limit="limit"
+      :disabled="disabled"
+      :max-size="maxSizeBytes"
+      :before-upload="beforeUpload"
+      :image-mode="imageMode"
+      @change="handleChange"
+      @oversize="handleOversize"
+      @success="handleSuccess"
+      @fail="handleFail"
+      @remove="handleRemove"
+    >
+      <!-- 透传自定义占位（如文件上传用文件图标替代默认相机图标） -->
+      <template v-if="$slots.default" #default>
+        <slot />
+      </template>
+    </wd-upload>
+  </view>
+</template>

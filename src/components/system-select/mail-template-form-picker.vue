@@ -1,21 +1,3 @@
-<template>
-  <yd-form-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :columns="options"
-    label-key="name"
-    value-key="code"
-    :placeholder="placeholder"
-    :before-open="ensureOptions"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { MailTemplateSimpleRespVO } from '@/api/system/mail/template'
 import type { YdFormPickerExpose } from '@/components/yudao-ui'
@@ -71,10 +53,26 @@ function format(value?: string) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 
 /** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-form-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :columns="options"
+    label-key="name"
+    value-key="code"
+    :placeholder="placeholder"
+    :before-open="ensureOptions"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

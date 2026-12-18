@@ -1,24 +1,3 @@
-<template>
-  <view v-if="$slots.default" @click="open">
-    <slot :value="displayValue" :users="selectedUsers" />
-  </view>
-
-  <wd-select-picker
-    ref="pickerRef"
-    :model-value="pickerValue"
-    :title="title"
-    :columns="userOptions"
-    :loading="loading"
-    value-key="id"
-    label-key="pickerLabel"
-    :type="type"
-    :filterable="filterable"
-    root-portal
-    :scroll-into-view="false"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { UserSimpleRespVO } from '@/api/system/user'
@@ -134,3 +113,24 @@ onMounted(loadUserOptions)
 /** format 供父组件获取选项的显示文本 */
 defineExpose({ open, format })
 </script>
+
+<template>
+  <view v-if="$slots.default" @click="open">
+    <slot :value="displayValue" :users="selectedUsers" />
+  </view>
+
+  <wd-select-picker
+    ref="pickerRef"
+    :model-value="pickerValue"
+    :title="title"
+    :columns="userOptions"
+    :loading="loading"
+    value-key="id"
+    label-key="pickerLabel"
+    :type="type"
+    :filterable="filterable"
+    root-portal
+    :scroll-into-view="false"
+    @confirm="handleConfirm"
+  />
+</template>

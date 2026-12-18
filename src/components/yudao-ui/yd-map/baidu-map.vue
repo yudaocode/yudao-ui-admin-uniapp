@@ -1,21 +1,4 @@
 <!-- yd-map 的 H5 实现：百度地图只读预览单个 BD09 坐标点，进入视口时创建、离开视口时移除；仅在 #ifdef H5 中引入 -->
-<template>
-  <view ref="containerRef" class="relative overflow-hidden">
-    <iframe
-      v-if="visible && previewHtml"
-      :key="previewHtml"
-      ref="frameRef"
-      :srcdoc="previewHtml"
-      class="pointer-events-none block h-full w-full border-0"
-      tabindex="-1"
-      title="地图预览"
-    />
-    <view v-if="loadError" class="absolute inset-0 flex items-center justify-center bg-[#f7f8fa] text-24rpx text-[#999]">
-      {{ loadError }}
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -97,3 +80,20 @@ onBeforeUnmount(() => {
   observer = undefined
 })
 </script>
+
+<template>
+  <view ref="containerRef" class="relative overflow-hidden">
+    <iframe
+      v-if="visible && previewHtml"
+      :key="previewHtml"
+      ref="frameRef"
+      :srcdoc="previewHtml"
+      class="pointer-events-none block h-full w-full border-0"
+      tabindex="-1"
+      title="地图预览"
+    />
+    <view v-if="loadError" class="absolute inset-0 flex items-center justify-center bg-[#f7f8fa] text-24rpx text-[#999]">
+      {{ loadError }}
+    </view>
+  </view>
+</template>

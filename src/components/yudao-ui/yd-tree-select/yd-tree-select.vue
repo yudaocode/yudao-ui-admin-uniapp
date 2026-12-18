@@ -1,121 +1,3 @@
-<template>
-  <view v-if="useDefaultSlot" @click="open">
-    <slot :label="displayValue" />
-  </view>
-  <wd-form-item
-    v-else-if="label || prop"
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :value="displayValue"
-    :placeholder="placeholder"
-    :is-link="!disabled"
-    @click="open"
-  />
-  <wd-cell
-    v-else
-    :title="title"
-    :value="displayValue"
-    :placeholder="placeholder"
-    :is-link="!disabled"
-    @click="open"
-  />
-
-  <wd-cascader
-    v-if="!isCheckboxMode"
-    v-model:visible="visible"
-    :model-value="singleValue"
-    :options="data"
-    :title="popupTitle"
-    :check-strictly="checkStrictly"
-    :value-key="fieldNames.value"
-    :text-key="fieldNames.label"
-    :children-key="fieldNames.children"
-    @confirm="handleSingleConfirm"
-  />
-
-  <wd-popup
-    v-else
-    v-model="visible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-    @close="handlePopupClose"
-  >
-    <view class="yd-tree-select">
-      <!-- 弹窗标题栏 -->
-      <view class="yd-tree-select__header">
-        <view class="yd-tree-select__action yd-tree-select__action--cancel" @click="handleCancelClick">
-          取消
-        </view>
-        <view class="yd-tree-select__title">
-          {{ popupTitle }}
-        </view>
-        <view class="yd-tree-select__action yd-tree-select__action--confirm" @click="handleCheckboxConfirm">
-          确定
-        </view>
-      </view>
-
-      <!-- 工具栏 -->
-      <view v-if="filterable || showToolbar" class="yd-tree-select__toolbar">
-        <wd-search
-          v-if="filterable"
-          v-model="filterText"
-          :placeholder="filterPlaceholder"
-          hide-cancel
-        />
-        <view v-if="showToolbar" class="yd-tree-select__toolbar-actions">
-          <wd-button size="small" variant="plain" @click="handleToggleAll">
-            {{ allChecked ? '全不选' : '全选' }}
-          </wd-button>
-          <wd-button size="small" variant="plain" @click="handleToggleExpand">
-            {{ allExpanded ? '全部折叠' : '全部展开' }}
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 树列表 -->
-      <scroll-view scroll-y class="yd-tree-select__body">
-        <view
-          v-for="item in visibleNodes"
-          :key="String(item.value)"
-          class="yd-tree-select__node"
-          :class="{ 'yd-tree-select__node--disabled': item.disabled }"
-          :style="{ paddingLeft: `${24 + item.level * indent}rpx` }"
-          @click="handleNodeClick(item)"
-        >
-          <view class="yd-tree-select__expand" @click.stop="handleExpand(item)">
-            <view
-              v-if="item.hasChildren && !filterText"
-              class="yd-tree-select__caret"
-              :class="{ 'yd-tree-select__caret--open': isExpanded(item.value) }"
-            />
-          </view>
-          <view
-            class="yd-tree-select__checkbox"
-            :class="getCheckboxClass(item)"
-            @click.stop="handleCheck(item)"
-          >
-            <view
-              v-if="getCheckState(item.value).checked"
-              class="yd-tree-select__checkbox-check"
-            />
-            <view v-else-if="getCheckState(item.value).halfChecked" class="yd-tree-select__checkbox-half" />
-          </view>
-          <view class="yd-tree-select__label">
-            {{ item.label }}
-          </view>
-        </view>
-
-        <!-- 空状态 -->
-        <view v-if="visibleNodes.length === 0" class="yd-tree-select__empty">
-          <wd-empty icon="content" tip="暂无数据" />
-        </view>
-      </scroll-view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { YdTreeSelectExpose } from './types'
 import { computed, ref, watch } from 'vue'
@@ -261,7 +143,9 @@ watch(visible, (value) => {
 
 /** 打开选择弹窗 */
 function open() {
-  if (componentProps.disabled) return
+  if (componentProps.disabled) {
+    return
+  }
   visible.value = true
 }
 
@@ -318,7 +202,9 @@ function handleNodeClick(item: TreeFlatNode) {
 
 /** 展开或折叠节点 */
 function handleExpand(item: TreeFlatNode) {
-  if (!item.hasChildren) return
+  if (!item.hasChildren) {
+    return
+  }
   const next = new Set(expandedKeys.value)
   if (next.has(item.value)) {
     next.delete(item.value)
@@ -330,7 +216,9 @@ function handleExpand(item: TreeFlatNode) {
 
 /** 勾选节点 */
 function handleCheck(item: TreeFlatNode) {
-  if (item.disabled) return
+  if (item.disabled) {
+    return
+  }
   const next = new Set(draftCheckedKeys.value)
   if (componentProps.checkStrictly) {
     if (next.has(item.value)) {
@@ -676,6 +564,124 @@ defineExpose<YdTreeSelectExpose>({
   setCheckedKeys,
 })
 </script>
+
+<template>
+  <view v-if="useDefaultSlot" @click="open">
+    <slot :label="displayValue" />
+  </view>
+  <wd-form-item
+    v-else-if="label || prop"
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :value="displayValue"
+    :placeholder="placeholder"
+    :is-link="!disabled"
+    @click="open"
+  />
+  <wd-cell
+    v-else
+    :title="title"
+    :value="displayValue"
+    :placeholder="placeholder"
+    :is-link="!disabled"
+    @click="open"
+  />
+
+  <wd-cascader
+    v-if="!isCheckboxMode"
+    v-model:visible="visible"
+    :model-value="singleValue"
+    :options="data"
+    :title="popupTitle"
+    :check-strictly="checkStrictly"
+    :value-key="fieldNames.value"
+    :text-key="fieldNames.label"
+    :children-key="fieldNames.children"
+    @confirm="handleSingleConfirm"
+  />
+
+  <wd-popup
+    v-else
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+    @close="handlePopupClose"
+  >
+    <view class="yd-tree-select">
+      <!-- 弹窗标题栏 -->
+      <view class="yd-tree-select__header">
+        <view class="yd-tree-select__action yd-tree-select__action--cancel" @click="handleCancelClick">
+          取消
+        </view>
+        <view class="yd-tree-select__title">
+          {{ popupTitle }}
+        </view>
+        <view class="yd-tree-select__action yd-tree-select__action--confirm" @click="handleCheckboxConfirm">
+          确定
+        </view>
+      </view>
+
+      <!-- 工具栏 -->
+      <view v-if="filterable || showToolbar" class="yd-tree-select__toolbar">
+        <wd-search
+          v-if="filterable"
+          v-model="filterText"
+          :placeholder="filterPlaceholder"
+          hide-cancel
+        />
+        <view v-if="showToolbar" class="yd-tree-select__toolbar-actions">
+          <wd-button size="small" variant="plain" @click="handleToggleAll">
+            {{ allChecked ? '全不选' : '全选' }}
+          </wd-button>
+          <wd-button size="small" variant="plain" @click="handleToggleExpand">
+            {{ allExpanded ? '全部折叠' : '全部展开' }}
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 树列表 -->
+      <scroll-view scroll-y class="yd-tree-select__body">
+        <view
+          v-for="item in visibleNodes"
+          :key="String(item.value)"
+          class="yd-tree-select__node"
+          :class="{ 'yd-tree-select__node--disabled': item.disabled }"
+          :style="{ paddingLeft: `${24 + item.level * indent}rpx` }"
+          @click="handleNodeClick(item)"
+        >
+          <view class="yd-tree-select__expand" @click.stop="handleExpand(item)">
+            <view
+              v-if="item.hasChildren && !filterText"
+              class="yd-tree-select__caret"
+              :class="{ 'yd-tree-select__caret--open': isExpanded(item.value) }"
+            />
+          </view>
+          <view
+            class="yd-tree-select__checkbox"
+            :class="getCheckboxClass(item)"
+            @click.stop="handleCheck(item)"
+          >
+            <view
+              v-if="getCheckState(item.value).checked"
+              class="yd-tree-select__checkbox-check"
+            />
+            <view v-else-if="getCheckState(item.value).halfChecked" class="yd-tree-select__checkbox-half" />
+          </view>
+          <view class="yd-tree-select__label">
+            {{ item.label }}
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view v-if="visibleNodes.length === 0" class="yd-tree-select__empty">
+          <wd-empty icon="content" tip="暂无数据" />
+        </view>
+      </scroll-view>
+    </view>
+  </wd-popup>
+</template>
 
 <style lang="scss" scoped>
 .yd-tree-select {

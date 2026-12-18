@@ -1,158 +1,3 @@
-<template>
-  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <text class="text-30rpx text-[#333] font-semibold">
-        日历
-      </text>
-      <wd-button
-        v-if="hasAccessByCodes(['hrm:employee:personal-note:create'])"
-        size="small"
-        type="primary"
-        @click="personalNoteVisible = true"
-      >
-        添加备忘
-      </wd-button>
-    </view>
-
-    <!-- 月份切换 -->
-    <view class="px-24rpx py-16rpx">
-      <view class="flex items-center justify-between">
-        <wd-button size="small" variant="plain" @click="changeMonth(-1)">
-          上月
-        </wd-button>
-        <view class="text-34rpx text-[#333] font-semibold">
-          {{ formatDate(currentMonth, 'YYYY年MM月') }}
-        </view>
-        <wd-button size="small" variant="plain" @click="changeMonth(1)">
-          下月
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 日历视图 -->
-    <view class="px-24rpx pb-24rpx">
-      <view class="overflow-hidden border border-[#e5e7eb] rounded-12rpx">
-        <view class="grid grid-cols-7 border-b border-[#e5e7eb]">
-          <view
-            v-for="week in weekLabels"
-            :key="week"
-            class="border-r border-[#e5e7eb] py-12rpx text-center text-24rpx text-[#999] last:border-r-0"
-          >
-            {{ week }}
-          </view>
-        </view>
-
-        <view v-if="loading" class="py-80rpx text-center text-26rpx text-[#999]">
-          加载中...
-        </view>
-        <view v-else class="grid grid-cols-7">
-          <view
-            v-for="day in calendarDays"
-            :key="day.date"
-            class="min-h-96rpx border-b border-r border-[#e5e7eb] px-8rpx py-8rpx last:border-r-0"
-            :class="[
-              day.isCurrentMonth ? 'bg-white' : 'bg-[#fafafa]',
-              day.date === selectedDate ? 'bg-[#e8f3ff]' : '',
-            ]"
-            @click="selectDate(day.date)"
-          >
-            <view class="flex items-start justify-between gap-4rpx">
-              <text
-                class="text-26rpx font-semibold leading-32rpx"
-                :class="[
-                  day.isCurrentMonth ? 'text-[#333]' : 'text-[#c8c9cc]',
-                  day.isWeekend && day.isCurrentMonth ? 'text-[#f56c6c]' : '',
-                ]"
-              >
-                {{ day.dayOfMonth }}
-              </text>
-              <view
-                v-if="calendarDateSet.has(day.date)"
-                class="mt-8rpx h-10rpx w-10rpx rounded-full bg-[#1677ff]"
-              />
-            </view>
-            <view v-if="day.isToday" class="mt-2rpx text-20rpx text-[#1677ff] leading-24rpx">
-              今天
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 选中日期摘要 -->
-      <view class="mt-24rpx flex items-center rounded-12rpx bg-[#e8f3ff] px-24rpx py-20rpx">
-        <view class="mr-20rpx text-48rpx text-[#333] font-semibold leading-none">
-          {{ formatDate(selectedDate, 'DD') }}
-        </view>
-        <view>
-          <view class="text-28rpx text-[#333]">
-            {{ weekdayLabels[dayjs(selectedDate).day()] }}
-          </view>
-          <view class="mt-4rpx text-24rpx text-[#999]">
-            {{ selectedDate }}
-          </view>
-        </view>
-      </view>
-
-      <!-- 当天事项 -->
-      <view class="mt-24rpx text-28rpx text-[#333] font-semibold">
-        当天事项
-      </view>
-      <view class="mt-12rpx min-h-160rpx">
-        <view
-          v-for="item in visibleDayItems"
-          :key="`${item.type}-${item.personalNoteId || item.typeId || item.content}`"
-          class="mb-16rpx flex items-center gap-12rpx"
-        >
-          <wd-tag :type="eventTagType(item.type)" mark>
-            {{ item.typeName }}
-          </wd-tag>
-          <text
-            v-if="shouldShowItemTime(item)"
-            class="shrink-0 text-22rpx text-[#999]"
-          >
-            {{ formatDate(item.eventTime, 'HH:mm') }}
-          </text>
-          <text
-            class="min-w-0 flex-1 truncate text-26rpx"
-            :class="canOpenItem(item) ? 'text-[#1677ff]' : 'text-[#333]'"
-            @click="handleItemClick(item)"
-          >
-            {{ item.content }}
-          </text>
-          <wd-button
-            v-if="item.personalNoteId && hasAccessByCodes(['hrm:employee:personal-note:delete'])"
-            size="small"
-            type="error"
-            variant="text"
-            @click="handleDeletePersonalNote(item.personalNoteId)"
-          >
-            删除
-          </wd-button>
-        </view>
-        <wd-button
-          v-if="dayItems.length > 4 && !showAllEvents"
-          size="small"
-          type="primary"
-          variant="text"
-          @click="showAllEvents = true"
-        >
-          查看更多事项
-        </wd-button>
-        <view v-if="!loading && dayItems.length === 0" class="py-40rpx text-center text-26rpx text-[#999]">
-          暂无数据
-        </view>
-      </view>
-    </view>
-
-    <!-- 新增备忘弹窗 -->
-    <PersonalNoteForm
-      v-model="personalNoteVisible"
-      :date="selectedDate"
-      @success="refreshCalendar"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmHomeCalendarItemRespVO } from '@/api/hrm/home'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -310,9 +155,162 @@ function eventTagType(type: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  refreshCalendar()
-})
+onMounted(refreshCalendar)
 
 defineExpose({ refresh: refreshCalendar })
 </script>
+
+<template>
+  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <text class="text-30rpx text-[#333] font-semibold">
+        日历
+      </text>
+      <wd-button
+        v-if="hasAccessByCodes(['hrm:employee:personal-note:create'])"
+        size="small"
+        type="primary"
+        @click="personalNoteVisible = true"
+      >
+        添加备忘
+      </wd-button>
+    </view>
+
+    <!-- 月份切换 -->
+    <view class="px-24rpx py-16rpx">
+      <view class="flex items-center justify-between">
+        <wd-button size="small" variant="plain" @click="changeMonth(-1)">
+          上月
+        </wd-button>
+        <view class="text-34rpx text-[#333] font-semibold">
+          {{ formatDate(currentMonth, 'YYYY年MM月') }}
+        </view>
+        <wd-button size="small" variant="plain" @click="changeMonth(1)">
+          下月
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 日历视图 -->
+    <view class="px-24rpx pb-24rpx">
+      <view class="overflow-hidden border border-[#e5e7eb] rounded-12rpx">
+        <view class="grid grid-cols-7 border-b border-[#e5e7eb]">
+          <view
+            v-for="week in weekLabels"
+            :key="week"
+            class="border-r border-[#e5e7eb] py-12rpx text-center text-24rpx text-[#999] last:border-r-0"
+          >
+            {{ week }}
+          </view>
+        </view>
+
+        <view v-if="loading" class="py-80rpx text-center text-26rpx text-[#999]">
+          加载中...
+        </view>
+        <view v-else class="grid grid-cols-7">
+          <view
+            v-for="day in calendarDays"
+            :key="day.date"
+            class="min-h-96rpx border-b border-r border-[#e5e7eb] px-8rpx py-8rpx last:border-r-0"
+            :class="[
+              day.isCurrentMonth ? 'bg-white' : 'bg-[#fafafa]',
+              day.date === selectedDate ? 'bg-[#e8f3ff]' : '',
+            ]"
+            @click="selectDate(day.date)"
+          >
+            <view class="flex items-start justify-between gap-4rpx">
+              <text
+                class="text-26rpx font-semibold leading-32rpx"
+                :class="[
+                  day.isCurrentMonth ? 'text-[#333]' : 'text-[#c8c9cc]',
+                  day.isWeekend && day.isCurrentMonth ? 'text-[#f56c6c]' : '',
+                ]"
+              >
+                {{ day.dayOfMonth }}
+              </text>
+              <view
+                v-if="calendarDateSet.has(day.date)"
+                class="mt-8rpx h-10rpx w-10rpx rounded-full bg-[#1677ff]"
+              />
+            </view>
+            <view v-if="day.isToday" class="mt-2rpx text-20rpx text-[#1677ff] leading-24rpx">
+              今天
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 选中日期摘要 -->
+      <view class="mt-24rpx flex items-center rounded-12rpx bg-[#e8f3ff] px-24rpx py-20rpx">
+        <view class="mr-20rpx text-48rpx text-[#333] font-semibold leading-none">
+          {{ formatDate(selectedDate, 'DD') }}
+        </view>
+        <view>
+          <view class="text-28rpx text-[#333]">
+            {{ weekdayLabels[dayjs(selectedDate).day()] }}
+          </view>
+          <view class="mt-4rpx text-24rpx text-[#999]">
+            {{ selectedDate }}
+          </view>
+        </view>
+      </view>
+
+      <!-- 当天事项 -->
+      <view class="mt-24rpx text-28rpx text-[#333] font-semibold">
+        当天事项
+      </view>
+      <view class="mt-12rpx min-h-160rpx">
+        <view
+          v-for="item in visibleDayItems"
+          :key="`${item.type}-${item.personalNoteId || item.typeId || item.content}`"
+          class="mb-16rpx flex items-center gap-12rpx"
+        >
+          <wd-tag :type="eventTagType(item.type)" mark>
+            {{ item.typeName }}
+          </wd-tag>
+          <text
+            v-if="shouldShowItemTime(item)"
+            class="shrink-0 text-22rpx text-[#999]"
+          >
+            {{ formatDate(item.eventTime, 'HH:mm') }}
+          </text>
+          <text
+            class="min-w-0 flex-1 truncate text-26rpx"
+            :class="canOpenItem(item) ? 'text-[#1677ff]' : 'text-[#333]'"
+            @click="handleItemClick(item)"
+          >
+            {{ item.content }}
+          </text>
+          <wd-button
+            v-if="item.personalNoteId && hasAccessByCodes(['hrm:employee:personal-note:delete'])"
+            size="small"
+            type="error"
+            variant="text"
+            @click="handleDeletePersonalNote(item.personalNoteId)"
+          >
+            删除
+          </wd-button>
+        </view>
+        <wd-button
+          v-if="dayItems.length > 4 && !showAllEvents"
+          size="small"
+          type="primary"
+          variant="text"
+          @click="showAllEvents = true"
+        >
+          查看更多事项
+        </wd-button>
+        <view v-if="!loading && dayItems.length === 0" class="py-40rpx text-center text-26rpx text-[#999]">
+          暂无数据
+        </view>
+      </view>
+    </view>
+
+    <!-- 新增备忘弹窗 -->
+    <PersonalNoteForm
+      v-model="personalNoteVisible"
+      :date="selectedDate"
+      @success="refreshCalendar"
+    />
+  </view>
+</template>

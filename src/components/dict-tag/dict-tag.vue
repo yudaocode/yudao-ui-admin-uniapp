@@ -51,7 +51,9 @@ const valueArr = computed<string[]>(() => {
 
 /** 命中的字典标签（遍历字典项保持定义顺序、天然去重） */
 const dictTags = computed(() => {
-  if (!props.type) return []
+  if (!props.type) {
+    return []
+  }
   return getDictOptions(props.type)
     .filter(dict => valueArr.value.includes(String(dict.value)))
     .map(dict => ({

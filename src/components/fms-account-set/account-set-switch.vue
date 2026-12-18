@@ -1,36 +1,3 @@
-<template>
-  <!-- 账套切换条：展示当前账套与会计期间，点击弹窗切换 -->
-  <view>
-    <view
-      class="flex items-center justify-between rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
-      @click="openSheet"
-    >
-      <view class="min-w-0 flex items-center gap-12rpx">
-        <wd-icon name="organization" size="32rpx" color="#1677ff" />
-        <text class="max-w-320rpx overflow-hidden text-ellipsis whitespace-nowrap text-28rpx text-[#333]">
-          {{ fmsStore.accountSet?.companyName || '请选择账套' }}
-        </text>
-        <text v-if="currentMonthText" class="flex-shrink-0 text-24rpx text-[#999]">{{ currentMonthText }}</text>
-      </view>
-      <view class="flex flex-shrink-0 items-center gap-8rpx text-26rpx text-[#1677ff]">
-        <text>切换</text>
-        <wd-icon name="arrow-down" size="24rpx" color="#1677ff" />
-      </view>
-    </view>
-
-    <!-- 账套选择弹窗 -->
-    <wd-action-sheet
-      v-model="sheetVisible"
-      :actions="sheetActions"
-      cancel-text="取消"
-      @select="handleSelect"
-    />
-
-    <!-- 无可用账套引导：账套列表已加载且无可用账套时自动弹出 -->
-    <AccountSetGuide :visible="guideVisible" :reason="guideReason" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { updateAccountSetDefaultStatus } from '@/api/fms/config/account-user'
@@ -104,3 +71,36 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <!-- 账套切换条：展示当前账套与会计期间，点击弹窗切换 -->
+  <view>
+    <view
+      class="flex items-center justify-between rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
+      @click="openSheet"
+    >
+      <view class="min-w-0 flex items-center gap-12rpx">
+        <wd-icon name="organization" size="32rpx" color="#1677ff" />
+        <text class="max-w-320rpx overflow-hidden text-ellipsis whitespace-nowrap text-28rpx text-[#333]">
+          {{ fmsStore.accountSet?.companyName || '请选择账套' }}
+        </text>
+        <text v-if="currentMonthText" class="flex-shrink-0 text-24rpx text-[#999]">{{ currentMonthText }}</text>
+      </view>
+      <view class="flex flex-shrink-0 items-center gap-8rpx text-26rpx text-[#1677ff]">
+        <text>切换</text>
+        <wd-icon name="arrow-down" size="24rpx" color="#1677ff" />
+      </view>
+    </view>
+
+    <!-- 账套选择弹窗 -->
+    <wd-action-sheet
+      v-model="sheetVisible"
+      :actions="sheetActions"
+      cancel-text="取消"
+      @select="handleSelect"
+    />
+
+    <!-- 无可用账套引导：账套列表已加载且无可用账套时自动弹出 -->
+    <AccountSetGuide :visible="guideVisible" :reason="guideReason" />
+  </view>
+</template>

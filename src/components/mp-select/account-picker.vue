@@ -1,29 +1,10 @@
 <!-- 公众号账号选择器：单元格入口 + 弹层选择当前操作的公众号，供 mp 各页顶部切换账号 -->
-<template>
-  <wd-cell
-    :title="label"
-    is-link
-    :value="selectedLabel || placeholder"
-    @click="handleOpen"
-  />
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedId"
-    :title="label"
-    :columns="accountList"
-    value-key="id"
-    label-key="name"
-    type="radio"
-    filterable
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { MpAccountSimpleRespVO } from '@/api/mp/account'
+
+import { parseId } from '@/utils/id'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
 import { getSimpleAccountList } from '@/api/mp/account'
@@ -95,7 +76,25 @@ function handleOpen() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadAccountList()
-})
+onMounted(loadAccountList)
 </script>
+
+<template>
+  <wd-cell
+    :title="label"
+    is-link
+    :value="selectedLabel || placeholder"
+    @click="handleOpen"
+  />
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedId"
+    :title="label"
+    :columns="accountList"
+    value-key="id"
+    label-key="name"
+    type="radio"
+    filterable
+    @confirm="handleConfirm"
+  />
+</template>

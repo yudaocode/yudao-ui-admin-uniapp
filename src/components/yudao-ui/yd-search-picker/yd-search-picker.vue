@@ -1,40 +1,3 @@
-<template>
-  <!-- 搜索筛选选择项：灰底入口 + wd-picker 弹层，对标表单侧的 yd-form-picker -->
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx" @click="handleOpen">
-      <text class="text-28rpx" :class="isPlaceholder ? 'text-[#999]' : 'text-[#333]'">{{ displayText }}</text>
-      <wd-icon name="arrow-right" size="32rpx" color="#666" />
-    </view>
-    <wd-picker
-      v-if="!useSelectPicker"
-      ref="pickerRef"
-      :model-value="pickerModelValue"
-      :columns="resolvedColumns"
-      :label-key="labelKey"
-      :value-key="valueKey"
-      :root-portal="rootPortal"
-      @confirm="handleConfirm"
-    />
-    <wd-select-picker
-      v-else
-      ref="selectPickerRef"
-      :model-value="selectPickerModelValue"
-      :title="label || placeholder"
-      :columns="resolvedColumns"
-      :label-key="labelKey"
-      :value-key="valueKey"
-      :type="selectionType"
-      :filterable="filterable"
-      :root-portal="rootPortal"
-      :scroll-into-view="!rootPortal"
-      @confirm="handleSelectConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from './types'
 import type { PickerInstance } from '@wot-ui/ui/components/wd-picker/types'
@@ -308,3 +271,40 @@ function format(value?: null | WotPickerValue | WotPickerValue[]) {
 /** 供父组件获取选项的显示文本 */
 defineExpose<YdSearchPickerExpose>({ format })
 </script>
+
+<template>
+  <!-- 搜索筛选选择项：灰底入口 + wd-picker 弹层，对标表单侧的 yd-form-picker -->
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="flex items-center justify-between rounded-12rpx bg-[#f7f8fa] p-24rpx" @click="handleOpen">
+      <text class="text-28rpx" :class="isPlaceholder ? 'text-[#999]' : 'text-[#333]'">{{ displayText }}</text>
+      <wd-icon name="arrow-right" size="32rpx" color="#666" />
+    </view>
+    <wd-picker
+      v-if="!useSelectPicker"
+      ref="pickerRef"
+      :model-value="pickerModelValue"
+      :columns="resolvedColumns"
+      :label-key="labelKey"
+      :value-key="valueKey"
+      :root-portal="rootPortal"
+      @confirm="handleConfirm"
+    />
+    <wd-select-picker
+      v-else
+      ref="selectPickerRef"
+      :model-value="selectPickerModelValue"
+      :title="label || placeholder"
+      :columns="resolvedColumns"
+      :label-key="labelKey"
+      :value-key="valueKey"
+      :type="selectionType"
+      :filterable="filterable"
+      :root-portal="rootPortal"
+      :scroll-into-view="!rootPortal"
+      @confirm="handleSelectConfirm"
+    />
+  </view>
+</template>

@@ -1,48 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="handleClose">
-    <view class="p-32rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        新增备忘
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item
-            title="提醒时间"
-            title-width="180rpx"
-            prop="reminderTime"
-            is-link
-            :value="formatDateTime(formData.reminderTime)"
-            placeholder="请选择提醒时间"
-            @click="reminderTimeVisible = true"
-          />
-          <wd-datetime-picker
-            v-model="formData.reminderTime"
-            v-model:visible="reminderTimeVisible"
-            type="datetime"
-          />
-          <wd-form-item title="备忘内容" title-width="180rpx" prop="content">
-            <wd-textarea
-              v-model="formData.content"
-              clearable
-              placeholder="请输入备忘内容"
-              :maxlength="1024"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="handleClose">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmEmployeePersonalNoteCreateReqVO } from '@/api/hrm/employee/personal-note'
@@ -118,3 +73,48 @@ async function handleSubmit() {
   }
 }
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="handleClose">
+    <view class="p-32rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        新增备忘
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item
+            title="提醒时间"
+            title-width="180rpx"
+            prop="reminderTime"
+            is-link
+            :value="formatDateTime(formData.reminderTime)"
+            placeholder="请选择提醒时间"
+            @click="reminderTimeVisible = true"
+          />
+          <wd-datetime-picker
+            v-model="formData.reminderTime"
+            v-model:visible="reminderTimeVisible"
+            type="datetime"
+          />
+          <wd-form-item title="备忘内容" title-width="180rpx" prop="content">
+            <wd-textarea
+              v-model="formData.content"
+              clearable
+              placeholder="请输入备忘内容"
+              :maxlength="1024"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="handleClose">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>
