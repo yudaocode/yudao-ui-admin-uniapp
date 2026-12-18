@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { IotOtaTaskRecordRespVO } from '@/api/iot/ota/task/record'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { cancelOtaTaskRecord, getOtaTaskRecordPage, getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
 import { useAccess } from '@/hooks/useAccess'

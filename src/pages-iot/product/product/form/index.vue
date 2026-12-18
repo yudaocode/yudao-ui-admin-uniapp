@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotProductSaveReqVO } from '@/api/iot/product/product'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createProduct, getProduct, updateProduct } from '@/api/iot/product/product'
 import ProductCategoryFormPicker from '@/pages-iot/product/category/components/product-category-form-picker.vue'

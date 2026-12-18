@@ -7,8 +7,9 @@ import type { IotDataRuleSaveReqVO } from '@/api/iot/rule/data/rule'
 import type { IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { createDataRule, getDataRule, updateDataRule } from '@/api/iot/rule/data/rule'

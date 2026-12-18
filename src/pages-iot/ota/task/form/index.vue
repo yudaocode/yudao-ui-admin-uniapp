@@ -5,8 +5,9 @@ import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getDeviceListByProductId } from '@/api/iot/device/device'
 import { getOtaFirmware } from '@/api/iot/ota/firmware'

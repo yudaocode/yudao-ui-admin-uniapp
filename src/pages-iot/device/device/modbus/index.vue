@@ -8,9 +8,10 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 
+import { computed, onMounted, reactive, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getDevice } from '@/api/iot/device/device'
 import { getDeviceModbusConfig, saveDeviceModbusConfig } from '@/api/iot/device/modbus/config'

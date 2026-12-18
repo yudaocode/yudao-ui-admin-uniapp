@@ -3,9 +3,10 @@
 import type { IotDataRuleRespVO } from '@/api/iot/rule/data/rule'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteDataRule, getDataRule } from '@/api/iot/rule/data/rule'
 import { useAccess } from '@/hooks/useAccess'

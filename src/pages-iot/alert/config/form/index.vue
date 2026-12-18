@@ -4,8 +4,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotAlertConfigSaveReqVO } from '@/api/iot/alert/config'
 import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
 import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'

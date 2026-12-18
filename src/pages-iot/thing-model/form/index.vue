@@ -4,8 +4,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotThingModelSaveReqVO, ThingModelParam } from '@/api/iot/thing-model'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getProduct } from '@/api/iot/product/product'
 import { createThingModel, getThingModel, updateThingModel } from '@/api/iot/thing-model'

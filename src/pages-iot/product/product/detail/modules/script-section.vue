@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
+import { computed, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
 
 import { updateProductScript } from '@/api/iot/product/product'
 import { useAccess } from '@/hooks/useAccess'

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { IotDevicePageReqVO, IotDeviceRespVO } from '@/api/iot/device/device'
 
+import { nextTick, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { nextTick, onMounted, ref } from 'vue'
 
 import { bindDeviceGateway, getSubDeviceList, getUnboundSubDevicePage, unbindDeviceGateway } from '@/api/iot/device/device'
 import { useAccess } from '@/hooks/useAccess'

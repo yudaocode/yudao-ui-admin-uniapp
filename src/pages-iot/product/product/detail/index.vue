@@ -3,9 +3,10 @@
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { getDeviceCount } from '@/api/iot/device/device'
 import { deleteProduct, getProduct, updateProductStatus } from '@/api/iot/product/product'

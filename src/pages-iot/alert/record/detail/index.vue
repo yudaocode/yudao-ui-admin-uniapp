@@ -3,8 +3,9 @@
 import type { IotAlertRecordRespVO } from '@/api/iot/alert/record'
 
 import { onShow } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getAlertRecord, processAlertRecord } from '@/api/iot/alert/record'
 import { getDevice } from '@/api/iot/device/device'

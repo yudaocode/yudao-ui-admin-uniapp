@@ -3,9 +3,10 @@
 import type { IotOtaTaskRespVO } from '@/api/iot/ota/task'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { cancelOtaTask, getOtaTask } from '@/api/iot/ota/task'
 import { useAccess } from '@/hooks/useAccess'

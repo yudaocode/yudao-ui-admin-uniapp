@@ -4,9 +4,10 @@ import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { getDevice, sendDeviceMessage } from '@/api/iot/device/device'
 import { getProduct } from '@/api/iot/product/product'

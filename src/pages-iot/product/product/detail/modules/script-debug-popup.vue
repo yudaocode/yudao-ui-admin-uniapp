@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { IotProductScriptDebugReqVO, IotProductScriptDebugRespVO } from '@/api/iot/product/product'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { debugProductScript } from '@/api/iot/product/product'
 import { formatHex, parseHex } from '@/pages-iot/utils'

@@ -3,9 +3,10 @@
 import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteDeviceGroup, getDeviceGroup } from '@/api/iot/device/group'
 import { useAccess } from '@/hooks/useAccess'

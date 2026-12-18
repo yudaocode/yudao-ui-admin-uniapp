@@ -4,9 +4,10 @@ import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 import { deleteSceneRule, getSceneRule, updateSceneRuleStatus } from '@/api/iot/rule/scene'

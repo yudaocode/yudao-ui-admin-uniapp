@@ -5,8 +5,9 @@ import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleAction, IotSceneRuleSaveReqVO, IotSceneRuleTrigger } from '@/api/iot/rule/scene'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 import { getSimpleProductList } from '@/api/iot/product/product'

@@ -4,9 +4,10 @@ import type { IotDeviceAuthInfoRespVO, IotDeviceRespVO } from '@/api/iot/device/
 import type { IotProductRespVO } from '@/api/iot/product/product'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteDevice, getDevice, getDeviceAuthInfo } from '@/api/iot/device/device'
 import { getProduct } from '@/api/iot/product/product'

@@ -3,9 +3,10 @@
 import type { DataSinkConfig, IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteDataSink, getDataSink } from '@/api/iot/rule/data/sink'
 import { useAccess } from '@/hooks/useAccess'

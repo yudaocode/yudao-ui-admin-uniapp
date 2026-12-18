@@ -3,9 +3,10 @@
 import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteOtaFirmware, getOtaFirmware } from '@/api/iot/ota/firmware'
 import { getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
