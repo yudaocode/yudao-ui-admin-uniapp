@@ -92,9 +92,7 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  loadAccountList()
-})
+onMounted(loadAccountList)
 
 /** format 供父组件获取选项的显示文本 */
 defineExpose({ format, loadAccountList })

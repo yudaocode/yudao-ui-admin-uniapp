@@ -51,14 +51,18 @@ async function buildErpDetailOptionsMap(): Promise<ErpOptionsMap> {
 
 /** 获取 ERP 选项展示名称 */
 function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
-  if (isEmptyValue(id)) return ''
+  if (isEmptyValue(id)) {
+    return ''
+  }
   const option = options.find(item => String(item.id) === String(id))
   return option?.name || option?.nickname || option?.username || option?.label || option?.no || ''
 }
 
 /** 获取 ERP 商品选项 */
 function getErpProductOption(optionsMap: ErpOptionsMap, productId?: unknown) {
-  if (isEmptyValue(productId)) return undefined
+  if (isEmptyValue(productId)) {
+    return undefined
+  }
   return optionsMap.product?.find(item => String(item.id) === String(productId))
 }
 
@@ -98,9 +102,13 @@ export async function buildErpDocumentDetail<T extends object>(data: T | null, m
 
 /** 刷新 ERP 单据金额 */
 function refreshErpDocumentAmount(data: Record<string, any>, moduleKey?: string) {
-  if (!Array.isArray(data.items)) return
+  if (!Array.isArray(data.items)) {
+    return
+  }
   const items = data.items as Record<string, any>[]
-  if (items.length === 0) return
+  if (items.length === 0) {
+    return
+  }
 
   // 先补齐每条明细金额，后续主表汇总直接读取明细合计
   items.forEach(item => refreshErpDocumentItemAmount(item, moduleKey))
@@ -166,7 +174,9 @@ function refreshErpBusinessDocumentAmount(data: Record<string, any>) {
  * @param warehouseField 仓库 ID 字段名，默认 'warehouseId'（调拨编辑器传 'fromWarehouseId'）
  */
 export async function loadErpItemStockCount(item: Record<string, any>, warehouseField = 'warehouseId') {
-  if (!item.productId) return
+  if (!item.productId) {
+    return
+  }
   // 有仓库时查指定仓库库存，否则查商品全仓库存
   if (item[warehouseField]) {
     const stock = await getStockByProductAndWarehouse(item.productId, item[warehouseField])
@@ -192,7 +202,9 @@ export function refreshErpItemAmount(item: Record<string, any>, clearInvalid = f
 
   const price = hasProductPrice ? item.productPrice : item.price
   const totalProductPrice = multiplyPrice(item.count, price)
-  if (totalProductPrice === undefined) return
+  if (totalProductPrice === undefined) {
+    return
+  }
   // 采购/销售明细有税额字段，库存明细只有 totalPrice
   const hasTaxAmount = 'totalProductPrice' in item || 'taxPercent' in item || 'taxPrice' in item
   if (hasTaxAmount) {

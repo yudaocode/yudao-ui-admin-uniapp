@@ -85,7 +85,9 @@ function handleDetail(id: number) {
 
 /** 进入子分类层级 */
 function handleEnterChildren(item: ProductCategoryNode) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   breadcrumbRef.value?.enter({ id: item.id, name: item.name })
 }
 

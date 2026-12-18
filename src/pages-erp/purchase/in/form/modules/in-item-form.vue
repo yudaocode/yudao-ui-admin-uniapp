@@ -28,7 +28,9 @@ function handleRemove(index: number) {
 /** 选择仓库后刷新库存 */
 async function handleWarehouseConfirm(index: number, warehouseId?: number | string) {
   const item = items.value[index]
-  if (!item) return
+  if (!item) {
+    return
+  }
   item.warehouseId = warehouseId
   await loadErpItemStockCount(item)
 }

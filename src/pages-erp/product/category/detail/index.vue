@@ -36,14 +36,18 @@ function handleBack() {
 
 /** 获取父级分类名称 */
 function getParentName() {
-  if (!detailData.value?.parentId || detailData.value.parentId === 0) return '顶级产品分类'
+  if (!detailData.value?.parentId || detailData.value.parentId === 0) {
+    return '顶级产品分类'
+  }
   const parent = categoryList.value.find(item => item.id === detailData.value?.parentId)
   return parent?.name || '未知'
 }
 
 /** 加载产品分类详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getProductCategory(props.id)
@@ -61,7 +65,9 @@ function handleEdit() {
 
 /** 删除产品分类 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

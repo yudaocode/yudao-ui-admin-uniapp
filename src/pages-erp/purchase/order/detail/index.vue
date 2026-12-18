@@ -43,7 +43,9 @@ function handleBack() {
 
 /** 加载采购订单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await buildErpDocumentDetail(await getPurchaseOrder(props.id), 'purchase-order')
@@ -66,7 +68,9 @@ function handleOpenFile() {
 
 /** 删除采购订单 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) return
+  if (!props.id || deleting.value || statusLoading.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -90,7 +94,9 @@ async function handleDelete() {
 
 /** 审批或反审批采购订单 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) return
+  if (!props.id || statusLoading.value || deleting.value) {
+    return
+  }
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
   try {
     await dialog.confirm({

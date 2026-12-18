@@ -115,9 +115,7 @@ async function handleSubmit() {
 watch(() => [formData.value.items, formData.value.discountPrice], refreshAmount, { deep: true })
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

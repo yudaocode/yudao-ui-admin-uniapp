@@ -6,7 +6,7 @@ import { onMounted, ref, watch } from 'vue'
 
 import { getStockCount } from '@/api/erp/stock/stock'
 import { calculateTaxPrice, roundPrice } from '@/pages-erp/utils'
-import { formatCount, formatYuan, toNumber } from '@/utils/number'
+import { formatCount, formatYuan, toNumber, toOptionalNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -60,6 +60,7 @@ async function handleProductConfirm(index: number, productId?: number | string) 
   const product = props.productOptions.find(option => String(option.id) === String(productId))
   if (product) {
     item.productName = product.name
+    item.productUnitId = product.unitId
     item.productUnitName = product.unitName
     item.productBarCode = product.barCode
     item.productPrice = product.purchasePrice
@@ -90,7 +91,8 @@ function validate() {
     toast.warning('请至少添加一个采购产品')
     return false
   }
-  const invalidIndex = items.value.findIndex(item => !item.productId || !item.count || !item.productPrice)
+  // 单价允许为 0，只拦截未填
+  const invalidIndex = items.value.findIndex(item => !item.productId || !item.count || item.productPrice == null)
   if (invalidIndex >= 0) {
     toast.warning(`请完善采购明细 ${invalidIndex + 1}`)
     return false
@@ -159,7 +161,7 @@ defineExpose({ handleAdd, validate })
         <wd-input-number v-model="item.count" :min="0.001" :precision="3" :disabled="disabled" />
       </wd-form-item>
       <wd-form-item title="采购单价" title-width="180rpx" center>
-        <wd-input-number v-model="item.productPrice" :min="0.01" :precision="2" :disabled="disabled" />
+        <wd-input-number :model-value="item.productPrice ?? ''" allow-null :min="0" :precision="2" :disabled="disabled" @update:model-value="value => item.productPrice = toOptionalNumber(value)" />
       </wd-form-item>
       <wd-form-item title="税率(%)" title-width="180rpx" center>
         <wd-input-number v-model="item.taxPercent" :min="0" :precision="2" :disabled="disabled" />

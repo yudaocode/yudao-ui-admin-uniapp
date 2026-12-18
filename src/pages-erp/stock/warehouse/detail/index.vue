@@ -36,7 +36,9 @@ function handleBack() {
 
 /** 加载仓库详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getWarehouse(props.id)
@@ -52,7 +54,9 @@ function handleEdit() {
 
 /** 删除仓库 */
 async function handleDelete() {
-  if (!props.id || deleting.value || defaultLoading.value) return
+  if (!props.id || deleting.value || defaultLoading.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该仓库吗？' })
   } catch {
@@ -73,7 +77,9 @@ async function handleDelete() {
 
 /** 修改默认状态 */
 async function handleUpdateDefaultStatus() {
-  if (!props.id || !detailData.value || defaultLoading.value || deleting.value) return
+  if (!props.id || !detailData.value || defaultLoading.value || deleting.value) {
+    return
+  }
   const nextDefaultStatus = !detailData.value.defaultStatus
   const actionName = nextDefaultStatus ? '设置' : '取消'
   try {

@@ -43,7 +43,9 @@ function createDefaultItem() {
 /** 补充默认仓库 */
 function applyDefaultWarehouse() {
   const defaultWarehouse = props.warehouseOptions.find(item => item.defaultStatus)
-  if (!defaultWarehouse?.id) return
+  if (!defaultWarehouse?.id) {
+    return
+  }
   items.value.forEach((item) => {
     if (!item.warehouseId) {
       item.warehouseId = defaultWarehouse.id
@@ -64,7 +66,9 @@ function handleRemove(index: number) {
 /** 选择仓库 */
 async function handleWarehouseConfirm(index: number, warehouseId?: number | string) {
   const item = items.value[index]
-  if (!item) return
+  if (!item) {
+    return
+  }
   item.warehouseId = warehouseId
   await loadErpItemStockCount(item)
 }
@@ -72,7 +76,9 @@ async function handleWarehouseConfirm(index: number, warehouseId?: number | stri
 /** 选择产品 */
 async function handleProductConfirm(index: number, productId?: number | string) {
   const item = items.value[index]
-  if (!item) return
+  if (!item) {
+    return
+  }
   item.productId = productId
   const product = props.productOptions.find(option => String(option.id) === String(productId))
   if (product) {

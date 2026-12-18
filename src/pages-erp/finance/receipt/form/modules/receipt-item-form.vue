@@ -24,8 +24,12 @@ const saleReturnSelectorRef = ref<InstanceType<typeof SaleReturnRefundPicker>>()
 
 /** 获取业务类型名称 */
 function getBizTypeName(value?: number) {
-  if (value === ErpBizType.SALE_OUT) return '销售出库'
-  if (value === ErpBizType.SALE_RETURN) return '销售退货'
+  if (value === ErpBizType.SALE_OUT) {
+    return '销售出库'
+  }
+  if (value === ErpBizType.SALE_RETURN) {
+    return '销售退货'
+  }
   return ''
 }
 

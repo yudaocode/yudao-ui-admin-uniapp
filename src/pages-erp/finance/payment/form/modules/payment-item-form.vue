@@ -24,8 +24,12 @@ const purchaseReturnSelectorRef = ref<InstanceType<typeof PurchaseReturnRefundPi
 
 /** 获取业务类型名称 */
 function getBizTypeName(value?: number) {
-  if (value === ErpBizType.PURCHASE_IN) return '采购入库'
-  if (value === ErpBizType.PURCHASE_RETURN) return '采购退货'
+  if (value === ErpBizType.PURCHASE_IN) {
+    return '采购入库'
+  }
+  if (value === ErpBizType.PURCHASE_RETURN) {
+    return '采购退货'
+  }
   return ''
 }
 

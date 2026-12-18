@@ -54,7 +54,9 @@ function getUnitName() {
 
 /** 加载产品详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getProduct(props.id)
@@ -72,7 +74,9 @@ function handleEdit() {
 
 /** 删除产品 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

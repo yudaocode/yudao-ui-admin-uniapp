@@ -34,7 +34,9 @@ function handleBack() {
 
 /** 加载供应商详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getSupplier(props.id)
@@ -50,7 +52,9 @@ function handleEdit() {
 
 /** 删除供应商 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

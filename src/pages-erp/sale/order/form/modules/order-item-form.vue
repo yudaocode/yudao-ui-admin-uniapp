@@ -59,6 +59,7 @@ async function handleProductConfirm(index: number, productId?: number | string) 
   const product = props.productOptions.find(option => String(option.id) === String(productId))
   if (product) {
     item.productName = product.name
+    item.productUnitId = product.unitId
     item.productUnitName = product.unitName
     item.productBarCode = product.barCode
     item.productPrice = product.salePrice

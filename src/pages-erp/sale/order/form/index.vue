@@ -15,6 +15,7 @@ import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-fo
 import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -33,7 +34,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}销售订单`)
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}销售订单`)
 const formLoading = ref(false)
 const formData = ref<SaleOrderFormData>({
   id: undefined,
@@ -85,12 +86,20 @@ async function loadOptions() {
 
 /** 加载销售订单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value.id = id
   try {
     toast.loading('加载中...')
-    formData.value = await getSaleOrder(props.id)
+    formData.value = await getSaleOrder(id)
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }
@@ -99,6 +108,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || !itemEditorRef.value?.validate()) {
@@ -109,7 +121,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateSaleOrder(formData.value as ErpSaleOrderSaveReqVO)
       toast.success('修改成功')
     } else {

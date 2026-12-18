@@ -91,7 +91,9 @@ async function loadOptions() {
 
 /** 加载销售退货详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     formData.value = await getSaleReturn(props.id)
@@ -135,7 +137,9 @@ function handleSaleOrderChange(order: ErpSaleOrderRespVO) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || !itemEditorRef.value?.validate()) return
+  if (!valid || !itemEditorRef.value?.validate()) {
+    return
+  }
 
   refreshAmount()
   formLoading.value = true

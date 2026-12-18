@@ -43,7 +43,9 @@ function handleBack() {
 
 /** 加载其它入库详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) return
+  if (!props.id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await buildErpDocumentDetail(await getStockIn(props.id), 'stock-in')
@@ -66,7 +68,9 @@ function handleOpenFile() {
 
 /** 删除其它入库 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) return
+  if (!props.id || deleting.value || statusLoading.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该其它入库吗？' })
   } catch {
@@ -87,7 +91,9 @@ async function handleDelete() {
 
 /** 审批或反审批其它入库 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) return
+  if (!props.id || statusLoading.value || deleting.value) {
+    return
+  }
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
   try {
     await dialog.confirm({ title: '提示', msg: `确定要${actionName}该其它入库吗？` })
