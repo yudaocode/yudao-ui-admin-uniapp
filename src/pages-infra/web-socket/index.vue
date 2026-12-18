@@ -77,14 +77,18 @@ const userColumns = computed(() => {
   return [list]
 })
 const selectedUserLabel = computed(() => {
-  if (sendUserId.value === 'all') return '所有人'
+  if (sendUserId.value === 'all') {
+    return '所有人'
+  }
   const user = userList.value.find(u => String(u.id) === sendUserId.value)
   return user?.nickname || '所有人'
 })
 
 /** 建立 WebSocket 连接 */
 function connect() {
-  if (socketTask.value) return
+  if (socketTask.value) {
+    return
+  }
   manualClose.value = false
 
   // 1.1 发起连接请求
@@ -133,7 +137,9 @@ function connect() {
 function disconnect() {
   manualClose.value = true
   stopReconnect()
-  if (!socketTask.value) return
+  if (!socketTask.value) {
+    return
+  }
   socketTask.value.close({
     success: () => {
       toast.success('已断开')
@@ -168,7 +174,9 @@ function stopHeartbeat() {
 /** 退避重连：非主动关闭时按指数退避尝试重连 */
 function scheduleReconnect() {
   // 已排重连 / 主动关闭 / 超次数则跳过（onClose 与 onError 可能都触发，避免重复排 timer）
-  if (manualClose.value || reconnectTimer || reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) return
+  if (manualClose.value || reconnectTimer || reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+    return
+  }
   reconnectAttempts++
   // 退避间隔：2s、4s、8s……最多 30s
   const delayMs = Math.min(2000 * 2 ** (reconnectAttempts - 1), 30000)
@@ -191,17 +199,23 @@ function stopReconnect() {
 
 /** 处理接收到的消息 */
 function handleMessage(data: string) {
-  if (!data) return
+  if (!data) {
+    return
+  }
 
   try {
     // 心跳响应
-    if (data === 'pong') return
+    if (data === 'pong') {
+      return
+    }
 
     // 1. 解析消息
     const jsonMessage = JSON.parse(data)
     const type = jsonMessage.type
     const content = JSON.parse(jsonMessage.content)
-    if (!type) return
+    if (!type) {
+      return
+    }
 
     // 2.1 处理 demo-message-receive 消息
     if (type === 'demo-message-receive') {

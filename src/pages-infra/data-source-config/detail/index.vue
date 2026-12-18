@@ -37,7 +37,9 @@ function handleBack() {
 
 /** 复制文本并提示 */
 function handleCopyText(text?: string, title?: string) {
-  if (!text) return
+  if (!text) {
+    return
+  }
   uni.setClipboardData({
     data: text,
     success: () => {
@@ -51,7 +53,9 @@ function handleCopyText(text?: string, title?: string) {
 async function getDetail() {
   // 主数据源的编号是 0，也是合法记录
   const id = parseId(props.id)
-  if (id === undefined || deleting.value) return
+  if (id === undefined || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getDataSourceConfig(id)
@@ -66,7 +70,9 @@ async function getDetail() {
 /** 编辑数据源配置 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-infra/data-source-config/form/index?id=${id}`,
   })
@@ -75,7 +81,9 @@ function handleEdit() {
 /** 删除数据源配置 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

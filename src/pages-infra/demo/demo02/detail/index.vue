@@ -31,7 +31,9 @@ const detailData = ref<Demo02CategoryRespVO>()
 const categoryList = ref<Demo02CategoryRespVO[]>([]) // 全部分类，用于解析父级名称
 const deleting = ref(false)
 const parentName = computed(() => {
-  if (!detailData.value?.parentId) return '顶级分类'
+  if (!detailData.value?.parentId) {
+    return '顶级分类'
+  }
   return categoryList.value.find(item => item.id === detailData.value?.parentId)?.name
 })
 
@@ -43,7 +45,9 @@ function handleBack() {
 /** 加载示例分类详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const [detail, list] = await Promise.all([
@@ -63,14 +67,18 @@ async function getDetail() {
 /** 编辑示例分类 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-infra/demo/demo02/form/index?id=${id}` })
 }
 
 /** 删除示例分类 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该示例分类吗？' })
   } catch {

@@ -37,7 +37,9 @@ function handleBack() {
 
 /** 复制文本并提示 */
 function handleCopyText(text?: string, title?: string) {
-  if (!text) return
+  if (!text) {
+    return
+  }
   uni.setClipboardData({
     data: text,
     success: () => {
@@ -50,7 +52,9 @@ function handleCopyText(text?: string, title?: string) {
 /** 加载 API 错误日志详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getApiErrorLog(id)
@@ -78,14 +82,18 @@ function getExceptionMessage() {
 /** 获取异常位置（类名:文件名:行号 方法名） */
 function getExceptionLocation() {
   const data = detailData.value
-  if (!data?.exceptionClassName) return ''
+  if (!data?.exceptionClassName) {
+    return ''
+  }
   return `${data.exceptionClassName}:${data.exceptionFileName}:${data.exceptionLineNumber}(${data.exceptionMethodName})`
 }
 
 /** 处理 API 错误日志 */
 async function handleProcess(processStatus: number) {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   const statusText = processStatus === InfraApiErrorLogProcessStatusEnum.DONE ? '已处理' : '已忽略'
   try {
     await dialog.confirm({

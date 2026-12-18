@@ -59,7 +59,9 @@ function handleBack() {
 /** 加载定时任务详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getJob(id)
@@ -75,7 +77,9 @@ async function getDetail() {
 /** 执行一次定时任务 */
 async function handleRun() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -97,7 +101,9 @@ async function handleRun() {
 /** 编辑定时任务 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-infra/job/job/form/index?id=${id}`,
   })
@@ -106,7 +112,9 @@ function handleEdit() {
 /** 删除定时任务 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -142,7 +150,9 @@ function handleMoreAction({ item }: { item: { value: string } }) {
 /** 更新定时任务状态 */
 async function handleUpdateStatus() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   const isRunning = detailData.value?.status === InfraJobStatusEnum.NORMAL
   const statusText = isRunning ? '暂停' : '开启'
   try {
@@ -171,7 +181,9 @@ async function handleUpdateStatus() {
 /** 查看调度日志 */
 function handleViewLog() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-infra/job/index?tab=log&jobId=${id}`,
   })

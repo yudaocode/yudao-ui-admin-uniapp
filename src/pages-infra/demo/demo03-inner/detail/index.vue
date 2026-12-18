@@ -46,7 +46,9 @@ function handleBack() {
 /** 加载学生详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const [student, courseList, gradeData] = await Promise.all([
@@ -68,7 +70,9 @@ async function getDetail() {
 /** 编辑学生 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-infra/demo/demo03-inner/form/index?id=${id}`,
   })
@@ -77,7 +81,9 @@ function handleEdit() {
 /** 删除学生 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该学生吗？' })
   } catch {

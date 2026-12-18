@@ -43,7 +43,9 @@ function handleBack() {
 /** 加载文件配置详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getFileConfig(id)
@@ -58,7 +60,9 @@ async function getDetail() {
 /** 编辑文件配置 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-infra/file/config/form/index?id=${id}`,
   })
@@ -67,7 +71,9 @@ function handleEdit() {
 /** 删除文件配置 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

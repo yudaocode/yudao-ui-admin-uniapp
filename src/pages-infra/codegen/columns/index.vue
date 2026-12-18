@@ -76,7 +76,9 @@ function saveColumn() {
 /** 加载代码生成详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return handleBack()
+  if (!id) {
+    return handleBack()
+  }
   try {
     const data = await getCodegenDetail(id)
     tableForm.value = data.table

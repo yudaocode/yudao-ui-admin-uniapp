@@ -41,7 +41,9 @@ function toggle(name: string) {
 
 /** 加载可导入的表 */
 async function getList() {
-  if (dataSourceConfigId.value == null) return
+  if (dataSourceConfigId.value == null) {
+    return
+  }
   loading.value = true
   selected.value = []
   try {
@@ -56,7 +58,9 @@ async function getList() {
 
 /** 导入选中的表 */
 async function handleImport() {
-  if (!selected.value.length || dataSourceConfigId.value == null) return
+  if (!selected.value.length || dataSourceConfigId.value == null) {
+    return
+  }
   importing.value = true
   try {
     // 发起导入

@@ -47,7 +47,9 @@ function handleBack() {
 async function getDetail() {
   // 本页只编辑已有的表定义，没有有效编号时返回上一页
   const id = parseId(props.id)
-  if (!id) return handleBack()
+  if (!id) {
+    return handleBack()
+  }
   formLoading.value = true
   try {
     const data = await getCodegenDetail(id)
@@ -65,7 +67,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

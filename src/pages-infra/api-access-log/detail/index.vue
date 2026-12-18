@@ -32,7 +32,9 @@ function handleBack() {
 
 /** 复制文本并提示 */
 function handleCopyText(text?: string, title?: string) {
-  if (!text) return
+  if (!text) {
+    return
+  }
   uni.setClipboardData({
     data: text,
     success: () => {
@@ -45,7 +47,9 @@ function handleCopyText(text?: string, title?: string) {
 /** 加载 API 访问日志详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getApiAccessLog(id)

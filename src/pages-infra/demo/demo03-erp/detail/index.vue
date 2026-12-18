@@ -50,7 +50,9 @@ function handleBack() {
 /** 加载学生详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     nextTick(handleCourseRefresh)
@@ -89,7 +91,9 @@ function handleCourseRefresh() {
 /** 刷新班级 */
 async function handleGradeRefresh() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   const data = await getDemo03GradePage({ studentId: id, pageNo: 1, pageSize: 1 })
   grades.value = data.list
 }
@@ -97,7 +101,9 @@ async function handleGradeRefresh() {
 /** 新增或编辑课程 */
 function handleCourseForm(course?: Demo03Course) {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   const idParam = course?.id ? `&id=${course.id}` : ''
   uni.navigateTo({ url: `/pages-infra/demo/demo03-erp/course/form/index?studentId=${id}${idParam}` })
 }
@@ -119,7 +125,9 @@ async function handleCourseDelete(course: Demo03Course) {
 /** 新增或编辑班级 */
 function handleGradeForm(grade?: Demo03Grade) {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   const idParam = grade?.id ? `&id=${grade.id}` : ''
   uni.navigateTo({ url: `/pages-infra/demo/demo03-erp/grade/form/index?studentId=${id}${idParam}` })
 }
@@ -141,7 +149,9 @@ async function handleGradeDelete(grade: Demo03Grade) {
 /** 编辑学生 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-infra/demo/demo03-erp/form/index?id=${id}`,
   })
@@ -150,7 +160,9 @@ function handleEdit() {
 /** 删除学生 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该学生吗？' })
   } catch {

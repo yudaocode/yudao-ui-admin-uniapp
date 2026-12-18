@@ -5,6 +5,7 @@ import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 
 import { closeSseConnection, getSseConfig, sendSseDemo } from '@/api/infra/sse'
 import { isDoubleTokenRes } from '@/api/types/login'
+import { useAccess } from '@/hooks/useAccess'
 import { useTokenStore } from '@/store/token'
 import { getEnvBaseUrlRoot, navigateBackPlus } from '@/utils'
 
@@ -21,6 +22,7 @@ const SYSTEM_EVENTS = ['connected', 'close', 'error'] // 系统事件：连接�
 const FILTER_OPTIONS = ['全部', '业务', '系统'] // 事件筛选
 const CLIENT_ID_KEY = 'yudao.sse.client-id'
 
+const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const tokenStore = useTokenStore()
 const tokenInfo = tokenStore.tokenInfo
@@ -204,7 +206,7 @@ onMounted(async () => {
 })
 
 /** 卸载时关闭本地连接 */
-onUnmounted(() => closeSource())
+onUnmounted(closeSource)
 </script>
 
 <template>
@@ -253,7 +255,10 @@ onUnmounted(() => closeSource())
       <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx">
         <wd-textarea v-model="sendText" placeholder="SSE 没有上行通道，通过 HTTP 发布测试事件" :maxlength="500" />
       </view>
-      <wd-button block type="primary" :disabled="!connected || !sendText" @click="sendDemo">
+      <wd-button
+        v-if="hasAccessByCodes(['infra:sse:send'])"
+        block type="primary" :disabled="!connected || !sendText" @click="sendDemo"
+      >
         发送 SSE 测试事件
       </wd-button>
     </view>

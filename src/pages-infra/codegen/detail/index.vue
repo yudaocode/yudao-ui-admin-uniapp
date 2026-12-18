@@ -39,7 +39,9 @@ function handleBack() {
 /** 加载代码生成详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getCodegenDetail(id)
@@ -54,28 +56,36 @@ async function getDetail() {
 /** 编辑表信息 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-infra/codegen/form/index?id=${id}` })
 }
 
 /** 编辑字段配置 */
 function handleColumns() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-infra/codegen/columns/index?id=${id}` })
 }
 
 /** 预览生成代码 */
 function handlePreview() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-infra/codegen/preview/index?id=${id}` })
 }
 
 /** 同步数据库的表和字段定义 */
 async function handleSync() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要根据数据库表同步字段定义吗？' })
   } catch {
@@ -95,7 +105,9 @@ async function handleSync() {
 /** 删除代码生成 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该代码生成配置吗？' })
   } catch {
@@ -131,24 +143,24 @@ onShow(getDetail)
     <view>
       <!-- 基本信息 -->
       <wd-cell-group border title="基本信息">
-        <wd-cell title="表名称" :value="detailData?.table.tableName" />
-        <wd-cell title="表描述" :value="detailData?.table.tableComment" />
-        <wd-cell title="实体类名" :value="detailData?.table.className" />
-        <wd-cell title="类描述" :value="detailData?.table.classComment" />
-        <wd-cell title="模块名" :value="detailData?.table.moduleName" />
-        <wd-cell title="业务名" :value="detailData?.table.businessName" />
-        <wd-cell title="作者" :value="detailData?.table.author" />
+        <wd-cell title="表名称" :value="detailData?.table?.tableName" />
+        <wd-cell title="表描述" :value="detailData?.table?.tableComment" />
+        <wd-cell title="实体类名" :value="detailData?.table?.className" />
+        <wd-cell title="类描述" :value="detailData?.table?.classComment" />
+        <wd-cell title="模块名" :value="detailData?.table?.moduleName" />
+        <wd-cell title="业务名" :value="detailData?.table?.businessName" />
+        <wd-cell title="作者" :value="detailData?.table?.author" />
         <wd-cell title="模板类型">
-          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE" :value="detailData?.table.templateType" />
+          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE" :value="detailData?.table?.templateType" />
         </wd-cell>
         <wd-cell title="生成场景">
-          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_SCENE" :value="detailData?.table.scene" />
+          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_SCENE" :value="detailData?.table?.scene" />
         </wd-cell>
         <wd-cell title="前端类型">
-          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE" :value="detailData?.table.frontType" />
+          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE" :value="detailData?.table?.frontType" />
         </wd-cell>
-        <wd-cell title="备注" :value="detailData?.table.remark" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData?.table.createTime)" />
+        <wd-cell title="备注" :value="detailData?.table?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.table?.createTime)" />
       </wd-cell-group>
 
       <!-- 字段定义 -->

@@ -43,7 +43,9 @@ function selectFile(index: number) {
 
 /** 复制当前文件代码 */
 function handleCopy() {
-  if (!current.value) return
+  if (!current.value) {
+    return
+  }
   uni.setClipboardData({
     data: current.value.code,
     success: () => toast.success('已复制到剪贴板'),
@@ -58,7 +60,9 @@ function handleBack() {
 /** 加载预览代码 */
 async function getPreview() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   loading.value = true
   try {
     files.value = await previewCodegen(id)

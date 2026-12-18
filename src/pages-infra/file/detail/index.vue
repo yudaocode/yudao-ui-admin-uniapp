@@ -38,7 +38,9 @@ function handleBack() {
 /** 加载文件详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getFile(id)
@@ -68,7 +70,9 @@ function handleCopyUrl() {
 /** 删除文件 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

@@ -39,7 +39,9 @@ function handleBack() {
 /** 加载示例联系人详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getDemo01Contact(id)
@@ -54,14 +56,18 @@ async function getDetail() {
 /** 编辑示例联系人 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-infra/demo/demo01/form/index?id=${id}` })
 }
 
 /** 删除示例联系人 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该示例联系人吗？' })
   } catch {
