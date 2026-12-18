@@ -55,7 +55,9 @@ function handleReset() {
 
 /** 查看售后详情 */
 function handleDetail(item: AfterSaleRespPageItemVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-mall/trade/after-sale/detail/index?id=${item.id}`,
   })

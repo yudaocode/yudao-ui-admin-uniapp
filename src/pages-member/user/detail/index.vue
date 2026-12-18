@@ -96,7 +96,9 @@ function handleBack() {
 
 /** 加载会员详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     const userId = parseId(props.id) as number

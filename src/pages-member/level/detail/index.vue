@@ -36,7 +36,9 @@ function handleBack() {
 
 /** 加载会员等级详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getLevel(props.id)
@@ -54,7 +56,9 @@ function handleEdit() {
 
 /** 删除会员等级 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

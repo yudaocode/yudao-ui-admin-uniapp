@@ -42,7 +42,9 @@ function handleClose() {
 
 /** 加载会员详情 */
 async function loadUser() {
-  if (!props.userId) return
+  if (!props.userId) {
+    return
+  }
   loading.value = true
   try {
     const user = await getUser(props.userId)
@@ -61,7 +63,9 @@ async function loadUser() {
 async function handleConfirm() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   loading.value = true
   try {
     // 提交请求

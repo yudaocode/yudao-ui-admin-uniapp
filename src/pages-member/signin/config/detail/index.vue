@@ -35,7 +35,9 @@ function handleBack() {
 
 /** 加载签到规则详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getSignInConfig(props.id)
@@ -53,7 +55,9 @@ function handleEdit() {
 
 /** 删除签到规则 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
