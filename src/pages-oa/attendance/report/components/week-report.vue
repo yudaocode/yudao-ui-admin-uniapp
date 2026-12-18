@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { OaAttendanceWeekReportRespVO } from '@/api/oa/attendance'
-import dayjs from 'dayjs'
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { getAttendanceWeekReport } from '@/api/oa/attendance'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
@@ -56,7 +59,7 @@ onMounted(() => {
   getList()
 })
 
-/** 卸载时移除刷新监听 */
+/** 卸载 */
 onBeforeUnmount(() => {
   uni.$off('oa:attendance:reload', getList)
 })

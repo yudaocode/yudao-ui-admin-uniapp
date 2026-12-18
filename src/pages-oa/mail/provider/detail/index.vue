@@ -77,7 +77,7 @@ async function handleDelete() {
   }
 }
 
-/** 初始化与编辑返回刷新 */
+/** 初始化 */
 onShow(getDetail)
 </script>
 

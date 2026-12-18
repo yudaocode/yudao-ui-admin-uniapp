@@ -42,7 +42,7 @@ function handleDetail(item: OaMailProviderRespVO) {
   })
 }
 
-/** 初始化与返回刷新 */
+/** 初始化 */
 onShow(getList)
 </script>
 
