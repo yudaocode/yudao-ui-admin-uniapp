@@ -44,8 +44,9 @@ const SOCIAL_LOGIN_CONTEXT_TTL = 10 * 60 * 1000 // 授权上下文有效期
 export async function startH5SocialAuth(options: StartH5SocialAuthOptions) {
   // #ifdef H5
   clearSocialLoginContext()
-  if (import.meta.env.VITE_APP_TENANT_ENABLE === 'true' && !isPositiveId(options.tenantId))
+  if (import.meta.env.VITE_APP_TENANT_ENABLE === 'true' && !isPositiveId(options.tenantId)) {
     return false
+  }
   const callbackUrl = new URL(import.meta.env.VITE_APP_PUBLIC_BASE || '/', window.location.origin)
   const contextQuery = [
     `purpose=${options.purpose}`,
@@ -57,7 +58,9 @@ export async function startH5SocialAuth(options: StartH5SocialAuthOptions) {
   callbackUrl.hash = SOCIAL_LOGIN_PAGE
   const authUrl = await getSocialAuthRedirect(options.socialType, callbackUrl.toString())
   const state = new URL(authUrl).searchParams.get('state')
-  if (!state) return false
+  if (!state) {
+    return false
+  }
   saveSocialLoginContext({
     stage: 'authorize',
     purpose: options.purpose,

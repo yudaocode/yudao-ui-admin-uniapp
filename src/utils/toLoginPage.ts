@@ -35,7 +35,9 @@ export const toLoginPage = debounce((options: ToLoginPageOptions = {}) => {
   const currentPage = getLastPage()
   const currentPath = currentPage?.route ? `/${currentPage.route}` : ''
   // 如果已经在登录页，则不跳转
-  if (currentPath === LOGIN_PAGE) return
+  if (currentPath === LOGIN_PAGE) {
+    return
+  }
 
   if (mode === 'navigateTo') {
     uni.navigateTo({ url })

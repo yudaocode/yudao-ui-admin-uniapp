@@ -24,7 +24,9 @@ export function isBlank(value?: null | string): boolean {
  * @returns 是否为手机号码（中国）
  */
 export function isMobile(value?: null | string): boolean {
-  if (!value) return false
+  if (!value) {
+    return false
+  }
   return MOBILE_REGEX.test(value)
 }
 
@@ -35,7 +37,9 @@ export function isMobile(value?: null | string): boolean {
  * @returns 是否为邮箱
  */
 export function isEmail(value?: null | string): boolean {
-  if (!value) return false
+  if (!value) {
+    return false
+  }
   return EMAIL_REGEX.test(value)
 }
 
@@ -46,29 +50,35 @@ export function isEmail(value?: null | string): boolean {
  * @returns 是否为 IP 地址
  */
 export function isIp(value?: null | string): boolean {
-  if (!value) return false
+  if (!value) {
+    return false
+  }
   return IP_REGEX.test(value)
 }
 
 /** 校验服务器主机名或 IP，不包含协议、路径和端口 */
 export function isServerHost(value?: null | string): boolean {
-  if (!value || value.length > 253)
+  if (!value || value.length > 253) {
     return false
+  }
   if (value.includes(':')) {
     let address = value
     if (address.includes('.')) {
       const index = address.lastIndexOf(':')
-      if (!IP_REGEX.test(address.slice(index + 1)))
+      if (!IP_REGEX.test(address.slice(index + 1))) {
         return false
+      }
       address = `${address.slice(0, index + 1)}0:0`
     }
     const parts = address.split('::')
-    if (parts.length > 2 || !parts.every(part => part === '' || /^[\da-f]{1,4}(?::[\da-f]{1,4})*$/i.test(part)))
+    if (parts.length > 2 || !parts.every(part => part === '' || /^[\da-f]{1,4}(?::[\da-f]{1,4})*$/i.test(part))) {
       return false
+    }
     const count = parts.reduce((total, part) => total + (part ? part.split(':').length : 0), 0)
     return parts.length === 2 ? count < 8 : count === 8
   }
-  if (/^\d+(?:\.\d+){3}$/.test(value))
+  if (/^\d+(?:\.\d+){3}$/.test(value)) {
     return IP_REGEX.test(value)
+  }
   return /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*\.?$/i.test(value)
 }

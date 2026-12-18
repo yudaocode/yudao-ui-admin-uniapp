@@ -143,7 +143,9 @@ function incrementDigits(digits: string): string {
  */
 function formatDecimalText(value: unknown, digits: number, useGrouping = false, shift = 0): string {
   const match = matchDecimal(value)
-  if (!match) return ''
+  if (!match) {
+    return ''
+  }
   const [, sign, integerText, fractionText = '', exponentText = '0'] = match
   // 去掉前导零，significant 的前 roundIndex 位是舍入后保留的部分
   const allDigits = integerText + fractionText
@@ -153,11 +155,15 @@ function formatDecimalText(value: unknown, digits: number, useGrouping = false, 
   if (significant && roundIndex >= 0) {
     const padded = significant.padEnd(roundIndex + 1, '0')
     units = padded.slice(0, roundIndex) || '0'
-    if (padded.charAt(roundIndex) >= '5') units = incrementDigits(units)
+    if (padded.charAt(roundIndex) >= '5') {
+      units = incrementDigits(units)
+    }
   }
   units = units.padStart(digits + 1, '0')
   let integerPart = units.slice(0, units.length - digits)
-  if (useGrouping) integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  if (useGrouping) {
+    integerPart = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  }
   const negative = sign === '-' && /[1-9]/.test(units)
   return `${negative ? '-' : ''}${integerPart}${digits ? `.${units.slice(-digits)}` : ''}`
 }
@@ -201,10 +207,14 @@ export function formatPercent(value: DecimalValue, digits = 2): string {
 export function formatRatioAsPercent(part: DecimalValue, total: DecimalValue, digits = 2): string {
   const partMatch = matchDecimal(part)
   const totalMatch = matchDecimal(total)
-  if (!partMatch || !totalMatch) return ''
+  if (!partMatch || !totalMatch) {
+    return ''
+  }
   const fractionDigits = normalizeDigits(digits, 2)
   const totalNumber = Number(totalMatch[0])
-  if (totalNumber === 0) return formatDecimalText(0, fractionDigits)
+  if (totalNumber === 0) {
+    return formatDecimalText(0, fractionDigits)
+  }
   // 两数同乘 10 的幂化为整数，按整数商和余数舍入，避免浮点误差；不依赖 BigInt，兼容小程序
   const scale = Math.max(getDecimalScale(partMatch), getDecimalScale(totalMatch))
   const partUnits = scaleToInteger(partMatch, scale)
@@ -223,7 +233,9 @@ export function formatRatioAsPercent(part: DecimalValue, total: DecimalValue, di
     remainder += divisor
   }
   // 半值远离零
-  if (remainder * 2 >= divisor) quotient++
+  if (remainder * 2 >= divisor) {
+    quotient++
+  }
   const sign = partUnits * totalUnits < 0 ? '-' : ''
   return formatDecimalText(`${sign}${quotient}`, fractionDigits, false, fractionDigits)
 }

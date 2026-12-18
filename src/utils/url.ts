@@ -3,7 +3,9 @@ const OPENABLE_URL_PROTOCOLS = new Set(['http:', 'https:', 'blob:']) // 服务�
 /** 解析允许打开的服务端 URL */
 function resolveOpenableUrl(url?: string | null) {
   const value = url?.trim()
-  if (!value) return
+  if (!value) {
+    return
+  }
   if (value.startsWith('//')) {
     return `https:${value}`
   }
@@ -28,7 +30,9 @@ export function isOpenableUrl(url?: string | null) {
 
 /** 打开外部链接：H5 新窗口 / App 系统浏览器 / 小程序复制链接兜底 */
 export function openUrl(url?: string) {
-  if (!url) return
+  if (!url) {
+    return
+  }
   // #ifdef H5
   window.open(url, '_blank', 'noopener,noreferrer')
   // #endif

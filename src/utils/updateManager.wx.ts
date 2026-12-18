@@ -1,5 +1,7 @@
 export default () => {
-  if (!wx.canIUse('getUpdateManager')) return
+  if (!wx.canIUse('getUpdateManager')) {
+    return
+  }
 
   const updateManager = wx.getUpdateManager()
 

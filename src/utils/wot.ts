@@ -33,7 +33,9 @@ export function createFormSchema(rules: WotFormRulesGetter): FormSchema {
             issues.push(createFormIssue(path, getRuleMessage(rule, model, '该字段不能为空')))
             break
           }
-          if (isEmptyValue(value)) continue
+          if (isEmptyValue(value)) {
+            continue
+          }
           if (rule.type === 'email' && !isEmail(String(value))) {
             issues.push(createFormIssue(path, getRuleMessage(rule, model, '请输入正确的邮箱地址')))
             break
@@ -107,7 +109,9 @@ function getValueByPath(model: Record<string, any>, path: string) {
 }
 
 function normalizeFormRules(rules?: WotFormRule | readonly WotFormRule[]): readonly WotFormRule[] {
-  if (!rules) return []
+  if (!rules) {
+    return []
+  }
   return isFormRuleArray(rules) ? rules : [rules]
 }
 
@@ -182,7 +186,9 @@ export function getWotPickerDisplay(
     valueKey = 'value',
   } = options
 
-  if (value === undefined || value === null || value === '') return placeholder
+  if (value === undefined || value === null || value === '') {
+    return placeholder
+  }
 
   // 支持 Wot picker 的二维 columns，以及项目里常用的一维选项数组。
   const firstColumn = columns[0]

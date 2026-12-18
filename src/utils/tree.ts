@@ -92,7 +92,9 @@ export function findChildren<T extends TreeNode>(
     const nodeChildren = node[children] as T[] | undefined
     if (nodeChildren && nodeChildren.length > 0) {
       const found = findChildren(nodeChildren, parentId, id, children)
-      if (found.length > 0) return found
+      if (found.length > 0) {
+        return found
+      }
     }
   }
   return []

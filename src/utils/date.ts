@@ -22,7 +22,9 @@ type Format
  * @param emptyText 空值、空串和无法解析的输入返回的文案
  */
 export function formatDate(time?: FormatDate | null, format: Format = 'YYYY-MM-DD', emptyText = '') {
-  if (time === undefined || time === null || time === '') return emptyText
+  if (time === undefined || time === null || time === '') {
+    return emptyText
+  }
   const date = dayjs.isDayjs(time) ? time : dayjs(time)
   return date.isValid() ? date.format(format) : emptyText
 }
@@ -70,7 +72,9 @@ export function formatDateEndTime(time?: FormatDate) {
 
 /** 格式化趋势日期 */
 export function formatTrendDate(time?: FormatDate) {
-  if (!time) return ''
+  if (!time) {
+    return ''
+  }
   if (typeof time === 'string') {
     const matched = time.match(/(\d{1,2})-(\d{1,2})$/)
     if (matched) {
@@ -107,7 +111,9 @@ export function toTimestamp(time?: FormatDate): number {
 
 /** 计算开始结束时间 */
 export function formatDateRange(dateRange?: [any, any]) {
-  if (!dateRange || !dateRange[0] || !dateRange[1]) return undefined
+  if (!dateRange || !dateRange[0] || !dateRange[1]) {
+    return undefined
+  }
   const startDate = new Date(dateRange[0])
   startDate.setHours(0, 0, 0, 0)
   const endDate = new Date(dateRange[1])
@@ -117,9 +123,13 @@ export function formatDateRange(dateRange?: [any, any]) {
 
 /** 会话/消息列表时间：今天显示 HH:mm，今年显示 MM-DD，更早显示 YYYY-MM-DD */
 export function formatChatTime(time?: FormatDate): string {
-  if (!time) return ''
+  if (!time) {
+    return ''
+  }
   const date = dayjs.isDayjs(time) ? time : dayjs(time)
-  if (!date.isValid()) return ''
+  if (!date.isValid()) {
+    return ''
+  }
   const now = dayjs()
   if (date.isSame(now, 'day')) {
     return date.format('HH:mm')
@@ -132,10 +142,14 @@ export function formatChatTime(time?: FormatDate): string {
 
 /** 格式化过去时间（如：3分钟前、2小时前、1天前） */
 export function formatPast(time?: FormatDate): string {
-  if (!time) return ''
+  if (!time) {
+    return ''
+  }
   const now = Date.now()
   const date = dayjs.isDayjs(time) ? time : dayjs(time)
-  if (!date.isValid()) return ''
+  if (!date.isValid()) {
+    return ''
+  }
   const diff = now - date.valueOf()
   const seconds = Math.floor(diff / 1000)
   const minutes = Math.floor(seconds / 60)
@@ -164,14 +178,18 @@ export function formatPast(time?: FormatDate): string {
 
 /** 格式化毫秒耗时：不足 1 秒显示整数毫秒（如 120 ms），否则按秒保留 2 位小数（如 1.00 s）；空值和非有限值返回空串，0 显示 0 ms */
 export function formatMsDuration(ms?: number | null): string {
-  if (ms === undefined || ms === null || !Number.isFinite(ms)) return ''
+  if (ms === undefined || ms === null || !Number.isFinite(ms)) {
+    return ''
+  }
   const rounded = Math.round(ms)
   return rounded < 1000 ? `${rounded} ms` : `${(ms / 1000).toFixed(2)} s`
 }
 
 /** 格式化秒数为 mm:ss，分钟累计不进位到小时，适用于音视频播放时长；空值返回空串，0 显示 00:00 */
 export function formatSeconds(seconds?: number | null): string {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return ''
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
+    return ''
+  }
   const total = Math.max(0, Math.floor(seconds))
   const minute = String(Math.floor(total / 60)).padStart(2, '0')
   const second = String(total % 60).padStart(2, '0')

@@ -139,7 +139,9 @@ export function debounce<F extends (...args: any[]) => void>(
   }
 
   const debounced = function (this: any, ...args: Parameters<F>) {
-    if (signal?.aborted) return
+    if (signal?.aborted) {
+      return
+    }
 
     // eslint-disable-next-line ts/no-this-alias
     pendingThis = this

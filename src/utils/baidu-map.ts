@@ -77,7 +77,9 @@ export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error' // 地图预览
  */
 export function buildBaiduMapPreviewHtml(point: MapCoordinate, zoom: number, timeout = 10000) {
   const mapKey = import.meta.env.VITE_BAIDU_MAP_KEY
-  if (!mapKey || ![point.longitude, point.latitude, zoom].every(value => Number.isFinite(value))) return ''
+  if (!mapKey || ![point.longitude, point.latitude, zoom].every(value => Number.isFinite(value))) {
+    return ''
+  }
   const sdkUrl = `https://api.map.baidu.com/api?v=1.0&amp;type=webgl&amp;ak=${encodeURIComponent(mapKey)}&amp;callback=initMap`
   return [
     '<!doctype html><html><head><meta charset="utf-8">',

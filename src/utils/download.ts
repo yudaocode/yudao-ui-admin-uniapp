@@ -14,7 +14,9 @@ export async function downloadApiFile(url: string, params?: Record<string, any>,
   const header = await buildDownloadHeader()
   if (isH5) {
     const response = await fetch(requestUrl, { headers: header as HeadersInit })
-    if (!response.ok) throw new Error('下载失败')
+    if (!response.ok) {
+      throw new Error('下载失败')
+    }
     const blob = await response.blob()
     // 业务错误以 HTTP 200 加 JSON 返回（认证过滤器还带 charset），不能当作文件保存
     if (!/^\s*attachment/i.test(response.headers.get('content-disposition') ?? '')
@@ -211,7 +213,9 @@ export async function buildDownloadHeader() {
 
 /** 解析下载文件名 */
 function resolveDownloadFileName(contentDisposition: string | null, fallback: string) {
-  if (!contentDisposition) return fallback
+  if (!contentDisposition) {
+    return fallback
+  }
   const utf8Match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i)
   if (utf8Match?.[1]) {
     return decodeUrlText(utf8Match[1])
@@ -288,7 +292,9 @@ export function getFileNameFromUrl(url?: string): string {
 
 /** 打开附件：图片预览，其他文件 H5 新窗口打开，非 H5 下载后用系统能力打开 */
 export function openAttachment(url?: string) {
-  if (!url) return
+  if (!url) {
+    return
+  }
   const fullUrl = staticUrl(url)
   if (isImageFile(fullUrl)) {
     uni.previewImage({
@@ -348,7 +354,9 @@ export function openAttachment(url?: string) {
  * @returns 完整的静态资源 URL 地址
  */
 export function staticUrl(path: string): string {
-  if (/^https?:\/\//.test(path) || path.startsWith('blob:') || path.startsWith('data:')) return path
+  if (/^https?:\/\//.test(path) || path.startsWith('blob:') || path.startsWith('data:')) {
+    return path
+  }
   const baseUrl = import.meta.env.VITE_STATIC_BASEURL || ''
   // 确保 path 以 / 开头
   const normalizedPath = path.startsWith('/') ? path : `/${path}`
