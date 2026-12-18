@@ -51,7 +51,6 @@ function handleConfirm(value: any) {
   emit('change', workItems.value.find(item => item.id === value))
 }
 
-/** 查询条件变化时刷新工作项选项 */
 watch(
   () => [props.projectId, props.type, props.excludeId],
   async () => {
