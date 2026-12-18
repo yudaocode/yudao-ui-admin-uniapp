@@ -1,3 +1,4 @@
+<!-- 车辆列表页 -->
 <script lang="ts" setup>
 import type { OaVehiclePageReqVO, OaVehicleRespVO } from '@/api/oa/vehicle'
 import { onUnload } from '@dcloudio/uni-app'

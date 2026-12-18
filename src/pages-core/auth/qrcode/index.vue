@@ -1,3 +1,4 @@
+<!-- 扫码登录确认页 -->
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 

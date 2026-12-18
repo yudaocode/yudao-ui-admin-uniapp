@@ -1,3 +1,4 @@
+<!-- 绩效评分页 -->
 <script lang="ts" setup>
 import type {
   HrmPortalPerformanceScorePreviewRespVO,

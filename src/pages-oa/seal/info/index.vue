@@ -1,3 +1,4 @@
+<!-- 印章列表页 -->
 <script lang="ts" setup>
 import type { OaSealPageReqVO, OaSealRespVO } from '@/api/oa/seal'
 import { onUnload } from '@dcloudio/uni-app'

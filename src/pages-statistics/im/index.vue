@@ -1,3 +1,4 @@
+<!-- IM 统计页 -->
 <script lang="ts" setup>
 import type {
   ImStatisticsManagerGroupSizeRespVO,

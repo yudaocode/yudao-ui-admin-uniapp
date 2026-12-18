@@ -1,3 +1,4 @@
+<!-- KPI 考核列表页 -->
 <script lang="ts" setup>
 import type { HrmPerformancePlanPageReqVO, HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { onUnload } from '@dcloudio/uni-app'

@@ -1,3 +1,4 @@
+<!-- ERP 首页 -->
 <script lang="ts" setup>
 import type { ErpPurchaseSummaryRespVO, ErpPurchaseTimeSummaryRespVO } from '@/api/erp/statistics/purchase'
 import type { ErpSaleSummaryRespVO, ErpSaleTimeSummaryRespVO } from '@/api/erp/statistics/sale'

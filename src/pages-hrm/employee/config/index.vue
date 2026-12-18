@@ -1,3 +1,4 @@
+<!-- 员工字段配置页 -->
 <script lang="ts" setup>
 import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 

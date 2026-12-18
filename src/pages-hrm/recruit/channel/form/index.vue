@@ -1,3 +1,4 @@
+<!-- 招聘渠道新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmRecruitChannelRespVO, HrmRecruitChannelSaveReqVO } from '@/api/hrm/recruit/channel'

@@ -1,3 +1,4 @@
+<!-- 确认绩效指标页 -->
 <script lang="ts" setup>
 import type { PortalPerformanceAssessment } from '@/api/hrm/portal/performance/assessment'
 

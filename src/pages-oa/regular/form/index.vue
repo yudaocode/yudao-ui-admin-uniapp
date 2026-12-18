@@ -1,3 +1,4 @@
+<!-- 转正申请新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaRegularApplySaveReqVO } from '@/api/oa/regular'

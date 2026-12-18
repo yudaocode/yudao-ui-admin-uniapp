@@ -1,3 +1,4 @@
+<!-- 工资条发放记录列表页 -->
 <script lang="ts" setup>
 import type { HrmSalarySlipSendRecordPageReqVO, HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
 import { ref } from 'vue'

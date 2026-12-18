@@ -1,3 +1,4 @@
+<!-- 邮件列表页 -->
 <script lang="ts" setup>
 import type { OaMailAccountRespVO, OaMailFolderRespVO, OaMailMessagePageReqVO, OaMailMessageRespVO } from '@/api/oa/mail'
 import { onUnload } from '@dcloudio/uni-app'

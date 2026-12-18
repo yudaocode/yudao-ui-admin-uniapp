@@ -1,3 +1,4 @@
+<!-- 办公用品列表页 -->
 <script lang="ts" setup>
 import type { OaSupplyItemPageReqVO, OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { onUnload } from '@dcloudio/uni-app'

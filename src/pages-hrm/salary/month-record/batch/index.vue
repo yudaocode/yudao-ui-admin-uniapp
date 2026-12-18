@@ -1,3 +1,4 @@
+<!-- 在线编辑工资页 -->
 <script lang="ts" setup>
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { onShow } from '@dcloudio/uni-app'

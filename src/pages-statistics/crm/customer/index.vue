@@ -1,3 +1,4 @@
+<!-- CRM 客户统计页 -->
 <script lang="ts" setup>
 import type { StatisticsSection } from '@/pages-statistics/utils'
 import { computed, onMounted, reactive, ref } from 'vue'

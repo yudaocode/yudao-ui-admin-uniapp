@@ -1,3 +1,4 @@
+<!-- 考核指标模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmPerformanceAssessmentTemplateSaveReqVO } from '@/api/hrm/performance/config/assessment-template'

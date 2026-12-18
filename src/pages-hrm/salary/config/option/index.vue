@@ -1,3 +1,4 @@
+<!-- 工资表设置页 -->
 <script lang="ts" setup>
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
 

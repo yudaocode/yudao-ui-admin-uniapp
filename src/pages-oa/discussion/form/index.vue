@@ -1,3 +1,4 @@
+<!-- 讨论发布和修改表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaDiscussionSaveReqVO } from '@/api/oa/discussion'

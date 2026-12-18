@@ -1,3 +1,4 @@
+<!-- 我的消息列表页 -->
 <script lang="ts" setup>
 import type { NotifyMessageMyPageReqVO, NotifyMessageRespVO } from '@/api/system/notify/message'
 

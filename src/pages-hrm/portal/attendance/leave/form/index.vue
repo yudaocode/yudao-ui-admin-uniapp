@@ -1,3 +1,4 @@
+<!-- 请假申请表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmAttendanceLeaveCreateReqVO } from '@/api/hrm/portal/attendance/leave'

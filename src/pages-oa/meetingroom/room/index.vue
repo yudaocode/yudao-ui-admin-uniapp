@@ -1,3 +1,4 @@
+<!-- 会议室列表页 -->
 <script lang="ts" setup>
 import type { OaMeetingRoomPageReqVO, OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
 import { onUnload } from '@dcloudio/uni-app'

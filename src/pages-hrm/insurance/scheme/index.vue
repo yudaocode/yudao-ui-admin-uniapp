@@ -1,3 +1,4 @@
+<!-- 社保方案列表页 -->
 <script lang="ts" setup>
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { onUnload } from '@dcloudio/uni-app'

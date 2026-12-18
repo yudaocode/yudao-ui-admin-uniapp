@@ -1,3 +1,4 @@
+<!-- 个人中心页 -->
 <script lang="ts" setup>
 import type { TenantRespVO } from '@/api/system/tenant'
 import type { UserProfileRespVO } from '@/api/system/user/profile'

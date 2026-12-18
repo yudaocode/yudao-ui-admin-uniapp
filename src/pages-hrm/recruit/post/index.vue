@@ -1,3 +1,4 @@
+<!-- 招聘职位列表页 -->
 <script lang="ts" setup>
 import type { HrmRecruitPostPageReqVO, HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import type { HrmRecruitPostStatusValue } from '@/utils/constants'

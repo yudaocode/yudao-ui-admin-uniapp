@@ -1,3 +1,4 @@
+<!-- 联系人分类管理页 -->
 <script lang="ts" setup>
 import type { OaContactCategoryRespVO, OaContactCategorySaveReqVO } from '@/api/oa/contact/category'
 import { onMounted, ref } from 'vue'

@@ -1,3 +1,4 @@
+<!-- 办公用品新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaSupplyItemSaveReqVO } from '@/api/oa/supply/item'

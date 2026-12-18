@@ -1,3 +1,4 @@
+<!-- 领用申请列表页 -->
 <script lang="ts" setup>
 import type { OaSupplyApplyPageReqVO, OaSupplyApplyRespVO } from '@/api/oa/supply/apply'
 import { onUnload } from '@dcloudio/uni-app'

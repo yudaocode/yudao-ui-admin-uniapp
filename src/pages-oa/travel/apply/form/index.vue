@@ -1,3 +1,4 @@
+<!-- 出差申请新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaTravelApplySaveReqVO } from '@/api/oa/travel/apply'

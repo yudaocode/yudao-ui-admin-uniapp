@@ -1,3 +1,4 @@
+<!-- form-create 动态表单的 wot-ui 渲染组件 -->
 <script lang="ts" setup>
 import type { FormInstance, FormSchemaIssue } from '@wot-ui/ui/components/wd-form/types'
 import type {

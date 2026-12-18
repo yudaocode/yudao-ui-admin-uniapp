@@ -1,3 +1,4 @@
+<!-- IoT 首页 -->
 <script lang="ts" setup>
 import type { IotDeviceRespVO } from '@/api/iot/device/device'
 import type { ComponentPublicInstance } from 'vue'

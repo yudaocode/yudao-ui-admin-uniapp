@@ -1,3 +1,4 @@
+<!-- 用户协议页 -->
 <script lang="ts" setup>
 import { navigateBackPlus } from '@/utils'
 

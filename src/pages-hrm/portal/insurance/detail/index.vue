@@ -1,3 +1,4 @@
+<!-- 我的社保详情页 -->
 <script lang="ts" setup>
 import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
 import { computed, onMounted, ref } from 'vue'

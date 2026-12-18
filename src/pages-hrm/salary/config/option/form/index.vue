@@ -1,3 +1,4 @@
+<!-- 薪资项新增表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmSalaryOptionSaveReqVO } from '@/api/hrm/salary/config/option'

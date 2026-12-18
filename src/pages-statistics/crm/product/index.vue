@@ -1,3 +1,4 @@
+<!-- CRM 产品分析页 -->
 <script lang="ts" setup>
 import type { CrmProductRespVO } from '@/api/crm/product'
 import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'

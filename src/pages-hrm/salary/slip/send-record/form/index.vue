@@ -1,3 +1,4 @@
+<!-- 发送工资条页 -->
 <script lang="ts" setup>
 import type { HrmSalarySlipSendEmployeeRespVO } from '@/api/hrm/salary/slip/send-record'
 import type { HrmSalarySlipTemplateRespVO } from '@/api/hrm/salary/slip/template'

@@ -1,3 +1,4 @@
+<!-- 财务首页 -->
 <script lang="ts" setup>
 import type { FmsHomeMetricDetailRespVO, FmsHomeMetricRespVO, FmsHomeRespVO } from '@/api/fms/home'
 import { getHome, getHomeMetricDetail } from '@/api/fms/home'

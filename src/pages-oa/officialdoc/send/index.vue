@@ -1,3 +1,4 @@
+<!-- 公文发文列表页 -->
 <script lang="ts" setup>
 import type { OaOfficialDocSendPageReqVO, OaOfficialDocSendRespVO } from '@/api/oa/officialdoc/send'
 import { onUnload } from '@dcloudio/uni-app'

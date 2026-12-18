@@ -1,3 +1,4 @@
+<!-- 淘汰原因设置页 -->
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
 

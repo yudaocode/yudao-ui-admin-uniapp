@@ -1,3 +1,4 @@
+<!-- 员工端打卡和考勤统计页 -->
 <script lang="ts" setup>
 import type { HrmPortalAttendanceClockDetailRespVO } from '@/api/hrm/portal/attendance/clock'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'

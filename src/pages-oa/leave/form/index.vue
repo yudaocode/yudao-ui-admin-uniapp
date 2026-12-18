@@ -1,3 +1,4 @@
+<!-- 请假新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaLeaveApplySaveReqVO } from '@/api/oa/leave'

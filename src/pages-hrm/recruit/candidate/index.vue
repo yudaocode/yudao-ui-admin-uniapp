@@ -1,3 +1,4 @@
+<!-- 候选人列表页 -->
 <script lang="ts" setup>
 import type { HrmRecruitCandidatePageReqVO, HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'

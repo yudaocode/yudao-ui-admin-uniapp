@@ -1,3 +1,4 @@
+<!-- 三方登录和绑定的授权回调页 -->
 <script lang="ts" setup>
 import type { SocialLoginPurpose } from '@/utils/social'
 import { computed, ref } from 'vue'

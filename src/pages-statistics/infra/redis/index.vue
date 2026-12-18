@@ -1,3 +1,4 @@
+<!-- Redis 监控页 -->
 <script lang="ts" setup>
 import type { RedisMonitorRespVO } from '@/api/infra/redis'
 import { onShow } from '@dcloudio/uni-app'
