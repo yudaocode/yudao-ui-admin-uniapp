@@ -47,18 +47,13 @@ export function isHtmlContent(content?: string) {
   return /<[a-z][\s\S]*>/i.test(content || '')
 }
 
-/** 连同内容一起剥离的可执行标签 */
-const UNSAFE_BLOCK_REGEX = /<(script|object|embed)\b[\s\S]*?<\/\1\s*>/gi
-/** 未闭合的可执行标签 */
-const UNSAFE_TAG_REGEX = /<\/?(?:script|object|embed)\b[^>]*>/gi
+const UNSAFE_BLOCK_REGEX = /<(script|object|embed)\b[\s\S]*?<\/\1\s*>/gi // 连同内容一起剥离的可执行标签
+const UNSAFE_TAG_REGEX = /<\/?(?:script|object|embed)\b[^>]*>/gi // 未闭合的可执行标签
 /** 开始标签：标签名止于空白、/ 或 >，属性段从空白或 / 开始；属性值按引号整体匹配，值里的 > 不会截断标签 */
 const START_TAG_REGEX = /<([a-z][^\s/>]*)((?:[\s/](?:"[^"]*"|'[^']*'|[^"'>])*)?)>/gi
-/** 标签内的单个属性：名称加可选的值 */
-const ATTR_REGEX = /([^\s"'<>/=]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g
-/** 会被当作地址加载或跳转的属性 */
-const URL_ATTRS = new Set(['action', 'background', 'formaction', 'href', 'poster', 'src', 'xlink:href'])
-/** 允许内联展示的 data: 图片 */
-const SAFE_DATA_URL_REGEX = /^data:image\/(?:bmp|gif|jpe?g|png|webp)[;,]/
+const ATTR_REGEX = /([^\s"'<>/=]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g // 标签内的单个属性：名称加可选的值
+const URL_ATTRS = new Set(['action', 'background', 'formaction', 'href', 'poster', 'src', 'xlink:href']) // 会被当作地址加载或跳转的属性
+const SAFE_DATA_URL_REGEX = /^data:image\/(?:bmp|gif|jpe?g|png|webp)[;,]/ // 允许内联展示的 data: 图片
 
 /** 判断属性里的地址是否为脚本协议或非图片的 data: */
 function isUnsafeUrl(value: string) {

@@ -11,11 +11,10 @@ import { tabbarList as _tabbarList, customTabbarEnable, selectedTabbarStrategy, 
 // TODO 1/2: 中间的鼓包tabbarItem的开关
 const BULGE_ENABLE = false
 
-/** tabbarList 里面的 path 从 pages.config.ts 得到 */
 const tabbarList = reactive<CustomTabBarItem[]>(_tabbarList.map(item => ({
   ...item,
   pagePath: item.pagePath.startsWith('/') ? item.pagePath : `/${item.pagePath}`,
-})))
+}))) // tabbarList 里面的 path 从 pages.config.ts 得到
 
 if (customTabbarEnable && BULGE_ENABLE) {
   if (tabbarList.length % 2) {

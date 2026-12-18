@@ -129,7 +129,6 @@ const FILE_TYPE_ALIASES: Record<string, string[]> = {
   xls: ['xlsx'],
 }
 
-/** 拿不到 MIME 时，MIME 子类型对应的扩展名 */
 const MIME_SUBTYPE_EXTENSIONS: Record<string, string[]> = {
   'apng': ['apng', 'png'],
   'jpeg': ['jpeg', 'jpg'],
@@ -137,7 +136,7 @@ const MIME_SUBTYPE_EXTENSIONS: Record<string, string[]> = {
   'svg+xml': ['svg'],
   'tiff': ['tif', 'tiff'],
   'x-icon': ['ico'],
-}
+} // 拿不到 MIME 时，MIME 子类型对应的扩展名
 
 export const DEFAULT_IMAGE_EXTENSIONS = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'svg', 'webp'] // 默认图片扩展名：拿不到 MIME 时 image/* 按此匹配；图片上传的 accept 为空数组时也按此限制
 

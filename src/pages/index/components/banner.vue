@@ -5,12 +5,11 @@ defineOptions({
   name: 'HomeBanner',
 })
 
-/** Banner 轮播图数据 */
 const banners: string[] = [
   staticUrl('/static/banner/20260602/banner01.png'),
   staticUrl('/static/banner/20260602/banner02.png'),
   staticUrl('/static/banner/20260602/banner03.png'),
-]
+] // Banner 轮播图数据
 
 /** 处理点击 */
 function handleClick({ index }: { index: number }) {
