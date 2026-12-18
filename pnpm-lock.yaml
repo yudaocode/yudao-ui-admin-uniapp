@@ -10,7 +10,7 @@ overrides:
 
 patchedDependencies:
   '@wot-ui/ui@2.5.1':
-    hash: f1ab798fb043380e31164ce7e122ab529adf2d460f693538189e4c5704e84955
+    hash: 24d27421a02c89014b6ebd2dae753bd77a7e7a7c53d6c56fa91387f2106c4bec
     path: patches/@wot-ui__ui@2.5.1.patch
 
 importers:
@@ -67,7 +67,7 @@ importers:
         version: 3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
       '@wot-ui/ui':
         specifier: 2.5.1
-        version: 2.5.1(patch_hash=f1ab798fb043380e31164ce7e122ab529adf2d460f693538189e4c5704e84955)(vue@3.4.21(typescript@5.8.3))
+        version: 2.5.1(patch_hash=24d27421a02c89014b6ebd2dae753bd77a7e7a7c53d6c56fa91387f2106c4bec)(vue@3.4.21(typescript@5.8.3))
       abortcontroller-polyfill:
         specifier: ^1.7.8
         version: 1.7.8
@@ -14167,7 +14167,7 @@ snapshots:
     optionalDependencies:
       '@types/node': 20.19.11
 
-  '@wot-ui/ui@2.5.1(patch_hash=f1ab798fb043380e31164ce7e122ab529adf2d460f693538189e4c5704e84955)(vue@3.4.21(typescript@5.8.3))':
+  '@wot-ui/ui@2.5.1(patch_hash=24d27421a02c89014b6ebd2dae753bd77a7e7a7c53d6c56fa91387f2106c4bec)(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       vue: 3.4.21(typescript@5.8.3)
 

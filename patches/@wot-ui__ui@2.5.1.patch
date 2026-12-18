@@ -12,3 +12,16 @@ index 0f5346b7b1569778bb4a016f296f2039af323616..dcb32096420a6207938f48a3168c792c
      updateColumnValue(value)
    },
    { deep: true, immediate: true }
+diff --git a/components/wd-datetime-picker/wd-datetime-picker.vue b/components/wd-datetime-picker/wd-datetime-picker.vue
+index 45afdfe6caf91626e1ea5e1bb8dd11eb3bbcd5dc..d985ade124d23cd859fa7bc078b43fa85440d6e9 100644
+--- a/components/wd-datetime-picker/wd-datetime-picker.vue
++++ b/components/wd-datetime-picker/wd-datetime-picker.vue
+@@ -438,6 +438,8 @@ function onChangeEnd({ value, columns }: { value: number | string; columns: Date
+  * @description 点击取消按钮触发。关闭popup，触发cancel事件。
+  */
+ function onCancel() {
++  // 取消时丢弃滚动中挂起的确认，避免随后到达的 pickend 仍写入值
++  hasConfirmed.value = false
+   popupShow.value = false
+   emit('cancel')
+ }
