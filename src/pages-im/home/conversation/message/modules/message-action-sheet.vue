@@ -72,9 +72,7 @@ function getManageableSender(item: Message) {
   }
   const sender = props.groupMembers.find(member => member.userId === item.senderId
     && member.status !== CommonStatusEnum.DISABLE)
-  if (!sender?.role || !currentGroupMember.value.role || currentGroupMember.value.role >= sender.role) {
-    return undefined
-  }
+  if (!sender?.role || !currentGroupMember.value.role || currentGroupMember.value.role >= sender.role) return undefined
   return sender
 }
 

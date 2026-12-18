@@ -224,9 +224,7 @@ function quatSlerp(a: Quat, b: Quat, t: number): Quat {
     bw = -bw
     cos = -cos
   }
-  if (cos >= 1) {
-    return a
-  }
+  if (cos >= 1) return a
   const sqrSin = 1 - cos * cos
   if (sqrSin <= Number.EPSILON) {
     const s = 1 - t
@@ -426,9 +424,7 @@ export function validateDirector(value: unknown): DirectorDocument {
       fail('对象动作或坐标无效')
     }
     for (const k of o.keys) {
-      if (k.pose === undefined) {
-        continue
-      }
+      if (k.pose === undefined) continue
       if (!k.pose || typeof k.pose !== 'object' || Array.isArray(k.pose) || Object.keys(k.pose).some(j => j !== 'height' && !has(directorJoints, j))) {
         fail('关节姿态无效')
       }
@@ -527,22 +523,12 @@ export function validateDirector(value: unknown): DirectorDocument {
 
 /** 移动关键帧：不覆盖其它关键帧；第 0 帧只能复制 */
 export function moveDirectorKey<T extends { frame: number }>(keys: T[], from: number, to: number, end: number, copy = false): T[] {
-  if (!Number.isInteger(to) || to < 0 || to > end) {
-    throw new Error('关键帧时间超出片段')
-  }
+  if (!Number.isInteger(to) || to < 0 || to > end) throw new Error('关键帧时间超出片段')
   const key = keys.find(k => k.frame === from)
-  if (!key) {
-    throw new Error('请先选择已记录的关键帧')
-  }
-  if (from === to) {
-    return keys
-  }
-  if (keys.some(k => k.frame === to)) {
-    throw new Error('目标时刻已有关键帧，请选择其他时刻')
-  }
-  if (!copy && from === 0) {
-    throw new Error('第 0 帧不能移动，可复制到其他时刻')
-  }
+  if (!key) throw new Error('请先选择已记录的关键帧')
+  if (from === to) return keys
+  if (keys.some(k => k.frame === to)) throw new Error('目标时刻已有关键帧，请选择其他时刻')
+  if (!copy && from === 0) throw new Error('第 0 帧不能移动，可复制到其他时刻')
   return upsertKey(copy ? keys : keys.filter(k => k.frame !== from), { ...cloneDirector(key), frame: to })
 }
 
@@ -555,9 +541,7 @@ export function newActionClip(object: DirectorObject, frame: number, last: numbe
   }
   const next = object.clips?.find(c => c.start > frame)?.start ?? last + 1
   const end = Math.min(frame + 48, next, last + 1)
-  if (end - frame < 2) {
-    throw new Error('片段末尾空间不足，请移到更早的时刻')
-  }
+  if (end - frame < 2) throw new Error('片段末尾空间不足，请移到更早的时刻')
   return { id: newUuid(), action, start: frame, end, speed: 1, strength: 1, blend: Math.min(6, Math.floor((end - frame) / 2)) }
 }
 

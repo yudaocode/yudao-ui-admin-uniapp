@@ -43,18 +43,14 @@ function handleBack() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (formLoading.value) {
-    return
-  }
+  if (formLoading.value) return
   // 提交成功后保持锁定直到返回，避免重复取消
   formLoading.value = true
   let submitted = false
   try {
     // 校验表单
     const { valid } = await formRef.value!.validate()
-    if (!valid) {
-      return
-    }
+    if (!valid) return
     // 提交请求
     await cancelProcessInstanceByStartUser(
       processInstanceId.value,

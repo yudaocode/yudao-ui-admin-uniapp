@@ -152,9 +152,7 @@ function buildInputUrls() {
   const { referenceVideo, referenceAudio } = capability.value
   getVideoInputRoles(formData.value.type, formData.value.mode).forEach((role) => {
     // 切换模型后，已隐藏的参考视频、参考音频不提交
-    if ((role === 'reference_video' && !referenceVideo) || (role === 'reference_audio' && !referenceAudio)) {
-      return
-    }
+    if ((role === 'reference_video' && !referenceVideo) || (role === 'reference_audio' && !referenceAudio)) return
     const value = inputs[role]
     const urls = (Array.isArray(value) ? value : [value]).filter(url => !!url)
     if (urls.length > 0) {

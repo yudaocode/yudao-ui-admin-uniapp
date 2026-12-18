@@ -94,18 +94,14 @@ export function downloadSessionWorkspaceFileMy(sessionId: number, path: string, 
 
 /** 打包下载【我的】会话工作空间里的文件、目录；路径为空时打包全部。ZIP 只能在 H5 端保存 */
 export async function downloadSessionWorkspaceZipMy(data: AiSessionWorkspaceDownloadZipReqVO, fileName = 'workspace.zip') {
-  if (!isH5) {
-    throw new Error('请在浏览器中打包下载')
-  }
+  if (!isH5) throw new Error('请在浏览器中打包下载')
   const header = await buildDownloadHeader()
   const response = await fetch(buildApiDownloadUrl('/ai1/session/workspace/download-zip-my'), {
     method: 'POST',
     headers: { ...header, 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  if (!response.ok) {
-    throw new Error('下载失败')
-  }
+  if (!response.ok) throw new Error('下载失败')
   const blob = await response.blob()
   // 业务错误以 HTTP 200 加 JSON 返回，不能当作文件保存
   if (response.headers.get('content-type')?.toLowerCase().includes('application/json')) {

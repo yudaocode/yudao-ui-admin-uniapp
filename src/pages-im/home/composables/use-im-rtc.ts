@@ -154,9 +154,7 @@ export function useImRtc() {
       toast?.show('请在 H5 或 PC 端使用通话')
       return false
     }
-    if (rtcStore.isActive) {
-      return false
-    }
+    if (rtcStore.isActive) return false
     const task = (async () => {
       if (!await ensureRtcPermissions(ImConversationType.GROUP, ImRtcCallMediaType.VOICE)
         || joinCallTask?.task !== task

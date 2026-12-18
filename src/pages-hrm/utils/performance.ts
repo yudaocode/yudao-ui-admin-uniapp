@@ -149,9 +149,7 @@ export function validateResultLevels(levels?: ResultLevel[]) {
       return '结果等级分数区间必须连续且不能重叠'
     }
   }
-  if (!isSameNumber(sortedLevels[sortedLevels.length - 1].maxScore, 100)) {
-    return '结果等级必须覆盖 100 分'
-  }
+  if (!isSameNumber(sortedLevels[sortedLevels.length - 1].maxScore, 100)) return '结果等级必须覆盖 100 分'
 }
 
 /** 判断绩效评分是否合法 */

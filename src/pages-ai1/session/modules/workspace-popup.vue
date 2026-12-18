@@ -77,9 +77,7 @@ const entries = computed(() => {
   return files.value
     .filter((item) => {
       const parent = getParentPath(item.path)
-      if (parent === currentDirectory.value) {
-        return true
-      }
+      if (parent === currentDirectory.value) return true
       // 上级目录被截断而缺失时，挂到根目录下展示
       return !currentDirectory.value && !!parent && !paths.has(parent)
     })

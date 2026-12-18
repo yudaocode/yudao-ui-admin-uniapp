@@ -85,9 +85,7 @@ async function init() {
 
 /** 查询按钮操作 */
 function handleQuery() {
-  if (!queryParams.value.startMonth || !queryParams.value.endMonth) {
-    return
-  }
+  if (!queryParams.value.startMonth || !queryParams.value.endMonth) return
   // 级次 1~10，凭证号不小于 1；清空最小级次时回退默认 1，避免合计行归零
   const params = queryParams.value
   params.minLevel = clampRange(params.minLevel, 1, 10) ?? 1

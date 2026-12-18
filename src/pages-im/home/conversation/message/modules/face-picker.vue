@@ -36,9 +36,7 @@ const { facePacks, faceUserItems, loading } = storeToRefs(faceStore)
 const uploading = ref(false) // 个人表情上传状态
 
 const currentItems = computed(() => {
-  if (activeTab.value === 'user') {
-    return faceUserItems.value
-  }
+  if (activeTab.value === 'user') return faceUserItems.value
   return facePacks.value.find(pack => String(pack.id) === activeTab.value)?.items || []
 })
 

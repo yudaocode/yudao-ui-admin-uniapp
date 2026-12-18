@@ -30,17 +30,11 @@ function parseMindMap(content: string) {
       inCodeBlock = !inCodeBlock
       continue
     }
-    if (inCodeBlock) {
-      continue
-    }
+    if (inCodeBlock) continue
     const level = countHeadingLevel(line)
-    if (!level || !/[\t ]/.test(line[level])) {
-      continue
-    }
+    if (!level || !/[\t ]/.test(line[level])) continue
     const title = line.slice(level).trim().replace(/#+$/, '').trim()
-    if (!title) {
-      continue
-    }
+    if (!title) continue
     const node: MindMapNode = {
       id: ++nodeId,
       level,

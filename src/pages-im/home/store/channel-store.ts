@@ -46,9 +46,7 @@ export const useChannelStore = defineStore('imChannelStore', () => {
   async function fetchChannelList(
     force = false,
   ) {
-    if (loaded && !force) {
-      return channels.value
-    }
+    if (loaded && !force) return channels.value
     return runResourceRequest(ResourceRequestKey.CHANNEL_LIST, async () => {
       const db = await initDb()
       const channelList = (await getSimpleChannelList()) || []

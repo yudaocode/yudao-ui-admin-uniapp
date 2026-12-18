@@ -79,15 +79,9 @@ export function parseFn(value: unknown, mode = false) {
 
 export function toJson(value: unknown, space?: number) {
   return JSON.stringify(value, (_, val) => {
-    if (val && val._isVue === true) {
-      return undefined
-    }
-    if (typeof val !== 'function') {
-      return val
-    }
-    if (val.__json) {
-      return val.__json
-    }
+    if (val && val._isVue === true) return undefined
+    if (typeof val !== 'function') return val
+    if (val.__json) return val.__json
     const fn = val.__origin || val
     if (fn.__emit) return undefined
     return `${FUNCTION_PREFIX}${String(fn)}${FUNCTION_SUFFIX}`
@@ -116,9 +110,7 @@ function makeInterpretedFn(fn: string): JsonFunction {
   })
   interpreter.run(`exports.default = (${fn})`)
   const parsed = interpreter.exports.default
-  if (typeof parsed !== 'function') {
-    throw new TypeError('form-create schema function is invalid')
-  }
+  if (typeof parsed !== 'function') throw new TypeError('form-create schema function is invalid')
   return parsed as JsonFunction
 }
 // #endif

@@ -48,9 +48,7 @@ const running = computed(() => run.value?.status === AiWorkflowRunStatusEnum.RUN
   || run.value?.status === AiWorkflowRunStatusEnum.WAITING) // 未结束：运行中或等待确认
 const failed = computed(() => !!error.value || run.value?.status === AiWorkflowRunStatusEnum.FAILED)
 const resultText = computed(() => {
-  if (error.value) {
-    return error.value
-  }
+  if (error.value) return error.value
   switch (run.value?.status) {
     case AiWorkflowRunStatusEnum.RUNNING:
       return '运行中…'

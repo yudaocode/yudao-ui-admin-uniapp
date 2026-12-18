@@ -71,9 +71,7 @@ export function enqueueConversationBarrier<T>(
     // 2. 排空封门前的屏障和会话写，再独占执行全量操作
     await previousBarrier.catch(() => undefined)
     await Promise.all(existingWrites.map(task => task.catch(() => undefined)))
-    if (writeState !== state) {
-      return undefined as T
-    }
+    if (writeState !== state) return undefined as T
     return await operation()
   })().finally(release)
 }

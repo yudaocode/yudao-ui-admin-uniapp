@@ -43,9 +43,7 @@ function handleBack() {
 
 /** 提交表单 */
 async function handleSubmit(type: 'before' | 'after') {
-  if (formLoading.value) {
-    return
-  }
+  if (formLoading.value) return
   // 校验表单
   const { valid } = await formRef.value!.validate()
   if (!valid) return

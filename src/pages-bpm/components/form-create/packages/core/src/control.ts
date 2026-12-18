@@ -177,9 +177,7 @@ function compareValue(value: any, compare: any, condition: string) {
 }
 
 function testPattern(value: any, compare: any) {
-  if (compare === undefined || compare === null || value === undefined || value === null) {
-    return false
-  }
+  if (compare === undefined || compare === null || value === undefined || value === null) return false
   if (!['string', 'number', 'boolean', 'bigint'].includes(typeof value)) return false
   try {
     const pattern = compare instanceof RegExp ? compare : new RegExp(compare)

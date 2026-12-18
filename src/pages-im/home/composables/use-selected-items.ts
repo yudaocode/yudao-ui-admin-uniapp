@@ -23,9 +23,7 @@ export function useSelectedItems<T>(
     const seen = new Set<number>()
     const result: T[] = []
     for (const id of lockedIds()) {
-      if (seen.has(id) || hideSet.value.has(id)) {
-        continue
-      }
+      if (seen.has(id) || hideSet.value.has(id)) continue
       const item = byId.value.get(id)
       if (item) {
         seen.add(id)
@@ -33,9 +31,7 @@ export function useSelectedItems<T>(
       }
     }
     for (const id of selectedIds()) {
-      if (seen.has(id) || disabledSet.value.has(id) || hideSet.value.has(id)) {
-        continue
-      }
+      if (seen.has(id) || disabledSet.value.has(id) || hideSet.value.has(id)) continue
       const item = byId.value.get(id)
       if (item) {
         seen.add(id)

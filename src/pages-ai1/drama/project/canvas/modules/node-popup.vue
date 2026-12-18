@@ -94,12 +94,8 @@ const generateLabel = computed(() => props.node?.kind === 'video' && props.node.
 
 const modelOptions = computed(() => {
   const node = props.node
-  if (node?.kind === 'image' && node.data.purpose !== 'frame') {
-    return props.imageModels
-  }
-  if (node?.kind === 'video') {
-    return props.videoModels
-  }
+  if (node?.kind === 'image' && node.data.purpose !== 'frame') return props.imageModels
+  if (node?.kind === 'video') return props.videoModels
   return node?.kind === 'audio' ? props.voiceModels : []
 })
 const modelColumns = computed(() => modelOptions.value.map(item => ({ label: item.name || String(item.id), value: item.id })))

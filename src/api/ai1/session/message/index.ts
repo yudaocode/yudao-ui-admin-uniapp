@@ -214,9 +214,7 @@ export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
 
 /** 停止【我的】会话生成：只停止指定的生成中助手消息；消息未落库（编号无效）时不能停止 */
 export async function stopSessionMessageMy(messageId: number, sessionId: number) {
-  if (!isPositiveId(messageId)) {
-    throw new Error('消息尚未提交，暂时不能停止')
-  }
+  if (!isPositiveId(messageId)) throw new Error('消息尚未提交，暂时不能停止')
   const promise = http.post<boolean>('/ai1/session/message/stop-my', undefined, { messageId })
   // 与同会话之前的停止请求合并等待，结束后才允许发送
   const settled = Promise.all([pendingStops.get(sessionId), promise.catch(() => {})])

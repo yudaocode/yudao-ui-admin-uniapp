@@ -84,12 +84,8 @@ async function queryList(pageNo: number, pageSize: number) {
 
 /** 根据编号加载流转卡回显 */
 async function resolveItemById(id?: number) {
-  if (id == null) {
-    return undefined
-  }
-  if (selectedItem.value?.id === id) {
-    return selectedItem.value
-  }
+  if (id == null) return undefined
+  if (selectedItem.value?.id === id) return selectedItem.value
   try {
     return await getCard(id)
   } catch {

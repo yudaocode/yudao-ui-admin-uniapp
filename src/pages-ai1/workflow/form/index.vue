@@ -225,9 +225,7 @@ function cancelAutoSave() {
  */
 async function saveWorkflow(auto = false) {
   cancelAutoSave()
-  if (formLoading.value) {
-    return false
-  }
+  if (formLoading.value) return false
   // 校验基本信息与编排：只做基础校验，拓扑、引用等完整校验在「校验」「发布」「调试」时由后端负责
   if (auto) {
     const error = !formData.value.name || !formData.value.code ? '请先完善基本信息' : getGraphError()

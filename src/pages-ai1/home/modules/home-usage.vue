@@ -29,9 +29,7 @@ const trendEmpty = computed(() => !usage.value || trends.value.every(item => !it
 const maxTrendMessages = computed(() => Math.max(0, ...trends.value.map(item => item.messageCount)))
 
 const activeTrendIndex = computed(() => {
-  if (selectedTrendIndex.value !== undefined && trends.value[selectedTrendIndex.value]) {
-    return selectedTrendIndex.value
-  }
+  if (selectedTrendIndex.value !== undefined && trends.value[selectedTrendIndex.value]) return selectedTrendIndex.value
   for (let i = trends.value.length - 1; i >= 0; i--) {
     if (trends.value[i].messageCount > 0) return i
   }

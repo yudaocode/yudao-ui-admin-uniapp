@@ -185,9 +185,7 @@ export function getAttendanceYearMonth(month?: dayjs.ConfigType): { year: number
 
 /** 格式化招聘职位薪资范围 */
 export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
-  if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) {
-    return '面议'
-  }
+  if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) return '面议'
   const salaryRange = [post.minSalary, post.maxSalary]
     .filter(salary => salary !== undefined && salary !== null)
     .join('-')
@@ -269,9 +267,7 @@ export function formatEmployeeQuitReason(value?: number): string {
 export function formatEmployeeFileType(value?: number): string {
   for (const group of HrmEmployeeFileGroups) {
     const option = group.options.find(item => item.value === value)
-    if (option) {
-      return option.label
-    }
+    if (option) return option.label
   }
   return ''
 }

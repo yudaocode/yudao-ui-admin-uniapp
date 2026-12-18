@@ -156,9 +156,7 @@ function getEdgeHandle(edge: WorkflowGraphEdge) {
 function getNodeTagType(type: string): TagType {
   if (type === AiWorkflowNodeTypeEnum.START) return 'success'
   if (type === AiWorkflowNodeTypeEnum.END || !WORKFLOW_NODE_TYPE_LABELS[type]) return 'danger'
-  if (type === AiWorkflowNodeTypeEnum.LOOP || type === AiWorkflowNodeTypeEnum.CONDITION) {
-    return 'warning'
-  }
+  if (type === AiWorkflowNodeTypeEnum.LOOP || type === AiWorkflowNodeTypeEnum.CONDITION) return 'warning'
   return 'primary'
 }
 

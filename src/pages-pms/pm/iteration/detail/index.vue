@@ -227,9 +227,7 @@ function getWorkItemTabType() {
 
 /** 加载迭代概览 */
 async function getOverview() {
-  if (!detailData.value?.id) {
-    return
-  }
+  if (!detailData.value?.id) return
   // 概览统计与迭代内工作项并行加载（工作项用于聚合参与成员）
   const [currentOverview, items] = await Promise.all([
     getIterationOverview(detailData.value.id),

@@ -347,9 +347,7 @@ export const ModbusByteOrder32Options = [
 
 /** 根据数据类型获取字节序选项 */
 export function getByteOrderOptions(rawDataType?: string) {
-  if (rawDataType && ['INT32', 'UINT32', 'FLOAT', 'DOUBLE'].includes(rawDataType)) {
-    return ModbusByteOrder32Options
-  }
+  if (rawDataType && ['INT32', 'UINT32', 'FLOAT', 'DOUBLE'].includes(rawDataType)) return ModbusByteOrder32Options
   return ModbusByteOrder16Options
 }
 

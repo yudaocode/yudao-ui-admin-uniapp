@@ -125,9 +125,7 @@ const isDense = computed(() => timeBounds.value.bucketCount > 36) // 密集时�
 const defaultActiveTime = computed(() => {
   for (let i = list.value.length - 1; i >= 0; i--) {
     const item = list.value[i]
-    if (hasTrendActivity(item)) {
-      return item.time
-    }
+    if (hasTrendActivity(item)) return item.time
   }
   return list.value[list.value.length - 1]?.time
 }) // 默认高亮最新一条有真实活动的时间点

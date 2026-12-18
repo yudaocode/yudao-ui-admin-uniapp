@@ -85,12 +85,8 @@ function handleRefresh() {
 
 /** 根据编号加载工作站回显 */
 async function resolveItemById(id?: number) {
-  if (id == null) {
-    return undefined
-  }
-  if (selectedItem.value?.id === id) {
-    return selectedItem.value
-  }
+  if (id == null) return undefined
+  if (selectedItem.value?.id === id) return selectedItem.value
   try {
     return await getWorkstation(id)
   } catch {

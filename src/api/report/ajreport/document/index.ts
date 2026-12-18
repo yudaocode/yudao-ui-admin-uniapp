@@ -97,9 +97,7 @@ async function postDocumentFile(url: string, data: AjDocumentPreviewReqVO, ext: 
   try {
     return await requestFile(url, data, ext)
   } catch (error) {
-    if (!(error instanceof AjFileError) || error.code !== 401) {
-      throw error
-    }
+    if (!(error instanceof AjFileError) || error.code !== 401) throw error
     // 复用全局 http 的 401 处理：能刷新令牌时刷新，否则清理登录态并跳登录页
     await http.get<AjReportRespVO>('/report/aj/report/get-by-code', { code: data.reportCode })
     return await requestFile(url, data, ext)

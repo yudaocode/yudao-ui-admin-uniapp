@@ -24,9 +24,7 @@ const shareUserIds = ref<number[]>([])
 const qrCodeDataUrl = ref('')
 
 const shareUrl = computed(() => {
-  if (!share.value) {
-    return ''
-  }
+  if (!share.value) return ''
   // 分享链接指向 PC 管理端公开查看页（路由 /pms/kb/document/share/:token 注册在 vue3 端）
   return `${getPcAdminOrigin()}/pms/kb/document/share/${share.value.token}`
 })
@@ -34,9 +32,7 @@ const shareUrl = computed(() => {
 /** 获得 PC 管理端地址：优先读 VITE_PC_ADMIN_ORIGIN 配置，H5 开发环境回退当前 origin */
 function getPcAdminOrigin() {
   const configured = import.meta.env.VITE_PC_ADMIN_ORIGIN
-  if (configured) {
-    return configured
-  }
+  if (configured) return configured
   // #ifdef H5
   return window.location.origin
   // #endif

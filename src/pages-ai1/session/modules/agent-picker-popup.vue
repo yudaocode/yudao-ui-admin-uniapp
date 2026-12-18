@@ -18,9 +18,7 @@ const visible = defineModel<boolean>({ default: false })
 const keyword = ref('')
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
-  if (!value) {
-    return props.agentList
-  }
+  if (!value) return props.agentList
   return props.agentList.filter(item => `${item.name}${item.description || ''}`.toLowerCase().includes(value))
 }) // 按名称、描述过滤
 

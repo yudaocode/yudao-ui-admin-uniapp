@@ -397,16 +397,10 @@ function parseStructuredSchema(schema?: string): Record<string, any> | undefined
 
 /** 校验结构化输出的 JSON Schema，规则对应后端 AiWorkflowStructuredOutputUtils#validateSchema；通过时返回 undefined */
 export function validateWorkflowStructuredSchema(schema?: string): string | undefined {
-  if (!schema?.trim()) {
-    return 'JSON Schema 不能为空'
-  }
+  if (!schema?.trim()) return 'JSON Schema 不能为空'
   const schemaObj = parseStructuredSchema(schema)
-  if (!schemaObj) {
-    return 'JSON Schema 不是合法的 JSON 对象'
-  }
-  if (schemaObj.type !== 'object') {
-    return 'JSON Schema 顶层的 type 必须是 object'
-  }
+  if (!schemaObj) return 'JSON Schema 不是合法的 JSON 对象'
+  if (schemaObj.type !== 'object') return 'JSON Schema 顶层的 type 必须是 object'
   const properties = schemaObj.properties
   if (!properties || typeof properties !== 'object' || Object.keys(properties).length === 0) {
     return 'JSON Schema 的 properties 至少需要一个属性'
@@ -424,9 +418,7 @@ export function getWorkflowSchemaArguments(inputSchema?: string | Record<string,
     schema = undefined
   }
   const properties = schema?.properties
-  if (!properties || typeof properties !== 'object') {
-    return []
-  }
+  if (!properties || typeof properties !== 'object') return []
   const required: string[] = Array.isArray(schema?.required) ? schema.required : []
   return Object.keys(properties).map(name => ({
     name,
@@ -439,9 +431,7 @@ export function getWorkflowSchemaArguments(inputSchema?: string | Record<string,
 /** 大模型、Agent 开启结构化输出时可引用的字段：structured.<Schema 的第一层属性> */
 function getStructuredOutputFields(config?: Record<string, any>): string[] {
   const structuredOutput = config?.structuredOutput
-  if (!structuredOutput?.enabled) {
-    return []
-  }
+  if (!structuredOutput?.enabled) return []
   const properties = parseStructuredSchema(structuredOutput.schema)?.properties
   return properties && typeof properties === 'object' ? Object.keys(properties).map(name => `structured.${name}`) : []
 }
@@ -546,18 +536,14 @@ export function getRouteHandles(node?: WorkflowGraphNode) {
 /** 删除路由节点已不存在的出口上的连线：删除分支、意图后调用 */
 export function removeStaleRouteEdges(graph: WorkflowGraph, nodeId: string) {
   const node = findGraphNode(graph, nodeId)
-  if (!node || !isWorkflowRouteNode(node.type) || !graph.edges) {
-    return
-  }
+  if (!node || !isWorkflowRouteNode(node.type) || !graph.edges) return
   const handles = new Set(getRouteHandles(node).map(item => item.value))
   graph.edges = graph.edges.filter(edge => edge.source !== nodeId || !edge.sourceHandle || handles.has(edge.sourceHandle))
 }
 
 /** 获取出口名称：条件分支、意图识别的出口 */
 export function getGraphHandleLabel(graph: WorkflowGraph, edge: WorkflowGraphEdge) {
-  if (!edge.sourceHandle) {
-    return ''
-  }
+  if (!edge.sourceHandle) return ''
   const source = findGraphNode(graph, edge.source)
   return getRouteHandles(source).find(item => item.value === edge.sourceHandle)?.label || edge.sourceHandle
 }
@@ -566,21 +552,11 @@ export function getGraphHandleLabel(graph: WorkflowGraph, edge: WorkflowGraphEdg
 export function validateGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string, sourceHandle?: string) {
   const source = findGraphNode(graph, sourceId)
   const target = findGraphNode(graph, targetId)
-  if (!source || !target) {
-    return '请选择起点和终点节点'
-  }
-  if (sourceId === targetId) {
-    return '不能连接节点自身'
-  }
-  if (source.type === AiWorkflowNodeTypeEnum.END) {
-    return '结束节点不能有出边'
-  }
-  if (target.type === AiWorkflowNodeTypeEnum.START) {
-    return '开始节点不能有入边'
-  }
-  if ((source.parentNode || '') !== (target.parentNode || '')) {
-    return '循环体内的节点只能与同一循环内的节点连线'
-  }
+  if (!source || !target) return '请选择起点和终点节点'
+  if (sourceId === targetId) return '不能连接节点自身'
+  if (source.type === AiWorkflowNodeTypeEnum.END) return '结束节点不能有出边'
+  if (target.type === AiWorkflowNodeTypeEnum.START) return '开始节点不能有入边'
+  if ((source.parentNode || '') !== (target.parentNode || '')) return '循环体内的节点只能与同一循环内的节点连线'
   const edges = graph.edges || []
   if (isWorkflowRouteNode(source.type)) {
     const name = getNodeTypeTitle(source.type)
@@ -599,9 +575,7 @@ export function validateGraphEdge(graph: WorkflowGraph, sourceId: string, target
 /** 添加连线：编号使用 edge_N；校验不通过时返回原因 */
 export function addGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string, sourceHandle?: string) {
   const error = validateGraphEdge(graph, sourceId, targetId, sourceHandle)
-  if (error) {
-    return error
-  }
+  if (error) return error
   if (!Array.isArray(graph.edges)) {
     graph.edges = []
   }
@@ -749,9 +723,7 @@ function getNodeOutputFields(node: WorkflowGraphNode, insideLoop: boolean): stri
  */
 export function getGraphReferences(graph: WorkflowGraph, nodeId: string): Array<{ label: string, value: string }> {
   const current = findGraphNode(graph, nodeId)
-  if (!current) {
-    return []
-  }
+  if (!current) return []
   const edges = graph.edges || []
   const visited = new Set<string>()
   const collect = (id: string) => {
@@ -780,9 +752,7 @@ export function getGraphReferences(graph: WorkflowGraph, nodeId: string): Array<
   }
   const result: Array<{ label: string, value: string }> = []
   for (const node of graph.nodes || []) {
-    if (!visited.has(node.id)) {
-      continue
-    }
+    if (!visited.has(node.id)) continue
     const insideLoop = node.type === AiWorkflowNodeTypeEnum.LOOP && (current.parentNode === node.id || current.id === node.id)
     for (const field of getNodeOutputFields(node, insideLoop)) {
       const value = `{{${node.id}.${field}}}`
@@ -836,12 +806,8 @@ export function getGraphNodeSummary(node: WorkflowGraphNode): string[] {
 export function validateWorkflowGraph(graph?: WorkflowGraph): string | undefined {
   const nodes = graph?.nodes || []
   const countOf = (type: string) => nodes.filter(node => node.type === type).length
-  if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) {
-    return '必须有且只有一个开始节点'
-  }
-  if (countOf(AiWorkflowNodeTypeEnum.END) !== 1) {
-    return '必须有且只有一个结束节点'
-  }
+  if (countOf(AiWorkflowNodeTypeEnum.START) !== 1) return '必须有且只有一个开始节点'
+  if (countOf(AiWorkflowNodeTypeEnum.END) !== 1) return '必须有且只有一个结束节点'
   for (const node of nodes) {
     const config = node.data?.config
     if (!config || typeof config !== 'object' || Array.isArray(config)) {
@@ -850,9 +816,7 @@ export function validateWorkflowGraph(graph?: WorkflowGraph): string | undefined
     if (node.type === AiWorkflowNodeTypeEnum.START) {
       const names = (Array.isArray(config.parameters) ? config.parameters : [])
         .map((item: WorkflowStartParameter) => typeof item?.name === 'string' ? item.name.trim() : '')
-      if (names.some((name: string) => !name)) {
-        return '开始节点的参数名不能为空'
-      }
+      if (names.some((name: string) => !name)) return '开始节点的参数名不能为空'
       const invalid = names.find((name: string) => !WORKFLOW_START_PARAMETER_NAME_PATTERN.test(name))
       if (invalid) {
         return `开始节点的参数名(${invalid})只能包含字母、数字、下划线、中划线`
@@ -867,17 +831,11 @@ export function validateWorkflowGraph(graph?: WorkflowGraph): string | undefined
       }
     } else if (node.type === AiWorkflowNodeTypeEnum.END) {
       const outputs: WorkflowNameValue[] = Array.isArray(config.outputs) ? config.outputs : []
-      if (outputs.length === 0) {
-        return '结束节点至少需要一个输出'
-      }
-      if (outputs.some(item => !String(item?.name ?? '').trim())) {
-        return '结束节点的输出名称不能为空'
-      }
+      if (outputs.length === 0) return '结束节点至少需要一个输出'
+      if (outputs.some(item => !String(item?.name ?? '').trim())) return '结束节点的输出名称不能为空'
     } else {
       const error = validateWorkflowExtraNode(node, config)
-      if (error) {
-        return error
-      }
+      if (error) return error
     }
   }
   return undefined

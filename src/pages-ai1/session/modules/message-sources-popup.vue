@@ -80,9 +80,7 @@ function getWebPageHref(page: SessionMessageWebPage) {
 /** 打开网页：H5 新窗口打开；小程序不能打开外部链接，复制地址 */
 function handleOpenWebPage(page: SessionMessageWebPage) {
   const url = getWebPageHref(page)
-  if (!url) {
-    return
-  }
+  if (!url) return
   // #ifdef H5
   window.open(url, '_blank', 'noopener,noreferrer')
   // #endif

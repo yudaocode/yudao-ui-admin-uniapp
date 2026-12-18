@@ -71,9 +71,7 @@ function reset() {
 
 /** 打开转发弹窗 */
 function open(options: MessageForwardDialogOpenOptions) {
-  if (sending.value || options.messages.length === 0) {
-    return
-  }
+  if (sending.value || options.messages.length === 0) return
   messages.value = [...options.messages]
   mode.value = options.mode
   leaveMessage.value = ''
@@ -98,22 +96,16 @@ function sendForwardMessage(target: ConversationDO, type: number, content: strin
 async function forwardToTarget(target: ConversationDO) {
   let success = true
   if (mode.value === 'merge') {
-    if (!sourceConversation) {
-      return false
-    }
+    if (!sourceConversation) return false
     const payload = buildMergeMessagePayload(messages.value, sourceConversation)
     success = await sendForwardMessage(target, ImContentType.MERGE, serializeMessage(payload))
   } else {
     for (const message of messages.value) {
       success = await sendForwardMessage(target, message.type, removeQuotePayload(message.content))
-      if (!success) {
-        break
-      }
+      if (!success) break
     }
   }
-  if (!success) {
-    return false
-  }
+  if (!success) return false
   const leaveText = leaveMessage.value.trim()
   return leaveText
     ? sendForwardMessage(target, ImContentType.TEXT, leaveText)
@@ -122,9 +114,7 @@ async function forwardToTarget(target: ConversationDO) {
 
 /** 确认转发到目标会话 */
 async function handleConfirm(targets: ConversationDO[]) {
-  if (sending.value || messages.value.length === 0) {
-    return
-  }
+  if (sending.value || messages.value.length === 0) return
   sending.value = true
   const results: Array<{ target: ConversationDO, success: boolean }> = []
   for (const target of targets) {
@@ -153,9 +143,7 @@ async function handleConfirm(targets: ConversationDO[]) {
 
 /** 打开新建群聊页，创建成功后继续转发 */
 function createGroupAndForward() {
-  if (messages.value.length === 0) {
-    return
-  }
+  if (messages.value.length === 0) return
   creatingGroup.value = true
   leaveMessage.value = ''
   uni.navigateTo({
@@ -169,9 +157,7 @@ function createGroupAndForward() {
 /** 接收新建群聊结果并完成转发 */
 async function onGroupCreated(groupInfo: { id: number, name?: string, avatar?: string }) {
   creatingGroup.value = false
-  if (!groupInfo?.id || messages.value.length === 0) {
-    return
-  }
+  if (!groupInfo?.id || messages.value.length === 0) return
   await handleConfirm([{
     clientConversationId: getClientConversationId(ImConversationType.GROUP, groupInfo.id),
     type: ImConversationType.GROUP,

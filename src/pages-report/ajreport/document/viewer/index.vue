@@ -163,9 +163,7 @@ async function handleOpenPreview() {
 
 /** 导出原格式文件 */
 async function handleExport() {
-  if (!report.value || !exportOption.value || exporting.value || submittedSetParam.value == null) {
-    return
-  }
+  if (!report.value || !exportOption.value || exporting.value || submittedSetParam.value == null) return
   const { ext, exportType } = exportOption.value
   exporting.value = true
   try {

@@ -64,9 +64,7 @@ function handleFrame(data: string) {
   } catch {
     return
   }
-  if (!frame.type || !frame.content) {
-    return
-  }
+  if (!frame.type || !frame.content) return
   // 仅处理客服相关帧，其余（im-notification 等）忽略
   if (frame.type === KEFU_MESSAGE_TYPE) {
     try {

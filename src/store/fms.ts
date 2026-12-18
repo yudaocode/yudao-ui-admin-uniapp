@@ -39,9 +39,7 @@ export const useFmsStore = defineStore('fms', () => {
    * 优先使用缓存账套，其次使用默认账套，最后使用第一条已初始化账套
    */
   async function loadAccountSetList(force = false): Promise<FmsAccountSetRespVO[]> {
-    if (accountSetListLoaded.value && !force) {
-      return accountSetList.value
-    }
+    if (accountSetListLoaded.value && !force) return accountSetList.value
     accountSetList.value = await getAccountSetList()
     accountSetListLoaded.value = true
     const accountSetItem

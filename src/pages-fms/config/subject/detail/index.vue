@@ -51,9 +51,7 @@ function handleBack() {
 
 /** 获取上级科目名称 */
 function getParentLabel(): string {
-  if (!detailData.value.parentId || detailData.value.parentId === FMS_SUBJECT_PARENT_ID_ROOT) {
-    return '无上级科目'
-  }
+  if (!detailData.value.parentId || detailData.value.parentId === FMS_SUBJECT_PARENT_ID_ROOT) return '无上级科目'
   const parent = subjectList.value.find(item => item.id === detailData.value.parentId)
   return parent ? `${parent.code} ${parent.name}` : '未知'
 }

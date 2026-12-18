@@ -140,9 +140,7 @@ function handleEdit() {
 
 /** 更多操作选择 */
 async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!document.value) {
-    return
-  }
+  if (!document.value) return
   // 新建子内容：以当前文档为父级（parentId），落在同一知识库、不归属文件夹
   if (action.name === '新建子文档') {
     uni.navigateTo({ url: `/pages-pms/kb/library/document/form/index?libraryId=${document.value.libraryId}&parentId=${document.value.id}` })

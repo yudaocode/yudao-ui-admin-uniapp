@@ -57,9 +57,7 @@ const paramsJsonError = computed(() => {
   if (!actionData.value.params?.trim()) return ''
   try {
     const parsed = JSON.parse(actionData.value.params)
-    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      return '参数必须是 JSON 对象'
-    }
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return '参数必须是 JSON 对象'
   } catch {
     return '参数格式须为合法 JSON'
   }

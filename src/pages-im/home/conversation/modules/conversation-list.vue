@@ -41,9 +41,7 @@ const hiddenTopConversationCount = computed(() =>
 const showTopToggle = computed(() => showTopSection.value
   && (hiddenTopConversationCount.value > 0 || !topCollapsed.value))
 const displayConversations = computed(() => {
-  if (keyword.value.trim() || !showTopSection.value || !topCollapsed.value) {
-    return filteredConversations.value
-  }
+  if (keyword.value.trim() || !showTopSection.value || !topCollapsed.value) return filteredConversations.value
   return [...visibleTopConversations.value, ...normalConversations.value]
 }) // 当前展示会话
 

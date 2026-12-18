@@ -355,15 +355,9 @@ async function handleDelete(type: ResourceType, row: ResourceRow) {
 
 /** 获取资源名称 */
 function getResourceLabel(type: ResourceType, row: ResourceRow) {
-  if (type === 'machine' && 'machineryName' in row) {
-    return row.machineryName
-  }
-  if (type === 'tool' && 'toolTypeName' in row) {
-    return row.toolTypeName
-  }
-  if (type === 'worker' && 'postName' in row) {
-    return row.postName
-  }
+  if (type === 'machine' && 'machineryName' in row) return row.machineryName
+  if (type === 'tool' && 'toolTypeName' in row) return row.toolTypeName
+  if (type === 'worker' && 'postName' in row) return row.postName
   return ''
 }
 

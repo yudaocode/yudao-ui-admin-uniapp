@@ -61,9 +61,7 @@ export function calculateRelativeRate(value?: number, reference?: number) {
 /** 获取图表高度 */
 export function getChartHeight(section: StatisticsSection, options: { rank?: boolean } = {}) {
   // 漏斗
-  if (options.rank || section.chart?.type === 'funnel') {
-    return '480rpx'
-  }
+  if (options.rank || section.chart?.type === 'funnel') return '480rpx'
   // 饼图
   if (section.chart?.type === 'pie') return '420rpx'
   return '460rpx'

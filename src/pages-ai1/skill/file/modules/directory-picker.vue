@@ -23,9 +23,7 @@ const options = computed(() => {
   const walk = (parentId: number, depth: number) => {
     for (const item of directories) {
       // 跳过自身，其子孙目录也不会再被遍历到
-      if (item.parentId !== parentId || item.id === props.node?.id) {
-        continue
-      }
+      if (item.parentId !== parentId || item.id === props.node?.id) continue
       result.push({ id: item.id, name: item.name, depth })
       walk(item.id, depth + 1)
     }
@@ -43,17 +41,13 @@ watch(visible, (value) => {
 
 /** 选择目录：当前所在目录不可选 */
 function handleSelect(id: number) {
-  if (id === props.node?.parentId) {
-    return
-  }
+  if (id === props.node?.parentId) return
   selectedId.value = id
 }
 
 /** 确认移动 */
 function handleConfirm() {
-  if (selectedId.value === undefined) {
-    return
-  }
+  if (selectedId.value === undefined) return
   visible.value = false
   emit('confirm', selectedId.value)
 }

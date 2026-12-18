@@ -156,9 +156,7 @@ async function flushPreview(): Promise<boolean> {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (!fApi.value || submitting.value) {
-    return
-  }
+  if (!fApi.value || submitting.value) return
   // 提交前等待流程预览，再校验
   const previewOk = await flushPreview()
   if (!previewOk) {
@@ -167,9 +165,7 @@ async function handleSubmit() {
   }
 
   const { valid } = await fApi.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   // 校验所有发起人自选审批节点都已选择审批人
   if (startUserSelectTasks.value.length > 0) {

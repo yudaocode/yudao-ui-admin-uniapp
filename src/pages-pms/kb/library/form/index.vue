@@ -98,9 +98,7 @@ function handleTemplateNext() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   // 校验初始管理员和普通成员不能重复
   if (!props.id) {
     const memberUserIdSet = new Set(initialMemberUserIds.value)

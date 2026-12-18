@@ -38,9 +38,7 @@ const selectedName = computed(() => spuList.value.find(item => item.id === props
 
 const filteredSpuList = computed(() => {
   const word = keyword.value.trim()
-  if (!word) {
-    return spuList.value
-  }
+  if (!word) return spuList.value
   return spuList.value.filter(item => (item.name || '').includes(word))
 })
 

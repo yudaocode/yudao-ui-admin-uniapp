@@ -70,9 +70,7 @@ const hookPickerValue = ref<number[]>([])
 /** 获取 Hook 名称：已停用或已删除的 Hook 保留选择，运行时跳过 */
 function getHookName(id: number) {
   const hook = hookList.value.find(item => item.id === id)
-  if (hook) {
-    return hook.name
-  }
+  if (hook) return hook.name
   return hookLoaded.value ? `Hook #${id}（已停用或已删除）` : `Hook #${id}`
 }
 

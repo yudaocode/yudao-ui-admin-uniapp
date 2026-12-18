@@ -84,9 +84,7 @@ const canUpload = computed(() => ['image', 'voice', 'video', 'music'].includes(s
 const materialPickerType = computed<'image' | 'voice' | 'video' | 'news'>(() => {
   if (sendForm.type === 'news') return 'news'
   if (sendForm.type === 'voice') return 'voice'
-  if (sendForm.type === 'video') {
-    return 'video'
-  }
+  if (sendForm.type === 'video') return 'video'
   // 图片 + 音乐（音乐选图片素材作为缩略图）
   return 'image'
 }) // 素材选择类型

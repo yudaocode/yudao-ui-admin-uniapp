@@ -64,9 +64,7 @@ async function validateSubFormRule(
     }
   }
 
-  if (!Array.isArray(value) || value.length === 0) {
-    return
-  }
+  if (!Array.isArray(value) || value.length === 0) return
 
   const children = normalizeSubFormRules(rule, parseSubFormRules)
   for (let rowIndex = 0; rowIndex < value.length; rowIndex++) {
@@ -102,43 +100,29 @@ async function validateSubFormRule(
 
 function findSubFormChildRule(rules: NormalizedFormCreateRule[], path: string, parseSubFormRules?: ParseSubFormRules) {
   for (const rule of rules) {
-    if (!rule.field || !isSubFormRule(rule)) {
-      continue
-    }
+    if (!rule.field || !isSubFormRule(rule)) continue
     const childPath = getSubFormChildPath(path, rule.field)
-    if (!childPath) {
-      continue
-    }
+    if (!childPath) continue
     const childRule = findSubFormChildRuleByPath(rule, childPath, parseSubFormRules)
-    if (childRule) {
-      return childRule
-    }
+    if (childRule) return childRule
   }
 }
 
 function findSubFormChildRuleByPath(rule: FormCreateRule, childPath: string, parseSubFormRules?: ParseSubFormRules): NormalizedFormCreateRule | undefined {
   for (const childRule of normalizeSubFormRules(rule, parseSubFormRules)) {
-    if (!childRule.field) {
-      continue
-    }
-    if (childPath === childRule.field) {
-      return childRule
-    }
+    if (!childRule.field) continue
+    if (childPath === childRule.field) return childRule
     const nestedPath = getSubFormChildPath(childPath, childRule.field)
     if (nestedPath && isSubFormRule(childRule)) {
       const nestedChildRule = findSubFormChildRuleByPath(childRule, nestedPath, parseSubFormRules)
-      if (nestedChildRule) {
-        return nestedChildRule
-      }
+      if (nestedChildRule) return nestedChildRule
     }
   }
 }
 
 function getSubFormChildPath(path: string, field: string) {
   const prefix = `${field}.`
-  if (!path.startsWith(prefix)) {
-    return undefined
-  }
+  if (!path.startsWith(prefix)) return undefined
   const rest = path.slice(prefix.length)
   const rowSeparatorIndex = rest.indexOf('.')
   return rowSeparatorIndex >= 0 ? rest.slice(rowSeparatorIndex + 1) : undefined

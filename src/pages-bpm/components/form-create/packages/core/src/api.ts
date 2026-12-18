@@ -24,9 +24,7 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
 
   const isIgnoredRule = (rule: NormalizedFormCreateRule, state?: FormCreateFieldState) => {
     if (rule.ignore === true) return true
-    if ((rule.ignore === 'hidden' || ctx.option?.value.ignoreHiddenFields) && isRuleHidden(rule, state)) {
-      return true
-    }
+    if ((rule.ignore === 'hidden' || ctx.option?.value.ignoreHiddenFields) && isRuleHidden(rule, state)) return true
     return false
   }
 
@@ -40,9 +38,7 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     const result: Record<string, any> = {}
     const controlResult = applyControlRules(childRules, row)
     controlResult.rules.forEach((rule) => {
-      if (!rule.field || isIgnoredRule(rule, controlResult.fieldStates[rule.field]) || !hasOwn(row, rule.field)) {
-        return
-      }
+      if (!rule.field || isIgnoredRule(rule, controlResult.fieldStates[rule.field]) || !hasOwn(row, rule.field)) return
       result[rule.field] = isSubFormRule(rule)
         ? filterSubFormValue(rule, row[rule.field])
         : row[rule.field]
@@ -268,12 +264,8 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     },
     getGlobalEvent(name) {
       const event = ctx.option?.value.globalEvent?.[name]
-      if (typeof event === 'function') {
-        return event
-      }
-      if (event && typeof event.handle === 'function') {
-        return event.handle
-      }
+      if (typeof event === 'function') return event
+      if (event && typeof event.handle === 'function') return event.handle
       return undefined
     },
     emitGlobalEvent(name, ...args) {

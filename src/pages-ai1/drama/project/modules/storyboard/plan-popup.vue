@@ -58,9 +58,7 @@ async function handlePlan() {
   try {
     const list = await planDramaStoryboardList(props.detail.project.id, props.chatModelId)
     // 已关闭窗口：丢弃，不保存
-    if (token !== openToken) {
-      return
-    }
+    if (token !== openToken) return
     // 规划期间剧本有了新版本：返回的分镜不属于发起时的剧本，丢弃
     if (list.some(item => item.scriptId && item.scriptId !== planScriptId)) {
       toast.warning('剧本已有新版本，请关闭后重新规划分镜')

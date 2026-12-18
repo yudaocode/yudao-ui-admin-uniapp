@@ -34,9 +34,7 @@ watch(() => props.config, (config) => {
 function validate(): string {
   if (!cfg.value.appId) return '请输入开放平台 AppID'
   if (!cfg.value.serverUrl) return '请选择网关地址'
-  if (!cfg.value.signType) {
-    return '请选择算法类型'
-  }
+  if (!cfg.value.signType) return '请选择算法类型'
   // 证书模式
   if (cfg.value.mode === 2) {
     if (!cfg.value.appCertContent) return '请粘贴应用公钥证书内容'

@@ -27,9 +27,7 @@ const selectedOptions = computed(() => (props.modelValue || []).map(id => ({
 }))) // 已选项（用于标签展示）
 const filteredOptions = computed(() => {
   const word = keyword.value.trim()
-  if (!word) {
-    return options.value
-  }
+  if (!word) return options.value
   return options.value.filter(item => (item.name || '').includes(word))
 })
 

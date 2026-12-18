@@ -44,12 +44,8 @@ function validate(): string | undefined {
     return validateEntries(nacosRef.value, data.nacosProperties, '连接参数的值不能为空，请填写或删除这一行')
   }
   if (!data.baseUrl?.trim()) return '服务地址不能为空'
-  if (!/^https?:\/\/[^\s?#@]+$/i.test(data.baseUrl)) {
-    return '服务地址请输入 http / https 地址，不带查询参数'
-  }
-  if (data.relativeCardPath && !/^\/\S*$/.test(data.relativeCardPath)) {
-    return 'Agent Card 路径必须以 / 开头'
-  }
+  if (!/^https?:\/\/[^\s?#@]+$/i.test(data.baseUrl)) return '服务地址请输入 http / https 地址，不带查询参数'
+  if (data.relativeCardPath && !/^\/\S*$/.test(data.relativeCardPath)) return 'Agent Card 路径必须以 / 开头'
   return validateEntries(headersRef.value, data.authHeaders, '请求头的值不能为空，请填写或删除这一行')
 }
 

@@ -64,9 +64,7 @@ const httpInterceptor = {
     options.header = {
       ...options.header,
     }
-    if (isExternal) {
-      return options
-    }
+    if (isExternal) return options
     // 3. 添加 token 请求头标识
     const tokenStore = useTokenStore()
     const token = tokenStore.updateNowTime().validToken
@@ -87,16 +85,12 @@ const httpInterceptor = {
       .some(url => options.url.split('?')[0].endsWith(url))
     if (tenantEnable && tenantEnable === 'true' && !isTenantLookup) {
       const tenantId = useUserStore().tenantId
-      if (tenantId != null && !isPositiveId(tenantId)) {
-        throw new Error('请选择有效租户')
-      }
+      if (tenantId != null && !isPositiveId(tenantId)) throw new Error('请选择有效租户')
       if (tenantId) {
         options.header['tenant-id'] = tenantId
       }
       const visitTenantId = useUserStore().visitTenantId
-      if (token && visitTenantId != null && !isPositiveId(visitTenantId)) {
-        throw new Error('请选择有效访问租户')
-      }
+      if (token && visitTenantId != null && !isPositiveId(visitTenantId)) throw new Error('请选择有效访问租户')
       if (token && visitTenantId) {
         options.header['visit-tenant-id'] = visitTenantId
       }

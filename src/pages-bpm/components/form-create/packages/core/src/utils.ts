@@ -110,9 +110,7 @@ export function getDefaultValue(rule: NormalizedFormCreateRule): FormCreateValue
   if (isCalendarTypeName(rule.type)) {
     if (isCalendarArrayValueType(rule.type, rule.props)) return []
   }
-  if (isDatePickerArrayValueType(rule.type, rule.props)) {
-    return []
-  }
+  if (isDatePickerArrayValueType(rule.type, rule.props)) return []
   return getDefaultValueByType(rule.type)
 }
 

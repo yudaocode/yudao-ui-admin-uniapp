@@ -135,37 +135,21 @@ export function newDramaCanvasEdge(source: string, target: string): DramaCanvasE
 export function getDramaConnectionIssue(doc: DramaCanvasDocument, source: string, target: string): string {
   const from = doc.nodes.find(item => item.id === source)
   const to = doc.nodes.find(item => item.id === target)
-  if (!from || !to || source === target) {
-    return '请连接两个不同的节点'
-  }
-  if (from.kind === 'previs') {
-    return '预演不直接作为输入：请在 3D 导演中导出视频，加入动作参考后在镜头中选用'
-  }
-  if (!CANVAS_INPUTS[to.kind].includes(from.kind)) {
-    return '这两种节点不能建立输入关系'
-  }
+  if (!from || !to || source === target) return '请连接两个不同的节点'
+  if (from.kind === 'previs') return '预演不直接作为输入：请在 3D 导演中导出视频，加入动作参考后在镜头中选用'
+  if (!CANVAS_INPUTS[to.kind].includes(from.kind)) return '这两种节点不能建立输入关系'
   if (to.kind === 'audio' && from.kind === 'image') {
-    if (from.data.purpose !== 'character') {
-      return '声音只能关联角色图片'
-    }
+    if (from.data.purpose !== 'character') return '声音只能关联角色图片'
     const linked = doc.edges.some(edge => edge.target === target
       && doc.nodes.find(item => item.id === edge.source)?.kind === 'image')
-    if (linked) {
-      return '一个声音节点只能关联一个角色'
-    }
+    if (linked) return '一个声音节点只能关联一个角色'
   }
-  if (doc.edges.some(edge => edge.source === source && edge.target === target)) {
-    return '连线已存在'
-  }
+  if (doc.edges.some(edge => edge.source === source && edge.target === target)) return '连线已存在'
   // 从 target 出发能回到 source，则形成循环
   const visited = new Set<string>()
   const reaches = (id: string): boolean => {
-    if (id === source) {
-      return true
-    }
-    if (visited.has(id)) {
-      return false
-    }
+    if (id === source) return true
+    if (visited.has(id)) return false
     visited.add(id)
     return doc.edges.filter(edge => edge.source === id).some(edge => reaches(edge.target))
   }
@@ -233,9 +217,7 @@ export function cloneDramaCanvasNodes(doc: DramaCanvasDocument, selected: string
 /** 选中的节点成组：分组不嵌套 */
 export function groupDramaCanvasNodes(doc: DramaCanvasDocument, ids: string[]) {
   const children = doc.nodes.filter(item => ids.includes(item.id) && item.kind !== 'group')
-  if (!children.length) {
-    return undefined
-  }
+  if (!children.length) return undefined
   const minX = Math.min(...children.map(item => item.position.x))
   const minY = Math.min(...children.map(item => item.position.y))
   const group = newDramaCanvasNode('group', { x: minX - 30, y: minY - 52 })
@@ -256,9 +238,7 @@ export function getOrderedDramaCanvasVideos(doc: DramaCanvasDocument) {
   while (pending.size) {
     const next = videos.find(item => pending.has(item.id)
       && !doc.edges.some(edge => edge.target === item.id && pending.has(edge.source)))
-    if (!next) {
-      break
-    }
+    if (!next) break
     result.push(next)
     pending.delete(next.id)
   }

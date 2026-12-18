@@ -417,9 +417,7 @@ function parseGroupEventContent(payload: any) {
 
 /** 接收当前群详情的实时状态事件 */
 function handleImEvent(data: { conversationType?: number, contentType?: number, payload?: any }) {
-  if (data.conversationType !== ImConversationType.GROUP || !data.contentType || !data.payload) {
-    return
-  }
+  if (data.conversationType !== ImConversationType.GROUP || !data.contentType || !data.payload) return
   const groupId = parseId(data.payload.groupId)
   if (!groupId || groupId !== parseId(props.id)) return
   const content = parseGroupEventContent(data.payload)

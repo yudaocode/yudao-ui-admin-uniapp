@@ -106,9 +106,7 @@ export function getMenuGroups(): MenuGroup[] {
     if (group.visible === false) continue
     const subGroups: MenuSubGroup[] = []
     for (const sub of group.subGroups) {
-      if (sub.visible === false) {
-        continue
-      }
+      if (sub.visible === false) continue
       // 没有配置权限的菜单项默认展示
       const menus = sub.menus
         .filter(menu => menu.visible !== false && hasMenuAccess(menu, hasAccessByCodes))

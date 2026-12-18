@@ -126,9 +126,7 @@ async function getDetail() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   // 触发器兜底校验（至少一个 + 逐项必填）
   const triggers = formData.value.triggers || []
   if (triggers.length === 0) {

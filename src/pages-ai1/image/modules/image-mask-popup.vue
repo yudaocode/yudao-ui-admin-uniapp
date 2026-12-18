@@ -72,9 +72,7 @@ function initOverlay() {
     .fields({ node: true, size: true }, () => {})
     .exec((res) => {
       const node = res?.[0]?.node
-      if (!node) {
-        return
-      }
+      if (!node) return
       // #ifndef H5
       const pixelRatio = uni.getSystemInfoSync().pixelRatio || 1
       node.width = displaySize.width * pixelRatio
@@ -184,9 +182,7 @@ async function buildMaskPath(): Promise<string> {
   const canvas = document.createElement('canvas')
   paintMask(canvas)
   const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
-  if (!blob) {
-    throw new Error('蒙版生成失败')
-  }
+  if (!blob) throw new Error('蒙版生成失败')
   return URL.createObjectURL(blob)
   // #endif
   // #ifndef H5

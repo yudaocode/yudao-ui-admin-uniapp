@@ -47,9 +47,7 @@ const formSchema = createFormSchema({
     { required: () => isDynamicType.value, message: '结束时间不能为空' },
     {
       validator: () => {
-        if (!isDynamicType.value || !formData.value.startTime || !formData.value.endTime) {
-          return true
-        }
+        if (!isDynamicType.value || !formData.value.startTime || !formData.value.endTime) return true
         return formData.value.endTime > formData.value.startTime
           || '结束时间必须晚于开始时间'
       },

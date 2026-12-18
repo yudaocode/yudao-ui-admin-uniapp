@@ -14,9 +14,7 @@ export async function downloadApiFile(url: string, params?: Record<string, any>,
   const header = await buildDownloadHeader()
   if (isH5) {
     const response = await fetch(requestUrl, { headers: header as HeadersInit })
-    if (!response.ok) {
-      throw new Error('下载失败')
-    }
+    if (!response.ok) throw new Error('下载失败')
     const blob = await response.blob()
     // 业务错误以 HTTP 200 加 JSON 返回（认证过滤器还带 charset），不能当作文件保存
     if (!/^\s*attachment/i.test(response.headers.get('content-disposition') ?? '')

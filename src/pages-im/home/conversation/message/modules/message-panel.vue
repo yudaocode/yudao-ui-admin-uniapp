@@ -456,9 +456,7 @@ function onStateResync() {
 
 /** 接收当前会话的实时状态事件 */
 function onImEvent(data: { conversationType?: number, contentType?: number, payload?: any }) {
-  if (!chatVisible.value || data.conversationType !== conversationType.value || !data.payload) {
-    return
-  }
+  if (!chatVisible.value || data.conversationType !== conversationType.value || !data.payload) return
   const payload = data.payload
   const eventTargetId = conversationType.value === ImConversationType.GROUP
     ? parseId(payload.groupId) as number

@@ -39,9 +39,7 @@ function resolveRtcMpGatewayUrl() {
   if (import.meta.env.VITE_IM_RTC_MP_ENABLED !== 'true') return ''
   const url = (import.meta.env.VITE_IM_RTC_MP_GATEWAY_URL || '').replace(/\/+$/, '')
   if (/^https:\/\/[^/?#@\s]+(?:\/[^?#@\s]*)?$/.test(url)) return url
-  if (import.meta.env.DEV && /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/[^?#@\s]*)?$/.test(url)) {
-    return url
-  }
+  if (import.meta.env.DEV && /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/[^?#@\s]*)?$/.test(url)) return url
   return ''
 }
 

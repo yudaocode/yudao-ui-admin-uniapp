@@ -206,9 +206,7 @@ async function handleDeleteAppearance(id: number) {
 
 /** 选择本地音频：H5 使用 chooseFile，微信小程序使用 chooseMessageFile，App 暂不支持 */
 function handleChooseAudio() {
-  if (uploading.value) {
-    return
-  }
+  if (uploading.value) return
   // #ifdef MP-WEIXIN
   uni.chooseMessageFile({
     count: 1,

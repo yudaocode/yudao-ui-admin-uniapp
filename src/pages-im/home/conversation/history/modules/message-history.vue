@@ -234,9 +234,7 @@ function getSenderRealName(item: Message) {
 
 /** 获取发送人头像 */
 function getSenderAvatar(item: Message) {
-  if (item.senderId === userStore.userInfo.userId) {
-    return userStore.userInfo.avatar
-  }
+  if (item.senderId === userStore.userInfo.userId) return userStore.userInfo.avatar
   return resolveSenderAvatar(item.senderId, conversationType.value, targetId.value)
     || privateFriend.value?.avatar
 }

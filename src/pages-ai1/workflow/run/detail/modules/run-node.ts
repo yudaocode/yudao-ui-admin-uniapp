@@ -59,9 +59,7 @@ export function buildRunNodeRows(graph?: WorkflowGraph, summaries?: AiWorkflowRu
 
 /** 节点运行状态对应的颜色；没有运行状态或字典无颜色时为浅灰 */
 export function getRunNodeStatusColor(status?: number) {
-  if (status === undefined || status === null) {
-    return STATUS_COLORS.info
-  }
+  if (status === undefined || status === null) return STATUS_COLORS.info
   const colorType = getDictObj(DICT_TYPE.AI_WORKFLOW_NODE_RUN_STATUS, status)?.colorType
   return STATUS_COLORS[colorType || ''] || STATUS_COLORS.info
 }

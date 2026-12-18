@@ -244,9 +244,7 @@ export function getRuleEmitEvents(
 }
 
 export function normalizeRuleEventName(eventName: string) {
-  if (eventName === 'update:modelValue' || eventName === 'updateModelValue' || eventName === 'input') {
-    return 'change'
-  }
+  if (eventName === 'update:modelValue' || eventName === 'updateModelValue' || eventName === 'input') return 'change'
   return eventName
 }
 

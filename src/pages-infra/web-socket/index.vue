@@ -195,17 +195,13 @@ function handleMessage(data: string) {
 
   try {
     // 心跳响应
-    if (data === 'pong') {
-      return
-    }
+    if (data === 'pong') return
 
     // 1. 解析消息
     const jsonMessage = JSON.parse(data)
     const type = jsonMessage.type
     const content = JSON.parse(jsonMessage.content)
-    if (!type) {
-      return
-    }
+    if (!type) return
 
     // 2.1 处理 demo-message-receive 消息
     if (type === 'demo-message-receive') {

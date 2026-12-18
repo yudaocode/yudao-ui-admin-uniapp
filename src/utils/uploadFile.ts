@@ -150,22 +150,16 @@ export const DEFAULT_IMAGE_EXTENSIONS = ['bmp', 'gif', 'jpeg', 'jpg', 'png', 'sv
  * @returns 是否为指定类型；拿不到文件名和 MIME 时无法判断，返回 true，由服务端兜底
  */
 export function checkFileType(file: { name?: string, type?: string }, accepts: string[]): boolean {
-  if (!accepts || accepts.length === 0) {
-    return true
-  }
+  if (!accepts || accepts.length === 0) return true
   const name = (file.name || '').toLowerCase()
   const fileName = name.slice(name.lastIndexOf('/') + 1)
   const ext = fileName.includes('.') ? fileName.slice(fileName.lastIndexOf('.') + 1) : ''
   const type = (file.type || '').toLowerCase()
   const mime = type.includes('/') ? type : ''
-  if (!ext && !mime) {
-    return true
-  }
+  if (!ext && !mime) return true
   return accepts.some((accept) => {
     const item = String(accept).trim().toLowerCase()
-    if (!item) {
-      return false
-    }
+    if (!item) return false
     if (item.includes('/')) {
       if (mime) {
         return item.endsWith('/*') ? mime.startsWith(item.slice(0, -1)) : mime === item
@@ -201,9 +195,7 @@ export function getAcceptExtensions(accepts: string[]): string[] | undefined {
   const extensions: string[] = []
   for (const accept of accepts || []) {
     const item = String(accept).trim().toLowerCase()
-    if (!item) {
-      continue
-    }
+    if (!item) continue
     if (!item.includes('/')) {
       const ext = item.startsWith('.') ? item.slice(1) : item
       extensions.push(ext, ...(FILE_TYPE_ALIASES[ext] || []))
@@ -211,9 +203,7 @@ export function getAcceptExtensions(accepts: string[]): string[] | undefined {
     }
     const [major, subtype = ''] = item.split('/')
     if (subtype === '*') {
-      if (major !== 'image') {
-        return undefined
-      }
+      if (major !== 'image') return undefined
       extensions.push(...DEFAULT_IMAGE_EXTENSIONS)
     } else if (MIME_SUBTYPE_EXTENSIONS[subtype]) {
       extensions.push(...MIME_SUBTYPE_EXTENSIONS[subtype])

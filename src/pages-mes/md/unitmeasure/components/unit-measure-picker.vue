@@ -18,9 +18,7 @@ const keyword = ref('')
 
 const filteredList = computed(() => {
   const value = keyword.value.trim().toLowerCase()
-  if (!value) {
-    return list.value
-  }
+  if (!value) return list.value
   return list.value.filter(item =>
     item.name.toLowerCase().includes(value) || item.code.toLowerCase().includes(value),
   )

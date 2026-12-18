@@ -20,9 +20,7 @@ const toast = useToast()
 const showActions = computed(() => props.showActions)
 const isQrCode = computed(() => props.format === BARCODE_FORMAT_QR_CODE)
 const previewTip = computed(() => {
-  if (!showActions.value) {
-    return '移动端当前提供标签预览；点击卡片进入详情后可复制内容或下载 H5 预览 SVG。'
-  }
+  if (!showActions.value) return '移动端当前提供标签预览；点击卡片进入详情后可复制内容或下载 H5 预览 SVG。'
   return '移动端当前提供标签预览、内容复制和 H5 预览下载；正式打印和真实条码图像归入报表/打印专项。'
 })
 const qrDots = computed(() => buildPreviewBits(props.content || '', 121))
@@ -52,9 +50,7 @@ async function handleCopy() {
 
 /** 下载当前预览 SVG */
 async function handleDownloadPreview() {
-  if (!props.content) {
-    return
-  }
+  if (!props.content) return
 
   // #ifdef H5
   try {

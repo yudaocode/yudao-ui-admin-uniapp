@@ -13,9 +13,7 @@ export function toTimestamp(time?: Date | number | string) {
 
 /** 消息列表时间分隔条 */
 export function formatTimeTip(timestamp: number) {
-  if (!timestamp) {
-    return ''
-  }
+  if (!timestamp) return ''
   const target = dayjs(timestamp)
   const now = dayjs()
   const time = target.format('HH:mm')
@@ -34,9 +32,7 @@ export function formatTimeTip(timestamp: number) {
 
 /** 会话列表时间 */
 export function formatConversationTime(timestamp?: number) {
-  if (!timestamp) {
-    return ''
-  }
+  if (!timestamp) return ''
   const target = dayjs(timestamp)
   const now = dayjs()
   if (target.isSame(now, 'day')) {
@@ -54,9 +50,7 @@ export function formatConversationTime(timestamp?: number) {
 
 /** 历史消息搜索时间 */
 export function formatHistoryTime(timestamp: number) {
-  if (!timestamp) {
-    return ''
-  }
+  if (!timestamp) return ''
   const target = dayjs(timestamp)
   return target.year() === dayjs().year()
     ? target.format('M月D日 HH:mm')
@@ -70,9 +64,7 @@ export function formatMergeItemTime(timestamp: number) {
 
 /** 格式化 RTC 通话时长（秒）：不足 1 小时为 mm:ss，满 1 小时为 h:mm:ss；空值返回空串 */
 export function formatCallDuration(seconds?: number | null) {
-  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
-    return ''
-  }
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) return ''
   const total = Math.max(0, Math.floor(seconds))
   if (total < 3600) {
     return formatSeconds(total)
@@ -84,9 +76,7 @@ export function formatCallDuration(seconds?: number | null) {
 
 /** 接通到结束的通话时长；任一时间缺失、无法解析或结束早于接通时返回空串 */
 export function resolveCallDuration(acceptTime?: Date | number | string, endTime?: Date | number | string) {
-  if (!acceptTime || !endTime) {
-    return ''
-  }
+  if (!acceptTime || !endTime) return ''
   const seconds = Math.floor((new Date(endTime).getTime() - new Date(acceptTime).getTime()) / 1000)
   return seconds >= 0 ? formatCallDuration(seconds) : ''
 }

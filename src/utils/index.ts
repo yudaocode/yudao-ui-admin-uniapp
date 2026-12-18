@@ -40,9 +40,7 @@ export function currRoute() {
 }
 
 export function ensureDecodeURIComponent(url?: string) {
-  if (!url) {
-    return ''
-  }
+  if (!url) return ''
   if (url.startsWith('%')) {
     try {
       return ensureDecodeURIComponent(decodeURIComponent(url))
@@ -55,16 +53,12 @@ export function ensureDecodeURIComponent(url?: string) {
 
 /** 解码 URL 文本值 */
 export function decodeUrlText(value: unknown) {
-  if (value === undefined || value === null) {
-    return ''
-  }
+  if (value === undefined || value === null) return ''
   let result = String(value)
   for (let i = 0; i < 3 && result.includes('%'); i++) {
     try {
       const decoded = decodeURIComponent(result)
-      if (decoded === result) {
-        break
-      }
+      if (decoded === result) break
       result = decoded
     } catch {
       break
@@ -91,9 +85,7 @@ export function parseUrlToObj(url: string) {
   const query: Record<string, string> = {}
   queryStr.split('&').forEach((item) => {
     const [key, ...valueParts] = item.split('=')
-    if (!key) {
-      return
-    }
+    if (!key) return
     const value = valueParts.join('=')
     // console.log(key, value)
     query[key] = decodeUrlText(value) // 这里需要统一 decodeURIComponent 一下，可以兼容h5和微信y

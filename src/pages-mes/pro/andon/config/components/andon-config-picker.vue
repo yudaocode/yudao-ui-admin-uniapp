@@ -32,9 +32,7 @@ const pendingSelectedId = ref<number>() // 待回显编号
 const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null))
 const filteredList = computed(() => {
   const word = keyword.value.trim().toLowerCase()
-  if (!word) {
-    return list.value
-  }
+  if (!word) return list.value
   return list.value.filter(item => item.reason?.toLowerCase().includes(word))
 })
 const canConfirm = computed(() => selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)) // 当前选中项是否仍在搜索结果中
@@ -79,12 +77,8 @@ async function loadList() {
 
 /** 根据编号加载配置回显 */
 async function resolveItemById(id?: number) {
-  if (id == null) {
-    return undefined
-  }
-  if (selectedItem.value?.id === id) {
-    return selectedItem.value
-  }
+  if (id == null) return undefined
+  if (selectedItem.value?.id === id) return selectedItem.value
   try {
     return await getAndonConfig(id)
   } catch {

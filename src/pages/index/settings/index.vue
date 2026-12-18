@@ -36,9 +36,7 @@ const favoriteMenus = computed<MenuItem[]>(() => {
 
 /** 过滤后的菜单分组 */
 const filteredMenuGroups = computed(() => {
-  if (!searchKeyword.value) {
-    return menuGroups.value
-  }
+  if (!searchKeyword.value) return menuGroups.value
   const keyword = searchKeyword.value.toLowerCase()
   return menuGroups.value
     .map(group => ({

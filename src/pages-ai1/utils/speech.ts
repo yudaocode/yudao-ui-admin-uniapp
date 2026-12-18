@@ -137,9 +137,7 @@ export function canPlaySpeech(speech?: Partial<AiSpeechRespVO>) {
 export function getSpeechTextLength(text: string, textUnit?: string): number {
   if (!text) return 0
   const chars = Array.from(text)
-  if (textUnit !== SPEECH_TEXT_UNIT_GBK) {
-    return chars.length
-  }
+  if (textUnit !== SPEECH_TEXT_UNIT_GBK) return chars.length
   return chars.reduce((total, char) => total + (char.charCodeAt(0) <= 0x7F ? 1 : 2), 0)
 }
 
@@ -150,9 +148,7 @@ export function getSpeechFileExtension(format?: string) {
 
 /** 下载音频（仅 H5 支持，其它端提示）：优先按文件名下载；音频地址跨域不允许读取时，在新窗口打开 */
 export async function downloadSpeech(speech: Partial<AiSpeechRespVO>) {
-  if (!speech.audioUrl) {
-    return
-  }
+  if (!speech.audioUrl) return
   // #ifdef H5
   const fileName = `speech-${speech.id}.${getSpeechFileExtension(speech.format)}`
   try {

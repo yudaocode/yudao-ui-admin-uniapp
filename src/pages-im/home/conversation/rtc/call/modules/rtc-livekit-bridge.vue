@@ -15,9 +15,7 @@ const IDLE_STATE: RtcLiveKitBridgeState = {
 export default defineComponent({
   setup() {
     const bridge = inject(RTC_LIVEKIT_BRIDGE_KEY)
-    if (!bridge) {
-      throw new Error('rtc-livekit-bridge 需在通话容器内使用')
-    }
+    if (!bridge) throw new Error('rtc-livekit-bridge 需在通话容器内使用')
     return {
       state: computed(() => bridge.state.value ?? IDLE_STATE), // 逻辑层无目标时映射为空 token 的空闲状态
       handleEvent: bridge.handleEvent,
@@ -290,9 +288,7 @@ export default {
     pickVideoTrack(participant) {
       const { Track } = this.sdk
       const screenShare = participant.getTrackPublication(Track.Source.ScreenShare)
-      if (screenShare && screenShare.track && !screenShare.isMuted) {
-        return screenShare.track
-      }
+      if (screenShare && screenShare.track && !screenShare.isMuted) return screenShare.track
       const camera = participant.getTrackPublication(Track.Source.Camera)
       return camera && camera.track && !camera.isMuted ? camera.track : undefined
     },

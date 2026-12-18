@@ -70,9 +70,7 @@ const advancedSummary = computed(() => {
   ].filter(Boolean).join(' · ')
 }) // 高级设置收起时展示当前取值
 const generateText = computed(() => {
-  if (!project) {
-    return '生成草稿剧本'
-  }
+  if (!project) return '生成草稿剧本'
   return props.detail?.script?.content ? '重新生成剧本' : '生成剧本'
 })
 
@@ -105,29 +103,21 @@ function formatSeconds(seconds: number) {
 /** 从生成中的 JSON 原文读取字符串字段：字符串未结束时，返回已接收的部分 */
 function readJsonField(raw: string, key: string): string | undefined {
   const match = new RegExp(`"${key}"\\s*:\\s*"`).exec(raw)
-  if (!match) {
-    return undefined
-  }
+  if (!match) return undefined
   const escapes: Record<string, string> = { n: '\n', t: '\t', r: '', b: '', f: '' }
   let result = ''
   for (let i = match.index + match[0].length; i < raw.length; i++) {
     const c = raw[i]
-    if (c === '"') {
-      return result
-    }
+    if (c === '"') return result
     if (c !== '\\') {
       result += c
       continue
     }
     const next = raw[++i]
-    if (next === undefined) {
-      break
-    }
+    if (next === undefined) break
     if (next === 'u') {
       const hex = raw.slice(i + 1, i + 5)
-      if (hex.length < 4) {
-        break
-      }
+      if (hex.length < 4) break
       result += String.fromCharCode(Number.parseInt(hex, 16))
       i += 4
     } else {
@@ -150,9 +140,7 @@ function finishCreate() {
 
 /** 生成失败：保留输入，回到表单 */
 function failCreate(error: string, interrupted = false) {
-  if (!creating.value) {
-    return
-  }
+  if (!creating.value) return
   createError.value = error
   createInterrupted.value = interrupted
   finishCreate()
@@ -166,9 +154,7 @@ function handleCancelCreate() {
 
 /** 处理流式消息：增量内容、业务错误、最后一条的项目编号 */
 function handleStreamMessage(res: { data: string }) {
-  if (!creating.value || !res.data) {
-    return
-  }
+  if (!creating.value || !res.data) return
   let result: any
   try {
     result = JSON.parse(res.data)
@@ -195,9 +181,7 @@ function handleStreamMessage(res: { data: string }) {
 /** 新建：流式生成草稿剧本，成功后才创建项目；项目名称选填 */
 async function handleCreate() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   const data: AiDramaScriptCreateReqVO = {
     ...formData.value,
     name: formData.value.name.trim() || undefined,
@@ -238,9 +222,7 @@ async function handleCreate() {
 /** 保存：没有项目时新建，返回项目编号 */
 async function save(): Promise<number | undefined> {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return undefined
-  }
+  if (!valid) return undefined
   if (!formData.value.name.trim()) {
     toast.warning('项目名称不能为空')
     return undefined
@@ -258,9 +240,7 @@ async function handleSave() {
   saving.value = true
   try {
     const id = await save()
-    if (!id) {
-      return
-    }
+    if (!id) return
     if (project) {
       toast.success('保存成功')
       emit('refresh')
@@ -289,9 +269,7 @@ async function handleGenerate() {
   generating.value = true
   try {
     const id = await save()
-    if (!id) {
-      return
-    }
+    if (!id) return
     await generateDramaScript(id, chatModelId.value)
     toast.success('剧本已生成')
     emit('next', AiDramaStepEnum.SCRIPT)
