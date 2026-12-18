@@ -97,7 +97,9 @@ const ready = ref(false) // 详情回填完成后才允许换类型清字段，�
 
 /** 切换回复类型时清空与新类型无关的 response* 字段 */
 watch(() => formData.value.responseMessageType, () => {
-  if (!ready.value) return
+  if (!ready.value) {
+    return
+  }
   formData.value.responseContent = ''
   formData.value.responseMediaId = undefined
   formData.value.responseMediaUrl = undefined
@@ -117,7 +119,9 @@ function handleBack() {
 
 /** 加载自动回复详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getAutoReply(props.id)
   formData.value.responseArticles = formData.value.responseArticles || []
 }
@@ -125,7 +129,9 @@ async function getDetail() {
 /** 本地上传素材并回填 */
 async function handleUploadMaterial(type: MaterialUploadType) {
   const material = await chooseAndUpload(type, { accountId: formData.value.accountId!, permanent: false })
-  if (!material) return
+  if (!material) {
+    return
+  }
   applyMaterial(type === 'thumb' ? 'music' : formData.value.responseMessageType, material)
   toast.success('上传成功')
 }
@@ -181,7 +187,9 @@ function normalizeArticles(articles: NewsArticle[]) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 参数校验
   const responseType = formData.value.responseMessageType
   if (['image', 'voice', 'video'].includes(String(responseType)) && !formData.value.responseMediaId) {

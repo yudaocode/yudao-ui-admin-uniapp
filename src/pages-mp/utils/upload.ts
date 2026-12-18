@@ -67,7 +67,9 @@ export function useMaterialUpload() {
       return undefined
     }
     const file = await chooseFile(type)
-    if (!file || !validateFile(type, file)) return undefined
+    if (!file || !validateFile(type, file)) {
+      return undefined
+    }
     uploading.value = true
     try {
       // thumb 仅用于临时素材（音乐缩略图），永久上传按 image 处理
@@ -99,8 +101,12 @@ export function useMaterialUpload() {
 
   /** 按类型选择文件 */
   function chooseFile(type: MaterialUploadType): Promise<NormalizedFile | undefined> {
-    if (type === 'video') return chooseVideoFile()
-    if (type === 'voice') return chooseVoiceFile()
+    if (type === 'video') {
+      return chooseVideoFile()
+    }
+    if (type === 'voice') {
+      return chooseVoiceFile()
+    }
     return chooseImageFile()
   }
 
@@ -200,8 +206,12 @@ export function useMaterialUpload() {
 
 /** 获取上传失败提示 */
 function getUploadErrorMessage(error: any) {
-  if (!error) return '上传失败，请重试'
-  if (typeof error === 'string') return error
+  if (!error) {
+    return '上传失败，请重试'
+  }
+  if (typeof error === 'string') {
+    return error
+  }
   const message = error.msg || error.message || error.errMsg || error.data?.msg || error.data?.message
   return message || '上传失败，请重试'
 }

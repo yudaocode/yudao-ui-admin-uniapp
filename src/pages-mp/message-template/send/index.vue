@@ -60,7 +60,9 @@ function parseTemplateParams(content: string) {
 
 /** 加载模板详情 */
 async function loadTemplate() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const id = parseId(props.id) as number
   template.value = await getMessageTemplate(id)
   const params = parseTemplateParams(normalizeEscapedNewlines(template.value.content || ''))
@@ -74,7 +76,9 @@ async function loadTemplate() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!props.id) {
     toast.show('缺少模板编号')
     return

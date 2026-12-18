@@ -14,12 +14,16 @@ let audioContext: any
 const isVideo = computed(() => props.type === 'video' || props.type === 'shortvideo')
 // amr 等格式 InnerAudioContext 多端不支持解码，降级为复制链接
 const playable = computed(() => {
-  if (!props.url) return false
+  if (!props.url) {
+    return false
+  }
   const fmt = (props.format || props.url.split('.').pop() || '').toLowerCase()
   return fmt !== 'amr'
 })
 const voiceLabel = computed(() => {
-  if (!playable.value) return '语音（amr）· 点击复制链接'
+  if (!playable.value) {
+    return '语音（amr）· 点击复制链接'
+  }
   return playing.value ? '⏸ 暂停' : '▶ 播放语音'
 })
 
@@ -34,7 +38,9 @@ function handleVoiceTap() {
 
 /** 播放 / 暂停语音 */
 function togglePlay() {
-  if (!props.url) return
+  if (!props.url) {
+    return
+  }
   if (!audioContext) {
     audioContext = uni.createInnerAudioContext()
     audioContext.onPlay(() => (playing.value = true))
@@ -56,7 +62,9 @@ function togglePlay() {
 
 /** 复制链接 */
 function copyUrl() {
-  if (!props.url) return
+  if (!props.url) {
+    return
+  }
   uni.setClipboardData({
     data: props.url,
     success: () => uni.showToast({ title: '链接已复制', icon: 'none' }),

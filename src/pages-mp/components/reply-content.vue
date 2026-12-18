@@ -67,7 +67,9 @@ const eventTagType = computed<TagType>(() => props.event ? (EVENT_CONFIG[props.e
 
 /** 打开位置：H5 打开百度地图标注页，其他端使用原生地图 */
 function handleOpenLocation() {
-  if (!wxLocation.value) return
+  if (!wxLocation.value) {
+    return
+  }
   // #ifdef H5
   if (baiduPoint.value) {
     openUrl(getBaiduMarkerUrl(baiduPoint.value, props.label))

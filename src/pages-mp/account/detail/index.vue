@@ -51,19 +51,25 @@ function handleBack() {
 
 /** 加载公众号账号详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getAccount(props.id)
 }
 
 /** 编辑公众号账号 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mp/account/form/index?id=${props.id}` })
 }
 
 /** 删除公众号账号 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -96,7 +102,9 @@ function handleMoreAction({ item }: { item: { value: string } }) {
 
 /** 生成二维码 */
 async function handleGenerateQrCode() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -112,7 +120,9 @@ async function handleGenerateQrCode() {
 
 /** 清空 API 配额 */
 async function handleClearQuota() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -126,9 +136,7 @@ async function handleClearQuota() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

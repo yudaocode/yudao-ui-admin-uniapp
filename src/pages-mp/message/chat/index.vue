@@ -82,9 +82,15 @@ const sendTypeLabel = computed(() => sendTypeOptions.find(item => item.value ===
 const canPickMaterial = computed(() => ['image', 'voice', 'video', 'news', 'music'].includes(sendForm.type))
 const canUpload = computed(() => ['image', 'voice', 'video', 'music'].includes(sendForm.type))
 const materialPickerType = computed<'image' | 'voice' | 'video' | 'news'>(() => {
-  if (sendForm.type === 'news') return 'news'
-  if (sendForm.type === 'voice') return 'voice'
-  if (sendForm.type === 'video') return 'video'
+  if (sendForm.type === 'news') {
+    return 'news'
+  }
+  if (sendForm.type === 'voice') {
+    return 'voice'
+  }
+  if (sendForm.type === 'video') {
+    return 'video'
+  }
   // 图片 + 音乐（音乐选图片素材作为缩略图）
   return 'image'
 }) // 素材选择类型
@@ -98,7 +104,9 @@ function handleBack() {
 async function initUser() {
   accountId.value = routeAccountId.value
   userInfo.openid = routeOpenid.value
-  if (!userId.value) return
+  if (!userId.value) {
+    return
+  }
   try {
     const data = await getUser(userId.value)
     Object.assign(userInfo, data)
@@ -165,7 +173,9 @@ async function handleUpload() {
   }
   const uploadType = sendForm.type === 'music' ? 'thumb' : (sendForm.type as 'image' | 'voice' | 'video')
   const material = await chooseAndUpload(uploadType, { accountId: accountId.value, permanent: false })
-  if (!material) return
+  if (!material) {
+    return
+  }
   if (sendForm.type === 'music') {
     sendForm.thumbMediaId = material.mediaId || ''
     sendForm.thumbMediaUrl = material.url || ''

@@ -93,9 +93,15 @@ const replyMaterialPicked = computed(() => {
   return !!reply?.url
 })
 const materialPickerType = computed(() => {
-  if (activeMenu.value.type === 'article_view_limited' || activeMenu.value.reply?.type === 'news') return 'news'
-  if (activeMenu.value.reply?.type === 'voice') return 'voice'
-  if (activeMenu.value.reply?.type === 'video') return 'video'
+  if (activeMenu.value.type === 'article_view_limited' || activeMenu.value.reply?.type === 'news') {
+    return 'news'
+  }
+  if (activeMenu.value.reply?.type === 'voice') {
+    return 'voice'
+  }
+  if (activeMenu.value.reply?.type === 'video') {
+    return 'video'
+  }
   return 'image'
 }) // 素材选择弹层的素材类型
 
@@ -234,7 +240,9 @@ async function handleSave() {
 
 /** 清空菜单 */
 async function handleClear() {
-  if (!accountId.value) return
+  if (!accountId.value) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -293,14 +301,18 @@ function handleMoveParent(index: number, offset: number) {
 
 /** 移动子菜单 */
 function handleMoveChild(parent: MenuNode, index: number, offset: number) {
-  if (!parent.children) return
+  if (!parent.children) {
+    return
+  }
   moveItem(parent.children, index, offset)
 }
 
 /** 移动列表项 */
 function moveItem<T>(list: T[], index: number, offset: number) {
   const targetIndex = index + offset
-  if (targetIndex < 0 || targetIndex >= list.length) return
+  if (targetIndex < 0 || targetIndex >= list.length) {
+    return
+  }
   const current = list[index]
   list[index] = list[targetIndex]
   list[targetIndex] = current
@@ -336,9 +348,13 @@ function ensureMenu(menu: MenuNode) {
 
 /** 回复类型选择 */
 function handleReplyTypeConfirm(nextType: string) {
-  if (!nextType) return
+  if (!nextType) {
+    return
+  }
   const current = activeMenu.value.reply || {}
-  if (current.type === nextType) return
+  if (current.type === nextType) {
+    return
+  }
   // 缓存当前类型已填内容，切回时恢复，避免跨类型来回切丢失数据
   if (current.type) {
     replyCache[current.type] = current
@@ -387,15 +403,21 @@ function handleMaterialSelect(item: any) {
 
 /** 本地上传回复素材（临时素材），回填 mediaId / url */
 async function handleUploadReplyMaterial() {
-  if (uploading.value) return
+  if (uploading.value) {
+    return
+  }
   const type = activeMenu.value.reply?.type
-  if (type !== 'image' && type !== 'voice' && type !== 'video') return
+  if (type !== 'image' && type !== 'voice' && type !== 'video') {
+    return
+  }
   if (!accountId.value) {
     toast.show('请先选择公众号')
     return
   }
   const material = await chooseAndUpload(type, { accountId: accountId.value, permanent: false })
-  if (!material) return
+  if (!material) {
+    return
+  }
   activeMenu.value.reply = activeMenu.value.reply || {}
   activeMenu.value.reply.mediaId = material.mediaId || ''
   activeMenu.value.reply.url = material.url || ''

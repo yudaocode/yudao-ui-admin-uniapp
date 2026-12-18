@@ -69,7 +69,9 @@ function handleRefresh() {
 
 /** 删除已发布的图文 */
 async function handleDelete(item: MpFreePublishItem) {
-  if (!accountId.value || !item.articleId) return
+  if (!accountId.value || !item.articleId) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

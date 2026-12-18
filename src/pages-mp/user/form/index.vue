@@ -38,7 +38,9 @@ function handleBack() {
 
 /** 加载公众号粉丝详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     formData.value = await getUser(props.id)
     formData.value.tagIds = formData.value.tagIds || []
@@ -72,9 +74,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

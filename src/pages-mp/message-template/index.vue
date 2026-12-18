@@ -55,7 +55,9 @@ async function getList() {
 
 /** 同步公众号模板 */
 async function handleSync() {
-  if (syncing.value) return
+  if (syncing.value) {
+    return
+  }
   if (!accountId.value) {
     toast.show('请先选择公众号')
     return

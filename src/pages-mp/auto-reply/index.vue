@@ -34,7 +34,9 @@ const list = ref<MpAutoReplyRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MpAutoReplyRespVO>>()
 const currentType = computed(() => typeList[tabIndex.value])
 const canCreate = computed(() => {
-  if (!hasAccessByCodes(['mp:auto-reply:create'])) return false
+  if (!hasAccessByCodes(['mp:auto-reply:create'])) {
+    return false
+  }
   return currentType.value !== MpAutoReplyTypeEnum.FOLLOW || list.value.length === 0
 }) // 是否可新增：关注时回复只能有一条
 

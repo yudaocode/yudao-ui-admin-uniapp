@@ -61,17 +61,23 @@ async function handleUploadCover() {
     return
   }
   const material = await chooseAndUpload('image', { accountId: accountId.value, permanent: true })
-  if (!material) return
+  if (!material) {
+    return
+  }
   formData.value.thumbMediaId = material.mediaId || ''
   formData.value.thumbUrl = material.url || ''
 }
 
 /** 加载编辑数据 */
 function getDetail() {
-  if (!mediaId.value) return
+  if (!mediaId.value) {
+    return
+  }
   const draft = uni.getStorageSync('mp:draft:edit')
   // 校验缓存与当前 mediaId 一致，避免编辑到上一条残留草稿
-  if (!draft || draft.mediaId !== mediaId.value) return
+  if (!draft || draft.mediaId !== mediaId.value) {
+    return
+  }
   const articles = draft?.content?.newsItem || []
   setArticles(articles.length > 0 ? articles : [createEmptyNewsItem()])
   uni.removeStorageSync('mp:draft:edit')
@@ -103,7 +109,9 @@ function handleAddArticle() {
 /** 移动图文 */
 function handleMoveArticle(index: number, offset: number) {
   const targetIndex = index + offset
-  if (targetIndex < 0 || targetIndex >= articles.value.length) return
+  if (targetIndex < 0 || targetIndex >= articles.value.length) {
+    return
+  }
   const current = articles.value[index]
   articles.value[index] = articles.value[targetIndex]
   articles.value[targetIndex] = current
@@ -112,7 +120,9 @@ function handleMoveArticle(index: number, offset: number) {
 
 /** 移除图文 */
 function handleRemoveArticle(index = activeIndex.value) {
-  if (!isCreating.value || articles.value.length <= 1) return
+  if (!isCreating.value || articles.value.length <= 1) {
+    return
+  }
   articles.value.splice(index, 1)
   handleSwitchArticle(Math.min(index, articles.value.length - 1))
 }
@@ -121,7 +131,9 @@ function handleRemoveArticle(index = activeIndex.value) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!accountId.value) {
     toast.show('缺少公众号编号')
     return
@@ -151,9 +163,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

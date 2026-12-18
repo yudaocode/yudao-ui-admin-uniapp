@@ -41,7 +41,9 @@ function getTagName(tagId: number) {
 
 /** 加载公众号粉丝详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getUser(props.id)
@@ -64,7 +66,9 @@ async function loadTagList() {
 
 /** 编辑公众号粉丝 */
 function handleEdit() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-mp/user/form/index?id=${props.id}` })
 }
 

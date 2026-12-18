@@ -81,14 +81,18 @@ function handleForm() {
 
 /** 编辑草稿 */
 function handleEdit(item: MpDraftItem) {
-  if (!accountId.value || !item.mediaId) return
+  if (!accountId.value || !item.mediaId) {
+    return
+  }
   uni.setStorageSync('mp:draft:edit', item)
   uni.navigateTo({ url: `/pages-mp/draft/form/index?accountId=${accountId.value}&mediaId=${item.mediaId}` })
 }
 
 /** 发布草稿 */
 async function handlePublish(item: MpDraftItem) {
-  if (!accountId.value || !item.mediaId) return
+  if (!accountId.value || !item.mediaId) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -104,7 +108,9 @@ async function handlePublish(item: MpDraftItem) {
 
 /** 删除草稿 */
 async function handleDelete(item: MpDraftItem) {
-  if (!accountId.value || !item.mediaId) return
+  if (!accountId.value || !item.mediaId) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
