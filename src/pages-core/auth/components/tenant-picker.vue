@@ -1,12 +1,11 @@
 <script lang="ts" setup>
 import type { TenantRespVO } from '@/api/system/tenant'
 
-import { isPositiveId, parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { isPositiveId, parseId } from '@/utils/id'
 import {
   getTenantByWebsite,
   getTenantSimpleList,

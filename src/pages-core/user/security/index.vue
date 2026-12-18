@@ -1,10 +1,11 @@
+<!-- 账号安全页 -->
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
 
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import {
   bindSocialUser,

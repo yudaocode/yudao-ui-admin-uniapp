@@ -40,7 +40,6 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>() // 表单组件引用
 const submitting = ref(false) // 表单提交状态
 
-/** 监听弹窗打开，重置表单 */
 watch(
   () => props.modelValue,
   (val) => {
