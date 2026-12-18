@@ -107,7 +107,6 @@ async function handleSend(item: CouponTemplateRespVO) {
   }
 }
 
-/** 监听弹窗打开，重新加载列表 */
 watch(
   () => props.modelValue,
   (value) => {

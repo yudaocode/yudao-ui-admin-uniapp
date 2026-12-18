@@ -92,7 +92,6 @@ async function handleConfirm() {
   }
 }
 
-/** 监听弹窗打开，加载会员钱包 */
 watch(
   () => props.modelValue,
   (value) => {
