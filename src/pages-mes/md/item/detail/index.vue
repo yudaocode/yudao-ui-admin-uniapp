@@ -3,9 +3,10 @@
 import type { MesMdItemRespVO } from '@/api/mes/md/item'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteItem, getItem } from '@/api/mes/md/item'
 import { useAccess } from '@/hooks/useAccess'
@@ -178,7 +179,7 @@ onShow(getDetail)
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
       </wd-cell-group>
 
-      <!-- 底部安全区域 -->
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
       <view class="h-160rpx" />
     </scroll-view>
 

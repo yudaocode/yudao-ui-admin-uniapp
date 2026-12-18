@@ -271,7 +271,7 @@ onUnmounted(() => {
         </template>
       </template>
 
-      <!-- 底部安全区域 -->
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
       <view class="h-160rpx" />
     </scroll-view>
 

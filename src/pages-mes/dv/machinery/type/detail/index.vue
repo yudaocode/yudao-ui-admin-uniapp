@@ -101,7 +101,7 @@ onMounted(async () => {
   machineryTypeList.value = await getSimpleMachineryTypeList()
 })
 
-/** 加载设备类型详情 */
+/** 初始化 */
 onShow(getDetail)
 </script>
 

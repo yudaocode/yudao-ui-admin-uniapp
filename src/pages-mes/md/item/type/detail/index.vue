@@ -108,7 +108,7 @@ onMounted(async () => {
   itemTypeList.value = await getSimpleItemTypeList()
 })
 
-/** 加载详情 */
+/** 初始化 */
 onShow(getDetail)
 </script>
 

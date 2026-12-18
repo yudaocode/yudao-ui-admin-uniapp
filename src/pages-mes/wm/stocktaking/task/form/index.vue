@@ -7,9 +7,10 @@ import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 
 import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking } from '@/api/mes/wm/stocktaking/task'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
