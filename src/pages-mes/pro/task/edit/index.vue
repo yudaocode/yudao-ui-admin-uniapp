@@ -106,11 +106,9 @@ async function handleSave() {
       change,
       task: await getTask(parseId(change.id) as number),
     })))
-    const updates = checkedChanges.filter(({ task }) => {
-      return task?.id
-        && task.status !== MesProTaskStatusEnum.FINISHED
-        && task.status !== MesProTaskStatusEnum.CANCELED
-    })
+    const updates = checkedChanges.filter(({ task }) => task?.id
+      && task.status !== MesProTaskStatusEnum.FINISHED
+      && task.status !== MesProTaskStatusEnum.CANCELED)
     if (updates.length === 0) {
       toast.warning('任务不存在、已完成或已取消，不能调整')
       pendingChanges.value = new Map()

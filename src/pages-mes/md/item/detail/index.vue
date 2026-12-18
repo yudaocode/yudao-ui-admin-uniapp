@@ -14,12 +14,12 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatDecimalValue } from '@/utils/number'
 
 import ItemBatchConfigSection from './modules/item-batch-config-section.vue'
 import ItemBomList from './modules/item-bom-list.vue'
 import ItemProcessPictureList from './modules/item-process-picture-list.vue'
 import ItemSubstituteList from './modules/item-substitute-list.vue'
-import { formatDecimalValue } from '@/utils/number'
 
 const props = defineProps<{ id?: number | string }>()
 

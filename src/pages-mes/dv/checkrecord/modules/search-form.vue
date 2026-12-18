@@ -32,16 +32,12 @@ const formData = reactive<MesDvCheckRecordPageReqVO>({
   userId: undefined,
   status: undefined,
 })
-const selectedPlanText = computed(() => {
-  return selectedPlan.value
-    ? `${selectedPlan.value.code || ''} / ${selectedPlan.value.name || ''}`
-    : ''
-})
-const selectedMachineryText = computed(() => {
-  return selectedMachinery.value
-    ? `${selectedMachinery.value.code || ''} / ${selectedMachinery.value.name || ''}`
-    : ''
-})
+const selectedPlanText = computed(() => selectedPlan.value
+  ? `${selectedPlan.value.code || ''} / ${selectedPlan.value.name || ''}`
+  : '')
+const selectedMachineryText = computed(() => selectedMachinery.value
+  ? `${selectedMachinery.value.code || ''} / ${selectedMachinery.value.name || ''}`
+  : '')
 
 const placeholder = computed(() => {
   const conditions: string[] = []

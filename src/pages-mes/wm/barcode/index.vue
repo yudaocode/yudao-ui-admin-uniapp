@@ -25,10 +25,8 @@ const { hasAccessByCodes } = useAccess()
 const list = ref<MesWmBarcodeRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MesWmBarcodeRespVO>>()
 const queryParams = ref<MesWmBarcodePageReqVO>({})
-const hasTopActions = computed(() => {
-  return hasAccessByCodes(['mes:wm-barcode:create'])
-    || hasAccessByCodes(['mes:wm-barcode-config:query'])
-})
+const hasTopActions = computed(() => hasAccessByCodes(['mes:wm-barcode:create'])
+  || hasAccessByCodes(['mes:wm-barcode-config:query']))
 
 /** 返回上一页 */
 function handleBack() {

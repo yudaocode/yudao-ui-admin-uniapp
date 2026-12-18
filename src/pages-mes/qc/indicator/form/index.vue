@@ -30,10 +30,8 @@ const formData = ref<Partial<MesQcIndicatorSaveReqVO>>({
   code: '',
   name: '',
 })
-const needResultSpecification = computed(() => {
-  return formData.value.resultType === MesQcResultValueTypeEnum.FILE
-    || formData.value.resultType === MesQcResultValueTypeEnum.DICT
-})
+const needResultSpecification = computed(() => formData.value.resultType === MesQcResultValueTypeEnum.FILE
+  || formData.value.resultType === MesQcResultValueTypeEnum.DICT)
 const formSchema = createFormSchema({
   code: [
     { required: true, message: '检测项编码不能为空' },

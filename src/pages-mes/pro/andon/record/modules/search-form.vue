@@ -28,11 +28,9 @@ const formData = reactive<MesProAndonRecordPageReqVO>({
   handlerUserId: undefined,
   status: undefined,
 })
-const selectedWorkstationText = computed(() => {
-  return selectedWorkstation.value
-    ? `${selectedWorkstation.value.code || ''} / ${selectedWorkstation.value.name || ''}`
-    : ''
-})
+const selectedWorkstationText = computed(() => selectedWorkstation.value
+  ? `${selectedWorkstation.value.code || ''} / ${selectedWorkstation.value.name || ''}`
+  : '')
 
 const placeholder = computed(() => {
   const conditions: string[] = []

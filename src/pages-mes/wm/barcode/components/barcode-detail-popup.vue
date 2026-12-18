@@ -19,15 +19,13 @@ const loading = ref(false)
 const creating = ref(false) // 条码生成状态
 const loadError = ref(false) // 条码加载失败状态
 const barcodeData = ref<Partial<MesWmBarcodeRespVO>>({})
-const canGenerate = computed(() => {
-  return visible.value
-    && !loading.value
-    && !loadError.value
-    && !barcodeData.value.content
-    && barcodeData.value.bizType != null
-    && barcodeData.value.bizId != null
-    && hasAccessByCodes(['mes:wm-barcode:create'])
-})
+const canGenerate = computed(() => visible.value
+  && !loading.value
+  && !loadError.value
+  && !barcodeData.value.content
+  && barcodeData.value.bizType != null
+  && barcodeData.value.bizId != null
+  && hasAccessByCodes(['mes:wm-barcode:create']))
 
 /** 打开弹窗 */
 function open(row: Partial<MesWmBarcodeRespVO>) {

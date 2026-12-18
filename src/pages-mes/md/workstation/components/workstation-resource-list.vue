@@ -87,11 +87,9 @@ const formSchema = createFormSchema({
   postId: [{ required: () => resourceType.value === 'worker', message: '岗位不能为空' }],
   quantity: [{ required: true, message: '数量不能为空' }],
 })
-const editable = computed(() => {
-  return props.mode === 'edit'
-    && getWorkstationId() !== undefined
-    && hasAccessByCodes(['mes:md-workstation:update'])
-})
+const editable = computed(() => props.mode === 'edit'
+  && getWorkstationId() !== undefined
+  && hasAccessByCodes(['mes:md-workstation:update']))
 const showHeaderAdd = computed(() => editable.value && props.resourceType === 'all') // 多资源表单页使用分组添加
 const showFooterAdd = computed(() => editable.value && props.resourceType !== 'all') // 单资源 tab 使用底部添加
 const currentAddType = computed<ResourceType>(() => props.resourceType === 'all' ? 'machine' : props.resourceType)

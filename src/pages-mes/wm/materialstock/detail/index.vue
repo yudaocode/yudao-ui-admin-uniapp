@@ -35,10 +35,8 @@ const quantityText = computed(() => {
   }
   return `${detailData.value.quantity ?? ''} ${detailData.value.unitMeasureName || ''}`.trim()
 })
-const canOperate = computed(() => {
-  return Boolean(detailData.value?.batchId || detailData.value?.areaId)
-    || hasAccessByCodes(['mes:wm-material-stock:update'])
-})
+const canOperate = computed(() => Boolean(detailData.value?.batchId || detailData.value?.areaId)
+  || hasAccessByCodes(['mes:wm-material-stock:update']))
 
 /** 返回上一页 */
 function handleBack() {

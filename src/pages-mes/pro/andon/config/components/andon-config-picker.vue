@@ -138,7 +138,6 @@ function handleConfigManage() {
   uni.navigateTo({ url: '/pages-mes/pro/andon/config/index' })
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   async (value) => {

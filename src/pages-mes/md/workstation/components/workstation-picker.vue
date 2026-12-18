@@ -147,7 +147,6 @@ function handleConfirm() {
   visible.value = false
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   async (value) => {

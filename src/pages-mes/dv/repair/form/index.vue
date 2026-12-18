@@ -73,11 +73,9 @@ const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
 const acceptedUserName = ref('') // 维修人名称
 const confirmUserName = ref('') // 验收人名称
 const pickerVisible = ref<Record<string, boolean>>({})
-const selectedMachineryText = computed(() => {
-  return formData.value.machineryId
-    ? `${formData.value.machineryCode || ''} ${formData.value.machineryName || ''}`.trim()
-    : ''
-})
+const selectedMachineryText = computed(() => formData.value.machineryId
+  ? `${formData.value.machineryCode || ''} ${formData.value.machineryName || ''}`.trim()
+  : '')
 
 /** 默认表单数据 */
 function getDefaultFormData(): MesDvRepairFormData {

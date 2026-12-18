@@ -40,10 +40,8 @@ const emit = defineEmits<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const canEditBom = computed(() => {
-  return !props.readonly
-    && props.workOrder?.status === MesProWorkOrderStatusEnum.PREPARE
-}) // 草稿工单可维护 BOM
+const canEditBom = computed(() => !props.readonly
+  && props.workOrder?.status === MesProWorkOrderStatusEnum.PREPARE) // 草稿工单可维护 BOM
 const list = ref<MesProWorkOrderBomRespVO[]>([])
 const total = ref(0)
 const pagingRef = ref<ZPagingRef<MesProWorkOrderBomRespVO>>()

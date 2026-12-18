@@ -30,10 +30,8 @@ const dialog = useDialog()
 const toast = useToast()
 const detailData = ref<MesProAndonRecordRespVO>()
 const deleting = ref(false)
-const hasActiveActions = computed(() => {
-  return detailData.value?.status === MesProAndonStatusEnum.ACTIVE
-    && (hasAccessByCodes(['mes:pro-andon-record:update']) || hasAccessByCodes(['mes:pro-andon-record:delete']))
-})
+const hasActiveActions = computed(() => detailData.value?.status === MesProAndonStatusEnum.ACTIVE
+  && (hasAccessByCodes(['mes:pro-andon-record:update']) || hasAccessByCodes(['mes:pro-andon-record:delete'])))
 
 /** 返回上一页 */
 function handleBack() {

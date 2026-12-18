@@ -5,13 +5,12 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MesWmStockTakingTaskRespVO, MesWmStockTakingTaskSaveReqVO } from '@/api/mes/wm/stocktaking/task'
 import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
 
-import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking } from '@/api/mes/wm/stocktaking/task'
-
 import { computed, onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking } from '@/api/mes/wm/stocktaking/task'
 import { parseId } from '@/utils/id'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
@@ -54,18 +53,14 @@ const formLoading = ref(false)
 const codeLoading = ref(false)
 type MesWmStockTakingTaskFormData = Partial<MesWmStockTakingTaskSaveReqVO & Pick<MesWmStockTakingTaskRespVO, 'status' | 'planCode' | 'planName' | 'userNickname'>>
 const formData = ref<MesWmStockTakingTaskFormData>(getDefaultFormData())
-const canExecuteTask = computed(() => {
-  return isExecuteMode.value
-    && formData.value.status === MesWmStockTakingTaskStatusEnum.APPROVING
-    && hasAccessByCodes(['mes:wm-stock-taking-task:finish'])
-}) // 审批中任务可执行盘点
+const canExecuteTask = computed(() => isExecuteMode.value
+  && formData.value.status === MesWmStockTakingTaskStatusEnum.APPROVING
+  && hasAccessByCodes(['mes:wm-stock-taking-task:finish'])) // 审批中任务可执行盘点
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
-const canMaintainLines = computed(() => {
-  return formData.value.id !== undefined
-    && !isExecuteMode.value
-    && formData.value.status === MesWmStockTakingTaskStatusEnum.PREPARE
-})
+const canMaintainLines = computed(() => formData.value.id !== undefined
+  && !isExecuteMode.value
+  && formData.value.status === MesWmStockTakingTaskStatusEnum.PREPARE)
 const isHeaderReadonly = computed(() => {
   if (isExecuteMode.value) {
     return true

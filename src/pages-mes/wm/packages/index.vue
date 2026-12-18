@@ -139,7 +139,6 @@ function handleDetail(id: number) {
   })
 }
 
-/** 切换层级后重新加载 */
 watch(currentParentId, handleRefresh)
 
 /** 初始化 */

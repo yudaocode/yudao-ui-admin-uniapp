@@ -25,11 +25,9 @@ const formData = reactive<MesDvRepairPageReqVO>({
   result: undefined,
   status: undefined,
 })
-const selectedMachineryText = computed(() => {
-  return selectedMachinery.value
-    ? `${selectedMachinery.value.code || ''} / ${selectedMachinery.value.name || ''}`
-    : ''
-})
+const selectedMachineryText = computed(() => selectedMachinery.value
+  ? `${selectedMachinery.value.code || ''} / ${selectedMachinery.value.name || ''}`
+  : '')
 
 const placeholder = computed(() => {
   const conditions: string[] = []

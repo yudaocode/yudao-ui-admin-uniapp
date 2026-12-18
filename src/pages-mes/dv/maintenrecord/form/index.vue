@@ -54,16 +54,12 @@ const canSubmit = computed(() => (
   props.id
   && formData.value.status === MesDvMaintenRecordStatusEnum.PREPARE
 ))
-const selectedMachineryText = computed(() => {
-  return formData.value.machineryId
-    ? `${formData.value.machineryCode || ''} ${formData.value.machineryName || ''}`.trim()
-    : ''
-})
-const selectedPlanText = computed(() => {
-  return formData.value.planId
-    ? `${formData.value.planCode || ''} ${formData.value.planName || ''}`.trim()
-    : ''
-})
+const selectedMachineryText = computed(() => formData.value.machineryId
+  ? `${formData.value.machineryCode || ''} ${formData.value.machineryName || ''}`.trim()
+  : '')
+const selectedPlanText = computed(() => formData.value.planId
+  ? `${formData.value.planCode || ''} ${formData.value.planName || ''}`.trim()
+  : '')
 
 /** 默认表单数据 */
 function getDefaultFormData(): MesDvMaintenRecordFormData {

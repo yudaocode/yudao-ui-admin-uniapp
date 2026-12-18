@@ -63,11 +63,9 @@ const isPrepare = computed(() => !formData.value.id || formData.value.status ===
 const isFinish = computed(() => currentMode.value === 'finish' && isPrepare.value)
 const isEditable = computed(() => isPrepare.value && (!currentMode.value || currentMode.value === 'update'))
 const isHeaderReadonly = computed(() => !isEditable.value)
-const canFinish = computed(() => {
-  return (isEditable.value || isFinish.value)
-    && formData.value.id
-    && formData.value.status === MesWmPackageStatusEnum.PREPARE
-})
+const canFinish = computed(() => (isEditable.value || isFinish.value)
+  && formData.value.id
+  && formData.value.status === MesWmPackageStatusEnum.PREPARE)
 const hasFooterActions = computed(() => isEditable.value || canFinish.value)
 
 /** 默认表单数据 */
