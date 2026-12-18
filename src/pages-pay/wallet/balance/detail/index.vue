@@ -33,7 +33,9 @@ function handleBack() {
 
 /** 加载会员钱包详情 */
 async function getDetail() {
-  if (!props.userId) return
+  if (!props.userId) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getWallet({ userId: props.userId })
@@ -45,7 +47,9 @@ async function getDetail() {
 /** 查看钱包流水 */
 function handleTransaction() {
   const walletId = detailData.value.id ?? props.id
-  if (!walletId) return
+  if (!walletId) {
+    return
+  }
   uni.navigateTo({ url: `/pages-pay/wallet/transaction/index?walletId=${walletId}` })
 }
 

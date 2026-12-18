@@ -69,7 +69,9 @@ function getDefaultConfig(code?: string) {
 
 /** 解析渠道配置为对象（兼容后端返回字符串或对象） */
 function parseConfig(config: any): Record<string, any> {
-  if (!config) return {}
+  if (!config) {
+    return {}
+  }
   if (typeof config === 'string') {
     try {
       return JSON.parse(config)
@@ -96,7 +98,9 @@ function validateConfig() {
 
 /** 加载支付渠道详情 */
 async function getDetail() {
-  if (!props.appId || !props.code) return
+  if (!props.appId || !props.code) {
+    return
+  }
   formData.value = {
     id: undefined,
     appId: parseId(props.appId) as number,
@@ -109,7 +113,9 @@ async function getDetail() {
   formLoading.value = true
   try {
     const data = await getChannel(props.appId, props.code)
-    if (!data?.id) return
+    if (!data?.id) {
+      return
+    }
     formData.value = {
       id: data.id,
       appId: data.appId,
@@ -128,8 +134,12 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!validateConfig()) return
+  if (!valid) {
+    return
+  }
+  if (!validateConfig()) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

@@ -67,7 +67,9 @@ function handleBack() {
 
 /** 刷新支付渠道列表 */
 async function handleRefresh() {
-  if (!props.appId || !hasAccessByCodes(['pay:channel:query'])) return
+  if (!props.appId || !hasAccessByCodes(['pay:channel:query'])) {
+    return
+  }
   list.value = await getChannelList(props.appId) || []
 }
 
@@ -78,7 +80,9 @@ function getChannel(code: string) {
 
 /** 新增或编辑支付渠道 */
 function handleForm(code: string) {
-  if (!props.appId || !hasAccessByCodes(['pay:channel:query'])) return
+  if (!props.appId || !hasAccessByCodes(['pay:channel:query'])) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-pay/app/channel/form/index?appId=${props.appId}&code=${code}`,
   })

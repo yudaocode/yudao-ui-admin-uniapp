@@ -314,9 +314,7 @@ onMounted(() => {
 })
 
 /** 卸载 */
-onUnmounted(() => {
-  clearQueryInterval()
-})
+onUnmounted(clearQueryInterval)
 </script>
 
 <template>

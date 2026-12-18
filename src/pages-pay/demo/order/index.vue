@@ -64,13 +64,17 @@ function handleRefresh() {
 
 /** 支付状态文案：已退款 / 已支付 / 未支付 */
 function payStatusLabel(item: PayDemoOrderRespVO) {
-  if (item.refundPrice || item.payRefundId) return '已退款'
+  if (item.refundPrice || item.payRefundId) {
+    return '已退款'
+  }
   return item.payStatus ? '已支付' : '未支付'
 }
 
 /** 支付状态标签样式 */
 function payStatusClass(item: PayDemoOrderRespVO) {
-  if (item.refundPrice || item.payRefundId) return 'bg-[#fff1f0] text-[#fa4350]'
+  if (item.refundPrice || item.payRefundId) {
+    return 'bg-[#fff1f0] text-[#fa4350]'
+  }
   return item.payStatus ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f5f5f5] text-[#999]'
 }
 
@@ -103,7 +107,9 @@ function resetForm() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -118,7 +124,9 @@ async function handleSubmit() {
 
 /** 前往收银台支付示例订单 */
 function handlePay(item: PayDemoOrderRespVO) {
-  if (!item.payOrderId) return
+  if (!item.payOrderId) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-pay/cashier/index?id=${item.payOrderId}&returnUrl=${encodeURIComponent('/pages-pay/demo/order/index')}`,
   })
@@ -126,7 +134,9 @@ function handlePay(item: PayDemoOrderRespVO) {
 
 /** 发起示例订单退款 */
 async function handleRefund(item: PayDemoOrderRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

@@ -32,7 +32,9 @@ function handleBack() {
 
 /** 加载支付订单详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getOrderDetail(props.id)

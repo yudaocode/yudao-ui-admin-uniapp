@@ -32,7 +32,9 @@ function handleBack() {
 
 /** 加载退款订单详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getRefund(props.id)

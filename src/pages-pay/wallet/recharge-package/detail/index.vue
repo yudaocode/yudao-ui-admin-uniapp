@@ -38,7 +38,9 @@ function handleBack() {
 
 /** 加载充值套餐详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getWalletRechargePackage(props.id)
@@ -54,7 +56,9 @@ function handleEdit() {
 
 /** 删除充值套餐 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该充值套餐吗？' })
   } catch {
