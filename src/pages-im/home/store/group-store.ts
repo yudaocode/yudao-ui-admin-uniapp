@@ -5,6 +5,10 @@ import type { ImDbClient } from '../../utils/db'
 import type { GroupNotificationPayload } from '../../utils/message'
 import type { Group, GroupDO, GroupMember, GroupMemberDO, Message } from '../types'
 
+import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import {
   dissolveGroup as dissolveGroupApi,
   getGroup as getGroupApi,
@@ -16,13 +20,6 @@ import {
   quitGroup as quitGroupApi,
   updateGroupMember,
 } from '@/api/im/group/member'
-
-import { getClientConversationId, getDb, initDb } from '../../utils/db'
-import { ref } from 'vue'
-
-import { defineStore } from 'pinia'
-
-import { getGroupDisplayName } from '../../utils/user'
 import {
   CommonStatusEnum,
   ImContentType,
@@ -31,6 +28,8 @@ import {
   ImMessageStatus,
 } from '@/utils/constants'
 
+import { getClientConversationId, getDb, initDb } from '../../utils/db'
+import { getGroupDisplayName } from '../../utils/user'
 import { useConversationStore } from './conversation-store'
 import { useGroupRequestStore } from './group-request-store'
 import {

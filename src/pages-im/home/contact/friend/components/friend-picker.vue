@@ -57,7 +57,6 @@ const { selectedCount, selectedItems } = useSelectedItems(
   friendById,
 )
 
-/** 候选变化时重置本地分页 */
 watch(filteredFriends, () => {
   if (!visible.value) {
     return

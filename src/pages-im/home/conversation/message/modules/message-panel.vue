@@ -441,7 +441,6 @@ function buildDraft() {
   return { html: '', plain: draftContent.value, reply: replyTarget.value }
 }
 
-/** 延迟保存输入与回复草稿 */
 watch([draftContent, replyTarget], () => {
   if (draftTimer) {
     clearTimeout(draftTimer)
@@ -530,7 +529,6 @@ async function activate() {
   pagingRef.value?.reload()
 }
 
-/** 响应页面可见状态 */
 watch(() => props.active, (active) => {
   if (active) {
     void activate().catch(error => console.warn('[IM message panel] 激活失败', error))

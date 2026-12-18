@@ -3,11 +3,11 @@ import type { ImFriendRequestApplyReqVO, ImFriendRequestRespVO } from '@/api/im/
 import type { ImDbClient } from '../../utils/db'
 import type { Friend, FriendDO, FriendLite, FriendRequest, FriendRequestDO } from '../types'
 
-import { compareId } from '@/utils/id'
 import { computed, ref } from 'vue'
 
 import { defineStore } from 'pinia'
 
+import { compareId } from '@/utils/id'
 import {
   blockFriend as blockFriendApi,
   deleteFriend as deleteFriendApi,
@@ -26,13 +26,12 @@ import {
   pullMyFriendRequestList,
 } from '@/api/im/friend/request'
 import { CommonStatusEnum, ImConversationType, ImFriendRequestHandleResult } from '@/utils/constants'
+import { useUserStore } from '@/store/user'
 
 import { FRIEND_REQUEST_PAGE_SIZE } from '../../utils/config'
 import { runIncrementalPull } from '../../utils/pull'
 import { getDb, initDb, StorageKeys } from '../../utils/db'
 import { getFriendDisplayName } from '../../utils/user'
-import { useUserStore } from '@/store/user'
-
 import { useConversationStore } from './conversation-store'
 import {
   enqueueResourceWrite,

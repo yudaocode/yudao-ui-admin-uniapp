@@ -2,6 +2,7 @@
 import type { Track } from 'livekit-client'
 import type { GroupCallMember } from '../../../../composables/use-group-call-members'
 import type { RtcMediaState } from '../../../../composables/use-livekit-room'
+
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import ImAvatar from '@/pages-im/components/im-avatar.vue'

@@ -1,7 +1,8 @@
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { getEnvBaseUrl } from '@/utils'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { uploadFileFromPath, UploadType } from '@/utils/uploadFile'
 
 export interface SelectedChatFile {

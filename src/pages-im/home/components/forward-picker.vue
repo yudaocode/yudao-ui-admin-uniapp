@@ -72,7 +72,6 @@ function createGroup() {
   emit('create-group')
 }
 
-/** 打开时确保会话已加载 */
 watch(visible, (value) => {
   if (value) {
     selectedIds.value = []

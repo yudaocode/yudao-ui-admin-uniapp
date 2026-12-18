@@ -2,11 +2,11 @@ import type { CustomRequestOptions } from '@/http/types'
 import type { InjectionKey, Ref } from 'vue'
 import type { RtcConnectFailedReason, RtcMediaState, RtcParticipantTracks } from './use-livekit-room'
 
-import { parseId } from '@/utils/id'
 import { provide, ref, shallowRef } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import {
   requestRtcPermissions,
   RTC_MP_CONNECT_TIMEOUT_MS,

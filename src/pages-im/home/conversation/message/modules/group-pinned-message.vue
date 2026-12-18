@@ -76,7 +76,6 @@ async function handleRemove(message?: Message) {
   }
 }
 
-/** 置顶消息减少为一条时退出展开状态 */
 watch(() => messages.value.length, (length) => {
   if (length <= 1) {
     expanded.value = false

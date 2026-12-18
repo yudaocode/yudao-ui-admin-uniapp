@@ -2,9 +2,11 @@
 
 import type { Ref } from 'vue'
 
-import { parseId } from '@/utils/id'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref, shallowRef } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 // LiveKit Web SDK 依赖浏览器 DOM，仅 H5 加载，避免 App 启动报 DOMException 白屏：https://t.zsxq.com/HIauN
 // #ifdef H5
 import { Room, RoomEvent, Track } from 'livekit-client'

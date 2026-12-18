@@ -46,7 +46,6 @@ const unreadMembers = computed(() => visibleMembers.value.filter(
 ))
 const currentList = computed(() => tab.value === 0 ? readMembers.value : unreadMembers.value) // 当前成员列表
 
-/** 成员分类变化时重置本地分页 */
 watch(currentList, () => {
   if (!visible.value) {
     return

@@ -401,7 +401,6 @@ async function getDetail() {
   await loadDetail(groupId)
 }
 
-/** 同步群会话置顶状态 */
 watch(
   () => getConversation()?.top,
   (value) => {

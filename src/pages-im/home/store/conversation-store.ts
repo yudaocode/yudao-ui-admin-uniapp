@@ -6,12 +6,20 @@ import type { ImConversationReadRespVO } from '@/api/im/conversation/read'
 import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '../../utils/db'
 import type { Friend, Group } from '../types'
 
-import { compareId } from '@/utils/id'
 import { computed, ref } from 'vue'
 
 import { defineStore } from 'pinia'
 
+import { compareId } from '@/utils/id'
 import { pullMyConversationReadList } from '@/api/im/conversation/read'
+import {
+  IM_AT_ALL_USER_ID,
+  ImContentType,
+  ImConversationType,
+  ImMessageReceiptStatus,
+  ImMessageStatus,
+  isNormalMessage,
+} from '@/utils/constants'
 
 import {
   getClientConversationId,
@@ -22,15 +30,6 @@ import {
   StorageKeys,
 } from '../../utils/db'
 import { CONVERSATION_RECENT_FORWARD_MAX, MESSAGE_LOCAL_MAX_COUNT } from '../../utils/config'
-import {
-  IM_AT_ALL_USER_ID,
-  ImContentType,
-  ImConversationType,
-  ImMessageReceiptStatus,
-  ImMessageStatus,
-  isNormalMessage,
-} from '@/utils/constants'
-
 import { maxImId, runIncrementalPull } from '../../utils/pull'
 import { resolveConversationLastContent } from '../../utils/conversation'
 import { parseRecallMessageId } from '../../utils/message'

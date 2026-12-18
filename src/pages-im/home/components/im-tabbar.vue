@@ -55,7 +55,6 @@ watch(() => props.active, value => currentTab.value = value)
 
 // #ifdef H5
 const defaultDocumentTitle = document.title.replace(/^\(\d+\+?\)\s*/, '') // 默认浏览器标题
-/** 同步浏览器未读标题 */
 watch(getTotalUnreadCount, (count) => {
   document.title = count > 0 ? `(${count > 99 ? '99+' : count}) ${defaultDocumentTitle}` : defaultDocumentTitle
 }, { immediate: true })

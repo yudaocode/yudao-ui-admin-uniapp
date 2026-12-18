@@ -2,11 +2,11 @@ import type { ImGroupRequestRespVO } from '@/api/im/group/request'
 import type { ImDbClient } from '../../utils/db'
 import type { GroupRequestDO } from '../types'
 
-import { compareId } from '@/utils/id'
 import { computed, ref } from 'vue'
 
 import { defineStore } from 'pinia'
 
+import { compareId } from '@/utils/id'
 import {
   agreeGroupRequest as apiAgreeGroupRequest,
   getMyGroupRequest as apiGetMyGroupRequest,
@@ -14,10 +14,9 @@ import {
   pullMyGroupRequestList as apiPullMyGroupRequestList,
   refuseGroupRequest as apiRefuseGroupRequest,
 } from '@/api/im/group/request'
-
-import { getDb, initDb, StorageKeys } from '../../utils/db'
 import { ImGroupRequestHandleResult } from '@/utils/constants'
 
+import { getDb, initDb, StorageKeys } from '../../utils/db'
 import { runIncrementalPull } from '../../utils/pull'
 import {
   enqueueResourceWrite,

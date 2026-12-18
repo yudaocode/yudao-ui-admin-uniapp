@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
 import type { RtcConnectFailedReason, RtcParticipantTracks } from '../../../../composables/use-livekit-room'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { noAnswerCallCheck } from '@/api/im/rtc'
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import {
@@ -14,6 +17,7 @@ import {
 } from '@/pages-im/utils'
 import { CommonStatusEnum, ImConversationType, ImRtcCallMediaType, ImRtcCallStage } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
+
 import { useImRtc } from '../../../../composables/use-im-rtc'
 import { useLiveKitRoom } from '../../../../composables/use-livekit-room'
 import { useGroupCallMembers } from '../../../../composables/use-group-call-members'
@@ -325,7 +329,6 @@ function checkNoAnswer() {
   void noAnswerCallCheck(source.room).catch(() => undefined)
 }
 
-/** 通话凭证变化且运行时就绪后连接房间 */
 watch(() => call.value?.token, () => {
   if (runtimeReady) {
     void connectRoom()

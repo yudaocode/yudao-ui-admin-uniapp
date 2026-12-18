@@ -103,7 +103,6 @@ function handleGroupCreated(group: { id: number, name?: string, avatar?: string 
   }])
 }
 
-/** 每次打开时重置推荐留言 */
 watch(visible, (value) => {
   if (value) {
     leaveMessage.value = ''

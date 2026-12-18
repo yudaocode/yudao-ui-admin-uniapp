@@ -5,13 +5,13 @@ import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImChannelMessagePullRespVO } from '@/api/im/message/channel'
 import type { ImRtcCallNotification } from './rtc-store'
 
-import { isIdType, parseId } from '@/utils/id'
-import { useTokenStore } from '@/store/token'
-import { useUserStore } from '@/store/user'
 import { ref } from 'vue'
 
 import { defineStore } from 'pinia'
 
+import { isIdType, parseId } from '@/utils/id'
+import { useTokenStore } from '@/store/token'
+import { useUserStore } from '@/store/user'
 import { isDoubleTokenRes } from '@/api/types/login'
 import { getEnvBaseUrlRoot } from '@/utils'
 import {

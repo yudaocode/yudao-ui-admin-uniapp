@@ -4,11 +4,11 @@ import type { Message } from '../types'
 import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 
-import { compareId, isPositiveId } from '@/utils/id'
 import { nextTick, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { compareId, isPositiveId } from '@/utils/id'
 import { getGroupMessageList } from '@/api/im/message/group'
 import { getPrivateMessageList } from '@/api/im/message/private'
 import { useUserStore } from '@/store/user'

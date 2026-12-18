@@ -4,8 +4,10 @@
 import type { ImDbClient, MessageDOPageResult } from './client'
 import type { DbStoreName, MessageDO, SettingDO } from './types'
 
-import { compareId } from '@/utils/id'
 import { toRaw } from 'vue'
+
+import { compareId } from '@/utils/id'
+
 import { DB_SCHEMA_VERSION, STORE_SCHEMA } from './types'
 
 /** 转换为 IndexedDB 可克隆对象；响应式代理直接写入会抛 DataCloneError */

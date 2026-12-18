@@ -29,7 +29,6 @@ const showMentionAll = computed(() => props.canMentionAll
 const filteredMembers = computed(() => props.members.filter(item =>
   getMemberDisplayName(item).startsWith(normalizedKeyword.value)))
 
-/** 每次打开时重置搜索词 */
 watch(visible, (value) => {
   if (value) {
     keyword.value = ''

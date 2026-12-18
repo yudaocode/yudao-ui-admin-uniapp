@@ -4,6 +4,8 @@ import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 import type { Ref } from 'vue'
 import type { Message } from '../types'
 
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   generateClientMessageId,
   getClientConversationId,
@@ -29,7 +31,7 @@ import {
   recallPrivateMessage,
   sendPrivateMessage,
 } from '@/api/im/message/private'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { useConversationStore } from '../store/conversation-store'
 import {
   buildMessageDO,

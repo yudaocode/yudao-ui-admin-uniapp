@@ -17,10 +17,11 @@ import {
   ImRtcCallMediaType,
   isNormalMessage,
 } from '@/utils/constants'
-import { MESSAGE_RECALL_WINDOW_MS } from './config'
-import { formatCallDuration, toTimestamp } from './time'
 import { useFriendStore } from '@/pages-im/home/store/friend-store'
 import { useGroupStore } from '@/pages-im/home/store/group-store'
+
+import { MESSAGE_RECALL_WINDOW_MS } from './config'
+import { formatCallDuration, toTimestamp } from './time'
 
 export type { QuoteMessage } from '@/pages-im/home/types'
 

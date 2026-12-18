@@ -68,7 +68,6 @@ const selectionSummary = computed(() => props.maxSize > 0
   ? `已选择 ${selectedCount.value} 人，最多 ${props.maxSize} 人`
   : `已选择 ${selectedCount.value} 人`)
 
-/** 候选变化时重置本地分页 */
 watch(filteredMembers, () => {
   if (!visible.value) {
     return

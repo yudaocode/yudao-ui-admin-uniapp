@@ -120,7 +120,6 @@ async function clearHistory() {
   toast.success('聊天记录已清空')
 }
 
-/** 同步免打扰和置顶状态 */
 watch(
   () => [friend.value?.silent, getConversation()?.top] as const,
   ([nextSilent, nextPinned]) => {
@@ -132,7 +131,6 @@ watch(
   { immediate: true },
 )
 
-/** 激活时刷新好友与会话状态 */
 watch(() => props.active, (active) => {
   if (!active || !friendUserId.value) {
     return
