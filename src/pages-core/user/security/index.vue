@@ -1,44 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="账号安全"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 安全设置区域 -->
-    <wd-cell-group custom-class="cell-group" border>
-      <wd-cell title="修改密码" is-link @click="handleChangePassword">
-        <template #icon>
-          <wd-icon name="lock" size="20px" color="#1890ff" class="mr-16rpx" />
-        </template>
-      </wd-cell>
-    </wd-cell-group>
-
-    <!-- 第三方绑定区域 -->
-    <wd-cell-group custom-class="cell-group mt-24rpx" border>
-      <wd-cell
-        v-for="item in socialPlatforms"
-        :key="item.type"
-        :title="item.title"
-        is-link
-        @click="handleSocialUser(item)"
-      >
-        <template #icon>
-          <wd-icon :name="item.icon" size="20px" :color="item.color" class="mr-16rpx" />
-        </template>
-        <view :class="getBindSocialUser(item.type) ? 'text-[#07c160]' : 'text-[#999]'">
-          {{ getSocialStatus(item.type) }}
-        </view>
-      </wd-cell>
-    </wd-cell-group>
-
-    <!-- 修改密码弹窗 -->
-    <PasswordForm v-model="showPasswordPopup" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
@@ -246,6 +205,47 @@ onShow(() => {
   void loadSocialUsers()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="账号安全"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 安全设置区域 -->
+    <wd-cell-group custom-class="cell-group" border>
+      <wd-cell title="修改密码" is-link @click="handleChangePassword">
+        <template #icon>
+          <wd-icon name="lock" size="20px" color="#1890ff" class="mr-16rpx" />
+        </template>
+      </wd-cell>
+    </wd-cell-group>
+
+    <!-- 第三方绑定区域 -->
+    <wd-cell-group custom-class="cell-group mt-24rpx" border>
+      <wd-cell
+        v-for="item in socialPlatforms"
+        :key="item.type"
+        :title="item.title"
+        is-link
+        @click="handleSocialUser(item)"
+      >
+        <template #icon>
+          <wd-icon :name="item.icon" size="20px" :color="item.color" class="mr-16rpx" />
+        </template>
+        <view :class="getBindSocialUser(item.type) ? 'text-[#07c160]' : 'text-[#999]'">
+          {{ getSocialStatus(item.type) }}
+        </view>
+      </wd-cell>
+    </wd-cell-group>
+
+    <!-- 修改密码弹窗 -->
+    <PasswordForm v-model="showPasswordPopup" />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 :deep(.cell-group) {

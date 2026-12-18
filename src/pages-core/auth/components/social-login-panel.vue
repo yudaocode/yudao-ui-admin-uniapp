@@ -1,30 +1,3 @@
-<template>
-  <view
-    v-if="contextReady && !modelValue && socialLoginOptions.length"
-    class="mt-100rpx"
-    :class="{ 'pointer-events-none opacity-60': props.disabled }"
-  >
-    <view class="divider mb-40rpx flex items-center justify-center">
-      <view class="h-1rpx flex-1 bg-[#e5e5e5]" />
-      <text class="px-24rpx text-26rpx text-[#999]">其他登录方式</text>
-      <view class="h-1rpx flex-1 bg-[#e5e5e5]" />
-    </view>
-    <view class="icons flex justify-center gap-48rpx">
-      <view
-        v-for="item in socialLoginOptions"
-        :key="item.type"
-        class="social-item"
-        @click="handleLogin(item)"
-      >
-        <view class="icon-item">
-          <wd-icon :name="item.icon" size="24px" :color="item.color" />
-        </view>
-        <text>{{ item.label }}</text>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SocialLoginBindingContext } from '@/utils/social'
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
@@ -227,10 +200,35 @@ function restoreSocialBindingContext() {
 }
 
 /** 页面挂载时恢复三方授权上下文 */
-onMounted(() => {
-  restoreSocialBindingContext()
-})
+onMounted(restoreSocialBindingContext)
 </script>
+
+<template>
+  <view
+    v-if="contextReady && !modelValue && socialLoginOptions.length"
+    class="mt-100rpx"
+    :class="{ 'pointer-events-none opacity-60': props.disabled }"
+  >
+    <view class="divider mb-40rpx flex items-center justify-center">
+      <view class="h-1rpx flex-1 bg-[#e5e5e5]" />
+      <text class="px-24rpx text-26rpx text-[#999]">其他登录方式</text>
+      <view class="h-1rpx flex-1 bg-[#e5e5e5]" />
+    </view>
+    <view class="icons flex justify-center gap-48rpx">
+      <view
+        v-for="item in socialLoginOptions"
+        :key="item.type"
+        class="social-item"
+        @click="handleLogin(item)"
+      >
+        <view class="icon-item">
+          <wd-icon :name="item.icon" size="24px" :color="item.color" />
+        </view>
+        <text>{{ item.label }}</text>
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import '../styles/auth.scss';

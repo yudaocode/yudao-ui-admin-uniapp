@@ -1,81 +1,3 @@
-<template>
-  <view class="auth-container">
-    <!-- 顶部 -->
-    <Header />
-
-    <!-- 表单区域 -->
-    <view class="form-container">
-      <TenantPicker
-        ref="tenantPickerRef"
-        :disabled="Boolean(socialBindingContext) || authLoading"
-        :preferred-tenant-id="socialBindingContext?.tenantId"
-      />
-      <view v-if="socialBindingContext" class="mb-24rpx rounded-12rpx bg-[#e8f4ff] px-24rpx py-20rpx text-26rpx text-[#1890ff]">
-        三方授权成功，请使用账号密码登录完成绑定
-      </view>
-      <view class="input-item">
-        <wd-icon name="user" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.username"
-          placeholder="请输入用户名"
-          clearable
-          clear-trigger="focus"
-        />
-      </view>
-      <view class="input-item">
-        <wd-icon name="lock" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.password"
-          placeholder="请输入密码"
-          clearable
-          clear-trigger="focus"
-          show-password
-        />
-      </view>
-      <view v-if="captchaEnabled">
-        <Verify
-          ref="verifyRef"
-          :captcha-type="captchaType"
-          explain="向右滑动完成验证"
-          :img-size="{ width: '300px', height: '150px' }"
-          mode="pop"
-          @success="verifySuccess"
-        />
-      </view>
-
-      <!-- 登录按钮 -->
-      <view class="mb-2 mt-2 flex justify-between">
-        <text v-if="!socialBindingContext && !authLoading" class="text-28rpx text-[#1890ff]" @click="goToSmsLogin">
-          验证码登录
-        </text>
-        <text v-if="!authLoading" class="text-28rpx text-[#1890ff]" @click="goToForgetPassword">
-          忘记密码？
-        </text>
-      </view>
-      <wd-button block :disabled="authLoading" :loading="loading" type="primary" @click="handleLogin">
-        登录
-      </wd-button>
-
-      <!-- 第三方登录 -->
-      <SocialLoginPanel
-        v-model="socialBindingContext"
-        v-model:loading="socialLoginLoading"
-        :disabled="authLoading"
-        :redirect-url="redirectUrl"
-        :social-bind="Boolean(pageProps.socialBind)"
-        :validate-tenant="validateTenant"
-      />
-      <!-- 创建账号 -->
-      <view v-if="!socialBindingContext && !authLoading" class="mt-40rpx flex items-center justify-center">
-        <text class="text-28rpx text-[#666]">还没有账号？</text>
-        <text class="text-28rpx text-[#1890ff]" @click="goToRegister">
-          创建账号
-        </text>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SocialLoginBindingContext } from '@/utils/social'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -207,6 +129,84 @@ function validateTenant() {
   return Boolean(tenantPickerRef.value?.validate())
 }
 </script>
+
+<template>
+  <view class="auth-container">
+    <!-- 顶部 -->
+    <Header />
+
+    <!-- 表单区域 -->
+    <view class="form-container">
+      <TenantPicker
+        ref="tenantPickerRef"
+        :disabled="Boolean(socialBindingContext) || authLoading"
+        :preferred-tenant-id="socialBindingContext?.tenantId"
+      />
+      <view v-if="socialBindingContext" class="mb-24rpx rounded-12rpx bg-[#e8f4ff] px-24rpx py-20rpx text-26rpx text-[#1890ff]">
+        三方授权成功，请使用账号密码登录完成绑定
+      </view>
+      <view class="input-item">
+        <wd-icon name="user" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.username"
+          placeholder="请输入用户名"
+          clearable
+          clear-trigger="focus"
+        />
+      </view>
+      <view class="input-item">
+        <wd-icon name="lock" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.password"
+          placeholder="请输入密码"
+          clearable
+          clear-trigger="focus"
+          show-password
+        />
+      </view>
+      <view v-if="captchaEnabled">
+        <Verify
+          ref="verifyRef"
+          :captcha-type="captchaType"
+          explain="向右滑动完成验证"
+          :img-size="{ width: '300px', height: '150px' }"
+          mode="pop"
+          @success="verifySuccess"
+        />
+      </view>
+
+      <!-- 登录按钮 -->
+      <view class="mb-2 mt-2 flex justify-between">
+        <text v-if="!socialBindingContext && !authLoading" class="text-28rpx text-[#1890ff]" @click="goToSmsLogin">
+          验证码登录
+        </text>
+        <text v-if="!authLoading" class="text-28rpx text-[#1890ff]" @click="goToForgetPassword">
+          忘记密码？
+        </text>
+      </view>
+      <wd-button block :disabled="authLoading" :loading="loading" type="primary" @click="handleLogin">
+        登录
+      </wd-button>
+
+      <!-- 第三方登录 -->
+      <SocialLoginPanel
+        v-model="socialBindingContext"
+        v-model:loading="socialLoginLoading"
+        :disabled="authLoading"
+        :redirect-url="redirectUrl"
+        :social-bind="Boolean(pageProps.socialBind)"
+        :validate-tenant="validateTenant"
+      />
+      <!-- 创建账号 -->
+      <view v-if="!socialBindingContext && !authLoading" class="mt-40rpx flex items-center justify-center">
+        <text class="text-28rpx text-[#666]">还没有账号？</text>
+        <text class="text-28rpx text-[#1890ff]" @click="goToRegister">
+          创建账号
+        </text>
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import './styles/auth.scss';

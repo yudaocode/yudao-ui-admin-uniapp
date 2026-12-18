@@ -1,92 +1,3 @@
-<template>
-  <view class="auth-container">
-    <!-- 顶部 -->
-    <Header />
-
-    <!-- 表单区域 -->
-    <view class="form-container">
-      <TenantPicker ref="tenantPickerRef" />
-      <view class="input-item">
-        <wd-icon name="user" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.username"
-          placeholder="请输入用户名"
-          clearable
-          clear-trigger="focus"
-        />
-      </view>
-      <view class="input-item">
-        <wd-icon name="user" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.nickname"
-          placeholder="请输入昵称"
-          clearable
-          clear-trigger="focus"
-        />
-      </view>
-      <view class="input-item">
-        <wd-icon name="lock" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.password"
-          placeholder="请输入密码"
-          clearable
-          clear-trigger="focus"
-          show-password
-        />
-      </view>
-      <view class="input-item">
-        <wd-icon name="lock" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.confirmPassword"
-          placeholder="请确认密码"
-          clearable
-          clear-trigger="focus"
-          show-password
-        />
-      </view>
-      <view v-if="captchaEnabled">
-        <Verify
-          ref="verifyRef"
-          :captcha-type="captchaType"
-          explain="向右滑动完成验证"
-          :img-size="{ width: '300px', height: '150px' }"
-          mode="pop"
-          @success="verifySuccess"
-        />
-      </view>
-
-      <!-- 用户协议 -->
-      <view class="mb-24rpx flex items-center">
-        <wd-checkbox v-model="agreePolicy" type="square" />
-        <text class="text-24rpx text-[#666]">我已阅读并同意</text>
-        <text class="text-24rpx text-[#1890ff]" @click="goToUserAgreement">
-          《用户协议》
-        </text>
-        <text class="text-24rpx text-[#666]">与</text>
-        <text class="text-24rpx text-[#1890ff]" @click="goToPrivacyPolicy">
-          《隐私政策》
-        </text>
-      </view>
-
-      <!-- 注册按钮 -->
-      <wd-button
-        block
-        :loading="loading"
-        type="primary"
-        @click="handleRegister"
-      >
-        注册
-      </wd-button>
-
-      <!-- 已有账号 -->
-      <view class="mt-40rpx flex items-center justify-center">
-        <text class="text-28rpx text-[#666]">已有账号？</text>
-        <text class="text-28rpx text-[#1890ff]" @click="goToLogin">去登录</text>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { reactive, ref } from 'vue'
@@ -201,6 +112,95 @@ function goToPrivacyPolicy() {
   uni.navigateTo({ url: '/pages-core/user/settings/privacy/index' })
 }
 </script>
+
+<template>
+  <view class="auth-container">
+    <!-- 顶部 -->
+    <Header />
+
+    <!-- 表单区域 -->
+    <view class="form-container">
+      <TenantPicker ref="tenantPickerRef" />
+      <view class="input-item">
+        <wd-icon name="user" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.username"
+          placeholder="请输入用户名"
+          clearable
+          clear-trigger="focus"
+        />
+      </view>
+      <view class="input-item">
+        <wd-icon name="user" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.nickname"
+          placeholder="请输入昵称"
+          clearable
+          clear-trigger="focus"
+        />
+      </view>
+      <view class="input-item">
+        <wd-icon name="lock" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.password"
+          placeholder="请输入密码"
+          clearable
+          clear-trigger="focus"
+          show-password
+        />
+      </view>
+      <view class="input-item">
+        <wd-icon name="lock" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.confirmPassword"
+          placeholder="请确认密码"
+          clearable
+          clear-trigger="focus"
+          show-password
+        />
+      </view>
+      <view v-if="captchaEnabled">
+        <Verify
+          ref="verifyRef"
+          :captcha-type="captchaType"
+          explain="向右滑动完成验证"
+          :img-size="{ width: '300px', height: '150px' }"
+          mode="pop"
+          @success="verifySuccess"
+        />
+      </view>
+
+      <!-- 用户协议 -->
+      <view class="mb-24rpx flex items-center">
+        <wd-checkbox v-model="agreePolicy" type="square" />
+        <text class="text-24rpx text-[#666]">我已阅读并同意</text>
+        <text class="text-24rpx text-[#1890ff]" @click="goToUserAgreement">
+          《用户协议》
+        </text>
+        <text class="text-24rpx text-[#666]">与</text>
+        <text class="text-24rpx text-[#1890ff]" @click="goToPrivacyPolicy">
+          《隐私政策》
+        </text>
+      </view>
+
+      <!-- 注册按钮 -->
+      <wd-button
+        block
+        :loading="loading"
+        type="primary"
+        @click="handleRegister"
+      >
+        注册
+      </wd-button>
+
+      <!-- 已有账号 -->
+      <view class="mt-40rpx flex items-center justify-center">
+        <text class="text-28rpx text-[#666]">已有账号？</text>
+        <text class="text-28rpx text-[#1890ff]" @click="goToLogin">去登录</text>
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import './styles/auth.scss';

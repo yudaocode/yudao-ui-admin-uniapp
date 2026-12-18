@@ -1,60 +1,3 @@
-<template>
-  <view style="position: relative">
-    <view v-if="type === '2'" :style="{ height: `${parseInt(setSize.imgHeight) + pSpace}px` }" class="verify-img-out">
-      <view :style="{ width: setSize.imgWidth, height: setSize.imgHeight }" class="verify-img-panel">
-        <img :src="`data:image/png;base64,${backImgBase}`" alt="" style="display: block; width: 100%; height: 100%">
-        <view v-show="showRefresh" class="verify-refresh" @click="refresh">
-          <view class="iconfont icon-refresh" />
-        </view>
-        <transition name="tips">
-          <text v-if="tipWords" :class="passFlag ? 'suc-bg' : 'err-bg'" class="verify-tips">{{ tipWords }}</text>
-        </transition>
-      </view>
-    </view>
-    <!-- 公共部分 -->
-    <view
-      :style="{ 'width': setSize.imgWidth, 'height': barSize.height, 'line-height': barSize.height }"
-      class="verify-bar-area"
-    >
-      <text class="verify-msg">{{ text }}</text>
-      <view
-        :style="{
-          'width': leftBarWidth !== undefined ? leftBarWidth : barSize.height,
-          'height': barSize.height,
-          'border-color': leftBarBorderColor,
-          'transaction': transitionWidth,
-        }" class="verify-left-bar"
-      >
-        <text class="verify-msg">{{ finishText }}</text>
-        <view
-          v-if="type === '2'" :style="{
-            'width': barSize.height,
-            'height': barSize.height,
-            'background-color': moveBlockBackgroundColor,
-            'left': moveBlockLeft,
-            'transition': transitionLeft,
-          }" class="verify-move-block" @touchstart="start" @touchend="end" @touchmove="move" @touchcancel="cancel" @mouseup="end"
-        >
-          <view class="verify-icon iconfont" :class="[iconClass]" :style="{ color: iconColor }" />
-          <view
-            v-if="type === '2'" :style="{
-              'width': `${Math.floor((parseInt(setSize.imgWidth) * 47) / 310)}px`,
-              'height': setSize.imgHeight,
-              'top': `-${parseInt(setSize.imgHeight) + pSpace}px`,
-              'background-size': `${setSize.imgWidth} ${setSize.imgHeight}`,
-            }" class="verify-sub-block"
-          >
-            <img
-              :src="`data:image/png;base64,${blockBackImgBase}`" alt=""
-              style="display: block; width: 100%; height: 100%; -webkit-user-drag: none"
-            >
-          </view>
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script setup name="VerifySlide">
 import { getCurrentInstance, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRefs, watch } from 'vue'
 import { checkCaptcha, getCode } from '@/api/login'
@@ -196,7 +139,7 @@ function getPointerX(e) {
   return e?.clientX || 0
 }
 
-// 鼠标按下
+/** 鼠标按下 */
 function start(e) {
   if (isEnd.value || checking.value || refreshing.value) {
     return
@@ -225,7 +168,7 @@ function start(e) {
   status.value = true
 }
 
-// 鼠标移动
+/** 鼠标移动 */
 function move(e) {
   if (status.value && isEnd.value === false) {
     const x = getPointerX(e)
@@ -251,7 +194,7 @@ function move(e) {
   }
 }
 
-// 鼠标松开
+/** 鼠标松开 */
 function end() {
   endMovetime.value = +new Date()
   // 判断是否重合
@@ -364,7 +307,7 @@ function resetBlock() {
   }, 300)
 }
 
-// 请求背景图片和验证图片
+/** 请求背景图片和验证图片 */
 async function getPictrue() {
   const data = {
     captchaType: captchaType.value,
@@ -411,3 +354,60 @@ onBeforeUnmount(() => {
   timers.clear()
 })
 </script>
+
+<template>
+  <view style="position: relative">
+    <view v-if="type === '2'" :style="{ height: `${parseInt(setSize.imgHeight) + pSpace}px` }" class="verify-img-out">
+      <view :style="{ width: setSize.imgWidth, height: setSize.imgHeight }" class="verify-img-panel">
+        <img :src="`data:image/png;base64,${backImgBase}`" alt="" style="display: block; width: 100%; height: 100%">
+        <view v-show="showRefresh" class="verify-refresh" @click="refresh">
+          <view class="iconfont icon-refresh" />
+        </view>
+        <transition name="tips">
+          <text v-if="tipWords" :class="passFlag ? 'suc-bg' : 'err-bg'" class="verify-tips">{{ tipWords }}</text>
+        </transition>
+      </view>
+    </view>
+    <!-- 公共部分 -->
+    <view
+      :style="{ 'width': setSize.imgWidth, 'height': barSize.height, 'line-height': barSize.height }"
+      class="verify-bar-area"
+    >
+      <text class="verify-msg">{{ text }}</text>
+      <view
+        :style="{
+          'width': leftBarWidth !== undefined ? leftBarWidth : barSize.height,
+          'height': barSize.height,
+          'border-color': leftBarBorderColor,
+          'transaction': transitionWidth,
+        }" class="verify-left-bar"
+      >
+        <text class="verify-msg">{{ finishText }}</text>
+        <view
+          v-if="type === '2'" :style="{
+            'width': barSize.height,
+            'height': barSize.height,
+            'background-color': moveBlockBackgroundColor,
+            'left': moveBlockLeft,
+            'transition': transitionLeft,
+          }" class="verify-move-block" @touchstart="start" @touchend="end" @touchmove="move" @touchcancel="cancel" @mouseup="end"
+        >
+          <view class="verify-icon iconfont" :class="[iconClass]" :style="{ color: iconColor }" />
+          <view
+            v-if="type === '2'" :style="{
+              'width': `${Math.floor((parseInt(setSize.imgWidth) * 47) / 310)}px`,
+              'height': setSize.imgHeight,
+              'top': `-${parseInt(setSize.imgHeight) + pSpace}px`,
+              'background-size': `${setSize.imgWidth} ${setSize.imgHeight}`,
+            }" class="verify-sub-block"
+          >
+            <img
+              :src="`data:image/png;base64,${blockBackImgBase}`" alt=""
+              style="display: block; width: 100%; height: 100%; -webkit-user-drag: none"
+            >
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

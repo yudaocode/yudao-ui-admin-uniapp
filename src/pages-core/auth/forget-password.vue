@@ -1,65 +1,3 @@
-<template>
-  <view class="auth-container">
-    <!-- 顶部 -->
-    <Header />
-
-    <!-- 表单区域 -->
-    <view class="form-container">
-      <TenantPicker ref="tenantPickerRef" />
-      <view class="input-item">
-        <wd-icon name="phone" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.mobile"
-          placeholder="请输入手机号"
-          clearable
-          clear-trigger="focus"
-          type="number"
-          :maxlength="11"
-        />
-      </view>
-      <CodeInput
-        v-model="formData.code"
-        :mobile="formData.mobile"
-        :scene="23"
-        :before-send="validateBeforeSend"
-      />
-      <view class="input-item">
-        <wd-icon name="lock" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.password"
-          placeholder="请输入新密码"
-          clearable
-          clear-trigger="focus"
-          show-password
-        />
-      </view>
-      <view class="input-item">
-        <wd-icon name="lock" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.confirmPassword"
-          placeholder="请确认新密码"
-          clearable
-          clear-trigger="focus"
-          show-password
-        />
-      </view>
-
-      <!-- 重置密码按钮 -->
-      <wd-button
-        block
-        :loading="loading"
-        type="primary"
-        @click="handleResetPassword"
-      >
-        重置密码
-      </wd-button>
-      <wd-button class="mt-2" block type="info" @click="goToLogin">
-        返回登录
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { reactive, ref } from 'vue'
@@ -151,6 +89,68 @@ function goToLogin() {
   uni.navigateTo({ url: LOGIN_PAGE })
 }
 </script>
+
+<template>
+  <view class="auth-container">
+    <!-- 顶部 -->
+    <Header />
+
+    <!-- 表单区域 -->
+    <view class="form-container">
+      <TenantPicker ref="tenantPickerRef" />
+      <view class="input-item">
+        <wd-icon name="phone" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.mobile"
+          placeholder="请输入手机号"
+          clearable
+          clear-trigger="focus"
+          type="number"
+          :maxlength="11"
+        />
+      </view>
+      <CodeInput
+        v-model="formData.code"
+        :mobile="formData.mobile"
+        :scene="23"
+        :before-send="validateBeforeSend"
+      />
+      <view class="input-item">
+        <wd-icon name="lock" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.password"
+          placeholder="请输入新密码"
+          clearable
+          clear-trigger="focus"
+          show-password
+        />
+      </view>
+      <view class="input-item">
+        <wd-icon name="lock" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.confirmPassword"
+          placeholder="请确认新密码"
+          clearable
+          clear-trigger="focus"
+          show-password
+        />
+      </view>
+
+      <!-- 重置密码按钮 -->
+      <wd-button
+        block
+        :loading="loading"
+        type="primary"
+        @click="handleResetPassword"
+      >
+        重置密码
+      </wd-button>
+      <wd-button class="mt-2" block type="info" @click="goToLogin">
+        返回登录
+      </wd-button>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import './styles/auth.scss';

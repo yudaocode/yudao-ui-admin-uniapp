@@ -1,52 +1,3 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    custom-style="border-radius: 24rpx 24rpx 0 0;"
-    safe-area-inset-bottom
-    @close="handleClose"
-  >
-    <view class="p-32rpx">
-      <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
-        修改密码
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="旧密码" title-width="160rpx" prop="oldPassword">
-            <wd-input
-              v-model="formData.oldPassword"
-              placeholder="请输入旧密码"
-              show-password
-              clearable
-            />
-          </wd-form-item>
-          <wd-form-item title="新密码" title-width="160rpx" prop="newPassword">
-            <wd-input
-              v-model="formData.newPassword"
-              placeholder="请输入新密码"
-              show-password
-              clearable
-            />
-          </wd-form-item>
-          <wd-form-item title="确认密码" title-width="160rpx" prop="confirmPassword">
-            <wd-input
-              v-model="formData.confirmPassword"
-              placeholder="请再次输入新密码"
-              show-password
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-30rpx">
-        <wd-button block type="primary" :loading="submitting" @click="handleConfirm">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -123,3 +74,52 @@ async function handleConfirm() {
   }
 }
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    custom-style="border-radius: 24rpx 24rpx 0 0;"
+    safe-area-inset-bottom
+    @close="handleClose"
+  >
+    <view class="p-32rpx">
+      <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
+        修改密码
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="旧密码" title-width="160rpx" prop="oldPassword">
+            <wd-input
+              v-model="formData.oldPassword"
+              placeholder="请输入旧密码"
+              show-password
+              clearable
+            />
+          </wd-form-item>
+          <wd-form-item title="新密码" title-width="160rpx" prop="newPassword">
+            <wd-input
+              v-model="formData.newPassword"
+              placeholder="请输入新密码"
+              show-password
+              clearable
+            />
+          </wd-form-item>
+          <wd-form-item title="确认密码" title-width="160rpx" prop="confirmPassword">
+            <wd-input
+              v-model="formData.confirmPassword"
+              placeholder="请再次输入新密码"
+              show-password
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-30rpx">
+        <wd-button block type="primary" :loading="submitting" @click="handleConfirm">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

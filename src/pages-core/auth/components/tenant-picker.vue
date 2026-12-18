@@ -1,26 +1,8 @@
-<template>
-  <view v-if="tenantEnabled" class="input-item">
-    <wd-icon name="home" size="20px" color="#1890ff" />
-    <view class="ml-16rpx flex flex-1 items-center justify-between" @click="handleOpen">
-      <text class="text-28rpx text-[#333]">
-        {{ getWotPickerDisplay(tenantList, tenantId, { valueKey: 'id', labelKey: 'name', placeholder: '请选择租户' }) }}
-      </text>
-    </view>
-    <wd-picker
-      v-model:visible="pickerVisible.tenantId"
-      :model-value="tenantPickerValue"
-      :columns="tenantList"
-      label-key="name"
-      value-key="id"
-      @confirm="({ value }) => handleTenantConfirm(value[0])"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
+import type { TenantRespVO } from '@/api/system/tenant'
+
 import { isPositiveId, parseId } from '@/utils/id'
 
-import type { TenantRespVO } from '@/api/system/tenant'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -170,6 +152,25 @@ onMounted(() => {
 
 defineExpose({ validate })
 </script>
+
+<template>
+  <view v-if="tenantEnabled" class="input-item">
+    <wd-icon name="home" size="20px" color="#1890ff" />
+    <view class="ml-16rpx flex flex-1 items-center justify-between" @click="handleOpen">
+      <text class="text-28rpx text-[#333]">
+        {{ getWotPickerDisplay(tenantList, tenantId, { valueKey: 'id', labelKey: 'name', placeholder: '请选择租户' }) }}
+      </text>
+    </view>
+    <wd-picker
+      v-model:visible="pickerVisible.tenantId"
+      :model-value="tenantPickerValue"
+      :columns="tenantList"
+      label-key="name"
+      value-key="id"
+      @confirm="({ value }) => handleTenantConfirm(value[0])"
+    />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import '../styles/auth.scss';

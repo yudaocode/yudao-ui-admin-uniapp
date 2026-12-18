@@ -1,47 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="意见反馈"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="p-24rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group custom-class="cell-group" border>
-          <wd-form-item title="反馈内容" title-width="180rpx" prop="content">
-            <wd-textarea
-              v-model="formData.content"
-              placeholder="请输入您的宝贵意见和建议"
-              :maxlength="500"
-              show-word-limit
-              clearable
-              :rows="5"
-            />
-          </wd-form-item>
-          <wd-form-item title="反馈图片" title-width="180rpx">
-            <yd-upload-imgs v-model="images" directory="feedback" :max-number="9" />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部提交按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        type="primary"
-        block
-        :loading="formLoading"
-        @click="handleSubmit"
-      >
-        提交反馈
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -132,6 +88,50 @@ function mockSubmitFeedback(data: FeedbackData): Promise<{ code: number, message
   })
 }
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="意见反馈"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="p-24rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group custom-class="cell-group" border>
+          <wd-form-item title="反馈内容" title-width="180rpx" prop="content">
+            <wd-textarea
+              v-model="formData.content"
+              placeholder="请输入您的宝贵意见和建议"
+              :maxlength="500"
+              show-word-limit
+              clearable
+              :rows="5"
+            />
+          </wd-form-item>
+          <wd-form-item title="反馈图片" title-width="180rpx">
+            <yd-upload-imgs v-model="images" directory="feedback" :max-number="9" />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部提交按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        type="primary"
+        block
+        :loading="formLoading"
+        @click="handleSubmit"
+      >
+        提交反馈
+      </wd-button>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 :deep(.cell-group) {

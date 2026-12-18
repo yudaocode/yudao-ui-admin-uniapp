@@ -1,55 +1,3 @@
-<template>
-  <view class="auth-container">
-    <!-- 顶部 -->
-    <Header />
-
-    <!-- 表单区域 -->
-    <view class="form-container">
-      <TenantPicker ref="tenantPickerRef" />
-      <view class="input-item">
-        <wd-icon name="phone" size="20px" color="#1890ff" />
-        <wd-input
-          v-model="formData.mobile"
-          placeholder="请输入手机号"
-          clearable
-          clear-trigger="focus"
-          type="number"
-          :maxlength="11"
-        />
-      </view>
-      <CodeInput
-        v-model="formData.code"
-        :mobile="formData.mobile"
-        :scene="21"
-        :before-send="validateBeforeSend"
-      />
-      <view v-if="captchaEnabled">
-        <Verify
-          ref="verifyRef"
-          :captcha-type="captchaType"
-          explain="向右滑动完成验证"
-          :img-size="{ width: '300px', height: '150px' }"
-          mode="pop"
-          @success="verifySuccess"
-        />
-      </view>
-
-      <!-- 登录按钮 -->
-      <view class="mb-2 mt-2 flex justify-between">
-        <text class="text-28rpx text-[#1890ff]" @click="goToLogin">
-          账号登录
-        </text>
-        <text class="text-28rpx text-[#1890ff]" @click="goToForgetPassword">
-          忘记密码？
-        </text>
-      </view>
-      <wd-button block :loading="loading" type="primary" @click="handleLogin">
-        登录
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { reactive, ref } from 'vue'
@@ -160,6 +108,58 @@ onLoad((options) => {
   }
 })
 </script>
+
+<template>
+  <view class="auth-container">
+    <!-- 顶部 -->
+    <Header />
+
+    <!-- 表单区域 -->
+    <view class="form-container">
+      <TenantPicker ref="tenantPickerRef" />
+      <view class="input-item">
+        <wd-icon name="phone" size="20px" color="#1890ff" />
+        <wd-input
+          v-model="formData.mobile"
+          placeholder="请输入手机号"
+          clearable
+          clear-trigger="focus"
+          type="number"
+          :maxlength="11"
+        />
+      </view>
+      <CodeInput
+        v-model="formData.code"
+        :mobile="formData.mobile"
+        :scene="21"
+        :before-send="validateBeforeSend"
+      />
+      <view v-if="captchaEnabled">
+        <Verify
+          ref="verifyRef"
+          :captcha-type="captchaType"
+          explain="向右滑动完成验证"
+          :img-size="{ width: '300px', height: '150px' }"
+          mode="pop"
+          @success="verifySuccess"
+        />
+      </view>
+
+      <!-- 登录按钮 -->
+      <view class="mb-2 mt-2 flex justify-between">
+        <text class="text-28rpx text-[#1890ff]" @click="goToLogin">
+          账号登录
+        </text>
+        <text class="text-28rpx text-[#1890ff]" @click="goToForgetPassword">
+          忘记密码？
+        </text>
+      </view>
+      <wd-button block :loading="loading" type="primary" @click="handleLogin">
+        登录
+      </wd-button>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import './styles/auth.scss';

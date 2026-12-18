@@ -1,23 +1,3 @@
-<template>
-  <view class="auth-container">
-    <!-- 顶部 -->
-    <Header />
-
-    <!-- 授权结果 -->
-    <view class="form-container flex flex-col items-center">
-      <wd-loading v-if="status === 'loading'" color="#1890ff" size="64rpx" />
-      <wd-icon v-else name="exclamation-circle" size="64rpx" color="#faad14" />
-      <text class="mt-32rpx text-32rpx text-[#333] font-medium">
-        {{ status === 'loading' ? `正在完成三方${actionLabel}` : `三方${actionLabel}失败` }}
-      </text>
-      <text class="mt-16rpx text-center text-26rpx text-[#999]">{{ message }}</text>
-      <wd-button v-if="status === 'failed'" class="mt-48rpx" type="primary" @click="handleBack">
-        {{ purpose === 'bind' ? '返回账号安全' : '返回登录' }}
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SocialLoginPurpose } from '@/utils/social'
 import { computed, ref } from 'vue'
@@ -167,6 +147,26 @@ onLoad((options) => {
   // #endif
 })
 </script>
+
+<template>
+  <view class="auth-container">
+    <!-- 顶部 -->
+    <Header />
+
+    <!-- 授权结果 -->
+    <view class="form-container flex flex-col items-center">
+      <wd-loading v-if="status === 'loading'" color="#1890ff" size="64rpx" />
+      <wd-icon v-else name="exclamation-circle" size="64rpx" color="#faad14" />
+      <text class="mt-32rpx text-32rpx text-[#333] font-medium">
+        {{ status === 'loading' ? `正在完成三方${actionLabel}` : `三方${actionLabel}失败` }}
+      </text>
+      <text class="mt-16rpx text-center text-26rpx text-[#999]">{{ message }}</text>
+      <wd-button v-if="status === 'failed'" class="mt-48rpx" type="primary" @click="handleBack">
+        {{ purpose === 'bind' ? '返回账号安全' : '返回登录' }}
+      </wd-button>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import '../styles/auth.scss';

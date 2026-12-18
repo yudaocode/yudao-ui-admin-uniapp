@@ -1,3 +1,36 @@
+<script lang="ts" setup>
+import type { FaqItem } from './data'
+import { ref } from 'vue'
+import { navigateBackPlus } from '@/utils'
+import { faqList } from './data'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const activeTab = ref<number>(0) // 当前选中的 Tab
+const searchValue = ref('') // 搜索关键词
+const activeNames = ref<string[]>([]) // 展开的问题
+
+/** 过滤问题列表 */
+function filteredList(list: FaqItem[]) {
+  if (!searchValue.value) {
+    return list
+  }
+  return list.filter(item =>
+    item.title.includes(searchValue.value) || item.content.includes(searchValue.value),
+  )
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages/user/index')
+}
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -50,39 +83,6 @@
     </wd-tabs>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FaqItem } from './data'
-import { ref } from 'vue'
-import { navigateBackPlus } from '@/utils'
-import { faqList } from './data'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const activeTab = ref<number>(0) // 当前选中的 Tab
-const searchValue = ref('') // 搜索关键词
-const activeNames = ref<string[]>([]) // 展开的问题
-
-/** 过滤问题列表 */
-function filteredList(list: FaqItem[]) {
-  if (!searchValue.value) {
-    return list
-  }
-  return list.filter(item =>
-    item.title.includes(searchValue.value) || item.content.includes(searchValue.value),
-  )
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages/user/index')
-}
-</script>
 
 <style lang="scss" scoped>
 :deep(.faq-collapse) {

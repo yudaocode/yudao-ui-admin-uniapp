@@ -20,7 +20,9 @@ const valid = computed(() => /^[a-f0-9]{32}$/.test(props.qrcodeId || '')) // 本
 
 /** 用户点击后才授权电脑登录 */
 async function handleConfirm() {
-  if (!valid.value || loading.value || confirmed.value) return
+  if (!valid.value || loading.value || confirmed.value) {
+    return
+  }
   loading.value = true
   try {
     await confirmQrcode(props.qrcodeId)
