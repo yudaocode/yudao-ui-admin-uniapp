@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DictDataSaveReqVO } from '@/api/system/dict/data'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDictData, getDictData, updateDictData } from '@/api/system/dict/data'
 import { getIntDictOptions } from '@/hooks/useDict'

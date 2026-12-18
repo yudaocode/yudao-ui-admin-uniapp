@@ -4,9 +4,10 @@ import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
 import type { DictDataRespVO } from '@/api/system/dict/data'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteDictData, getDictData } from '@/api/system/dict/data'
 import { useAccess } from '@/hooks/useAccess'

@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSaveReqVO } from '@/api/system/dept'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDept, getDept, updateDept } from '@/api/system/dept'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'

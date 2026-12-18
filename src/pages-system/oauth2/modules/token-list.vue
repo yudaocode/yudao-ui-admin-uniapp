@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { OAuth2AccessTokenPageReqVO, OAuth2AccessTokenRespVO } from '@/api/system/oauth2/token'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteOAuth2Token, getOAuth2TokenPage } from '@/api/system/oauth2/token'
 import { useAccess } from '@/hooks/useAccess'

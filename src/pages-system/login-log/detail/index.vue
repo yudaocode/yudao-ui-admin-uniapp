@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { LoginLogRespVO } from '@/api/system/login-log'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getLoginLog } from '@/api/system/login-log'
 import { navigateBackPlus } from '@/utils'

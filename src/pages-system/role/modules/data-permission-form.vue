@@ -3,8 +3,9 @@ import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { RoleRespVO } from '@/api/system/role'
 import type { YdTreeSelectExpose } from '@/components/yudao-ui'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleDeptList } from '@/api/system/dept'
 import { assignRoleDataScope } from '@/api/system/permission'

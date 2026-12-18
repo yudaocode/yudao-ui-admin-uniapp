@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SocialClientSaveReqVO } from '@/api/system/social/client'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createSocialClient, getSocialClient, updateSocialClient } from '@/api/system/social/client'
 import { getIntDictOptions } from '@/hooks/useDict'

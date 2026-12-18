@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { TenantSaveReqVO } from '@/api/system/tenant'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createTenant, getTenant, updateTenant } from '@/api/system/tenant'
 import { getIntDictOptions } from '@/hooks/useDict'

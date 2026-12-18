@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { PostSaveReqVO } from '@/api/system/post'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createPost, getPost, updatePost } from '@/api/system/post'
 import { delay, navigateBackPlus } from '@/utils'

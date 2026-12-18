@@ -3,9 +3,10 @@
 import type { NoticeRespVO } from '@/api/system/notice'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteNotice, getNotice } from '@/api/system/notice'
 import { useAccess } from '@/hooks/useAccess'

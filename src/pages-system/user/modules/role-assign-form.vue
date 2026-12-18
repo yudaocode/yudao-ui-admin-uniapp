@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { RoleRespVO } from '@/api/system/role'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { assignUserRole, getUserRoleIds } from '@/api/system/permission'
 import { getSimpleRoleList } from '@/api/system/role'

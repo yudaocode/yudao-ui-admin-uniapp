@@ -3,9 +3,10 @@
 import type { OAuth2ClientRespVO } from '@/api/system/oauth2/client'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteOAuth2Client, getOAuth2Client } from '@/api/system/oauth2/client'
 import { useAccess } from '@/hooks/useAccess'

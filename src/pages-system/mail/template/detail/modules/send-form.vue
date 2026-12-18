@@ -2,8 +2,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MailTemplateRespVO } from '@/api/system/mail/template'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { sendMail } from '@/api/system/mail/template'
 import { isEmail } from '@/utils/validator'

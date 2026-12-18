@@ -2,8 +2,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { NotifyTemplateRespVO } from '@/api/system/notify/template'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { sendNotify } from '@/api/system/notify/template'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'

@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { SocialUserRespVO } from '@/api/system/social/user'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSocialUser } from '@/api/system/social/user'
 import { navigateBackPlus } from '@/utils'

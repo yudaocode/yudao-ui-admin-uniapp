@@ -3,8 +3,9 @@ import type { MenuSimpleRespVO } from '@/api/system/menu'
 import type { RoleRespVO } from '@/api/system/role'
 import type { YdTreeSelectExpose } from '@/components/yudao-ui'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleMenuList } from '@/api/system/menu'
 import { assignRoleMenu, getRoleMenuList } from '@/api/system/permission'

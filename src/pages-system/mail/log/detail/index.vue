@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { MailLogRespVO } from '@/api/system/mail/log'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getMailLog } from '@/api/system/mail/log'
 import { navigateBackPlus } from '@/utils'

@@ -3,9 +3,10 @@
 import type { MailAccountRespVO } from '@/api/system/mail/account'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteMailAccount, getMailAccount } from '@/api/system/mail/account'
 import { useAccess } from '@/hooks/useAccess'

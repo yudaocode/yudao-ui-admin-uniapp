@@ -5,8 +5,9 @@ import type { MenuSimpleRespVO } from '@/api/system/menu'
 import type { TenantPackageSaveReqVO } from '@/api/system/tenant/package'
 import type YdTreeSelect from '@/components/yudao-ui/yd-tree-select/yd-tree-select.vue'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleMenuList } from '@/api/system/menu'
 import { createTenantPackage, getTenantPackage, updateTenantPackage } from '@/api/system/tenant/package'

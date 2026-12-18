@@ -4,9 +4,10 @@ import type { TenantRespVO } from '@/api/system/tenant'
 import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteTenant, getTenant } from '@/api/system/tenant'
 import { getSimpleTenantPackageList } from '@/api/system/tenant/package'

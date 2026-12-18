@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { NotifyMessageRespVO } from '@/api/system/notify/message'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getNotifyMessage } from '@/api/system/notify/message'
 import { navigateBackPlus } from '@/utils'
