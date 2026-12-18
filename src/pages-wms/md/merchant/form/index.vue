@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { WmsMerchantSaveReqVO } from '@/api/wms/md/merchant'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createMerchant, getMerchant, updateMerchant } from '@/api/wms/md/merchant'
 import { generateWmsCode } from '@/pages-wms/utils'

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { WmsInventoryRespVO } from '@/api/wms/inventory'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getInventoryPage } from '@/api/wms/inventory'
 

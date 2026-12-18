@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { WmsItemBrandSaveReqVO } from '@/api/wms/md/item/brand'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createItemBrand, getItemBrand, updateItemBrand } from '@/api/wms/md/item/brand'
 import { generateWmsCode } from '@/pages-wms/utils'

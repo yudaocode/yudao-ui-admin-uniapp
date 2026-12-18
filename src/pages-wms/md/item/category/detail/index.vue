@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteItemCategory, getItemCategory, getSimpleItemCategoryList } from '@/api/wms/md/item/category'
 import { useAccess } from '@/hooks/useAccess'

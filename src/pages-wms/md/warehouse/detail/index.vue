@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteWarehouse, getWarehouse } from '@/api/wms/md/warehouse'
 import { useAccess } from '@/hooks/useAccess'

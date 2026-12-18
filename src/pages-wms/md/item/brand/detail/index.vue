@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { WmsItemBrandRespVO } from '@/api/wms/md/item/brand'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteItemBrand, getItemBrand } from '@/api/wms/md/item/brand'
 import { useAccess } from '@/hooks/useAccess'

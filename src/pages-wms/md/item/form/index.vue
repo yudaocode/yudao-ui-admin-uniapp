@@ -5,8 +5,9 @@ import type { WmsItemSaveReqVO, WmsItemSkuSaveReqVO } from '@/api/wms/md/item'
 import type { WmsItemSkuRespVO } from '@/api/wms/md/item/sku'
 import type { InputNumberValue } from '@/pages-wms/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createItem, getItem, updateItem } from '@/api/wms/md/item'
 import ItemBrandFormPicker from '@/pages-wms/md/item/brand/components/item-brand-form-picker.vue'

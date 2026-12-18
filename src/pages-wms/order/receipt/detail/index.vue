@@ -3,9 +3,10 @@
 import type { WmsReceiptOrderRespVO } from '@/api/wms/order/receipt'
 import type { WmsReceiptOrderDetailRespVO } from '@/api/wms/order/receipt/detail'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import {
   cancelReceiptOrder,
