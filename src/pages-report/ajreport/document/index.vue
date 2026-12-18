@@ -11,11 +11,10 @@ import { getDocumentPage } from '@/api/report/ajreport/document'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, DICT_TYPE } from '@/utils/constants'
+import { AJ_DESIGNER_REASON, buildDocumentDesignerUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
 
 import ReportCard from '../components/report-card.vue'
 import ShareForm from '../share/components/share-form.vue'
-import { AJ_DESIGNER_REASON, buildDocumentDesignerUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
-
 import CopyForm from './modules/copy-form.vue'
 import SearchForm from './modules/search-form.vue'
 

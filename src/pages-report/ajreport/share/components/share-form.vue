@@ -39,7 +39,6 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const result = ref<{ url: string, password: string, expireTime?: Date }>() // 创建结果
 
-/** 打开时重置：有效期默认字典第一项 */
 watch(
   () => props.modelValue,
   (val) => {

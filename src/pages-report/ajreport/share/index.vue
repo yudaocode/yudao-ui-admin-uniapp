@@ -12,10 +12,9 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AJ_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-
-import ReportCard from '../components/report-card.vue'
 import { buildShareLinkUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
 
+import ReportCard from '../components/report-card.vue'
 import SearchForm from './modules/search-form.vue'
 
 definePage({

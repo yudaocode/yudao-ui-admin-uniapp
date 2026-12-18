@@ -12,11 +12,10 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AJ_PERMISSION } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { AJ_DESIGNER_REASON, buildPrintUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
 
 import ReportCard from '../components/report-card.vue'
 import ShareForm from '../share/components/share-form.vue'
-import { AJ_DESIGNER_REASON, buildPrintUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
-
 import CopyForm from './modules/copy-form.vue'
 import SearchForm from './modules/search-form.vue'
 
