@@ -1,6 +1,6 @@
-import type { AiDramaAudioRespVO, AiDramaCharacterRespVO, AiDramaLocationRespVO, AiDramaMotionReferenceRespVO, AiDramaVisualAssetRespVO } from '@/api/ai1/drama/asset'
-import type { AiDramaScriptRespVO } from '@/api/ai1/drama/script'
-import type { AiDramaStoryboardRespVO } from '@/api/ai1/drama/storyboard'
+import type { AiDramaAudioRespVO, AiDramaCharacterRespVO, AiDramaLocationRespVO, AiDramaMotionReferenceRespVO, AiDramaVisualAssetRespVO } from '@/api/ai/drama/asset'
+import type { AiDramaScriptRespVO } from '@/api/ai/drama/script'
+import type { AiDramaStoryboardRespVO } from '@/api/ai/drama/storyboard'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
