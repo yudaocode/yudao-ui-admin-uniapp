@@ -38,7 +38,6 @@ const typeLabel = computed(() => {
   return labelMap[props.type]
 })
 
-/** 弹层打开或筛选条件变化时刷新素材列表 */
 watch(
   () => [props.visible, props.accountId, props.type, props.newsType],
   () => {
