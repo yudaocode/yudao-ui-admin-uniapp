@@ -79,7 +79,7 @@
               "icon": "lock",
               "iconColor": "#ff85c0",
               "url": "/pages-system/oauth2/index",
-              "permissions": ["system:oauth2-client:query", "system:oauth2-token:query"]
+              "permissions": ["system:oauth2-client:query", "system:oauth2-token:page"]
             }
           ]
         },
@@ -1027,21 +1027,24 @@
               "name": "交易统计",
               "icon": "dashboard",
               "iconColor": "#fa8c16",
-              "url": "/pages-statistics/mall/trade/index"
+              "url": "/pages-statistics/mall/trade/index",
+              "permission": "statistics:trade:query"
             },
             {
               "key": "mallStatisticsProduct",
               "name": "商品统计",
               "icon": "dashboard",
               "iconColor": "#52c41a",
-              "url": "/pages-statistics/mall/product/index"
+              "url": "/pages-statistics/mall/product/index",
+              "permission": "statistics:product:query"
             },
             {
               "key": "mallStatisticsMember",
               "name": "会员统计",
               "icon": "dashboard",
               "iconColor": "#1677ff",
-              "url": "/pages-statistics/mall/member/index"
+              "url": "/pages-statistics/mall/member/index",
+              "permission": "statistics:member:query"
             }
           ]
         }
@@ -1603,7 +1606,8 @@
               "name": "MES 首页",
               "icon": "dashboard",
               "iconColor": "#1677ff",
-              "url": "/pages-statistics/mes/home/index"
+              "url": "/pages-statistics/mes/home/index",
+              "permission": "mes:home:query"
             },
             {
               "key": "mesMdAutocode",
@@ -4065,7 +4069,8 @@
               "name": "数据统计",
               "icon": "dashboard",
               "iconColor": "#722ed1",
-              "url": "/pages-statistics/im/index"
+              "url": "/pages-statistics/im/index",
+              "permission": "im:manager:statistics:query"
             },
             {
               "key": "imRtc",
