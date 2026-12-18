@@ -112,25 +112,19 @@ function isSelected(item: InventoryPickerRow) {
 
 /** 选择标签文案 */
 function getSelectTagText(item: InventoryPickerRow) {
-  if (isDisabled(item)) {
-    return '已添加'
-  }
+  if (isDisabled(item)) return '已添加'
   return isSelected(item) ? '已选' : '选择'
 }
 
 /** 选择标签样式 */
 function getSelectTagClass(item: InventoryPickerRow) {
-  if (isDisabled(item)) {
-    return 'bg-[#f5f5f5] text-[#bbb]'
-  }
+  if (isDisabled(item)) return 'bg-[#f5f5f5] text-[#bbb]'
   return isSelected(item) ? 'bg-[#e6f4ff] text-[#1677ff]' : 'bg-[#f5f5f5] text-[#999]'
 }
 
 /** 切换选择 */
 function toggleSelected(item: InventoryPickerRow) {
-  if (isDisabled(item)) {
-    return
-  }
+  if (isDisabled(item)) return
   const next = new Map(selectedMap.value)
   if (next.has(item.pickerKey)) {
     next.delete(item.pickerKey)

@@ -108,9 +108,7 @@ const createActions = computed(() =>
 const actionList = computed(() => {
   // 当前工作项的更多操作项
   const item = currentItem.value
-  if (!item || !props.editable) {
-    return []
-  }
+  if (!item || !props.editable) return []
   const actions: Array<{ name: string }> = []
   const canUpdate = hasAccessByCodes(['pms:pm:work-item:update'])
   if (isActiveLifecycle.value && canUpdate) {
@@ -161,9 +159,7 @@ function handleViewModeChange() {
 
 /** 查询看板数据 */
 async function loadBoard() {
-  if (!props.type) {
-    return
-  }
+  if (!props.type) return
   const keyword = String(queryParams.value.name || '')
     .trim()
     .toLowerCase()
@@ -224,9 +220,7 @@ async function initBoardSortable() {
   boardSortables.forEach(instance => instance.destroy())
   boardSortables = []
   // #ifdef H5
-  if (!props.editable) {
-    return
-  }
+  if (!props.editable) return
   const Sortable = (await import('sortablejs')).default
   document.querySelectorAll('.board-drop').forEach((el) => {
     boardSortables.push(
@@ -260,9 +254,7 @@ async function handleBoardDragEnd(event: {
   }
   const toStatusId = parseId((event.to as HTMLElement).dataset.statusId)
   const workItemId = parseId(event.item.dataset.workItemId)
-  if (!toStatusId || !workItemId) {
-    return
-  }
+  if (!toStatusId || !workItemId) return
   boardSaving.value = true
   try {
     if (event.from !== event.to) {
@@ -396,9 +388,7 @@ async function handleActionSelect({
   item: { name: string }
 }) {
   const item = currentItem.value
-  if (!item?.id) {
-    return
-  }
+  if (!item?.id) return
   if (action.name === '编辑') {
     uni.navigateTo({ url: `/pages-pms/pm/workitem/form/index?id=${item.id}` })
     return
@@ -449,9 +439,7 @@ async function handleActionSelect({
 async function handleStatusSelect({ index }: { index: number }) {
   const item = currentItem.value
   const status = statusOptions.value[index]
-  if (!item?.id || !status) {
-    return
-  }
+  if (!item?.id || !status) return
   try {
     await updateWorkItemStatus(item.id, status.id)
     toast.success('状态已更新')

@@ -35,9 +35,7 @@ const allProcessComplete = computed(() => documents.value.every(doc => isFinishe
 
 /** 安排下一次轮询 */
 function schedulePoll(delayMs: number) {
-  if (unmounted) {
-    return
-  }
+  if (unmounted) return
   pollingTimer = setTimeout(pollProcess, delayMs)
 }
 
@@ -62,9 +60,7 @@ async function pollProcess() {
 /** 初始化：加载导入的文档并开始轮询 */
 onMounted(async () => {
   const ids = props.modelValue.documentIds || []
-  if (!ids.length) {
-    return
-  }
+  if (!ids.length) return
   documents.value = await Promise.all(ids.map(id => getKnowledgeDocument(id)))
   if (!allProcessComplete.value) {
     schedulePoll(2000)

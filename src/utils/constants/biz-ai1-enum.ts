@@ -678,9 +678,7 @@ export const DOU_BAO_UNREGISTERED = '未登记的豆包图片模型：只有登�
 
 /** 获得绘图模型的能力；null 表示不可选 */
 export function getImageModelCapability(platform?: string, model?: string): ImageModelCapability | null {
-  if (!platform) {
-    return null
-  }
+  if (!platform) return null
   return IMAGE_MODEL_CAPABILITIES[`${platform}:${model}`] || IMAGE_PLATFORM_FALLBACK[platform] || null
 }
 
@@ -691,9 +689,7 @@ export function isImagePlatform(platform?: string) {
 
 /** 绘图模型不可选的原因；为空表示可选 */
 export function getImageModelDisabledReason(platform?: string, model?: string) {
-  if (platform === AiPlatformEnum.MIDJOURNEY) {
-    return undefined
-  }
+  if (platform === AiPlatformEnum.MIDJOURNEY) return undefined
   const capability = getImageModelCapability(platform, model)
   return capability ? capability.status?.blocked : DOU_BAO_UNREGISTERED
 }
@@ -704,9 +700,7 @@ export function getImageModelTags(platform?: string, model?: string) {
     return ['五种模式', '按钮动作']
   }
   const capability = getImageModelCapability(platform, model)
-  if (!capability) {
-    return []
-  }
+  if (!capability) return []
   const tags: string[] = []
   if (capability.status?.legacy) {
     tags.push('legacy')
@@ -727,9 +721,7 @@ export function getImageModelTags(platform?: string, model?: string) {
 
 /** 尺寸 宽x高 换算为最简比例，例如 1792x1024 → 7:4 */
 export function getImageSizeRatio(width?: number, height?: number) {
-  if (!width || !height) {
-    return ''
-  }
+  if (!width || !height) return ''
   const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
   const divisor = gcd(width, height)
   return `${width / divisor}:${height / divisor}`
@@ -1379,12 +1371,8 @@ export function isVideoModelOfType(type: number, platform?: string, model?: stri
   const name = model || ''
   const avatar = platform === AiPlatformEnum.BYTEDANCE && /realman|omni/i.test(name)
   const motion = platform === AiPlatformEnum.BYTEDANCE && /dream_?actor/i.test(name)
-  if (type === AiVideoTypeEnum.AVATAR) {
-    return avatar
-  }
-  if (type === AiVideoTypeEnum.MOTION) {
-    return motion
-  }
+  if (type === AiVideoTypeEnum.AVATAR) return avatar
+  if (type === AiVideoTypeEnum.MOTION) return motion
   return !avatar && !motion
 }
 

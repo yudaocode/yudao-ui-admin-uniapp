@@ -121,9 +121,7 @@ async function loadData(params: AiUsageReqVO) {
 
 /** 重试当前汇总请求 */
 function reload() {
-  if (loading.value || props.disabled) {
-    return
-  }
+  if (loading.value || props.disabled) return
   loadData(lastParams)
 }
 

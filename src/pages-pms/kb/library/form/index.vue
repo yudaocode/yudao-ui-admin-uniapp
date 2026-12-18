@@ -69,9 +69,7 @@ function handleBack() {
 
 /** 加载知识库详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const library = await getKnowledgeLibrary(props.id)
   formData.value = {
     ...library,

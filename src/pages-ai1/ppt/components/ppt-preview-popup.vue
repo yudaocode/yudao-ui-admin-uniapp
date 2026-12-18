@@ -35,9 +35,7 @@ const currentSlide = computed<Slide | undefined>(() => slides.value[currentIndex
 const isRunning = computed(() => ppt.value?.status === AiPptStatusEnum.IN_PROGRESS)
 const currentPrompt = computed(() => {
   const slide = currentSlide.value
-  if (!slide) {
-    return ''
-  }
+  if (!slide) return ''
   const image = slide.images?.find(item => item.url === slide.imageUrl)
   return image?.prompt || slide.imagePrompt || '' // 该页没有提示词时为空
 }) // 当前页当前版本的完整提示词：重绘过的取对应版本，否则取分镜的提示词
@@ -70,13 +68,9 @@ async function open(id: number) {
 /** 加载详情：关闭或切换到其它 PPT 后，丢弃迟到的结果 */
 async function loadDetail() {
   const id = pptId
-  if (!id) {
-    return
-  }
+  if (!id) return
   const data = props.readonly ? await getPpt(id) : await getPptMy(id)
-  if (id !== pptId || !visible.value) {
-    return
-  }
+  if (id !== pptId || !visible.value) return
   ppt.value = data
   if (currentIndex.value >= slides.value.length) {
     currentIndex.value = Math.max(slides.value.length - 1, 0)
@@ -93,9 +87,7 @@ function handleSwiperChange(event: { detail: { current: number } }) {
 
 /** 修改本页 */
 function openEdit() {
-  if (!currentSlide.value) {
-    return
-  }
+  if (!currentSlide.value) return
   editRef.value?.open(currentPrompt.value)
 }
 
@@ -106,9 +98,7 @@ async function handleEditSuccess() {
 
 /** 轮询：生成中时静默刷新详情 */
 async function pollDetail() {
-  if (!visible.value || !isRunning.value || loading.value || polling) {
-    return
-  }
+  if (!visible.value || !isRunning.value || loading.value || polling) return
   polling = true
   try {
     await loadDetail()

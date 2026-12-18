@@ -26,9 +26,7 @@ const displayMessages = computed(() => messages.value) // 按置顶先后顺序�
 
 /** 点击顶部置顶消息 */
 function handleTopClick() {
-  if (!latestMessage.value) {
-    return
-  }
+  if (!latestMessage.value) return
   if (messages.value.length === 1) {
     if (latestMessage.value.id) {
       emit('locate', latestMessage.value.id)
@@ -60,9 +58,7 @@ function getPreview(message?: Message) {
 
 /** 取消置顶消息 */
 async function handleRemove(message?: Message) {
-  if (!message?.id || !props.canManage || pinningMessageId.value != null) {
-    return
-  }
+  if (!message?.id || !props.canManage || pinningMessageId.value != null) return
   pinningMessageId.value = message.id
   try {
     await unpinGroupMessage({ id: props.groupId, messageId: message.id })

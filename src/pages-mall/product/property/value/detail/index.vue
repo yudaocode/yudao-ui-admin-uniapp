@@ -30,9 +30,7 @@ const propertyNameMap = ref<Record<number, string>>({}) // 属性编号到名称
 
 const propertyName = computed(() => {
   const propertyId = detailData.value.propertyId
-  if (propertyId == null) {
-    return ''
-  }
+  if (propertyId == null) return ''
   return propertyNameMap.value[propertyId] || `属性 #${propertyId}`
 })
 

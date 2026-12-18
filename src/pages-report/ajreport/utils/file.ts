@@ -88,9 +88,7 @@ export async function openReportFile(file: AjDocumentFile, baseName: string) {
 
 /** 是否超过保留时长的 AJ 临时文件：文件名为「前缀 + 时间戳 + 名称」 */
 function isExpiredLocalFile(name: string, now: number) {
-  if (!name.startsWith(AJ_LOCAL_FILE_PREFIX)) {
-    return false
-  }
+  if (!name.startsWith(AJ_LOCAL_FILE_PREFIX)) return false
   const time = Number(name.slice(AJ_LOCAL_FILE_PREFIX.length).split('-')[0])
   return Number.isFinite(time) && time > 0 && now - time > LOCAL_FILE_KEEP_MS
 }
@@ -108,9 +106,7 @@ export function cleanExpiredReportFiles() {
     return
   }
   const userDataPath = getMpUserDataPath()
-  if (isH5 || !uni.getFileSystemManager || !userDataPath) {
-    return
-  }
+  if (isH5 || !uni.getFileSystemManager || !userDataPath) return
   const fs = uni.getFileSystemManager()
   fs.readdir({
     dirPath: userDataPath,

@@ -34,17 +34,13 @@ function getPlatformLabel(value?: string) {
 
 /** 打开服务商选择 */
 function openPlatformPicker() {
-  if (props.models.length === 0) {
-    return
-  }
+  if (props.models.length === 0) return
   platformVisible.value = true
 }
 
 /** 选择服务商：选中该服务商的第一个模型 */
 function handlePlatformSelect({ item }: { item: { value: string } }) {
-  if (item.value === platform.value) {
-    return
-  }
+  if (item.value === platform.value) return
   emit('update:modelValue', props.models.find(model => model.platform === item.value)?.id)
   emit('change')
 }
@@ -52,9 +48,7 @@ function handlePlatformSelect({ item }: { item: { value: string } }) {
 /** 选择模型 */
 function handleSelect(item: AiModelRespVO) {
   visible.value = false
-  if (item.id === props.modelValue) {
-    return
-  }
+  if (item.id === props.modelValue) return
   emit('update:modelValue', item.id)
   emit('change')
 }

@@ -74,9 +74,7 @@ function handleWarehouseChange() {
 
 /** 生成库位编码 */
 async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
+  if (codeLoading.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_AREA_CODE)
@@ -94,19 +92,13 @@ async function getDetail() {
 
 /** 应用路由上下文 */
 async function applyRouteContext() {
-  if (props.id) {
-    return
-  }
+  if (props.id) return
   if (routeWarehouseId.value) {
     formData.value.warehouseId = routeWarehouseId.value
   }
-  if (!routeLocationId.value) {
-    return
-  }
+  if (!routeLocationId.value) return
   formData.value.locationId = routeLocationId.value
-  if (formData.value.warehouseId) {
-    return
-  }
+  if (formData.value.warehouseId) return
   const location = await getWarehouseLocation(routeLocationId.value)
   formData.value.warehouseId = location.warehouseId
 }
@@ -115,9 +107,7 @@ async function applyRouteContext() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || formData.value.locationId === undefined) {
-    return
-  }
+  if (!valid || formData.value.locationId === undefined) return
   formLoading.value = true
   try {
     // 提交请求

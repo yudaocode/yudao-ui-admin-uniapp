@@ -45,9 +45,7 @@ function handleBack() {
 
 /** 加载销售出库详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   try {
     toast.loading('加载中...')
     detailData.value = await buildErpDocumentDetail(await getSaleOut(props.id), 'sale-out')
@@ -70,9 +68,7 @@ function handleOpenFile() {
 
 /** 删除销售出库 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
-    return
-  }
+  if (!props.id || deleting.value || statusLoading.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该销售出库吗？' })
   } catch {
@@ -93,9 +89,7 @@ async function handleDelete() {
 
 /** 审批或反审批销售出库 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
-    return
-  }
+  if (!props.id || statusLoading.value || deleting.value) return
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
   try {
     await dialog.confirm({ title: '提示', msg: `确定要${actionName}该销售出库吗？` })

@@ -91,9 +91,7 @@ function reload() {
 
 /** 打开新增表单 */
 function openCreateForm() {
-  if (props.readonly) {
-    return
-  }
+  if (props.readonly) return
   formData.value = getDefaultFormData()
   selectedStock.value = undefined
   quantityMax.value = undefined
@@ -102,9 +100,7 @@ function openCreateForm() {
 
 /** 打开编辑表单 */
 async function openUpdateForm(item: MesWmMiscIssueLineRespVO) {
-  if (props.readonly) {
-    return
-  }
+  if (props.readonly) return
   formData.value = { ...item }
   selectedStock.value = undefined
   quantityMax.value = undefined
@@ -117,9 +113,7 @@ async function openUpdateForm(item: MesWmMiscIssueLineRespVO) {
 
 /** 打开库存选择器 */
 function openStockPicker() {
-  if (props.readonly) {
-    return
-  }
+  if (props.readonly) return
   selectedStock.value = undefined
   stockPickerRef.value?.open(formData.value.materialStockId ? [formData.value.materialStockId] : [])
 }
@@ -127,9 +121,7 @@ function openStockPicker() {
 /** 确认库存选择 */
 function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
-  if (!stock) {
-    return
-  }
+  if (!stock) return
   selectedStock.value = stock
   formData.value.materialStockId = stock.id
   formData.value.itemId = stock.itemId
@@ -153,16 +145,10 @@ function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
 
 /** 提交出库物料 */
 async function handleSubmit() {
-  if (props.readonly) {
-    return
-  }
+  if (props.readonly) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.issueId) {
-    return
-  }
+  if (!valid) return
+  if (!props.issueId) return
 
   formLoading.value = true
   try {
@@ -182,9 +168,7 @@ async function handleSubmit() {
 
 /** 删除出库物料 */
 async function handleDelete(item: MesWmMiscIssueLineRespVO) {
-  if (props.readonly) {
-    return
-  }
+  if (props.readonly) return
   try {
     await dialog.confirm({
       title: '提示',

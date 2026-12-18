@@ -31,9 +31,7 @@ const categoryList = ref<WmsItemCategoryRespVO[]>([])
 const deleting = ref(false)
 
 const parentName = computed(() => {
-  if (!detailData.value?.parentId) {
-    return '顶级分类'
-  }
+  if (!detailData.value?.parentId) return '顶级分类'
   return categoryList.value.find(item => item.id === detailData.value?.parentId)?.name
 })
 

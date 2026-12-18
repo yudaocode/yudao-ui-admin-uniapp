@@ -95,9 +95,7 @@ function handleClose() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selected.value || selected.value.id == null) {
-    return
-  }
+  if (!selected.value || selected.value.id == null) return
   emit('confirm', selected.value)
   visible.value = false
 }

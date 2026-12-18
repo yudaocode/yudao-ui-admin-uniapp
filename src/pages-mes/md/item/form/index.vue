@@ -118,9 +118,7 @@ function handleItemTypeChange(value: number | string | undefined) {
 
 /** 自动生成物料编码 */
 async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
+  if (codeLoading.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode('MD_ITEM_CODE')

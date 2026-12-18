@@ -84,9 +84,7 @@ function play(music: AiMusicRespVO, list?: AiMusicRespVO[]) {
 
 /** 从头播放歌曲 */
 function start(music: AiMusicRespVO) {
-  if (!music.audioUrl) {
-    return
-  }
+  if (!music.audioUrl) return
   current.value = music
   currentTime.value = 0
   sliderValue.value = 0
@@ -99,9 +97,7 @@ function start(music: AiMusicRespVO) {
 
 /** 播放 / 暂停 */
 function togglePlay() {
-  if (!current.value) {
-    return
-  }
+  if (!current.value) return
   if (playing.value) {
     audio.pause()
   } else {

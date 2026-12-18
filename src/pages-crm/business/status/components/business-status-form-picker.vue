@@ -35,9 +35,7 @@ let requestId = 0 // 请求序号：切换状态组后只采用最后一次请�
 async function loadOptions(statusTypeId?: number | null) {
   const currentRequestId = ++requestId
   options.value = []
-  if (!statusTypeId) {
-    return
-  }
+  if (!statusTypeId) return
   const list = await getSimpleBusinessStatusList(statusTypeId)
   if (currentRequestId === requestId) {
     options.value = list.filter(item => item.id != null)

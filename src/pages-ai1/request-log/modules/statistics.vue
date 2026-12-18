@@ -12,9 +12,7 @@ const statistics = ref<AiRequestLogStatisticsRespVO>() // 筛选结果统计；�
 
 /** 查询筛选结果统计 */
 async function getStatistics(params: AiRequestLogPageReqVO) {
-  if (loading.value) {
-    return
-  }
+  if (loading.value) return
   loading.value = true
   statistics.value = undefined
   try {

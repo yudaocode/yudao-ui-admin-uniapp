@@ -70,9 +70,7 @@ function handleRefresh() {
 
 /** 切换批量选择模式 */
 function toggleSelecting() {
-  if (!hasAccessByCodes(['ai1:memory:delete'])) {
-    return
-  }
+  if (!hasAccessByCodes(['ai1:memory:delete'])) return
   selecting.value = !selecting.value
   checkedIds.value = []
 }

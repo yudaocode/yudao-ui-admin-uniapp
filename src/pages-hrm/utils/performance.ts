@@ -23,9 +23,7 @@ export function createDefaultAssessmentConfig(): AssessmentConfig {
 /** 校验考核维度和指标配置 */
 export function validateAssessmentConfig(config?: AssessmentConfig) {
   const dimensions = config?.dimensions || []
-  if (!dimensions.length) {
-    return '至少需要一个考核维度'
-  }
+  if (!dimensions.length) return '至少需要一个考核维度'
   const dimensionNames = new Set<string>()
   const quotaNames = new Set<string>()
   let dimensionTotalWeight = 0
@@ -79,9 +77,7 @@ export function validateAssessmentConfig(config?: AssessmentConfig) {
       return `维度（${dimensionName}）指标权重总和必须等于 100%`
     }
   }
-  if (!isHundred(dimensionTotalWeight)) {
-    return '维度权重总和必须等于 100%'
-  }
+  if (!isHundred(dimensionTotalWeight)) return '维度权重总和必须等于 100%'
 }
 
 /** 复制考核配置，避免编辑影响原数据 */
@@ -125,9 +121,7 @@ export function createDefaultResultLevels(): ResultLevel[] {
 
 /** 校验结果等级名称和连续分数区间 */
 export function validateResultLevels(levels?: ResultLevel[]) {
-  if (!levels?.length) {
-    return '至少需要一个结果等级'
-  }
+  if (!levels?.length) return '至少需要一个结果等级'
   const names = new Set<string>()
   for (const level of levels) {
     const name = level.name?.trim()
@@ -149,9 +143,7 @@ export function validateResultLevels(levels?: ResultLevel[]) {
     }
   }
   const sortedLevels = [...levels].sort((left, right) => left.minScore - right.minScore)
-  if (!isSameNumber(sortedLevels[0].minScore, 0)) {
-    return '结果等级必须覆盖 0 分'
-  }
+  if (!isSameNumber(sortedLevels[0].minScore, 0)) return '结果等级必须覆盖 0 分'
   for (let index = 1; index < sortedLevels.length; index++) {
     if (!isSameNumber(sortedLevels[index].minScore, sortedLevels[index - 1].maxScore + 0.01)) {
       return '结果等级分数区间必须连续且不能重叠'

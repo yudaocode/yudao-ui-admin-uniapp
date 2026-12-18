@@ -38,9 +38,7 @@ const pickerOptions = computed(() => props.optionFilter ? options.value.filter(p
 async function loadOptions(customerId?: number | null) {
   const currentRequestId = ++requestId
   options.value = []
-  if (!customerId) {
-    return
-  }
+  if (!customerId) return
   const list = await getSimpleContractList(customerId)
   if (currentRequestId === requestId) {
     options.value = list.filter(item => item.id != null)

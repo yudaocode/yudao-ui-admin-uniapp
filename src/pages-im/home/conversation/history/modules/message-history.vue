@@ -114,15 +114,9 @@ async function queryMessages(type: number, target: number, maxId?: number) {
 
 /** 是否命中当前筛选 */
 function matchesFilter(item: Message) {
-  if (messageType.value && item.type !== messageType.value) {
-    return false
-  }
-  if (activeDate.value && formatDate(item.sendTime) !== formatDate(activeDate.value)) {
-    return false
-  }
-  if (selectedMemberId.value && item.senderId !== selectedMemberId.value) {
-    return false
-  }
+  if (messageType.value && item.type !== messageType.value) return false
+  if (activeDate.value && formatDate(item.sendTime) !== formatDate(activeDate.value)) return false
+  if (selectedMemberId.value && item.senderId !== selectedMemberId.value) return false
   const word = keyword.value.trim().toLowerCase()
   return !word || getHistorySummary(item).toLowerCase().includes(word)
 }
@@ -217,9 +211,7 @@ function reload() {
 
 /** 获取发送人昵称 */
 function getSenderName(item: Message) {
-  if (item.senderId === userStore.userInfo.userId) {
-    return '我'
-  }
+  if (item.senderId === userStore.userInfo.userId) return '我'
   return getSenderDisplayName(
     item.senderId,
     conversationType.value,
@@ -284,9 +276,7 @@ watch([keyword, messageType, activeDate, selectedMemberId], reload)
 /** 初始化群成员 */
 onMounted(async () => {
   try {
-    if (!await useImRuntimeStore().ensure()) {
-      return
-    }
+    if (!await useImRuntimeStore().ensure()) return
     if (conversationType.value === ImConversationType.GROUP && targetId.value) {
       groupMembers.value = await groupStore.fetchGroupMemberList(targetId.value)
     } else if (conversationType.value === ImConversationType.PRIVATE && targetId.value) {

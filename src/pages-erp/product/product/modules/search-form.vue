@@ -37,17 +37,13 @@ const placeholder = computed(() => {
 
 /** 查找分类名称 */
 function findCategoryName(list: ProductCategoryNode[], id?: number): string {
-  if (!id) {
-    return ''
-  }
+  if (!id) return ''
   for (const item of list) {
     if (item.id === id) {
       return item.name || ''
     }
     const childName = findCategoryName((item.children || []) as ProductCategoryNode[], id)
-    if (childName) {
-      return childName
-    }
+    if (childName) return childName
   }
   return ''
 }

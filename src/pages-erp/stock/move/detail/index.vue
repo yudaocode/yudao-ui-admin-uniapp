@@ -43,9 +43,7 @@ function handleBack() {
 
 /** 加载库存调拨详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   try {
     toast.loading('加载中...')
     detailData.value = await buildErpDocumentDetail(await getStockMove(props.id), 'stock-move')
@@ -68,9 +66,7 @@ function handleOpenFile() {
 
 /** 删除库存调拨 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
-    return
-  }
+  if (!props.id || deleting.value || statusLoading.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该库存调拨吗？' })
   } catch {
@@ -91,9 +87,7 @@ async function handleDelete() {
 
 /** 审批或反审批库存调拨 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
-    return
-  }
+  if (!props.id || statusLoading.value || deleting.value) return
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
   try {
     await dialog.confirm({ title: '提示', msg: `确定要${actionName}该库存调拨吗？` })

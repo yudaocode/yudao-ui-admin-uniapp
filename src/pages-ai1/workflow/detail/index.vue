@@ -42,9 +42,7 @@ const moreVisible = ref(false)
 const isManager = computed(() => props.scene === 'manager')
 const moreActions = computed(() => {
   const data = detailData.value
-  if (!data) {
-    return []
-  }
+  if (!data) return []
   const actions: Array<{ name: string, key: string, color?: string, disabled?: boolean }> = []
   if (hasAccessByCodes(['ai1:workflow:query', 'ai1:workflow:manage'])) {
     actions.push({ name: '运行记录', key: 'records' }, { name: '版本', key: 'version' })
@@ -78,9 +76,7 @@ function handleBack() {
 /** 加载工作流详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) {
-    return
-  }
+  if (!id || deleting.value) return
   try {
     toast.loading('加载中...')
     detailData.value = await getWorkflow(id)
@@ -92,18 +88,14 @@ async function getDetail() {
 /** 设计工作流 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) {
-    return
-  }
+  if (!id) return
   uni.navigateTo({ url: `/pages-ai1/workflow/form/index?id=${id}` })
 }
 
 /** 选择「更多」操作 */
 function handleMoreSelect({ item }: { item: { key: string } }) {
   const data = detailData.value
-  if (!data) {
-    return
-  }
+  if (!data) return
   switch (item.key) {
     case 'records':
       uni.navigateTo({ url: `/pages-ai1/workflow/run/index?workflowId=${data.id}&name=${encodeURIComponent(data.name)}` })
@@ -136,9 +128,7 @@ function handleMoreSelect({ item }: { item: { key: string } }) {
 /** 公开到广场、取消公开；控制台为下架 */
 async function handlePublicStatus(publicStatus: boolean) {
   const data = detailData.value
-  if (!data) {
-    return
-  }
+  if (!data) return
   let msg = publicStatus
     ? `确认把工作流【${data.name}】公开到广场吗？公开后同租户用户可以运行、复制它的线上版本。`
     : `确认取消公开工作流【${data.name}】吗？取消后其他用户不能再运行、复制。`
@@ -159,9 +149,7 @@ async function handlePublicStatus(publicStatus: boolean) {
 /** 删除工作流 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) {
-    return
-  }
+  if (!id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -183,9 +171,7 @@ async function handleDelete() {
 
 /** 格式化工作流编排 */
 function formatGraph(graph?: string) {
-  if (!graph) {
-    return ''
-  }
+  if (!graph) return ''
   try {
     return formatJson(JSON.parse(graph))
   } catch {

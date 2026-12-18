@@ -39,9 +39,7 @@ const { start: startRtcCall } = useImRtc()
 const friendUserId = computed(() => parseId(props.friendUserId) as number) // 目标用户编号
 const addSource = computed(() => Number(props.source || ImFriendAddSource.SEARCH))
 const addSourceExtra = computed(() => {
-  if (!props.sourceExtra) {
-    return undefined
-  }
+  if (!props.sourceExtra) return undefined
   try {
     return decodeURIComponent(props.sourceExtra)
   } catch {
@@ -56,9 +54,7 @@ const displayName = computed(() => friend.value ? getFriendDisplayName(friend.va
 /** 加载用户关系和资料 */
 async function loadUserInfo() {
   const targetId = friendUserId.value
-  if (!targetId || !await useImRuntimeStore().ensure()) {
-    return
-  }
+  if (!targetId || !await useImRuntimeStore().ensure()) return
   const currentUserId = useUserStore().userInfo.userId
   loading.value = true
   try {

@@ -38,9 +38,7 @@ function handleBack() {
 
 /** 应用页面预填参数 */
 function applyQueryDefaults() {
-  if (props.id) {
-    return
-  }
+  if (props.id) return
   const query = currRoute().query
   if (query.parentId !== undefined && query.parentId !== '') {
     formData.value.parentId = parseId(query.parentId)
@@ -49,9 +47,7 @@ function applyQueryDefaults() {
 
 /** 加载产品分类详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   formData.value = await getProductCategory(props.id)
 }
 

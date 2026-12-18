@@ -45,13 +45,9 @@ function handleBack() {
 
 /** 加载凭证字详情（凭证字无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const list = await getVoucherWordList(accountSetId)
   const voucherWord = list.find(item => item.id === parseId(props.id))
   if (voucherWord) {
@@ -66,13 +62,9 @@ function handleEdit() {
 
 /** 删除凭证字 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   try {
     await dialog.confirm({
       title: '提示',

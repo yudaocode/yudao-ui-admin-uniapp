@@ -95,19 +95,13 @@ const showHeaderAdd = computed(() => editable.value && props.resourceType === 'a
 const showFooterAdd = computed(() => editable.value && props.resourceType !== 'all') // 单资源 tab 使用底部添加
 const currentAddType = computed<ResourceType>(() => props.resourceType === 'all' ? 'machine' : props.resourceType)
 const currentAddLabel = computed(() => {
-  if (currentAddType.value === 'machine') {
-    return '添加设备'
-  }
-  if (currentAddType.value === 'tool') {
-    return '添加工具'
-  }
+  if (currentAddType.value === 'machine') return '添加设备'
+  if (currentAddType.value === 'tool') return '添加工具'
   return '添加人员'
 })
 const existingMachineryIds = computed(() => machineList.value.map(item => item.machineryId))
 const selectedMachineryText = computed(() => {
-  if (!formData.value.machineryId) {
-    return ''
-  }
+  if (!formData.value.machineryId) return ''
   return `${formData.value.machineryCode || ''} / ${formData.value.machineryName || ''}`.trim()
 })
 const formTitle = computed(() => {
@@ -243,9 +237,7 @@ function handleToolTypeChange(toolType?: { id?: number, name?: string }) {
 /** 确认岗位选择 */
 function handlePostConfirm(value?: number | string) {
   const postId = parseId(value)
-  if (postId === undefined) {
-    return
-  }
+  if (postId === undefined) return
   const option = postOptions.value.find(item => item.id === postId)
   formData.value.postId = postId
   formData.value.postName = option?.name || ''
@@ -254,9 +246,7 @@ function handlePostConfirm(value?: number | string) {
 /** 构造设备提交数据 */
 function buildMachineData(): MesMdWorkstationMachineSaveReqVO | undefined {
   const workstationId = getWorkstationId()
-  if (!workstationId || !formData.value.machineryId) {
-    return undefined
-  }
+  if (!workstationId || !formData.value.machineryId) return undefined
   return {
     workstationId,
     machineryId: formData.value.machineryId,
@@ -268,9 +258,7 @@ function buildMachineData(): MesMdWorkstationMachineSaveReqVO | undefined {
 /** 构造工具提交数据 */
 function buildToolData(): MesMdWorkstationToolSaveReqVO | undefined {
   const workstationId = getWorkstationId()
-  if (!workstationId || !formData.value.toolTypeId) {
-    return undefined
-  }
+  if (!workstationId || !formData.value.toolTypeId) return undefined
   const data: MesMdWorkstationToolSaveReqVO = {
     id: formData.value.id,
     workstationId,
@@ -284,9 +272,7 @@ function buildToolData(): MesMdWorkstationToolSaveReqVO | undefined {
 /** 构造人员提交数据 */
 function buildWorkerData(): MesMdWorkstationWorkerSaveReqVO | undefined {
   const workstationId = getWorkstationId()
-  if (!workstationId || !formData.value.postId) {
-    return undefined
-  }
+  if (!workstationId || !formData.value.postId) return undefined
   const data: MesMdWorkstationWorkerSaveReqVO = {
     id: formData.value.id,
     workstationId,
@@ -306,16 +292,12 @@ async function handleSubmit() {
   try {
     if (resourceType.value === 'machine') {
       const data = buildMachineData()
-      if (!data) {
-        return
-      }
+      if (!data) return
       await createWorkstationMachine(data)
       toast.success('添加成功')
     } else if (resourceType.value === 'tool') {
       const data = buildToolData()
-      if (!data) {
-        return
-      }
+      if (!data) return
       if (resourceAction.value === 'update') {
         await updateWorkstationTool(data)
         toast.success('修改成功')
@@ -325,9 +307,7 @@ async function handleSubmit() {
       }
     } else {
       const data = buildWorkerData()
-      if (!data) {
-        return
-      }
+      if (!data) return
       if (resourceAction.value === 'update') {
         await updateWorkstationWorker(data)
         toast.success('修改成功')
@@ -346,9 +326,7 @@ async function handleSubmit() {
 /** 删除资源 */
 async function handleDelete(type: ResourceType, row: ResourceRow) {
   const key = `${type}:${row.id}`
-  if (deletingKey.value) {
-    return
-  }
+  if (deletingKey.value) return
   const label = getResourceLabel(type, row)
   try {
     await dialog.confirm({

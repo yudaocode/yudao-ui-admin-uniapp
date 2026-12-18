@@ -95,9 +95,7 @@ function getClientText(item: MesWmBatchRespVO) {
 
 /** 查看批次详情 */
 function handleDetail(id: number) {
-  if (!hasAccessByCodes(['mes:wm-batch:query'])) {
-    return
-  }
+  if (!hasAccessByCodes(['mes:wm-batch:query'])) return
   uni.navigateTo({ url: `/pages-mes/wm/batch/detail/index?id=${id}` })
 }
 

@@ -24,9 +24,7 @@ export const useChannelStore = defineStore('imChannelStore', () => {
     try {
       const db = await initDb()
       const cached = await db.getAll<ChannelDO>('channels')
-      if (!cached || cached.length === 0) {
-        return false
-      }
+      if (!cached || cached.length === 0) return false
       channels.value = cached
       return true
     } catch (error) {
@@ -68,13 +66,9 @@ export const useChannelStore = defineStore('imChannelStore', () => {
     const conversationStore = useConversationStore()
     const indexed = new Map(channels.value.map(channel => [channel.id, channel]))
     conversationStore.conversations.forEach((conversation) => {
-      if (conversation.type !== ImConversationType.CHANNEL) {
-        return
-      }
+      if (conversation.type !== ImConversationType.CHANNEL) return
       const channel = indexed.get(conversation.targetId)
-      if (!channel) {
-        return
-      }
+      if (!channel) return
       conversationStore.updateConversation(ImConversationType.CHANNEL, conversation.targetId, {
         name: channel.name,
         avatar: channel.avatar || '',

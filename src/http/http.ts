@@ -41,9 +41,7 @@ async function replayTaskQueue() {
 
 /** 处理登录失效 */
 async function handleLoginExpired(tokenStore: ReturnType<typeof useTokenStore>) {
-  if (loginExpiredHandling) {
-    return
-  }
+  if (loginExpiredHandling) return
   loginExpiredHandling = true
   await nextTick()
   // 关闭其他弹窗
@@ -110,9 +108,7 @@ export function http<T>(options: CustomRequestOptions) {
             return reject(res)
           }
           // refresh-token 本身失效时直接抛给外层刷新流程处理
-          if (options.url?.includes('/refresh-token')) {
-            return reject(res)
-          }
+          if (options.url?.includes('/refresh-token')) return reject(res)
           if (!isDoubleTokenMode) {
             // 未启用双token策略，清理用户信息，跳转到登录页
             await handleLoginExpired(tokenStore)
@@ -120,9 +116,7 @@ export function http<T>(options: CustomRequestOptions) {
           }
 
           /* -------- 无感刷新 token ----------- */
-          if (refreshFailedReason) {
-            return reject(refreshFailedReason)
-          }
+          if (refreshFailedReason) return reject(refreshFailedReason)
 
           const { refreshToken } = tokenStore.tokenInfo as IDoubleTokenRes || {}
           // token 失效的，且有刷新 token 的，才放到请求队列里

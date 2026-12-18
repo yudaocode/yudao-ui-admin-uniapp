@@ -31,9 +31,7 @@ const categoryNameMap = ref<Record<number, string>>({}) // 分类编号到名称
 
 const parentName = computed(() => {
   const parentId = detailData.value.parentId
-  if (parentId == null || parentId === 0) {
-    return '顶级分类'
-  }
+  if (parentId == null || parentId === 0) return '顶级分类'
   return categoryNameMap.value[parentId] || `分类 #${parentId}`
 }) // 上级分类名称：0 或空为顶级分类，否则从映射取名
 

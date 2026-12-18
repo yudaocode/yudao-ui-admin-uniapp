@@ -41,9 +41,7 @@ const videoUrl = computed(() => props.row?.nodeType === AiWorkflowNodeTypeEnum.V
 /** 加载节点输入输出快照；循环体内的节点按轮次 */
 async function loadDetail() {
   const { runId, row } = props
-  if (!runId || !row || row.status === undefined) {
-    return
-  }
+  if (!runId || !row || row.status === undefined) return
   loading.value = true
   try {
     const data = await getWorkflowRunNode(runId, row.nodeKey, row.iterationIndex)
@@ -58,9 +56,7 @@ async function loadDetail() {
 
 /** 打开、切换节点时重新加载；轮询中节点状态变化后刷新快照 */
 watch(() => [props.modelValue, props.row?.rowKey, props.row?.status], ([value], old) => {
-  if (!value) {
-    return
-  }
+  if (!value) return
   if (!old?.[0] || old[1] !== props.row?.rowKey) {
     detail.value = undefined
   }

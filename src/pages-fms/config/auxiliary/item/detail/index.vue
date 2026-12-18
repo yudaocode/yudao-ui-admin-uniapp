@@ -53,22 +53,16 @@ function handleBack() {
 /** 加载当前类别信息（辅助核算类别无 /get 接口，从账套级列表中查找） */
 async function loadAuxiliaryType() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !props.auxiliaryTypeId) {
-    return
-  }
+  if (!accountSetId || !props.auxiliaryTypeId) return
   const typeList = await getAuxiliaryTypeList(accountSetId)
   auxiliaryType.value = typeList.find(item => item.id === parseId(props.auxiliaryTypeId))
 }
 
 /** 加载项目详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   detailData.value = await getAuxiliaryItem(accountSetId, props.id)
 }
 
@@ -81,13 +75,9 @@ function handleEdit() {
 
 /** 启用 / 停用项目 */
 async function handleStatusChange() {
-  if (!props.id || !detailData.value.id) {
-    return
-  }
+  if (!props.id || !detailData.value.id) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const status = detailData.value.status === CommonStatusEnum.ENABLE ? CommonStatusEnum.DISABLE : CommonStatusEnum.ENABLE
   try {
     await dialog.confirm({
@@ -110,13 +100,9 @@ async function handleStatusChange() {
 
 /** 删除项目 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   try {
     await dialog.confirm({
       title: '提示',

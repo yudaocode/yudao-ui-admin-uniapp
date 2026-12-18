@@ -45,9 +45,7 @@ function handleOpen(config: AuxiliaryConfig) {
 /** 辅助核算项目选择确认 */
 function handleAuxiliaryConfirm({ typeId, item }: { typeId: number, item: { id?: number, name: string } }) {
   const config = currentConfig.value
-  if (!config || config.auxiliaryTypeId !== typeId || !item.id) {
-    return
-  }
+  if (!config || config.auxiliaryTypeId !== typeId || !item.id) return
   selections.value[config.auxiliaryTypeId] = {
     type: config.type,
     typeId: config.auxiliaryTypeId,
@@ -59,9 +57,7 @@ function handleAuxiliaryConfirm({ typeId, item }: { typeId: number, item: { id?:
 
 /** 确认添加 */
 function handleConfirm() {
-  if (!canConfirm.value || !subject.value) {
-    return
-  }
+  if (!canConfirm.value || !subject.value) return
   emit('success', subject.value.auxiliaryConfigs.map(config => selections.value[config.auxiliaryTypeId]))
   visible.value = false
 }

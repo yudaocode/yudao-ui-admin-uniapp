@@ -81,9 +81,7 @@ function getStartNodeParameters(): StartNodeParameter[] {
 
 /** 构建默认输入参数：带出开始节点的必填参数 */
 function buildDefaultInput() {
-  if (!props.graph && !props.versionGraph) {
-    return '{}'
-  }
+  if (!props.graph && !props.versionGraph) return '{}'
   const inputs: Record<string, string> = {}
   for (const param of getStartNodeParameters()) {
     if (param.required) {
@@ -112,9 +110,7 @@ async function loadRun(runId: number, cycle: object) {
   clearPoll()
   try {
     const data = await getWorkflowRun(runId)
-    if (cycle !== openCycle) {
-      return
-    }
+    if (cycle !== openCycle) return
     failCount = 0
     run.value = data
     if (data.status === AiWorkflowRunStatusEnum.RUNNING) {
@@ -123,9 +119,7 @@ async function loadRun(runId: number, cycle: object) {
       pollTimer = setTimeout(() => loadRun(runId, cycle), WAITING_POLL_INTERVAL)
     }
   } catch {
-    if (cycle !== openCycle) {
-      return
-    }
+    if (cycle !== openCycle) return
     failCount++
     if (failCount <= MAX_RETRY_COUNT) {
       pollTimer = setTimeout(() => loadRun(runId, cycle), RETRY_POLL_INTERVAL)
@@ -162,9 +156,7 @@ async function handleTest() {
     const runId = props.graph
       ? await debugWorkflowRun({ workflowId: props.workflowId, graph: props.graph, inputs })
       : await createWorkflowRun({ workflowId: props.workflowId, inputs })
-    if (cycle !== openCycle) {
-      return
-    }
+    if (cycle !== openCycle) return
     await loadRun(runId, cycle)
   } catch (err: any) {
     if (cycle === openCycle) {

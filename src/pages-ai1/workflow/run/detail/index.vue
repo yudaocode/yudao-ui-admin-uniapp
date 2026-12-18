@@ -92,9 +92,7 @@ function schedule(delay: number) {
 /** 加载本次运行使用的图：节点名称、类型、循环层级从图中对照 */
 async function loadGraph(id: number) {
   const data = await getWorkflowRunGraph(id)
-  if (unloaded) {
-    return
-  }
+  if (unloaded) return
   graphText.value = data || ''
   graph.value = parseWorkflowGraph(data).graph
 }
@@ -103,15 +101,11 @@ async function loadGraph(id: number) {
 async function refresh() {
   clearPoll()
   const id = parseId(props.id)
-  if (!id || unloaded) {
-    return
-  }
+  if (!id || unloaded) return
   loading.value = true
   try {
     const data = await getWorkflowRun(id)
-    if (unloaded) {
-      return
-    }
+    if (unloaded) return
     failCount = 0
     detailData.value = data
     // 节点弹层打开时同步最新的运行摘要，弹层按状态变化刷新输入输出
@@ -125,9 +119,7 @@ async function refresh() {
     }
   } catch {
     // 还没加载到、或仍未结束时重试，连续失败超过上限后停止，避免一直提示
-    if (unloaded || (detailData.value && !active.value)) {
-      return
-    }
+    if (unloaded || (detailData.value && !active.value)) return
     failCount++
     if (failCount <= MAX_RETRY_COUNT) {
       schedule(RETRY_POLL_INTERVAL)
@@ -158,9 +150,7 @@ function handleSelectNode(row: WorkflowRunNodeRow) {
 /** 停止运行：运行中、等待确认的运行都可以停止，停止后刷新一次状态 */
 async function handleStop() {
   const run = detailData.value
-  if (!run || !active.value) {
-    return
-  }
+  if (!run || !active.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '确认停止本次运行吗？已发出的模型请求不会撤回。' })
   } catch {
@@ -188,18 +178,14 @@ function handleConfirmed() {
 /** 初始化 */
 onMounted(() => {
   const id = parseId(props.id)
-  if (!id) {
-    return
-  }
+  if (!id) return
   loadGraph(id)
   refresh()
 })
 
 /** 回到页面：未结束的运行恢复轮询 */
 onShow(() => {
-  if (!hidden) {
-    return
-  }
+  if (!hidden) return
   hidden = false
   if (active.value) {
     refresh()

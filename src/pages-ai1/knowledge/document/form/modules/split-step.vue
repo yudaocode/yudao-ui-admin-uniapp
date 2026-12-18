@@ -150,9 +150,7 @@ async function loadSplitContent(file?: DocumentImportFile) {
     return
   }
   const { valid } = await ruleFormRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   splitLoading.value = true
   try {
     file.chunks = await splitContent({ knowledgeId: formData.value.knowledgeId!, url: file.url, ...getRule() })
@@ -274,9 +272,7 @@ function removeRejected() {
 /** 保存并处理 */
 async function handleSave() {
   const { valid } = await ruleFormRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   submitLoading.value = true
   try {
     if (formData.value.id) {

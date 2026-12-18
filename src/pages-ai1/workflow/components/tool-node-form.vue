@@ -48,9 +48,7 @@ function setConfig(key: string, value: unknown) {
 
 /** 切换工具：按入参结构重建入参，保留同名入参已填写的值 */
 function handleToolChange(value?: number) {
-  if (value === config.value.toolId) {
-    return
-  }
+  if (value === config.value.toolId) return
   const current: WorkflowNameValue[] = Array.isArray(config.value.arguments) ? config.value.arguments : []
   const schema = tools.value.find(tool => tool.id === value)?.inputSchema
   setConfig('toolId', value)

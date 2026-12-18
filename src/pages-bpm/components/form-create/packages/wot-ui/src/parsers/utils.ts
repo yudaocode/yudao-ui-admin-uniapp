@@ -10,9 +10,7 @@ export function parseRuleChildren(rule: FormCreateRule, indexPath: string, parse
 
 export function getLayoutTitle(rule: FormCreateRule) {
   const title = rule.title ?? rule.props?.title ?? rule.props?.header ?? rule.props?.label
-  if (title === false || title === undefined || title === null) {
-    return ''
-  }
+  if (title === false || title === undefined || title === null) return ''
   const text = String(title)
   return text === rule.type ? '' : text
 }
@@ -42,8 +40,6 @@ export function createLayoutGapRule(rule: FormCreateRule, indexPath: string): Fo
 }
 
 function getStyleValue(style: unknown, key: string) {
-  if (!style || typeof style !== 'object') {
-    return undefined
-  }
+  if (!style || typeof style !== 'object') return undefined
   return (style as Record<string, any>)[key]
 }

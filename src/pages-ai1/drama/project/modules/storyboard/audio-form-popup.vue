@@ -55,9 +55,7 @@ function open(audio?: AiDramaAudioRespVO) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   saving.value = true
   try {
     const { id, type, name, fileUrl, storyboardIds, volume, startOffset } = formData.value

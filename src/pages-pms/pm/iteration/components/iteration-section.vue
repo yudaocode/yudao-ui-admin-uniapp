@@ -53,9 +53,7 @@ const searchPlaceholder = computed(() => {
 })
 const actionList = computed(() => {
   const item = currentItem.value
-  if (!item) {
-    return []
-  }
+  if (!item) return []
   const actions: Array<{ name: string }> = []
   if (item.status === PmsIterationStatus.PLANNED && hasAccessByCodes(['pms:pm:iteration:update'])) {
     actions.push({ name: '开始迭代' })
@@ -121,9 +119,7 @@ function handleMore(item: PmsIterationRespVO) {
 /** 更多操作选择 */
 async function handleActionSelect({ item: action }: { item: { name: string } }) {
   const item = currentItem.value
-  if (!item?.id) {
-    return
-  }
+  if (!item?.id) return
   if (action.name === '开始迭代') {
     startPopupRef.value?.open(item)
     return

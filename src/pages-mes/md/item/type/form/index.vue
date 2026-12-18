@@ -81,9 +81,7 @@ async function getDetail() {
 
 /** 自动生成分类编码 */
 async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
+  if (codeLoading.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode('MD_ITEM_TYPE_CODE')

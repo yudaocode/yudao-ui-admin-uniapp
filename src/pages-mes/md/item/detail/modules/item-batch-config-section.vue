@@ -54,9 +54,7 @@ function defaultForm(): MesMdItemBatchConfigSaveReqVO {
 
 /** 归一化接口返回 */
 function hydrateConfig(config: MesMdItemBatchConfigRespVO | null): MesMdItemBatchConfigSaveReqVO {
-  if (!config) {
-    return defaultForm()
-  }
+  if (!config) return defaultForm()
   return {
     itemId: getItemId() || 0,
     produceDateFlag: Boolean(config.produceDateFlag),

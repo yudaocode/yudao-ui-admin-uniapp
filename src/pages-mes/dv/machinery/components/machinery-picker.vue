@@ -32,9 +32,7 @@ function isDisabled(id: number) {
 
 /** 选择设备 */
 function handleSelect(item: MesDvMachineryRespVO) {
-  if (isDisabled(item.id)) {
-    return
-  }
+  if (isDisabled(item.id)) return
   selected.value = item
 }
 
@@ -99,9 +97,7 @@ function handleClose() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
+  if (!selected.value) return
   emit('confirm', selected.value)
   visible.value = false
 }

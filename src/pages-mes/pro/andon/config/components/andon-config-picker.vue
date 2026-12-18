@@ -41,9 +41,7 @@ const canConfirm = computed(() => selected.value != null && filteredList.value.s
 
 /** 打开选择器 */
 async function open(currentId?: number) {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   const selectedId = currentId ?? props.modelValue
   visible.value = true
   keyword.value = ''
@@ -53,9 +51,7 @@ async function open(currentId?: number) {
   }
   pendingSelectedId.value = selectedId
   await loadList()
-  if (selectedId == null || pendingSelectedId.value !== selectedId) {
-    return
-  }
+  if (selectedId == null || pendingSelectedId.value !== selectedId) return
   const listItem = list.value.find(item => item.id === selectedId)
   if (listItem) {
     selectedItem.value = listItem
@@ -121,9 +117,7 @@ function handleClear() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!canConfirm.value || !selected.value) {
-    return
-  }
+  if (!canConfirm.value || !selected.value) return
   selectedItem.value = selected.value
   emit('update:modelValue', selected.value.id)
   emit('change', selected.value)

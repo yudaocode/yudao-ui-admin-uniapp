@@ -36,13 +36,9 @@ export const RTC_APP_DISPOSE_TIMEOUT_MS = 3000 // App 通话视图层释放房�
  * 仅允许 https，开发构建额外允许本机回环 http 便于开发者工具联调
  */
 function resolveRtcMpGatewayUrl() {
-  if (import.meta.env.VITE_IM_RTC_MP_ENABLED !== 'true') {
-    return ''
-  }
+  if (import.meta.env.VITE_IM_RTC_MP_ENABLED !== 'true') return ''
   const url = (import.meta.env.VITE_IM_RTC_MP_GATEWAY_URL || '').replace(/\/+$/, '')
-  if (/^https:\/\/[^/?#@\s]+(?:\/[^?#@\s]*)?$/.test(url)) {
-    return url
-  }
+  if (/^https:\/\/[^/?#@\s]+(?:\/[^?#@\s]*)?$/.test(url)) return url
   if (import.meta.env.DEV && /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?(?:\/[^?#@\s]*)?$/.test(url)) {
     return url
   }

@@ -70,9 +70,7 @@ function handleForm() {
 
 /** 查看维修工单详情 */
 function handleDetail(id: number) {
-  if (!hasAccessByCodes(['mes:dv-repair:query'])) {
-    return
-  }
+  if (!hasAccessByCodes(['mes:dv-repair:query'])) return
   uni.navigateTo({
     url: `/pages-mes/dv/repair/detail/index?id=${id}`,
   })

@@ -37,13 +37,9 @@ const fields = computed<WorkflowRunConfirmField[]>(() => Array.isArray(inputs.va
 const expireTime = computed<number | undefined>(() => inputs.value?.expireTime)
 const expired = computed(() => !!expireTime.value && expireTime.value <= now.value)
 const remainingText = computed(() => {
-  if (!expireTime.value) {
-    return ''
-  }
+  if (!expireTime.value) return ''
   const minutes = Math.floor((expireTime.value - now.value) / 60000)
-  if (minutes < 0) {
-    return '已超时，刷新后运行将失败'
-  }
+  if (minutes < 0) return '已超时，刷新后运行将失败'
   const hours = Math.floor(minutes / 60)
   return `剩余 ${hours > 0 ? `${hours} 小时 ` : ''}${minutes % 60} 分钟`
 }) // 剩余时间：x 小时 y 分钟；已超时时提示
@@ -58,9 +54,7 @@ async function load() {
   loading.value = true
   try {
     const data = await getWorkflowRunNode(runId, nodeKey, iterationIndex)
-    if (unmounted) {
-      return
-    }
+    if (unmounted) return
     inputs.value = data.inputs || {}
     const initial: Record<string, any> = {}
     fields.value.forEach((field) => {
@@ -106,13 +100,9 @@ function buildValues() {
 
 /** 提交并继续 */
 async function handleSubmit() {
-  if (!loaded.value || expired.value) {
-    return
-  }
+  if (!loaded.value || expired.value) return
   const submitValues = buildValues()
-  if (!submitValues) {
-    return
-  }
+  if (!submitValues) return
   submitting.value = true
   try {
     await confirmWorkflowRun({

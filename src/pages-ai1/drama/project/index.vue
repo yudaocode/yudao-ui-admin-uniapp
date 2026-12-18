@@ -66,9 +66,7 @@ function getDramaStep(data: AiDramaProjectDetailRespVO) {
 
 /** 项目详情中是否有生成中的任务：出图、镜头视频、成片 */
 function hasDramaRunning(data?: AiDramaProjectDetailRespVO) {
-  if (!data) {
-    return false
-  }
+  if (!data) return false
   return isAiDramaRunning(data.project.composeStatus)
     || data.characters.some(character => character.appearances.some(item => isAiDramaRunning(item.status)))
     || data.locations.some(item => isAiDramaRunning(item.status))

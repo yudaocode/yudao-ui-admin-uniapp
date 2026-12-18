@@ -75,9 +75,7 @@ function handleReset() {
 
 /** 查看详情 */
 function handleDetail(item: AiSpeechRespVO) {
-  if (!hasAccessByCodes(['ai1:speech:query'])) {
-    return
-  }
+  if (!hasAccessByCodes(['ai1:speech:query'])) return
   uni.navigateTo({ url: `/pages-ai1/speech/manager/detail/index?id=${item.id}` })
 }
 

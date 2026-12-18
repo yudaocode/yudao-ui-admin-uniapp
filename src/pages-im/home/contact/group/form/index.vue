@@ -76,9 +76,7 @@ function handleMembersConfirm(userIds: number[]) {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const groupId = parseId(props.id) as number
   const detail = await getGroup(groupId)
   if (detail.status !== CommonStatusEnum.ENABLE
@@ -101,9 +99,7 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (props.id && !canEditGroup.value) {
-    return
-  }
+  if (props.id && !canEditGroup.value) return
   const memberUserIds = Array.from(new Set([...formData.value.memberUserIds, ...lockedMemberUserIds.value]))
   const lockedIdSet = new Set(lockedMemberUserIds.value)
   const selectedMemberUserIds = memberUserIds.filter(userId => !lockedIdSet.has(userId))
@@ -119,9 +115,7 @@ async function handleSubmit() {
     handleMembersConfirm(memberUserIds)
   }
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     if (props.id && formData.value.id) {
@@ -164,9 +158,7 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!await useImRuntimeStore().ensure()) {
-    return
-  }
+  if (!await useImRuntimeStore().ensure()) return
   if (!props.id && props.memberUserIds) {
     formData.value.memberUserIds = lockedMemberUserIds.value
   }

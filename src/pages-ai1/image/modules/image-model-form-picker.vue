@@ -27,17 +27,13 @@ const groups = computed(() => [
 
 /** 模型项的样式：选中高亮、不可用置灰 */
 function getItemClass(item: AiModelRespVO) {
-  if (getImageModelDisabledReason(item.platform, item.model)) {
-    return 'bg-[#f8f8f8] opacity-60'
-  }
+  if (getImageModelDisabledReason(item.platform, item.model)) return 'bg-[#f8f8f8] opacity-60'
   return item.id === props.modelValue ? 'bg-[#eef4ff]' : 'bg-[#f8f8f8]'
 }
 
 /** 选择模型：不可用的模型不可选 */
 function handleSelect(item: AiModelRespVO) {
-  if (getImageModelDisabledReason(item.platform, item.model)) {
-    return
-  }
+  if (getImageModelDisabledReason(item.platform, item.model)) return
   emit('update:modelValue', item.id!)
   visible.value = false
 }

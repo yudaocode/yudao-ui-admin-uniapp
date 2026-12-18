@@ -72,9 +72,7 @@ function openAssetPicker(asset: DramaResource) {
 }
 
 function handlePick({ item }: { item: { value: string } }) {
-  if (!pickerFixed) {
-    return
-  }
+  if (!pickerFixed) return
   const [source, target] = pickerFixed.as === 'source' ? [pickerFixed.id, item.value] : [item.value, pickerFixed.id]
   saveReference(source, target, false)
 }
@@ -83,9 +81,7 @@ function handlePick({ item }: { item: { value: string } }) {
 async function saveReference(sourceId: string, targetId: string, remove: boolean) {
   const resource = findResource(sourceId)
   const storyboard = findResource(targetId)?.storyboard
-  if (!resource || !storyboard) {
-    return
-  }
+  if (!resource || !storyboard) return
   if (isAiDramaRunning(storyboard.videoStatus)) {
     toast.warning('镜头视频生成中，不能修改引用')
     return

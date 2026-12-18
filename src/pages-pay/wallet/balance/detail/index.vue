@@ -45,9 +45,7 @@ async function getDetail() {
 /** 查看钱包流水 */
 function handleTransaction() {
   const walletId = detailData.value.id ?? props.id
-  if (!walletId) {
-    return
-  }
+  if (!walletId) return
   uni.navigateTo({ url: `/pages-pay/wallet/transaction/index?walletId=${walletId}` })
 }
 

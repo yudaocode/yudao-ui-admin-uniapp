@@ -53,9 +53,7 @@ const reasoningActions = computed(() => props.reasoningLevels.map(level => ({
 
 /** 打开模型选择 */
 function openModelSheet() {
-  if (props.disabled || props.streaming) {
-    return
-  }
+  if (props.disabled || props.streaming) return
   modelSheetVisible.value = true
 }
 
@@ -68,9 +66,7 @@ function handleModelSelect({ item }: { item: { value?: number } }) {
 
 /** 打开思考档位选择 */
 function openReasoningSheet() {
-  if (props.streaming) {
-    return
-  }
+  if (props.streaming) return
   reasoningSheetVisible.value = true
 }
 
@@ -81,9 +77,7 @@ function handleReasoningSelect({ item }: { item: { value: string } }) {
 
 /** 打开附件上传 */
 function openAttachment() {
-  if (props.disabled || props.streaming) {
-    return
-  }
+  if (props.disabled || props.streaming) return
   attachmentVisible.value = true
 }
 

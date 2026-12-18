@@ -46,9 +46,7 @@ function open(asset?: AiDramaVisualAssetRespVO) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   saving.value = true
   try {
     if (formData.value.id) {

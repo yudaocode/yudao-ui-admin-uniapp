@@ -61,9 +61,7 @@ function handleBack() {
 
 /** 加载 BOM 列表 */
 async function loadList() {
-  if (!itemId.value) {
-    return
-  }
+  if (!itemId.value) return
   loading.value = true
   try {
     bomList.value = await getProductBomListByItemId(itemId.value)
@@ -74,17 +72,13 @@ async function loadList() {
 
 /** 添加 BOM 物料 */
 function handleAdd() {
-  if (creating.value) {
-    return
-  }
+  if (creating.value) return
   itemPickerRef.value?.open()
 }
 
 /** 物料选择确认 */
 async function handleItemConfirm(items: MesMdItemRespVO[]) {
-  if (!items.length || creating.value) {
-    return
-  }
+  if (!items.length || creating.value) return
 
   try {
     await dialog.confirm({

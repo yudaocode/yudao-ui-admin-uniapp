@@ -45,9 +45,7 @@ const isSamePackageForm = computed(() => isSamePackage(businessDetailPath.value,
 function openBusinessDetail() {
   const path = businessDetailPath.value
   const businessKey = props.processInstance?.businessKey
-  if (!path) {
-    return
-  }
+  if (!path) return
   if (!businessKey) {
     toast.show('缺少业务数据标识')
     return
@@ -101,9 +99,7 @@ watch(
 async function applyFieldPermission() {
   await nextTick()
   const api = normalFormApi.value
-  if (!api || props.processDefinition?.formType !== BpmModelFormType.NORMAL) {
-    return
-  }
+  if (!api || props.processDefinition?.formType !== BpmModelFormType.NORMAL) return
 
   writableFields.value = []
   // 默认展示全部字段并禁用编辑，再按后端字段权限逐项放开或隐藏

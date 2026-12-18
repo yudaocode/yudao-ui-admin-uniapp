@@ -33,9 +33,7 @@ let indexPollingTimer: ReturnType<typeof setTimeout> | undefined // 全文索引
 
 const actions = computed(() => {
   const item = selectedItem.value
-  if (!item) {
-    return []
-  }
+  if (!item) return []
   return [
     { name: '编辑', value: 'edit' },
     {
@@ -123,9 +121,7 @@ function handleMore(item: AiKnowledgeRespVO) {
 /** 更多操作 */
 function handleAction({ item }: { item: { value: string } }) {
   const row = selectedItem.value
-  if (!row) {
-    return
-  }
+  if (!row) return
   if (item.value === 'edit') {
     uni.navigateTo({ url: `/pages-ai1/knowledge/form/index?id=${row.id}` })
   } else if (item.value === 'rebuild') {

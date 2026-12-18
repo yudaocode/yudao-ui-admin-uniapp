@@ -40,9 +40,7 @@ function open(item: GroupMember) {
 
 /** 确认禁言 */
 async function confirm() {
-  if (!props.groupId || !member.value) {
-    return
-  }
+  if (!props.groupId || !member.value) return
   submitting.value = true
   try {
     await muteMember({

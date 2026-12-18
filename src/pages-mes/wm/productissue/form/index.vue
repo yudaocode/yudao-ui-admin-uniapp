@@ -50,12 +50,8 @@ const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
 const currentMode = ref<string>()
 const title = computed(() => {
-  if (currentMode.value === 'stock') {
-    return '执行拣货'
-  }
-  if (currentMode.value === 'finish') {
-    return '完成领料出库'
-  }
+  if (currentMode.value === 'stock') return '执行拣货'
+  if (currentMode.value === 'finish') return '完成领料出库'
   return formData.value.id ? '编辑生产领料' : '新增生产领料'
 })
 const formLoading = ref(false)
@@ -97,17 +93,13 @@ function handleBack() {
 
 /** 加载生产领料详情 */
 async function getDetail() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   formData.value = await getProductIssue(formData.value.id)
 }
 
 /** 打开需求时间选择 */
 function openRequiredTimePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
+  if (isHeaderReadonly.value) return
   pickerVisible.value.requiredTime = true
 }
 
@@ -128,9 +120,7 @@ function handleWorkstationChange(workstation?: MesMdWorkstationRespVO) {
 
 /** 生成领料单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
+  if (codeLoading.value || isHeaderReadonly.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_PRODUCT_ISSUE_CODE)
@@ -143,9 +133,7 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {
@@ -170,12 +158,8 @@ async function handleSubmit() {
 async function handleSubmitIssue() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.value.id) {
-    return
-  }
+  if (!valid) return
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -199,9 +183,7 @@ async function handleSubmitIssue() {
 
 /** 执行拣货 */
 async function handleStockIssue() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -231,9 +213,7 @@ async function handleStockIssue() {
 
 /** 完成领料出库 */
 async function handleFinishIssue() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',

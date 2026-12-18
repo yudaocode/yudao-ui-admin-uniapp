@@ -222,9 +222,7 @@ function removeAppFile(filePath: string) {
 
 /** 读取响应头：不同端大小写不一致 */
 function getHeader(header: Record<string, any> | undefined, name: string): string {
-  if (!header) {
-    return ''
-  }
+  if (!header) return ''
   const key = Object.keys(header).find(item => item.toLowerCase() === name)
   return key ? String(header[key]) : ''
 }
@@ -233,9 +231,7 @@ function getHeader(header: Record<string, any> | undefined, name: string): strin
 function parseFileName(contentDisposition: string): string {
   const match = contentDisposition.match(/filename\*=UTF-8''([^;]+)/i) || contentDisposition.match(/filename="?([^";]+)"?/i)
   const value = match?.[1]?.trim()
-  if (!value) {
-    return ''
-  }
+  if (!value) return ''
   try {
     return decodeURIComponent(value)
   } catch {

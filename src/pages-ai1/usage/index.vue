@@ -107,9 +107,7 @@ function getDimensionBadge() {
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (detailLoading.value) {
-    return
-  }
+  if (detailLoading.value) return
   const params = {
     ...queryParams.value,
     beginTime: queryParams.value.beginTime ? [...queryParams.value.beginTime] : undefined,
@@ -149,9 +147,7 @@ async function queryList(pageNo: number, pageSize: number) {
 
 /** 搜索列表 */
 function handleQuery(data?: AiUsageReqVO) {
-  if (queryBusy.value) {
-    return
-  }
+  if (queryBusy.value) return
   queryParams.value = {
     beginTime: data?.beginTime || formatDateRange(defaultBeginTime),
     agentId: data?.agentId,
@@ -169,9 +165,7 @@ function handleReset() {
 
 /** 切换明细维度：空闲时先清空旧维度数据并仅刷新明细第 1 页 */
 function handleDimensionChange(next: string) {
-  if (queryBusy.value || dimension.value === next) {
-    return
-  }
+  if (queryBusy.value || dimension.value === next) return
   dimension.value = next
   loadedDimension.value = next
   list.value = []

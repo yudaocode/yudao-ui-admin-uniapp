@@ -133,17 +133,13 @@ function shouldShowIdentifierSelect(row: any) {
 /** 加载物模型 */
 async function loadThingModel(productId: number) {
   const key = String(productId)
-  if (thingModelCache.value[key]) {
-    return
-  }
+  if (thingModelCache.value[key]) return
   thingModelCache.value[key] = await getThingModelList({ productId })
 }
 
 /** 获取物模型标识符选项 */
 function getThingModelOptions(row: any) {
-  if (!row.productId || !shouldShowIdentifierSelect(row)) {
-    return []
-  }
+  if (!row.productId || !shouldShowIdentifierSelect(row)) return []
   const list = thingModelCache.value[String(row.productId)] || []
   const targetType = row.method === IotDeviceMessageMethodEnum.EVENT_POST.method
     ? IoTThingModelTypeEnum.EVENT

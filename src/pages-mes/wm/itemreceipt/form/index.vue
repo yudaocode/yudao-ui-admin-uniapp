@@ -39,12 +39,8 @@ const toast = useToast()
 const routeNoticeId = computed(() => (props.noticeId === undefined || props.noticeId === '' ? undefined : parseId(props.noticeId)))
 const routeMode = computed(() => String(props.mode || ''))
 const title = computed(() => {
-  if (routeMode.value === 'stock') {
-    return '执行上架'
-  }
-  if (routeMode.value === 'finish') {
-    return '执行入库'
-  }
+  if (routeMode.value === 'stock') return '执行上架'
+  if (routeMode.value === 'finish') return '执行入库'
   return props.id ? '编辑采购入库' : '新增采购入库'
 })
 const formLoading = ref(false)
@@ -89,17 +85,13 @@ function handleBack() {
 
 /** 加载采购入库详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   formData.value = await getItemReceipt(props.id as number)
 }
 
 /** 按到货通知预填新增表单 */
 async function loadNoticePreset() {
-  if (!routeNoticeId.value || formData.value.id) {
-    return
-  }
+  if (!routeNoticeId.value || formData.value.id) return
   const notice = await getArrivalNotice(routeNoticeId.value)
   handleNoticeConfirm(notice)
   if (!formData.value.name) {
@@ -112,17 +104,13 @@ async function loadNoticePreset() {
 
 /** 打开入库日期选择 */
 function openReceiptDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
+  if (isHeaderReadonly.value) return
   pickerVisible.value.receiptDate = true
 }
 
 /** 打开到货通知选择器 */
 function openNoticePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
+  if (isHeaderReadonly.value) return
   noticePickerRef.value?.open()
 }
 
@@ -136,9 +124,7 @@ function handleNoticeConfirm(notice: MesWmArrivalNoticeRespVO) {
 
 /** 生成入库单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
+  if (codeLoading.value || isHeaderReadonly.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_ITEM_RECEIPT_CODE)
@@ -151,9 +137,7 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {
@@ -178,12 +162,8 @@ async function handleSubmit() {
 async function handleSubmitReceipt() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.value.id) {
-    return
-  }
+  if (!valid) return
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -209,9 +189,7 @@ async function handleSubmitReceipt() {
 
 /** 执行上架 */
 async function handleStockReceipt() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -235,9 +213,7 @@ async function handleStockReceipt() {
 
 /** 执行入库 */
 async function handleFinishReceipt() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',

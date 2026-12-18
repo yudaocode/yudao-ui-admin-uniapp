@@ -34,9 +34,7 @@ const pendingCount = computed(() => pendingChanges.value.size)
 
 /** 返回上一页 */
 async function handleBack() {
-  if (!await confirmDiscardChanges()) {
-    return
-  }
+  if (!await confirmDiscardChanges()) return
   navigateBackPlus('/pages-mes/pro/task/index')
 }
 
@@ -55,9 +53,7 @@ async function getList() {
 
 /** 确认放弃未保存修改 */
 async function confirmDiscardChanges() {
-  if (pendingChanges.value.size === 0) {
-    return true
-  }
+  if (pendingChanges.value.size === 0) return true
   try {
     await dialog.confirm({
       title: '提示',
@@ -71,16 +67,12 @@ async function confirmDiscardChanges() {
 
 /** 记录拖拽修改 */
 function handleTaskUpdate(change: MesProTaskSaveReqVO) {
-  if (!change.id) {
-    return
-  }
+  if (!change.id) return
   const next = new Map(pendingChanges.value)
   next.set(change.id, change)
   pendingChanges.value = next
   ganttTasks.value = ganttTasks.value.map((item) => {
-    if (item.type !== BarcodeBizTypeEnum.TASK || item.originalId !== change.id) {
-      return item
-    }
+    if (item.type !== BarcodeBizTypeEnum.TASK || item.originalId !== change.id) return item
     return {
       ...item,
       startDate: change.startTime,
@@ -92,9 +84,7 @@ function handleTaskUpdate(change: MesProTaskSaveReqVO) {
 
 /** 保存甘特修改 */
 async function handleSave() {
-  if (pendingChanges.value.size === 0) {
-    return
-  }
+  if (pendingChanges.value.size === 0) return
 
   formLoading.value = true
   try {
@@ -135,21 +125,15 @@ async function handleSave() {
 
 /** 刷新甘特图 */
 async function handleRefresh() {
-  if (!await confirmDiscardChanges()) {
-    return
-  }
+  if (!await confirmDiscardChanges()) return
   pendingChanges.value = new Map()
   await getList()
 }
 
 /** 编辑任务 */
 async function handleEdit(item: GanttDataRespVO) {
-  if (item.type !== BarcodeBizTypeEnum.TASK || !item.originalId) {
-    return
-  }
-  if (!await confirmDiscardChanges()) {
-    return
-  }
+  if (item.type !== BarcodeBizTypeEnum.TASK || !item.originalId) return
+  if (!await confirmDiscardChanges()) return
   needReloadOnShow.value = true
   const readonlyQuery = hasAccessByCodes(['mes:pro-task:update']) ? '' : '&readonly=true'
   uni.navigateTo({ url: `/pages-mes/pro/task/form/index?id=${item.originalId}${readonlyQuery}` })
@@ -157,9 +141,7 @@ async function handleEdit(item: GanttDataRespVO) {
 
 /** 初始化 */
 onShow(() => {
-  if (ganttTasks.value.length > 0 && !needReloadOnShow.value) {
-    return
-  }
+  if (ganttTasks.value.length > 0 && !needReloadOnShow.value) return
   needReloadOnShow.value = false
   pendingChanges.value = new Map()
   getList()

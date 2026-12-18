@@ -178,9 +178,7 @@ const statusTrendCompletedValues = computed(() =>
 const statusTrendDateRange = computed(() => {
   // 趋势起止日期（MM-DD）
   const trends = overview.value.statusTrends
-  if (!trends.length) {
-    return []
-  }
+  if (!trends.length) return []
   return [trends[0].date.slice(5), trends[trends.length - 1].date.slice(5)]
 })
 const latestStatusTrend = computed(
@@ -192,9 +190,7 @@ const burnDownActualValues = computed(() =>
 const burnDownDateRange = computed(() => {
   // 燃尽起止日期（MM-DD）
   const burnDowns = overview.value.burnDowns
-  if (!burnDowns.length) {
-    return []
-  }
+  if (!burnDowns.length) return []
   return [
     burnDowns[0].date.slice(5),
     burnDowns[burnDowns.length - 1].date.slice(5),
@@ -259,9 +255,7 @@ function getTypePercentage(count: number) {
 
 /** 更多操作选择 */
 async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!detailData.value?.id) {
-    return
-  }
+  if (!detailData.value?.id) return
   if (action.name === '编辑迭代') {
     uni.navigateTo({
       url: `/pages-pms/pm/iteration/form/index?id=${detailData.value.id}&projectId=${detailData.value.projectId}`,
@@ -282,9 +276,7 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
 
 /** 完成迭代 */
 async function handleComplete() {
-  if (!detailData.value?.id) {
-    return
-  }
+  if (!detailData.value?.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -298,9 +290,7 @@ async function handleComplete() {
 
 /** 刷新迭代详情和概览 */
 async function refreshIteration() {
-  if (!detailData.value?.id) {
-    return
-  }
+  if (!detailData.value?.id) return
   detailData.value = await getIteration(detailData.value.id)
   await getOverview()
   uni.$emit('pms:pm:iteration:reload')
@@ -308,18 +298,14 @@ async function refreshIteration() {
 
 /** 迭代编辑后刷新详情 */
 async function handleIterationReload() {
-  if (!detailData.value?.id) {
-    return
-  }
+  if (!detailData.value?.id) return
   const current = await getIteration(detailData.value.id)
   detailData.value = current
 }
 
 /** 初始化 */
 onMounted(async () => {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   detailData.value = await getIteration(props.id)
   project.value = await getProject(detailData.value.projectId)
   await getOverview()

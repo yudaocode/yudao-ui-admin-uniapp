@@ -63,9 +63,7 @@ function handleForm() {
 
 /** 查看退货检验单详情 */
 function handleDetail(id: number) {
-  if (!hasAccessByCodes(['mes:qc-rqc:query'])) {
-    return
-  }
+  if (!hasAccessByCodes(['mes:qc-rqc:query'])) return
   uni.navigateTo({ url: `/pages-mes/qc/rqc/detail/index?id=${id}` })
 }
 

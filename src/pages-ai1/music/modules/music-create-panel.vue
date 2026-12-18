@@ -113,9 +113,7 @@ async function handleGenerateLyric() {
 /** 提交创作或续写 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   submitting.value = true
   try {
     const data = formData.value
@@ -173,9 +171,7 @@ function cancelExtend() {
 
 /** 选择本地音频：H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
 function handleChooseAudio() {
-  if (uploading.value) {
-    return
-  }
+  if (uploading.value) return
   if (!formData.value.modelId) {
     toast.warning('请先选择模型')
     return

@@ -176,9 +176,7 @@ function buildOptions(): AiVideoOptions {
 /** 提交：校验通过并提交成功时返回 true；loading 由父页面的生成按钮承接 */
 async function submit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return false
-  }
+  if (!valid) return false
   const data = formData.value
   await generateVideo({
     type: data.type,

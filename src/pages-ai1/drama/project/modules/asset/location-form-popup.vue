@@ -67,9 +67,7 @@ async function handleDeleteCandidate(index: number) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   saving.value = true
   try {
     const data: AiDramaLocationSaveReqVO = {

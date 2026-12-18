@@ -24,9 +24,7 @@ const pagedMembers = ref<GroupMember[]>([]) // 当前分段渲染成员
 const pagingRef = ref<ZPagingRef<GroupMember>>()
 
 const label = computed(() => {
-  if (props.message.receiptStatus === ImMessageReceiptStatus.DONE) {
-    return '全部已读'
-  }
+  if (props.message.receiptStatus === ImMessageReceiptStatus.DONE) return '全部已读'
   return props.message.readCount ? `${props.message.readCount} 人已读` : '未读'
 }) // 已读状态文案
 
@@ -47,9 +45,7 @@ const currentList = computed(() => tab.value === 0 ? readMembers.value : unreadM
 
 /** 成员分类变化时重置本地分页 */
 watch(currentList, () => {
-  if (!visible.value) {
-    return
-  }
+  if (!visible.value) return
   void resetLocalPaging()
 })
 
@@ -75,9 +71,7 @@ function open() {
 
 /** 加载已读用户编号 */
 async function loadReadUsers() {
-  if (!props.message.id || loading.value) {
-    return
-  }
+  if (!props.message.id || loading.value) return
   loading.value = true
   try {
     readUserIds.value = await getGroupReadUsers({

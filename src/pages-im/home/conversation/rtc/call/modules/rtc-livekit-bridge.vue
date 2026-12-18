@@ -71,9 +71,7 @@ export default {
 
     /** 让房间与目标状态一致 */
     reconcile() {
-      if (this.releaseTask) {
-        return
-      }
+      if (this.releaseTask) return
       const target = this.target
       if (this.room && (!target || target.token !== this.roomToken)) {
         this.releaseRoom()
@@ -85,9 +83,7 @@ export default {
         this.placeVideos(VIDEO_HOST_RETRY_FRAMES)
         return
       }
-      if (this.loadingToken) {
-        return
-      }
+      if (this.loadingToken) return
       if (target) {
         void this.connectRoom(target)
         return
@@ -125,19 +121,13 @@ export default {
       this.bindRoomEvents(room)
       try {
         await room.connect(target.livekitUrl, target.token)
-        if (this.room !== room) {
-          return
-        }
+        if (this.room !== room) return
         this.connected = true
         await room.localParticipant.setMicrophoneEnabled(this.target.micEnabled)
-        if (this.room !== room) {
-          return
-        }
+        if (this.room !== room) return
         if (this.target.cameraEnabled) {
           await room.localParticipant.setCameraEnabled(true)
-          if (this.room !== room) {
-            return
-          }
+          if (this.room !== room) return
         }
         this.sendEvent({
           type: 'connected',
@@ -147,9 +137,7 @@ export default {
         this.syncMedia()
         this.reconcile()
       } catch (error) {
-        if (this.room !== room) {
-          return
-        }
+        if (this.room !== room) return
         this.clearRoom(room)
         this.target = undefined
         try {
@@ -169,9 +157,7 @@ export default {
       const { RoomEvent } = this.sdk
       const isCurrentRoom = () => this.room === room
       const syncMedia = () => { // LiveKit 在清空 publication.track、移除 publication 前同步派发退订等事件，待本轮变更完成后再按房间现状刷新
-        if (!isCurrentRoom()) {
-          return
-        }
+        if (!isCurrentRoom()) return
         Promise.resolve().then(() => {
           if (isCurrentRoom()) {
             this.syncMedia()
@@ -215,9 +201,7 @@ export default {
           }
         })
         .on(RoomEvent.Disconnected, () => {
-          if (!isCurrentRoom() || !this.connected) {
-            return
-          }
+          if (!isCurrentRoom() || !this.connected) return
           this.clearRoom(room)
           this.target = undefined
           this.sendEvent({ type: 'disconnected' })
@@ -265,9 +249,7 @@ export default {
     /** 串行同步麦克风、摄像头到目标状态 */
     applyDevices() {
       const room = this.room
-      if (!room || !this.connected) {
-        return
-      }
+      if (!room || !this.connected) return
       this.deviceTask = (this.deviceTask || Promise.resolve())
         .then(() => this.syncDevice(room, 'mic'))
         .then(() => this.syncDevice(room, 'camera'))
@@ -275,15 +257,11 @@ export default {
 
     /** 同步单个本地设备 */
     async syncDevice(room, device) {
-      if (this.room !== room || !this.target) {
-        return
-      }
+      if (this.room !== room || !this.target) return
       const participant = room.localParticipant
       const current = device === 'mic' ? participant.isMicrophoneEnabled : participant.isCameraEnabled
       const enabled = device === 'mic' ? this.target.micEnabled : this.target.cameraEnabled
-      if (current === enabled) {
-        return
-      }
+      if (current === enabled) return
       try {
         if (device === 'mic') {
           await participant.setMicrophoneEnabled(enabled)
@@ -322,9 +300,7 @@ export default {
     /** 按房间现状重建视图层媒体元素，并回传参与者媒体状态 */
     syncMedia() {
       const room = this.room
-      if (!room || !this.connected) {
-        return
-      }
+      if (!room || !this.connected) return
       const { Track } = this.sdk
       const videoTracks = new Map()
       const audioTracks = new Map()
@@ -334,9 +310,7 @@ export default {
       roomParticipants.forEach((participant) => {
         const userId = parseId(participant.identity)
         const publications = Array.from(participant.trackPublications.values())
-        if (!userId || !publications.some(item => item.track)) {
-          return
-        }
+        if (!userId || !publications.some(item => item.track)) return
         const isLocal = participant === localParticipant
         const videoTrack = this.pickVideoTrack(participant)
         if (videoTrack) {
@@ -404,9 +378,7 @@ export default {
 
     /** 自动播放受限时，等待用户下一次轻触恢复远端音频 */
     waitAudioUnlock(room) {
-      if (this.unlockAudio) {
-        return
-      }
+      if (this.unlockAudio) return
       const unlock = () => {
         document.removeEventListener('touchend', unlock, true)
         this.unlockAudio = undefined

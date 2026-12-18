@@ -47,9 +47,7 @@ function handleBack() {
 
 /** 加载项目详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   project.value = await getProject(props.id)
   const index = tabs.findIndex(tab => tab.key === props.tabs)
   if (index >= 0) {

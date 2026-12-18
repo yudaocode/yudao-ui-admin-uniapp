@@ -112,9 +112,7 @@ async function loadRoles() {
 /** 提交表单：修改时带详情的 version，版本冲突由后端拒绝 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid || !domain.value) {
-    return
-  }
+  if (!valid || !domain.value) return
   formLoading.value = true
   try {
     const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED

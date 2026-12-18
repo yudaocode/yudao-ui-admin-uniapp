@@ -103,27 +103,21 @@ function open(id?: number) {
 
 /** 加载语音模型：只加载一次，默认选中第一个 */
 async function loadVoiceModels() {
-  if (voiceModelList.value.length) {
-    return
-  }
+  if (voiceModelList.value.length) return
   voiceModelList.value = await getSimpleModelList(AiModelTypeEnum.VOICE)
   generateForm.value.modelId ??= voiceModelList.value[0]?.id
 }
 
 /** 出图按钮文案 */
 function getGenerateText(appearance: AiDramaAppearanceRespVO) {
-  if (isAiDramaRunning(appearance.status)) {
-    return '生成中'
-  }
+  if (isAiDramaRunning(appearance.status)) return '生成中'
   return appearance.imageUrls?.length ? '重新出图' : '出图'
 }
 
 /** 保存角色：新增后弹窗不关闭，继续编辑形象、样音 */
 async function handleSave() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   saving.value = true
   try {
     const data = {

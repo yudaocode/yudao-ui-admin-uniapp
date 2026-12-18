@@ -154,9 +154,7 @@ export class ApiEncrypt {
    * @returns 加密后的数据
    */
   static encryptRequest(data: any): string {
-    if (!API_ENCRYPT_ENABLE) {
-      return data
-    }
+    if (!API_ENCRYPT_ENABLE) return data
 
     try {
       const jsonData = typeof data === 'string' ? data : JSON.stringify(data)
@@ -190,9 +188,7 @@ export class ApiEncrypt {
    * @returns 解密后的数据
    */
   static decryptResponse(encryptedData: string): any {
-    if (!API_ENCRYPT_ENABLE) {
-      return encryptedData
-    }
+    if (!API_ENCRYPT_ENABLE) return encryptedData
 
     try {
       let decryptedData: string | false = ''

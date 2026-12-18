@@ -73,9 +73,7 @@ function handleForm(item?: AiChannelRespVO) {
 
 /** 检测连接：飞书、钉钉、企业微信会往群里发一条测试消息，邮件只做 SMTP 连接与认证 */
 async function handleCheck(item: AiChannelRespVO) {
-  if (checkingId.value) {
-    return
-  }
+  if (checkingId.value) return
   checkingId.value = item.id
   try {
     const result = await checkChannelMy(item.id)

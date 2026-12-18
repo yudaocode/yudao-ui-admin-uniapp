@@ -51,17 +51,13 @@ function reload() {
 
 /** 打开库存选择 */
 function openStockPicker() {
-  if (!props.taskId) {
-    return
-  }
+  if (!props.taskId) return
   stockPickerRef.value?.open()
 }
 
 /** 确认库存选择 */
 async function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
-  if (submitting.value || !props.taskId || rows.length === 0) {
-    return
-  }
+  if (submitting.value || !props.taskId || rows.length === 0) return
   submitting.value = true
   try {
     for (const stock of rows) {
@@ -85,9 +81,7 @@ async function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
 
 /** 删除盘点行 */
 async function handleDeleteLine(item: MesWmStockTakingTaskLineRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   try {
     await dialog.confirm({
       title: '删除确认',

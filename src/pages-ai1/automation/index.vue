@@ -78,9 +78,7 @@ function handleLog(item: AiAutomationRespVO) {
 
 /** 执行一次：异步执行，打开执行日志查看结果 */
 async function handleExecute(item: AiAutomationRespVO) {
-  if (executingId.value === item.id) {
-    return
-  }
+  if (executingId.value === item.id) return
   try {
     await dialog.confirm({ title: '提示', msg: `确认要立即执行一次任务【${item.name}】吗？` })
   } catch {

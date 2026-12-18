@@ -80,9 +80,7 @@ async function loadOptions() {
 
 /** 加载库存调拨详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     toast.loading('加载中...')
     formData.value = await getStockMove(props.id)
@@ -96,9 +94,7 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || !itemEditorRef.value?.validate()) {
-    return
-  }
+  if (!valid || !itemEditorRef.value?.validate()) return
 
   refreshAmount()
   formLoading.value = true

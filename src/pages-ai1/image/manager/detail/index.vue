@@ -58,9 +58,7 @@ function handleOpen(id: number) {
 
 /** 公开 / 不公开 */
 async function handlePublicStatus() {
-  if (!detailData.value) {
-    return
-  }
+  if (!detailData.value) return
   const publicStatus = !detailData.value.publicStatus
   try {
     await dialog.confirm({

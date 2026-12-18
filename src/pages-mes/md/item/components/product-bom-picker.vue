@@ -27,9 +27,7 @@ const selectedBom = ref<MesMdProductBomRespVO>()
 
 /** 打开选择器 */
 async function open(selectedBomItemId?: number) {
-  if (!props.itemId) {
-    return
-  }
+  if (!props.itemId) return
   visible.value = true
   selectedBom.value = undefined
   loading.value = true
@@ -49,9 +47,7 @@ function handleCancel() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selectedBom.value) {
-    return
-  }
+  if (!selectedBom.value) return
   emit('confirm', selectedBom.value)
   visible.value = false
 }

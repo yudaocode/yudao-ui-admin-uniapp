@@ -23,9 +23,7 @@ async function queryList(pageNo: number, pageSize: number) {
 
 /** 打开作文详情 */
 function handleOpen(item: AiWriteRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   uni.navigateTo({ url: `/pages-ai1/write/detail/index?id=${item.id}` })
 }
 

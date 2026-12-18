@@ -86,15 +86,9 @@ const autoSave = useDramaAutoSave({
 const { enabled: autoSaveEnabled, paused: autoSavePaused } = autoSave
 const editingNode = computed(() => doc.value.nodes.find(item => item.id === editingId.value))
 const saveStatus = computed(() => {
-  if (saving.value) {
-    return '保存中…'
-  }
-  if (autoSavePaused.value && dirty.value) {
-    return '自动保存失败，已暂停，请检查后手动保存'
-  }
-  if (dirty.value) {
-    return '有未保存的修改'
-  }
+  if (saving.value) return '保存中…'
+  if (autoSavePaused.value && dirty.value) return '自动保存失败，已暂停，请检查后手动保存'
+  if (dirty.value) return '有未保存的修改'
   return revision.value ? `已保存 · 修订 ${revision.value}` : '尚未保存'
 })
 
@@ -102,9 +96,7 @@ const saveStatus = computed(() => {
 
 const running = computed(() => {
   const data = detail.value
-  if (!data) {
-    return false
-  }
+  if (!data) return false
   return isAiDramaRunning(data.project.composeStatus)
     || data.storyboards.some(item => isAiDramaRunning(item.videoStatus))
     || data.locations.some(item => isAiDramaRunning(item.status))
@@ -145,9 +137,7 @@ async function loadCanvas() {
   try {
     await waitSaved()
     const data = await getDramaCanvas<DramaCanvasDocument>(projectId)
-    if (current !== generation) {
-      return
-    }
+    if (current !== generation) return
     revision.value = data.revision
     doc.value = data.document || emptyDramaCanvas()
     savedJson.value = JSON.stringify(doc.value)
@@ -169,9 +159,7 @@ async function loadCanvas() {
 async function persist() {
   const current = generation
   await waitSaved()
-  if (current !== generation || loading.value || !loaded.value) {
-    return false
-  }
+  if (current !== generation || loading.value || !loaded.value) return false
   saving.value = true
   try {
     const json = JSON.stringify(doc.value)
@@ -212,9 +200,7 @@ async function confirmLeave() {
   if (loaded.value && dirty.value && autoSaveEnabled.value) {
     await autoSave.flush()
   }
-  if (!dirty.value) {
-    return true
-  }
+  if (!dirty.value) return true
   try {
     await dialog.confirm({ title: '提示', msg: '画布有未保存的修改，确认离开？' })
     return true
@@ -232,9 +218,7 @@ async function handleBack() {
 
 /** 返回分步：上一页是该项目的分步页时返回，否则（从空白画布新建进入）打开分步页 */
 async function handleBackToSteps() {
-  if (!(await confirmLeave())) {
-    return
-  }
+  if (!(await confirmLeave())) return
   const pages = getCurrentPages()
   const previous = pages[pages.length - 2] as any
   const previousRoute = String(previous?.route || previous?.$page?.route || '').replace(/^\//, '')
@@ -385,9 +369,7 @@ function handleAddInput(sourceId: string) {
 /** 创建下游节点并连线：放在上游节点右侧；不满足连线规则（例如声音只能关联角色图片）时撤销 */
 function handleAddDownstream(kind: DramaCanvasKind) {
   const source = doc.value.nodes.find(item => item.id === editingId.value)
-  if (!source) {
-    return
-  }
+  if (!source) return
   const node = addNode(kind, { x: source.position.x + 380, y: source.position.y })
   const issue = getDramaConnectionIssue(doc.value, source.id, node.id)
   if (issue) {
@@ -419,9 +401,7 @@ function handleClone(ids: string[]) {
 
 /** 移除节点：只移除画布中的，不删除已保存到项目的剧本、资产、分镜 */
 async function handleRemove(ids: string[]) {
-  if (!ids.length) {
-    return
-  }
+  if (!ids.length) return
   try {
     await dialog.confirm({ title: '提示', msg: `确认移除 ${ids.length} 个节点？已保存到项目的数据不会删除` })
   } catch {
@@ -449,9 +429,7 @@ const execution = useCanvasExecution({
 
 /** 执行节点：成功后保存画布（节点可能写入了业务编号、正文） */
 async function handleRun(action: () => Promise<boolean>, successText: string) {
-  if (!(await action())) {
-    return
-  }
+  if (!(await action())) return
   await persist()
   toast.success(successText)
 }
@@ -473,13 +451,9 @@ function handleOpenShot(storyboardId: number) {
 
 /** 打开 3D 导演：预演节点需已保存在画布中 */
 async function handleOpenDirector(id: string) {
-  if (dirty.value && !(await persist())) {
-    return
-  }
+  if (dirty.value && !(await persist())) return
   const node = doc.value.nodes.find(item => item.id === id)
-  if (!node) {
-    return
-  }
+  if (!node) return
   const query = [
     `projectId=${projectId}`,
     `nodeId=${encodeURIComponent(node.id)}`,
@@ -541,9 +515,7 @@ let shown = false // 从镜头页、3D 导演返回时刷新项目详情
 
 /** 系统返回（App 物理键、导航栏返回）：有未保存的修改时走同一个离开确认 */
 onBackPress((options) => {
-  if (options.from === 'navigateBack' || !dirty.value) {
-    return false
-  }
+  if (options.from === 'navigateBack' || !dirty.value) return false
   handleBack()
   return true
 })

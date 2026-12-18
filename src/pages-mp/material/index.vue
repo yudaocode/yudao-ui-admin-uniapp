@@ -39,12 +39,8 @@ const videoForm = reactive({
 }) // 视频上传信息
 const currentType = computed(() => typeList[tabIndex.value])
 const uploadButtonText = computed(() => {
-  if (currentType.value === 'image') {
-    return '上传图片'
-  }
-  if (currentType.value === 'voice') {
-    return '上传语音'
-  }
+  if (currentType.value === 'image') return '上传图片'
+  if (currentType.value === 'voice') return '上传语音'
   return '新建视频'
 })
 

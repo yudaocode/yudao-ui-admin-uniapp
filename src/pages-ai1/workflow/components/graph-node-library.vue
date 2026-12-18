@@ -35,12 +35,8 @@ const groups = computed(() => {
 
 /** 节点图标 */
 function getNodeIcon(type: string) {
-  if (type === AiWorkflowNodeTypeEnum.START) {
-    return 'play-circle'
-  }
-  if (type === AiWorkflowNodeTypeEnum.END) {
-    return 'check-circle'
-  }
+  if (type === AiWorkflowNodeTypeEnum.START) return 'play-circle'
+  if (type === AiWorkflowNodeTypeEnum.END) return 'check-circle'
   return 'apps'
 }
 

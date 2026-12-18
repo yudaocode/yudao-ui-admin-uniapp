@@ -83,9 +83,7 @@ function createGroupAndRecommend() {
 
 /** 向刚创建的群推荐名片 */
 function handleGroupCreated(group: { id: number, name?: string, avatar?: string }) {
-  if (!waitingCreatedGroup.value || !group.id) {
-    return
-  }
+  if (!waitingCreatedGroup.value || !group.id) return
   waitingCreatedGroup.value = false
   void handleConfirm([{
     clientConversationId: getClientConversationId(ImConversationType.GROUP, group.id),

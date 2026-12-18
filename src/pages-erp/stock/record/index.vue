@@ -31,12 +31,8 @@ function handleBack() {
 /** 获取数量颜色 */
 function getCountClass(value?: any) {
   const count = Number(value || 0)
-  if (count > 0) {
-    return 'text-[#16a34a]'
-  }
-  if (count < 0) {
-    return 'text-[#dc2626]'
-  }
+  if (count > 0) return 'text-[#16a34a]'
+  if (count < 0) return 'text-[#dc2626]'
   return 'text-[#333]'
 }
 

@@ -58,9 +58,7 @@ function scrollTo(letter: string) {
 /** 初始化 */
 onMounted(async () => {
   try {
-    if (!await useImRuntimeStore().ensure()) {
-      return
-    }
+    if (!await useImRuntimeStore().ensure()) return
     await friendStore.fetchFriendList()
   } catch (error) {
     console.warn('[IM friend list] 加载失败', error)

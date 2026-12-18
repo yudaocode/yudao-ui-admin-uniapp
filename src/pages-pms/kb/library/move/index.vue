@@ -57,9 +57,7 @@ const formData = reactive({
 
 const isFolder = computed(() => props.kind === 'folder') // 是否移动文件夹
 const targetOptions = computed<TargetOption[]>(() => {
-  if (!targetTree.value) {
-    return []
-  }
+  if (!targetTree.value) return []
   const root: TargetOption = {
     value: 'root',
     label: '知识库根目录',
@@ -136,13 +134,9 @@ function containsFolder(folder: PmsKnowledgeTreeFolderNodeRespVO, id: number): b
 /** 查找文件夹 */
 function findFolder(folders: PmsKnowledgeTreeFolderNodeRespVO[], id: number): PmsKnowledgeTreeFolderNodeRespVO | undefined {
   for (const folder of folders) {
-    if (folder.id === id) {
-      return folder
-    }
+    if (folder.id === id) return folder
     const child = findFolder(folder.children, id)
-    if (child) {
-      return child
-    }
+    if (child) return child
   }
   return undefined
 }
@@ -176,13 +170,9 @@ function isSourceDocumentOrDescendant(targetId: number) {
 /** 查找文档 */
 function findDocument(documents: PmsKnowledgeTreeDocumentNodeRespVO[], id: number): PmsKnowledgeTreeDocumentNodeRespVO | undefined {
   for (const document of documents) {
-    if (document.id === id) {
-      return document
-    }
+    if (document.id === id) return document
     const child = findDocument(document.children, id)
-    if (child) {
-      return child
-    }
+    if (child) return child
   }
   return undefined
 }
@@ -265,9 +255,7 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   let content: PmsKnowledgeFolderRespVO | PmsKnowledgeDocumentRespVO
   if (isFolder.value) {
     content = await getKnowledgeFolder(props.id)

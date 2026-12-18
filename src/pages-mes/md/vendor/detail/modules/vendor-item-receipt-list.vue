@@ -38,9 +38,7 @@ async function queryList(currentPageNo: number, currentPageSize: number) {
 
 /** 查看采购入库详情 */
 function handleDetail(item: MesWmItemReceiptLineRespVO) {
-  if (!item.receiptId) {
-    return
-  }
+  if (!item.receiptId) return
   uni.navigateTo({ url: `/pages-mes/wm/itemreceipt/detail/index?id=${item.receiptId}` })
 }
 

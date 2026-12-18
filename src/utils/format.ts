@@ -12,9 +12,7 @@ export function formatDisplayValue(value: unknown, fallback = ''): string {
 
 /** 格式化 JSON 展示；字符串若不是合法 JSON 则原样返回 */
 export function formatJson(value: unknown, fallback = '', space = 2): string {
-  if (value === undefined || value === null || value === '') {
-    return fallback
-  }
+  if (value === undefined || value === null || value === '') return fallback
   try {
     const jsonValue = typeof value === 'string' ? JSON.parse(value) : value
     return JSON.stringify(jsonValue, null, space)
@@ -68,23 +66,17 @@ function isUnsafeUrl(value: string) {
     .replace(/&colon;/gi, ':')
   // 浏览器解析协议时会忽略空白和控制字符
   const url = Array.from(decoded).filter(char => char.charCodeAt(0) > 32).join('').toLowerCase()
-  if (url.startsWith('javascript:') || url.startsWith('vbscript:')) {
-    return true
-  }
+  if (url.startsWith('javascript:') || url.startsWith('vbscript:')) return true
   return url.startsWith('data:') && !SAFE_DATA_URL_REGEX.test(url)
 }
 
 /** 清理单个属性：去掉事件属性、srcdoc 和危险地址 */
 function sanitizeAttr(attr: string, name: string, valuePart?: string) {
   const attrName = name.toLowerCase()
-  if (attrName.startsWith('on') || attrName === 'srcdoc') {
-    return ''
-  }
+  if (attrName.startsWith('on') || attrName === 'srcdoc') return ''
   if (valuePart && URL_ATTRS.has(attrName)) {
     const value = valuePart.replace(/^\s*=\s*/, '').replace(/^(["'])([\s\S]*)\1$/, '$2')
-    if (isUnsafeUrl(value)) {
-      return ''
-    }
+    if (isUnsafeUrl(value)) return ''
   }
   return attr
 }

@@ -131,9 +131,7 @@ async function ensureSelectedCouponTemplates() {
   const selectedIds = new Set<number>()
   rules.value.forEach(rule => rule.coupons.forEach(coupon => selectedIds.add(coupon.templateId)))
   const missing = Array.from(selectedIds).filter(id => !couponTemplateMap.value.has(id))
-  if (!missing.length) {
-    return
-  }
+  if (!missing.length) return
   const extra = await getCouponTemplateList(missing)
   extra.forEach((item) => {
     if (item.id != null) {

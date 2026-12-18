@@ -63,9 +63,7 @@ function handleForm() {
 
 /** 查看出货检验单详情 */
 function handleDetail(id: number) {
-  if (!hasAccessByCodes(['mes:qc-oqc:query'])) {
-    return
-  }
+  if (!hasAccessByCodes(['mes:qc-oqc:query'])) return
   uni.navigateTo({ url: `/pages-mes/qc/oqc/detail/index?id=${id}` })
 }
 

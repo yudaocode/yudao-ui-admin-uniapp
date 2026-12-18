@@ -55,9 +55,7 @@ function handleClose() {
 /** 提交复制 */
 async function handleConfirm() {
   const { valid } = await formRef.value.validate()
-  if (!valid || !props.source?.id) {
-    return
-  }
+  if (!valid || !props.source?.id) return
   loading.value = true
   try {
     await copyDocument({ id: props.source.id, ...formData.value })

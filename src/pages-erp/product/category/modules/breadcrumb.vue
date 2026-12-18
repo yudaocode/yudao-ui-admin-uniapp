@@ -46,9 +46,7 @@ function enter(item: BreadcrumbItem) {
 
 /** 返回上一层级 */
 function back() {
-  if (breadcrumbList.value.length === 0) {
-    return false
-  }
+  if (breadcrumbList.value.length === 0) return false
   breadcrumbList.value.pop()
   const lastItem = breadcrumbList.value[breadcrumbList.value.length - 1]
   emit('update:modelValue', lastItem?.id ?? 0)

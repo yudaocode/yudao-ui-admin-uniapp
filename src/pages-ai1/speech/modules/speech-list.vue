@@ -53,9 +53,7 @@ function reload() {
 
 /** 获取播放器：首次播放时创建 */
 function ensureAudio() {
-  if (audio) {
-    return audio
-  }
+  if (audio) return audio
   audio = uni.createInnerAudioContext()
   audio.onPlay(() => (playing.value = true))
   audio.onPause(() => (playing.value = false))
@@ -70,9 +68,7 @@ function ensureAudio() {
 
 /** 播放、暂停 */
 function handlePlay(item: AiSpeechRespVO) {
-  if (!canPlaySpeech(item)) {
-    return
-  }
+  if (!canPlaySpeech(item)) return
   const player = ensureAudio()
   if (currentId.value === item.id) {
     if (playing.value) {
@@ -114,9 +110,7 @@ async function handleDelete(item: AiSpeechRespVO) {
 
 /** 轮询：逐条查询生成中的语音，后端会同步一次结果 */
 async function poll() {
-  if (polling || !hasRunning.value) {
-    return
-  }
+  if (polling || !hasRunning.value) return
   polling = true
   try {
     for (const running of list.value.filter(item => isSpeechRunning(item))) {

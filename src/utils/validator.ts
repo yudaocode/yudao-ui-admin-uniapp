@@ -24,9 +24,7 @@ export function isBlank(value?: null | string): boolean {
  * @returns 是否为手机号码（中国）
  */
 export function isMobile(value?: null | string): boolean {
-  if (!value) {
-    return false
-  }
+  if (!value) return false
   return MOBILE_REGEX.test(value)
 }
 
@@ -37,9 +35,7 @@ export function isMobile(value?: null | string): boolean {
  * @returns 是否为邮箱
  */
 export function isEmail(value?: null | string): boolean {
-  if (!value) {
-    return false
-  }
+  if (!value) return false
   return EMAIL_REGEX.test(value)
 }
 
@@ -50,9 +46,7 @@ export function isEmail(value?: null | string): boolean {
  * @returns 是否为 IP 地址
  */
 export function isIp(value?: null | string): boolean {
-  if (!value) {
-    return false
-  }
+  if (!value) return false
   return IP_REGEX.test(value)
 }
 

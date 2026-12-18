@@ -86,9 +86,7 @@ async function handleDelete() {
 async function handlePublicStatus() {
   const id = parseId(props.id)
   if (!id) return
-  if (!detailData.value) {
-    return
-  }
+  if (!detailData.value) return
   const publicStatus = !detailData.value.publicStatus
   try {
     await dialog.confirm({

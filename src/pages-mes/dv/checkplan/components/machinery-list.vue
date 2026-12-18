@@ -41,9 +41,7 @@ const formSchema = createFormSchema({
 })
 const existingMachineryIds = computed(() => list.value.map(item => item.machineryId))
 const selectedMachineryText = computed(() => {
-  if (!selectedMachinery.value) {
-    return ''
-  }
+  if (!selectedMachinery.value) return ''
   return `${selectedMachinery.value.code || ''} ${selectedMachinery.value.name || ''}`.trim()
 })
 
@@ -85,12 +83,8 @@ function handleMachineryConfirm(item: MesDvMachineryRespVO) {
 /** 提交添加设备 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.planId || !formData.value.machineryId) {
-    return
-  }
+  if (!valid) return
+  if (!props.planId || !formData.value.machineryId) return
   formLoading.value = true
   try {
     await createCheckPlanMachinery({
@@ -108,9 +102,7 @@ async function handleSubmit() {
 
 /** 删除设备 */
 async function handleDelete(item: MesDvCheckPlanMachineryRespVO) {
-  if (deletingId.value) {
-    return
-  }
+  if (deletingId.value) return
   try {
     await dialog.confirm({
       title: '提示',

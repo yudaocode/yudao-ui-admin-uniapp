@@ -45,9 +45,7 @@ function buildPreviewBits(content: string, count: number) {
 
 /** 复制条码内容 */
 async function handleCopy() {
-  if (!props.content) {
-    return
-  }
+  if (!props.content) return
   await uni.setClipboardData({ data: props.content })
   toast.success('已复制条码内容')
 }
@@ -79,9 +77,7 @@ function buildQrSvg(content: string, dots: boolean[]) {
   const size = 11 * cell
   const rects = dots
     .map((dot, index) => {
-      if (!dot) {
-        return ''
-      }
+      if (!dot) return ''
       const x = (index % 11) * cell
       const y = Math.floor(index / 11) * cell
       return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="2" />`

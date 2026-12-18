@@ -128,9 +128,7 @@ function openForm(item?: PictureItem) {
 /** 提交表单 */
 async function submitForm() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   const isCreate = !formData.value.id
   const actionName = isCreate ? '新增' : '修改'
   try {
@@ -165,9 +163,7 @@ async function submitForm() {
 
 /** 删除图片资料 */
 async function handleDelete(item: PictureItem) {
-  if (!item.id || deletingId.value !== undefined) {
-    return
-  }
+  if (!item.id || deletingId.value !== undefined) return
   try {
     await dialog.confirm({
       title: '提示',

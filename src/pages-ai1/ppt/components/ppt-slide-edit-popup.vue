@@ -42,9 +42,7 @@ function close() {
 
 /** 重新生成：异步重绘，任务回到生成中 */
 async function handleRedraw() {
-  if (!props.ppt || !props.slide) {
-    return
-  }
+  if (!props.ppt || !props.slide) return
   const text = prompt.value.trim()
   if (!text) {
     toast.warning('请输入生图提示词')
@@ -62,9 +60,7 @@ async function handleRedraw() {
 
 /** 切换历史版本：立即设为当前，不重新生成 */
 async function handleSwitchImage(image: SlideImageVersion) {
-  if (!props.ppt || !props.slide || image.url === props.slide.imageUrl) {
-    return
-  }
+  if (!props.ppt || !props.slide || image.url === props.slide.imageUrl) return
   if (isRunning.value) {
     toast.warning('任务生成中，请稍后再切换')
     return

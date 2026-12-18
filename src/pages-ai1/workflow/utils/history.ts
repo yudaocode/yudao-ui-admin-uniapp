@@ -21,13 +21,9 @@ export function useWorkflowHistory(options: WorkflowHistoryOptions) {
 
   /** 记录一步：图与基准不同时，把基准压入撤销栈，并清空重做栈 */
   function record() {
-    if (!ready || restoring) {
-      return
-    }
+    if (!ready || restoring) return
     const next = options.snapshot()
-    if (next === current) {
-      return
-    }
+    if (next === current) return
     undoStack.value.push(current)
     if (undoStack.value.length > limit) {
       undoStack.value.shift()
@@ -51,9 +47,7 @@ export function useWorkflowHistory(options: WorkflowHistoryOptions) {
   function undo() {
     record()
     const snapshot = undoStack.value.pop()
-    if (snapshot === undefined) {
-      return
-    }
+    if (snapshot === undefined) return
     redoStack.value.push(current)
     apply(snapshot)
   }
@@ -61,9 +55,7 @@ export function useWorkflowHistory(options: WorkflowHistoryOptions) {
   /** 重做 */
   function redo() {
     const snapshot = redoStack.value.pop()
-    if (snapshot === undefined) {
-      return
-    }
+    if (snapshot === undefined) return
     undoStack.value.push(current)
     apply(snapshot)
   }

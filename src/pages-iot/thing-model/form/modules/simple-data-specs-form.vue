@@ -52,9 +52,7 @@ watch(
 
 /** 同步单位名称 */
 function syncUnitName(unit = targetData.value.dataSpecs?.unit) {
-  if (!isNumber.value || !targetData.value.dataSpecs) {
-    return
-  }
+  if (!isNumber.value || !targetData.value.dataSpecs) return
   targetData.value.dataSpecs.unitName = unitOptions.find(item => String(item.value) === String(unit))?.label || ''
 }
 

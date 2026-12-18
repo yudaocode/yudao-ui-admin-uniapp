@@ -52,9 +52,7 @@ const placeholder = computed(() => {
 
 /** 搜索按钮操作：校验时间范围完整且开始不晚于结束 */
 function handleSearch() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   const beginTime = formatDateRange(formData.beginTime)
   if (!beginTime) {
     toast.warning('请选择时间范围')
@@ -75,9 +73,7 @@ function handleSearch() {
 
 /** 重置按钮操作：清空筛选，时间范围回到默认近 7 天 */
 function handleReset() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   formData.beginTime = [props.defaultBeginTime[0], props.defaultBeginTime[1]]
   formData.agentId = undefined
   formData.modelId = undefined

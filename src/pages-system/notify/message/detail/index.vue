@@ -47,9 +47,7 @@ async function getDetail() {
 
 /** 格式化模版参数 */
 function formatTemplateParams(params: any) {
-  if (!params) {
-    return ''
-  }
+  if (!params) return ''
   try {
     return typeof params === 'string' ? params : JSON.stringify(params)
   } catch {

@@ -46,15 +46,9 @@ const formSchema = createFormSchema({
   userAccount: [{ required: true, message: '收款账号不能为空' }],
 })
 const accountPlaceholder = computed(() => {
-  if (formData.value.type === 1) {
-    return '请输入支付宝账号'
-  }
-  if (formData.value.type === 2) {
-    return '请输入微信 openid'
-  }
-  if (formData.value.type === 3) {
-    return '请输入钱包编号'
-  }
+  if (formData.value.type === 1) return '请输入支付宝账号'
+  if (formData.value.type === 2) return '请输入微信 openid'
+  if (formData.value.type === 3) return '请输入钱包编号'
   return '请输入收款人账号'
 }) // 收款账号的输入提示，随提现类型变化
 
@@ -80,46 +74,26 @@ function handleRefresh() {
 
 /** 提现类型展示 */
 function getWithdrawTypeText(type?: number) {
-  if (type === 1) {
-    return '支付宝'
-  }
-  if (type === 2) {
-    return '微信余额'
-  }
-  if (type === 3) {
-    return '钱包'
-  }
+  if (type === 1) return '支付宝'
+  if (type === 2) return '微信余额'
+  if (type === 3) return '钱包'
   return ''
 }
 
 /** 提现状态展示 */
 function getStatusText(item: PayDemoWithdrawRespVO) {
-  if (item.status === 0 && !item.payTransferId) {
-    return '等待转账'
-  }
-  if (item.status === 0 && item.payTransferId) {
-    return '转账中'
-  }
-  if (item.status === 10) {
-    return '转账成功'
-  }
-  if (item.status === 20) {
-    return '转账失败'
-  }
+  if (item.status === 0 && !item.payTransferId) return '等待转账'
+  if (item.status === 0 && item.payTransferId) return '转账中'
+  if (item.status === 10) return '转账成功'
+  if (item.status === 20) return '转账失败'
   return ''
 }
 
 /** 提现状态标签 */
 function getStatusTagType(item: PayDemoWithdrawRespVO) {
-  if (item.status === 10) {
-    return 'success'
-  }
-  if (item.status === 20) {
-    return 'danger'
-  }
-  if (item.status === 0 && item.payTransferId) {
-    return 'default'
-  }
+  if (item.status === 10) return 'success'
+  if (item.status === 20) return 'danger'
+  if (item.status === 0 && item.payTransferId) return 'default'
   return 'warning'
 }
 
@@ -168,9 +142,7 @@ async function handleSubmit() {
 
 /** 发起示例提现单转账 */
 async function handleTransfer(item: PayDemoWithdrawRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   try {
     await dialog.confirm({
       title: '提示',

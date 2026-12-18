@@ -33,9 +33,7 @@ const activeTrendIndex = computed(() => {
     return selectedTrendIndex.value
   }
   for (let i = trends.value.length - 1; i >= 0; i--) {
-    if (trends.value[i].messageCount > 0) {
-      return i
-    }
+    if (trends.value[i].messageCount > 0) return i
   }
   return Math.max(0, trends.value.length - 1)
 }) // 当前高亮的趋势点下标，默认取最后一个有消息的日期或今天
@@ -76,9 +74,7 @@ const usageMetrics = computed(() => {
 const agentShares = computed(() => {
   const agents = usage.value?.agents || []
   const total = agents.reduce((sum, item) => sum + item.messageCount, 0)
-  if (total <= 0) {
-    return []
-  }
+  if (total <= 0) return []
   const top = agents.slice(0, SHARE_TOP_SIZE).map(item => ({
     key: String(item.agentId),
     name: formatHomeAgentName(item.agentId, item.agentName),
@@ -107,26 +103,20 @@ const shareTotal = computed(() => agentShares.value.reduce((sum, item) => sum + 
 
 /** 计算趋势柱高度百分比 */
 function getTrendBarHeight(value: number) {
-  if (maxTrendMessages.value <= 0 || value <= 0) {
-    return '6%'
-  }
+  if (maxTrendMessages.value <= 0 || value <= 0) return '6%'
   return `${Math.max(10, Math.round((value / maxTrendMessages.value) * 100))}%`
 }
 
 /** 格式化趋势横轴日期文案：今天显示「今天」，其余显示 MM-DD */
 function formatTrendAxisLabel(time?: string) {
-  if (!time) {
-    return ''
-  }
+  if (!time) return ''
   const today = dayjs().format('YYYY-MM-DD')
   return time === today ? '今天' : time.slice(5)
 }
 
 /** 切换统计天数：加载期间禁用切换，保持单次互斥请求 */
 function handleChangeDays(days: number) {
-  if (usageLoading.value || usageDays.value === days) {
-    return
-  }
+  if (usageLoading.value || usageDays.value === days) return
   usageDays.value = days
   selectedTrendIndex.value = undefined
   getUsage()
@@ -139,9 +129,7 @@ function handleOpenUsage() {
 
 /** 加载使用概览 */
 async function getUsage() {
-  if (usageLoading.value) {
-    return
-  }
+  if (usageLoading.value) return
   usageLoading.value = true
   try {
     usage.value = await getUsageMy(usageDays.value)

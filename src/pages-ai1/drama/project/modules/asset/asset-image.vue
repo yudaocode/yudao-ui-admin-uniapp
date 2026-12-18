@@ -13,9 +13,7 @@ const props = withDefaults(defineProps<{
 
 /** 预览图片 */
 function handlePreview() {
-  if (!props.url) {
-    return
-  }
+  if (!props.url) return
   uni.previewImage({
     urls: props.previewUrls?.length ? props.previewUrls : [props.url],
     current: props.url,

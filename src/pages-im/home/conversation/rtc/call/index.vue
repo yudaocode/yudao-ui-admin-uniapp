@@ -18,9 +18,7 @@ const RTC_FALLBACK_URL = '/pages-im/home/conversation/index' // 通话页兜底�
 
 /** 通话结束后离开页面 */
 function handleEnded() {
-  if (leaving) {
-    return
-  }
+  if (leaving) return
   leaving = true
   const pages = getCurrentPages()
   const previousPage = pages[pages.length - 2]

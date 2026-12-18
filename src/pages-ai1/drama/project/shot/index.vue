@@ -77,9 +77,7 @@ const dirty = computed(() => !!loadedSnapshot.value && JSON.stringify(formData.v
 const effectiveVideoModelId = computed(() => formData.value.videoModelId ?? videoModelId.value) // 生成视频使用的模型：镜头指定的，否则默认
 const modelText = computed(() => {
   const item = storyboard.value
-  if (!item?.videoModelId) {
-    return ''
-  }
+  if (!item?.videoModelId) return ''
   const name = videoModels.value.find(model => model.id === item.videoModelId)?.name || item.videoModel || `#${item.videoModelId}`
   return item.videoResolution ? `${name} · ${item.videoResolution}` : name
 }) // 本镜固定使用的视频模型：名称取模型列表，已删除时取快照
@@ -147,13 +145,9 @@ watch(polling, (value) => {
 /** 切换镜头：有未保存的修改时需确认 */
 async function handleSwitch(offset: number) {
   // 保存、生成请求未返回时不能切镜：回包按发起的镜头与表单处理
-  if (saving.value || generating.value) {
-    return
-  }
+  if (saving.value || generating.value) return
   const target = detail.value?.storyboards[shotIndex.value + offset]
-  if (!target) {
-    return
-  }
+  if (!target) return
   if (dirty.value) {
     try {
       await dialog.confirm({ title: '提示', msg: '有未保存的修改，切换镜头将丢弃，是否继续？' })
@@ -161,9 +155,7 @@ async function handleSwitch(offset: number) {
       return
     }
   }
-  if (saving.value || generating.value) {
-    return
-  }
+  if (saving.value || generating.value) return
   shotId.value = target.id
   syncForm()
 }

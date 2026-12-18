@@ -98,9 +98,7 @@ function handleProductTotalsChange(totalProductPrice: number, totalPrice: number
 
 /** 应用页面预填参数 */
 function applyQueryDefaults() {
-  if (props.id) {
-    return
-  }
+  if (props.id) return
   const query = currRoute().query
   if (query.customerId) {
     formData.value.customerId = parseId(query.customerId)

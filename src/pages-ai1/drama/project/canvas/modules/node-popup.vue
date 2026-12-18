@@ -227,9 +227,7 @@ const errorMessage = computed(() => {
 }) // 失败原因：仅关联的任务为已失败时展示
 
 function handleSelectImage(index: number) {
-  if (props.busy || index === selectedIndex.value) {
-    return
-  }
+  if (props.busy || index === selectedIndex.value) return
   emit('select-image', index)
 }
 

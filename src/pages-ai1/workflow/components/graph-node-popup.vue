@@ -71,9 +71,7 @@ function handleStructuredEnabled(value: boolean | string | number) {
 
 /** 添加意图 */
 function handleAddIntent() {
-  if (!props.node || intents.value.length >= WORKFLOW_INTENT_MAX_COUNT) {
-    return
-  }
+  if (!props.node || intents.value.length >= WORKFLOW_INTENT_MAX_COUNT) return
   editor?.addItem(props.node.id, 'intents', { id: nextWorkflowIntentId(intents.value), name: '', description: '' })
 }
 
@@ -102,9 +100,7 @@ function pickConfigRef(key: string) {
 /** 为配置列表项的值插入引用：结束节点输出 outputs、MCP/工具入参 arguments */
 function pickItemRef(key: string, index: number) {
   const nodeId = props.node?.id
-  if (!nodeId) {
-    return
-  }
+  if (!nodeId) return
   openRefPicker(() => config.value[key]?.[index]?.value, value => editor?.setItem(nodeId, key, index, 'value', value))
 }
 
@@ -121,9 +117,7 @@ function syncConfigText() {
 
 /** 应用配置 JSON：必须是对象，整体替换 data.config */
 function handleApplyConfig() {
-  if (!props.node) {
-    return
-  }
+  if (!props.node) return
   let value: unknown
   try {
     value = JSON.parse(configText.value || '{}')

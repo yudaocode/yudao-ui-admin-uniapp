@@ -94,9 +94,7 @@ watch(() => visible.value && list.value.some(item => isAiMusicRunning(item.statu
 /** 生成音乐 */
 async function handleGenerate() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   generating.value = true
   try {
     await generateMusic({

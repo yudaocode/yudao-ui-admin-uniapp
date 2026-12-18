@@ -57,9 +57,7 @@ async function loadProviders() {
 
 /** 切换供应商 */
 function handleProviderSelect(item: AiModelProviderRespVO) {
-  if (item.id === selectedProvider.value?.id) {
-    return
-  }
+  if (item.id === selectedProvider.value?.id) return
   selectedProvider.value = item
   handleRefresh()
 }

@@ -76,9 +76,7 @@ function isSelected(item: MemberUserRespVO) {
 
 /** 切换选择状态 */
 function toggleSelect(item: MemberUserRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   const id = item.id
   if (selectedIds.value.includes(id)) {
     selectedIds.value = selectedIds.value.filter(selectedId => selectedId !== id)

@@ -27,9 +27,7 @@ const toast = useToast()
 
 /** 复制文本 */
 function copy(text?: string) {
-  if (!text) {
-    return
-  }
+  if (!text) return
   uni.setClipboardData({
     data: text,
     success: () => toast.success('复制成功'),

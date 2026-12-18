@@ -58,9 +58,7 @@ function canPlay(item: AiMusicRespVO) {
 
 /** 播放：播放列表为当前列表中可播放的作品 */
 function handlePlay(item: AiMusicRespVO) {
-  if (!canPlay(item)) {
-    return
-  }
+  if (!canPlay(item)) return
   emit('play', item, list.value.filter(canPlay))
 }
 
@@ -96,9 +94,7 @@ function getDescription(item: AiMusicRespVO) {
 
 /** 轮询未结束的作品：逐条刷新详情，避免重载分页打断滚动位置 */
 async function pollRunning() {
-  if (props.square || polling || runningList.value.length === 0) {
-    return
-  }
+  if (props.square || polling || runningList.value.length === 0) return
   polling = true
   try {
     await Promise.all(runningList.value.map(async (item) => {

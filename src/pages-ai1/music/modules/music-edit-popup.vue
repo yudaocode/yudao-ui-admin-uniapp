@@ -36,9 +36,7 @@ function open(music: AiMusicRespVO) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     await updateMyMusic({

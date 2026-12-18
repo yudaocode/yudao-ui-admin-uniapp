@@ -54,9 +54,7 @@ export function useMessageContentActions(options: {
 
   /** 打开消息发送人资料 */
   async function handleAvatarClick(userId: number) {
-    if (!userId || userId === IM_AT_ALL_USER_ID) {
-      return
-    }
+    if (!userId || userId === IM_AT_ALL_USER_ID) return
     const group = options.conversationType.value === ImConversationType.GROUP
       ? groupStore.getGroup(options.targetId.value)
       : undefined

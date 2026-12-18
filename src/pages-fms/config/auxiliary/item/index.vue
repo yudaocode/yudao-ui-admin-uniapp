@@ -45,9 +45,7 @@ function handleBack() {
 /** 加载当前类别信息（辅助核算类别无 /get 接口，从账套级列表中查找） */
 async function loadAuxiliaryType() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !props.auxiliaryTypeId) {
-    return
-  }
+  if (!accountSetId || !props.auxiliaryTypeId) return
   const typeList = await getAuxiliaryTypeList(accountSetId)
   auxiliaryType.value = typeList.find(item => item.id === parseId(props.auxiliaryTypeId))
 }

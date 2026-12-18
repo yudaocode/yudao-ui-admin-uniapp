@@ -106,18 +106,14 @@ function handleContentLibraryChange(_item?: PmsKnowledgeLibraryRespVO) {
 
 /** 查看本次删除对象的级联内容 */
 async function handleDetail(item: PmsKnowledgeRecycleRespVO) {
-  if (activeTab.value === 'library') {
-    return
-  }
+  if (activeTab.value === 'library') return
   detail.value = await getKnowledgeContentRecycleDetail(item.id)
   detailVisible.value = true
 }
 
 /** 预览回收站内容 */
 async function handlePreview(entityId: number) {
-  if (!detail.value) {
-    return
-  }
+  if (!detail.value) return
   preview.value = await getKnowledgeContentRecyclePreview(detail.value.root.id, entityId)
   previewVisible.value = true
 }

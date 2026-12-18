@@ -23,9 +23,7 @@ function open(options: GroupCardPreviewOptions) {
 
 /** 申请加入群聊 */
 async function handleApply() {
-  if (!card.value) {
-    return
-  }
+  if (!card.value) return
   visible.value = false
   let value: string | number | undefined
   try {

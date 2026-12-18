@@ -108,9 +108,7 @@ function hasPendingInspectPreset() {
 
 /** 应用待检任务预填 */
 function applyPendingInspectPreset() {
-  if (props.id || !hasPendingInspectPreset()) {
-    return
-  }
+  if (props.id || !hasPendingInspectPreset()) return
   const sourceDocCode = decodeUrlText(props.sourceDocCode)
   formData.value.name = sourceDocCode ? `${sourceDocCode} 来料检验单` : formData.value.name
   formData.value.sourceDocType = toFiniteNumber(props.sourceDocType)
@@ -145,9 +143,7 @@ function handleItemChange(item?: MesMdItemRespVO) {
 
 /** 生成检验单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
+  if (codeLoading.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.QC_IQC_CODE)
@@ -162,9 +158,7 @@ function validateQuantitySum() {
   const received = Number(formData.value.receivedQuantity)
   const qualified = Number(formData.value.qualifiedQuantity)
   const unqualified = Number(formData.value.unqualifiedQuantity)
-  if ([received, qualified, unqualified].some(Number.isNaN)) {
-    return true
-  }
+  if ([received, qualified, unqualified].some(Number.isNaN)) return true
   return Math.abs(qualified + unqualified - received) < 0.000001 || '合格数量与不合格数量之和必须等于接收数量'
 }
 

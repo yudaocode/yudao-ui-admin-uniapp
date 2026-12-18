@@ -26,9 +26,7 @@ const AXIS_LABELS = ['X', 'Y', 'Z']
 /** 修改一个分量：空值不提交 */
 function handleChange(axis: 0 | 1 | 2, next: number | string) {
   const number = Number(next)
-  if (next === '' || !Number.isFinite(number)) {
-    return
-  }
+  if (next === '' || !Number.isFinite(number)) return
   const value = [...props.value] as Vec3
   value[axis] = number
   emit('change', value)

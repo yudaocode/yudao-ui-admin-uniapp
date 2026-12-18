@@ -82,23 +82,15 @@ function reloadList() {
 
 /** 获取刷新事件 */
 function getReloadEvent() {
-  if (props.qcType === MesQcTypeEnum.IQC) {
-    return 'mes:qc:iqc:reload'
-  }
-  if (props.qcType === MesQcTypeEnum.IPQC) {
-    return 'mes:qc:ipqc:reload'
-  }
-  if (props.qcType === MesQcTypeEnum.OQC) {
-    return 'mes:qc:oqc:reload'
-  }
+  if (props.qcType === MesQcTypeEnum.IQC) return 'mes:qc:iqc:reload'
+  if (props.qcType === MesQcTypeEnum.IPQC) return 'mes:qc:ipqc:reload'
+  if (props.qcType === MesQcTypeEnum.OQC) return 'mes:qc:oqc:reload'
   return 'mes:qc:rqc:reload'
 }
 
 /** 打开检测值明细 */
 async function openDetail(item: MesQcIndicatorResultRespVO) {
-  if (!props.qcId) {
-    return
-  }
+  if (!props.qcId) return
   currentResult.value = item
   detailVisible.value = true
   detailLoading.value = true
@@ -179,9 +171,7 @@ function buildSubmitItem(item: QcIndicatorResultFormItem): QcIndicatorResultDeta
 /** 提交检测结果 */
 async function handleSubmitResult() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   const qcId = props.qcId
   if (!qcId) {
     toast.warning('请先保存质检单')

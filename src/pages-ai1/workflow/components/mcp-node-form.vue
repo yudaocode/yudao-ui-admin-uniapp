@@ -53,9 +53,7 @@ function setConfig(key: string, value: unknown) {
 
 /** 切换 MCP 服务：清空工具与入参 */
 function handleMcpChange(value?: number) {
-  if (value === config.value.mcpId) {
-    return
-  }
+  if (value === config.value.mcpId) return
   setConfig('mcpId', value)
   setConfig('toolName', undefined)
   setConfig('arguments', [])
@@ -63,9 +61,7 @@ function handleMcpChange(value?: number) {
 
 /** 切换工具：按入参结构重建入参，保留同名入参已填写的值 */
 function handleToolChange(value?: string) {
-  if (value === config.value.toolName) {
-    return
-  }
+  if (value === config.value.toolName) return
   const current: WorkflowNameValue[] = Array.isArray(config.value.arguments) ? config.value.arguments : []
   const schema = tools.value.find(tool => tool.name === value)?.inputSchema
   setConfig('toolName', value)

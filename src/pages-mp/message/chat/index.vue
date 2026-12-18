@@ -82,12 +82,8 @@ const sendTypeLabel = computed(() => sendTypeOptions.find(item => item.value ===
 const canPickMaterial = computed(() => ['image', 'voice', 'video', 'news', 'music'].includes(sendForm.type))
 const canUpload = computed(() => ['image', 'voice', 'video', 'music'].includes(sendForm.type))
 const materialPickerType = computed<'image' | 'voice' | 'video' | 'news'>(() => {
-  if (sendForm.type === 'news') {
-    return 'news'
-  }
-  if (sendForm.type === 'voice') {
-    return 'voice'
-  }
+  if (sendForm.type === 'news') return 'news'
+  if (sendForm.type === 'voice') return 'voice'
   if (sendForm.type === 'video') {
     return 'video'
   }

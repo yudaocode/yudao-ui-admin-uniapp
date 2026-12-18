@@ -74,9 +74,7 @@ function resetList() {
 
 /** 加载下一页检测指标项 */
 async function loadNextPage() {
-  if (!props.templateId) {
-    return
-  }
+  if (!props.templateId) return
   const nextPageNo = pageNo.value + 1
   loading.value = true
   loadFailed.value = false
@@ -137,9 +135,7 @@ function handleIndicatorConfirm(item: MesQcIndicatorRespVO) {
 
 /** 选择计量单位 */
 function handleUnitConfirm(item: MesMdUnitMeasureRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   selectedUnit.value = item
   formData.value.unitMeasureId = item.id
   formData.value.unitMeasureName = item.name
@@ -156,9 +152,7 @@ function buildSubmitData(): MesQcTemplateIndicatorSaveReqVO {
 /** 提交检测指标项 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     const data = buildSubmitData()

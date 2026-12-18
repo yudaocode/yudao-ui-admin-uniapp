@@ -42,15 +42,9 @@ const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
 const currentMode = ref<string>()
 const title = computed(() => {
-  if (currentMode.value === 'confirm') {
-    return '到货确认'
-  }
-  if (currentMode.value === 'stock') {
-    return '执行上架'
-  }
-  if (currentMode.value === 'finish') {
-    return '执行转移'
-  }
+  if (currentMode.value === 'confirm') return '到货确认'
+  if (currentMode.value === 'stock') return '执行上架'
+  if (currentMode.value === 'finish') return '执行转移'
   return formData.value.id ? '编辑库存调拨' : '新增库存调拨'
 })
 const formLoading = ref(false)
@@ -99,25 +93,19 @@ function handleBack() {
 
 /** 加载库存调拨详情 */
 async function getDetail() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   formData.value = await getTransfer(formData.value.id)
 }
 
 /** 打开转移日期选择 */
 function openTransferDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
+  if (isHeaderReadonly.value) return
   pickerVisible.value.transferDate = true
 }
 
 /** 生成转移单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
+  if (codeLoading.value || isHeaderReadonly.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.TRANSFER_CODE)
@@ -129,9 +117,7 @@ async function handleGenerateCode() {
 /** 清理配送互斥字段 */
 function normalizeDeliveryFields() {
   formData.value.deliveryFlag = isOuterType.value ? !!formData.value.deliveryFlag : false
-  if (formData.value.deliveryFlag) {
-    return
-  }
+  if (formData.value.deliveryFlag) return
   formData.value.recipientName = undefined
   formData.value.recipientTelephone = undefined
   formData.value.destinationAddress = undefined
@@ -143,9 +129,7 @@ function normalizeDeliveryFields() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {
@@ -171,12 +155,8 @@ async function handleSubmit() {
 async function handleSubmitTransfer() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.value.id) {
-    return
-  }
+  if (!valid) return
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -201,9 +181,7 @@ async function handleSubmitTransfer() {
 
 /** 到货确认 */
 async function handleConfirmTransfer() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -226,9 +204,7 @@ async function handleConfirmTransfer() {
 
 /** 执行上架 */
 async function handleStockTransfer() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -251,9 +227,7 @@ async function handleStockTransfer() {
 
 /** 执行转移 */
 async function handleFinishTransfer() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',

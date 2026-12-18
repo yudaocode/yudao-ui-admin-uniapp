@@ -50,9 +50,7 @@ let requestId = 0 // 请求序号：切换客户或合同后只采用最后一�
 async function loadOptions([customerId, contractId]: readonly [number | null | undefined, number | null | undefined]) {
   const currentRequestId = ++requestId
   options.value = []
-  if (!customerId || !contractId) {
-    return
-  }
+  if (!customerId || !contractId) return
   const list = await getSimpleReceivablePlanList(customerId, contractId)
   if (currentRequestId === requestId) {
     options.value = list.filter(item => item.id != null)

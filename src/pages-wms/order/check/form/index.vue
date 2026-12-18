@@ -88,9 +88,7 @@ function handleBack() {
 
 /** 加载盘库单详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const order = await getCheckOrder(props.id)
   formData.value = {
     ...order,
@@ -188,18 +186,14 @@ function handleDetailAdd() {
 
 /** 选择商品 SKU */
 async function handleSelectSku(skus: WmsItemSkuRespVO[]) {
-  if (!skus.length) {
-    return
-  }
+  if (!skus.length) return
   formLoading.value = true
   try {
     const warehouseInventoryMap = await getWarehouseInventoryMap()
     formData.value.details = formData.value.details || []
     const selectedSkuIds = new Set(getSelectedSkuIds())
     skus.forEach((sku) => {
-      if (!sku.id || selectedSkuIds.has(sku.id)) {
-        return
-      }
+      if (!sku.id || selectedSkuIds.has(sku.id)) return
       const inventory = warehouseInventoryMap.get(sku.id)
       formData.value.details!.push(
         inventory
@@ -242,9 +236,7 @@ function handleDetailRemove(index: number) {
 
 /** 仓库变化 */
 function handleWarehouseChange(warehouse?: WmsWarehouseRespVO) {
-  if (props.id) {
-    return
-  }
+  if (props.id) return
   formData.value.warehouseName = warehouse?.name
   formData.value.details = []
 }
@@ -262,9 +254,7 @@ function getDifferenceQuantity(detail: CheckOrderFormDetail) {
 /** 获取盈亏金额 */
 function getDifferencePrice(detail: CheckOrderFormDetail) {
   const price = toOptionalNumber(detail.price)
-  if (price === undefined) {
-    return undefined
-  }
+  if (price === undefined) return undefined
   return roundPrice(getDifferenceQuantity(detail) * price)
 }
 
@@ -322,9 +312,7 @@ async function handleSubmit() {
   }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || !validateDetails()) {
-    return
-  }
+  if (!valid || !validateDetails()) return
 
   formLoading.value = true
   try {

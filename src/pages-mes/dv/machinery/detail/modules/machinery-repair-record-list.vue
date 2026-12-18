@@ -37,9 +37,7 @@ async function queryList(currentPageNo: number, currentPageSize: number) {
 
 /** 查看维修记录详情 */
 function handleDetail(item: MesDvRepairRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   uni.navigateTo({ url: `/pages-mes/dv/repair/detail/index?id=${item.id}` })
 }
 

@@ -53,18 +53,10 @@ const routeMode = computed(() => String(props.mode || ''))
 const currentNoticeId = ref<number>()
 const currentMode = ref<string>()
 const title = computed(() => {
-  if (currentMode.value === 'stock') {
-    return '执行拣货'
-  }
-  if (currentMode.value === 'shipping') {
-    return '填写运单'
-  }
-  if (currentMode.value === 'finish') {
-    return '执行出库'
-  }
-  if (currentMode.value === 'cancel') {
-    return '取消销售出库'
-  }
+  if (currentMode.value === 'stock') return '执行拣货'
+  if (currentMode.value === 'shipping') return '填写运单'
+  if (currentMode.value === 'finish') return '执行出库'
+  if (currentMode.value === 'cancel') return '取消销售出库'
   return formData.value.id ? '编辑销售出库' : '新增销售出库'
 })
 const formLoading = ref(false)
@@ -92,9 +84,7 @@ const isCancel = computed(() => currentMode.value === 'cancel' && (
   || formData.value.status === MesWmProductSalesStatusEnum.APPROVED
 ))
 const isEditable = computed(() => {
-  if (!formData.value.id) {
-    return true
-  }
+  if (!formData.value.id) return true
   return (!currentMode.value || currentMode.value === 'update')
     && formData.value.status === MesWmProductSalesStatusEnum.PREPARE
 })
@@ -124,17 +114,13 @@ function handleBack() {
 
 /** 加载销售出库详情 */
 async function getDetail() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   formData.value = await getProductSales(formData.value.id)
 }
 
 /** 按发货通知预填新增表单 */
 async function loadNoticePreset() {
-  if (!currentNoticeId.value || formData.value.id) {
-    return
-  }
+  if (!currentNoticeId.value || formData.value.id) return
   const notice = await getSalesNotice(currentNoticeId.value)
   handleNoticeConfirm(notice)
   if (!formData.value.name) {
@@ -147,17 +133,13 @@ async function loadNoticePreset() {
 
 /** 打开出库日期选择 */
 function openSalesDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
+  if (isHeaderReadonly.value) return
   pickerVisible.value.salesDate = true
 }
 
 /** 打开发货通知选择器 */
 function openNoticePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
+  if (isHeaderReadonly.value) return
   noticePickerRef.value?.open()
 }
 
@@ -183,9 +165,7 @@ function handleNoticeConfirm(notice: MesWmSalesNoticeRespVO) {
 
 /** 生成出库单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
+  if (codeLoading.value || isHeaderReadonly.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_PRODUCT_SALES_CODE)
@@ -198,9 +178,7 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {
@@ -225,12 +203,8 @@ async function handleSubmit() {
 async function handleSubmitProductSales() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.value.id) {
-    return
-  }
+  if (!valid) return
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -254,9 +228,7 @@ async function handleSubmitProductSales() {
 
 /** 执行拣货 */
 async function handleStockProductSales() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   actionLoading.value = true
   try {
     const quantityMatch = await checkProductSalesQuantity(formData.value.id)
@@ -291,9 +263,7 @@ async function handleStockProductSales() {
 
 /** 填写运单 */
 async function handleShippingProductSales() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -320,9 +290,7 @@ async function handleShippingProductSales() {
 
 /** 执行出库 */
 async function handleFinishProductSales() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -345,9 +313,7 @@ async function handleFinishProductSales() {
 
 /** 取消销售出库单 */
 async function handleCancelProductSales() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',

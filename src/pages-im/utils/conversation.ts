@@ -56,9 +56,7 @@ export function filterConversationsByKeyword<T extends { name?: string }>(
   keyword: string,
 ): T[] {
   const trimmed = keyword.trim().toLowerCase()
-  if (!trimmed) {
-    return list
-  }
+  if (!trimmed) return list
   return list.filter(item => (item.name || '').toLowerCase().includes(trimmed))
 }
 

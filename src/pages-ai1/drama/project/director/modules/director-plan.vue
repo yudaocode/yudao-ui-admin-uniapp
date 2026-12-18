@@ -160,22 +160,16 @@ function getTouch(event: any) {
 function handleTouchStart(event: any, id: string, position: Vec3) {
   const owner = id === 'target' ? 'camera' : id
   const object = props.document.objects.find(item => item.id === id)
-  if (props.locked || owner !== props.selected || object?.locked) {
-    return
-  }
+  if (props.locked || owner !== props.selected || object?.locked) return
   const touch = getTouch(event)
-  if (!touch) {
-    return
-  }
+  if (!touch) return
   measure()
   drag.value = { id, start: [...position] as Vec3, x: touch.x, y: touch.y, dx: 0, dz: 0 }
 }
 
 function handleTouchMove(event: any) {
   const touch = getTouch(event)
-  if (!drag.value || !touch || !planWidth.value) {
-    return
-  }
+  if (!drag.value || !touch || !planWidth.value) return
   const meter = planWidth.value / bounds.value.spanX
   drag.value.dx = (touch.x - drag.value.x) / meter
   drag.value.dz = (touch.y - drag.value.y) / meter
@@ -185,9 +179,7 @@ function handleTouchMove(event: any) {
 function handleTouchEnd() {
   const current = drag.value
   drag.value = undefined
-  if (!current || Math.hypot(current.dx, current.dz) < 0.05) {
-    return
-  }
+  if (!current || Math.hypot(current.dx, current.dz) < 0.05) return
   const round = (value: number) => Math.round(Math.max(-100, Math.min(100, value)) * 100) / 100
   emit('move', current.id, [round(current.start[0] + current.dx), current.start[1], round(current.start[2] + current.dz)])
 }

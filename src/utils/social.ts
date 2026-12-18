@@ -57,9 +57,7 @@ export async function startH5SocialAuth(options: StartH5SocialAuthOptions) {
   callbackUrl.hash = SOCIAL_LOGIN_PAGE
   const authUrl = await getSocialAuthRedirect(options.socialType, callbackUrl.toString())
   const state = new URL(authUrl).searchParams.get('state')
-  if (!state) {
-    return false
-  }
+  if (!state) return false
   saveSocialLoginContext({
     stage: 'authorize',
     purpose: options.purpose,

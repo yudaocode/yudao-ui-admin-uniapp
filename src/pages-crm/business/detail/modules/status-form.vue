@@ -43,9 +43,7 @@ async function open(business: CrmBusinessRespVO) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.id || formData.value.status === undefined) {
-    return
-  }
+  if (!valid || !formData.value.id || formData.value.status === undefined) return
   formLoading.value = true
   try {
     // 提交请求

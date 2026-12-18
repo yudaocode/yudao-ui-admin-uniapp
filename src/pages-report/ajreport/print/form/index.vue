@@ -91,9 +91,7 @@ async function getDetail() {
 /** 提交表单：新增带空白版式；修改只提交基本信息和 version，版本冲突由后端拒绝 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     const { id, code, name, remark, version } = formData.value

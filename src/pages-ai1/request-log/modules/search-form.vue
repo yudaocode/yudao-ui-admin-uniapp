@@ -77,9 +77,7 @@ const placeholder = computed(() => {
 
 /** 搜索按钮操作 */
 function handleSearch() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   const sessionIdText = formData.sessionId?.trim()
   const sessionId = sessionIdText ? parseId(sessionIdText.replace(/^0+(?=\d)/, '')) : undefined // 去掉前导零，0 是合法编号
   if (sessionIdText && sessionId === undefined) {
@@ -103,9 +101,7 @@ function handleSearch() {
 
 /** 重置按钮操作 */
 function handleReset() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   formData.requestId = undefined
   formData.userId = undefined
   formData.bizType = undefined

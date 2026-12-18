@@ -50,13 +50,9 @@ function handleBack() {
 
 /** 加载凭证字详情（凭证字无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const list = await getVoucherWordList(accountSetId)
   const voucherWord = list.find(item => item.id === parseId(props.id))
   if (voucherWord) {
@@ -67,9 +63,7 @@ async function getDetail() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {

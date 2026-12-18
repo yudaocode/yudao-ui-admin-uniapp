@@ -41,9 +41,7 @@ function handleBack() {
 
 /** 加载导图详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   try {
     toast.loading('加载中...')
     detailData.value = await getMindMap(props.id)
@@ -54,9 +52,7 @@ async function getDetail() {
 
 /** 删除导图记录 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     await dialog.confirm({
       title: '提示',

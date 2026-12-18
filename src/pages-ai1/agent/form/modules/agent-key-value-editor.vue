@@ -55,9 +55,7 @@ function emitValue() {
 
 /** 外部赋值（加载详情、切换类型）时重建行；自己发出的变更不重建，避免打断输入 */
 watch(modelValue, (value) => {
-  if (JSON.stringify(value ?? {}) === JSON.stringify(toValue())) {
-    return
-  }
+  if (JSON.stringify(value ?? {}) === JSON.stringify(toValue())) return
   rows.value = Object.entries(value ?? {}).map(([key, item]) => ({ key, value: item }))
 }, { immediate: true, deep: true })
 

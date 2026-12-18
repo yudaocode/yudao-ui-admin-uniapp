@@ -34,9 +34,7 @@ function open() {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   saving.value = true
   try {
     await createDramaMotionReference({ projectId: props.projectId, ...formData.value })

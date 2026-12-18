@@ -46,15 +46,9 @@ const routeId = computed(() => props.id ? parseId(props.id) : undefined)
 const routeMode = computed(() => String(props.mode || ''))
 const currentMode = ref<string>()
 const title = computed(() => {
-  if (currentMode.value === 'finish') {
-    return '执行退货'
-  }
-  if (currentMode.value === 'stock') {
-    return '执行上架'
-  }
-  if (currentMode.value === 'cancel') {
-    return '取消销售退货'
-  }
+  if (currentMode.value === 'finish') return '执行退货'
+  if (currentMode.value === 'stock') return '执行上架'
+  if (currentMode.value === 'cancel') return '取消销售退货'
   return formData.value.id ? '编辑销售退货' : '新增销售退货'
 })
 const formLoading = ref(false)
@@ -81,9 +75,7 @@ const isCancel = computed(() => currentMode.value === 'cancel' && (
 ))
 const canQualityHint = computed(() => formData.value.status === MesWmReturnSalesStatusEnum.CONFIRMED)
 const isEditable = computed(() => {
-  if (!formData.value.id) {
-    return true
-  }
+  if (!formData.value.id) return true
   return (!currentMode.value || currentMode.value === 'update')
     && formData.value.status === MesWmReturnSalesStatusEnum.PREPARE
 })
@@ -106,17 +98,13 @@ function handleBack() {
 
 /** 加载销售退货详情 */
 async function getDetail() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   formData.value = await getReturnSales(formData.value.id)
 }
 
 /** 打开退货日期选择 */
 function openReturnDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
+  if (isHeaderReadonly.value) return
   pickerVisible.value.returnDate = true
 }
 
@@ -130,9 +118,7 @@ function handleClientChange(client?: MesMdClientRespVO) {
 
 /** 生成退货单编号 */
 async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
+  if (codeLoading.value || isHeaderReadonly.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_RETURN_SALES_CODE)
@@ -145,9 +131,7 @@ async function handleGenerateCode() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {
@@ -172,12 +156,8 @@ async function handleSubmit() {
 async function handleSubmitReturnSales() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.value.id) {
-    return
-  }
+  if (!valid) return
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -201,9 +181,7 @@ async function handleSubmitReturnSales() {
 
 /** 执行退货 */
 async function handleFinishReturnSales() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   actionLoading.value = true
   try {
     const quantityMatch = await checkReturnSalesQuantity(formData.value.id)
@@ -238,9 +216,7 @@ async function handleFinishReturnSales() {
 
 /** 执行上架 */
 async function handleStockReturnSales() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -263,9 +239,7 @@ async function handleStockReturnSales() {
 
 /** 取消销售退货单 */
 async function handleCancelReturnSales() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({
       title: '提示',

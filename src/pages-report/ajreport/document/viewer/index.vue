@@ -120,9 +120,7 @@ async function generatePreview() {
 
 /** 加载并生成预览：基本信息、查询参数没加载成功时先加载；进行中时忽略重复点击 */
 async function loadPreview() {
-  if (loading.value) {
-    return
-  }
+  if (loading.value) return
   loading.value = true
   loadError.value = ''
   try {
@@ -141,27 +139,21 @@ function handleRetry() {
 
 /** 查询：按表单里的条件重新生成预览，导出同步使用 */
 function handleQuery() {
-  if (loading.value || submittedSetParam.value == null) {
-    return
-  }
+  if (loading.value || submittedSetParam.value == null) return
   submittedSetParam.value = buildSetParamText(paramGroups.value)
   loadPreview()
 }
 
 /** 重置：表单回到打开页面时的条件并重新查询 */
 function handleReset() {
-  if (loading.value || !initialParamGroups) {
-    return
-  }
+  if (loading.value || !initialParamGroups) return
   paramGroups.value = JSON.parse(initialParamGroups)
   handleQuery()
 }
 
 /** 打开预览 PDF */
 async function handleOpenPreview() {
-  if (!previewFile.value || !report.value) {
-    return
-  }
+  if (!previewFile.value || !report.value) return
   try {
     await openReportFile(previewFile.value, report.value.code)
   } catch (error: any) {

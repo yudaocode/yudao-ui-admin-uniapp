@@ -46,18 +46,14 @@ const validateOwnerUser = computed(() => teamRef.value?.validateOwnerUser ?? fal
 const canEdit = computed(() => hasAccessByCodes(['crm:receivable-plan:update']) && validateWrite.value) // 可编辑（菜单权限 + 读写权限）
 const unreceivedPrice = computed(() => {
   const data = detailData.value
-  if (data.price == null || data.price === '') {
-    return ''
-  }
+  if (data.price == null || data.price === '') return ''
   const received = data.receivable?.price
   const unreceived = received != null && received !== '' ? Number(data.price) - Number(received) : Number(data.price)
   return formatYuan(unreceived)
 }) // 未回款金额 = 计划金额 − 实际回款金额
 const moreActions = computed(() => {
   const data = detailData.value
-  if (!data?.id) {
-    return []
-  }
+  if (!data?.id) return []
   const actions: { name: string, value: string }[] = []
   if (!data.receivableId && hasAccessByCodes(['crm:receivable:create'])) {
     actions.push({ name: '创建回款', value: 'createReceivable' })
@@ -104,9 +100,7 @@ function handleMoreAction({ item }: { item: { value: string } }) {
 /** 创建回款 */
 function handleCreateReceivable() {
   const data = detailData.value
-  if (!data?.id) {
-    return
-  }
+  if (!data?.id) return
   const query = buildQuery({
     customerId: data.customerId,
     contractId: data.contractId,

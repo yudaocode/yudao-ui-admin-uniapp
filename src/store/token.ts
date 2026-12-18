@@ -79,9 +79,7 @@ export const useTokenStore = defineStore(
      * 判断token是否过期
      */
     const isTokenExpired = computed(() => {
-      if (!tokenInfo.value) {
-        return true
-      }
+      if (!tokenInfo.value) return true
 
       const now = nowTime.value
       const expireTime = uni.getStorageSync('accessTokenExpireTime')

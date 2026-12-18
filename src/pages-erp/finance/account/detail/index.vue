@@ -36,9 +36,7 @@ function handleBack() {
 
 /** 加载结算账户详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   detailData.value = await getAccount(props.id)
 }
 
@@ -51,9 +49,7 @@ function handleEdit() {
 
 /** 删除结算账户 */
 async function handleDelete() {
-  if (!props.id || deleting.value || defaultLoading.value) {
-    return
-  }
+  if (!props.id || deleting.value || defaultLoading.value) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -77,9 +73,7 @@ async function handleDelete() {
 
 /** 更新结算账户默认状态 */
 async function handleUpdateDefaultStatus() {
-  if (!props.id || !detailData.value || defaultLoading.value || deleting.value) {
-    return
-  }
+  if (!props.id || !detailData.value || defaultLoading.value || deleting.value) return
   const nextDefaultStatus = !detailData.value.defaultStatus
   const actionName = nextDefaultStatus ? '设置' : '取消'
   try {

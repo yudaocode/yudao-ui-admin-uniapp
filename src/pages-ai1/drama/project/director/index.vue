@@ -159,9 +159,7 @@ async function persist(silent = false) {
   while (saving.value) {
     await new Promise(resolve => setTimeout(resolve, 100))
   }
-  if (loading.value || !loaded.value) {
-    return false
-  }
+  if (loading.value || !loaded.value) return false
   saving.value = true
   try {
     const json = JSON.stringify(doc.value)
@@ -192,15 +190,9 @@ async function handleSave() {
 }
 
 const saveStatus = computed(() => {
-  if (saving.value) {
-    return '保存中…'
-  }
-  if (autoSavePaused.value && dirty.value) {
-    return '自动保存失败，已暂停，请检查后手动保存'
-  }
-  if (dirty.value) {
-    return '有未保存的修改'
-  }
+  if (saving.value) return '保存中…'
+  if (autoSavePaused.value && dirty.value) return '自动保存失败，已暂停，请检查后手动保存'
+  if (dirty.value) return '有未保存的修改'
   return revision.value ? `已保存 · 修订 ${revision.value}` : '尚未保存'
 })
 
@@ -210,9 +202,7 @@ async function confirmLeave() {
   if (dirty.value && !loading.value && autoSaveEnabled.value) {
     await autoSave.flush()
   }
-  if (!dirty.value) {
-    return true
-  }
+  if (!dirty.value) return true
   try {
     await dialog.confirm({ title: '提示', msg: '导演工程有未保存的修改，确认离开？' })
     return true
@@ -231,9 +221,7 @@ async function handleBack() {
 // ========== 编辑：每次修改先校验，再记入撤销 ==========
 
 function mutate(action: (next: DirectorDocument) => void) {
-  if (loading.value) {
-    return false
-  }
+  if (loading.value) return false
   stop()
   try {
     const next = cloneDirector(doc.value)
@@ -257,9 +245,7 @@ function handleHistory(type: 'undo' | 'redo') {
   const from = type === 'undo' ? undoStack : redoStack
   const to = type === 'undo' ? redoStack : undoStack
   const previous = from.value[from.value.length - 1]
-  if (!previous) {
-    return
-  }
+  if (!previous) return
   from.value = from.value.slice(0, -1)
   to.value = [...to.value, JSON.stringify(doc.value)]
   doc.value = JSON.parse(previous)
@@ -337,9 +323,7 @@ function handleSelect(id: string) {
 }
 
 function handleDeleteKey() {
-  if (!frame.value) {
-    return
-  }
+  if (!frame.value) return
   if (selected.value === 'camera') {
     mutate(next => (next.camera.keys = next.camera.keys.filter(key => key.frame !== frame.value)))
   } else {
@@ -374,9 +358,7 @@ function handleDuplicate() {
   let id = ''
   const duplicated = mutate((next) => {
     const item = next.objects.find(value => value.id === selected.value)
-    if (!item) {
-      return
-    }
+    if (!item) return
     const clone = cloneDirector(item)
     clone.id = newUuid()
     clone.name = `${item.name.slice(0, 90)} · 副本`
@@ -478,9 +460,7 @@ function handleFollow(id: string) {
       return
     }
     const item = next.objects.find(value => value.id === id)
-    if (!item) {
-      return
-    }
+    if (!item) return
     const position = objectAt(item, frame.value).position
     const camera = cameraAt(next, frame.value)
     next.camera.follow = {
@@ -516,9 +496,7 @@ async function handleDuration() {
   } catch {
     return
   }
-  if (value === doc.value.duration) {
-    return
-  }
+  if (value === doc.value.duration) return
   stop()
   replace(resizeDirector(doc.value, value))
   frame.value = Math.min(frame.value, end.value)
@@ -621,17 +599,13 @@ function stop() {
 /** 跳到某一帧：与当前帧相同时忽略（时间轴随播放更新时不打断播放） */
 function seek(value: number) {
   const next = Math.max(0, Math.min(end.value, Math.round(Number.isFinite(value) ? value : 0)))
-  if (next === frame.value) {
-    return
-  }
+  if (next === frame.value) return
   stop()
   frame.value = next
 }
 
 function handlePlay() {
-  if (loading.value) {
-    return
-  }
+  if (loading.value) return
   if (playing.value) {
     stop()
     return
@@ -652,9 +626,7 @@ function handlePlay() {
 
 /** 系统返回（App 物理键、导航栏返回）：有未保存的修改时走同一个离开确认 */
 onBackPress((options) => {
-  if (options.from === 'navigateBack' || !dirty.value) {
-    return false
-  }
+  if (options.from === 'navigateBack' || !dirty.value) return false
   handleBack()
   return true
 })

@@ -62,9 +62,7 @@ function handleFormChange(data: Record<string, any>) {
 
 /** 加载流程预览和发起人自选审批节点 */
 async function getProcessApprovalDetail() {
-  if (!processDefinitionId.value) {
-    return
-  }
+  if (!processDefinitionId.value) return
 
   processTimeLineLoading.value = true
   try {
@@ -111,9 +109,7 @@ async function getProcessApprovalDetail() {
 /** 设置子表单的子字段权限：需要写入规则后重新渲染表单，所以仅在权限变化时设置 */
 function setSubFormsPermission(formFieldsPermission: Record<string, string>) {
   const permission = JSON.stringify(formFieldsPermission)
-  if (permission === subFormsPermission || !hasSubForm(detailForm.value.rule)) {
-    return
-  }
+  if (permission === subFormsPermission || !hasSubForm(detailForm.value.rule)) return
   subFormsPermission = permission
   const rule = decodeFields(formFields)
   applySubFormsPermission(rule, formFieldsPermission)
@@ -123,9 +119,7 @@ function setSubFormsPermission(formFieldsPermission: Record<string, string>) {
 
 /** 首次发起时，预填默认选中的当前用户、部门；已有的字段值优先，重新发起保留原流程的值 */
 function applyRuleDefaults(rule: FormCreatePreview['rule']) {
-  if (processInstanceId.value) {
-    return
-  }
+  if (processInstanceId.value) return
   applyCurrentUserDefaults(rule, userStore.userInfo)
 }
 
@@ -222,9 +216,7 @@ async function getRestartFormVariables(formFields?: string[]) {
 watch(
   () => detailForm.value.value,
   () => {
-    if (!initialized.value) {
-      return
-    }
+    if (!initialized.value) return
     if (previewTimer) {
       clearTimeout(previewTimer)
     }

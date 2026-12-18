@@ -32,9 +32,7 @@ function handleBack() {
 
 /** 复制文本并提示 */
 function handleCopyText(text?: string, title?: string) {
-  if (!text) {
-    return
-  }
+  if (!text) return
   uni.setClipboardData({
     data: text,
     success: () => {

@@ -257,19 +257,13 @@ function normalizeRuleEmitEvent(
   args: any[],
   api?: FormCreateApi,
 ): NormalizedRuleEmitEvent | undefined {
-  if (!emitConfig) {
-    return undefined
-  }
+  if (!emitConfig) return undefined
   const name = typeof emitConfig === 'string' ? emitConfig : emitConfig.name
-  if (normalizeRuleEventName(name) !== eventName) {
-    return undefined
-  }
+  if (normalizeRuleEventName(name) !== eventName) return undefined
   const prefix = typeof emitConfig === 'object'
     ? emitConfig.prefix || emitConfig.emitPrefix || rule.emitPrefix || rule.field || rule.name
     : rule.emitPrefix || rule.field || rule.name
-  if (!prefix) {
-    return undefined
-  }
+  if (!prefix) return undefined
   const inject = typeof emitConfig === 'object' ? emitConfig.inject !== false : true
   return {
     args: inject ? [...args, rule, api] : args,

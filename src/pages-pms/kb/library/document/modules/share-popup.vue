@@ -65,9 +65,7 @@ async function open(id: number) {
 /** 生成分享二维码（仅 H5 依赖 canvas 能力） */
 async function generateQrCode() {
   // #ifdef H5
-  if (!shareUrl.value) {
-    return
-  }
+  if (!shareUrl.value) return
   const QRCode = (await import('qrcode')).default
   qrCodeDataUrl.value = await QRCode.toDataURL(shareUrl.value, {
     margin: 1,
@@ -79,9 +77,7 @@ async function generateQrCode() {
 
 /** 开启分享或保存分享成员 */
 async function handleSubmit() {
-  if (!documentId.value) {
-    return
-  }
+  if (!documentId.value) return
   loading.value = true
   try {
     if (share.value) {
@@ -106,9 +102,7 @@ async function handleSubmit() {
 
 /** 关闭分享 */
 async function handleCloseShare() {
-  if (!documentId.value) {
-    return
-  }
+  if (!documentId.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '关闭后，现有公开链接将立即失效。是否继续？' })
   } catch {

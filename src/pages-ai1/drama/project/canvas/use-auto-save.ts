@@ -56,9 +56,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
 
   async function run() {
     timer = undefined
-    if (!enabled.value || paused.value || !options.dirty.value) {
-      return
-    }
+    if (!enabled.value || paused.value || !options.dirty.value) return
     if (running.value || !options.ready()) {
       waiting.value = true
       return
@@ -87,9 +85,7 @@ export function useDramaAutoSave(options: DramaAutoSaveOptions) {
 
   /** 文档变化后排队保存：与刚加载的文档相同时不保存 */
   watch(options.snapshot, (value) => {
-    if (value === baseline) {
-      return
-    }
+    if (value === baseline) return
     baseline = undefined
     schedule()
   })

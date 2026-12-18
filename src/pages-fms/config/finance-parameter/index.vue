@@ -159,13 +159,9 @@ function getRuleMinimum(index: number) {
 /** 提交表单 */
 async function handleSubmit() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {

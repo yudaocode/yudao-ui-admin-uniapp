@@ -126,9 +126,7 @@ function handleUserConfirm(users: UserSimpleRespVO[]) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   try {
     await dialog.confirm({
       title: '提示',

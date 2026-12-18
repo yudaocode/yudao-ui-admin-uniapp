@@ -61,9 +61,7 @@ function handleBack() {
 
 /** 加载知识库模板详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   formData.value = await getKnowledgeLibraryTemplate(props.id)
 }
 
@@ -114,9 +112,7 @@ async function handleDocumentRemove(index: number) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   if (!formData.value.documents.length) {
     toast.warning('请至少添加一篇模板文档')
     return

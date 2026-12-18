@@ -48,9 +48,7 @@ const canEdit = computed(() => hasAccessByCodes(['crm:receivable:update']) && va
 const isDraft = computed(() => Number(detailData.value.auditStatus) === CrmAuditStatusEnum.DRAFT) // 未提交（草稿）
 const moreActions = computed(() => {
   const data = detailData.value
-  if (!data?.id || !hasAccessByCodes(['crm:receivable:update'])) {
-    return []
-  }
+  if (!data?.id || !hasAccessByCodes(['crm:receivable:update'])) return []
   const actions: { name: string, value: string }[] = []
   if (isDraft.value) {
     actions.push({ name: '提交审核', value: 'submit' })

@@ -39,9 +39,7 @@ function handlePusherError(event: { detail: { errCode: number } }) {
  * 只有收到真正的开始播放事件才恢复；重启调用失败或之后再无事件时保持不可用
  */
 function handlePlayerState(event: { detail: { code: number } }) {
-  if (unmounted) {
-    return
-  }
+  if (unmounted) return
   const code = event.detail.code
   if (code === PLAYER_PLAYING_CODE) {
     stream?.handlePlayerReady(props.userId)
@@ -50,14 +48,10 @@ function handlePlayerState(event: { detail: { code: number } }) {
   if (code < 0) {
     console.warn('[IM rtc] 小程序拉流异常', code)
   }
-  if (code !== PLAYER_DISCONNECTED_CODE) {
-    return
-  }
+  if (code !== PLAYER_DISCONNECTED_CODE) return
   stream?.handlePlayerFailed(props.userId)
   const url = playUrl.value
-  if (!url || restartedUrl === url) {
-    return
-  }
+  if (!url || restartedUrl === url) return
   restartedUrl = url
   // #ifdef MP-WEIXIN
   uni.createLivePlayerContext(playerId.value, instance?.proxy).play({

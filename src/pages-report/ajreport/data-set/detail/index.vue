@@ -64,9 +64,7 @@ const resultText = computed(() => testResult.value
 
 /** JSON 文本格式化显示；不是 JSON 时原样返回（如 SQL） */
 function formatJsonText(text?: string) {
-  if (!text) {
-    return ''
-  }
+  if (!text) return ''
   try {
     const value = JSON.parse(text)
     return value && typeof value === 'object' ? JSON.stringify(value, null, 2) : text
@@ -101,9 +99,7 @@ async function getDetail() {
 /** 测试预览：带编号提交已保存的查询、参数和转换，脚本未改动时不要求脚本权限 */
 async function handleTest() {
   const data = detailData.value
-  if (!data || testing.value) {
-    return
-  }
+  if (!data || testing.value) return
   testing.value = true
   try {
     testResult.value = await testDataSet({
@@ -131,9 +127,7 @@ async function handleCopy() {
   const id = parseId(props.id)
   if (!id) return
   const { valid } = await copyFormRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   copying.value = true
   try {
     await copyDataSet({ id, ...copyData.value })

@@ -46,9 +46,7 @@ function isSelected(index: number, label: string) {
 /** 选择选项：单选时替换，再次点击取消；多选时切换 */
 function toggleOption(index: number, label: string, multiSelect: boolean) {
   const draft = drafts.value[index]
-  if (!editable.value || !draft) {
-    return
-  }
+  if (!editable.value || !draft) return
   draft.skipped = false
   if (draft.options.includes(label)) {
     draft.options = draft.options.filter(item => item !== label)
@@ -60,9 +58,7 @@ function toggleOption(index: number, label: string, multiSelect: boolean) {
 /** 填写自定义回答：填写即取消跳过 */
 function handleTextChange(index: number, value: unknown) {
   const draft = drafts.value[index]
-  if (!draft) {
-    return
-  }
+  if (!draft) return
   draft.text = String(value ?? '')
   draft.skipped = false
 }
@@ -77,9 +73,7 @@ function getAnswerText(index: number) {
 
 /** 提交回答：仍有未处理的题目时，翻到第一道 */
 function handleSubmit() {
-  if (!editable.value) {
-    return
-  }
+  if (!editable.value) return
   const unhandled = drafts.value.findIndex((_, index) => !isHandled(index))
   if (unhandled >= 0) {
     current.value = unhandled
@@ -103,9 +97,7 @@ function handlePage(step: number) {
 
 /** 跳过当前题：只标记、清空本题草稿，不提交；不是最后一题时翻到下一题 */
 function handleSkip() {
-  if (!editable.value) {
-    return
-  }
+  if (!editable.value) return
   drafts.value[current.value] = { options: [], text: '', skipped: true }
   if (!isLast.value) {
     current.value++

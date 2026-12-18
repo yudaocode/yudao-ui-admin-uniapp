@@ -55,9 +55,7 @@ function handleBack() {
 
 /** 文件上传完成后，用文件地址填充名称、扩展名和大小 */
 function handleFileUploaded(value: string, name?: string, size?: number) {
-  if (!value) {
-    return
-  }
+  if (!value) return
   const fileName = decodeURIComponent(name || value.split('?')[0].split('/').pop() || '')
   formData.value.fileType = fileName.includes('.') ? fileName.split('.').pop()?.toLowerCase() : undefined
   formData.value.fileSize = size
@@ -70,9 +68,7 @@ function handleFileUploaded(value: string, name?: string, size?: number) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {

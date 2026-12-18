@@ -75,9 +75,7 @@ function getParseEngineLabel() {
 
 /** 加载知识库详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   try {
     toast.loading('加载中...')
     detailData.value = await getKnowledge(props.id)
@@ -108,9 +106,7 @@ function handleMyKnowledge() {
 
 /** 删除知识库 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const agentTip = detailData.value?.agentCount ? `被 ${detailData.value.agentCount} 个 Agent 引用，` : ''
   try {
     await dialog.confirm({ title: '提示', msg: `${agentTip}是否确认删除该知识库？` })
@@ -130,9 +126,7 @@ async function handleDelete() {
 
 /** 公开 / 不公开 */
 async function handlePublicStatus() {
-  if (!detailData.value?.id) {
-    return
-  }
+  if (!detailData.value?.id) return
   const publicStatus = !detailData.value.publicStatus
   try {
     await dialog.confirm({ title: '提示', msg: `确认要将知识库【${detailData.value.name}】设为【${publicStatus ? '公开' : '不公开'}】吗？` })

@@ -27,9 +27,7 @@ function handleUpdate(value?: number) {
 /** 格式化支付应用编号 */
 function format(value?: number) {
   const appId = arguments.length > 0 ? value : props.modelValue
-  if (appId === undefined) {
-    return ''
-  }
+  if (appId === undefined) return ''
   return pickerRef.value?.format(appId) || String(appId)
 }
 

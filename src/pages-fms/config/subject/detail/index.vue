@@ -60,9 +60,7 @@ function getParentLabel(): string {
 
 /** 获取外币核算名称 */
 function getCurrencyLabel(): string {
-  if (!detailData.value.currencyIds?.length) {
-    return '无'
-  }
+  if (!detailData.value.currencyIds?.length) return '无'
   const names = detailData.value.currencyIds.map((id) => {
     const currency = currencyList.value.find(item => item.id === id)
     return currency ? `${currency.code} ${currency.name}` : ''
@@ -72,13 +70,9 @@ function getCurrencyLabel(): string {
 
 /** 加载科目详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   detailData.value = await getSubject(accountSetId, props.id)
 }
 
@@ -96,13 +90,9 @@ function handleAddChild() {
 
 /** 启用 / 停用科目 */
 async function handleStatusChange() {
-  if (!props.id || !detailData.value.id) {
-    return
-  }
+  if (!props.id || !detailData.value.id) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const status = detailData.value.status === FMS_SUBJECT_STATUS.ENABLED
     ? FMS_SUBJECT_STATUS.DISABLED
     : FMS_SUBJECT_STATUS.ENABLED
@@ -127,13 +117,9 @@ async function handleStatusChange() {
 
 /** 删除科目 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   try {
     await dialog.confirm({
       title: '提示',

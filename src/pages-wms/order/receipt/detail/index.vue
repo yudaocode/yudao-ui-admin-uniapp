@@ -67,9 +67,7 @@ function handleBack() {
 
 /** 加载入库单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   detailData.value = await getReceiptOrder(props.id)
 }
 
@@ -82,9 +80,7 @@ function handleEdit() {
 
 /** 删除入库单 */
 async function handleDelete() {
-  if (!props.id || deleting.value || actionLoading.value) {
-    return
-  }
+  if (!props.id || deleting.value || actionLoading.value) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -108,9 +104,7 @@ async function handleDelete() {
 
 /** 更多操作 */
 function handleMoreAction({ item }: { item: { value: string } }) {
-  if (deleting.value || actionLoading.value) {
-    return
-  }
+  if (deleting.value || actionLoading.value) return
   if (item.value === 'delete') {
     handleDelete()
   } else if (item.value === 'cancel') {
@@ -120,9 +114,7 @@ function handleMoreAction({ item }: { item: { value: string } }) {
 
 /** 完成入库 */
 async function handleComplete() {
-  if (!props.id || actionLoading.value || deleting.value) {
-    return
-  }
+  if (!props.id || actionLoading.value || deleting.value) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -144,9 +136,7 @@ async function handleComplete() {
 
 /** 作废入库单 */
 async function handleCancel() {
-  if (!props.id || actionLoading.value || deleting.value) {
-    return
-  }
+  if (!props.id || actionLoading.value || deleting.value) return
   try {
     await dialog.confirm({
       title: '提示',

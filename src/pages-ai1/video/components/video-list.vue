@@ -55,9 +55,7 @@ function handleTypeClick(value?: number) {
 
 /** 轮询未结束的作品：逐条刷新详情，避免重载分页打断滚动位置 */
 async function pollRunning() {
-  if (polling || runningList.value.length === 0) {
-    return
-  }
+  if (polling || runningList.value.length === 0) return
   polling = true
   try {
     await Promise.all(runningList.value.map(async (item) => {

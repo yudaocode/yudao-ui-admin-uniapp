@@ -16,9 +16,7 @@ function isRangeValueComplete(value?: string) {
 
 /** 执行器参数是否为空（空字符串 / 空对象视为空） */
 export function isActionParamsEmpty(params?: string) {
-  if (!params || !String(params).trim()) {
-    return true
-  }
+  if (!params || !String(params).trim()) return true
   try {
     const parsed = JSON.parse(String(params))
     if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
@@ -247,9 +245,7 @@ export function isValidQuartzCron(expression: string): boolean {
       .split(/[\t ]+/)
       .filter(Boolean)
       .map(field => trimQuartzField(field))
-    if (fields.length < 6 || fields.length > 7) {
-      return false
-    }
+    if (fields.length < 6 || fields.length > 7) return false
     for (let type = 0; type < fields.length; type++) {
       const field = fields[type]!
       if (
@@ -384,9 +380,7 @@ export function validateTriggerCondition(condition: IotSceneRuleTriggerCondition
 
 /** 校验触发器附加条件组 */
 export function validateTriggerConditionGroups(groups: IotSceneRuleTriggerCondition[][] | undefined, triggerIndex: number): string | null {
-  if (!groups?.length) {
-    return null
-  }
+  if (!groups?.length) return null
   for (let groupIndex = 0; groupIndex < groups.length; groupIndex += 1) {
     const group = groups[groupIndex]
     if (!group?.length) {
@@ -397,9 +391,7 @@ export function validateTriggerConditionGroups(groups: IotSceneRuleTriggerCondit
         group[conditionIndex],
         `触发器 ${triggerIndex + 1} 子条件组 ${groupIndex + 1} 条件 ${conditionIndex + 1}`,
       )
-      if (error) {
-        return error
-      }
+      if (error) return error
     }
   }
   return null

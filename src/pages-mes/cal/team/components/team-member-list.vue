@@ -64,12 +64,8 @@ function openForm() {
 /** 新增成员 */
 async function handleCreateMember() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.teamId || !formData.userId) {
-    return
-  }
+  if (!valid) return
+  if (!formData.teamId || !formData.userId) return
 
   formLoading.value = true
   try {
@@ -84,9 +80,7 @@ async function handleCreateMember() {
 
 /** 删除成员 */
 async function handleDelete(item: MesCalTeamMemberRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   try {
     await dialog.confirm({
       title: '删除确认',

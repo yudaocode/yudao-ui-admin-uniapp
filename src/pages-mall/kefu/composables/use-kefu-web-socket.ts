@@ -46,9 +46,7 @@ function stopHeartbeat() {
 
 /** 断线重连（指数退避，封顶 30s） */
 function scheduleReconnect() {
-  if (manualClosed || reconnectTimer) {
-    return
-  }
+  if (manualClosed || reconnectTimer) return
   reconnectAttempts++
   const delay = Math.min(1000 * 2 ** Math.min(reconnectAttempts, 5), 30000)
   reconnectTimer = setTimeout(() => {
@@ -59,9 +57,7 @@ function scheduleReconnect() {
 
 /** 处理收到的帧 */
 function handleFrame(data: string) {
-  if (!data || data === 'pong') {
-    return
-  }
+  if (!data || data === 'pong') return
   let frame: { type?: string, content?: string }
   try {
     frame = JSON.parse(data)
@@ -86,9 +82,7 @@ function handleFrame(data: string) {
 /** 建立连接（幂等：已连接或连接中则不重复建连） */
 export function connectKefuWebSocket() {
   // socketTask 在 connectSocket 后同步赋值，故「连接中」也会拦住重复建连
-  if (socketTask) {
-    return
-  }
+  if (socketTask) return
   manualClosed = false
   const url = buildUrl()
   const task = uni.connectSocket({
@@ -106,9 +100,7 @@ export function connectKefuWebSocket() {
   }
   socketTask = task
   task.onOpen(() => {
-    if (socketTask !== task) {
-      return
-    }
+    if (socketTask !== task) return
     connected = true
     reconnectAttempts = 0
     startHeartbeat()
@@ -119,18 +111,14 @@ export function connectKefuWebSocket() {
     }
   })
   task.onClose(() => {
-    if (socketTask !== task) {
-      return
-    }
+    if (socketTask !== task) return
     connected = false
     socketTask = null
     stopHeartbeat()
     scheduleReconnect()
   })
   task.onError(() => {
-    if (socketTask !== task) {
-      return
-    }
+    if (socketTask !== task) return
     connected = false
     task.close({})
   })

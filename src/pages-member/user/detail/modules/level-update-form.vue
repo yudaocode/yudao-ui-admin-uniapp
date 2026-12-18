@@ -42,9 +42,7 @@ function handleClose() {
 
 /** 加载会员详情 */
 async function loadUser() {
-  if (!props.userId) {
-    return
-  }
+  if (!props.userId) return
   loading.value = true
   try {
     const user = await getUser(props.userId)

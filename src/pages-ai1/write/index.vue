@@ -38,9 +38,7 @@ function handleBack() {
 
 /** 执行写作：不自动重试 */
 function handleSubmit() {
-  if (isWriting.value || !inputRef.value) {
-    return
-  }
+  if (isWriting.value || !inputRef.value) return
   const error = inputRef.value.validate()
   if (error) {
     toast.warning(error)
@@ -64,9 +62,7 @@ function handleSubmit() {
       }
       // Token 取最新快照，不累加；仅携带用量的尾帧 content 为空字符串
       writeResp.value = data
-      if (!data.content) {
-        return
-      }
+      if (!data.content) return
       writeResult.value += data.content
       await nextTick()
       scrollTop.value = scrollTop.value === 999999 ? 999998 : 999999

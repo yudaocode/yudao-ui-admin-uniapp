@@ -12,8 +12,6 @@ export function isEmptyValue(value: unknown) {
 }
 
 export function toArray<T>(value?: T | T[]): T[] {
-  if (value === undefined || value === null) {
-    return []
-  }
+  if (value === undefined || value === null) return []
   return Array.isArray(value) ? value : [value]
 }

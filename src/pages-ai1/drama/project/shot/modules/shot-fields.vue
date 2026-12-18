@@ -56,9 +56,7 @@ function getSlotColumns(current?: string) {
  * 立即执行：页面在详情、模型都加载后才挂载本组件，挂载时已有的空值也要处理
  */
 watch(() => [videoModel.value, formData.value.videoResolution] as const, ([model, resolution]) => {
-  if (!model) {
-    return
-  }
+  if (!model) return
   const list = resolutionList.value
   if (!list.length) {
     if (resolution) {

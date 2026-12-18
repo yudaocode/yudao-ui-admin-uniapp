@@ -38,9 +38,7 @@ const displayValue = computed(() => {
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   pickerRef.value?.open(props.modelValue ?? undefined)
 }
 
@@ -57,9 +55,7 @@ async function resolveItem(id?: number | null) {
     selectedItem.value = undefined
     return
   }
-  if (selectedItem.value?.id === id) {
-    return
-  }
+  if (selectedItem.value?.id === id) return
   try {
     const item = await getUnitMeasure(id)
     if (props.modelValue === id) {

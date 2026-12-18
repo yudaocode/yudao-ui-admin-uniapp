@@ -110,9 +110,7 @@ async function initialize() {
   subjects.value = []
   list.value = []
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   if (!fmsStore.currentMonth) {
     await fmsStore.loadCurrentMonth()
   }

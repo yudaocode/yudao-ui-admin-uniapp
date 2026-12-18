@@ -152,21 +152,15 @@ function reload() {
 
 /** 获取入库明细列表 */
 function getDetailList(lineId?: number) {
-  if (!lineId) {
-    return []
-  }
+  if (!lineId) return []
   return detailListMap.value[lineId] || []
 }
 
 /** 计算剩余可上架数量 */
 function getDetailRemainingQuantity(line?: MesWmProductReceiptLineRespVO, editingDetailId?: number) {
-  if (!line) {
-    return undefined
-  }
+  if (!line) return undefined
   const usedQuantity = getDetailList(line.id).reduce((total, item) => {
-    if (editingDetailId && item.id === editingDetailId) {
-      return total
-    }
+    if (editingDetailId && item.id === editingDetailId) return total
     return total + Number(item.quantity || 0)
   }, 0)
   return Math.max(Number(line.quantity || 0) - usedQuantity, 0)
@@ -174,17 +168,13 @@ function getDetailRemainingQuantity(line?: MesWmProductReceiptLineRespVO, editin
 
 /** 是否正在加载入库明细 */
 function isDetailLoading(lineId?: number) {
-  if (!lineId) {
-    return false
-  }
+  if (!lineId) return false
   return !!detailLoadingMap.value[lineId]
 }
 
 /** 加载入库明细 */
 async function loadDetailList(lineId?: number) {
-  if (!lineId) {
-    return
-  }
+  if (!lineId) return
   detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
   try {
     const data = await getProductReceiptDetailListByLineId(lineId)
@@ -221,9 +211,7 @@ function openStockPicker() {
 /** 确认选择线边库存 */
 function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
-  if (!stock) {
-    return
-  }
+  if (!stock) return
   selectedStock.value = stock
   formData.value.materialStockId = stock.id
   formData.value.itemId = stock.itemId
@@ -240,12 +228,8 @@ function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
 /** 提交入库物料 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.receiptId) {
-    return
-  }
+  if (!valid) return
+  if (!props.receiptId) return
   formLoading.value = true
   try {
     if (formData.value.id) {
@@ -279,9 +263,7 @@ async function handleDelete(item: MesWmProductReceiptLineRespVO) {
 
 /** 查看物料条码 */
 function handleBarcode(item: MesWmProductReceiptLineRespVO) {
-  if (!item.itemId) {
-    return
-  }
+  if (!item.itemId) return
   barcodeDetailPopupRef.value?.openByBusiness(
     item.itemId,
     BarcodeBizTypeEnum.ITEM,
@@ -326,12 +308,8 @@ function handleLocationChange() {
 /** 提交入库明细 */
 async function handleSubmitDetail() {
   const { valid } = await detailFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.receiptId) {
-    return
-  }
+  if (!valid) return
+  if (!props.receiptId) return
 
   detailFormLoading.value = true
   try {

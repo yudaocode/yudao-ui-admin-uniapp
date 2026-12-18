@@ -61,9 +61,7 @@ function handleReset() {
 
 /** 获取数量颜色 */
 function getQuantityClass(quantity?: number) {
-  if (!quantity) {
-    return 'text-[#666]'
-  }
+  if (!quantity) return 'text-[#666]'
   return quantity > 0 ? 'text-green-600' : 'text-red-500'
 }
 </script>

@@ -63,9 +63,7 @@ async function handleDelete(item: CouponPageItemRespVO) {
       title: '确认回收',
       content: '回收将收回会员领取的待使用优惠券，已使用的无法回收，确认继续吗？',
     })
-    if (!confirm) {
-      return
-    }
+    if (!confirm) return
     await deleteCoupon(item.id!)
     toast.success('回收成功')
     handleRefresh()

@@ -114,9 +114,7 @@ function updateAction(index: number, action: IotSceneRuleAction) {
 
 /** 加载场景联动详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const data = await getSceneRule(props.id as number)
   formData.value = {
     ...data,

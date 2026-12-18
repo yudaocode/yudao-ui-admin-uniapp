@@ -45,9 +45,7 @@ const moveTargetGroupList = computed(() =>
 )
 const actionList = computed(() => {
   const item = currentItem.value
-  if (!item) {
-    return []
-  }
+  if (!item) return []
   const actions: Array<{ name: string }> = []
   if (item.writeStatus && hasAccessByCodes(['pms:kb:library:update']) && moveTargetGroupList.value.length > 0) {
     actions.push({ name: '移动分组' })
@@ -148,9 +146,7 @@ function handleMore(item: PmsKnowledgeLibraryRespVO) {
 /** 更多操作选择 */
 async function handleActionSelect({ item: action }: { item: { name: string } }) {
   const item = currentItem.value
-  if (!item) {
-    return
-  }
+  if (!item) return
   if (action.name === '移动分组') {
     groupVisible.value = true
     return
@@ -177,9 +173,7 @@ async function handleActionSelect({ item: action }: { item: { name: string } }) 
 async function handleGroupSelect({ index }: { index: number }) {
   const item = currentItem.value
   const group = moveTargetGroupList.value[index]
-  if (!item || !group) {
-    return
-  }
+  if (!item || !group) return
   await moveKnowledgeLibraryToGroup(item.id, group.id)
   toast.success('移动成功')
   await Promise.all([getGroupList(), pagingRef.value?.reload()])

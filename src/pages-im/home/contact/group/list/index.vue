@@ -31,9 +31,7 @@ const filteredGroups = computed(() => {
   return groups.value
     .filter(group => !isGroupQuit(group))
     .filter((item) => {
-      if (!word) {
-        return true
-      }
+      if (!word) return true
       return getGroupName(item).toLowerCase().includes(word)
     })
 }) // 群聊过滤列表（排除已退群）
@@ -56,9 +54,7 @@ function openChat(item: Group) {
 /** 初始化 */
 onShow(async () => {
   try {
-    if (!await useImRuntimeStore().ensure()) {
-      return
-    }
+    if (!await useImRuntimeStore().ensure()) return
     await groupStore.fetchGroupList()
   } catch (error) {
     console.warn('[IM group list] 加载失败', error)

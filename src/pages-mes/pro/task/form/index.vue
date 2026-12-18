@@ -119,9 +119,7 @@ async function getDetail() {
 
 /** 打开工作站选择器 */
 function openWorkstationPicker() {
-  if (readonly.value) {
-    return
-  }
+  if (readonly.value) return
   workstationPickerRef.value?.open(formData.value.workstationId)
 }
 
@@ -133,9 +131,7 @@ function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
 
 /** 打开开始时间选择器 */
 function openStartTimePicker() {
-  if (readonly.value) {
-    return
-  }
+  if (readonly.value) return
   if (!formData.value.startTime) {
     formData.value.startTime = Date.now()
   }
@@ -146,9 +142,7 @@ function openStartTimePicker() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   if (!formData.value.workOrderId || !formData.value.routeId || !formData.value.processId || !formData.value.itemId) {
     toast.warning('排产上下文不能为空，请从工单排产页进入')
     return

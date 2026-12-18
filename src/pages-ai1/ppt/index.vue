@@ -80,9 +80,7 @@ function openExport(item: AiPptRespVO) {
 /** 导出：文件名取标题 */
 async function handleExport({ item }: { item: { value: string } }) {
   const ppt = exportTarget.value
-  if (!ppt) {
-    return
-  }
+  if (!ppt) return
   toast.loading('导出中...')
   try {
     await exportPptMy(ppt.id, item.value, `${ppt.title}.${item.value}`)

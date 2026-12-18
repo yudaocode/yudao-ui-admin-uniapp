@@ -13,9 +13,7 @@ let audio: UniApp.InnerAudioContext | undefined
 
 /** 创建播放器：首次播放时创建 */
 function ensureAudio() {
-  if (audio) {
-    return audio
-  }
+  if (audio) return audio
   audio = uni.createInnerAudioContext()
   audio.src = props.src
   audio.onEnded(() => (playing.value = false))

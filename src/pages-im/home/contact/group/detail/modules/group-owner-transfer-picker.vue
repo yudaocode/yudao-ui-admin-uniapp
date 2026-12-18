@@ -34,9 +34,7 @@ function open() {
 async function confirm(userIds: number[]) {
   const groupId = props.groupId
   const newOwner = props.members.find(item => item.userId === userIds[0])
-  if (!groupId || !newOwner) {
-    return
-  }
+  if (!groupId || !newOwner) return
   const newOwnerUserId = newOwner.userId
   const newOwnerName = getMemberDisplayName(newOwner)
   try {

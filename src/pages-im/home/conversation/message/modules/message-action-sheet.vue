@@ -128,9 +128,7 @@ function open(item: Message) {
   if (!canRecallMessage(item, props.conversationType, userStore.userInfo.userId)) {
     menu.push({ name: '删除', value: 'delete', color: '#fa5151' })
   }
-  if (menu.length === 0) {
-    return
-  }
+  if (menu.length === 0) return
   message.value = item
   actions.value = menu
   visible.value = true
@@ -139,9 +137,7 @@ function open(item: Message) {
 /** 处理消息菜单操作 */
 async function handleSelect({ item }: { item: MessageAction }) {
   const current = message.value
-  if (!current) {
-    return
-  }
+  if (!current) return
   if (item.value === 'reply') {
     emit('reply', current)
   } else if (item.value === 'copy') {
@@ -179,9 +175,7 @@ async function handleSelect({ item }: { item: MessageAction }) {
 /** 将图片或表情消息添加到个人收藏 */
 async function addFace(item: Message) {
   const payload = extractAddableFace(item)
-  if (!payload?.url) {
-    return
-  }
+  if (!payload?.url) return
   const imageInfo = payload.width && payload.height ? undefined : await getLocalImageInfo(payload.url)
   if (await faceStore.addFaceUserItem({
     url: payload.url,
@@ -197,9 +191,7 @@ async function addFace(item: Message) {
 async function unmuteSender(item: Message) {
   const groupId = group.value?.id
   const senderId = item.senderId
-  if (!groupId || !getManageableSender(item)) {
-    return
-  }
+  if (!groupId || !getManageableSender(item)) return
   try {
     await dialog.confirm({ title: '解除禁言', msg: '确定解除该成员的禁言吗？' })
   } catch {
@@ -215,9 +207,7 @@ async function removeSender(item: Message) {
   const sender = getManageableSender(item)
   const groupId = group.value?.id
   const senderId = item.senderId
-  if (!groupId || !sender) {
-    return
-  }
+  if (!groupId || !sender) return
   try {
     await dialog.confirm({ title: '移出群聊', msg: `确定将“${getMemberDisplayName(sender)}”移出群聊吗？` })
   } catch {
@@ -263,9 +253,7 @@ async function recall(item: Message) {
   } catch {
     return
   }
-  if (!await props.recallMessage(item)) {
-    return
-  }
+  if (!await props.recallMessage(item)) return
   emit('recalled', messageId)
   toast.success('已撤回')
 }

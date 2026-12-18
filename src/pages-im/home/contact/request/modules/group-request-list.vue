@@ -33,9 +33,7 @@ const singleGroupChangeKey = computed(() => props.groupId
 
 /** 同意加群申请 */
 async function handleAgree(item: ImGroupRequestRespVO) {
-  if (actingId.value != null || item.handleResult !== ImGroupRequestHandleResult.UNHANDLED) {
-    return
-  }
+  if (actingId.value != null || item.handleResult !== ImGroupRequestHandleResult.UNHANDLED) return
   actingId.value = item.id
   actingAction.value = 'agree'
   try {
@@ -50,9 +48,7 @@ async function handleAgree(item: ImGroupRequestRespVO) {
 
 /** 拒绝加群申请 */
 async function handleRefuse(item: ImGroupRequestRespVO) {
-  if (actingId.value != null || item.handleResult !== ImGroupRequestHandleResult.UNHANDLED) {
-    return
-  }
+  if (actingId.value != null || item.handleResult !== ImGroupRequestHandleResult.UNHANDLED) return
   let handleContent: string | undefined
   try {
     const result = await dialog.prompt({
@@ -64,9 +60,7 @@ async function handleRefuse(item: ImGroupRequestRespVO) {
   } catch {
     return
   }
-  if (actingId.value != null || item.handleResult !== ImGroupRequestHandleResult.UNHANDLED) {
-    return
-  }
+  if (actingId.value != null || item.handleResult !== ImGroupRequestHandleResult.UNHANDLED) return
   actingId.value = item.id
   actingAction.value = 'refuse'
   try {
@@ -81,13 +75,9 @@ async function handleRefuse(item: ImGroupRequestRespVO) {
 
 /** 更新指定群聊中的申请处理结果 */
 function markHandled(id: number, handleResult: number, handleContent?: string) {
-  if (!props.groupId) {
-    return
-  }
+  if (!props.groupId) return
   const request = singleGroupRequests.value.find(item => item.id === id)
-  if (!request) {
-    return
-  }
+  if (!request) return
   request.handleResult = handleResult
   if (handleContent !== undefined) {
     request.handleContent = handleContent
@@ -111,9 +101,7 @@ async function load() {
 
 /** 指定群聊收到或处理申请后重新拉取完整历史 */
 watch(singleGroupChangeKey, (current, previous) => {
-  if (!props.groupId || current === previous) {
-    return
-  }
+  if (!props.groupId || current === previous) return
   void load()
 })
 

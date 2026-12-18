@@ -44,20 +44,14 @@ function handleBack() {
 
 /** 获取业务类型名称 */
 function getBizTypeName(value?: number) {
-  if (value === ErpBizType.PURCHASE_IN) {
-    return '采购入库'
-  }
-  if (value === ErpBizType.PURCHASE_RETURN) {
-    return '采购退货'
-  }
+  if (value === ErpBizType.PURCHASE_IN) return '采购入库'
+  if (value === ErpBizType.PURCHASE_RETURN) return '采购退货'
   return ''
 }
 
 /** 加载付款单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   try {
     toast.loading('加载中...')
     detailData.value = await buildErpDocumentDetail(await getFinancePayment(props.id), 'finance-payment')
@@ -80,9 +74,7 @@ function handleOpenFile() {
 
 /** 删除付款单 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
-    return
-  }
+  if (!props.id || deleting.value || statusLoading.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该付款单吗？' })
   } catch {
@@ -103,9 +95,7 @@ async function handleDelete() {
 
 /** 审批或反审批付款单 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
-    return
-  }
+  if (!props.id || statusLoading.value || deleting.value) return
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
   try {
     await dialog.confirm({ title: '提示', msg: `确定要${actionName}该付款单吗？` })

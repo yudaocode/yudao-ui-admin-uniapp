@@ -67,9 +67,7 @@ const formSchema = createFormSchema({
   balanceDirection: [{ required: true, message: '余额方向不能为空' }],
   quantityUnit: [{
     validator: (value) => {
-      if (!formData.value.quantityAccounting || value) {
-        return true
-      }
+      if (!formData.value.quantityAccounting || value) return true
       return '数量单位不能为空'
     },
   }],
@@ -137,9 +135,7 @@ function handleBack() {
 /** 加载上级科目、规则、辅助核算类别和币别选项 */
 async function loadOptions() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const [financeParameter, subjects, auxiliaryTypes, currencies] = await Promise.all([
     getFinanceParameter(accountSetId),
     getSubjectList(accountSetId, formData.value.type),
@@ -154,9 +150,7 @@ async function loadOptions() {
 
 /** 继承上级科目的核算配置 */
 function inheritParentConfig(parent?: FmsSubjectRespVO) {
-  if (!parent) {
-    return
-  }
+  if (!parent) return
   formData.value.category = parent.category
   formData.value.balanceDirection = parent.balanceDirection
   formData.value.auxiliaryTypeIds = [...(parent.auxiliaryTypeIds || [])]
@@ -188,12 +182,8 @@ function suggestChildCode(parent: FmsSubjectRespVO): string {
 
 /** 带出下级科目建议编码：仅新增，且编码为空或仍等于上次自动值时覆盖 */
 function applySuggestedCode(parent?: FmsSubjectRespVO) {
-  if (props.id || !parent?.id || !subjectCodeRule.value) {
-    return
-  }
-  if (formData.value.code && formData.value.code !== lastSuggestedCode.value) {
-    return
-  }
+  if (props.id || !parent?.id || !subjectCodeRule.value) return
+  if (formData.value.code && formData.value.code !== lastSuggestedCode.value) return
   lastSuggestedCode.value = suggestChildCode(parent)
   formData.value.code = lastSuggestedCode.value
 }
@@ -211,9 +201,7 @@ async function loadParentUsage() {
 
 /** 切换上级科目 */
 async function handleParentChange(value: number | string | (number | string)[] | undefined) {
-  if (props.id) {
-    return
-  }
+  if (props.id) return
   const parentId = typeof value === 'number' ? value : FMS_SUBJECT_PARENT_ID_ROOT
   const parent = subjectList.value.find(item => item.id === parentId)
   inheritParentConfig(parent)
@@ -224,9 +212,7 @@ async function handleParentChange(value: number | string | (number | string)[] |
 /** 加载科目详情 */
 async function getDetail(id: number) {
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const [subject, usage] = await Promise.all([
     getSubject(accountSetId, id),
     getSubjectUsage(accountSetId, id),
@@ -239,9 +225,7 @@ async function getDetail(id: number) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {

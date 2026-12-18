@@ -89,9 +89,7 @@ async function getDetail() {
 
 /** 加载升级统计 */
 async function getStatistics() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   statistics.value = await getOtaTaskRecordStatusStatistics(props.id)
 }
 
@@ -126,9 +124,7 @@ function buildTaskQueryUrl(baseUrl: string) {
 
 /** 更多操作 */
 function handleMoreAction({ item }: { item: { value: string } }) {
-  if (deleting.value) {
-    return
-  }
+  if (deleting.value) return
   if (item.value === 'edit') {
     handleEdit()
   }
@@ -139,9 +135,7 @@ function handleMoreAction({ item }: { item: { value: string } }) {
 
 /** 删除固件 */
 async function handleDelete() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该固件吗？' })
   } catch {

@@ -65,17 +65,13 @@ function handleReset() {
 
 /** 获取分类名称 */
 function getCategoryName(parentId?: number) {
-  if (!parentId) {
-    return '顶级分类'
-  }
+  if (!parentId) return '顶级分类'
   return categoryList.value.find(item => item.id === parentId)?.name
 }
 
 /** 获取子分类数量 */
 function getChildrenCount(id?: number) {
-  if (!id) {
-    return 0
-  }
+  if (!id) return 0
   return categoryList.value.filter(item => item.parentId === id).length
 }
 

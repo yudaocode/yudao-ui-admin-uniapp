@@ -69,18 +69,14 @@ async function loadList() {
 
 /** 添加 */
 function handleAdd() {
-  if (creating.value) {
-    return
-  }
+  if (creating.value) return
   itemPickerRef.value?.open()
 }
 
 /** 物料选择确认 */
 async function handleItemConfirm(items: MesMdItemRespVO[]) {
   const currentItemId = getItemId()
-  if (!currentItemId || !items.length || creating.value) {
-    return
-  }
+  if (!currentItemId || !items.length || creating.value) return
 
   try {
     await dialog.confirm({
@@ -163,9 +159,7 @@ async function submitEdit() {
 
 /** 删除 */
 async function handleDelete(item: MesMdProductBomRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   try {
     await dialog.confirm({
       title: '提示',

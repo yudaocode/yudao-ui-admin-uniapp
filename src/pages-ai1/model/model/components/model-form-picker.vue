@@ -39,17 +39,13 @@ const pickerOptions = computed(() => {
   if (props.providerId) {
     options = options.filter(item => item.providerId === props.providerId)
   }
-  if (!props.excludePlatforms?.length) {
-    return options
-  }
+  if (!props.excludePlatforms?.length) return options
   return options.filter(item => !props.excludePlatforms?.includes(item.platform || ''))
 })
 
 /** 加载模型选项 */
 async function loadOptions() {
-  if (props.options) {
-    return
-  }
+  if (props.options) return
   loadedOptions.value = await getSimpleModelList(props.modelType)
 }
 

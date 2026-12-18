@@ -145,9 +145,7 @@ async function reload() {
 
 /** 查询当前行上架明细 */
 function getDetailList(lineId?: number) {
-  if (!lineId) {
-    return []
-  }
+  if (!lineId) return []
   return detailMap.value[lineId] || []
 }
 
@@ -158,13 +156,9 @@ function getDetailQuantityTotal(lineId?: number) {
 
 /** 计算剩余可上架数量 */
 function getDetailRemainingQuantity(line?: MesWmTransferLineRespVO, editingDetailId?: number) {
-  if (!line) {
-    return undefined
-  }
+  if (!line) return undefined
   const usedQuantity = getDetailList(line.id).reduce((total, item) => {
-    if (editingDetailId && item.id === editingDetailId) {
-      return total
-    }
+    if (editingDetailId && item.id === editingDetailId) return total
     return total + Number(item.quantity || 0)
   }, 0)
   return Math.max(Number(line.quantity || 0) - usedQuantity, 0)
@@ -172,9 +166,7 @@ function getDetailRemainingQuantity(line?: MesWmTransferLineRespVO, editingDetai
 
 /** 打开新增调拨物料 */
 function openCreateLineForm() {
-  if (props.readonly || props.stockMode) {
-    return
-  }
+  if (props.readonly || props.stockMode) return
   lineFormData.value = getDefaultLineFormData()
   selectedStock.value = undefined
   lineQuantityMax.value = undefined
@@ -183,9 +175,7 @@ function openCreateLineForm() {
 
 /** 打开编辑调拨物料 */
 async function openUpdateLineForm(item: MesWmTransferLineRespVO) {
-  if (props.readonly || props.stockMode) {
-    return
-  }
+  if (props.readonly || props.stockMode) return
   lineFormData.value = {
     ...item,
   }
@@ -200,9 +190,7 @@ async function openUpdateLineForm(item: MesWmTransferLineRespVO) {
 
 /** 打开库存选择器 */
 function openStockPicker() {
-  if (props.readonly || props.stockMode) {
-    return
-  }
+  if (props.readonly || props.stockMode) return
   selectedStock.value = undefined
   stockPickerRef.value?.open(lineFormData.value.materialStockId ? [lineFormData.value.materialStockId] : [])
 }
@@ -210,9 +198,7 @@ function openStockPicker() {
 /** 确认库存选择 */
 function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
-  if (!stock) {
-    return
-  }
+  if (!stock) return
   selectedStock.value = stock
   lineFormData.value.materialStockId = stock.id
   lineFormData.value.itemId = stock.itemId
@@ -236,13 +222,9 @@ function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
 
 /** 提交调拨物料 */
 async function handleSubmitLine() {
-  if (props.readonly || props.stockMode) {
-    return
-  }
+  if (props.readonly || props.stockMode) return
   const { valid } = await lineFormRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   lineFormLoading.value = true
   try {
     if (lineFormData.value.id) {
@@ -261,9 +243,7 @@ async function handleSubmitLine() {
 
 /** 删除调拨物料 */
 async function handleDeleteLine(item: MesWmTransferLineRespVO) {
-  if (props.readonly || props.stockMode) {
-    return
-  }
+  if (props.readonly || props.stockMode) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -279,9 +259,7 @@ async function handleDeleteLine(item: MesWmTransferLineRespVO) {
 
 /** 打开新增上架明细 */
 function openCreateDetailForm(line: MesWmTransferLineRespVO) {
-  if (!props.stockMode) {
-    return
-  }
+  if (!props.stockMode) return
   currentLine.value = line
   detailFormData.value = getDefaultDetailFormData()
   detailFormVisible.value = true
@@ -289,9 +267,7 @@ function openCreateDetailForm(line: MesWmTransferLineRespVO) {
 
 /** 打开编辑上架明细 */
 function openUpdateDetailForm(line: MesWmTransferLineRespVO, detail: MesWmTransferDetailRespVO) {
-  if (!props.stockMode) {
-    return
-  }
+  if (!props.stockMode) return
   currentLine.value = line
   detailFormData.value = {
     ...detail,
@@ -312,13 +288,9 @@ function handleLocationChange() {
 
 /** 提交上架明细 */
 async function handleSubmitDetail() {
-  if (!props.stockMode) {
-    return
-  }
+  if (!props.stockMode) return
   const { valid } = await detailFormRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {
@@ -337,9 +309,7 @@ async function handleSubmitDetail() {
 
 /** 删除上架明细 */
 async function handleDeleteDetail(line: MesWmTransferLineRespVO, detail: MesWmTransferDetailRespVO) {
-  if (!props.stockMode) {
-    return
-  }
+  if (!props.stockMode) return
   try {
     await dialog.confirm({
       title: '提示',

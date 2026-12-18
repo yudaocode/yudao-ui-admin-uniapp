@@ -35,18 +35,14 @@ const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
 function handleOpen() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   pickerRef.value?.open()
 }
 
 /** 确认供应商 */
 function handleConfirm(items: MesMdVendorRespVO[]) {
   const item = items[0]
-  if (!item || item.id == null) {
-    return
-  }
+  if (!item || item.id == null) return
   selectedItem.value = item
   emit('update:modelValue', item.id)
   emit('change', item)
@@ -77,9 +73,7 @@ async function resolveItem(id?: number) {
     selectedItem.value = undefined
     return
   }
-  if (selectedItem.value?.id === id) {
-    return
-  }
+  if (selectedItem.value?.id === id) return
   try {
     selectedItem.value = await getVendor(id)
   } catch {

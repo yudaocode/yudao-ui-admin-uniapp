@@ -72,9 +72,7 @@ const validateOwnerUser = computed(() => teamRef.value?.validateOwnerUser ?? fal
 const canEdit = computed(() => hasAccessByCodes(['crm:customer:update']) && validateWrite.value) // 可编辑（菜单权限 + 读写权限）
 const moreActions = computed(() => {
   const data = detailData.value
-  if (!data?.id) {
-    return []
-  }
+  if (!data?.id) return []
   const actions: { name: string, value: string }[] = []
   if (validateOwnerUser.value && hasAccessByCodes(['crm:customer:update'])) {
     actions.push({ name: '转移', value: 'transfer' })
@@ -211,9 +209,7 @@ function handleDistribute() {
 /** 提交分配客户 */
 async function handleDistributeSubmit() {
   const { valid } = await distributeFormRef.value.validate()
-  if (!valid || !distributeFormData.value.ownerUserId) {
-    return
-  }
+  if (!valid || !distributeFormData.value.ownerUserId) return
   actionLoading.value = true
   try {
     await distributeCustomer([customerId.value], distributeFormData.value.ownerUserId)

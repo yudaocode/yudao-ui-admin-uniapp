@@ -119,9 +119,7 @@ export function buildSpeechModels(models: AiModelRespVO[]): SpeechModel[] {
 
 /** 状态的标签类型 */
 export function getSpeechStatusTagType(status?: number): 'primary' | 'success' | 'danger' {
-  if (status === AiSpeechStatusEnum.SUCCESS) {
-    return 'success'
-  }
+  if (status === AiSpeechStatusEnum.SUCCESS) return 'success'
   return status === AiSpeechStatusEnum.FAIL ? 'danger' : 'primary'
 }
 
@@ -137,9 +135,7 @@ export function canPlaySpeech(speech?: Partial<AiSpeechRespVO>) {
 
 /** 朗读文本的长度：按字符（码点）计数；GBK 时按 GBK 字节估算（ASCII 1 字节，其它 2 字节），以后端校验为准 */
 export function getSpeechTextLength(text: string, textUnit?: string): number {
-  if (!text) {
-    return 0
-  }
+  if (!text) return 0
   const chars = Array.from(text)
   if (textUnit !== SPEECH_TEXT_UNIT_GBK) {
     return chars.length

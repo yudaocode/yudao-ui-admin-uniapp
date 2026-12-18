@@ -114,9 +114,7 @@ const timeBounds = computed(() => {
 /** 将时间戳线性映射到横轴 2%~98% 区间，保持全区间严格等比不合并首尾小时 */
 function toAxisPercent(ts: number) {
   const { min, max, bucketCount } = timeBounds.value
-  if (bucketCount <= 1 || max <= min) {
-    return 50
-  }
+  if (bucketCount <= 1 || max <= min) return 50
   return 2 + ((ts - min) / (max - min)) * 96
 }
 
@@ -200,20 +198,14 @@ const activeRows = computed(() => [...list.value].filter(hasTrendActivity).rever
 
 /** 按最大值计算柱高百分比：显式 0 值保留底线，正值至少 8% */
 function getScaleHeight(value: number | null | undefined, max: number) {
-  if (value === null || value === undefined) {
-    return '0%'
-  }
-  if (value <= 0) {
-    return '3%'
-  }
+  if (value === null || value === undefined) return '0%'
+  if (value <= 0) return '3%'
   return `${Math.max(8, Math.round((value / max) * 100))}%`
 }
 
 /** 切换按日 / 按小时粒度：加载期间禁用并发切换 */
 function handleGranularityChange(next: string) {
-  if (loading.value || props.disabled || granularity.value === next) {
-    return
-  }
+  if (loading.value || props.disabled || granularity.value === next) return
   granularity.value = next
   selectedTime.value = undefined
   loadData()
@@ -253,9 +245,7 @@ async function loadData(params?: AiUsageReqVO) {
 
 /** 重试当前趋势请求 */
 function reload() {
-  if (loading.value || props.disabled) {
-    return
-  }
+  if (loading.value || props.disabled) return
   loadData()
 }
 

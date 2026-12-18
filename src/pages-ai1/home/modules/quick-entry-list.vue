@@ -42,9 +42,7 @@ const accessibleUrls = computed(() => new Set(getAllMenuItems().map(item => item
 const creationUrl = computed(() => {
   for (const name of CREATION_ORDER) {
     const url = `/pages-ai1/${name}/index`
-    if (accessibleUrls.value.has(url)) {
-      return url
-    }
+    if (accessibleUrls.value.has(url)) return url
   }
   return ''
 }) // AI 创作坊目录落地到第一个可访问的创作页

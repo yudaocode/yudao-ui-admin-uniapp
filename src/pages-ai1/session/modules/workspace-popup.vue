@@ -59,12 +59,8 @@ const uploadable = computed(() => !!props.sessionId && !!workspace.value?.writab
 const readable = computed(() => !!props.sessionId && !!workspace.value?.available) // 是否可以浏览、下载：工作目录已存在
 const modifiable = computed(() => readable.value && !!workspace.value?.writable) // 是否可以删除、清空：工作目录已存在，且不是子 Agent 的只读会话
 const unavailableText = computed(() => {
-  if (!props.sessionId) {
-    return '发送第一条消息后可以使用工作空间'
-  }
-  if (!workspace.value) {
-    return '正在加载'
-  }
+  if (!props.sessionId) return '发送第一条消息后可以使用工作空间'
+  if (!workspace.value) return '正在加载'
   return workspace.value.reason || (workspace.value.writable ? '还没有文件，可以上传' : '工作空间不可用')
 }) // 不可用、为空时的说明
 const breadcrumbs = computed(() => {
@@ -123,9 +119,7 @@ async function refresh() {
   try {
     const data = await getSessionWorkspaceMy(sessionId)
     // 加载期间切换了会话：丢弃
-    if (sessionId !== props.sessionId) {
-      return
-    }
+    if (sessionId !== props.sessionId) return
     workspace.value = data
     refreshTime.value = new Date()
     const paths = new Set(data.files.map(item => item.path))
@@ -193,9 +187,7 @@ function openAction(file: AiSessionWorkspaceFile) {
 /** 单项操作 */
 function handleActionSelect({ item }: { item: { value: string } }) {
   const file = actionFile.value
-  if (!file) {
-    return
-  }
+  if (!file) return
   if (item.value === 'open') {
     handleOpen(file)
   } else if (item.value === 'delete') {
@@ -207,9 +199,7 @@ function handleActionSelect({ item }: { item: { value: string } }) {
 
 /** 选择文件：「上传文件」原样保存，「上传 ZIP」解压到当前目录；H5 使用 chooseFile，微信小程序使用 chooseMessageFile */
 function handleChoose(unzip: boolean) {
-  if (!uploadable.value) {
-    return
-  }
+  if (!uploadable.value) return
   const count = unzip ? 1 : UPLOAD_MAX_COUNT
   // #ifdef MP-WEIXIN
   uni.chooseMessageFile({
@@ -231,9 +221,7 @@ function handleChoose(unzip: boolean) {
 /** 逐个上传：失败的计数提示，不影响其余文件 */
 async function upload(items: UploadItem[]) {
   const sessionId = props.sessionId
-  if (!sessionId || items.length === 0 || uploading.value) {
-    return
-  }
+  if (!sessionId || items.length === 0 || uploading.value) return
   const directory = currentDirectory.value
   uploading.value = true
   uploadProgress.done = 0
@@ -265,9 +253,7 @@ async function upload(items: UploadItem[]) {
 
 /** 打开文件：H5 下载到本地，小程序下载后用系统能力预览 */
 async function handleOpen(file: AiSessionWorkspaceFile) {
-  if (!props.sessionId) {
-    return
-  }
+  if (!props.sessionId) return
   try {
     await downloadSessionWorkspaceFileMy(props.sessionId, file.path)
   } catch (error: any) {
@@ -278,9 +264,7 @@ async function handleOpen(file: AiSessionWorkspaceFile) {
 /** 打包下载：不传路径时下载全部；H5 直接保存，微信小程序写入本地后由用户点击转发到聊天 */
 async function handleDownloadZip(paths?: string[]) {
   const sessionId = props.sessionId
-  if (!sessionId || downloading.value) {
-    return
-  }
+  if (!sessionId || downloading.value) return
   downloading.value = true
   try {
     // #ifdef MP-WEIXIN
@@ -312,9 +296,7 @@ function getResponseHeader(header: Record<string, any> | undefined, name: string
 function parseZipErrorMsg(data: ArrayBuffer): string | undefined {
   try {
     const bytes = new Uint8Array(data)
-    if (bytes.length === 0 || bytes.length > 4096) {
-      return undefined
-    }
+    if (bytes.length === 0 || bytes.length > 4096) return undefined
     let encoded = ''
     bytes.forEach((byte) => {
       encoded += `%${byte.toString(16).padStart(2, '0')}`
@@ -362,9 +344,7 @@ async function downloadZipMp(sessionId: number, paths?: string[]): Promise<ZipFi
 /** 微信小程序：转发 ZIP 到聊天，须在点击回调里直接调用 */
 function handleShareZip() {
   const file = zipFile.value
-  if (!file) {
-    return
-  }
+  if (!file) return
   if (!wx.canIUse('shareFileMessage')) {
     toast.warning('当前微信版本不支持转发文件，请升级微信或在浏览器中下载')
     return
@@ -383,9 +363,7 @@ function handleShareZip() {
 
 /** 删除文件、目录 */
 async function handleDelete(paths: string[]) {
-  if (!props.sessionId || !modifiable.value || paths.length === 0) {
-    return
-  }
+  if (!props.sessionId || !modifiable.value || paths.length === 0) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -405,9 +383,7 @@ async function handleDelete(paths: string[]) {
 
 /** 清空 */
 async function handleClear() {
-  if (!props.sessionId || !modifiable.value) {
-    return
-  }
+  if (!props.sessionId || !modifiable.value) return
   try {
     await dialog.confirm({ title: '提示', msg: '确认清空工作空间吗？其中的全部文件都会删除，不能恢复' })
   } catch {

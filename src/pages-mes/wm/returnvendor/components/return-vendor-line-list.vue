@@ -150,25 +150,19 @@ function reload() {
 
 /** 获取拣货明细列表 */
 function getDetailList(lineId?: number) {
-  if (!lineId) {
-    return []
-  }
+  if (!lineId) return []
   return detailListMap.value[lineId] || []
 }
 
 /** 是否正在加载拣货明细 */
 function isDetailLoading(lineId?: number) {
-  if (!lineId) {
-    return false
-  }
+  if (!lineId) return false
   return !!detailLoadingMap.value[lineId]
 }
 
 /** 加载拣货明细 */
 async function loadDetailList(lineId?: number) {
-  if (!lineId) {
-    return
-  }
+  if (!lineId) return
   detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
   try {
     const data = await getReturnVendorDetailListByLineId(lineId)
@@ -200,9 +194,7 @@ function openItemPicker() {
 /** 确认选择物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) {
-    return
-  }
+  if (!item) return
   formData.value.itemId = item.id
   formData.value.itemCode = item.code
   formData.value.itemName = item.name
@@ -264,9 +256,7 @@ async function queryBatchList(pageNo: number, pageSize: number) {
 
 /** 确认选择批次 */
 function handleBatchConfirm() {
-  if (!selectedBatch.value) {
-    return
-  }
+  if (!selectedBatch.value) return
   formData.value.batchId = selectedBatch.value.id
   formData.value.batchCode = selectedBatch.value.code
   batchPickerVisible.value = false
@@ -330,9 +320,7 @@ function openStockPicker() {
 /** 确认选择库存记录 */
 function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
-  if (!stock) {
-    return
-  }
+  if (!stock) return
   selectedStock.value = stock
   detailFormData.value.materialStockId = stock.id
   detailFormData.value.itemId = stock.itemId
@@ -371,12 +359,8 @@ async function handleDeleteDetail(detail: MesWmReturnVendorDetailRespVO) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.returnId) {
-    return
-  }
+  if (!valid) return
+  if (!props.returnId) return
   formLoading.value = true
   try {
     if (formData.value.id) {
@@ -396,12 +380,8 @@ async function handleSubmit() {
 /** 提交拣货明细表单 */
 async function handleSubmitDetail() {
   const { valid } = await detailFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.returnId || !detailFormData.value.lineId) {
-    return
-  }
+  if (!valid) return
+  if (!props.returnId || !detailFormData.value.lineId) return
   detailFormLoading.value = true
   try {
     if (detailFormData.value.id) {

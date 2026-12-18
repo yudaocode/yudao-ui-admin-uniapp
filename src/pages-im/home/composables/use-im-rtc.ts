@@ -77,9 +77,7 @@ export function useImRtc() {
   /** 申请通话系统权限；私聊视频默认开启摄像头，需同时申请相机 */
   async function ensureRtcPermissions(conversationType: number, mediaType: number) {
     const camera = mediaType === ImRtcCallMediaType.VIDEO && conversationType !== ImConversationType.GROUP
-    if (await requestRtcPermissions(camera)) {
-      return true
-    }
+    if (await requestRtcPermissions(camera)) return true
     let settingName = '系统设置' // 权限开启位置
     // #ifdef MP-WEIXIN
     settingName = '小程序设置'
@@ -108,9 +106,7 @@ export function useImRtc() {
     inviteeIds: number[]
     groupId?: number
   }) {
-    if (startCallTask) {
-      return startCallTask
-    }
+    if (startCallTask) return startCallTask
     const task = (async () => {
       if (!supportsRtc()) {
         toast?.show('请在 H5 或 PC 端使用通话')
@@ -125,9 +121,7 @@ export function useImRtc() {
         return false
       }
       const data = await createCall(options)
-      if (startCallTask !== task) {
-        return false
-      }
+      if (startCallTask !== task) return false
       if (rtcStore.isActive) {
         const activeRoom = rtcStore.call?.room || rtcStore.incomingPayload?.room
         if (activeRoom !== data.room) {
@@ -170,9 +164,7 @@ export function useImRtc() {
         return false
       }
       const data = await joinCall(room)
-      if (joinCallTask?.task !== task) {
-        return false
-      }
+      if (joinCallTask?.task !== task) return false
       if (rtcStore.isActive) {
         const activeRoom = rtcStore.call?.room || rtcStore.incomingPayload?.room
         if (activeRoom !== (data.room || room)) {
@@ -211,9 +203,7 @@ export function useImRtc() {
         return false
       }
       const data = await acceptCall(room)
-      if (acceptCallTask?.task !== task) {
-        return false
-      }
+      if (acceptCallTask?.task !== task) return false
       if (rtcStore.stage !== ImRtcCallStage.INCOMING
         || rtcStore.incomingPayload?.room !== room) {
         const activeRoom = rtcStore.call?.room || rtcStore.incomingPayload?.room
@@ -240,9 +230,7 @@ export function useImRtc() {
     const currentStage = rtcStore.stage
     const room = currentCall?.room || incomingPayload?.room
     try {
-      if (!room) {
-        return
-      }
+      if (!room) return
       if (currentStage === ImRtcCallStage.INVITING) {
         await cancelCall(room)
       } else if (currentStage === ImRtcCallStage.INCOMING) {
@@ -274,13 +262,9 @@ export function useImRtc() {
   /** 通话中追加邀请成员 */
   async function invite(userIds: number[]) {
     const room = rtcStore.call?.room
-    if (!room || userIds.length === 0) {
-      return false
-    }
+    if (!room || userIds.length === 0) return false
     await inviteCall({ room, inviteeIds: userIds })
-    if (rtcStore.call?.room !== room) {
-      return false
-    }
+    if (rtcStore.call?.room !== room) return false
     rtcStore.appendInvitees(userIds)
     return true
   }
@@ -288,9 +272,7 @@ export function useImRtc() {
   /** 同步 LiveKit 本地参与成员 */
   function syncParticipant(userId: number, joined: boolean) {
     const currentCall = rtcStore.call
-    if (!currentCall) {
-      return
-    }
+    if (!currentCall) return
     const currentIds = currentCall.joinedUserIds || []
     if (joined) {
       rtcStore.restoreUser(currentCall.room, userId)
@@ -363,9 +345,7 @@ export function useImRtc() {
     }
     const notification = payload as ImRtcCallNotification
     if (notification.status === ImRtcParticipantStatus.INVITING) {
-      if (rtcStore.isActive || notification.inviterUserId === userStore.userInfo.userId) {
-        return
-      }
+      if (rtcStore.isActive || notification.inviterUserId === userStore.userInfo.userId) return
       if (!supportsRtc()) {
         await rejectCall(notification.room)
         return

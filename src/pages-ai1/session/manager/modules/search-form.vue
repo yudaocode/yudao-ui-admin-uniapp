@@ -42,9 +42,7 @@ const placeholder = computed(() => {
 
 /** 搜索按钮操作 */
 function handleSearch() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   visible.value = false
   emit('search', {
     agentId: formData.agentId,
@@ -55,9 +53,7 @@ function handleSearch() {
 
 /** 重置按钮操作 */
 function handleReset() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   formData.agentId = undefined
   formData.title = undefined
   formData.userId = undefined

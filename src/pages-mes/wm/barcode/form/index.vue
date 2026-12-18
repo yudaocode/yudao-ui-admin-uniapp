@@ -147,9 +147,7 @@ const selectedBizText = computed(() => {
   return [code, name].filter(Boolean).join(' / ')
 })
 const unsupportedTip = computed(() => {
-  if (!formData.value.bizType) {
-    return '请先选择业务类型。'
-  }
+  if (!formData.value.bizType) return '请先选择业务类型。'
   if (formData.value.bizType === BarcodeBizTypeEnum.TRANSORDER) {
     return '流转单后端模块尚未实现，移动端暂不开放该业务条码保存。'
   }
@@ -309,27 +307,21 @@ async function generateContent() {
 /** 确认物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item) {
-    return
-  }
+  if (!item) return
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认供应商 */
 function handleVendorConfirm(vendors: MesMdVendorRespVO[]) {
   const vendor = vendors[0]
-  if (!vendor) {
-    return
-  }
+  if (!vendor) return
   fillBizObject(vendor.id, vendor.code || '', vendor.name || vendor.nickname || vendor.code || '')
 }
 
 /** 确认客户 */
 function handleClientConfirm(clients: MesMdClientRespVO[]) {
   const client = clients[0]
-  if (!client) {
-    return
-  }
+  if (!client) return
   fillBizObject(client.id, client.code || '', client.name || client.nickname || client.code || '')
 }
 
@@ -346,9 +338,7 @@ function handlePackageConfirm(item: MesWmPackageRespVO) {
 /** 确认库存台账 */
 function handleMaterialStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
-  if (!stock) {
-    return
-  }
+  if (!stock) return
   fillBizObject(stock.id, stock.itemCode || stock.batchCode || String(stock.id), stock.itemName || stock.batchCode || '')
 }
 
@@ -428,17 +418,13 @@ function handleWorkshopConfirm(item: MesMdWorkshopRespVO) {
 /** 确认人员 */
 function handleUserConfirm(users: UserSimpleRespVO[]) {
   const user = users[0]
-  if (!user?.id) {
-    return
-  }
+  if (!user?.id) return
   fillBizObject(user.id, String(user.id), user.nickname || '')
 }
 
 /** 加载条码详情 */
 async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
+  if (!currentId.value) return
   loadingDetail.value = true
   try {
     const data = await getBarcode(currentId.value)
@@ -482,9 +468,7 @@ async function handleSubmit() {
   }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     const data = buildSubmitData()
@@ -508,9 +492,7 @@ async function handleSubmit() {
 watch(
   () => formData.value.bizType,
   () => {
-    if (currentId.value || loadingDetail.value) {
-      return
-    }
+    if (currentId.value || loadingDetail.value) return
     clearBizObject()
   },
 )

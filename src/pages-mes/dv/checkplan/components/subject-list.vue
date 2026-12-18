@@ -42,20 +42,14 @@ const formSchema = createFormSchema({
   subjectId: [{ required: true, message: '项目不能为空' }],
 })
 const subjectName = computed(() => {
-  if (props.type === MesDvSubjectTypeEnum.CHECK) {
-    return '点检项目'
-  }
-  if (props.type === MesDvSubjectTypeEnum.MAINTENANCE) {
-    return '保养项目'
-  }
+  if (props.type === MesDvSubjectTypeEnum.CHECK) return '点检项目'
+  if (props.type === MesDvSubjectTypeEnum.MAINTENANCE) return '保养项目'
   return '项目'
 })
 const subjectListTitle = computed(() => `${subjectName.value}清单`)
 const existingSubjectIds = computed(() => list.value.map(item => item.subjectId))
 const selectedSubjectText = computed(() => {
-  if (!selectedSubject.value) {
-    return ''
-  }
+  if (!selectedSubject.value) return ''
   return `${selectedSubject.value.code || ''} ${selectedSubject.value.name || ''}`.trim()
 })
 
@@ -97,12 +91,8 @@ function handleSubjectConfirm(item: MesDvSubjectRespVO) {
 /** 提交添加项目 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.planId || !formData.value.subjectId) {
-    return
-  }
+  if (!valid) return
+  if (!props.planId || !formData.value.subjectId) return
   formLoading.value = true
   try {
     await createCheckPlanSubject({
@@ -120,9 +110,7 @@ async function handleSubmit() {
 
 /** 删除项目 */
 async function handleDelete(item: MesDvCheckPlanSubjectRespVO) {
-  if (deletingId.value) {
-    return
-  }
+  if (deletingId.value) return
   try {
     await dialog.confirm({
       title: '提示',

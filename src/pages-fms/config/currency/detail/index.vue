@@ -46,13 +46,9 @@ function handleBack() {
 
 /** 加载币别详情（币别无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const list = await getCurrencyList(accountSetId)
   const currency = list.find(item => item.id === parseId(props.id))
   if (currency) {
@@ -67,13 +63,9 @@ function handleEdit() {
 
 /** 删除币别 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   try {
     await dialog.confirm({
       title: '提示',

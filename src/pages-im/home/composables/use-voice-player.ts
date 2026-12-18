@@ -7,9 +7,7 @@ let currentAudio: UniApp.InnerAudioContext | undefined
 
 /** 停止当前语音；传 key 时只停止对应实例 */
 function stop(key?: VoiceKey) {
-  if (!currentAudio || (key && currentKey.value !== key)) {
-    return
-  }
+  if (!currentAudio || (key && currentKey.value !== key)) return
   const audio = currentAudio
   currentAudio = undefined
   currentKey.value = undefined
@@ -19,9 +17,7 @@ function stop(key?: VoiceKey) {
 
 /** 播放或暂停指定语音 */
 function play(key: VoiceKey, url: string) {
-  if (!url) {
-    return
-  }
+  if (!url) return
   if (currentKey.value === key) {
     stop(key)
     return

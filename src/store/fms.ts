@@ -72,9 +72,7 @@ export const useFmsStore = defineStore('fms', () => {
   /** 加载当前账套的会计期间 */
   async function loadCurrentMonth(): Promise<string | undefined> {
     const accountSetId = accountSet.value?.id
-    if (!accountSetId) {
-      return undefined
-    }
+    if (!accountSetId) return undefined
     const month = await getCurrentMonth(accountSetId)
     if (accountSet.value?.id !== accountSetId) {
       return undefined // 期间返回时账套已切换，丢弃过期结果

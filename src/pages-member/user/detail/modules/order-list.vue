@@ -55,9 +55,7 @@ function handleReset() {
 
 /** 查看订单详情 */
 function handleDetail(item: TradeOrderPageItemRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   uni.navigateTo({
     url: `/pages-mall/trade/order/detail/index?id=${item.id}`,
   })

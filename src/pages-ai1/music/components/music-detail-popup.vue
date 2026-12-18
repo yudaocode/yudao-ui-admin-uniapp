@@ -21,9 +21,7 @@ const detail = ref<AiMusicRespVO>()
 const canPlay = computed(() => detail.value?.status === AiMusicStatusEnum.SUCCESS && !!detail.value?.audioUrl)
 const sourceText = computed(() => {
   const item = detail.value
-  if (!item) {
-    return ''
-  }
+  if (!item) return ''
   const mode = getDictLabel(DICT_TYPE.AI_GENERATE_MODE, item.generateMode)
   if (item.generateMode === AiMusicGenerateModeEnum.EXTEND && item.refMusicId) {
     return `${mode} · 续写自 #${item.refMusicId}，从 ${formatSeconds(item.extendSeconds)} 起`

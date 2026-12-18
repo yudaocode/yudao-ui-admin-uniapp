@@ -21,9 +21,7 @@ const result = ref<AiModelProviderConnectRespVO>() // 测试结果
 
 /** 执行连通测试 */
 async function handleTest() {
-  if (!props.provider?.id) {
-    return
-  }
+  if (!props.provider?.id) return
   result.value = undefined
   loading.value = true
   try {

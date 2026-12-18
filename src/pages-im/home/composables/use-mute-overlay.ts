@@ -43,13 +43,9 @@ export function useMuteOverlay(): ComputedRef<MuteOverlayInfo | null> {
 
   return computed(() => {
     const conversation = conversationStore.activeConversation
-    if (!conversation || conversation.type !== ImConversationType.GROUP) {
-      return null
-    }
+    if (!conversation || conversation.type !== ImConversationType.GROUP) return null
     const group = groupStore.getGroup(conversation.targetId)
-    if (!group) {
-      return null
-    }
+    if (!group) return null
     const member = group.members?.find(item => item.userId === userStore.userInfo.userId)
     if (isGroupQuit(group)) {
       return { text: '你已退出群聊，仅可查看历史消息', icon: 'logout' }

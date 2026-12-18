@@ -82,9 +82,7 @@ async function resolveItemById(id?: number) {
 
 /** 打开选择器 */
 async function open(currentId?: number) {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   const selectedId = currentId ?? props.modelValue
   visible.value = true
   selected.value = selectedItem.value?.id === selectedId ? selectedItem.value : undefined
@@ -145,9 +143,7 @@ function handleClear() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
+  if (!selected.value) return
   selectedItem.value = selected.value
   emit('update:modelValue', selected.value.id)
   emit('change', selected.value)

@@ -245,9 +245,7 @@ export async function sendSessionMessageStream(data: AiSessionMessageSendReqVO, 
   while (pendingStops.has(data.sessionId)) {
     await pendingStops.get(data.sessionId)
   }
-  if (controller.signal.aborted) {
-    return
-  }
+  if (controller.signal.aborted) return
   return await openSessionStream('/ai1/session/message/send-stream', data, controller, handlers)
 }
 

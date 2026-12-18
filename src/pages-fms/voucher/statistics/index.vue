@@ -65,9 +65,7 @@ async function getList() {
 async function init() {
   list.value = []
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
+  if (!accountSetId) return
   const month = await fmsStore.loadCurrentMonth()
   if (fmsStore.accountSet?.id !== accountSetId) {
     return // 数据返回时账套已切换，丢弃过期结果
@@ -108,9 +106,7 @@ function handleQuery() {
 /** 将输入收敛到 [min, max] 区间，空值或非数字返回 undefined */
 function clampRange(value: number | undefined, min: number, max?: number) {
   const num = Math.trunc(Number(value))
-  if (!value || Number.isNaN(num)) {
-    return undefined
-  }
+  if (!value || Number.isNaN(num)) return undefined
   return Math.min(Math.max(num, min), max ?? num)
 }
 

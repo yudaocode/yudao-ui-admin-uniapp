@@ -141,25 +141,19 @@ function reload() {
 
 /** 获取拣货明细列表 */
 function getDetailList(lineId?: number) {
-  if (!lineId) {
-    return []
-  }
+  if (!lineId) return []
   return detailListMap.value[lineId] || []
 }
 
 /** 是否正在加载拣货明细 */
 function isDetailLoading(lineId?: number) {
-  if (!lineId) {
-    return false
-  }
+  if (!lineId) return false
   return !!detailLoadingMap.value[lineId]
 }
 
 /** 加载拣货明细 */
 async function loadDetailList(lineId?: number) {
-  if (!lineId) {
-    return
-  }
+  if (!lineId) return
   detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
   try {
     const data = await getProductIssueDetailListByLineId(lineId)
@@ -189,9 +183,7 @@ function openItemPicker() {
 /** 选择物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item || item.id == null) {
-    return
-  }
+  if (!item || item.id == null) return
   formData.value = {
     ...formData.value,
     itemId: item.id,
@@ -205,12 +197,8 @@ function handleItemConfirm(items: MesMdItemRespVO[]) {
 /** 提交领料物料 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.issueId) {
-    return
-  }
+  if (!valid) return
+  if (!props.issueId) return
 
   formLoading.value = true
   try {
@@ -286,9 +274,7 @@ function openStockPicker() {
 /** 确认选择库存记录 */
 function handleStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
-  if (!stock) {
-    return
-  }
+  if (!stock) return
   selectedStock.value = stock
   detailFormData.value.materialStockId = stock.id
   detailFormData.value.itemId = stock.itemId
@@ -327,12 +313,8 @@ async function handleDeleteDetail(detail: MesWmProductIssueDetailRespVO) {
 /** 提交拣货明细表单 */
 async function handleSubmitDetail() {
   const { valid } = await detailFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.issueId || !detailFormData.value.lineId) {
-    return
-  }
+  if (!valid) return
+  if (!props.issueId || !detailFormData.value.lineId) return
 
   detailFormLoading.value = true
   try {

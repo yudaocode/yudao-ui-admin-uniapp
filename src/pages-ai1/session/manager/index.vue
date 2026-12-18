@@ -38,9 +38,7 @@ function handleBack() {
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (querying.value) {
-    return
-  }
+  if (querying.value) return
   querying.value = true
   try {
     const data = await getSessionPage({
@@ -59,9 +57,7 @@ async function queryList(pageNo: number, pageSize: number) {
 
 /** 搜索列表 */
 function handleQuery(data?: AiSessionPageReqVO) {
-  if (querying.value) {
-    return
-  }
+  if (querying.value) return
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }

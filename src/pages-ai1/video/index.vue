@@ -47,9 +47,7 @@ function handleMarket() {
 
 /** 提交：成功后切到我的作品，列表重新挂载后从第一页加载 */
 async function handleSubmit() {
-  if (!createPanelRef.value || submitting.value) {
-    return
-  }
+  if (!createPanelRef.value || submitting.value) return
   submitting.value = true
   try {
     if (await createPanelRef.value.submit()) {

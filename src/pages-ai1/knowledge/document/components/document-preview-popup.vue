@@ -21,12 +21,8 @@ const summary = computed(() => summaryResp.value?.summary) // 解析摘要内容
 
 const originType = computed(() => {
   const ext = (doc.value?.fileType || doc.value?.name?.split('.').pop() || '').toLowerCase()
-  if (ext === 'pdf') {
-    return 'pdf'
-  }
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
-    return 'image'
-  }
+  if (ext === 'pdf') return 'pdf'
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return 'image'
   return 'text'
 }) // 原文展示方式
 
@@ -38,17 +34,13 @@ function getParseEngineLabel() {
 
 /** 按页签加载对应内容 */
 async function loadTab(type: string) {
-  if (!docId.value) {
-    return
-  }
+  if (!docId.value) return
   const cache = {
     [AiKnowledgeDocumentPreviewTypeEnum.ORIGINAL]: original,
     [AiKnowledgeDocumentPreviewTypeEnum.MARKDOWN]: markdown,
     [AiKnowledgeDocumentPreviewTypeEnum.SUMMARY]: summaryResp,
   }[type]
-  if (!cache || cache.value) {
-    return
-  }
+  if (!cache || cache.value) return
   loading.value = true
   try {
     cache.value = await previewKnowledgeDocument(docId.value, type)

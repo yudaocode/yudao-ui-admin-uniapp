@@ -41,12 +41,8 @@ export function parseExcelParamConfigs(content?: string): Record<string, Record<
 
 /** 参数值转成表单值：同源 toFormValue，下拉转成字符串与选项一致，多选拆成数组 */
 function toFormValue(value: any, config?: AjExcelParamConfig) {
-  if (config?.type !== AJ_EXCEL_PARAM_TYPE.SELECT || !config.options || value == null) {
-    return value
-  }
-  if (!config.multiple) {
-    return String(value)
-  }
+  if (config?.type !== AJ_EXCEL_PARAM_TYPE.SELECT || !config.options || value == null) return value
+  if (!config.multiple) return String(value)
   return String(value) === '' ? [] : String(value).split(',')
 }
 

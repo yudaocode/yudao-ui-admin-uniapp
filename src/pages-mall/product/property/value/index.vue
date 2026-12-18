@@ -39,9 +39,7 @@ function handleBack() {
 
 /** 获取属性名称 */
 function getPropertyName(propertyId?: number) {
-  if (propertyId == null) {
-    return ''
-  }
+  if (propertyId == null) return ''
   return propertyNameMap.value[propertyId] || `属性 #${propertyId}`
 }
 

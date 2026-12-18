@@ -54,9 +54,7 @@ let pollingTimer: ReturnType<typeof setTimeout> | undefined // 处理状态轮�
 
 const actions = computed(() => {
   const item = selectedItem.value
-  if (!item) {
-    return []
-  }
+  if (!item) return []
   const processing = isKnowledgeDocumentProcessing(item)
   return [
     { name: '编辑分段规则', value: 'update' },
@@ -144,9 +142,7 @@ function handleMore(item: AiKnowledgeDocumentRespVO) {
 /** 更多操作 */
 function handleAction({ item }: { item: { value: string } }) {
   const row = selectedItem.value
-  if (!row) {
-    return
-  }
+  if (!row) return
   switch (item.value) {
     case 'update':
       uni.navigateTo({ url: `/pages-ai1/knowledge/document/form/index?id=${row.id}&knowledgeId=${row.knowledgeId}` })

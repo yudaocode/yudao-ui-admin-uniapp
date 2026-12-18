@@ -49,9 +49,7 @@ function handleBack() {
 /** 加载版本列表：按版本号倒序 */
 async function getList() {
   const workflowId = parseId(props.workflowId)
-  if (!workflowId) {
-    return
-  }
+  if (!workflowId) return
   loading.value = true
   try {
     list.value = await getWorkflowVersionList(workflowId)
@@ -69,9 +67,7 @@ function handlePreview(item: AiWorkflowVersionRespVO) {
 /** 恢复为草稿：用版本的图覆盖草稿，线上版本不变 */
 async function handleRestore() {
   const item = current.value
-  if (!item) {
-    return
-  }
+  if (!item) return
   try {
     await dialog.confirm({
       title: '恢复为草稿',

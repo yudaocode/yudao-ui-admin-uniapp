@@ -130,9 +130,7 @@ function openMemberManage() {
 
 /** 打开好友邀请选择 */
 function openInvitePicker() {
-  if (isQuitGroupDetail.value) {
-    return
-  }
+  if (isQuitGroupDetail.value) return
   if (remainingMemberCount.value <= 0) {
     toast.show(`群成员上限为 ${GROUP_MAX_MEMBER} 人`)
     return
@@ -154,18 +152,14 @@ function onMemberLongpress(item: GroupMember) {
 
 /** 编辑群资料（群名 / 公告，跳编辑页） */
 function editGroupInfo() {
-  if (!isOwner.value || !formData.value?.id) {
-    return
-  }
+  if (!isOwner.value || !formData.value?.id) return
   emit('edit', formData.value.id)
 }
 
 /** 编辑我在本群的昵称 */
 async function editMyNick() {
   const groupId = parseId(props.id)
-  if (!groupId || isQuitGroupDetail.value) {
-    return
-  }
+  if (!groupId || isQuitGroupDetail.value) return
   let value: string | number | undefined
   try {
     const result = await dialog.prompt({
@@ -185,9 +179,7 @@ async function editMyNick() {
 /** 编辑仅自己可见的群聊备注 */
 async function editGroupRemark() {
   const groupId = parseId(props.id)
-  if (!groupId || isQuitGroupDetail.value) {
-    return
-  }
+  if (!groupId || isQuitGroupDetail.value) return
   let value: string | number | undefined
   try {
     const result = await dialog.prompt({
@@ -206,18 +198,14 @@ async function editGroupRemark() {
 
 /** 查找聊天内容 */
 function goHistory() {
-  if (!formData.value?.id) {
-    return
-  }
+  if (!formData.value?.id) return
   emit('history', formData.value)
 }
 
 /** 清空当前群的本地聊天记录 */
 async function clearHistory() {
   const groupId = parseId(props.id)
-  if (!groupId) {
-    return
-  }
+  if (!groupId) return
   try {
     await dialog.confirm({ title: '提示', msg: '确定清空本机中的群聊记录吗？该操作不可恢复。' })
   } catch {
@@ -229,9 +217,7 @@ async function clearHistory() {
 
 /** 进群申请 */
 function goGroupRequests() {
-  if (!formData.value?.id) {
-    return
-  }
+  if (!formData.value?.id) return
   emit('requests', formData.value.id)
 }
 
@@ -331,9 +317,7 @@ async function onPinnedChange() {
 async function handleQuit() {
   const groupId = parseId(props.id)
   const groupName = formData.value?.name || ''
-  if (!groupId) {
-    return
-  }
+  if (!groupId) return
   try {
     await dialog.confirm({ title: '提示', msg: `确定退出"${groupName}"吗？` })
   } catch {
@@ -348,9 +332,7 @@ async function handleQuit() {
 async function handleDissolve() {
   const groupId = parseId(props.id)
   const groupName = formData.value?.name || ''
-  if (!groupId) {
-    return
-  }
+  if (!groupId) return
   try {
     await dialog.confirm({ title: '提示', msg: `确定解散"${groupName}"吗？` })
   } catch {
@@ -370,9 +352,7 @@ async function loadDetail(groupId: number) {
       groupStore.fetchGroupInfo(groupId, true),
       groupStore.fetchGroupMemberList(groupId, true),
     ])
-    if (!group) {
-      return
-    }
+    if (!group) return
     formData.value = group
     members.value = memberList
     const activeSelfMember = memberList.find(member => member.userId === useUserStore().userInfo.userId
@@ -391,9 +371,7 @@ async function loadDetail(groupId: number) {
 /** 加载详情 */
 async function getDetail() {
   const groupId = parseId(props.id)
-  if (!groupId) {
-    return
-  }
+  if (!groupId) return
   await loadDetail(groupId)
 }
 
@@ -416,13 +394,9 @@ watch(
     if (previous && previousGroupId !== groupId) {
       resetDetailState()
     }
-    if (!active || !groupId) {
-      return
-    }
+    if (!active || !groupId) return
     void (async () => {
-      if (!await useImRuntimeStore().ensure()) {
-        return
-      }
+      if (!await useImRuntimeStore().ensure()) return
       await loadDetail(groupId)
     })().catch(error => console.warn('[IM group detail] 加载失败', error))
   },
@@ -447,9 +421,7 @@ function handleImEvent(data: { conversationType?: number, contentType?: number, 
     return
   }
   const groupId = parseId(data.payload.groupId)
-  if (!groupId || groupId !== parseId(props.id)) {
-    return
-  }
+  if (!groupId || groupId !== parseId(props.id)) return
   const content = parseGroupEventContent(data.payload)
   const userId = useUserStore().userInfo.userId
   const removedSelf = data.contentType === ImContentType.GROUP_DISSOLVE
@@ -474,9 +446,7 @@ function handleImEvent(data: { conversationType?: number, contentType?: number, 
     }
     return
   }
-  if (props.active === false) {
-    return
-  }
+  if (props.active === false) return
   void getDetail().catch(() => undefined)
 }
 

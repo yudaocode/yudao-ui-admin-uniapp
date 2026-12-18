@@ -21,9 +21,7 @@ export function formatFmsSubjectDisplay(
   name?: string,
   auxiliaryNames: (string | undefined)[] = [],
 ): string {
-  if (!code && !name) {
-    return ''
-  }
+  if (!code && !name) return ''
   const names = auxiliaryNames.filter(Boolean)
   return `${code || ''} ${name || ''}${names.length ? ` / ${names.join('、')}` : ''}`
 }
@@ -37,27 +35,21 @@ export function formatFmsPeriodLabel(startMonth: string, endMonth: string): stri
 
 /** 解析会计期间为 picker 值（YYYY-MM → 时间戳） */
 export function parseFmsMonth(month?: string): number | '' {
-  if (!month) {
-    return ''
-  }
+  if (!month) return ''
   const date = dayjs(`${month}-01`)
   return date.isValid() ? date.valueOf() : ''
 }
 
 /** 格式化 picker 时间戳为会计期间（YYYY-MM） */
 export function formatFmsMonth(value?: number | string): string {
-  if (!value) {
-    return ''
-  }
+  if (!value) return ''
   const date = dayjs(value)
   return date.isValid() ? date.format('YYYY-MM') : ''
 }
 
 /** 格式化账套启用期间（yyyyMM 数字或日期时间 → YYYY-MM） */
 export function formatFmsStartTime(value?: Date | number | string | null): string {
-  if (!value) {
-    return ''
-  }
+  if (!value) return ''
   const text = String(value)
   if (/^\d{6}$/.test(text)) {
     return `${text.slice(0, 4)}-${text.slice(4)}`

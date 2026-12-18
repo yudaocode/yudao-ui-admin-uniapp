@@ -121,9 +121,7 @@ function drawStroke(ctx: any, stroke: Stroke, mask: boolean) {
 
 /** 重绘涂抹层：按画布实际像素换算到原图坐标 */
 function redraw() {
-  if (!overlayCanvas || !naturalSize.width) {
-    return
-  }
+  if (!overlayCanvas || !naturalSize.width) return
   const ctx = overlayCanvas.getContext('2d')
   const ratio = overlayCanvas.width / naturalSize.width
   ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -137,9 +135,7 @@ function redraw() {
 
 /** 开始涂抹 */
 function handleTouchStart(event: any) {
-  if (!overlayCanvas) {
-    return
-  }
+  if (!overlayCanvas) return
   const ratio = naturalSize.width / displaySize.width
   drawing = { tool: tool.value, size: brushSize.value * ratio, points: [getPoint(event)] }
   redraw()
@@ -147,18 +143,14 @@ function handleTouchStart(event: any) {
 
 /** 涂抹中 */
 function handleTouchMove(event: any) {
-  if (!drawing) {
-    return
-  }
+  if (!drawing) return
   drawing.points.push(getPoint(event))
   redraw()
 }
 
 /** 结束涂抹 */
 function handleTouchEnd() {
-  if (!drawing) {
-    return
-  }
+  if (!drawing) return
   strokes.value.push(drawing)
   drawing = undefined
   redraw()

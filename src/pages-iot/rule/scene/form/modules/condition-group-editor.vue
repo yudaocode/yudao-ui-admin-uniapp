@@ -61,9 +61,7 @@ watch(
 
 /** 添加条件组 */
 function handleGroupAdd() {
-  if (groups.value.length >= MAX_GROUPS) {
-    return
-  }
+  if (groups.value.length >= MAX_GROUPS) return
   groups.value.push([createCondition()])
 }
 
@@ -75,9 +73,7 @@ function handleGroupRemove(groupIndex: number) {
 /** 添加条件 */
 function handleConditionAdd(groupIndex: number) {
   const group = groups.value[groupIndex]
-  if (group.length >= MAX_CONDITIONS) {
-    return
-  }
+  if (group.length >= MAX_CONDITIONS) return
   group.push(createCondition())
 }
 

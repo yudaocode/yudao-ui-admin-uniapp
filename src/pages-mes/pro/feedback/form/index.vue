@@ -69,9 +69,7 @@ const formSchema = createFormSchema({
     { required: true, message: '报工数量不能为空' },
     {
       validator: () => {
-        if (Number(formData.value.feedbackQuantity || 0) > 0) {
-          return true
-        }
+        if (Number(formData.value.feedbackQuantity || 0) > 0) return true
         return '报工数量必须大于 0'
       },
     },
@@ -127,17 +125,13 @@ function getDefaultFormData(): MesProFeedbackFormData {
 
 /** 打开报工时间选择器 */
 function openFeedbackTimePicker() {
-  if (headerReadonly.value) {
-    return
-  }
+  if (headerReadonly.value) return
   dateVisible.feedbackTime = true
 }
 
 /** 生成报工单号 */
 async function handleGenerateCode() {
-  if (headerReadonly.value || codeLoading.value) {
-    return
-  }
+  if (headerReadonly.value || codeLoading.value) return
   codeLoading.value = true
   try {
     formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.PRO_FEEDBACK_CODE)
@@ -253,9 +247,7 @@ function getSubmitData(): MesProFeedbackSaveReqVO {
 /** 提交表单（create/update 模式） */
 async function submitForm() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {
@@ -280,9 +272,7 @@ async function submitForm() {
 /** 提交操作：表单修改过则先保存，再提交 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   try {
     await dialog.confirm({ title: '提交报工单', msg: '确认提交该报工单？提交后将不能修改。' })
   } catch {
@@ -313,9 +303,7 @@ async function handleSubmit() {
 
 /** 审批通过 */
 async function handleApprove() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({ title: '审批通过', msg: '确认通过该报工单？' })
   } catch {
@@ -335,9 +323,7 @@ async function handleApprove() {
 
 /** 审批不通过 */
 async function handleReject() {
-  if (!formData.value.id) {
-    return
-  }
+  if (!formData.value.id) return
   try {
     await dialog.confirm({ title: '审批不通过', msg: '确认驳回该报工单？' })
   } catch {
@@ -357,9 +343,7 @@ async function handleReject() {
 
 /** 加载生产报工详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const detail = await getFeedback(props.id as number)
   formData.value = detail
   await loadCheckFlag(detail.routeId, detail.processId)

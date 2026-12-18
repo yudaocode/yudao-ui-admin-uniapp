@@ -68,9 +68,7 @@ async function handleTest(item: FileConfigRespVO) {
   } finally {
     toast.close()
   }
-  if (!url) {
-    return
-  }
+  if (!url) return
 
   try {
     await dialog.confirm({

@@ -46,9 +46,7 @@ async function loadPackageList() {
 
 /** 获取租户套餐名称 */
 function getPackageName(packageId?: number) {
-  if (packageId === 0) {
-    return '系统租户'
-  }
+  if (packageId === 0) return '系统租户'
   const pkg = packageList.value.find(item => item.id === packageId)
   return pkg?.name
 }

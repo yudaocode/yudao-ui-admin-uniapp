@@ -30,9 +30,7 @@ const remark = ref('') // 发布说明
 
 /** 读取已保存的草稿并完整校验 */
 async function loadDraft() {
-  if (!props.workflowId) {
-    return
-  }
+  if (!props.workflowId) return
   workflowName.value = ''
   errors.value = []
   unchanged.value = false
@@ -55,9 +53,7 @@ async function loadDraft() {
 
 /** 发布 */
 async function handleSubmit() {
-  if (!props.workflowId || validating.value || errors.value.length > 0 || unchanged.value) {
-    return
-  }
+  if (!props.workflowId || validating.value || errors.value.length > 0 || unchanged.value) return
   if (!remark.value.trim()) {
     toast.warning('发布说明不能为空')
     return

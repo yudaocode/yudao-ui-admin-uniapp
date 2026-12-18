@@ -96,12 +96,8 @@ const materialPickerType = computed(() => {
   if (activeMenu.value.type === 'article_view_limited' || activeMenu.value.reply?.type === 'news') {
     return 'news'
   }
-  if (activeMenu.value.reply?.type === 'voice') {
-    return 'voice'
-  }
-  if (activeMenu.value.reply?.type === 'video') {
-    return 'video'
-  }
+  if (activeMenu.value.reply?.type === 'voice') return 'voice'
+  if (activeMenu.value.reply?.type === 'video') return 'video'
   return 'image'
 }) // 素材选择弹层的素材类型
 

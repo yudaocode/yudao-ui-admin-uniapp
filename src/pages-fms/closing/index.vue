@@ -37,9 +37,7 @@ const startMonth = computed(() => {
   return formatFmsStartTime(accountSet?.startTime)
 }) // 账套启用月份，反结账目标期间的最早月份
 const prevMonth = computed(() => {
-  if (!fmsStore.currentMonth || !startMonth.value) {
-    return ''
-  }
+  if (!fmsStore.currentMonth || !startMonth.value) return ''
   const prev = dayjs(`${fmsStore.currentMonth}-01`).subtract(1, 'month').format('YYYY-MM')
   return prev >= startMonth.value ? prev : ''
 }) // 当前期间的上一月，早于账套启用月时为空（反结账目标期间）
@@ -110,9 +108,7 @@ async function reload() {
 async function handleClose() {
   const accountSetId = fmsStore.accountSet?.id
   const month = fmsStore.currentMonth
-  if (!accountSetId || !month || !canClose.value) {
-    return
-  }
+  if (!accountSetId || !month || !canClose.value) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -135,9 +131,7 @@ async function handleClose() {
 async function handleCancelClose() {
   const accountSetId = fmsStore.accountSet?.id
   const month = prevMonth.value
-  if (!accountSetId || !month || !prevOverview.value?.closed) {
-    return
-  }
+  if (!accountSetId || !month || !prevOverview.value?.closed) return
   try {
     await dialog.confirm({
       title: '提示',

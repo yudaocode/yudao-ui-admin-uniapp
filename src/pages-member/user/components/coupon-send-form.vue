@@ -51,9 +51,7 @@ function formatDiscount(item: CouponTemplateRespVO) {
 
 /** 剩余数量展示 */
 function formatRemainCount(item: CouponTemplateRespVO) {
-  if (item.totalCount === -1) {
-    return '不限'
-  }
+  if (item.totalCount === -1) return '不限'
   return Math.max((item.totalCount || 0) - (item.takeCount || 0), 0)
 }
 
@@ -89,9 +87,7 @@ function handleQuery() {
 
 /** 发送优惠券 */
 async function handleSend(item: CouponTemplateRespVO) {
-  if (targetUserIds.value.length === 0 || !item.id) {
-    return
-  }
+  if (targetUserIds.value.length === 0 || !item.id) return
   sendingId.value = item.id
   try {
     await sendCoupon({

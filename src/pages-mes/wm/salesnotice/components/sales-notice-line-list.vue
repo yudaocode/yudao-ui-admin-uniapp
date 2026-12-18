@@ -35,9 +35,7 @@ const formData = ref<MesWmSalesNoticeLineFormData>(getDefaultFormData())
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const formTitle = computed(() => formData.value.id ? '编辑发货物料' : '添加发货物料')
 const selectedItemText = computed(() => {
-  if (!formData.value.itemId) {
-    return ''
-  }
+  if (!formData.value.itemId) return ''
   return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
 })
 const formSchema = createFormSchema({
@@ -103,9 +101,7 @@ function openItemPicker() {
 /** 选择物料 */
 function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
-  if (!item || item.id == null) {
-    return
-  }
+  if (!item || item.id == null) return
   formData.value = {
     ...formData.value,
     itemId: item.id,
@@ -119,12 +115,8 @@ function handleItemConfirm(items: MesMdItemRespVO[]) {
 /** 提交发货物料 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.noticeId) {
-    return
-  }
+  if (!valid) return
+  if (!props.noticeId) return
   formLoading.value = true
   try {
     if (formData.value.id) {

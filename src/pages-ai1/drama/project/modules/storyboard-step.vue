@@ -66,9 +66,7 @@ function handleCreateShot() {
 
 /** 批量：批量关键帧、批量生成视频（未生成、已失败的镜头） */
 async function handleBatchSelect({ item }: { item: { value: string, disabled?: boolean } }) {
-  if (item.disabled) {
-    return
-  }
+  if (item.disabled) return
   if (item.value === 'frame') {
     frameBatchVisible.value = true
     return
@@ -90,9 +88,7 @@ async function handleBatchSelect({ item }: { item: { value: string, disabled?: b
 /** 更多：生成镜头设计，覆盖当前剧本全部镜头的对应内容；调用耗时较长 */
 async function handleMoreSelect({ item }: { item: { value: string, disabled?: boolean } }) {
   const generator = detailGenerators[item.value]
-  if (item.disabled || !generator) {
-    return
-  }
+  if (item.disabled || !generator) return
   try {
     await dialog.confirm({
       title: '提示',

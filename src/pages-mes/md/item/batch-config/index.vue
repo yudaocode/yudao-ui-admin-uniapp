@@ -59,9 +59,7 @@ const formData = ref<MesMdItemBatchConfigSaveReqVO>(defaultForm())
 
 /** 接口可空布尔统一按关闭处理，避免覆盖本地默认值。 */
 function hydrateConfig(config: MesMdItemBatchConfigRespVO | null): MesMdItemBatchConfigSaveReqVO {
-  if (!config) {
-    return defaultForm()
-  }
+  if (!config) return defaultForm()
   return {
     itemId: parseId(props.itemId) as number,
     produceDateFlag: Boolean(config.produceDateFlag),

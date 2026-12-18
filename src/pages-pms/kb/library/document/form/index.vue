@@ -71,9 +71,7 @@ function handleBack() {
 
 /** 加载文档详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const document = await getKnowledgeDocument(props.id)
   formData.value = {
     ...formData.value,
@@ -92,9 +90,7 @@ async function getDetail() {
 
 /** 文件替换后同步扩展名和大小元数据 */
 function handleFileUploaded(value: string, _name?: string, size?: number) {
-  if (!value) {
-    return
-  }
+  if (!value) return
   const fileName = decodeURIComponent(value.split('?')[0].split('/').pop() || '')
   formData.value.fileType = fileName.includes('.') ? fileName.split('.').pop()?.toLowerCase() : undefined
   formData.value.fileSize = size
@@ -104,9 +100,7 @@ function handleFileUploaded(value: string, _name?: string, size?: number) {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
 
   formLoading.value = true
   try {

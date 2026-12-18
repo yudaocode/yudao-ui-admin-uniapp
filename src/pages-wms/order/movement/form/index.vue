@@ -78,9 +78,7 @@ function handleBack() {
 
 /** 加载移库单详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const order = await getMovementOrder(props.id)
   formData.value = {
     ...order,
@@ -132,9 +130,7 @@ function handleDetailAdd() {
 function handleSelectInventory(inventories: InventoryPickerRow[]) {
   formData.value.details = formData.value.details || []
   inventories.forEach((inventory) => {
-    if (isInventorySelected(inventory)) {
-      return
-    }
+    if (isInventorySelected(inventory)) return
     formData.value.details!.push(buildDetail(inventory))
   })
 }
@@ -232,9 +228,7 @@ async function handleSubmit() {
   }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || !validateDetails()) {
-    return
-  }
+  if (!valid || !validateDetails()) return
 
   formLoading.value = true
   try {

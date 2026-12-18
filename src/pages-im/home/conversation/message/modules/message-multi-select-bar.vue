@@ -32,9 +32,7 @@ function getSelectedMessages() {
 /** 转发已选消息 */
 function handleForward() {
   const messages = getSelectedMessages()
-  if (messages.length === 0) {
-    return
-  }
+  if (messages.length === 0) return
   if (messages.length === 1) {
     emit('forward', messages, false)
     return

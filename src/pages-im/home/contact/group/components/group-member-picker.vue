@@ -67,9 +67,7 @@ const selectionSummary = computed(() => props.maxSize > 0
 
 /** 候选变化时重置本地分页 */
 watch(filteredMembers, () => {
-  if (!visible.value) {
-    return
-  }
+  if (!visible.value) return
   void resetLocalPaging()
 })
 
@@ -115,9 +113,7 @@ function close() {
 
 /** 切换成员选中状态 */
 function toggle(userId: number) {
-  if (isLocked(userId) || isDisabled(userId)) {
-    return
-  }
+  if (isLocked(userId) || isDisabled(userId)) return
   const index = selectedIds.value.indexOf(userId)
   if (index >= 0) {
     selectedIds.value.splice(index, 1)
@@ -133,9 +129,7 @@ function toggle(userId: number) {
 /** 确认群成员选择 */
 function confirm() {
   const value = selectedItems.value.map(item => item.userId)
-  if (!props.allowEmpty && value.length === 0) {
-    return
-  }
+  if (!props.allowEmpty && value.length === 0) return
   emit('update:modelValue', value)
   emit('confirm', value)
   if (props.closeOnConfirm) {

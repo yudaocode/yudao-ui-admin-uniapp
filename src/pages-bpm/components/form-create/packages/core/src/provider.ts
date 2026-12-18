@@ -125,9 +125,7 @@ export function getProviderData(id: string, context: FormCreateProviderContext =
     return translate(id.slice('$t.'.length), undefined, context) || defaultValue
   }
   const formValue = getByPath(context.formData, id)
-  if (formValue !== undefined) {
-    return formValue
-  }
+  if (formValue !== undefined) return formValue
   return getGlobalData(id, context, defaultValue)
 }
 
@@ -138,9 +136,7 @@ export async function fetchProviderData(
   fetchOptions: FormCreateProviderFetchOptions = {},
 ) {
   const normalized = normalizeFetchOption(option, context, rule)
-  if (!normalized) {
-    return undefined
-  }
+  if (!normalized) return undefined
   if (normalized.key) {
     const globalData = getGlobalDataSource(normalized.key, context)
     if (globalData?.type === 'fetch') {
@@ -157,9 +153,7 @@ export async function fetchProviderData(
     const body = await normalized.action(rule, context.api)
     return parseFetchBody(body, normalized, rule, context, !fetchOptions.rawResponse)
   }
-  if (!normalized.action) {
-    return undefined
-  }
+  if (!normalized.action) return undefined
   const method = String(normalized.method || 'GET').toUpperCase()
   const action = interpolateData(normalized.action, context)
   const query = interpolateData(normalized.query ?? (method === 'GET' ? normalized.data : undefined), context)
@@ -179,14 +173,10 @@ export async function fetchProviderData(
 }
 
 export function translate(id: string, params?: Record<string, any>, context: FormCreateProviderContext = {}) {
-  if (!id) {
-    return undefined
-  }
+  if (!id) return undefined
   const fromOption = context.option?.t?.(id, params)
   const template = fromOption ?? context.option?.messages?.[id] ?? getByPath(context.option?.language, id)
-  if (template === undefined || template === null) {
-    return undefined
-  }
+  if (template === undefined || template === null) return undefined
   return replaceParams(String(template), params)
 }
 
@@ -207,9 +197,7 @@ function applyLoadDataEffect(rule: NormalizedFormCreateRule, context: FormCreate
   const loadDataEffect = getRuleEffect(rule, 'loadData')
   const effects = Array.isArray(loadDataEffect) ? loadDataEffect : loadDataEffect ? [loadDataEffect] : []
   effects.forEach((effect) => {
-    if (!effect) {
-      return
-    }
+    if (!effect) return
     const option = typeof effect === 'string' ? { attr: effect } : effect as FormCreateLoadDataEffectOption
     let value: any
     const get = (id: string, defaultValue?: any) => getProviderData(id, context, defaultValue)
@@ -223,35 +211,25 @@ function applyLoadDataEffect(rule: NormalizedFormCreateRule, context: FormCreate
     if ((value === undefined || value === null || value === '') && option.default !== undefined) {
       value = option.default
     }
-    if (value === undefined) {
-      return
-    }
+    if (value === undefined) return
     setProviderPath(rule, option.to || 'options', option.copy === false ? value : cloneData(value))
   })
 }
 
 function applyTranslateEffect(rule: NormalizedFormCreateRule, context: FormCreateProviderContext) {
   const translateEffect = getRuleEffect(rule, 't')
-  if (!translateEffect || typeof translateEffect !== 'object') {
-    return
-  }
+  if (!translateEffect || typeof translateEffect !== 'object') return
   Object.entries(translateEffect as Record<string, any>).forEach(([path, config]) => {
-    if (!config) {
-      return
-    }
+    if (!config) return
     const translateId = typeof config === 'string' ? config : config.attr
     const value = translate(translateId, typeof config === 'object' ? config.params : undefined, context)
-    if (value === undefined) {
-      return
-    }
+    if (value === undefined) return
     setProviderPath(rule, typeof config === 'object' && config.to ? config.to : path, value)
   })
 }
 
 function applyFetchState(rule: NormalizedFormCreateRule, state?: FormCreateProviderState) {
-  if (!state?.fetchPatch) {
-    return
-  }
+  if (!state?.fetchPatch) return
   Object.entries(state.fetchPatch).forEach(([path, value]) => {
     setProviderPath(rule, path, value)
   })
@@ -259,18 +237,12 @@ function applyFetchState(rule: NormalizedFormCreateRule, state?: FormCreateProvi
 
 async function resolveRuleFetchEffect(rule: NormalizedFormCreateRule, context: FormCreateProviderContext): Promise<FormCreateProviderFetchResult | undefined> {
   const fetchEffect = getRuleEffect(rule, 'fetch')
-  if (!fetchEffect) {
-    return undefined
-  }
+  if (!fetchEffect) return undefined
   try {
     const option = typeof fetchEffect === 'function' ? fetchEffect(rule, context.api) : fetchEffect
     const normalized = normalizeFetchOption(option, context, rule)
-    if (!normalized) {
-      return undefined
-    }
-    if (normalized.watch === false && context.states?.[rule.__fcId]?.fetchLoaded) {
-      return undefined
-    }
+    if (!normalized) return undefined
+    if (normalized.watch === false && context.states?.[rule.__fcId]?.fetchLoaded) return undefined
     const value = await fetchProviderData(normalized, context, rule)
     return {
       fieldId: rule.__fcId,
@@ -291,18 +263,12 @@ async function resolveRuleFetchEffect(rule: NormalizedFormCreateRule, context: F
 
 function getComponentValidateRule(rule: FormCreateRule, context?: FormCreateProviderContext): FormCreateValidateRule | undefined {
   const componentValidate = getRuleEffect(rule, 'componentValidate')
-  if (!componentValidate) {
-    return undefined
-  }
-  if (componentValidate === false) {
-    return undefined
-  }
+  if (!componentValidate) return undefined
+  if (componentValidate === false) return undefined
   const option = typeof componentValidate === 'object'
     ? componentValidate
     : { method: componentValidate === true ? 'formCreateValidate' : componentValidate }
-  if (option.method === false) {
-    return undefined
-  }
+  if (option.method === false) return undefined
   return {
     ...option,
     validator(value) {
@@ -363,24 +329,16 @@ function parseFetchBody(
 
 /** 兼容设计器里携带网关前缀的相对接口地址 */
 export function normalizeFetchAction(action: string, proxyPrefix = import.meta.env.VITE_APP_PROXY_PREFIX) {
-  if (!proxyPrefix || /^https?:\/\//i.test(action)) {
-    return action
-  }
+  if (!proxyPrefix || /^https?:\/\//i.test(action)) return action
   const prefix = String(proxyPrefix).replace(/\/+$/, '')
-  if (action === prefix) {
-    return '/'
-  }
+  if (action === prefix) return '/'
   return action.startsWith(`${prefix}/`) ? action.slice(prefix.length) : action
 }
 
 function getGlobalData(id: string, context: FormCreateProviderContext, defaultValue?: any) {
   const source = getGlobalDataSource(id, context)
-  if (source === undefined || source === null) {
-    return defaultValue
-  }
-  if (typeof source !== 'object') {
-    return source
-  }
+  if (source === undefined || source === null) return defaultValue
+  if (typeof source !== 'object') return source
   const [, ...paths] = id.split('.')
   if (source.type === 'static') {
     return getByPath(source.data ?? source.result, paths.join('.'), defaultValue)
@@ -420,9 +378,7 @@ function getByPath(source: any, path: string | undefined, defaultValue?: any) {
 
 function setProviderPath(target: Record<string, any>, path: string, value: any) {
   const keys = path.split('.').filter(Boolean)
-  if (keys.length === 0) {
-    return
-  }
+  if (keys.length === 0) return
   let data = target
   keys.slice(0, -1).forEach((key) => {
     if (!data[key] || typeof data[key] !== 'object') {
@@ -456,16 +412,12 @@ function interpolateTemplate(template: string, context: FormCreateProviderContex
 }
 
 function replaceParams(template: string, params?: Record<string, any>) {
-  if (!params) {
-    return template
-  }
+  if (!params) return template
   return Object.entries(params).reduce((result, [key, value]) => result.replace(new RegExp(`\\{${key}\\}`, 'g'), String(value ?? '')), template)
 }
 
 function cloneData<T>(value: T): T {
-  if (value === undefined || value === null) {
-    return value
-  }
+  if (value === undefined || value === null) return value
   try {
     return JSON.parse(JSON.stringify(value))
   } catch {

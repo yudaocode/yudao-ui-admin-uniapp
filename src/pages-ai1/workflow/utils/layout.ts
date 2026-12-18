@@ -80,9 +80,7 @@ function layoutGroup(
   let x = origin.x
   let maxHeight = 0
   columns.forEach((column) => {
-    if (!column?.length) {
-      return
-    }
+    if (!column?.length) return
     const height = column.reduce((sum, item) => sum + item.height, 0) + ROW_GAP * (column.length - 1)
     let y = center ? origin.y - height / 2 : origin.y
     column.forEach((item) => {

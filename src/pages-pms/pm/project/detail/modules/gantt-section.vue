@@ -56,9 +56,7 @@ const visibleRows = computed(() => {
   return rowCache.value.filter((row) => {
     let parentKey = row.parentKey
     while (parentKey) {
-      if (collapsedKeys.has(parentKey)) {
-        return false
-      }
+      if (collapsedKeys.has(parentKey)) return false
       parentKey = rowMap.get(parentKey)?.parentKey
     }
     return true

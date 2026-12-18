@@ -56,9 +56,7 @@ export const useFaceStore = defineStore('imFace', () => {
       // 快照加载失败不阻止 mutation；失败 entry 已释放，后续 GET 会包含本次服务端变更
     }
     const id = await createFaceUserItem(data)
-    if (!id) {
-      return false
-    }
+    if (!id) return false
     if (!faceUserItems.value.some(item => item.id === id)) {
       faceUserItems.value.unshift({ id, ...data })
     }

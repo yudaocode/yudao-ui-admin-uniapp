@@ -91,9 +91,7 @@ function getNodeMeta(item: AiSkillFileRespVO) {
 /** 节点的操作项：固定节点、只读时只能打开 */
 function getNodeActions(item: AiSkillFileRespVO) {
   const actions = [{ name: isDirectory(item) ? '打开目录' : (isReadonly.value ? '查看' : '打开编辑'), value: 'open' }]
-  if (item.locked || !canUpdate.value) {
-    return actions
-  }
+  if (item.locked || !canUpdate.value) return actions
   actions.push(
     { name: '重命名', value: 'rename' },
     { name: '移动', value: 'move' },
@@ -104,12 +102,8 @@ function getNodeActions(item: AiSkillFileRespVO) {
 
 /** 返回入口页面：控制台进入回 Skills 管理，市场进入回 Skills 市场，其它回 Skills 配置 */
 function getFallbackUrl() {
-  if (props.from === 'manager') {
-    return '/pages-ai1/skill/manager/index'
-  }
-  if (props.from === 'market') {
-    return '/pages-ai1/skill/market/index'
-  }
+  if (props.from === 'manager') return '/pages-ai1/skill/manager/index'
+  if (props.from === 'market') return '/pages-ai1/skill/market/index'
   return '/pages-ai1/skill/index'
 }
 
@@ -170,9 +164,7 @@ function handleMore(item: AiSkillFileRespVO) {
 /** 节点操作 */
 function handleAction({ item }: { item: { value: string } }) {
   const node = selectedNode.value
-  if (!node) {
-    return
-  }
+  if (!node) return
   if (item.value === 'open') {
     handleOpen(node)
   } else if (item.value === 'rename') {
@@ -227,9 +219,7 @@ async function handleRename(node: AiSkillFileRespVO) {
     return
   }
   const name = String(value || '').trim()
-  if (name === node.name) {
-    return
-  }
+  if (name === node.name) return
   await renameSkillFile({ id: node.id, name })
   toast.success('修改成功')
   await refresh()
@@ -238,9 +228,7 @@ async function handleRename(node: AiSkillFileRespVO) {
 /** 移动到目标目录 */
 async function handleMove(parentId: number) {
   const node = selectedNode.value
-  if (!node || parentId === node.parentId) {
-    return
-  }
+  if (!node || parentId === node.parentId) return
   await moveSkillFile({ id: node.id, parentId })
   toast.success('移动成功')
   await refresh()

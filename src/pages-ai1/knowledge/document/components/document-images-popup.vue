@@ -53,9 +53,7 @@ async function open(row: AiKnowledgeDocumentRespVO) {
 
 /** 跳转到关联分段 */
 function handleChunk() {
-  if (!current.value?.chunkId || !knowledgeDocument.value) {
-    return
-  }
+  if (!current.value?.chunkId || !knowledgeDocument.value) return
   visible.value = false
   uni.navigateTo({ url: `/pages-ai1/knowledge/chunk/index?documentId=${knowledgeDocument.value.id}&chunkId=${current.value.chunkId}` })
 }

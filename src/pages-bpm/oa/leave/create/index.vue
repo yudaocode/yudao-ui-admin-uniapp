@@ -64,9 +64,7 @@ const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 
 const leaveDays = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) {
-    return 0
-  }
+  if (!formData.value.startTime || !formData.value.endTime) return 0
   return Math.floor((Number(formData.value.endTime) - Number(formData.value.startTime)) / (1000 * 60 * 60 * 24))
 })
 

@@ -34,9 +34,7 @@ const canOperate = computed(() => Boolean(editing.value && editing.value.loaded 
 /** 打开弹窗：捕获本次 Agent 编号并清空旧可写状态 */
 async function open(targetAgentId?: number) {
   const agentId = parseId(targetAgentId ?? props.agentId)
-  if (!agentId || (visible.value && busy.value)) {
-    return
-  }
+  if (!agentId || (visible.value && busy.value)) return
   const session = reactive<MemoryEditSession>({
     agentId,
     loaded: false,
@@ -54,9 +52,7 @@ async function open(targetAgentId?: number) {
 
 /** 关闭弹窗：写入期间禁止关闭，关闭后解绑编辑上下文防止迟到响应污染下次打开 */
 function handleClose() {
-  if (editing.value?.saving || editing.value?.clearing) {
-    return
-  }
+  if (editing.value?.saving || editing.value?.clearing) return
   visible.value = false
   editing.value = undefined
 }
@@ -67,16 +63,12 @@ async function fetchMemory(session: MemoryEditSession) {
   session.error = false
   try {
     const res = (await getMemoryMy(session.agentId)) || undefined
-    if (editing.value !== session || !visible.value) {
-      return
-    }
+    if (editing.value !== session || !visible.value) return
     session.memory = res
     session.content = res?.content || ''
     session.loaded = true
   } catch {
-    if (editing.value !== session || !visible.value) {
-      return
-    }
+    if (editing.value !== session || !visible.value) return
     session.memory = undefined
     session.content = ''
     session.loaded = false
@@ -89,18 +81,14 @@ async function fetchMemory(session: MemoryEditSession) {
 /** 失败后重试读取当前绑定的 Agent 记忆 */
 async function handleRetry() {
   const session = editing.value
-  if (!session || busy.value) {
-    return
-  }
+  if (!session || busy.value) return
   await fetchMemory(session)
 }
 
 /** 保存：只针对当前已完成读取的 Agent 提交 */
 async function handleSave() {
   const session = editing.value
-  if (!session || !visible.value || !canOperate.value) {
-    return
-  }
+  if (!session || !visible.value || !canOperate.value) return
   if (!session.content.trim()) {
     toast.warning('记忆正文不能为空；如需删除，请使用“清空”')
     return
@@ -108,9 +96,7 @@ async function handleSave() {
   session.saving = true
   try {
     await updateMemoryMy({ agentId: session.agentId, content: session.content })
-    if (editing.value !== session || !visible.value) {
-      return
-    }
+    if (editing.value !== session || !visible.value) return
     toast.success('保存成功')
     await fetchMemory(session)
   } finally {
@@ -121,23 +107,17 @@ async function handleSave() {
 /** 清空：确认前后均锁定同一已读 Agent，不重读外部 props */
 async function handleClear() {
   const session = editing.value
-  if (!session || !visible.value || !canOperate.value || !session.memory) {
-    return
-  }
+  if (!session || !visible.value || !canOperate.value || !session.memory) return
   try {
     await dialog.confirm({ title: '提示', msg: '清空后，已有对话不会再被归档为记忆，确认清空？' })
   } catch {
     return
   }
-  if (editing.value !== session || !visible.value || !canOperate.value || !session.memory) {
-    return
-  }
+  if (editing.value !== session || !visible.value || !canOperate.value || !session.memory) return
   session.clearing = true
   try {
     await clearMemoryMy(session.agentId)
-    if (editing.value !== session || !visible.value) {
-      return
-    }
+    if (editing.value !== session || !visible.value) return
     toast.success('已清空')
     await fetchMemory(session)
   } finally {

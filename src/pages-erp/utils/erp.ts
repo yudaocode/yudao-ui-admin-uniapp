@@ -51,18 +51,14 @@ async function buildErpDetailOptionsMap(): Promise<ErpOptionsMap> {
 
 /** 获取 ERP 选项展示名称 */
 function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
-  if (isEmptyValue(id)) {
-    return ''
-  }
+  if (isEmptyValue(id)) return ''
   const option = options.find(item => String(item.id) === String(id))
   return option?.name || option?.nickname || option?.username || option?.label || option?.no || ''
 }
 
 /** 获取 ERP 商品选项 */
 function getErpProductOption(optionsMap: ErpOptionsMap, productId?: unknown) {
-  if (isEmptyValue(productId)) {
-    return undefined
-  }
+  if (isEmptyValue(productId)) return undefined
   return optionsMap.product?.find(item => String(item.id) === String(productId))
 }
 
@@ -102,9 +98,7 @@ export async function buildErpDocumentDetail<T extends object>(data: T | null, m
 
 /** 刷新 ERP 单据金额 */
 function refreshErpDocumentAmount(data: Record<string, any>, moduleKey?: string) {
-  if (!Array.isArray(data.items)) {
-    return
-  }
+  if (!Array.isArray(data.items)) return
   const items = data.items as Record<string, any>[]
   if (items.length === 0) {
     return

@@ -10,9 +10,7 @@ const SUPER_ADMIN = 'super_admin'
  * 非数组、空数组、空串、空白串、非字符串和稀疏数组的空位都不算有效项
  */
 function getValidItems(values: unknown): string[] {
-  if (!Array.isArray(values)) {
-    return []
-  }
+  if (!Array.isArray(values)) return []
   return values.filter((item): item is string => typeof item === 'string' && item.trim() !== '')
 }
 
@@ -31,13 +29,9 @@ function useAccess() {
    */
   function hasAccessByRoles(roles: string[]): boolean {
     const validRoles = getValidItems(roles)
-    if (validRoles.length === 0) {
-      return false
-    }
+    if (validRoles.length === 0) return false
     const userRoleSet = new Set(userStore.roles)
-    if (userRoleSet.has(SUPER_ADMIN)) {
-      return true
-    }
+    if (userRoleSet.has(SUPER_ADMIN)) return true
     return validRoles.some(item => userRoleSet.has(item))
   }
 
@@ -49,13 +43,9 @@ function useAccess() {
    */
   function hasAccessByCodes(codes: string[]): boolean {
     const validCodes = getValidItems(codes)
-    if (validCodes.length === 0) {
-      return false
-    }
+    if (validCodes.length === 0) return false
     const userCodesSet = new Set(userStore.permissions)
-    if (userCodesSet.has(ALL_PERMISSION)) {
-      return true
-    }
+    if (userCodesSet.has(ALL_PERMISSION)) return true
     return validCodes.some(item => userCodesSet.has(item))
   }
 

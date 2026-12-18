@@ -106,9 +106,7 @@ async function getDetail() {
 
 /** 切换执行对象：保留触发输入；Agent 和工作流的编号互不通用，暂存当前目标，切回时恢复 */
 function handleTargetTypeChange({ value }: { value: unknown }) {
-  if (value === formData.value.targetType) {
-    return
-  }
+  if (value === formData.value.targetType) return
   formData.value.targetType = value as number
   const targetId = formData.value.targetId
   formData.value.targetId = otherTargetId
@@ -119,9 +117,7 @@ function handleTargetTypeChange({ value }: { value: unknown }) {
 /** 提交表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
+  if (!valid) return
   formLoading.value = true
   try {
     // 提交请求

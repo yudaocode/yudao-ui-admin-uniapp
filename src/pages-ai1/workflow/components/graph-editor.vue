@@ -123,18 +123,14 @@ function load(text?: string) {
 
 /** 自动排版：按连线从左到右分层排开，只改坐标 */
 function handleLayout() {
-  if (!graph.value) {
-    return
-  }
+  if (!graph.value) return
   layoutWorkflowGraph(graph.value)
   toast.success('已自动排版')
 }
 
 /** 创建副本：复制名称与配置，不复制连线 */
 function handleDuplicateNode(node: WorkflowGraphNode) {
-  if (!graph.value || !isGraphNodeDuplicable(node.type)) {
-    return
-  }
+  if (!graph.value || !isGraphNodeDuplicable(node.type)) return
   const created = duplicateGraphNode(graph.value, node)
   toast.success(`已创建副本 ${created.id}，请连线`)
 }
@@ -158,12 +154,8 @@ function getEdgeHandle(edge: WorkflowGraphEdge) {
 
 /** 节点类型标签颜色 */
 function getNodeTagType(type: string): TagType {
-  if (type === AiWorkflowNodeTypeEnum.START) {
-    return 'success'
-  }
-  if (type === AiWorkflowNodeTypeEnum.END || !WORKFLOW_NODE_TYPE_LABELS[type]) {
-    return 'danger'
-  }
+  if (type === AiWorkflowNodeTypeEnum.START) return 'success'
+  if (type === AiWorkflowNodeTypeEnum.END || !WORKFLOW_NODE_TYPE_LABELS[type]) return 'danger'
   if (type === AiWorkflowNodeTypeEnum.LOOP || type === AiWorkflowNodeTypeEnum.CONDITION) {
     return 'warning'
   }
@@ -202,9 +194,7 @@ async function handleUseDefault() {
 
 /** 打开节点编辑 */
 function openNode(node: WorkflowGraphNode) {
-  if (props.readonly || legacy.value) {
-    return
-  }
+  if (props.readonly || legacy.value) return
   editingNodeId.value = node.id
   nodeVisible.value = true
 }
@@ -225,9 +215,7 @@ function getLoopTail(loopId: string) {
 
 /** 添加节点；指定前置节点时自动连线 */
 function handleAddNode(type: string) {
-  if (!graph.value) {
-    return
-  }
+  if (!graph.value) return
   const anchor = addLoopId.value
     ? getLoopTail(addLoopId.value)
     : findGraphNode(graph.value, addAnchorId.value)
@@ -274,9 +262,7 @@ function handleConnect() {
 
 /** 删除连线 */
 async function handleRemoveEdge(edge: WorkflowGraphEdge) {
-  if (props.readonly || legacy.value || !graph.value) {
-    return
-  }
+  if (props.readonly || legacy.value || !graph.value) return
   try {
     await dialog.confirm({
       title: '删除连线',
@@ -290,9 +276,7 @@ async function handleRemoveEdge(edge: WorkflowGraphEdge) {
 
 /** 删除节点 */
 async function handleRemoveNode(node: WorkflowGraphNode) {
-  if (!graph.value) {
-    return
-  }
+  if (!graph.value) return
   const childCount = (graph.value.nodes || []).filter(item => item.parentNode === node.id).length
   try {
     await dialog.confirm({
@@ -369,13 +353,9 @@ watch(() => props.modelValue, (value) => {
 
 /** 结构编辑后回传并记录一步撤销；序列化结果不变时不回传，避免改写未编辑的 JSON */
 watch(graph, (value) => {
-  if (!value || props.readonly) {
-    return
-  }
+  if (!value || props.readonly) return
   const text = stringifyWorkflowGraph(value)
-  if (text === baseline) {
-    return
-  }
+  if (text === baseline) return
   recordHistory()
   baseline = text
   lastEmitted = text

@@ -16,9 +16,7 @@ export async function validateFormCreateRule(
   api?: FormCreateApi,
 ): Promise<string | undefined> {
   const failedKey = validateBuiltinRule(value, validateRule, rule, api)
-  if (failedKey) {
-    return getValidateMessage(validateRule, rule, failedKey)
-  }
+  if (failedKey) return getValidateMessage(validateRule, rule, failedKey)
 
   if (validateRule.validator) {
     const result = await validateRule.validator(value, rule, api)
@@ -49,24 +47,16 @@ function validateBuiltinRule(
       case 'len':
       case 'maxLen':
       case 'minLen':
-        if (!validateLength(value, key, config)) {
-          return key
-        }
+        if (!validateLength(value, key, config)) return key
         break
       case 'pattern':
-        if (!validatePattern(value, config)) {
-          return key
-        }
+        if (!validatePattern(value, config)) return key
         break
       case 'uppercase':
-        if (config && (typeof value !== 'string' || !/^[A-Z]*$/.test(value))) {
-          return key
-        }
+        if (config && (typeof value !== 'string' || !/^[A-Z]*$/.test(value))) return key
         break
       case 'lowercase':
-        if (config && (typeof value !== 'string' || !/^[a-z]*$/.test(value))) {
-          return key
-        }
+        if (config && (typeof value !== 'string' || !/^[a-z]*$/.test(value))) return key
         break
       case 'min':
       case 'max':
@@ -74,42 +64,28 @@ function validateBuiltinRule(
       case 'negative':
       case 'integer':
       case 'number':
-        if (!validateMinMaxOrNumber(value, key, config)) {
-          return key
-        }
+        if (!validateMinMaxOrNumber(value, key, config)) return key
         break
       case 'equal':
-        if (value !== config) {
-          return key
-        }
+        if (value !== config) return key
         break
       case 'enum':
-        if (Array.isArray(config) && !config.includes(value as never)) {
-          return key
-        }
+        if (Array.isArray(config) && !config.includes(value as never)) return key
         break
       case 'hasKeys':
-        if (!validateHasKeys(value, config)) {
-          return key
-        }
+        if (!validateHasKeys(value, config)) return key
         break
       case 'email':
       case 'url':
       case 'ip':
       case 'phone':
-        if (config !== false && !validatePresetPattern(value, key)) {
-          return key
-        }
+        if (config !== false && !validatePresetPattern(value, key)) return key
         break
       case 'type':
-        if (!validateType(value, config)) {
-          return key
-        }
+        if (!validateType(value, config)) return key
         break
       case 'computed':
-        if (!validateComputed(config, value, rule, api)) {
-          return key
-        }
+        if (!validateComputed(config, value, rule, api)) return key
         break
       default:
         break
@@ -123,9 +99,7 @@ function validateLength(value: unknown, key: string, rule: unknown) {
     : typeof value === 'object'
       ? undefined
       : String(value).length
-  if (length === undefined) {
-    return false
-  }
+  if (length === undefined) return false
   const expected = Number(rule)
   if (!Number.isFinite(expected)) {
     return true
@@ -175,9 +149,7 @@ function validateMinMaxOrNumber(value: unknown, key: string, rule: unknown) {
 }
 
 function validateHasKeys(value: unknown, keys: unknown) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    return false
-  }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   return !Array.isArray(keys) || keys.every(key => key in value)
 }
 

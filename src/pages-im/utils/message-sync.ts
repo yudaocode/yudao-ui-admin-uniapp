@@ -114,9 +114,7 @@ export function mergeMessageState<T extends {
       : undefined,
     { priority: getMessageTerminalPriority(incoming), value: incoming },
   )
-  if (reduced.value === current) {
-    return current
-  }
+  if (reduced.value === current) return current
   const next = { ...current, ...incoming }
   if (current?.receiptStatus !== undefined) {
     next.receiptStatus = incoming.receiptStatus === undefined

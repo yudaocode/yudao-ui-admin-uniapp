@@ -73,9 +73,7 @@ export function validateThingModelParamList(list: any[] = [], label: string) {
       return `${prefix}标识符不能为空`
     }
     const error = validateThingModelDataSpecs(item, `${prefix}数据定义`)
-    if (error) {
-      return error
-    }
+    if (error) return error
   }
 }
 
@@ -105,9 +103,7 @@ export function validateThingModelDataSpecs(target: Record<string, any>, label =
 
 /** 清理简单类型数据定义 */
 function cleanSimpleDataSpecs(dataSpecs?: Record<string, any>) {
-  if (!dataSpecs || Object.keys(dataSpecs).length <= 1) {
-    return undefined
-  }
+  if (!dataSpecs || Object.keys(dataSpecs).length <= 1) return undefined
   return { ...dataSpecs }
 }
 
@@ -185,9 +181,7 @@ function validateEnumDataSpecs(list: any[] = [], label: string) {
     }
     values.add(String(item.value))
     const nameError = validateSpecName(item.name, `${prefix}描述`)
-    if (nameError) {
-      return nameError
-    }
+    if (nameError) return nameError
   }
 }
 
@@ -199,9 +193,7 @@ function validateBoolDataSpecs(list: any[] = [], label: string) {
   }
   for (const item of list) {
     const nameError = validateSpecName(item.name, `${label}布尔值 ${item.value} 描述`)
-    if (nameError) {
-      return nameError
-    }
+    if (nameError) return nameError
   }
 }
 
@@ -244,9 +236,7 @@ function validateStructDataSpecs(list: any[] = [], label: string) {
       return `${prefix}数据类型不正确`
     }
     const error = validateThingModelDataSpecs(item, `${prefix}数据定义`)
-    if (error) {
-      return error
-    }
+    if (error) return error
   }
 }
 

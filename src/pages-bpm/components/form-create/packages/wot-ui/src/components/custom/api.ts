@@ -23,9 +23,7 @@ export function loadDictOptions(dictType: string, valueType: 'string' | 'number'
 
 export async function loadApiSelectOptions(rule: NormalizedFormCreateRule): Promise<CustomSelectOption[]> {
   const url = rule.props?.url
-  if (!url) {
-    return []
-  }
+  if (!url) return []
   const params = parseJsonObject(rule.props?.data)
   const method = String(rule.props?.method || 'GET').toUpperCase()
   const data = method === 'POST'
@@ -48,9 +46,7 @@ export async function loadApiSelectOptions(rule: NormalizedFormCreateRule): Prom
 }
 
 function toUserOption(user: UserSimpleRespVO): CustomSelectOption | undefined {
-  if (user.id === undefined || user.id === null) {
-    return undefined
-  }
+  if (user.id === undefined || user.id === null) return undefined
   const displayLabel = user.nickname || String(user.id)
   const deptLabel = user.deptName || '未分配部门'
   const description = user.deptName || ''
@@ -65,9 +61,7 @@ function toUserOption(user: UserSimpleRespVO): CustomSelectOption | undefined {
 }
 
 function toCustomOption(option: FormCreateOptionItem): CustomSelectOption | undefined {
-  if (option.value === undefined || option.value === null) {
-    return undefined
-  }
+  if (option.value === undefined || option.value === null) return undefined
   const label = option.label || option.text || String(option.value)
   return {
     disabled: option.disabled,
@@ -80,9 +74,7 @@ function toCustomOption(option: FormCreateOptionItem): CustomSelectOption | unde
 
 function toDeptOption(dept: { id?: number, name: string, path: string, level: number, raw: Record<string, any> }, returnType: 'id' | 'name') {
   const value = returnType === 'name' ? dept.name : dept.id
-  if (value === undefined || value === null) {
-    return undefined
-  }
+  if (value === undefined || value === null) return undefined
   return {
     description: dept.path,
     displayLabel: dept.name,
@@ -95,12 +87,8 @@ function toDeptOption(dept: { id?: number, name: string, path: string, level: nu
 }
 
 function parseJsonObject(value: any) {
-  if (!value) {
-    return undefined
-  }
-  if (typeof value !== 'string') {
-    return value
-  }
+  if (!value) return undefined
+  if (typeof value !== 'string') return value
   try {
     return JSON.parse(value)
   } catch {

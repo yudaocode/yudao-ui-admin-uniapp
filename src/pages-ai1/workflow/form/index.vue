@@ -232,15 +232,11 @@ async function saveWorkflow(auto = false) {
   if (auto) {
     const error = !formData.value.name || !formData.value.code ? '请先完善基本信息' : getGraphError()
     autoSaveSkipped.value = error
-    if (error) {
-      return false
-    }
+    if (error) return false
   } else {
     ensureGraphModeValid() // 编排不合法时切到 JSON，便于看到校验提示
     const { valid } = await formRef.value.validate()
-    if (!valid) {
-      return false
-    }
+    if (!valid) return false
     const error = getGraphError()
     if (error) {
       toast.warning(error)
@@ -353,9 +349,7 @@ function handleMoreSelect({ item }: { item: { key: string } }) {
     handleValidate()
     return
   }
-  if (!id) {
-    return
-  }
+  if (!id) return
   if (item.key === 'version') {
     const query = [
       `workflowId=${id}`,
@@ -371,9 +365,7 @@ function handleMoreSelect({ item }: { item: { key: string } }) {
 
 /** 已把版本恢复为草稿：按恢复后的草稿重新加载编排 */
 function handleRestored(data: { workflowId: number, version: number, graph: string }) {
-  if (data.workflowId !== formData.value.id) {
-    return
-  }
+  if (data.workflowId !== formData.value.id) return
   cancelAutoSave()
   formData.value.graph = data.graph
   loadedGraph.value = data.graph

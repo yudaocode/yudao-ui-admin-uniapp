@@ -43,9 +43,7 @@ const canClear = computed(() => Boolean(tempSelected.value || selectedItem.value
 
 /** 打开选择器 */
 async function open(selectedId?: number) {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   const currentId = selectedId ?? props.modelValue
   visible.value = true
   tempSelected.value = selectedItem.value?.id === currentId ? selectedItem.value : undefined
@@ -162,9 +160,7 @@ function handleClose() {
 
 /** 确认选择 */
 function handleConfirm() {
-  if (!tempSelected.value) {
-    return
-  }
+  if (!tempSelected.value) return
   selectedItem.value = tempSelected.value
   emit('update:modelValue', tempSelected.value.id)
   emit('change', tempSelected.value)

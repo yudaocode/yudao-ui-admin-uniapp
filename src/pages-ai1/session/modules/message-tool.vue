@@ -61,9 +61,7 @@ const statusInfo = computed(() => {
 const inputText = computed(() => JSON.stringify(props.toolCall.input ?? {}, null, 2))
 const costText = computed(() => {
   const { startTime, endTime } = props.toolCall
-  if (!startTime || !endTime) {
-    return ''
-  }
+  if (!startTime || !endTime) return ''
   return formatMsDuration(endTime - startTime)
 })
 

@@ -51,9 +51,7 @@ function getCharacterName(characterId?: number) {
 
 /** 规划：多场剧本按场逐场规划（后端），只返回不保存；导入确认前原分镜保留 */
 async function handlePlan() {
-  if (planning.value) {
-    return
-  }
+  if (planning.value) return
   const token = openToken
   const planScriptId = scriptId.value
   planning.value = true
@@ -121,9 +119,7 @@ async function handleImport() {
 watch(visible, (value) => {
   openToken++
   planning.value = false
-  if (!value) {
-    return
-  }
+  if (!value) return
   candidates.value = []
   candidateIndex.value = 0
   scriptId.value = props.detail.script?.id

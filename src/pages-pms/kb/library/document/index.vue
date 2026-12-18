@@ -56,9 +56,7 @@ const labels = computed(() => {
 const canEdit = computed(() => canEditKnowledgeContent(document.value?.currentUserLevel))
 const canManage = computed(() => document.value?.currentUserLevel === PmsKnowledgeContentLevel.MANAGE) // 是否可管理协作权限
 const moreActions = computed(() => {
-  if (!document.value) {
-    return []
-  }
+  if (!document.value) return []
   const actions: Array<{ name: string }> = []
   // 文档支持树形层级：可编辑时提供新建子文档/上传子文件（parentId 为当前文档）
   if (canEdit.value && hasAccessByCodes(['pms:kb:library:update'])) {
@@ -73,9 +71,7 @@ const moreActions = computed(() => {
   return actions
 })
 const likeSummary = computed(() => {
-  if (!document.value) {
-    return ''
-  }
+  if (!document.value) return ''
   const likeUsers = document.value.likeUsers.filter(user => user.nickname)
   const loginUserId = useUserStore().userInfo.userId
   if (document.value.likeStatus) {
@@ -92,9 +88,7 @@ function handleBack() {
 
 /** 加载文档详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   const [documentData, labels] = await Promise.all([
     getKnowledgeDocument(props.id, true),
     getKnowledgeDocumentLabelList(),
@@ -105,9 +99,7 @@ async function getDetail() {
 
 /** 关注或取消关注文档 */
 async function handleCollect() {
-  if (!document.value) {
-    return
-  }
+  if (!document.value) return
   if (document.value.favoriteStatus) {
     await deleteKnowledgeFavorite(document.value.type, document.value.id)
     toast.success('已取消关注')
@@ -120,9 +112,7 @@ async function handleCollect() {
 
 /** 点赞或取消点赞文档 */
 async function handleLike() {
-  if (!document.value) {
-    return
-  }
+  if (!document.value) return
   if (document.value.likeStatus) {
     await deleteKnowledgeDocumentLike(document.value.id)
   } else {
@@ -133,17 +123,13 @@ async function handleLike() {
 
 /** 在线预览文件 */
 function handlePreview() {
-  if (!document.value) {
-    return
-  }
+  if (!document.value) return
   openFile(document.value.previewUrl || document.value.content)
 }
 
 /** 下载文件 */
 function handleDownload() {
-  if (!document.value) {
-    return
-  }
+  if (!document.value) return
   openAttachment(document.value.content)
 }
 

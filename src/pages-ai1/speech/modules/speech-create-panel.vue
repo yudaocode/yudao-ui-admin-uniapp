@@ -50,9 +50,7 @@ const modelActions = computed(() => props.models.map(item => ({
  */
 function applyModel(keep?: { voice?: string, format?: string, speed?: number }) {
   const model = currentModel.value
-  if (!model) {
-    return
-  }
+  if (!model) return
   const voice = keep?.voice ?? formData.value.voice
   const keepVoice = !!keep?.voice || model.voices.some(item => item.value === voice)
   formData.value.voice = keepVoice ? voice : model.voices[0]?.value || ''
@@ -78,22 +76,12 @@ watch(() => props.models, (models) => {
 
 /** 校验表单：返回错误提示 */
 function validate(): string | undefined {
-  if (!formData.value.modelId) {
-    return '模型不能为空'
-  }
-  if (!formData.value.inputText.trim()) {
-    return '朗读文本不能为空'
-  }
+  if (!formData.value.modelId) return '模型不能为空'
+  if (!formData.value.inputText.trim()) return '朗读文本不能为空'
   const voice = formData.value.voice.trim()
-  if (!voice) {
-    return '音色不能为空'
-  }
-  if (voice.length > 64) {
-    return '音色不能超过 64 个字符'
-  }
-  if (!formData.value.format) {
-    return '音频格式不能为空'
-  }
+  if (!voice) return '音色不能为空'
+  if (voice.length > 64) return '音色不能超过 64 个字符'
+  if (!formData.value.format) return '音频格式不能为空'
   return undefined
 }
 

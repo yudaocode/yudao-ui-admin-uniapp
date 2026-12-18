@@ -53,9 +53,7 @@ async function ensureSpuList() {
 
 /** 打开弹窗 */
 async function openPicker() {
-  if (props.disabled) {
-    return
-  }
+  if (props.disabled) return
   await ensureSpuList()
   pickerVisible.value = true
 }

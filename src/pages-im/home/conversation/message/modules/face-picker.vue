@@ -44,9 +44,7 @@ const currentItems = computed(() => {
 
 /** 上传个人表情 */
 function handleUpload() {
-  if (uploading.value) {
-    return
-  }
+  if (uploading.value) return
   uploading.value = true
   uni.chooseImage({
     count: 1,
@@ -81,9 +79,7 @@ function handleUpload() {
 
 /** 删除个人表情 */
 async function handleDelete(item: ImFacePackUserItemRespVO | ImFaceUserItemRespVO) {
-  if (activeTab.value !== 'user') {
-    return
-  }
+  if (activeTab.value !== 'user') return
   try {
     await dialog.confirm({ title: '删除表情', msg: '确定从收藏中删除该表情吗？' })
   } catch {
@@ -95,13 +91,9 @@ async function handleDelete(item: ImFacePackUserItemRespVO | ImFaceUserItemRespV
 
 /** 首次打开时加载表情数据 */
 watch(visible, async (value) => {
-  if (!value) {
-    return
-  }
+  if (!value) return
   activeTab.value = 'emoji'
-  if (props.mode === 'emoji') {
-    return
-  }
+  if (props.mode === 'emoji') return
   await Promise.all([
     faceStore.ensureFacePackList(),
     faceStore.ensureFaceUserItemList(),

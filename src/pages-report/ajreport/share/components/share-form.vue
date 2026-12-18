@@ -59,9 +59,7 @@ function handleClose() {
 /** 新增分享：后端按报表类型校验分享权限和报表可见范围 */
 async function handleCreate() {
   const { valid } = await formRef.value.validate()
-  if (!valid || !props.report?.code) {
-    return
-  }
+  if (!valid || !props.report?.code) return
   loading.value = true
   try {
     const { validDays, passwordEnabled, password } = formData.value

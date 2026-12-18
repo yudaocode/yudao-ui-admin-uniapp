@@ -14,16 +14,12 @@ let audioContext: any
 const isVideo = computed(() => props.type === 'video' || props.type === 'shortvideo')
 // amr 等格式 InnerAudioContext 多端不支持解码，降级为复制链接
 const playable = computed(() => {
-  if (!props.url) {
-    return false
-  }
+  if (!props.url) return false
   const fmt = (props.format || props.url.split('.').pop() || '').toLowerCase()
   return fmt !== 'amr'
 })
 const voiceLabel = computed(() => {
-  if (!playable.value) {
-    return '语音（amr）· 点击复制链接'
-  }
+  if (!playable.value) return '语音（amr）· 点击复制链接'
   return playing.value ? '⏸ 暂停' : '▶ 播放语音'
 })
 

@@ -22,15 +22,11 @@ const { contactUnread } = storeToRefs(useImRuntimeStore())
 const uiStore = useImUiStore()
 
 const messageBadge = computed<number | string | undefined>(() => {
-  if (getTotalUnreadCount.value <= 0) {
-    return undefined
-  }
+  if (getTotalUnreadCount.value <= 0) return undefined
   return getTotalUnreadCount.value > 99 ? '99+' : getTotalUnreadCount.value
 })
 const contactBadge = computed<number | string | undefined>(() => {
-  if (contactUnread.value <= 0) {
-    return undefined
-  }
+  if (contactUnread.value <= 0) return undefined
   return contactUnread.value > 99 ? '99+' : contactUnread.value
 })
 

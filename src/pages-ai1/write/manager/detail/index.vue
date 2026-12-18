@@ -40,9 +40,7 @@ function handleBack() {
 
 /** 加载写作详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
+  if (!props.id || deleting.value) return
   try {
     toast.loading('加载中...')
     detailData.value = await getWrite(props.id)
@@ -53,9 +51,7 @@ async function getDetail() {
 
 /** 删除写作记录 */
 async function handleDelete() {
-  if (!props.id) {
-    return
-  }
+  if (!props.id) return
   try {
     await dialog.confirm({
       title: '提示',

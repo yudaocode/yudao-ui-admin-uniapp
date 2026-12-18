@@ -11,9 +11,7 @@ const HRM_PORTAL_OPENING_GUIDE_URL = '/pages-hrm/portal/opening-guide/index'
  */
 export async function checkHrmPortalAccess() {
   try {
-    if (await getEmployeeBindStatus()) {
-      return true
-    }
+    if (await getEmployeeBindStatus()) return true
     uni.redirectTo({ url: HRM_PORTAL_OPENING_GUIDE_URL })
     return false
   } catch {
@@ -26,9 +24,7 @@ export async function checkHrmPortalAccess() {
  */
 export async function redirectBoundEmployeeFromOpeningGuide() {
   try {
-    if (!(await getEmployeeBindStatus())) {
-      return false
-    }
+    if (!(await getEmployeeBindStatus())) return false
     uni.redirectTo({ url: HRM_PORTAL_HOME_URL })
     return true
   } catch {

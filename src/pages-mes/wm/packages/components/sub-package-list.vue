@@ -37,18 +37,14 @@ function getClientText(item: MesWmPackageRespVO) {
 /** 尺寸展示 */
 function getSizeText(item: MesWmPackageRespVO) {
   const sizes = [item.length, item.width, item.height]
-  if (sizes.every(value => value == null)) {
-    return ''
-  }
+  if (sizes.every(value => value == null)) return ''
   const values = sizes.map(value => value ?? '').join(' x ')
   return `${values} ${item.sizeUnitName || ''}`.trim()
 }
 
 /** 重量展示 */
 function getWeightText(item: MesWmPackageRespVO) {
-  if (item.netWeight == null && item.grossWeight == null) {
-    return ''
-  }
+  if (item.netWeight == null && item.grossWeight == null) return ''
   const net = item.netWeight ?? ''
   const gross = item.grossWeight ?? ''
   return `净重 ${net} / 毛重 ${gross} ${item.weightUnitName || ''}`.trim()
@@ -79,17 +75,13 @@ function reload() {
 
 /** 打开子箱选择器 */
 function openPackagePicker() {
-  if (!props.packageId) {
-    return
-  }
+  if (!props.packageId) return
   packagePickerRef.value?.open()
 }
 
 /** 添加子箱 */
 async function handlePackageConfirm(item: MesWmPackageRespVO) {
-  if (!props.packageId) {
-    return
-  }
+  if (!props.packageId) return
   await addChildPackage(props.packageId, item.id)
   toast.success('添加成功')
   reload()

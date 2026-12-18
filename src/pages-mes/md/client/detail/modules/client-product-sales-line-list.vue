@@ -38,9 +38,7 @@ async function queryList(currentPageNo: number, currentPageSize: number) {
 
 /** 查看物料详情 */
 function handleViewItem(item: MesWmProductSalesLineRespVO) {
-  if (!item.itemId) {
-    return
-  }
+  if (!item.itemId) return
   uni.navigateTo({ url: `/pages-mes/md/item/detail/index?id=${item.itemId}` })
 }
 

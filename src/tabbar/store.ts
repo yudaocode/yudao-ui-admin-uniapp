@@ -26,21 +26,15 @@ if (customTabbarEnable && BULGE_ENABLE) {
 }
 
 export function isPageTabbar(path: string) {
-  if (selectedTabbarStrategy === TABBAR_STRATEGY_MAP.NO_TABBAR) {
-    return false
-  }
+  if (selectedTabbarStrategy === TABBAR_STRATEGY_MAP.NO_TABBAR) return false
   const _path = normalizeRoutePath(path)
   // '/' 当做首页
-  if (_path === '/') {
-    return true
-  }
+  if (_path === '/') return true
   return tabbarList.some(item => item.pagePath === _path)
 }
 
 export function normalizeRoutePath(path?: string) {
-  if (!path) {
-    return ''
-  }
+  if (!path) return ''
   const _path = path.split('?')[0]
   return _path.startsWith('/') ? _path : `/${_path}`
 }
@@ -53,9 +47,7 @@ function getCurrentPagePath() {
 
 function findTabbarIndexByPath(path?: string) {
   const normalizedPath = normalizeRoutePath(path)
-  if (normalizedPath === '/') {
-    return 0
-  }
+  if (normalizedPath === '/') return 0
   return tabbarList.findIndex(item => item.pagePath === normalizedPath)
 }
 
@@ -65,9 +57,7 @@ export function isTabbarItemVisible(itemOrIndex?: CustomTabBarItem | number) {
     return false
   }
   // 没写 roles 时不做角色判断；显式的 []、空串交给 hasAccessByRoles，按无权限处理
-  if (item.roles === undefined) {
-    return true
-  }
+  if (item.roles === undefined) return true
   return useAccess().hasAccessByRoles(item.roles)
 }
 
@@ -81,12 +71,8 @@ const tabbarStore = reactive({
   prevIdx: uni.getStorageSync('app-tabbar-index') || 0,
   setCurIdx(idx: number) {
     const item = tabbarList[idx]
-    if (!item) {
-      return
-    }
-    if (!isTabbarItemVisible(item)) {
-      return
-    }
+    if (!item) return
+    if (!isTabbarItemVisible(item)) return
     const tokenStore = useTokenStore().updateNowTime()
     // 已登录 或 (url 需要登录 && 在白名单 || 不需要登录 && 不在黑名单) （关于 白名单|黑名单 逻辑： src/router/interceptor.ts）
     if (tokenStore.hasLogin || (isNeedLoginMode && judgeIsExcludePath(item.pagePath)) || (!isNeedLoginMode && !judgeIsExcludePath(item.pagePath))) {
@@ -104,9 +90,7 @@ const tabbarStore = reactive({
     FG_LOG_ENABLE && console.log('index:', index, path)
     // console.log('tabbarList:', tabbarList)
     if (index >= 0) {
-      if (!isTabbarItemVisible(index)) {
-        return
-      }
+      if (!isTabbarItemVisible(index)) return
       this.setCurIdx(index)
       return
     }
@@ -131,12 +115,8 @@ const tabbarStore = reactive({
   },
   isCurrentRouteTabbarItem(index: number) {
     const item = tabbarList[index]
-    if (!item) {
-      return false
-    }
-    if (!isTabbarItemVisible(item)) {
-      return false
-    }
+    if (!item) return false
+    if (!isTabbarItemVisible(item)) return false
     return findTabbarIndexByPath(getCurrentPagePath()) === index
   },
   isTabbarItemVisible,

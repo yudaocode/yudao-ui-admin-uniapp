@@ -50,12 +50,8 @@ const treeProps = {
 const dataScopeOptions = computed(() => getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE))
 const deptOptions = computed(() => handleTree(deptList.value))
 const canSubmit = computed(() => {
-  if (!props.role?.id || !dataLoaded.value) {
-    return false
-  }
-  if (formData.value.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM) {
-    return true
-  }
+  if (!props.role?.id || !dataLoaded.value) return false
+  if (formData.value.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM) return true
   return deptLoaded.value && deptOptions.value.length > 0
 })
 

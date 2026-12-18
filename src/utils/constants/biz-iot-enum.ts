@@ -260,9 +260,7 @@ export function getDataTypeOptions() {
 
 /** 获取数据类型显示名称 */
 export function getDataTypeOptionsLabel(value?: string) {
-  if (!value) {
-    return ''
-  }
+  if (!value) return ''
   const dataType = getDataTypeOptions().find(option => option.value === value)
   return dataType ? `${dataType.value}(${dataType.label})` : value
 }
@@ -287,9 +285,7 @@ export function getDeviceMessageMethodOptions() {
 
 /** 获取设备消息方法名称 */
 export function getDeviceMessageMethodLabel(method?: string) {
-  if (!method) {
-    return ''
-  }
+  if (!method) return ''
   return Object.values(IotDeviceMessageMethodEnum).find(item => item.method === method)?.name || method
 }
 
@@ -310,9 +306,7 @@ export const ModbusFunctionCodeOptions = [
 
 /** 获取 Modbus 功能码名称 */
 export function getModbusFunctionCodeLabel(code?: number) {
-  if (code === undefined || code === null) {
-    return ''
-  }
+  if (code === undefined || code === null) return ''
   return ModbusFunctionCodeOptions.find(item => item.value === code)?.label || String(code)
 }
 

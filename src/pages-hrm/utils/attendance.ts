@@ -31,12 +31,8 @@ export function getHrmAttendanceDayState(
     | 'clockList'
   >,
 ): HrmAttendanceDayState | undefined {
-  if (!detail) {
-    return undefined
-  }
-  if (detail.scheduled === false) {
-    return 'rest'
-  }
+  if (!detail) return undefined
+  if (detail.scheduled === false) return 'rest'
   if (
     (detail.lateCount || 0) > 0
     || (detail.earlyCount || 0) > 0
@@ -231,21 +227,15 @@ function getLocationErrorMessage(error: unknown) {
   if (/denied|auth deny|permission/i.test(message)) {
     return '定位权限未开启，请在系统设置中授权后重试'
   }
-  if (/timeout/i.test(message)) {
-    return '定位超时，请到网络和定位信号良好的位置后重试'
-  }
+  if (/timeout/i.test(message)) return '定位超时，请到网络和定位信号良好的位置后重试'
   return '定位失败，请检查系统定位服务后重试'
 }
 
 /** 获得 WiFi 错误文案 */
 function getWifiErrorMessage(error: unknown) {
   const message = getRawDeviceErrorMessage(error)
-  if (/12005|not turned on/i.test(message)) {
-    return '系统 WiFi 未开启，请开启后重试'
-  }
-  if (/12000|not init/i.test(message)) {
-    return 'WiFi 模块初始化失败，请重试'
-  }
+  if (/12005|not turned on/i.test(message)) return '系统 WiFi 未开启，请开启后重试'
+  if (/12000|not init/i.test(message)) return 'WiFi 模块初始化失败，请重试'
   if (/denied|auth deny|permission|12010/i.test(message)) {
     return '无法读取当前 WiFi，请检查定位权限后重试'
   }

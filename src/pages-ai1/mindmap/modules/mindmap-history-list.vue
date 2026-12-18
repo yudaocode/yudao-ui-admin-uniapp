@@ -22,9 +22,7 @@ async function queryList(pageNo: number, pageSize: number) {
 
 /** 打开思维导图详情 */
 function handleOpen(item: AiMindMapRespVO) {
-  if (!item.id) {
-    return
-  }
+  if (!item.id) return
   uni.navigateTo({ url: `/pages-ai1/mindmap/detail/index?id=${item.id}` })
 }
 

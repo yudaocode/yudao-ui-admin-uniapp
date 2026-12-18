@@ -89,9 +89,7 @@ function getThingModelDataTypeLabel(item: IotThingModelRespVO) {
 /** 查看物模型 TSL */
 async function handleTsl() {
   const productId = parseId(queryParams.value.productId) as number
-  if (!(productId > 0)) {
-    return
-  }
+  if (!(productId > 0)) return
   const tsl = await getThingModelTSLByProductId(productId)
   tslJson.value = formatJson(tsl, '{}')
   tslVisible.value = true

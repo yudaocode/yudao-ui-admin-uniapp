@@ -30,30 +30,20 @@ const nacosRef = ref<InstanceType<typeof AgentKeyValueEditor>>()
 /** 校验键值：名称由编辑器按行校验，值不能为空 */
 function validateEntries(editor: InstanceType<typeof AgentKeyValueEditor> | undefined, value: Record<string, string> | undefined, valueMessage: string) {
   const error = editor?.validate()
-  if (error) {
-    return error
-  }
+  if (error) return error
   return Object.values(value ?? {}).some(item => !item?.trim()) ? valueMessage : undefined
 }
 
 /** 校验连接配置；返回第一个错误，没有错误时返回 undefined */
 function validate(): string | undefined {
   const data = config.value
-  if (data.type == null) {
-    return '连接方式不能为空'
-  }
-  if (!data.agentName?.trim()) {
-    return 'Agent 名称不能为空'
-  }
+  if (data.type == null) return '连接方式不能为空'
+  if (!data.agentName?.trim()) return 'Agent 名称不能为空'
   if (nacos.value) {
-    if (!data.nacosProperties?.serverAddr?.trim()) {
-      return '请添加 serverAddr 并填写 Nacos 的地址'
-    }
+    if (!data.nacosProperties?.serverAddr?.trim()) return '请添加 serverAddr 并填写 Nacos 的地址'
     return validateEntries(nacosRef.value, data.nacosProperties, '连接参数的值不能为空，请填写或删除这一行')
   }
-  if (!data.baseUrl?.trim()) {
-    return '服务地址不能为空'
-  }
+  if (!data.baseUrl?.trim()) return '服务地址不能为空'
   if (!/^https?:\/\/[^\s?#@]+$/i.test(data.baseUrl)) {
     return '服务地址请输入 http / https 地址，不带查询参数'
   }

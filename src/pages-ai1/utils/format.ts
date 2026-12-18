@@ -46,13 +46,9 @@ function abbreviateTokens(value: number, formatSmall: (value: number) => string)
 
 /** 格式化首页的最近时间：刚刚、x 分钟前、今天、昨天、月-日 */
 export function formatHomeRecentTime(time?: string | number | Date) {
-  if (!time) {
-    return ''
-  }
+  if (!time) return ''
   const ts = toTimestamp(time)
-  if (Number.isNaN(ts)) {
-    return ''
-  }
+  if (Number.isNaN(ts)) return ''
   const date = dayjs(ts)
   const now = dayjs()
   const minutes = now.diff(date, 'minute')
@@ -73,18 +69,14 @@ export function formatHomeRecentTime(time?: string | number | Date) {
 
 /** 格式化首页的 Token：未知时为空，较大时缩写，较小时带千分位 */
 export function formatHomeTokens(value?: number | null) {
-  if (value === undefined || value === null) {
-    return ''
-  }
+  if (value === undefined || value === null) return ''
   return abbreviateTokens(value, small => small.toLocaleString())
 }
 
 /** 格式化首页较上一周期的变化：没有变化时为持平；上一周期为 0 时无法计算比例，展示差值 */
 export function formatHomeDelta(current: number, previous: number, percent: boolean) {
   const diff = current - previous
-  if (diff === 0) {
-    return '持平'
-  }
+  if (diff === 0) return '持平'
   const sign = diff > 0 ? '+' : ''
   if (percent && previous > 0) {
     return `${sign}${((diff / previous) * 100).toFixed(1)}%`
@@ -111,9 +103,7 @@ export function formatUsageCount(value?: number | null) {
 
 /** 格式化用量 Token：未知时为空，较大时缩写，较小时不带千分位 */
 export function formatUsageTokens(value?: number | null) {
-  if (value === undefined || value === null) {
-    return ''
-  }
+  if (value === undefined || value === null) return ''
   return abbreviateTokens(value, String)
 }
 
@@ -122,15 +112,9 @@ export function formatUsageTokens(value?: number | null) {
  * 非零但不足 0.1% 显示 <0.1%，接近但不足 100% 显示 >99.9%，避免四舍五入成 0% / 100%
  */
 export function formatUsageRate(value?: number | null) {
-  if (value === undefined || value === null || !Number.isFinite(value)) {
-    return ''
-  }
-  if (value > 0 && value < 0.1) {
-    return '<0.1%'
-  }
-  if (value > 99.9 && value < 100) {
-    return '>99.9%'
-  }
+  if (value === undefined || value === null || !Number.isFinite(value)) return ''
+  if (value > 0 && value < 0.1) return '<0.1%'
+  if (value > 99.9 && value < 100) return '>99.9%'
   return `${Number(value.toFixed(1))}%`
 }
 
@@ -270,9 +254,7 @@ export function getSpeechVoiceLabel(speech: Partial<AiSpeechRespVO>) {
 
 /** 场景参数的展示，如“自动 → 英文 · 技术”；旧记录为空，后端未设置的键返回 null */
 export function formatWriteSceneParams(params?: AiWriteSceneParams | null) {
-  if (!params) {
-    return ''
-  }
+  if (!params) return ''
   const language = (value?: number) => getDictLabel(DICT_TYPE.AI_WRITE_LANGUAGE, value)
   return [
     params.targetLanguage
