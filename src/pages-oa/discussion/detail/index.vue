@@ -2,12 +2,13 @@
 <script lang="ts" setup>
 import type { OaDiscussionRespVO } from '@/api/oa/discussion'
 
-import { parseId } from '@/utils/id'
-
 import { onShow } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 import { createDiscussionLike, deleteDiscussion, deleteDiscussionLike, getDiscussion } from '@/api/oa/discussion'
 import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store/user'
@@ -16,6 +17,7 @@ import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { isHtmlContent, sanitizeRichText } from '@/utils/format'
 import { OA_DISCUSSION_TYPE } from '@/utils/constants'
+
 import ReplyList from './components/reply-list.vue'
 import VotePanel from './components/vote-panel.vue'
 

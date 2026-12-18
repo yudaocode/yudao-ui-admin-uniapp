@@ -1,12 +1,14 @@
+<!-- 公文发文新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaOfficialDocSendRespVO, OaOfficialDocSendSaveReqVO } from '@/api/oa/officialdoc/send'
 import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 import { createOfficialDocSend, getOfficialDocSend, updateOfficialDocSend } from '@/api/oa/officialdoc/send'
 import { getOfficialDocTemplate, getSimpleOfficialDocTemplateList } from '@/api/oa/officialdoc/template'
 import { getSimpleDeptList } from '@/api/system/dept'

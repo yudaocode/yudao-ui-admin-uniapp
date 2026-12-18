@@ -1,12 +1,14 @@
+<!-- 笔记新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaNoteSaveReqVO } from '@/api/oa/note'
 import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 import { createNote, getNote, updateNote } from '@/api/oa/note'
 import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
 import { getIntDictOptions } from '@/hooks/useDict'

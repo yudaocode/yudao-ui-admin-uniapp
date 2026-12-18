@@ -84,7 +84,6 @@ function handleMonthChange(offset: number) {
   emit('monthChange', currentMonth.value.format('YYYY-MM'))
 }
 
-/** 外部选中日期变化时跟随切月 */
 watch(() => props.modelValue, (value) => {
   const month = dayjs(value).startOf('month')
   if (!month.isSame(currentMonth.value, 'month')) {

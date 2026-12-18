@@ -2,18 +2,20 @@
 <script lang="ts" setup>
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 
-import { parseId } from '@/utils/id'
-
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 import { deleteSupplyItem, getSupplyItem } from '@/api/oa/supply/item'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
-import StockForm from '../components/stock-form.vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
+import StockForm from '../components/stock-form.vue'
 
 const props = defineProps<{
   id?: string

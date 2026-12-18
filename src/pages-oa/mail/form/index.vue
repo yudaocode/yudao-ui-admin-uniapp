@@ -1,11 +1,13 @@
+<!-- 写信和编辑草稿表单 -->
 <script lang="ts" setup>
 import type { OaMailMessageSaveReqVO } from '@/api/oa/mail'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 import {
   deleteMailMessage,
   getMailMessageCompose,
@@ -15,9 +17,10 @@ import {
   sendMailMessageWithFiles,
 } from '@/api/oa/mail'
 import { navigateBackPlus } from '@/utils'
-import AddressInput from '../account/components/address-input.vue'
 import { sanitizeRichText } from '@/utils/format'
 import { OA_MAIL_COMPOSE_MODE } from '@/utils/constants'
+
+import AddressInput from '../account/components/address-input.vue'
 
 const props = defineProps<{
   accountId?: string // 邮箱账号编号
