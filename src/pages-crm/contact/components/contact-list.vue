@@ -69,7 +69,9 @@ function openAdd() {
 async function handleAddBusinessContact(contact?: CrmContactRespVO) {
   const businessId = props.businessId
   const contactId = parseId(contact?.id)
-  if (!businessId || !contactId) return
+  if (!businessId || !contactId) {
+    return
+  }
   if (list.value.some(item => parseId(item.id) === contactId)) {
     toast.show('该联系人已关联')
     return
@@ -82,7 +84,9 @@ async function handleAddBusinessContact(contact?: CrmContactRespVO) {
 /** 解除联系人关联 */
 async function handleRemoveBusinessContact(item: Record<string, any>) {
   const businessId = props.businessId
-  if (!businessId || !item.id) return
+  if (!businessId || !item.id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: `确定解除与联系人【${item.name || ''}】的关联吗？` })
   } catch {

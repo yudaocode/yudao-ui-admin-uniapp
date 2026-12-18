@@ -52,7 +52,9 @@ function handleBack() {
 
 /** 加载产品详情 */
 async function getDetail() {
-  if (!productId.value) return
+  if (!productId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getProduct(productId.value)
@@ -68,7 +70,9 @@ function handleEdit() {
 
 /** 删除产品 */
 async function handleDelete() {
-  if (!productId.value) return
+  if (!productId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该产品吗？' })
   } catch {

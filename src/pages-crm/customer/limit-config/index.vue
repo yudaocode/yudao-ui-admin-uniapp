@@ -69,13 +69,17 @@ function handleForm() {
 
 /** 编辑客户限制配置 */
 function handleEdit(item: CrmCustomerLimitConfigRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-crm/customer/limit-config/form/index?id=${item.id}` })
 }
 
 /** 删除客户限制配置 */
 async function handleDelete(item: CrmCustomerLimitConfigRespVO) {
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

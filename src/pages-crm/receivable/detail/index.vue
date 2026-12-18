@@ -48,7 +48,9 @@ const canEdit = computed(() => hasAccessByCodes(['crm:receivable:update']) && va
 const isDraft = computed(() => Number(detailData.value.auditStatus) === CrmAuditStatusEnum.DRAFT) // 未提交（草稿）
 const moreActions = computed(() => {
   const data = detailData.value
-  if (!data?.id || !hasAccessByCodes(['crm:receivable:update'])) return []
+  if (!data?.id || !hasAccessByCodes(['crm:receivable:update'])) {
+    return []
+  }
   const actions: { name: string, value: string }[] = []
   if (isDraft.value) {
     actions.push({ name: '提交审核', value: 'submit' })
@@ -77,7 +79,9 @@ function handleBack() {
 
 /** 加载回款详情 */
 async function getDetail() {
-  if (!receivableId.value) return
+  if (!receivableId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getReceivable(receivableId.value)
@@ -120,7 +124,7 @@ function handleViewProcess() {
     toast.show('暂无审批流程')
     return
   }
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${processInstanceId}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${processInstanceId}` })
 }
 
 /** 退出团队后返回 */
@@ -136,7 +140,9 @@ function handleEdit() {
 
 /** 删除回款 */
 async function handleDelete() {
-  if (!receivableId.value) return
+  if (!receivableId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该回款吗？' })
   } catch {

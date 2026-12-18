@@ -38,7 +38,9 @@ function handleBack() {
 
 /** 应用页面预填参数 */
 function applyQueryDefaults() {
-  if (props.id) return
+  if (props.id) {
+    return
+  }
   const query = currRoute().query
   if (query.parentId !== undefined && query.parentId !== '') {
     formData.value.parentId = parseId(query.parentId)
@@ -47,7 +49,9 @@ function applyQueryDefaults() {
 
 /** 加载产品分类详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getProductCategory(props.id)
 }
 
@@ -55,7 +59,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

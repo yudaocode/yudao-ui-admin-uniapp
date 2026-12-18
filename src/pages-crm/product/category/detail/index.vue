@@ -33,7 +33,9 @@ const categoryId = computed(() => props.id)
 const activeTab = computed(() => tabs[tabIndex.value].key)
 
 const formatParentId = computed(() => {
-  if (detailData.value.parentId === 0) return '顶级分类'
+  if (detailData.value.parentId === 0) {
+    return '顶级分类'
+  }
   return parentName.value
 }) // 父级分类展示：顶级显示「顶级分类」，否则展示父级名称
 const hasFooter = computed(() => {
@@ -50,7 +52,9 @@ function handleBack() {
 
 /** 加载产品分类详情 */
 async function getDetail() {
-  if (!categoryId.value) return
+  if (!categoryId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getProductCategory(categoryId.value)
@@ -74,7 +78,9 @@ function handleEdit() {
 
 /** 删除产品分类 */
 async function handleDelete() {
-  if (!categoryId.value) return
+  if (!categoryId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该产品分类吗？' })
   } catch {

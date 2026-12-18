@@ -62,7 +62,9 @@ function handleBack() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
@@ -86,7 +88,9 @@ async function handleSubmit() {
 
 /** 加载关联联系人和商机选项（仅客户支持关联） */
 async function loadRelatedOptions() {
-  if (!canSelectRelated.value || !bizId.value) return
+  if (!canSelectRelated.value || !bizId.value) {
+    return
+  }
   const [contactList, businessList] = await Promise.all([
     getContactListByCustomer(bizId.value),
     getBusinessListByCustomer(bizId.value),
@@ -96,9 +100,7 @@ async function loadRelatedOptions() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadRelatedOptions()
-})
+onMounted(loadRelatedOptions)
 </script>
 
 <template>

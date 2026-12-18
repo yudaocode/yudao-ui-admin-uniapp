@@ -75,7 +75,9 @@ const formSchema = createFormSchema({
 
 /** 加载团队成员列表 */
 async function getList() {
-  if (!props.bizId || !props.bizType) return
+  if (!props.bizId || !props.bizType) {
+    return
+  }
   loading.value = true
   try {
     list.value = await getPermissionList({
@@ -124,7 +126,9 @@ async function handleDelete(item: CrmPermissionRespVO) {
     toast.show('暂无操作权限')
     return
   }
-  if (!item.id) return
+  if (!item.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -148,7 +152,9 @@ async function handleDelete(item: CrmPermissionRespVO) {
 async function handleQuit() {
   const currentUserId = userStore.userInfo.userId
   const permission = list.value.find(item => item.userId === currentUserId)
-  if (!permission?.id) return
+  if (!permission?.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -166,14 +172,20 @@ async function handleQuit() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const { ids, userId, level } = formData.value
-  if (level == null) return
+  if (level == null) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求
     if (formMode.value === 'create') {
-      if (userId == null) return
+      if (userId == null) {
+        return
+      }
       await createPermission({
         ...formData.value,
         userId,
@@ -183,7 +195,9 @@ async function handleSubmit() {
       })
       toast.success('新增成功')
     } else {
-      if (!ids?.length) return
+      if (!ids?.length) {
+        return
+      }
       await updatePermission({
         ids,
         bizId: props.bizId,

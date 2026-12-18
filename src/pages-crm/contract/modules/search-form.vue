@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { CrmContractPageReqVO } from '@/api/crm/contract'
+
 import { computed, reactive, ref } from 'vue'
 
 import CustomerSearchPicker from '@/pages-crm/customer/components/customer-search-picker.vue'
@@ -6,16 +8,16 @@ import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: CrmContractPageReqVO]
   reset: []
 }>()
 
 const visible = ref(false)
-const formData = reactive<Record<string, any>>({
-  no: undefined,
-  name: undefined,
-  customerId: undefined,
-  orderDate: ['', ''],
+const formData = reactive({
+  no: undefined as string | undefined,
+  name: undefined as string | undefined,
+  customerId: undefined as number | undefined,
+  orderDate: [undefined, undefined] as [number | undefined, number | undefined],
 })
 const customerPickerRef = ref<InstanceType<typeof CustomerSearchPicker>>()
 
@@ -40,10 +42,10 @@ const placeholder = computed(() => {
 function handleSearch() {
   visible.value = false
   emit('search', {
-    no: formData.no,
-    name: formData.name,
+    no: formData.no || undefined,
+    name: formData.name || undefined,
     customerId: formData.customerId,
-    orderDate: formatDateRange([formData.orderDate[0], formData.orderDate[1]]),
+    orderDate: formatDateRange(formData.orderDate),
   })
 }
 
@@ -52,7 +54,7 @@ function handleReset() {
   formData.no = undefined
   formData.name = undefined
   formData.customerId = undefined
-  formData.orderDate = ['', '']
+  formData.orderDate = [undefined, undefined]
   visible.value = false
   emit('reset')
 }

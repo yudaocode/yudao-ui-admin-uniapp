@@ -101,7 +101,9 @@ function handleProductRemove(index: number) {
 
 /** 选择产品后带出编码、单位与单价 */
 function handleProductChange(row: ProductLine, product?: CrmProductRespVO) {
-  if (!product?.id) return
+  if (!product?.id) {
+    return
+  }
   row.productId = product.id
   row.productName = product.name
   row.productNo = product.no

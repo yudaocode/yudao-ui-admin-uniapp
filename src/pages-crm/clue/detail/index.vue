@@ -55,11 +55,11 @@ const moreActions = computed(() => {
     return []
   }
   const actions: { name: string, value: string }[] = []
-  if (validateOwnerUser.value) {
+  if (validateOwnerUser.value && hasAccessByCodes(['crm:clue:update'])) {
     actions.push({ name: '转移', value: 'transfer' })
   }
   // 已转化的线索不再展示「转化为客户」
-  if (validateOwnerUser.value && !data.transformStatus) {
+  if (validateOwnerUser.value && !data.transformStatus && hasAccessByCodes(['crm:clue:update'])) {
     actions.push({ name: '转化为客户', value: 'transform' })
   }
   return actions
@@ -86,7 +86,9 @@ function handleBack() {
 
 /** 加载线索详情 */
 async function getDetail() {
-  if (!clueId.value) return
+  if (!clueId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getClue(clueId.value)
@@ -147,7 +149,9 @@ function handleEdit() {
 
 /** 删除线索 */
 async function handleDelete() {
-  if (!clueId.value) return
+  if (!clueId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该线索吗？' })
   } catch {

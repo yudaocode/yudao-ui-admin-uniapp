@@ -83,7 +83,9 @@ function handleForm() {
 
 /** 查看业绩目标详情 */
 function handleDetail(id: number) {
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({ url: `/pages-crm/performance/config/detail/index?id=${id}` })
 }
 

@@ -65,7 +65,7 @@ const moreActions = computed(() => {
     return []
   }
   const actions: { name: string, value: string }[] = []
-  if (validateOwnerUser.value) {
+  if (validateOwnerUser.value && hasAccessByCodes(['crm:contract:update'])) {
     actions.push({ name: '转移', value: 'transfer' })
   }
   if (hasAccessByCodes(['crm:contract:update'])) {
@@ -103,7 +103,9 @@ function handleBack() {
 
 /** 加载合同详情 */
 async function getDetail() {
-  if (!contractId.value) return
+  if (!contractId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getContract(contractId.value)
@@ -152,7 +154,7 @@ function handleViewProcess() {
     toast.show('暂无审批流程')
     return
   }
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${processInstanceId}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${processInstanceId}` })
 }
 
 /** 转移成功后刷新列表并返回 */
@@ -175,7 +177,9 @@ function handleEdit() {
 
 /** 删除合同 */
 async function handleDelete() {
-  if (!contractId.value) return
+  if (!contractId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该合同吗？' })
   } catch {

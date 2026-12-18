@@ -67,9 +67,7 @@ async function loadCounts() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadCounts()
-})
+onMounted(loadCounts)
 </script>
 
 <template>

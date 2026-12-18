@@ -25,7 +25,9 @@ function openFilter(filter: BacklogFilter) {
 
 /** 确认筛选 */
 function handleConfirm({ value }: { value: any[] }) {
-  if (!activeFilter.value) return
+  if (!activeFilter.value) {
+    return
+  }
   modelValue.value = { ...modelValue.value, [activeFilter.value.prop]: value[0] }
   emit('change')
 }

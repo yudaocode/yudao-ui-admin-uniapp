@@ -64,10 +64,10 @@ const moreActions = computed(() => {
     return []
   }
   const actions: { name: string, value: string }[] = []
-  if (validateOwnerUser.value) {
+  if (validateOwnerUser.value && hasAccessByCodes(['crm:business:update'])) {
     actions.push({ name: '转移', value: 'transfer' })
   }
-  if (validateWrite.value && !data.endStatus) {
+  if (validateWrite.value && !data.endStatus && hasAccessByCodes(['crm:business:update'])) {
     actions.push({ name: '变更商机状态', value: 'status' })
   }
   return actions
@@ -98,7 +98,9 @@ function handleBack() {
 
 /** 加载商机详情 */
 async function getDetail() {
-  if (!businessId.value) return
+  if (!businessId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getBusiness(businessId.value)
@@ -146,7 +148,9 @@ function handleEdit() {
 
 /** 删除商机 */
 async function handleDelete() {
-  if (!businessId.value) return
+  if (!businessId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该商机吗？' })
   } catch {

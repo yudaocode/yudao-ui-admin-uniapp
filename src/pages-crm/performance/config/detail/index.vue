@@ -64,7 +64,9 @@ function handleBack() {
 
 /** 加载业绩目标详情 */
 async function getDetail() {
-  if (!configId.value) return
+  if (!configId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getPerformanceConfig(configId.value)
@@ -80,7 +82,9 @@ function handleEdit() {
 
 /** 删除业绩目标 */
 async function handleDelete() {
-  if (!configId.value) return
+  if (!configId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该业绩目标吗？' })
   } catch {

@@ -33,7 +33,9 @@ function handleBack() {
 
 /** 加载商机状态组详情 */
 async function getDetail() {
-  if (!statusId.value) return
+  if (!statusId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getBusinessStatus(statusId.value)
@@ -49,7 +51,9 @@ function handleEdit() {
 
 /** 删除商机状态组 */
 async function handleDelete() {
-  if (!statusId.value) return
+  if (!statusId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该商机状态组吗？' })
   } catch {

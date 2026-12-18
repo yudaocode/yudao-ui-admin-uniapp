@@ -55,7 +55,9 @@ function handleBack() {
 
 /** 应用页面预填参数 */
 function applyQueryDefaults() {
-  if (props.id) return
+  if (props.id) {
+    return
+  }
   const query = currRoute().query
   const numericProps = ['categoryId', 'unit', 'price', 'status', 'ownerUserId']
   Object.entries(query).forEach(([key, value]) => {
@@ -83,7 +85,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

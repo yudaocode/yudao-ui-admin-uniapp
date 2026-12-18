@@ -11,6 +11,7 @@ export interface CrmContractPageReqVO extends PageParam {
   sceneType?: number // 场景类型，参见 CrmSceneTypeEnum 枚举
   auditStatus?: number // 审批状态，参见 CrmAuditStatusEnum 枚举
   expiryType?: number // 过期类型
+  orderDate?: string[] // 下单日期
 }
 
 /** 合同 Response VO */

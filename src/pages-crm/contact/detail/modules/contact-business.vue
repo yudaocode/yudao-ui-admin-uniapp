@@ -28,7 +28,9 @@ const canCreate = computed(() => hasAccessByCodes(['crm:business:create']) && !!
 
 /** 加载关联商机列表 */
 async function loadList() {
-  if (!props.contactId) return
+  if (!props.contactId) {
+    return
+  }
   try {
     const data = await getBusinessListByContact(props.contactId)
     list.value = data || []
@@ -40,7 +42,9 @@ async function loadList() {
 /** 关联商机 */
 async function handleAdd(business?: CrmBusinessRespVO) {
   const businessId = parseId(business?.id)
-  if (!businessId) return
+  if (!businessId) {
+    return
+  }
   if (list.value.some(item => parseId(item.id) === businessId)) {
     toast.show('该商机已关联')
     return

@@ -62,7 +62,9 @@ function handleStatusAdd() {
 
 /** 移除阶段，至少保留一行 */
 function handleStatusRemove(index: number) {
-  if ((formData.value.statuses || []).length <= 1) return
+  if ((formData.value.statuses || []).length <= 1) {
+    return
+  }
   formData.value.statuses?.splice(index, 1)
 }
 
@@ -83,7 +85,9 @@ function validateStatuses() {
 
 /** 加载商机状态组详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getBusinessStatus(props.id)
   formData.value = {
     ...data,
@@ -95,7 +99,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid || !validateStatuses()) return
+  if (!valid || !validateStatuses()) {
+    return
+  }
   formLoading.value = true
   try {
     // 提交请求

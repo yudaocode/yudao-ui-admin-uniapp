@@ -58,7 +58,7 @@ const moreActions = computed(() => {
     return []
   }
   const actions: { name: string, value: string }[] = []
-  if (validateOwnerUser.value) {
+  if (validateOwnerUser.value && hasAccessByCodes(['crm:contact:update'])) {
     actions.push({ name: '转移', value: 'transfer' })
   }
   return actions
@@ -83,7 +83,9 @@ function handleBack() {
 
 /** 加载联系人详情 */
 async function getDetail() {
-  if (!contactId.value) return
+  if (!contactId.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getContact(contactId.value)
@@ -125,7 +127,9 @@ function handleEdit() {
 
 /** 删除联系人 */
 async function handleDelete() {
-  if (!contactId.value) return
+  if (!contactId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该联系人吗？' })
   } catch {
