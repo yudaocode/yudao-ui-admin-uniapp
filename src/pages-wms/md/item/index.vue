@@ -11,9 +11,9 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatDimensionText, formatWeight } from '@/pages-wms/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
-import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

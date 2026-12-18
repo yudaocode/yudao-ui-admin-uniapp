@@ -9,9 +9,9 @@ import { formatQuantity } from '@/pages-wms/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from './modules/search-form.vue'
-import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {
