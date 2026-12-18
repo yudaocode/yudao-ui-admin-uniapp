@@ -1,16 +1,21 @@
 <!-- 数据报表列表页 -->
 <script lang="ts" setup>
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
+
 import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+
 import { getDocumentPage } from '@/api/report/ajreport/document'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AJ_PERMISSION, AJ_REPORT_TYPE, DICT_TYPE } from '@/utils/constants'
+
 import ReportCard from '../components/report-card.vue'
 import ShareForm from '../share/components/share-form.vue'
 import { AJ_DESIGNER_REASON, buildDocumentDesignerUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
+
 import CopyForm from './modules/copy-form.vue'
 import SearchForm from './modules/search-form.vue'
 

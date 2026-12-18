@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { createShare } from '@/api/report/ajreport/share'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { AJ_REPORT_TYPE, DICT_TYPE } from '@/utils/constants'

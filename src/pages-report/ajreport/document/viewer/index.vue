@@ -3,8 +3,11 @@
 import type { AjParamGroup } from '@/pages-report/ajreport/utils'
 import type { AjDocumentFile } from '@/api/report/ajreport/document'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { exportDocument, previewDocument, printDocument } from '@/api/report/ajreport/document'
 import { getReportByCode } from '@/api/report/ajreport/report'
 import { useAccess } from '@/hooks/useAccess'
@@ -12,6 +15,7 @@ import { decodeUrlText, navigateBackPlus } from '@/utils'
 import { AJ_DOCUMENT_TYPES, AJ_EXCEL_EXPORT_TYPE, AJ_PERMISSION, AJ_REPORT_TYPE, DICT_TYPE } from '@/utils/constants'
 import { formatFileSize } from '@/utils/download'
 import { buildParamGroups, buildSetParamText, cleanExpiredReportFiles, openReportFile, parseExcelParamConfigs, parseSetParam } from '@/pages-report/ajreport/utils'
+
 import QueryParamField from './modules/query-param-field.vue'
 
 const props = defineProps<{

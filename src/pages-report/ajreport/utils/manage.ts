@@ -1,7 +1,10 @@
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import type { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { deleteDashboard } from '@/api/report/ajreport/dashboard'
 import { deleteDocument } from '@/api/report/ajreport/document'
 import { deletePrint } from '@/api/report/ajreport/print'

@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AjReportRespVO } from '@/api/report/ajreport/report'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { copyPrint } from '@/api/report/ajreport/print'
 import { createFormSchema } from '@/utils/wot'
 import { AJ_PRINT_CODE_PATTERN } from '@/pages-report/ajreport/utils'

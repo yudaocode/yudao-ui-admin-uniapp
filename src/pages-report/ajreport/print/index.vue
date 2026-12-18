@@ -1,17 +1,22 @@
 <!-- 打印模板列表页 -->
 <script lang="ts" setup>
 import type { AjReportPageReqVO, AjReportRespVO } from '@/api/report/ajreport/report'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+
 import { getPrintPage } from '@/api/report/ajreport/print'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AJ_PERMISSION } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import ReportCard from '../components/report-card.vue'
 import ShareForm from '../share/components/share-form.vue'
 import { AJ_DESIGNER_REASON, buildPrintUrl, useAdminWeb, useReportManage } from '@/pages-report/ajreport/utils'
+
 import CopyForm from './modules/copy-form.vue'
 import SearchForm from './modules/search-form.vue'
 

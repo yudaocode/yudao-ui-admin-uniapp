@@ -1,16 +1,21 @@
 <!-- 报表分享列表页 -->
 <script lang="ts" setup>
 import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
+
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
+
 import { delayShare, deleteShare, getSharePage } from '@/api/report/ajreport/share'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { AJ_PERMISSION, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import ReportCard from '../components/report-card.vue'
 import { buildShareLinkUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
+
 import SearchForm from './modules/search-form.vue'
 
 definePage({

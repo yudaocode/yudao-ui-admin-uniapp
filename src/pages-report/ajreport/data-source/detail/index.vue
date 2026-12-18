@@ -1,9 +1,12 @@
 <!-- 数据源详情页 -->
 <script lang="ts" setup>
 import type { AjDataSourceRespVO, AjDataSourceTypeRespVO } from '@/api/report/ajreport/data-source'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { deleteDataSource, getDataSource, getDataSourceTypeList } from '@/api/report/ajreport/data-source'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
