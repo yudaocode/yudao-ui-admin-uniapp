@@ -17,6 +17,7 @@ const toast = useToast()
 const list = ref<BpmTaskRespVO[]>([])
 const pagingRef = ref<ZPagingRef<BpmTaskRespVO>>()
 const queryParams = ref<BpmTaskPageReqVO>({})
+const withdrawing = ref(false) // 撤回提交中，防止重复撤回
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
@@ -51,6 +52,7 @@ function handleDetail(item: BpmTaskRespVO) {
 
 /** 撤回任务 */
 async function handleWithdraw(item: BpmTaskRespVO) {
+  if (withdrawing.value) return
   try {
     await dialog.confirm({
       title: '提示',
@@ -59,9 +61,14 @@ async function handleWithdraw(item: BpmTaskRespVO) {
   } catch {
     return
   }
-  await withdrawTask(item.id)
-  toast.success('撤回成功')
-  uni.$emit('bpm:task:reload')
+  withdrawing.value = true
+  try {
+    await withdrawTask(item.id)
+    toast.success('撤回成功')
+    uni.$emit('bpm:task:reload')
+  } finally {
+    withdrawing.value = false
+  }
 }
 
 /** 初始化 */
