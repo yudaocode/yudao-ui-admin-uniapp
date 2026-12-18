@@ -14,9 +14,9 @@ import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch } from '@/pages-hrm/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { formatDisplayPercent } from '@/utils/number'
 
 import SchemeFormPicker from './scheme-form-picker.vue'
-import { formatDisplayPercent } from '@/utils/number'
 
 const emit = defineEmits<{
   success: []

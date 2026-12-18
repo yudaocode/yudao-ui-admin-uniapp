@@ -3,14 +3,13 @@
 import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
 
-import { parseId } from '@/utils/id'
-
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import {
   deleteRecruitCandidate,
   getRecruitCandidate,

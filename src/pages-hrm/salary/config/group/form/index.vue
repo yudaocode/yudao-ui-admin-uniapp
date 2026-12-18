@@ -1,14 +1,14 @@
+<!-- 薪资组新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
 
-import { isIdType, parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { isIdType, parseId } from '@/utils/id'
 import {
   createSalaryGroup,
   getSalaryGroup,

@@ -4,18 +4,19 @@ import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 
-import { parseId } from '@/utils/id'
-
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getEmployee } from '@/api/hrm/employee'
 import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
 import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import ChangeRecordList from '../components/change-record-list.vue'
 import { formatYuan } from '@/utils/number'
+
+import ChangeRecordList from '../components/change-record-list.vue'
 
 const props = defineProps<{
   id?: number | any

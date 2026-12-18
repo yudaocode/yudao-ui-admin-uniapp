@@ -1,3 +1,4 @@
+<!-- 社保表列表页 -->
 <script lang="ts" setup>
 import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
 
@@ -15,10 +16,10 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { formatYuan } from '@/utils/number'
 
 import FirstMonthForm from './components/first-month-form.vue'
 import SearchForm from './modules/search-form.vue'
-import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

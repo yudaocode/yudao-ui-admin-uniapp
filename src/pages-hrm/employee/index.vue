@@ -1,10 +1,11 @@
+<!-- 员工列表页 -->
 <script lang="ts" setup>
 import type { HrmEmployeePageReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 
-import { isPositiveId, parseId } from '@/utils/id'
-
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
+import { isPositiveId, parseId } from '@/utils/id'
 import { getEmployeePage, getEmployeeStatusCount } from '@/api/hrm/employee'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
@@ -17,6 +18,7 @@ import {
   HrmEmployeeTodoType,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import SearchForm from './modules/search-form.vue'
 
 defineOptions({

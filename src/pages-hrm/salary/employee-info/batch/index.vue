@@ -1,15 +1,15 @@
+<!-- 批量调薪表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
-
-import { isIdType, parseId } from '@/utils/id'
 
 import { computed, onMounted, ref } from 'vue'
 
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { isIdType, parseId } from '@/utils/id'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
 import {

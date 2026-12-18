@@ -1,12 +1,16 @@
+<!-- 历史工资表列表页 -->
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordPageReqVO, HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+
 import { ref } from 'vue'
+
 import { getSalaryMonthRecordPage } from '@/api/hrm/salary/month-record'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

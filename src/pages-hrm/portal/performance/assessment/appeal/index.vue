@@ -1,13 +1,13 @@
+<!-- 绩效申诉提交页 -->
 <script lang="ts" setup>
 import type { PerformanceAssessmentStage } from '@/api/hrm/performance/assessment'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-
-import { parseId } from '@/utils/id'
 
 import { onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import {
   getPortalPerformanceAssessment,
   submitPortalPerformanceAssessmentAppeal,

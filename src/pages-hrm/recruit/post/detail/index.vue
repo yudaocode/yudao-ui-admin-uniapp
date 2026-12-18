@@ -2,14 +2,13 @@
 <script lang="ts" setup>
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 
-import { parseId } from '@/utils/id'
-
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import {
   getRecruitPost,
   updateRecruitPostStatus,

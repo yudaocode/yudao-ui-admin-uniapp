@@ -1,7 +1,10 @@
+<!-- 薪资档案列表页 -->
 <script lang="ts" setup>
 import type { HrmSalaryEmployeeInfoPageReqVO, HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
 import {
   getSalaryEmployeeInfoPage,
   getSalaryEmployeeInfoStatusCount,
@@ -11,8 +14,9 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmEmployeeStatus, HrmEmployeeStatusTab } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

@@ -1,15 +1,19 @@
+<!-- 我的绩效档案列表页 -->
 <script lang="ts" setup>
 import type {
   HrmPortalPerformanceAssessmentPageReqVO,
   HrmPortalPerformanceAssessmentRespVO,
 } from '@/api/hrm/portal/performance/assessment'
+
 import { onMounted, ref } from 'vue'
+
 import { getPortalPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
 import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
 import { formatDecimal } from '@/utils/number'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

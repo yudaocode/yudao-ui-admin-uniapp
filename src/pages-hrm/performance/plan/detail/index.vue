@@ -3,14 +3,13 @@
 import type { HrmPerformanceAssessmentPageReqVO, PerformanceAssessment, PerformanceStageCount } from '@/api/hrm/performance/assessment'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 
-import { parseId } from '@/utils/id'
-
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import {
   getPerformanceAssessmentPage,
   removePerformancePlanEmployees,
@@ -76,19 +75,13 @@ const tabs = computed(() => [
 const tabIndex = ref(props.tab === 'employees' ? 1 : 0) // 当前 tab
 
 const activeTab = computed(() => tabs.value[tabIndex.value]?.key || 'details')
-const isEditable = computed(() => {
-  return detailData.value.status === HrmPerformancePlanStatus.DRAFT
-    || detailData.value.status === HrmPerformancePlanStatus.NOT_STARTED
-}) // 未开始/草稿可编辑
-const showMoreActions = computed(() => {
-  return isEditable.value
-    || detailData.value.status === HrmPerformancePlanStatus.RUNNING
-    || detailData.value.status === HrmPerformancePlanStatus.ARCHIVED
-})
-const showEmployeeFooter = computed(() => {
-  return activeTab.value === 'employees' && isEditable.value
-    && hasAccessByCodes(['hrm:performance:plan:update'])
-})
+const isEditable = computed(() => detailData.value.status === HrmPerformancePlanStatus.DRAFT
+  || detailData.value.status === HrmPerformancePlanStatus.NOT_STARTED) // 未开始/草稿可编辑
+const showMoreActions = computed(() => isEditable.value
+  || detailData.value.status === HrmPerformancePlanStatus.RUNNING
+  || detailData.value.status === HrmPerformancePlanStatus.ARCHIVED)
+const showEmployeeFooter = computed(() => activeTab.value === 'employees' && isEditable.value
+  && hasAccessByCodes(['hrm:performance:plan:update']))
 const showFooter = computed(() => {
   if (activeTab.value === 'employees') {
     return showEmployeeFooter.value
@@ -98,11 +91,9 @@ const showFooter = computed(() => {
   }
   return true // 详细资料始终展示底部主操作 / 更多
 })
-const resultLevelText = computed(() => {
-  return detailData.value.resultConfig?.levels
-    ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`)
-    .join('；')
-})
+const resultLevelText = computed(() => detailData.value.resultConfig?.levels
+  ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}，系数 ${level.coefficient}）`)
+  .join('；'))
 const actionItems = computed(() => {
   const items: { name: string, key: string }[] = []
   if (detailData.value.status === HrmPerformancePlanStatus.RUNNING && detailData.value.interviewReady

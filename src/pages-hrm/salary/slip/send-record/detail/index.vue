@@ -1,3 +1,4 @@
+<!-- 工资条发放记录详情页 -->
 <script lang="ts" setup>
 import type { HrmSalarySlipPageReqVO, HrmSalarySlipRespVO } from '@/api/hrm/salary/slip'
 import type { HrmSalarySlipSendRecordRespVO } from '@/api/hrm/salary/slip/send-record'
@@ -17,9 +18,9 @@ import { executeBatch, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 import SearchSlipForm from '../components/search-slip-form.vue'
-import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

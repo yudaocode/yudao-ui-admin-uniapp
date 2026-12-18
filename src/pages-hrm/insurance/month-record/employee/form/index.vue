@@ -1,3 +1,4 @@
+<!-- 员工月度社保的参保方案调整表单 -->
 <script lang="ts" setup>
 import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
@@ -15,9 +16,9 @@ import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { createFormSchema } from '@/utils/wot'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { formatDisplayPercent } from '@/utils/number'
 
 import SchemeFormPicker from '../../components/scheme-form-picker.vue'
-import { formatDisplayPercent } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

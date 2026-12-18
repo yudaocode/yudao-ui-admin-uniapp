@@ -2,10 +2,10 @@
 <script lang="ts" setup>
 import type { DeptRespVO } from '@/api/system/dept'
 
-import { parseId } from '@/utils/id'
-
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
 import { getDept, getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import EmployeeList from '../components/employee-list.vue'
 
 const props = defineProps<{

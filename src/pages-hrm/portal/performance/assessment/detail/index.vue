@@ -5,14 +5,13 @@ import type {
   PortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 
-import { parseId } from '@/utils/id'
-
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import {
   confirmPortalPerformanceAssessmentResult,
   getPortalPerformanceAssessment,
@@ -67,27 +66,21 @@ const targetConfirmResultText = computed(() => {
   return ''
 })
 
-const handleStageId = computed(() => {
-  return props.stageId
-    ? parseId(props.stageId) as number
-    : (detailData.value.currentStage?.id || detailData.value.currentReviewStage?.id)
-}) // 当前处理阶段编号
+const handleStageId = computed(() => props.stageId
+  ? parseId(props.stageId) as number
+  : (detailData.value.currentStage?.id || detailData.value.currentReviewStage?.id)) // 当前处理阶段编号
 
-const canFillQuota = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.FILL_QUOTA
-    && !!detailData.value.id
-}) // 可制定指标
+const canFillQuota = computed(() => canAction.value
+  && detailData.value.stageType === HrmPerformanceStageType.FILL_QUOTA
+  && !!detailData.value.id) // 可制定指标
 
-const canTargetConfirm = computed(() => {
-  return canAction.value
-    && (detailData.value.canConfirmTarget
-      || detailData.value.currentStage?.canHandle
-      || detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM)
-    && !!detailData.value.id
-    && !!handleStageId.value
-    && detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM
-}) // 可确认目标
+const canTargetConfirm = computed(() => canAction.value
+  && (detailData.value.canConfirmTarget
+    || detailData.value.currentStage?.canHandle
+    || detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM)
+  && !!detailData.value.id
+  && !!handleStageId.value
+  && detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM) // 可确认目标
 
 const canReview = computed(() => {
   const reviewStage = detailData.value.currentReviewStage
@@ -101,44 +94,34 @@ const canReview = computed(() => {
       || detailData.value.stageType === HrmPerformanceStageType.SELF_SCORE)
 }) // 可评分
 
-const canResultAudit = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.RESULT_AUDIT
-    && !!detailData.value.id
-    && !!handleStageId.value
-    && (detailData.value.currentStage?.canHandle !== false)
-}) // 可审核结果
+const canResultAudit = computed(() => canAction.value
+  && detailData.value.stageType === HrmPerformanceStageType.RESULT_AUDIT
+  && !!detailData.value.id
+  && !!handleStageId.value
+  && (detailData.value.currentStage?.canHandle !== false)) // 可审核结果
 
-const canConfirmResult = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
-    && !!detailData.value.id
-}) // 可确认结果
+const canConfirmResult = computed(() => canAction.value
+  && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
+  && !!detailData.value.id) // 可确认结果
 
-const canAppeal = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
-    && detailData.value.appealStatus !== HrmPerformanceAppealStatus.PENDING
-    && !!detailData.value.id
-}) // 可提交申诉
+const canAppeal = computed(() => canAction.value
+  && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
+  && detailData.value.appealStatus !== HrmPerformanceAppealStatus.PENDING
+  && !!detailData.value.id) // 可提交申诉
 
-const canAppealHandle = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.APPEAL_CONFIRM
-    && !!detailData.value.id
-    && !!handleStageId.value
-    && (detailData.value.currentStage?.canHandle !== false)
-}) // 可处理申诉
+const canAppealHandle = computed(() => canAction.value
+  && detailData.value.stageType === HrmPerformanceStageType.APPEAL_CONFIRM
+  && !!detailData.value.id
+  && !!handleStageId.value
+  && (detailData.value.currentStage?.canHandle !== false)) // 可处理申诉
 
-const showFooter = computed(() => {
-  return canFillQuota.value
-    || canTargetConfirm.value
-    || canReview.value
-    || canResultAudit.value
-    || canConfirmResult.value
-    || canAppeal.value
-    || canAppealHandle.value
-}) // 是否展示底部操作
+const showFooter = computed(() => canFillQuota.value
+  || canTargetConfirm.value
+  || canReview.value
+  || canResultAudit.value
+  || canConfirmResult.value
+  || canAppeal.value
+  || canAppealHandle.value) // 是否展示底部操作
 
 /** 返回上一页 */
 function handleBack() {

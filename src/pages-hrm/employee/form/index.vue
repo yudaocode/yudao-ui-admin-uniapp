@@ -4,10 +4,11 @@ import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
 import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 import {
   confirmEmployeeEntry,
   createEmployee,

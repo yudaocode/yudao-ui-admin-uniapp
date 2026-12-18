@@ -1,12 +1,16 @@
+<!-- 我的工资条列表页 -->
 <script lang="ts" setup>
 import type { HrmPortalSalarySlipListReqVO, HrmPortalSalarySlipRespVO } from '@/api/hrm/portal/salary/slip'
+
 import { onMounted, ref } from 'vue'
+
 import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
 import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

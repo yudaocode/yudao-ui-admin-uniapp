@@ -1,12 +1,16 @@
+<!-- 我的社保列表页 -->
 <script lang="ts" setup>
 import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/record'
+
 import { onMounted, ref } from 'vue'
+
 import { getPortalInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

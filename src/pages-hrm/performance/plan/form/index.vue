@@ -1,3 +1,4 @@
+<!-- KPI 考核新增、编辑和查看表单 -->
 <script lang="ts" setup>
 import type { AssessmentConfig } from '@/api/hrm/performance/assessment'
 import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
@@ -74,12 +75,10 @@ const title = computed(() => {
   }
   return `${viewMode.value ? '查看' : '编辑'} KPI 考核`
 })
-const planEditable = computed(() => {
-  return !viewMode.value
-    && (!formData.value.status
-      || formData.value.status === HrmPerformancePlanStatus.DRAFT
-      || formData.value.status === HrmPerformancePlanStatus.NOT_STARTED)
-}) // 是否可编辑
+const planEditable = computed(() => !viewMode.value
+  && (!formData.value.status
+    || formData.value.status === HrmPerformancePlanStatus.DRAFT
+    || formData.value.status === HrmPerformancePlanStatus.NOT_STARTED)) // 是否可编辑
 
 const formSchema = createFormSchema({
   name: [{ required: true, message: '考核计划名称不能为空' }],

@@ -1,11 +1,15 @@
+<!-- 月度汇总列表页 -->
 <script lang="ts" setup>
 import type { HrmAttendanceMonthRecordPageReqVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+
 import { ref } from 'vue'
+
 import { getAttendanceMonthRecordPage } from '@/api/hrm/attendance/statistics'
 import { formatHrmDays, getAttendanceYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
-import SearchForm from './modules/search-form.vue'
 import { formatYuan } from '@/utils/number'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

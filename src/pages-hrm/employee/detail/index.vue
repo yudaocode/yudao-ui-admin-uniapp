@@ -1,7 +1,6 @@
+<!-- 员工档案详情页 -->
 <script lang="ts" setup>
 import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-
-import { parseId } from '@/utils/id'
 
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
@@ -9,6 +8,7 @@ import { computed, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import { cancelEmployeeQuit, deleteEmployee, getEmployee } from '@/api/hrm/employee'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'

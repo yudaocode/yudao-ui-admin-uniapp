@@ -1,8 +1,7 @@
+<!-- 社保表详情页 -->
 <script lang="ts" setup>
 import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
 import type { HrmInsuranceMonthEmployeeRecordPageReqVO, HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
-
-import { parseId } from '@/utils/id'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -10,6 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import {
   deleteInsuranceMonthRecord,
   getInsuranceMonthRecord,
@@ -23,11 +23,11 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceEmployeeStatus, HrmInsuranceMonthStatus } from '@/utils/constants'
+import { formatYuan } from '@/utils/number'
 
 import AddEmployeeForm from '../components/add-employee-form.vue'
 import BatchEmployeeForm from '../components/batch-employee-form.vue'
 import SearchEmployeeForm from '../components/search-employee-form.vue'
-import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -56,12 +56,10 @@ const addEmployeeFormRef = ref<InstanceType<typeof AddEmployeeForm>>() // 添加
 const batchFormRef = ref<InstanceType<typeof BatchEmployeeForm>>() // 批量调整
 
 const editable = computed(() => detailData.value.status === HrmInsuranceMonthStatus.UNARCHIVED)
-const canDelete = computed(() => {
-  return !!props.id
-    && parseId(props.id) === latestRecordId.value
-    && editable.value
-    && hasAccessByCodes(['hrm:insurance:month-record:delete'])
-}) // 仅最近未归档月表可删
+const canDelete = computed(() => !!props.id
+  && parseId(props.id) === latestRecordId.value
+  && editable.value
+  && hasAccessByCodes(['hrm:insurance:month-record:delete'])) // 仅最近未归档月表可删
 const statusTabs = computed(() => [
   {
     label: '正常参保',

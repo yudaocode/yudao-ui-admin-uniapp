@@ -62,7 +62,6 @@ function handleDetail(item: HrmEmployeeRespVO) {
   })
 }
 
-/** 部门切换后刷新列表 */
 watch(() => props.deptId, () => {
   queryParams.value = {}
   reload()

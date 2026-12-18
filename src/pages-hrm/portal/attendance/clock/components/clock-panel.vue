@@ -265,7 +265,6 @@ async function handleClock() {
   }
 }
 
-/** 同步组件显示状态与设备信息 */
 watch(
   [() => props.active, () => props.detail],
   ([active, detail]) => {

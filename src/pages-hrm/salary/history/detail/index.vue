@@ -1,3 +1,4 @@
+<!-- 历史工资表详情页 -->
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthEmployeeRecordPageReqVO, HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
@@ -11,9 +12,9 @@ import { getSalaryMonthEmployeeRecordPage } from '@/api/hrm/salary/month-record/
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
+import { formatYuan } from '@/utils/number'
 
 import SearchForm from '../../month-record/components/search-form.vue'
-import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any

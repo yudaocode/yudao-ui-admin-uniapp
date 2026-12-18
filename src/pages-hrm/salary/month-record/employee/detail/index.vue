@@ -1,3 +1,4 @@
+<!-- 员工工资明细页 -->
 <script lang="ts" setup>
 import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
@@ -30,11 +31,9 @@ const detailData = ref<HrmSalaryMonthEmployeeRecordRespVO>({}) // 员工工资
 const optionNameMap = ref<Record<number, string>>({}) // 薪资项名称
 const monthWritable = ref(false) // 月表是否可写
 
-const canEdit = computed(() => {
-  return monthWritable.value
-    && props.writable
-    && hasAccessByCodes(['hrm:salary:month-record:update'])
-}) // 是否可编辑
+const canEdit = computed(() => monthWritable.value
+  && props.writable
+  && hasAccessByCodes(['hrm:salary:month-record:update'])) // 是否可编辑
 
 const displayOptions = computed(() => {
   const values = detailData.value.optionValues || []

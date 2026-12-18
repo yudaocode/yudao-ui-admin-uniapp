@@ -1,16 +1,16 @@
+<!-- 员工定薪和调薪表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SalaryOption, SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import type { HrmSalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
 
-import { parseId } from '@/utils/id'
-
 import { computed, onMounted, ref } from 'vue'
 
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { parseId } from '@/utils/id'
 import { getSalaryChangeRecord } from '@/api/hrm/salary/change-record'
 import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
@@ -100,11 +100,9 @@ const salaryOptionRows = computed(() => {
   }))
 }) // 薪资项表格行
 
-const isPendingChange = computed(() => {
-  return formData.value.recordType === HrmSalaryRecordType.CHANGE
-    && !!formData.value.effectTime
-    && dayjs(formData.value.effectTime).isAfter(dayjs(), 'day')
-}) // 是否为待生效调薪
+const isPendingChange = computed(() => formData.value.recordType === HrmSalaryRecordType.CHANGE
+  && !!formData.value.effectTime
+  && dayjs(formData.value.effectTime).isAfter(dayjs(), 'day')) // 是否为待生效调薪
 
 /** 创建表单默认值 */
 function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {

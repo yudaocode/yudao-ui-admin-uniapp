@@ -1,11 +1,14 @@
+<!-- 我的 KPI 考核任务列表页 -->
 <script lang="ts" setup>
 import type {
   HrmPortalPerformanceTaskCountRespVO,
   HrmPortalPerformanceTaskPageReqVO,
   PortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
+
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
 import {
   getPortalPerformanceAssessmentAppealTaskPage,
   getPortalPerformanceAssessmentFillQuotaTaskPage,
@@ -22,8 +25,9 @@ import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceStageType,
 } from '@/utils/constants'
-import SearchForm from './modules/search-form.vue'
 import { formatDecimal } from '@/utils/number'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -87,10 +91,8 @@ const mainTabs = computed(() => [
   },
 ]) // 主阶段页签
 const activeTab = computed(() => mainTabs.value[mainTabIndex.value]?.name || HrmPerformanceStageType.FILL_QUOTA)
-const isSelfTaskTab = computed(() => {
-  return activeTab.value === HrmPerformanceStageType.FILL_QUOTA
-    || activeTab.value === HrmPerformanceStageType.RESULT_CONFIRM
-}) // 本人考核任务页签
+const isSelfTaskTab = computed(() => activeTab.value === HrmPerformanceStageType.FILL_QUOTA
+  || activeTab.value === HrmPerformanceStageType.RESULT_CONFIRM) // 本人考核任务页签
 const statusTabs = computed(() => {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
     return [

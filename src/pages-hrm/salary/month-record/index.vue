@@ -1,3 +1,4 @@
+<!-- 月度工资表页 -->
 <script lang="ts" setup>
 import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
 import type { HrmSalaryMonthEmployeeRecordPageReqVO, HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
@@ -22,10 +23,10 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDateRange, formatHrmDays } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmSalaryEmployeeChangeType, HrmSalaryMonthStatus } from '@/utils/constants'
+import { formatYuan } from '@/utils/number'
 
 import ReadinessAlert from './components/readiness-alert.vue'
 import SearchForm from './components/search-form.vue'
-import { formatYuan } from '@/utils/number'
 
 definePage({
   style: {

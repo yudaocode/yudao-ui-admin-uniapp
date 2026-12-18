@@ -22,11 +22,9 @@ const paidMonthPickerValue = ref<number | string>(Date.now())
 const resultTemplateColumns = computed(() =>
   props.resultTemplates.map(item => ({ label: item.name, value: item.id! })),
 )
-const resultLevelText = computed(() => {
-  return model.value.resultConfig?.levels
-    ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}）`)
-    .join('；')
-})
+const resultLevelText = computed(() => model.value.resultConfig?.levels
+  ?.map(level => `${level.name}（${level.minScore}-${level.maxScore}）`)
+  .join('；'))
 
 /** 切换结果模板 */
 function handleResultTemplateChange(value?: number) {
