@@ -67,6 +67,7 @@ const bindingClick = ref(true)
 const imgLeft = ref('')
 const imgTop = ref('')
 
+/** 加载验证码并同步图片尺寸 */
 function init() {
   // 加载页面
   fontPos.splice(0, fontPos.length)
@@ -84,6 +85,7 @@ function init() {
 
 const canvas = ref(null)
 const instance = getCurrentInstance()
+/** 记录图片点击，点满后提交校验 */
 function canvasClick(e) {
   const query = uni.createSelectorQuery().in(instance.proxy)
   query.select('#image').boundingClientRect((rect) => {
@@ -142,19 +144,20 @@ function canvasClick(e) {
   }).exec()
 }
 
-// 获取坐标,H5用offsetX,Y,小程序用clientX,Y,pageX,Y,x,y
+/** 获取点击位置相对验证图片的坐标 */
 function getMousePos(obj, e) {
   const x = e?.offsetX ? e.offsetX : Math.ceil(e?.detail.clientX || e?.detail.pageX || e?.detail.x || 0) - imgLeft.value
   const y = e?.offsetY ? e.offsetY : Math.ceil(e?.detail.clientY || e?.detail.pageY || e?.detail.y || 0) - imgTop.value
   return { x, y }
 }
 
-// 创建坐标点
+/** 记录点击标记点，返回下一个点击序号 */
 function createPoint(pos) {
   tempPoints.push(Object.assign({}, pos))
   return num.value + 1
 }
 
+/** 刷新验证码 */
 async function refresh() {
   tempPoints.splice(0, tempPoints.length)
   barAreaColor.value = '#000'
@@ -167,7 +170,7 @@ async function refresh() {
   showRefresh.value = true
 }
 
-// 请求背景图片和验证图片
+/** 获取验证码背景图和待点击文字 */
 async function getPictrue() {
   const data = {
     captchaType: captchaType.value,
@@ -184,7 +187,7 @@ async function getPictrue() {
   }
 }
 
-// 坐标转换函数
+/** 将点击位置换算为验证码校验坐标 */
 function pointTransfrom(pointArr, imgSize) {
   const newPointArr = pointArr.map((p) => {
     const x = Math.round((310 * p.x) / Number.parseInt(imgSize.imgWidth))
