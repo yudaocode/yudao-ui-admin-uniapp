@@ -50,7 +50,9 @@ async function open(item: PmsWorkbenchWorkItemRespVO) {
 /** 保存快捷编辑 */
 async function handleSubmit() {
   const item = workItem.value
-  if (!item) return
+  if (!item) {
+    return
+  }
   saving.value = true
   try {
     if (formData.value.statusId !== item.statusId) {

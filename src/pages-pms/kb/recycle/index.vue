@@ -68,7 +68,9 @@ const tabsWithCount = computed(() =>
 )
 const activeTab = computed(() => tabs[tabIndex.value].key)
 const displayList = computed(() => {
-  if (activeTab.value === 'library') return libraryList.value
+  if (activeTab.value === 'library') {
+    return libraryList.value
+  }
   const type = tabs[tabIndex.value].type
   return contentList.value.filter(item => item.type === type)
 }) // 当前页签的回收站记录
@@ -104,14 +106,18 @@ function handleContentLibraryChange(_item?: PmsKnowledgeLibraryRespVO) {
 
 /** 查看本次删除对象的级联内容 */
 async function handleDetail(item: PmsKnowledgeRecycleRespVO) {
-  if (activeTab.value === 'library') return
+  if (activeTab.value === 'library') {
+    return
+  }
   detail.value = await getKnowledgeContentRecycleDetail(item.id)
   detailVisible.value = true
 }
 
 /** 预览回收站内容 */
 async function handlePreview(entityId: number) {
-  if (!detail.value) return
+  if (!detail.value) {
+    return
+  }
   preview.value = await getKnowledgeContentRecyclePreview(detail.value.root.id, entityId)
   previewVisible.value = true
 }

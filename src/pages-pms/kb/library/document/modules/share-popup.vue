@@ -24,7 +24,9 @@ const shareUserIds = ref<number[]>([])
 const qrCodeDataUrl = ref('')
 
 const shareUrl = computed(() => {
-  if (!share.value) return ''
+  if (!share.value) {
+    return ''
+  }
   // 分享链接指向 PC 管理端公开查看页（路由 /pms/kb/document/share/:token 注册在 vue3 端）
   return `${getPcAdminOrigin()}/pms/kb/document/share/${share.value.token}`
 })
@@ -32,7 +34,9 @@ const shareUrl = computed(() => {
 /** 获得 PC 管理端地址：优先读 VITE_PC_ADMIN_ORIGIN 配置，H5 开发环境回退当前 origin */
 function getPcAdminOrigin() {
   const configured = import.meta.env.VITE_PC_ADMIN_ORIGIN
-  if (configured) return configured
+  if (configured) {
+    return configured
+  }
   // #ifdef H5
   return window.location.origin
   // #endif
@@ -61,7 +65,9 @@ async function open(id: number) {
 /** 生成分享二维码（仅 H5 依赖 canvas 能力） */
 async function generateQrCode() {
   // #ifdef H5
-  if (!shareUrl.value) return
+  if (!shareUrl.value) {
+    return
+  }
   const QRCode = (await import('qrcode')).default
   qrCodeDataUrl.value = await QRCode.toDataURL(shareUrl.value, {
     margin: 1,
@@ -73,7 +79,9 @@ async function generateQrCode() {
 
 /** 开启分享或保存分享成员 */
 async function handleSubmit() {
-  if (!documentId.value) return
+  if (!documentId.value) {
+    return
+  }
   loading.value = true
   try {
     if (share.value) {
@@ -98,7 +106,9 @@ async function handleSubmit() {
 
 /** 关闭分享 */
 async function handleCloseShare() {
-  if (!documentId.value) return
+  if (!documentId.value) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '关闭后，现有公开链接将立即失效。是否继续？' })
   } catch {

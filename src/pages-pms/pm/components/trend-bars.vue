@@ -14,7 +14,9 @@ const maxValue = computed(() => Math.max(0, ...props.values)) // 最大值，用
 
 /** 计算柱子高度百分比，为 0 时保留最小高度占位 */
 function getBarHeight(value: number): string {
-  if (maxValue.value <= 0) return '6%'
+  if (maxValue.value <= 0) {
+    return '6%'
+  }
   return `${Math.max(6, Math.round((value / maxValue.value) * 100))}%`
 }
 </script>

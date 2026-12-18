@@ -91,9 +91,7 @@ function handleWorkItemDetail(id: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getOverview()
-})
+onMounted(getOverview)
 
 defineExpose({ reload: getOverview })
 </script>

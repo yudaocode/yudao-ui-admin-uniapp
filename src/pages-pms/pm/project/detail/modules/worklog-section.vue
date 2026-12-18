@@ -60,9 +60,7 @@ function handleWorkItemDetail(workItemId: number) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getReport()
-})
+onMounted(getReport)
 </script>
 
 <template>

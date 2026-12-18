@@ -159,9 +159,7 @@ function getDefaultFormData(): PmsWorkItemSaveReqVO {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -330,7 +328,7 @@ onMounted(() => {
             <wd-textarea
               v-model="formData.description"
               placeholder="请输入描述"
-              :maxlength="2000"
+              :maxlength="5000"
               show-word-limit
             />
           </wd-form-item>

@@ -69,7 +69,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 项目时间范围校验
   const { startTime, endTime } = formData.value
   if (startTime != null && endTime != null && startTime >= endTime) {
@@ -94,9 +96,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

@@ -39,16 +39,22 @@ export function buildDocumentNode(document: PmsKnowledgeTreeDocumentNodeRespVO):
 
 /** 获得目录节点类型名称 */
 export function getKnowledgeTreeNodeTypeName(node: KnowledgeTreeNode) {
-  if (node.kind === 'folder') return '文件夹'
+  if (node.kind === 'folder') {
+    return '文件夹'
+  }
   return node.type === PmsKnowledgeDocumentType.FILE ? '文件' : '文档'
 }
 
 /** 按节点标识查找目录树节点 */
 export function findTreeNode(nodes: KnowledgeTreeNode[], key: string): KnowledgeTreeNode | undefined {
   for (const node of nodes) {
-    if (node.key === key) return node
+    if (node.key === key) {
+      return node
+    }
     const child = findTreeNode(node.children, key)
-    if (child) return child
+    if (child) {
+      return child
+    }
   }
   return undefined
 }

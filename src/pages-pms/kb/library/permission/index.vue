@@ -64,7 +64,9 @@ function handleBack() {
 
 /** 加载协作权限 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getKnowledgeContentPermission(props.id)
   const [library, members] = await Promise.all([
     getKnowledgeLibrary(data.libraryId),

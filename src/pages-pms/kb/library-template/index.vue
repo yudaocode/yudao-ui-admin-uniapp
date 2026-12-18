@@ -67,7 +67,9 @@ function handleForm() {
 
 /** 编辑知识库模板 */
 function handleEdit(item: PmsKnowledgeLibraryTemplateRespVO) {
-  if (!hasAccessByCodes(['pms:kb:library-template:update'])) return
+  if (!hasAccessByCodes(['pms:kb:library-template:update'])) {
+    return
+  }
   uni.navigateTo({ url: `/pages-pms/kb/library-template/form/index?id=${item.id}` })
 }
 

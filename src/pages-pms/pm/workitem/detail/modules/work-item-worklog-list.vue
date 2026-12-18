@@ -57,7 +57,9 @@ async function handleEdit(item: PmsWorkItemWorkLogRespVO) {
 
 /** 根据投入工时建议剩余工时 */
 function handleActualHoursChange() {
-  if (formData.value.id) return
+  if (formData.value.id) {
+    return
+  }
   formData.value.remainingHours = Math.max(currentRemainingHours.value - (formData.value.actualHours ?? 0), 0)
 }
 

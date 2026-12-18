@@ -152,9 +152,7 @@ function emitReload() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 
 /** 卸载 */
 onUnmounted(() => {

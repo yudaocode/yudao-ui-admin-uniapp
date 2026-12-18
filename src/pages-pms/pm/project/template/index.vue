@@ -68,7 +68,9 @@ function handleForm() {
 
 /** 编辑项目模板 */
 function handleEdit(item: PmsProjectTemplateRespVO) {
-  if (!hasAccessByCodes(['pms:pm:project-template:update'])) return
+  if (!hasAccessByCodes(['pms:pm:project-template:update'])) {
+    return
+  }
   uni.navigateTo({ url: `/pages-pms/pm/project/template/form/index?id=${item.id}` })
 }
 

@@ -17,7 +17,9 @@ const endTime = ref<Date>() // 结束时间
 
 /** 打开弹窗（回显迭代已有周期） */
 function open(iteration: PmsIterationRespVO) {
-  if (!iteration.id) return
+  if (!iteration.id) {
+    return
+  }
   iterationId.value = iteration.id
   startTime.value = iteration.startTime
   endTime.value = iteration.endTime

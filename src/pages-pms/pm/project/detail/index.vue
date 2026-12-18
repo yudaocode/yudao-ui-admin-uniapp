@@ -57,7 +57,9 @@ const editable = computed(() =>
   Boolean(detailData.value?.writeStatus && detailData.value.status === PmsProjectStatus.ACTIVE),
 ) // 当前用户是否可以编辑项目业务数据
 const moreActions = computed(() => {
-  if (!detailData.value) return []
+  if (!detailData.value) {
+    return []
+  }
   const actions: Array<{ name: string }> = []
   if (detailData.value.adminStatus) {
     actions.push({ name: '项目设置' })
@@ -93,7 +95,9 @@ function getWorkItemTabType() {
 
 /** 加载项目详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   detailData.value = await getProject(props.id)
   // 初始化页签：路由指定页签有效时使用，否则默认任务页
   const requested = props.tabs
@@ -103,7 +107,9 @@ async function getDetail() {
 
 /** 星标或取消星标项目 */
 async function handleCollect() {
-  if (!detailData.value) return
+  if (!detailData.value) {
+    return
+  }
   if (detailData.value.favoriteStatus) {
     await deleteProjectFavorite(detailData.value.id)
   } else {
@@ -115,7 +121,9 @@ async function handleCollect() {
 
 /** 更多操作选择 */
 async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!detailData.value) return
+  if (!detailData.value) {
+    return
+  }
   if (action.name === '项目设置') {
     uni.navigateTo({ url: `/pages-pms/pm/project/config/index?id=${detailData.value.id}` })
     return

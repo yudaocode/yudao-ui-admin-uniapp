@@ -102,7 +102,9 @@ function handleBack() {
 
 /** 加载项目模板详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   formData.value = await getProjectTemplate(props.id)
   previousProjectType.value = formData.value.projectType
 }
@@ -143,9 +145,7 @@ function handleItemTypesChange() {
   formData.value.statuses = formData.value.statuses.filter(status =>
     itemTypeSet.has(status.workItemType),
   )
-  formData.value.boards = formData.value.boards.filter(board =>
-    itemTypeSet.has(board.workItemType),
-  )
+  formData.value.boards = formData.value.boards.filter(board => itemTypeSet.has(board.workItemType))
   formData.value.itemTypes.forEach((workItemType) => {
     if (
       formData.value.statuses.some(
@@ -245,10 +245,14 @@ async function initTplSortable() {
             = formData.value.statuses[
               Number((item as HTMLElement).dataset.globalIndex)
             ]
-          if (!moved) return
+          if (!moved) {
+            return
+          }
           const group = getStatusGroup(moved)
           const target = group[newIndex]
-          if (!target || target === moved) return
+          if (!target || target === moved) {
+            return
+          }
           const from = formData.value.statuses.indexOf(moved)
           const to = formData.value.statuses.indexOf(target)
           formData.value.statuses.splice(from, 1)
@@ -293,7 +297,9 @@ function getStatusGroup(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
 function handleMoveStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO, offset: number) {
   const group = getStatusGroup(status)
   const target = group[group.indexOf(status) + offset]
-  if (!target) return
+  if (!target) {
+    return
+  }
   const from = formData.value.statuses.indexOf(status)
   const to = formData.value.statuses.indexOf(target)
   formData.value.statuses.splice(from, 1)
@@ -315,7 +321,9 @@ function isLastStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
 /** 移除状态 */
 function handleRemoveStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   const index = formData.value.statuses.indexOf(status)
-  if (index < 0) return
+  if (index < 0) {
+    return
+  }
   formData.value.statuses.splice(index, 1)
   formData.value.boards.forEach((board) => {
     board.statusCodes = board.statusCodes.filter(
@@ -507,9 +515,7 @@ function buildSubmitData() {
   const data = JSON.parse(JSON.stringify(formData.value)) as PmsProjectTemplateSaveReqVO
   const statusBoardMap = new Map<string, string>()
   data.boards.forEach((board) => {
-    board.statusCodes.forEach(statusCode =>
-      statusBoardMap.set(statusCode, board.code),
-    )
+    board.statusCodes.forEach(statusCode => statusBoardMap.set(statusCode, board.code))
   })
   data.statuses.forEach((status) => {
     status.boardCode = statusBoardMap.get(status.code) || ''
@@ -521,8 +527,12 @@ function buildSubmitData() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
-  if (!validateCollaborationConfig()) return
+  if (!valid) {
+    return
+  }
+  if (!validateCollaborationConfig()) {
+    return
+  }
 
   formLoading.value = true
   try {
@@ -565,9 +575,7 @@ function getDefaultCollaborationConfig(projectType: number) {
           PmsWorkItemType.DEFECT,
         ]
       : [PmsWorkItemType.TASK]
-  const configs = itemTypes.map(workItemType =>
-    getDefaultWorkItemTypeConfig(workItemType),
-  )
+  const configs = itemTypes.map(workItemType => getDefaultWorkItemTypeConfig(workItemType))
   return {
     itemTypes,
     statuses: configs.flatMap(config => config.statuses),

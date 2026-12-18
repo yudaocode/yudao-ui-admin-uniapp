@@ -60,7 +60,9 @@ async function handleEdit(item: PmsProjectAnnouncementRespVO) {
 /** 提交公告表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     if (formData.value.id) {

@@ -54,7 +54,7 @@ const folderFormRef = ref<InstanceType<typeof FolderFormPopup>>()
 const folderId = computed(() => parseId(props.id) as number)
 const canManage = computed(() => canManageKnowledgeContent(folder.value?.currentUserLevel)) // 是否可管理协作权限和目录
 const canCreate = computed(() =>
-  Boolean(folder.value && canEditKnowledgeContent(folder.value.currentUserLevel)),
+  Boolean(folder.value && canEditKnowledgeContent(folder.value.currentUserLevel) && hasAccessByCodes(['pms:kb:library:update'])),
 )
 const moreActions = computed(() => {
   if (!folder.value) {

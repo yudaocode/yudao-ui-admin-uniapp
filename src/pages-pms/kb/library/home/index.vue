@@ -111,7 +111,7 @@ const nodeActions = computed(() => {
   const actions: Array<{ name: string }> = []
   const canUpdate = hasAccessByCodes(['pms:kb:library:update'])
   const canDelete = hasAccessByCodes(['pms:kb:library:delete'])
-  if (node.kind === 'folder' && canEditKnowledgeContent(node.currentUserLevel)) {
+  if (node.kind === 'folder' && canUpdate && canEditKnowledgeContent(node.currentUserLevel)) {
     actions.push({ name: '新建文档' }, { name: '新建文件夹' }, { name: '上传文件' })
   }
   if (canUpdate && canEditKnowledgeContent(node.currentUserLevel)) {
@@ -378,7 +378,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="tree?.writeStatus"
+      v-if="tree?.writeStatus && hasAccessByCodes(['pms:kb:library:update'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

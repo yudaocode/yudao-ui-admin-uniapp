@@ -52,14 +52,18 @@ async function initGroupSortable() {
   groupSortable?.destroy()
   groupSortable = undefined
   // #ifdef H5
-  if (!hasAccessByCodes(['pms:kb:library:update'])) return
+  if (!hasAccessByCodes(['pms:kb:library:update'])) {
+    return
+  }
   const Sortable = (await import('sortablejs')).default
   const el = document.querySelector('.group-sort-list')
   if (el) {
     groupSortable = Sortable.create(el as HTMLElement, {
       animation: 150,
       onEnd: ({ oldIndex, newIndex }) => {
-        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) return
+        if (oldIndex === undefined || newIndex === undefined || oldIndex === newIndex) {
+          return
+        }
         const [item] = list.value.splice(oldIndex, 1)
         list.value.splice(newIndex, 0, item)
         sortChanged.value = true

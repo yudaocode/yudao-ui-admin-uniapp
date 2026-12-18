@@ -37,7 +37,9 @@ definePage({
 const toast = useToast()
 const templateSelecting = ref(false)
 const title = computed(() => {
-  if (templateSelecting.value) return '选择知识库模板'
+  if (templateSelecting.value) {
+    return '选择知识库模板'
+  }
   return `${props.id ? '编辑' : '新建'}知识库`
 })
 const currentUserId = computed(() => useUserStore().userInfo.userId)
@@ -69,7 +71,9 @@ function handleBack() {
 
 /** 加载知识库详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const library = await getKnowledgeLibrary(props.id)
   formData.value = {
     ...library,
@@ -98,7 +102,9 @@ function handleTemplateNext() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 校验初始管理员和普通成员不能重复
   if (!props.id) {
     const memberUserIdSet = new Set(initialMemberUserIds.value)

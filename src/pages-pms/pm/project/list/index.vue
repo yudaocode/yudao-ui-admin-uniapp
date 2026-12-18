@@ -77,7 +77,7 @@ const actionList = computed(() => {
   if (project.adminStatus && hasAccessByCodes(['pms:pm:project:update'])) {
     actions.push({ name: '项目设置' })
   }
-  if (project.memberStatus && movableGroupList.value.length > 0) {
+  if (project.memberStatus && movableGroupList.value.length > 0 && hasAccessByCodes(['pms:pm:project-group:update'])) {
     actions.push({ name: '移动到分组' })
   }
   if (project.exitStatus && hasAccessByCodes(['pms:pm:project-member:query'])) {
@@ -356,6 +356,7 @@ onUnload(() => {
                 {{ formatProjectTypeShort(item.type) }}
               </wd-tag>
               <wd-icon
+                v-if="sceneType !== PmsProjectSceneType.ALL"
                 :name="item.favoriteStatus ? 'star-fill' : 'star'" size="36rpx"
                 :color="item.favoriteStatus ? '#fa8c16' : '#999'"
                 @click.stop="handleCollect(item)"

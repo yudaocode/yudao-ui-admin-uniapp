@@ -101,7 +101,9 @@ function highlightSummary(summary: string) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
   const keyword = (formData.keyword || '').trim()
-  if (!keyword) return text
+  if (!keyword) {
+    return text
+  }
   const escapedKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return sanitizeRichText(text.replace(new RegExp(`(${escapedKeyword})`, 'gi'), '<mark style="background:#ffe58f">$1</mark>'))
 }

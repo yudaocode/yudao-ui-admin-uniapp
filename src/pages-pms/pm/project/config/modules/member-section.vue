@@ -71,7 +71,9 @@ function handleEdit(item: PmsProjectMemberRespVO) {
 /** 提交成员表单 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     await updateProjectMemberList(

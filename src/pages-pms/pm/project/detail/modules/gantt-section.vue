@@ -56,7 +56,9 @@ const visibleRows = computed(() => {
   return rowCache.value.filter((row) => {
     let parentKey = row.parentKey
     while (parentKey) {
-      if (collapsedKeys.has(parentKey)) return false
+      if (collapsedKeys.has(parentKey)) {
+        return false
+      }
       parentKey = rowMap.get(parentKey)?.parentKey
     }
     return true
@@ -147,7 +149,9 @@ function buildRows() {
     const iterationItems = allDatedItems.value.filter(
       item => item.iterationId === iteration.id && (iterationMatched || item.name.includes(searchKeyword)),
     )
-    if (iterationItems.length === 0) return
+    if (iterationItems.length === 0) {
+      return
+    }
     // 迭代缺少日期时，使用其下已有日期事项推导分组范围，避免整组事项被隐藏
     const iterationStartTime = iteration.startTime
       ? Number(iteration.startTime)

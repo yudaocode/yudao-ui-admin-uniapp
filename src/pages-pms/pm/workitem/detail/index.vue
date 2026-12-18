@@ -81,12 +81,12 @@ const workItemTypeName = computed(() =>
 const canUpdate = computed(
   () => editable.value && hasAccessByCodes(['pms:pm:work-item:update']),
 )
-const statusActions = computed(() =>
-  statusOptions.value.map(item => ({ name: item.name })),
-)
+const statusActions = computed(() => statusOptions.value.map(item => ({ name: item.name })))
 const moreActions = computed(() => {
   // 更多操作项
-  if (!canUpdate.value) return []
+  if (!canUpdate.value) {
+    return []
+  }
   return [{ name: '归档' }, { name: '移入回收站' }]
 })
 
@@ -124,7 +124,9 @@ const inlineFieldTitle = computed(
 
 /** 打开属性行内编辑 */
 function openInlineEditor(field: InlineField) {
-  if (!canUpdate.value || !detailData.value.id) return
+  if (!canUpdate.value || !detailData.value.id) {
+    return
+  }
   inlineField.value = field
   if (field === 'startTime' || field === 'endTime') {
     editTime.value = detailData.value[field]
@@ -136,7 +138,9 @@ function openInlineEditor(field: InlineField) {
 
 /** 就地保存工作项属性（合并完整工作项提交） */
 async function saveInlineField() {
-  if (!detailData.value.id) return
+  if (!detailData.value.id) {
+    return
+  }
   inlineSaving.value = true
   try {
     const field = inlineField.value
@@ -161,7 +165,9 @@ function handleBack() {
 
 /** 加载工作项详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const workItem = await getWorkItem(props.id)
   const project = await getProject(workItem.projectId)
   detailData.value = workItem
@@ -175,7 +181,9 @@ async function getDetail() {
 
 /** 打开变更状态弹窗 */
 async function handleOpenStatusSheet() {
-  if (!canUpdate.value || !detailData.value.id) return
+  if (!canUpdate.value || !detailData.value.id) {
+    return
+  }
   statusOptions.value = await getWorkItemStatusList(
     detailData.value.projectId,
     detailData.value.type,
@@ -186,7 +194,9 @@ async function handleOpenStatusSheet() {
 /** 变更状态选择 */
 async function handleStatusSelect({ index }: { index: number }) {
   const status = statusOptions.value[index]
-  if (!status || !detailData.value.id) return
+  if (!status || !detailData.value.id) {
+    return
+  }
   try {
     await updateWorkItemStatus(detailData.value.id, status.id)
     toast.success('状态已更新')
@@ -204,7 +214,9 @@ function handleEdit() {
 
 /** 更多操作选择 */
 async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!detailData.value.id) return
+  if (!detailData.value.id) {
+    return
+  }
   try {
     if (action.name === '归档') {
       await dialog.confirm({

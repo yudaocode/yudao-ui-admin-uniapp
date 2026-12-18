@@ -11,9 +11,7 @@ const props = defineProps<{
 
 const { hasAccessByCodes } = useAccess()
 const configurationList = computed(() =>
-  PmsWorkItemConfigurationOptions.filter(option =>
-    option.projectTypes.includes(props.projectType),
-  ),
+  PmsWorkItemConfigurationOptions.filter(option => option.projectTypes.includes(props.projectType)),
 ) // 当前项目可配置的事项类型
 
 /** 打开状态设置 */

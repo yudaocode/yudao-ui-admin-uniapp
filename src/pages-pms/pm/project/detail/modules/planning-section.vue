@@ -119,7 +119,9 @@ const workItemActions = computed(() => {
 const iterationActions = computed(() => {
   // 迭代更多操作项
   const item = currentIteration.value
-  if (!item) return []
+  if (!item) {
+    return []
+  }
   const actions: Array<{ name: string }> = []
   if (
     item.status === PmsIterationStatus.PLANNED
@@ -208,7 +210,9 @@ async function initPlanningSortable() {
   planningSortables.forEach(instance => instance.destroy())
   planningSortables = []
   // #ifdef H5
-  if (!props.editable || searchKeyword.value.trim()) return
+  if (!props.editable || searchKeyword.value.trim()) {
+    return
+  }
   const Sortable = (await import('sortablejs')).default
   document.querySelectorAll('.planning-drop').forEach((el) => {
     planningSortables.push(
@@ -243,7 +247,9 @@ async function handlePlanningDragEnd(event: {
   const workItemId = parseId(event.item.dataset.workItemId)
   const rawIterationId = (event.to as HTMLElement).dataset.iterationId
   const targetIterationId = rawIterationId ? parseId(rawIterationId) : undefined
-  if (!workItemId) return
+  if (!workItemId) {
+    return
+  }
   planningSaving.value = true
   try {
     if (event.from !== event.to) {
@@ -288,7 +294,9 @@ async function handleWorkItemActionSelect({
   item: { name: string }
 }) {
   const item = currentWorkItem.value
-  if (!item?.id) return
+  if (!item?.id) {
+    return
+  }
   if (action.name === '编辑事项') {
     uni.navigateTo({ url: `/pages-pms/pm/workitem/form/index?id=${item.id}` })
     return
@@ -311,18 +319,20 @@ async function handleWorkItemActionSelect({
 /** 规划工作项到迭代 */
 async function handleMoveSelect({ index }: { index: number }) {
   const item = currentWorkItem.value
-  if (!item?.id) return
+  if (!item?.id) {
+    return
+  }
   const targets: Array<{ id?: number, name: string }> = []
   if (currentIteration.value) {
     targets.push({ id: undefined, name: '移回待规划' })
   }
   iterationList.value
     .filter(iteration => iteration.id !== currentIteration.value?.id)
-    .forEach(iteration =>
-      targets.push({ id: iteration.id, name: iteration.name }),
-    )
+    .forEach(iteration => targets.push({ id: iteration.id, name: iteration.name }))
   const target = targets[index]
-  if (!target) return
+  if (!target) {
+    return
+  }
   await updateWorkItemIteration(item.id, target.id)
   // 同步持久化目标区域的规划顺序：移动到末尾
   const targetItems
@@ -355,7 +365,9 @@ async function handleIterationActionSelect({
   item: { name: string }
 }) {
   const iteration = currentIteration.value
-  if (!iteration?.id) return
+  if (!iteration?.id) {
+    return
+  }
   if (action.name === '开始迭代') {
     startPopupRef.value?.open(iteration)
     return
