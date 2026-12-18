@@ -1,15 +1,19 @@
 <!-- IM 添加好友表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref } from 'vue'
+
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { ImFriendAddSource } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import { useImRuntimeStore } from '../../../store/runtime-store'
 import { useFriendStore } from '../../../store/friend-store'
 

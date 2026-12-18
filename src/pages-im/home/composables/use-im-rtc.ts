@@ -3,9 +3,12 @@ import type {
   ImRtcParticipantConnectedNotification,
   ImRtcParticipantDisconnectedNotification,
 } from '../store/rtc-store'
+
+import { getCurrentInstance } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
-import { getCurrentInstance } from 'vue'
+
 import {
   acceptCall,
   cancelCall,
@@ -29,6 +32,7 @@ import {
   ImRtcParticipantStatus,
 } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
+
 import { useRtcStore } from '../store/rtc-store'
 
 let openingPage = false // 通话页是否正在入栈

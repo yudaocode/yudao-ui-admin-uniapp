@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { Group, GroupMember } from '../../../../types'
+
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { muteAll, updateGroup } from '@/api/im/group'
 import {
   getClientConversationId,
@@ -14,6 +17,7 @@ import { CommonStatusEnum, ImContentType, ImConversationType, ImGroupMemberRole 
 import { useUserStore } from '@/store/user'
 import { delay } from '@/utils'
 import { compareId, isIdType, parseId } from '@/utils/id'
+
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useGroupStore } from '../../../../store/group-store'
 import { useImRuntimeStore } from '../../../../store/runtime-store'

@@ -5,8 +5,10 @@ import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 
 import { compareId, isPositiveId } from '@/utils/id'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getGroupMessageList } from '@/api/im/message/group'
 import { getPrivateMessageList } from '@/api/im/message/private'
 import { useUserStore } from '@/store/user'
@@ -20,6 +22,7 @@ import {
   toTimestamp,
 } from '@/pages-im/utils'
 import { ImContentType, ImConversationType, ImMessageStatus } from '@/utils/constants'
+
 import { buildMessageFromDO, useMessageStore } from '../store/message-store'
 
 /** 管理聊天消息列表、历史分页、定位与首屏实时消息合并 */

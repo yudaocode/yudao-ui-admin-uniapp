@@ -1,11 +1,14 @@
 <!-- IM 私聊设置页 -->
 <script lang="ts" setup>
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { buildConversationMessageUrl } from '@/pages-im/utils'
 import { ImConversationType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
+
 import { useConversationStore } from '../../../store/conversation-store'
 import { useGroupStore } from '../../../store/group-store'
 import { useImRuntimeStore } from '../../../store/runtime-store'

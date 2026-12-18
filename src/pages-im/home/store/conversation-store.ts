@@ -7,9 +7,12 @@ import type { ConversationDO, ConversationReadDO, ImDbClient, MessageDO } from '
 import type { Friend, Group } from '../types'
 
 import { compareId } from '@/utils/id'
-import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { pullMyConversationReadList } from '@/api/im/conversation/read'
+
 import {
   getClientConversationId,
   getClientMessageKey,
@@ -27,6 +30,7 @@ import {
   ImMessageStatus,
   isNormalMessage,
 } from '@/utils/constants'
+
 import { maxImId, runIncrementalPull } from '../../utils/pull'
 import { resolveConversationLastContent } from '../../utils/conversation'
 import { parseRecallMessageId } from '../../utils/message'

@@ -1,6 +1,9 @@
-import { defineStore } from 'pinia'
 import { computed } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { useUserStore } from '@/store/user'
+
 import { closeDb, initDb } from '../../utils/db'
 import { clearMessageSyncState } from '../../utils/message-sync'
 import { clearResourceRequests } from '../../utils/resource-request'

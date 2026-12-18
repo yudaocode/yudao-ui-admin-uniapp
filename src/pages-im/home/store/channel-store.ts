@@ -1,11 +1,16 @@
 import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImDbClient } from '../../utils/db'
 import type { ChannelDO } from '../types'
-import { defineStore } from 'pinia'
+
 import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { getSimpleChannelList } from '@/api/im/manager/channel'
+
 import { initDb } from '../../utils/db'
 import { ImConversationType } from '@/utils/constants'
+
 import { useConversationStore } from './conversation-store'
 import { ResourceRequestKey, ResourceRequestMode, runResourceRequest } from '../../utils/resource-request'
 

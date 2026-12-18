@@ -3,9 +3,12 @@ import type { MessageDO, QuoteMessage } from '@/pages-im/utils'
 import type { Message } from '../../../types'
 import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
 import type { UploadMessageData } from '../../../composables/use-message-sender'
+
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import {
   buildQuoteFromMessage,
   getClientConversationId,
@@ -23,6 +26,7 @@ import {
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
+
 import { useImRtc } from '../../../composables/use-im-rtc'
 import { useMessageMultiSelect } from '../../../composables/use-message-multi-select'
 import { useMessageList } from '../../../composables/use-message-list'

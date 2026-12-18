@@ -16,9 +16,12 @@ import {
   quitGroup as quitGroupApi,
   updateGroupMember,
 } from '@/api/im/group/member'
+
 import { getClientConversationId, getDb, initDb } from '../../utils/db'
-import { defineStore } from 'pinia'
 import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { getGroupDisplayName } from '../../utils/user'
 import {
   CommonStatusEnum,
@@ -27,6 +30,7 @@ import {
   ImGroupMemberRole,
   ImMessageStatus,
 } from '@/utils/constants'
+
 import { useConversationStore } from './conversation-store'
 import { useGroupRequestStore } from './group-request-store'
 import {

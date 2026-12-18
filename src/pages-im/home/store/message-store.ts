@@ -5,11 +5,14 @@ import type { ImGroupMessageRespVO } from '@/api/im/message/group'
 import type { ImPrivateMessageRespVO } from '@/api/im/message/private'
 
 import { compareId } from '@/utils/id'
-import { defineStore } from 'pinia'
 import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { pullChannelMessageList } from '@/api/im/message/channel'
 import { pullGroupMessageList } from '@/api/im/message/group'
 import { pullPrivateMessageList } from '@/api/im/message/private'
+
 import {
   getClientConversationId,
   getClientMessageKey,
@@ -25,6 +28,7 @@ import {
   ImMessageStatus,
   isFriendChatTip,
 } from '@/utils/constants'
+
 import { isFriendNotification } from '../../utils/constants'
 import { maxImId, runMinIdPull } from '../../utils/pull'
 import { MESSAGE_GROUP_PULL_SIZE, MESSAGE_PRIVATE_PULL_SIZE } from '../../utils/config'

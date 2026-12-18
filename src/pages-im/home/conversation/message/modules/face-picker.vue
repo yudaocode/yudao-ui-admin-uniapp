@@ -1,11 +1,15 @@
 <script lang="ts" setup>
 import type { ImFacePackUserItemRespVO } from '@/api/im/face/pack'
 import type { ImFaceUserItemRespVO } from '@/api/im/face/user-item'
-import { storeToRefs } from 'pinia'
+
 import { computed, ref, watch } from 'vue'
+
+import { storeToRefs } from 'pinia'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { IM_EMOJI_LIST } from '@/pages-im/utils'
+
 import { useMediaUploader } from '../../../composables/use-media-uploader'
 import { useFaceStore } from '../../../store/face-store'
 

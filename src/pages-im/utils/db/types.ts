@@ -25,10 +25,8 @@ export interface StoreIndex {
 
 /** 单表结构定义 */
 export interface StoreSchema {
-  /** 主键字段（所有表均为单字段主键） */
-  keyPath: string
-  /** 索引列表 */
-  indexes: StoreIndex[]
+  keyPath: string // 主键字段（所有表均为单字段主键）
+  indexes: StoreIndex[] // 索引列表
 }
 
 export const STORE_SCHEMA: Record<DbStoreName, StoreSchema> = {

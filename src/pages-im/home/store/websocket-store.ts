@@ -8,8 +8,10 @@ import type { ImRtcCallNotification } from './rtc-store'
 import { isIdType, parseId } from '@/utils/id'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
-import { defineStore } from 'pinia'
 import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { isDoubleTokenRes } from '@/api/types/login'
 import { getEnvBaseUrlRoot } from '@/utils'
 import {
@@ -22,6 +24,7 @@ import {
   isNormalMessage,
   isRtcCallTip,
 } from '@/utils/constants'
+
 import { isFriendNotification, isGroupRequestNotification } from '../../utils/constants'
 import {
   MESSAGE_GROUP_READ_ENABLED,

@@ -1,6 +1,8 @@
 <script lang="ts" setup>
-import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
+
+import { storeToRefs } from 'pinia'
+
 import { useSelectedItems } from '../../../composables/use-selected-items'
 import { useFriendStore } from '../../../store/friend-store'
 import FriendPicker from './friend-picker.vue'

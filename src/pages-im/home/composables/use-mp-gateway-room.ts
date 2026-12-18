@@ -3,8 +3,10 @@ import type { InjectionKey, Ref } from 'vue'
 import type { RtcConnectFailedReason, RtcMediaState, RtcParticipantTracks } from './use-livekit-room'
 
 import { parseId } from '@/utils/id'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { provide, ref, shallowRef } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   requestRtcPermissions,
   RTC_MP_CONNECT_TIMEOUT_MS,
@@ -12,6 +14,7 @@ import {
   RTC_MP_PUBLISH_LOST_TIMEOUT_MS,
   RTC_MP_REQUEST_TIMEOUT_MS,
 } from '@/pages-im/utils'
+
 import { useImRtc } from './use-im-rtc'
 
 /** 网关会话；凭证与推流地址只保存在当前通话页内存 */

@@ -1,9 +1,11 @@
 <!-- IM 会话列表页 -->
 <script lang="ts" setup>
 import { onHide, onShow } from '@dcloudio/uni-app'
+import { ref, watch } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
-import { ref, watch } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
 import {
   buildConversationMessageUrl,
@@ -11,6 +13,7 @@ import {
   getGroupDisplayName,
 } from '@/pages-im/utils'
 import { ImConversationType } from '@/utils/constants'
+
 import ImTabbar from '../components/im-tabbar.vue'
 import { useConversationStore } from '../store/conversation-store'
 import { useGroupStore } from '../store/group-store'

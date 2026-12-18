@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { inviteGroupMember } from '@/api/im/group/member'
+
 import FriendPicker from '../../../friend/components/friend-picker.vue'
 
 const props = defineProps<{

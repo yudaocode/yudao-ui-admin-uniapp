@@ -1,10 +1,13 @@
 <script lang="ts" setup>
+import { computed, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
+
 import { getClientConversationId, getFriendDisplayName } from '@/pages-im/utils'
 import { ImConversationType } from '@/utils/constants'
 import { parseId } from '@/utils/id'
+
 import { useConversationStore } from '../../../../store/conversation-store'
 import { useFriendStore } from '../../../../store/friend-store'
 import { useImRuntimeStore } from '../../../../store/runtime-store'

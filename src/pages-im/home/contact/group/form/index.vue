@@ -1,8 +1,11 @@
 <!-- IM 发起群聊和编辑群资料表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, getCurrentInstance, nextTick, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { createGroup, getGroup, updateGroup } from '@/api/im/group'
 import { buildDefaultGroupName, GROUP_MAX_MEMBER } from '@/pages-im/utils'
 import { CommonStatusEnum } from '@/utils/constants'
@@ -10,6 +13,7 @@ import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { isIdType, isPositiveId, parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import { useImRuntimeStore } from '../../../store/runtime-store'
 import { useGroupStore } from '../../../store/group-store'
 import { useFriendStore } from '../../../store/friend-store'

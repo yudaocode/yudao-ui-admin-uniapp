@@ -1,13 +1,17 @@
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 import type { Friend } from '../../../../types'
+
+import { computed, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
+
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
 import { getFriendDisplayName, toUserCardTarget } from '@/pages-im/utils'
 import { DICT_TYPE, ImFriendAddSource } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+
 import { useFriendStore } from '../../../../store/friend-store'
 import RecommendCardPicker from '../../../../components/user/recommend-card-picker.vue'
 

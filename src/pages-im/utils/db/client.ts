@@ -18,8 +18,7 @@ export interface MessageDOPageResult {
 
 /** 跨端本地 DB 客户端接口（去掉 IndexedDB 专有的事务参数，按平台各自实现原子性） */
 export interface ImDbClient {
-  /** 当前数据库所属用户 */
-  readonly userId: number
+  readonly userId: number // 当前数据库所属用户
   open: (userId: number) => Promise<void> // 打开/切换到某账号的库
   close: () => Promise<void> // 关闭连接
   get: <T>(store: DbStoreName, key: string | number) => Promise<T | undefined> // 按主键取单条

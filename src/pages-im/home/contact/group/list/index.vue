@@ -1,9 +1,12 @@
 <!-- IM 群聊列表页 -->
 <script lang="ts" setup>
 import type { Group } from '../../../types'
+
 import { onShow } from '@dcloudio/uni-app'
-import { storeToRefs } from 'pinia'
 import { computed, ref } from 'vue'
+
+import { storeToRefs } from 'pinia'
+
 import {
   buildConversationMessageUrl,
   getGroupDisplayName as getGroupName,
@@ -11,6 +14,7 @@ import {
 } from '@/pages-im/utils'
 import { ImConversationType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
+
 import { useGroupStore } from '../../../store/group-store'
 import { useImRuntimeStore } from '../../../store/runtime-store'
 import GroupItem from './modules/group-item.vue'

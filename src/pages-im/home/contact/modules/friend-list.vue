@@ -1,7 +1,10 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../types'
-import { storeToRefs } from 'pinia'
+
 import { computed, nextTick, onMounted, ref } from 'vue'
+
+import { storeToRefs } from 'pinia'
+
 import { useFriendBuckets } from '../../composables/use-friend-buckets'
 import { useFriendStore } from '../../store/friend-store'
 import { useImRuntimeStore } from '../../store/runtime-store'
