@@ -1,3 +1,4 @@
+<!-- KPI 考核详情页 -->
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentPageReqVO, PerformanceAssessment, PerformanceStageCount } from '@/api/hrm/performance/assessment'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'

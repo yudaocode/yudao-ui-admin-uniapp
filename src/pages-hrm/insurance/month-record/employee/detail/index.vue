@@ -1,3 +1,4 @@
+<!-- 员工月度社保详情页 -->
 <script lang="ts" setup>
 import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
 import { onShow } from '@dcloudio/uni-app'

@@ -1,3 +1,4 @@
+<!-- 调薪模板详情页 -->
 <script lang="ts" setup>
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import { onUnload } from '@dcloudio/uni-app'

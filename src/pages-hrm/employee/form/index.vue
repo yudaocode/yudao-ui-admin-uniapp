@@ -1,3 +1,4 @@
+<!-- 员工新增和编辑表单 -->
 <script lang="ts" setup>
 import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
 import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
@@ -100,11 +101,10 @@ const nonFormalStatusColumns = computed(() =>
   getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS)
     .filter(item => (HRM_EMPLOYEE_NON_FORMAL_STATUSES as readonly number[]).includes(Number(item.value))))
 
-/** 确认入职和再入职只能选择今天及以前的时间 */
 const entryTimeMaxDate = computed(() =>
   formMode.value === 'confirm' || formMode.value === 'rehire'
     ? new Date().setHours(23, 59, 59, 999)
-    : undefined)
+    : undefined) // 确认入职和再入职只能选择今天及以前的时间
 
 const formSchema = createFormSchema({
   name: [{ required: true, message: '员工姓名不能为空' }],

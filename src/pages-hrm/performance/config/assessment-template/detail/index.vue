@@ -1,3 +1,4 @@
+<!-- 考核指标模板详情页 -->
 <script lang="ts" setup>
 import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
 import { onUnload } from '@dcloudio/uni-app'

@@ -1,3 +1,4 @@
+<!-- 打卡记录详情页 -->
 <script lang="ts" setup>
 import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import { onUnload } from '@dcloudio/uni-app'

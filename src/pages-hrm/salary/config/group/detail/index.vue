@@ -1,3 +1,4 @@
+<!-- 薪资组详情页 -->
 <script lang="ts" setup>
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import { onUnload } from '@dcloudio/uni-app'

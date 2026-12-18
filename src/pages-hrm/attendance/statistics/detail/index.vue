@@ -1,3 +1,4 @@
+<!-- 月度汇总详情页 -->
 <script lang="ts" setup>
 import type { AttendanceMonthDetail, HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'

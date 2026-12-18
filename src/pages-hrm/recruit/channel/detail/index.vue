@@ -1,3 +1,4 @@
+<!-- 招聘渠道详情页 -->
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onUnload } from '@dcloudio/uni-app'

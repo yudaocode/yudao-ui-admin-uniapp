@@ -53,7 +53,6 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>() // 表单组件引用
 
-/** 班次提示文案 */
 const shiftTimeTip = computed(() => {
   if (!shiftInfo.value) {
     return ''
@@ -67,7 +66,7 @@ const shiftTimeTip = computed(() => {
     shiftInfo.value.clockOutEndTime,
   )
   return `班次 ${formatDate(shiftInfo.value.startTime, 'HH:mm')}-${formatDate(shiftInfo.value.endTime, 'HH:mm')}；上班可打卡 ${clockInRange}；下班可打卡 ${clockOutRange}`
-})
+}) // 班次提示文案
 
 /** 返回上一页 */
 function handleBack() {

@@ -1,3 +1,4 @@
+<!-- 请假记录详情页 -->
 <script lang="ts" setup>
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { useToast } from '@wot-ui/ui/components/wd-toast'

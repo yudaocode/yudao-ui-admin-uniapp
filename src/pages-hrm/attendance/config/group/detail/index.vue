@@ -1,3 +1,4 @@
+<!-- 考勤组详情页 -->
 <script lang="ts" setup>
 import type { AttendancePoint, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
 import { onUnload } from '@dcloudio/uni-app'
