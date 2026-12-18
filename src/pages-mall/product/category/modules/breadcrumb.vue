@@ -70,7 +70,7 @@ function reset() {
   currentParentId.value = 0
 }
 
-/** 监听外部 modelValue 变化，重置面包屑（用于外部重置场景） */
+/** 外部回到顶层时清空面包屑 */
 watch(() => props.modelValue, (val) => {
   if (val === 0 && breadcrumbs.value.length > 0) {
     breadcrumbs.value = []

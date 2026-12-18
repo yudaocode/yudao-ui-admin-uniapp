@@ -64,7 +64,6 @@ function handleConfirm({ selectedOptions }: { value: any, selectedOptions?: Casc
   emit('update:modelValue', (leaf?.value as number) ?? undefined)
 }
 
-/** 同步外部值（如路由深链） */
 watch(() => props.modelValue, (val) => {
   innerValue.value = val
 })
