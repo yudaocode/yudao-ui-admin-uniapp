@@ -3,9 +3,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiSkillImportGitReqVO, AiSkillImportZipPreviewRespVO } from '@/api/ai/skill'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { importSkillGitMy, importSkillZipMy, previewSkillZipImportMy } from '@/api/ai/skill'
 import { delay, navigateBackPlus } from '@/utils'

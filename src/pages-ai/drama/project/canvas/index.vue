@@ -5,9 +5,10 @@ import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
 import { onBackPress, onShow, onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref, watch } from 'vue'
 
 import { getDramaCanvas, saveDramaCanvas } from '@/api/ai/drama/canvas'
 import { getDramaProjectDetailMy } from '@/api/ai/drama/project'
@@ -137,8 +138,7 @@ async function waitSaved() {
   }
 }
 
-/** 加载代次：重新加载后，旧的保存回包不写入修订号与保存基线 */
-let generation = 0
+let generation = 0 // 加载代次：重新加载后，旧的保存回包不写入修订号与保存基线
 
 /** 加载画布 */
 async function loadCanvas() {

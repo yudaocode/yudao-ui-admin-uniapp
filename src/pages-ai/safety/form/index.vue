@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiSensitiveWordConfigSaveReqVO } from '@/api/ai/safety'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createSensitiveWordConfig, getSensitiveWordConfig, updateSensitiveWordConfig } from '@/api/ai/safety'
 import { getIntDictOptions } from '@/hooks/useDict'

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '@/api/ai/music'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getMusicDetail } from '@/api/ai/music'
 import { getDictLabel } from '@/hooks/useDict'

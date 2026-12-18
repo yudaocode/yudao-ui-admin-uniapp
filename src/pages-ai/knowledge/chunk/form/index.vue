@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiKnowledgeChunkRespVO, AiKnowledgeChunkSaveReqVO } from '@/api/ai/knowledge/chunk'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createKnowledgeChunk, getKnowledgeChunk, updateKnowledgeChunk } from '@/api/ai/knowledge/chunk'
 import { getKnowledgeDocument } from '@/api/ai/knowledge/document'

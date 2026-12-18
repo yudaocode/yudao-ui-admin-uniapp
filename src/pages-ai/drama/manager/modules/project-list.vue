@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { AiDramaProjectPageReqVO, AiDramaProjectRespVO } from '@/api/ai/drama/project'
 
+import { onMounted, onUnmounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref } from 'vue'
 
 import { getDramaProjectPage, updateDramaProjectPublicStatus } from '@/api/ai/drama/project'
 import { useAccess } from '@/hooks/useAccess'

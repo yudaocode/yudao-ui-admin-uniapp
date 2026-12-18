@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiToolSaveReqVO, AiToolTestRespVO } from '@/api/ai/tool'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createToolMy, getToolBeanNameList, getToolMy, testToolMy, updateToolMy } from '@/api/ai/tool'
 import { useAccess } from '@/hooks/useAccess'

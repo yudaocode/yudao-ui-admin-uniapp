@@ -3,8 +3,9 @@
 import type { AiMindMapGenerateReqVO, AiMindMapGenerateRespVO } from '@/api/ai/mindmap'
 import type { MindMapStatus } from '@/pages-ai/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { generateMindMap } from '@/api/ai/mindmap'
 import { createSseController } from '@/http/sse'
@@ -134,7 +135,7 @@ function stopStream() {
   }
 }
 
-/** 卸载：取消生成 */
+/** 卸载 */
 onUnmounted(stopStream)
 </script>
 

@@ -2,9 +2,10 @@
 import type { AiDramaTaskPageReqVO, AiDramaTaskRespVO } from '@/api/ai/drama/task'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { getDramaTaskPage, resubmitDramaTask, syncDramaTask, updateDramaTaskFail } from '@/api/ai/drama/task'
 import { getSimpleModelList } from '@/api/ai/model/model'
@@ -90,7 +91,7 @@ async function handleAction(action: keyof typeof actions, item: AiDramaTaskRespV
   reload()
 }
 
-/** 初始化模型选项 */
+/** 初始化 */
 onMounted(async () => {
   modelList.value = await getSimpleModelList().catch(() => [])
 })

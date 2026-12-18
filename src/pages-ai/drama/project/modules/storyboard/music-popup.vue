@@ -3,8 +3,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 import type { AiMusicRespVO } from '@/api/ai/music'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDramaMusicAudio } from '@/api/ai/drama/asset'
 import { generateMusic, getMusicMyPage } from '@/api/ai/music'
@@ -128,7 +129,7 @@ async function handleUse(item: AiMusicRespVO) {
   }
 }
 
-/** 卸载：停止轮询 */
+/** 卸载 */
 onUnmounted(stopPolling)
 
 /** 供父组件打开弹窗 */

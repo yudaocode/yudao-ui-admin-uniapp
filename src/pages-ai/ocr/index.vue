@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiOcrRespVO } from '@/api/ai/ocr'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteOcrMy } from '@/api/ai/ocr'
 import { navigateBackPlus } from '@/utils'

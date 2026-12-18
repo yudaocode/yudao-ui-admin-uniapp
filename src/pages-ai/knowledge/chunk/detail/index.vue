@@ -46,7 +46,7 @@ function handleEdit() {
   uni.navigateTo({ url: `/pages-ai/knowledge/chunk/form/index?id=${id}&documentId=${detailData.value.documentId}` })
 }
 
-/** 初始化：编辑返回后刷新 */
+/** 初始化 */
 onShow(getDetail)
 </script>
 

@@ -52,8 +52,8 @@ onShow(() => {
       @click-right="handleMarket"
     />
 
-    <!-- 我的项目 -->
-    <MyList ref="myListRef" />
+    <!-- 我的项目：小程序组件宿主不是虚拟节点，需占满剩余高度，内部 z-paging 才有高度 -->
+    <MyList ref="myListRef" class="min-h-0 flex flex-1 flex-col" />
 
     <!-- 新增按钮 -->
     <wd-fab

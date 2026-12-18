@@ -38,7 +38,6 @@ function handleClose() {
   emit('update:modelValue', false)
 }
 
-/** 打开时执行测试 */
 watch(() => props.modelValue, (value) => {
   visible.value = value
   if (value) {

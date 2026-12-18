@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnmounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 const props = defineProps<{
   url: string // 音频地址
@@ -43,7 +44,7 @@ watch(() => props.url, () => {
   playing.value = false
 })
 
-/** 卸载：销毁音频上下文 */
+/** 卸载 */
 onUnmounted(() => {
   audio.destroy()
 })

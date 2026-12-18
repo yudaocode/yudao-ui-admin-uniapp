@@ -54,7 +54,7 @@ function handleAgain() {
 /** 初始化 */
 onMounted(getDetail)
 
-/** 卸载：停止轮询 */
+/** 卸载 */
 onUnload(() => {
   if (pollTimer) {
     clearTimeout(pollTimer)

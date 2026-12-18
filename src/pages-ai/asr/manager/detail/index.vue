@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiAsrRespVO } from '@/api/ai/asr'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteAsr, getAsr } from '@/api/ai/asr'
 import { useAccess } from '@/hooks/useAccess'

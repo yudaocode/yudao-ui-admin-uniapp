@@ -3,9 +3,10 @@
 import type { AiImageRespVO } from '@/api/ai/image'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { getImage, updateImage } from '@/api/ai/image'
 import { getSimpleUserList } from '@/api/system/user'

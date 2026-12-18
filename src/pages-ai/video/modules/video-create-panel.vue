@@ -3,8 +3,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { AiVideoOptions, AiVideoRespVO } from '@/api/ai/video'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleModelList } from '@/api/ai/model/model'
 import { generateVideo } from '@/api/ai/video'

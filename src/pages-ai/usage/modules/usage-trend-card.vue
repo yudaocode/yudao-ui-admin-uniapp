@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiUsageReqVO, AiUsageTrendRespVO } from '@/api/ai/usage'
 
-import dayjs from 'dayjs'
 import { computed, ref, shallowRef } from 'vue'
+
+import dayjs from 'dayjs'
 
 import { getUsageTrendList } from '@/api/ai/usage'
 import { formatUsageCount, formatUsageRate, formatUsageTokens } from '@/pages-ai/utils'

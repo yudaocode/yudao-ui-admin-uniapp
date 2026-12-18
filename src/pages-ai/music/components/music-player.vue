@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '@/api/ai/music'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onUnmounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { playMusic } from '@/api/ai/music'
 import { getMusicTitle } from '@/pages-ai/utils'
@@ -139,7 +140,7 @@ function close() {
 
 watch([() => current.value?.id, playing], ([id, value]) => emit('change', { id, playing: value }))
 
-/** 卸载：销毁音频上下文 */
+/** 卸载 */
 onUnmounted(() => {
   audio.destroy()
 })

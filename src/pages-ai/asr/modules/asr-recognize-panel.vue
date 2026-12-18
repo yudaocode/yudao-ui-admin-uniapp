@@ -2,8 +2,9 @@
 import type { AiAsrRespVO } from '@/api/ai/asr'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { recognizeAsr } from '@/api/ai/asr'
 import { getSimpleModelList } from '@/api/ai/model/model'
@@ -368,7 +369,7 @@ function handleDeleted(id: number) {
 /** 初始化 */
 onMounted(getModelList)
 
-/** 销毁：放弃进行中的录音，释放麦克风和试听地址 */
+/** 卸载：放弃进行中的录音，释放麦克风和试听地址 */
 onBeforeUnmount(() => {
   clearInterval(recordTimer)
   // #ifdef H5

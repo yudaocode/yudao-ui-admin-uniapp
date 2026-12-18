@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiAgentPageReqVO, AiAgentRespVO } from '@/api/ai/agent'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { getAgentPage, updateAgentPublicStatus } from '@/api/ai/agent'
 import { useAccess } from '@/hooks/useAccess'

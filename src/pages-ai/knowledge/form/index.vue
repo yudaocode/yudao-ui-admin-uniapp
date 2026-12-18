@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiKnowledgeSaveReqVO } from '@/api/ai/knowledge/knowledge'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createKnowledgeMy, getKnowledge, updateKnowledgeMy } from '@/api/ai/knowledge/knowledge'
 import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'

@@ -3,9 +3,10 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiDramaAppearanceRespVO, AiDramaCharacterRespVO, AiDramaCharacterSaveReqVO } from '@/api/ai/drama/asset'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
+import { computed, reactive, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref, watch } from 'vue'
 
 import {
   createDramaAppearance,

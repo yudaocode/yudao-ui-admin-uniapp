@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { AiRequestLogRespVO } from '@/api/ai/request-log'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getRequestLog } from '@/api/ai/request-log'
 import { formatTokenCount } from '@/pages-ai/utils'

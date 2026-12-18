@@ -3,9 +3,10 @@
 import type { AiSkillFileRespVO, AiSkillRespVO } from '@/api/ai/skill'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref, watch } from 'vue'
 
 import {
   createSkillFile,

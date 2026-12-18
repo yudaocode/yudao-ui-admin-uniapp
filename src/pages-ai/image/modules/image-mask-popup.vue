@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiImageRespVO } from '@/api/ai/image'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getCurrentInstance, nextTick, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { midjourneyModal } from '@/api/ai/image'
 import { uploadFileFromPath } from '@/utils/uploadFile'

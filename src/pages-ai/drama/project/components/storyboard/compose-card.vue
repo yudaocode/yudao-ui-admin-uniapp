@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { composeDramaProject } from '@/api/ai/drama/project'
 import { AI_DRAMA_ASPECT_RATIOS, AiDramaAudioTypeEnum, AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'

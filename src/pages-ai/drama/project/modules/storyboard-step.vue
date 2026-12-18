@@ -3,9 +3,10 @@ import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai/drama/storyboard'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { generateDramaActingNotes, generateDramaPhotographyRules, planDramaFrameList } from '@/api/ai/drama/script'
 import { generateDramaStoryboardVideoBatch } from '@/api/ai/drama/storyboard'

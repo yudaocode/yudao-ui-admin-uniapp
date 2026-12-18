@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiMcpConnectRespVO, AiMcpSaveReqVO, AiMcpTool } from '@/api/ai/mcp'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createMcpMy, getMcpMy, testMcp, updateMcpMy } from '@/api/ai/mcp'
 import { useAccess } from '@/hooks/useAccess'

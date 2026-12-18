@@ -4,9 +4,10 @@ import type { AiKnowledgeRespVO } from '@/api/ai/knowledge/knowledge'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteKnowledgeMy, getKnowledge, updateKnowledgePublicStatus } from '@/api/ai/knowledge/knowledge'
 import { getSimpleModelList } from '@/api/ai/model/model'

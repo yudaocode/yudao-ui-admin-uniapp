@@ -3,8 +3,9 @@
 import type { AiImageRespVO } from '@/api/ai/image'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, nextTick, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleModelList } from '@/api/ai/model/model'
 import { navigateBackPlus } from '@/utils'

@@ -35,9 +35,7 @@ const agentList = ref<AiAgentRespVO[]>([]) // 当前可用的 Agent
 
 let initialized = false // 是否已完成首次加载
 
-const sortedSessions = computed(() => {
-  return [...sessionList.value].sort((a, b) => Number(b.updateTime) - Number(a.updateTime))
-}) // 按最近活跃时间倒序排列的全部会话
+const sortedSessions = computed(() => [...sessionList.value].sort((a, b) => Number(b.updateTime) - Number(a.updateTime))) // 按最近活跃时间倒序排列的全部会话
 
 const recentSessions = computed(() => sortedSessions.value.slice(0, RECENT_SESSION_SIZE))
 const lastSession = computed<AiSessionRespVO | undefined>(() => recentSessions.value[0])

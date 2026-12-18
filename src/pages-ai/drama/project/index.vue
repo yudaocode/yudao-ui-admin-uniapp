@@ -3,8 +3,9 @@
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 
 import { createDramaProject, getDramaProjectDetailMy } from '@/api/ai/drama/project'
 import { navigateBackPlus } from '@/utils'
@@ -163,7 +164,6 @@ function stopPolling() {
   }
 }
 
-/** 生成中时轮询，结束后停止 */
 watch(running, (value) => {
   stopPolling()
   if (value) {
@@ -196,7 +196,7 @@ onShow(() => {
 /** 页面隐藏：暂停轮询 */
 onHide(stopPolling)
 
-/** 页面卸载：停止轮询 */
+/** 卸载 */
 onUnload(stopPolling)
 </script>
 

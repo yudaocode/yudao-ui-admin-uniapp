@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { AiAgentMemoryRespVO } from '@/api/ai/memory'
 
+import { computed, reactive, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref } from 'vue'
 
 import { clearMemoryMy, getMemoryMy, updateMemoryMy } from '@/api/ai/memory'
 import { formatDateTime } from '@/utils/date'

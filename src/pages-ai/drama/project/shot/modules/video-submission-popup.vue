@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { AiDramaStoryboardRespVO, AiDramaVideoSubmissionRespVO } from '@/api/ai/drama/storyboard'
 
+import { ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref, watch } from 'vue'
 
 import { confirmDramaVideoSubmissionFail, getDramaVideoSubmissionList, resolveDramaVideoSubmission, useDramaVideoSubmission } from '@/api/ai/drama/storyboard'
 import { AiDramaStatusEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
@@ -91,7 +92,6 @@ async function handleUse(item: AiDramaVideoSubmissionRespVO, previous: boolean) 
   emit('success')
 }
 
-/** 打开时加载提交记录 */
 watch(visible, (value) => {
   if (value) {
     list.value = []

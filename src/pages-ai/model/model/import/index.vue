@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { AiModelProviderImportModelsReqVO, AiModelProviderRemoteModelRespVO } from '@/api/ai/model/provider'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getImportedModelList, getRemoteModelList, importModelList } from '@/api/ai/model/provider'
 import { delay, navigateBackPlus } from '@/utils'

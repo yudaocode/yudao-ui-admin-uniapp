@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '@/api/ai/video'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getVideoDetail } from '@/api/ai/video'
 

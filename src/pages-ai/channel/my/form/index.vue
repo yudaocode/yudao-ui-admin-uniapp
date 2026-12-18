@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiChannelSaveReqVO } from '@/api/ai/channel'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createChannelMy, getChannelMy, updateChannelMy } from '@/api/ai/channel'
 import { delay, navigateBackPlus } from '@/utils'

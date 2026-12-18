@@ -4,9 +4,10 @@ import type { AiKnowledgeChunkSearchReqVO, AiKnowledgeChunkSearchRespVO } from '
 import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai/knowledge/knowledge'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
+import { computed, onMounted, reactive, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
 
 import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai/knowledge/chunk'
 import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai/knowledge/knowledge'

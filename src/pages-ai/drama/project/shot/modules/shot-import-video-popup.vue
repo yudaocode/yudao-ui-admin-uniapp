@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiDramaStoryboardRespVO } from '@/api/ai/drama/storyboard'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { importDramaStoryboardVideo } from '@/api/ai/drama/storyboard'
 

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiSessionWorkspaceFile, AiSessionWorkspaceRespVO } from '@/api/ai/session/workspace'
 
+import { computed, reactive, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref, watch } from 'vue'
 
 import {
   clearSessionWorkspaceMy,
@@ -138,7 +139,6 @@ async function refresh() {
   }
 }
 
-/** 会话切换：清掉勾选与当前目录 */
 watch(() => props.sessionId, () => {
   workspace.value = undefined
   refreshTime.value = undefined
@@ -151,7 +151,6 @@ watch(() => props.sessionId, () => {
   }
 })
 
-/** 打开时刷新 */
 watch(visible, (value) => {
   if (value) {
     refresh()

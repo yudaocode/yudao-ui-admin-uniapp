@@ -3,9 +3,10 @@
 import type { AiMcpPageReqVO, AiMcpRespVO } from '@/api/ai/mcp'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { getMcpPage, updateMcpPublicStatus } from '@/api/ai/mcp'
 import { useAccess } from '@/hooks/useAccess'

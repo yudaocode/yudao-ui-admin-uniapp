@@ -3,9 +3,10 @@
 import type { AiSandboxConfigPageReqVO, AiSandboxConfigRespVO } from '@/api/ai/sandbox'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteSandboxConfig, getSandboxConfigPage, updateSandboxConfigStatus } from '@/api/ai/sandbox'
 import { getSimpleUserList } from '@/api/system/user'

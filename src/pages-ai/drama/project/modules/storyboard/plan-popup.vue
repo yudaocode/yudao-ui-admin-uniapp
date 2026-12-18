@@ -2,9 +2,10 @@
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 import type { AiDramaStoryboardRespVO } from '@/api/ai/drama/storyboard'
 
+import { computed, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
 
 import { importDramaStoryboardList, planDramaStoryboardList } from '@/api/ai/drama/script'
 

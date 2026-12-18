@@ -5,9 +5,10 @@ import type { AiDramaStoryboardRespVO } from '@/api/ai/drama/storyboard'
 import type { ShotForm } from './modules/shot-form'
 
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
+import { computed, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
 
 import { undoDramaVisualAssetImage } from '@/api/ai/drama/asset'
 import { getDramaProjectDetailMy } from '@/api/ai/drama/project'
@@ -135,7 +136,6 @@ function startPoll() {
   }, POLL_INTERVAL)
 }
 
-/** 有生成中的任务时轮询，结束后停止 */
 watch(polling, (value) => {
   if (value) {
     startPoll()

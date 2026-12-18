@@ -3,9 +3,10 @@
 import type { AiKnowledgeDocumentRespVO } from '@/api/ai/knowledge/document'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import {
   deleteKnowledgeDocument,
@@ -154,7 +155,7 @@ async function handleDelete(row: AiKnowledgeDocumentRespVO) {
   }
 }
 
-/** 初始化：编辑规则返回后刷新 */
+/** 初始化 */
 onShow(getDetail)
 </script>
 

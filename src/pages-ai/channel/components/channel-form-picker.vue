@@ -29,7 +29,7 @@ const emit = defineEmits<{
 
 const options = ref<AiChannelRespVO[]>([])
 
-/** 加载渠道选项 */
+/** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleChannelList()
 })

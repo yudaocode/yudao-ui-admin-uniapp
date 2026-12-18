@@ -3,9 +3,10 @@
 import type { AiAgentPageReqVO, AiAgentRespVO } from '@/api/ai/agent'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteAgentMy, getAgentMyPage } from '@/api/ai/agent'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai/utils'

@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { AiDramaProjectRespVO } from '@/api/ai/drama/project'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteDramaProjectMy, getDramaProjectMyPage } from '@/api/ai/drama/project'
 import { DICT_TYPE, isAiDramaRunning } from '@/utils/constants'

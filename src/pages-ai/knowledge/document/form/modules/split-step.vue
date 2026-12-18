@@ -4,8 +4,9 @@ import type { DocumentImportFile, DocumentImportForm } from './types'
 import type { AiKnowledgeDocumentImportPreviewRespVO } from '@/api/ai/knowledge/document'
 import type { AiKnowledgeRespVO } from '@/api/ai/knowledge/knowledge'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { estimateSplitCalls, splitContent } from '@/api/ai/knowledge/chunk'
 import {

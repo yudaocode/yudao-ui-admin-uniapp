@@ -3,9 +3,10 @@ import type { AiDramaCharacterRespVO } from '@/api/ai/drama/asset'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
+import { computed, onMounted, reactive, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
 
 import {
   deleteDramaCharacter,

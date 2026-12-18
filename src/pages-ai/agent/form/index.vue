@@ -9,9 +9,10 @@ import type { AiToolRespVO } from '@/api/ai/tool'
 import type { AiWorkflowRespVO } from '@/api/ai/workflow'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { createAgentMy, generateAgentDraft, getAgentMy, getSimpleAgentList, updateAgentMy } from '@/api/ai/agent'
 import { getSimpleMcpList } from '@/api/ai/mcp'

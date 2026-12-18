@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { AiRequestLogPageReqVO, AiRequestLogRespVO } from '@/api/ai/request-log'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getRequestLogPage } from '@/api/ai/request-log'
 import { getDictLabel } from '@/hooks/useDict'

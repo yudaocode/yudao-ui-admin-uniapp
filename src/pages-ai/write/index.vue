@@ -3,8 +3,9 @@
 import type { AiWriteGenerateRespVO } from '@/api/ai/write'
 import type { AiWriteTypeEnum } from '@/utils/constants'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { nextTick, onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { writeStream } from '@/api/ai/write'
 import { createSseController } from '@/http/sse'
@@ -106,7 +107,7 @@ function handleReset() {
   writeResp.value = undefined
 }
 
-/** 卸载：取消生成 */
+/** 卸载 */
 onUnmounted(stopStream)
 </script>
 

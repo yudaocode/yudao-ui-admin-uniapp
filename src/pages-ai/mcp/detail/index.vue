@@ -3,9 +3,10 @@
 import type { AiMcpRespVO } from '@/api/ai/mcp'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteMcpMy, getMcp, getMcpMy, updateMcpPublicStatus } from '@/api/ai/mcp'
 import { useAccess } from '@/hooks/useAccess'

@@ -37,7 +37,7 @@ function handleReload() {
 /** 监听详情页删除后的刷新事件 */
 onMounted(() => uni.$on('ai1:write:reload', handleReload))
 
-/** 卸载刷新事件 */
+/** 卸载 */
 onUnmounted(() => uni.$off('ai1:write:reload', handleReload))
 </script>
 

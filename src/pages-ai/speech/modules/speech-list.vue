@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { AiSpeechRespVO } from '@/api/ai/speech'
 
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { deleteSpeechMy, getSpeechMy, getSpeechMyPage } from '@/api/ai/speech'
 import {
@@ -132,12 +133,12 @@ async function poll() {
   }
 }
 
-/** 初始化：启动轮询 */
+/** 初始化 */
 onMounted(() => {
   pollTimer = setInterval(poll, POLL_INTERVAL)
 })
 
-/** 卸载：停止轮询、释放播放器 */
+/** 卸载 */
 onBeforeUnmount(() => {
   if (pollTimer) {
     clearInterval(pollTimer)

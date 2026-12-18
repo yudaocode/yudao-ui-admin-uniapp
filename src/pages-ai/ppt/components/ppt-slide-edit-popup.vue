@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiPptRespVO } from '@/api/ai/ppt'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { redrawSlideMy, updateSlideImageMy } from '@/api/ai/ppt'
 import { AiPptStatusEnum } from '@/utils/constants'

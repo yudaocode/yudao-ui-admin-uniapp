@@ -3,9 +3,10 @@ import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphEditorContext, WorkflowGraphNode } from '@/pages-ai/workflow/utils'
 
+import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
 
 import { getSimpleModelList } from '@/api/ai/model/model'
 import {
@@ -382,7 +383,7 @@ watch(graph, (value) => {
   emit('update:modelValue', text)
 }, { deep: true })
 
-/** 加载对话模型 */
+/** 初始化 */
 onMounted(async () => {
   if (!props.readonly) {
     models.value = await getSimpleModelList(AiModelTypeEnum.CHAT)

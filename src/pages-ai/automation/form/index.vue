@@ -5,8 +5,9 @@ import type { AiAgentRespVO } from '@/api/ai/agent'
 import type { AiAutomationSaveReqVO } from '@/api/ai/automation'
 import type { AiWorkflowRespVO } from '@/api/ai/workflow'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleAgentList } from '@/api/ai/agent'
 import { createAutomation, getAutomation, updateAutomation } from '@/api/ai/automation'

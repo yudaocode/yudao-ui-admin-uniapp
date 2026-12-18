@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiPptRespVO } from '@/api/ai/ppt'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deletePptMy, exportPptMy, getPptMy, resumePptMy } from '@/api/ai/ppt'
 import { navigateBackPlus } from '@/utils'

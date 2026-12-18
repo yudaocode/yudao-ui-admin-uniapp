@@ -2,8 +2,9 @@
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDramaAudio, generateDramaAudio } from '@/api/ai/drama/asset'
 import { getSimpleModelList } from '@/api/ai/model/model'

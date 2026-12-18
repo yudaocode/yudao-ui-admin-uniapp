@@ -2,9 +2,10 @@
 import type { DramaResource, DramaResourceLink } from '../canvas'
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { updateDramaStoryboard } from '@/api/ai/drama/storyboard'
 import { DICT_TYPE, isAiDramaRunning } from '@/utils/constants'

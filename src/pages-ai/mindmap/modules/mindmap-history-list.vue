@@ -36,7 +36,7 @@ function handleReload() {
 /** 监听详情页删除事件 */
 onMounted(() => uni.$on('ai1:mind-map:reload', handleReload))
 
-/** 移除详情页删除事件 */
+/** 卸载 */
 onUnmounted(() => uni.$off('ai1:mind-map:reload', handleReload))
 </script>
 

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiWorkflowVersionRespVO } from '@/api/ai/workflow'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { getWorkflowVersionList, restoreWorkflowVersion } from '@/api/ai/workflow'
 import { useAccess } from '@/hooks/useAccess'

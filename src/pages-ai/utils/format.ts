@@ -4,7 +4,9 @@ import type { AiSessionMessageRespVO, SessionMessageChunk } from '@/api/ai/sessi
 import type { AiSpeechRespVO } from '@/api/ai/speech'
 import type { AiVideoRespVO } from '@/api/ai/video'
 import type { AiWriteSceneParams } from '@/api/ai/write'
+
 import dayjs from 'dayjs'
+
 import { getDictLabel } from '@/hooks/useDict'
 import {
   AI_MCP_TRANSPORT_OPTIONS,
@@ -17,6 +19,7 @@ import {
   DICT_TYPE,
 } from '@/utils/constants'
 import { toTimestamp } from '@/utils/date'
+
 import { SPEECH_PLATFORM_CONFIGS } from './speech'
 
 const UNKNOWN_USAGE_TEXT = '未取得'

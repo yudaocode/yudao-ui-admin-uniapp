@@ -2,8 +2,9 @@
 import type { AiWorkflowNodeDebugRespVO } from '@/api/ai/workflow/run'
 import type { WorkflowGraphNode } from '@/pages-ai/workflow/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { debugWorkflowNode } from '@/api/ai/workflow/run'
 import { findGraphNode, getGraphNodeLabel, getNodeTypeTitle, parseWorkflowGraph } from '@/pages-ai/workflow/utils'
@@ -110,7 +111,6 @@ watch(() => props.modelValue, (value) => {
   }
 }, { immediate: true })
 
-/** 弹层关闭时通知父组件 */
 watch(visible, (value) => {
   if (!value) {
     emit('update:modelValue', false)

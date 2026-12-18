@@ -3,9 +3,10 @@
 import type { AiSensitiveWordConfigPageReqVO, AiSensitiveWordConfigRespVO } from '@/api/ai/safety'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteSensitiveWordConfig, getSensitiveWordConfigPage, updateSensitiveWordConfigStatus } from '@/api/ai/safety'
 import { useAccess } from '@/hooks/useAccess'

@@ -2,8 +2,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiMusicRespVO } from '@/api/ai/music'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { updateMyMusic } from '@/api/ai/music'
 import { createFormSchema } from '@/utils/wot'

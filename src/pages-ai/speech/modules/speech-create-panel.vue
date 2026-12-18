@@ -2,8 +2,9 @@
 import type { AiSpeechRespVO } from '@/api/ai/speech'
 import type { SpeechModel } from '@/pages-ai/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { generateSpeech } from '@/api/ai/speech'
 import { getDictLabel } from '@/hooks/useDict'

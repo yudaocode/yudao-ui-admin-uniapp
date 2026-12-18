@@ -2,8 +2,9 @@
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { AiOcrRespVO } from '@/api/ai/ocr'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getOcrModelList, recognizeOcr } from '@/api/ai/ocr'
 import { getDictLabel } from '@/hooks/useDict'

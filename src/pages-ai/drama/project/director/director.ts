@@ -149,15 +149,21 @@ export const directorEases: Record<DirectorEase, string> = {
 
 const JOINTS = Object.keys(directorJoints) as DirectorJoint[]
 /** 判断对象是否有该字符串自有键 */
-const has = (record: object, key: unknown) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(record, key)
+function has(record: object, key: unknown) {
+  return typeof key === 'string' && Object.prototype.hasOwnProperty.call(record, key)
+}
 
 // ========== 核心操作：插值、校验、关键帧 ==========
 
 /** 深拷贝导演数据 */
-export const cloneDirector = <T>(value: T): T => JSON.parse(JSON.stringify(value))
+export function cloneDirector<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value))
+}
 
 /** 计算总帧数 */
-export const totalFrames = (doc: DirectorDocument) => doc.duration * doc.fps
+export function totalFrames(doc: DirectorDocument) {
+  return doc.duration * doc.fps
+}
 
 /** 创建空的导演文档 */
 export function emptyDirector(): DirectorDocument {
@@ -193,13 +199,19 @@ function interval<T extends { frame: number }>(keys: T[], frame: number): [T, T,
 }
 
 /** 数值线性插值 */
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t
+}
 
 /** 三维向量线性插值 */
-const vector = (a: Vec3, b: Vec3, t: number): Vec3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
+function vector(a: Vec3, b: Vec3, t: number): Vec3 {
+  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
+}
 
 /** 按缓动类型换算插值进度 */
-export const easeValue = (t: number, ease?: DirectorEase) => ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t
+export function easeValue(t: number, ease?: DirectorEase) {
+  return ease === 'hold' ? 0 : ease === 'smooth' ? t * t * (3 - 2 * t) : t
+}
 
 // ---------- 四元数：按 three 的 XYZ 欧拉角顺序 ----------
 

@@ -4,9 +4,10 @@ import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { AiModelProviderRespVO } from '@/api/ai/model/provider'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteModel, getModel, testModel } from '@/api/ai/model/model'
 import { getSimpleModelProviderList } from '@/api/ai/model/provider'

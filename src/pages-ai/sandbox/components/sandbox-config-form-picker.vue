@@ -31,7 +31,7 @@ const emit = defineEmits<{
 
 const options = ref<AiSandboxConfigRespVO[]>([])
 
-/** 加载沙箱配置选项 */
+/** 初始化 */
 onMounted(async () => {
   options.value = props.usable ? await getUsableSimpleSandboxConfigList() : await getSimpleSandboxConfigList()
 })

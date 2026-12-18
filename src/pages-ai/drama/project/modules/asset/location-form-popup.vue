@@ -2,9 +2,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiDramaLocationRespVO, AiDramaLocationSaveReqVO } from '@/api/ai/drama/asset'
 
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { createDramaLocation, deleteDramaLocationCandidate, updateDramaLocation } from '@/api/ai/drama/asset'
 import { createFormSchema } from '@/utils/wot'

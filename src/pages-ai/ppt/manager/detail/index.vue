@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiPptRespVO } from '@/api/ai/ppt'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deletePpt, exportPpt, getPpt } from '@/api/ai/ppt'
 import { useAccess } from '@/hooks/useAccess'

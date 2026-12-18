@@ -3,9 +3,10 @@
 import type { AiToolPageReqVO, AiToolRespVO } from '@/api/ai/tool'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteToolMy, getToolMyPage } from '@/api/ai/tool'
 import { useAccess } from '@/hooks/useAccess'

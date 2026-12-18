@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { DocumentImportForm } from './types'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { reactive, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { KnowledgeMaxFileSize, KnowledgeSupportedFileTypes } from '@/pages-ai/utils'
 import { KnowledgeDocumentSourceEnum } from '@/utils/constants'

@@ -4,8 +4,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiModelRespVO, AiModelSaveReqVO } from '@/api/ai/model/model'
 import type { AiReasoningFormRow, AiReasoningFormValue } from '@/pages-ai/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createModel, getModel, updateModel } from '@/api/ai/model/model'
 import { getIntDictOptions } from '@/hooks/useDict'

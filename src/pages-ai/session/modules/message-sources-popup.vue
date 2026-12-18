@@ -2,8 +2,9 @@
 import type { SessionMessageChunk, SessionMessageWebPage } from '@/api/ai/session/message'
 import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSessionKnowledgeLabel, getSessionWebPages } from '@/pages-ai/utils'
 import { AiSessionSourceTypeEnum } from '@/utils/constants'

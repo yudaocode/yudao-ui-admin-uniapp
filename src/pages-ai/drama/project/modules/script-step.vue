@@ -4,8 +4,9 @@ import type { AiDramaScriptRespVO } from '@/api/ai/drama/script'
 import type { AiDramaStoryboardRespVO } from '@/api/ai/drama/storyboard'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { analyzeDramaAssetList, getDramaScriptList, polishDramaScript, updateDramaScript } from '@/api/ai/drama/script'
 import { getDramaStoryboardList } from '@/api/ai/drama/storyboard'

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { AiKnowledgeChunkPageReqVO } from '@/api/ai/knowledge/chunk'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'

@@ -3,8 +3,9 @@ import type { DramaCanvasData, DramaCanvasDocument, DramaCanvasKind, DramaCanvas
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSelectedImageUrl } from '@/pages-ai/utils'
 import { AiDramaStatusEnum, DICT_TYPE, getVideoModelCapability } from '@/utils/constants'

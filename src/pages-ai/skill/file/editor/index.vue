@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiSkillFileRespVO } from '@/api/ai/skill'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { getSkillFile, updateSkillFileContent } from '@/api/ai/skill'
 import { useAccess } from '@/hooks/useAccess'

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiMusicRespVO } from '@/api/ai/music'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { concatMusic, deleteMusicMy } from '@/api/ai/music'
 import { getMusicTitle } from '@/pages-ai/utils'

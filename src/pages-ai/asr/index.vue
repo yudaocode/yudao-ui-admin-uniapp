@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiAsrRespVO } from '@/api/ai/asr'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteAsrMy } from '@/api/ai/asr'
 import { navigateBackPlus } from '@/utils'

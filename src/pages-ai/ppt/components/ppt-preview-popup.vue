@@ -133,7 +133,6 @@ function stopPolling() {
   }
 }
 
-/** 关闭弹窗：停止轮询，同时关闭修改本页 */
 watch(visible, (value) => {
   if (!value) {
     stopPolling()

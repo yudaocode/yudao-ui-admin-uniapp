@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { computed } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 
 const props = defineProps<{
   keys: { frame: number }[] // 关键帧

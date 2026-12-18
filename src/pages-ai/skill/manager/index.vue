@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiSkillPageReqVO, AiSkillRespVO } from '@/api/ai/skill'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { getSkillPage, updateSkillPublicStatus } from '@/api/ai/skill'
 import { useAccess } from '@/hooks/useAccess'

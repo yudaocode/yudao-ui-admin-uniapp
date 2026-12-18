@@ -4,8 +4,9 @@ import type { AiImageDrawReqVO, AiImageOptions, AiImageRespVO } from '@/api/ai/i
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { ImageAdvancedField, ImageModelCapability } from '@/utils/constants'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { drawImage, optimizePrompt } from '@/api/ai/image'
 import { AiImageInputRoleEnum, getImageSizeRatio, ImageHotWords, parseImageSize } from '@/utils/constants'

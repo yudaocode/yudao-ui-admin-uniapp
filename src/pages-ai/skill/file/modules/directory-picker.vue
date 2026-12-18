@@ -34,7 +34,6 @@ const options = computed(() => {
   return result
 }) // 目标目录：根目录 + 全部目录，排除节点自身及其子孙
 
-/** 每次打开时，重置选中的目录 */
 watch(visible, (value) => {
   if (value) {
     selectedId.value = undefined

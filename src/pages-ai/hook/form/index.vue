@@ -3,9 +3,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiHookSaveReqVO } from '@/api/ai/hook'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { createHook, getHook, updateHook } from '@/api/ai/hook'
 import { getIntDictOptions } from '@/hooks/useDict'

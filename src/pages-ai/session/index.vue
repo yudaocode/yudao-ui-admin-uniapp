@@ -7,9 +7,10 @@ import type { AiSessionMessageAnswerReqVO, SessionMessageAsk, SessionMessagePart
 import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai/utils'
 
 import { onShow, onUnload } from '@dcloudio/uni-app'
+import { computed, nextTick, onMounted, provide, reactive, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, provide, reactive, ref, watch } from 'vue'
 
 import { getSimpleAgentList } from '@/api/ai/agent'
 import { getSimpleModelList } from '@/api/ai/model/model'
@@ -342,7 +343,6 @@ const effectiveModel = computed(() => {
 }) // 生效模型：会话改选的模型优先，否则 Agent 默认模型
 const reasoningLevels = computed(() => getReasoningLevels(effectiveModel.value?.reasoningConfig)) // 生效模型可选的思考档位
 
-/** 生效模型变化时，思考档位恢复为模型默认档位 */
 watch(effectiveModel, (model) => {
   reasoningLevel.value = resolveReasoningLevel(model?.reasoningConfig)
 }, { immediate: true })

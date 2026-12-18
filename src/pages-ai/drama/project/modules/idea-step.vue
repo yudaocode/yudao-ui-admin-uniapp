@@ -5,9 +5,10 @@ import type { AiDramaScriptCreateReqVO } from '@/api/ai/drama/script'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { AiSkillRespVO } from '@/api/ai/skill'
 
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { createDramaProject, updateDramaProjectMy } from '@/api/ai/drama/project'
 import { createDramaProjectStream, generateDramaScript } from '@/api/ai/drama/script'

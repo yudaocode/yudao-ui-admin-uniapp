@@ -2,8 +2,9 @@
 import type { AiDramaCharacterRespVO } from '@/api/ai/drama/asset'
 import type { AiDramaStoryboardRespVO, AiDramaStoryboardVoiceRespVO } from '@/api/ai/drama/storyboard'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getDramaStoryboardVoice, updateDramaStoryboardSpeakers } from '@/api/ai/drama/storyboard'
 

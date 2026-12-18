@@ -3,9 +3,10 @@
 import type { AiMindMapRespVO } from '@/api/ai/mindmap'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteMindMap, getMindMap } from '@/api/ai/mindmap'
 import { getSimpleUserList } from '@/api/system/user'

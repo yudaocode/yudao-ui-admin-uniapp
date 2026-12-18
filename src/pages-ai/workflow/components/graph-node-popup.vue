@@ -2,8 +2,9 @@
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { WorkflowGraphNode } from '@/pages-ai/workflow/utils'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, inject, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
   getGraphNodeLabel,
@@ -158,7 +159,6 @@ watch(() => props.modelValue, (value) => {
   }
 }, { immediate: true })
 
-/** 弹窗关闭时通知父组件 */
 watch(visible, (value) => {
   if (!value) {
     emit('update:modelValue', false)

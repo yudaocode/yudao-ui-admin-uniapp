@@ -2,10 +2,11 @@
 <script lang="ts" setup>
 import type { AiVideoRespVO } from '@/api/ai/video'
 
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteVideoMy, getVideoDetail } from '@/api/ai/video'
 import { navigateBackPlus } from '@/utils'

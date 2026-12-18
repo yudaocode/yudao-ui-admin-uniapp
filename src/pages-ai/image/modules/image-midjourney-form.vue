@@ -3,8 +3,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiImageMidjourneyOptions, AiImageRespVO, AiMidjourneyImagineReqVO } from '@/api/ai/image'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { midjourneyBlend, midjourneyImagine, midjourneySwapFace, optimizePrompt } from '@/api/ai/image'
 import {

@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import type { AiSessionRespVO } from '@/api/ai/session'
 
-import dayjs from 'dayjs'
 import { computed } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { formatDate } from '@/utils/date'
 
 /** 会话分组 */

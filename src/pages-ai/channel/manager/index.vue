@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AiChannelPageReqVO, AiChannelRespVO } from '@/api/ai/channel'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { getChannelPage, updateChannelStatus } from '@/api/ai/channel'
 import { useAccess } from '@/hooks/useAccess'
