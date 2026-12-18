@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { DatabaseTableRespVO } from '@/api/infra/codegen'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createCodegenList, getDatabaseTableList } from '@/api/infra/codegen'
 import { delay, navigateBackPlus } from '@/utils'

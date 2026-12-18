@@ -3,9 +3,10 @@
 import type { CodegenDetailRespVO } from '@/api/infra/codegen'
 
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteCodegenTable, getCodegenDetail, syncCodegenFromDB } from '@/api/infra/codegen'
 import { useAccess } from '@/hooks/useAccess'

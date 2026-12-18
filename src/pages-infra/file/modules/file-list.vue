@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { FilePageReqVO, FileRespVO } from '@/api/infra/file'
 
+import { onMounted, onUnmounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref } from 'vue'
 
 import { deleteFile, getFilePage, uploadFile } from '@/api/infra/file'
 import { useAccess } from '@/hooks/useAccess'

@@ -3,9 +3,10 @@
 import type { Demo03Course, Demo03Grade, Demo03StudentErpRespVO } from '@/api/infra/demo/demo03/erp'
 
 import { onShow } from '@dcloudio/uni-app'
+import { nextTick, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { nextTick, ref } from 'vue'
 
 import {
   deleteDemo03Course,

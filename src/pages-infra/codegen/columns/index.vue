@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { CodegenColumnSaveReqVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getCodegenDetail, updateCodegenTable } from '@/api/infra/codegen'
 import { delay, navigateBackPlus } from '@/utils'

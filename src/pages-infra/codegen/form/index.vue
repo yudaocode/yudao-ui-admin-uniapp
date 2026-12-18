@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CodegenColumnSaveReqVO, CodegenTableSaveReqVO } from '@/api/infra/codegen'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getCodegenDetail, updateCodegenTable } from '@/api/infra/codegen'
 import { delay, navigateBackPlus } from '@/utils'

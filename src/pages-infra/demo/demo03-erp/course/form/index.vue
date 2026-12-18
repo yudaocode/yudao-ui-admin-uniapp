@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { Demo03Course } from '@/api/infra/demo/demo03/erp'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDemo03Course, getDemo03Course, updateDemo03Course } from '@/api/infra/demo/demo03/erp'
 import { delay, navigateBackPlus } from '@/utils'

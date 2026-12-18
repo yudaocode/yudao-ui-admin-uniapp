@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { CodegenPreviewRespVO } from '@/api/infra/codegen'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { previewCodegen } from '@/api/infra/codegen'
 import { navigateBackPlus } from '@/utils'

@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { JobPageReqVO, JobRespVO } from '@/api/infra/job'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getJobPage, syncJob } from '@/api/infra/job'
 import { useAccess } from '@/hooks/useAccess'

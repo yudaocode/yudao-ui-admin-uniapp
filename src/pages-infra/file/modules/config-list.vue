@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { FileConfigPageReqVO, FileConfigRespVO } from '@/api/infra/file-config'
 
+import { onMounted, onUnmounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref } from 'vue'
 
 import { getFileConfigPage, testFileConfig, updateFileConfigMaster } from '@/api/infra/file-config'
 import { useAccess } from '@/hooks/useAccess'

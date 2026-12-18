@@ -3,9 +3,10 @@
 import type { Demo02CategoryRespVO } from '@/api/infra/demo/demo02'
 
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { deleteDemo02Category, getDemo02Category, getDemo02CategoryList } from '@/api/infra/demo/demo02'
 import { useAccess } from '@/hooks/useAccess'

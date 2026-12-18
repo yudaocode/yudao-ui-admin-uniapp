@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { Demo03Course, Demo03Grade, Demo03StudentNormalSaveReqVO } from '@/api/infra/demo/demo03/normal'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
   createDemo03Student,

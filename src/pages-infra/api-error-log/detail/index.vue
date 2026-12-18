@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { ApiErrorLogRespVO } from '@/api/infra/api-error-log'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { getApiErrorLog, updateApiErrorLogStatus } from '@/api/infra/api-error-log'
 import { useAccess } from '@/hooks/useAccess'

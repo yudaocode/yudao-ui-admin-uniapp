@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleUserList } from '@/api/system/user'
 import { isDoubleTokenRes } from '@/api/types/login'

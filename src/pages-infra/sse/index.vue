@@ -1,7 +1,8 @@
 <!-- SSE 测试页 -->
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { closeSseConnection, getSseConfig, sendSseDemo } from '@/api/infra/sse'
 import { isDoubleTokenRes } from '@/api/types/login'

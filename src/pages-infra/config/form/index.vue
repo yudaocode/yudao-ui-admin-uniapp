@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ConfigSaveReqVO } from '@/api/infra/config'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createConfig, getConfig, updateConfig } from '@/api/infra/config'
 import { getBoolDictOptions } from '@/hooks/useDict'

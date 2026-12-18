@@ -3,8 +3,9 @@
 import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getDataSourceConfigList } from '@/api/infra/data-source-config'
 import { useAccess } from '@/hooks/useAccess'
