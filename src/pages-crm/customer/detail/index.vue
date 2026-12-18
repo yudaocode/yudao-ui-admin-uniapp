@@ -3,9 +3,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteCustomer, distributeCustomer, getCustomer, lockCustomer, putCustomerPool, receiveCustomer, updateCustomerDealStatus } from '@/api/crm/customer'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'

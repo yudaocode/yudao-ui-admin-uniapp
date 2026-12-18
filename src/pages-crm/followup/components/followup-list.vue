@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { CrmFollowUpRecordRespVO } from '@/api/crm/followup'
 
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { deleteFollowUpRecord, getFollowUpRecordPage } from '@/api/crm/followup'
 import { DICT_TYPE } from '@/utils/constants'

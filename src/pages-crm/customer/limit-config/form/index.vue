@@ -4,8 +4,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmCustomerLimitConfigSaveReqVO } from '@/api/crm/customer/limit-config'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
   createCustomerLimitConfig,

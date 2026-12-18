@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmProductSaveReqVO } from '@/api/crm/product'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createProduct, getProduct, updateProduct } from '@/api/crm/product'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'

@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmContractConfigSaveReqVO } from '@/api/crm/contract/config'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getContractConfig, saveContractConfig } from '@/api/crm/contract/config'
 import { useAccess } from '@/hooks/useAccess'

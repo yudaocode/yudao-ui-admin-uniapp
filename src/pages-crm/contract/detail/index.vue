@@ -1,9 +1,10 @@
 <!-- 合同详情页 -->
 <script lang="ts" setup>
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteContract, getContract, submitContract } from '@/api/crm/contract'
 import { useAccess } from '@/hooks/useAccess'

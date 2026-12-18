@@ -3,9 +3,10 @@
 import type { CrmCustomerLimitConfigRespVO } from '@/api/crm/customer/limit-config'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, nextTick, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, ref } from 'vue'
 
 import {
   deleteCustomerLimitConfig,

@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CrmCustomerPoolConfigSaveReqVO } from '@/api/crm/customer/pool-config'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getCustomerPoolConfig, saveCustomerPoolConfig } from '@/api/crm/customer/pool-config'
 import { useAccess } from '@/hooks/useAccess'
