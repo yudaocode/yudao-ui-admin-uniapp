@@ -66,7 +66,7 @@ export interface HrmEmployeeRespVO {
   entryStatus?: number // 入职状态
   status?: number // 员工状态
   type?: number // 聘用形式
-  entryTime?: Date | number // 入职时间
+  entryTime?: Date // 入职时间
   probation?: number // 试用期，单位月
   regularTime?: Date // 转正时间
   leaveTime?: Date // 离职时间
@@ -77,7 +77,7 @@ export interface HrmEmployeeRespVO {
   workDetailAddress?: string // 工作详细地址
   channelId?: number // 招聘渠道编号
   channelName?: string // 招聘渠道名称
-  companyAgeStartTime?: Date | number // 司龄开始时间
+  companyAgeStartTime?: Date // 司龄开始时间
   companyAge?: number // 司龄，单位年
   candidateId?: number // 招聘候选人编号
   salaryCardNumber?: string // 银行卡号
@@ -153,9 +153,9 @@ export interface HrmEmployeeConvertToFullTimeReqVO {
 /** 员工离职请求 */
 export interface HrmEmployeeQuitReqVO {
   employeeId?: number // 员工编号
-  planQuitTime?: Date | number // 计划离职时间
-  applyQuitTime?: Date | number // 申请离职时间
-  salarySettlementTime?: Date | number // 薪资结算时间
+  planQuitTime?: Date // 计划离职时间
+  applyQuitTime?: Date // 申请离职时间
+  salarySettlementTime?: Date // 薪资结算时间
   type?: number // 离职类型
   reason?: number // 离职原因
   remark?: string // 备注

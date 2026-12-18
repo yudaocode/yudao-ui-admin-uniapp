@@ -232,7 +232,7 @@ export interface GroupMember {
   displayUserName?: string // 该成员在群内自定义昵称
   status?: number // 在群 / 退群状态，参见 CommonStatusEnum 枚举
   role?: number // 成员角色，参见 ImGroupMemberRole 枚举
-  muteEndTime?: string // 禁言到期时间（ISO 字符串）
+  muteEndTime?: Date // 禁言到期时间
 
   // ========== 前端扩展字段 ==========
   isOwner?: boolean // 是否群主

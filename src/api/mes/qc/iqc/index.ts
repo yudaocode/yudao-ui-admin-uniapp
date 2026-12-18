@@ -63,7 +63,7 @@ export interface MesQcIqcRespVO {
   majorQuantity?: number // 严重缺陷数量
   minorQuantity?: number // 轻微缺陷数量
   checkResult?: number // 检测结果
-  receiveDate?: Date | number // 来料日期
+  receiveDate?: Date // 来料日期
   inspectDate?: Date // 检测日期
   inspectorUserId?: number // 检测人员用户 ID
   inspectorNickname?: string // 检测人员昵称

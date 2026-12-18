@@ -1,5 +1,3 @@
-import { parseId } from '@/utils/id'
-import { useUserStore } from '@/store/user'
 import type {
   Conversation,
   GroupLite,
@@ -7,6 +5,10 @@ import type {
   QuoteMessage,
   User,
 } from '@/pages-im/home/types'
+import type { ImConversationTypeValue } from './constants'
+
+import { parseId } from '@/utils/id'
+import { useUserStore } from '@/store/user'
 import {
   ImContentType,
   ImConversationType,
@@ -15,7 +17,6 @@ import {
   ImRtcCallMediaType,
   isNormalMessage,
 } from '@/utils/constants'
-import type { ImConversationTypeValue } from './constants'
 import { MESSAGE_RECALL_WINDOW_MS } from './config'
 import { formatCallDuration, toTimestamp } from './time'
 import { useFriendStore } from '@/pages-im/home/store/friend-store'
@@ -127,7 +128,7 @@ export interface GroupNotificationPayload {
   displayUserName?: string
   messageId?: number
   mutedUserId?: number
-  muteEndTime?: string
+  muteEndTime?: Date
   banned?: boolean
   entrantUserId?: number
   addSource?: number
@@ -221,9 +222,7 @@ function joinMentionSegments(
 
 /** 文本消息按 @ 提及和 URL 拆分 */
 export function parseTextSegments(text: string, mentions: MentionCandidate[] = []): TipSegment[] {
-  if (!text) {
-    return []
-  }
+  if (!text) return []
   const sortedMentions = mentions.length > 1
     ? [...mentions].sort((left, right) => right.name.length - left.name.length)
     : mentions
@@ -287,9 +286,7 @@ type CardTarget = Omit<CardMessage, 'quote'>
 
 /** 用户资料转个人名片快照；名片使用真实昵称，不带好友备注 */
 export function toUserCardTarget(user: User | null | undefined): CardTarget | null {
-  if (!user?.id) {
-    return null
-  }
+  if (!user?.id) return null
   return {
     targetType: ImConversationType.PRIVATE,
     targetId: user.id,
@@ -300,9 +297,7 @@ export function toUserCardTarget(user: User | null | undefined): CardTarget | nu
 
 /** 群资料转群名片快照 */
 export function toGroupCardTarget(group: GroupLite | null | undefined): CardTarget | null {
-  if (!group?.id) {
-    return null
-  }
+  if (!group?.id) return null
   return {
     targetType: ImConversationType.GROUP,
     targetId: group.id,
@@ -332,9 +327,7 @@ export function isSameConversationMessage(left: Message, right: Message) {
 
 /** 解析消息内容 */
 export function parseMessage<T>(content?: string): T | null {
-  if (!content) {
-    return null
-  }
+  if (!content) return null
   try {
     return JSON.parse(content) as T
   } catch {
@@ -354,9 +347,7 @@ export function serializeMessage<T>(payload: T) {
 
 /** 合并引用消息 */
 export function withQuotePayload<T extends Quotable>(payload: T, quote?: QuoteMessage): T {
-  if (!quote) {
-    return payload
-  }
+  if (!quote) return payload
   return { ...payload, quote }
 }
 
@@ -366,9 +357,7 @@ export function removeQuotePayload(content?: string) {
     return content || ''
   }
   const parsed = parseMessage<Record<string, any>>(content)
-  if (!parsed || !('quote' in parsed)) {
-    return content
-  }
+  if (!parsed || !('quote' in parsed)) return content
   delete parsed.quote
   return JSON.stringify(parsed)
 }
@@ -393,9 +382,7 @@ function buildSenderSnapshotMap(
     groupMembers = new Map((group?.members || []).map(member => [member.userId, member]))
   }
   for (const senderId of senderIds) {
-    if (result.has(senderId)) {
-      continue
-    }
+    if (result.has(senderId)) continue
     if (senderId === selfUserId) {
       result.set(senderId, {
         nickname: userStore.userInfo.nickname || String(senderId),
@@ -494,9 +481,7 @@ export function buildQuoteFromMessage(
 
 /** 获取消息里的引用内容 */
 export function getQuoteFromMessage(content?: string): QuoteMessage | null {
-  if (!content || !content.includes('"quote"')) {
-    return null
-  }
+  if (!content || !content.includes('"quote"')) return null
   return parseMessage<Quotable>(content)?.quote || null
 }
 
@@ -507,16 +492,12 @@ export function resolveGroupNotificationSegments(
   operatorNameOverride?: string,
 ): TipSegment[] {
   const payload = parseMessage<GroupNotificationPayload>(message.content)
-  if (!payload) {
-    return []
-  }
+  if (!payload) return []
   if (message.type === ImContentType.GROUP_MEMBER_ENTER) {
     const entrantId = payload.entrantUserId ?? payload.operatorUserId
     return entrantId ? [tipMention(entrantId, resolveName(entrantId)), tipText(' 加入了群聊')] : []
   }
-  if (!payload.operatorUserId) {
-    return []
-  }
+  if (!payload.operatorUserId) return []
   const operator = tipMention(
     payload.operatorUserId,
     operatorNameOverride ?? resolveName(payload.operatorUserId),
@@ -645,9 +626,7 @@ export function resolveRtcCallTipSegments(message: {
   selfSend?: boolean
 }): TipSegment[] {
   const payload = parseRtcCallPayload(message.content)
-  if (!payload) {
-    return []
-  }
+  if (!payload) return []
   const callType = payload.mediaType === ImRtcCallMediaType.VIDEO ? '视频通话' : '语音通话'
   if (message.type === ImContentType.RTC_CALL_START && payload.inviterUserId) {
     const inviterName = payload.inviterNickname?.trim() || `用户 ${payload.inviterUserId}`
@@ -683,9 +662,7 @@ export function resolveRtcCallLastContent(
 
 /** 获取私聊 RTC 结束气泡文案 */
 export function resolveRtcCallPrivateBubbleText(payload: RtcCallEndPayload | null) {
-  if (!payload) {
-    return '通话已结束'
-  }
+  if (!payload) return '通话已结束'
   const duration = payload.durationSeconds || 0
   const hasDuration = duration > 0
   const isOperator = payload.operatorUserId === useUserStore().userInfo.userId

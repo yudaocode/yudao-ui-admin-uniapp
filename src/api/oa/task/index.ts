@@ -48,8 +48,8 @@ export interface OaTaskRespVO {
   title: string // 标题
   description: string // 任务描述
   comment?: string // 任务评价
-  startTime: Date | number // 开始时间
-  endTime: Date | number // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
   top: boolean // 是否置顶
   canceled: boolean // 是否取消
   receivers?: OaTaskReceiverRespVO[] // 接收人列表，分页和详情均返回

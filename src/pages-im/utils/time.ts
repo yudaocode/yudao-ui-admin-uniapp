@@ -5,10 +5,8 @@ const WEEKDAY_NAMES_FULL = ['星期日', '星期一', '星期二', '星期三', 
 const WEEKDAY_NAMES_SHORT = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 消息时间星期文案
 
 /** 时间值转毫秒 */
-export function toTimestamp(time?: number | string) {
-  if (!time) {
-    return 0
-  }
+export function toTimestamp(time?: Date | number | string) {
+  if (!time) return 0
   const timestamp = typeof time === 'number' ? time : new Date(time).getTime()
   return Number.isNaN(timestamp) ? 0 : timestamp
 }

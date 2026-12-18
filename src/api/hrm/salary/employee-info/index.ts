@@ -17,7 +17,7 @@ export interface HrmSalaryEmployeeInfoRespVO {
   entryTime?: Date // 入职时间
   regularTime?: Date // 转正时间
   changeReason?: number // 调薪原因
-  effectTime?: Date | number // 调薪生效时间
+  effectTime?: Date // 调薪生效时间
   changeType?: number // 调薪类型
   probationSalary?: number // 试用期工资
   regularSalary?: number // 转正工资

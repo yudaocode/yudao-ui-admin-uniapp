@@ -21,7 +21,7 @@ export interface OaSupplyApplySaveReqVO {
 export interface OaSupplyApplyRespVO {
   id: number // 申请编号
   no?: string // 申请单号
-  applyTime?: Date | number // 领用日期
+  applyTime?: Date // 领用日期
   useType?: number // 使用类型，字典 oa_supply_use_type
   pickupMethod?: number // 领取方式，字典 oa_supply_pickup_method
   reason?: string // 申请事由

@@ -46,7 +46,7 @@ export interface MesProFeedbackRespVO {
   code?: string // 报工单编号
   type?: number // 报工类型
   channel?: string // 报工途径
-  feedbackTime?: Date | number // 报工时间
+  feedbackTime?: Date // 报工时间
   workstationId?: number // 工作站编号
   workstationCode?: string // 工作站编码
   workstationName?: string // 工作站名称
