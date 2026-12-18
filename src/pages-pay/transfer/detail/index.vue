@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { PayTransferRespVO } from '@/api/pay/transfer'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getTransfer } from '@/api/pay/transfer'
 import { navigateBackPlus } from '@/utils'

@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getWallet } from '@/api/pay/wallet/balance'
 import { navigateBackPlus } from '@/utils'

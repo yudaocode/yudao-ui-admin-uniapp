@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { PayNotifyTaskDetailRespVO } from '@/api/pay/notify'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getNotifyTaskDetail } from '@/api/pay/notify'
 import { navigateBackPlus } from '@/utils'

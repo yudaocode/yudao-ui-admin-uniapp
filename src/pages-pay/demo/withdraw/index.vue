@@ -3,9 +3,10 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { PayDemoWithdrawRespVO } from '@/api/pay/demo/withdraw'
 
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
 
 import { createDemoWithdraw, getDemoWithdrawPage, transferDemoWithdraw } from '@/api/pay/demo/withdraw'
 import { navigateBackPlus } from '@/utils'

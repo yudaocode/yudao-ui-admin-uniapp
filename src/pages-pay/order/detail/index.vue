@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { PayOrderDetailsRespVO } from '@/api/pay/order'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getOrderDetail } from '@/api/pay/order'
 import { navigateBackPlus } from '@/utils'
