@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const detailData = ref<HrmAttendanceLeaveRespVO>({
+  type: '',
+  day: 0,
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/attendance/leave/index')
+}
+
+/** 加载请假记录详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  detailData.value = await getAttendanceLeave(props.id)
+}
+
+/** 查看审批进度 */
+function handleViewProcess() {
+  const processInstanceId = detailData.value.processInstanceId
+  if (!processInstanceId) {
+    toast.show('暂无审批流程')
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-bpm/process-instance/detail/index?id=${processInstanceId}`,
+  })
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -48,60 +103,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getAttendanceLeave } from '@/api/hrm/attendance/leave'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const detailData = ref<HrmAttendanceLeaveRespVO>({
-  type: '',
-  day: 0,
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/attendance/leave/index')
-}
-
-/** 加载请假记录详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  detailData.value = await getAttendanceLeave(props.id)
-}
-
-/** 查看审批进度 */
-function handleViewProcess() {
-  const processInstanceId = detailData.value.processInstanceId
-  if (!processInstanceId) {
-    toast.show('暂无审批流程')
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${processInstanceId}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

@@ -1,3 +1,107 @@
+<script lang="ts" setup>
+import type { HrmPortalEmployeeUpdateReqVO } from '@/api/hrm/portal/employee'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import { onMounted, ref } from 'vue'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { getPortalEmployee, updatePortalEmployee } from '@/api/hrm/portal/employee'
+import { getPortalEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
+import { createFormSchema } from '@/utils/wot'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, HrmEmployeeIdTypeOptions } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formRef = ref<FormInstance>() // 表单引用
+const formLoading = ref(false) // 表单提交状态
+const birthdayVisible = ref(false) // 出生时间选择
+const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
+const formData = ref<HrmPortalEmployeeUpdateReqVO>({})
+
+const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
+  label: item.label,
+  value: item.value,
+}))
+
+const formSchema = createFormSchema({
+  name: [{ required: () => isEditable('name'), message: '姓名不能为空' }],
+  mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
+})
+
+/** 判断字段是否允许编辑 */
+function isEditable(name: string) {
+  return editableFields.value.has(name)
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载可编辑字段与当前档案 */
+async function getDetail() {
+  const [employee, fields] = await Promise.all([
+    getPortalEmployee(),
+    getPortalEmployeeFieldConfigList(),
+  ])
+  editableFields.value = new Set(
+    fields.filter(field => field.editable).map(field => field.name),
+  )
+  const employeeFormData: HrmPortalEmployeeUpdateReqVO = {
+    name: employee.name || '',
+    mobile: employee.mobile,
+    country: employee.country,
+    nation: employee.nation,
+    idType: employee.idType,
+    idNumber: employee.idNumber,
+    sex: employee.sex,
+    email: employee.email,
+    nativePlace: employee.nativePlace,
+    birthday: employee.birthday,
+    address: employee.address,
+    highestEducation: employee.highestEducation,
+  }
+  formData.value = Object.fromEntries(
+    Object.entries(employeeFormData).filter(([name]) => editableFields.value.has(name)),
+  )
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!formRef.value) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    await updatePortalEmployee(formData.value)
+    toast.success('保存成功')
+    navigateBackPlus()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (!(await checkHrmPortalAccess())) {
+    return
+  }
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -99,103 +203,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPortalEmployeeUpdateReqVO } from '@/api/hrm/portal/employee'
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getPortalEmployee, updatePortalEmployee } from '@/api/hrm/portal/employee'
-import { getPortalEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
-import { createFormSchema } from '@/utils/wot'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, HrmEmployeeIdTypeOptions } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formRef = ref<FormInstance>() // 表单引用
-const formLoading = ref(false) // 表单提交状态
-const birthdayVisible = ref(false) // 出生时间选择
-const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
-const formData = ref<HrmPortalEmployeeUpdateReqVO>({})
-
-const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
-  label: item.label,
-  value: item.value,
-}))
-
-const formSchema = createFormSchema({
-  name: [{ required: () => isEditable('name'), message: '姓名不能为空' }],
-  mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
-})
-
-/** 判断字段是否允许编辑 */
-function isEditable(name: string) {
-  return editableFields.value.has(name)
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载可编辑字段与当前档案 */
-async function getDetail() {
-  const [employee, fields] = await Promise.all([
-    getPortalEmployee(),
-    getPortalEmployeeFieldConfigList(),
-  ])
-  editableFields.value = new Set(
-    fields.filter(field => field.editable).map(field => field.name),
-  )
-  const employeeFormData: HrmPortalEmployeeUpdateReqVO = {
-    name: employee.name || '',
-    mobile: employee.mobile,
-    country: employee.country,
-    nation: employee.nation,
-    idType: employee.idType,
-    idNumber: employee.idNumber,
-    sex: employee.sex,
-    email: employee.email,
-    nativePlace: employee.nativePlace,
-    birthday: employee.birthday,
-    address: employee.address,
-    highestEducation: employee.highestEducation,
-  }
-  formData.value = Object.fromEntries(
-    Object.entries(employeeFormData).filter(([name]) => editableFields.value.has(name)),
-  )
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  if (!formRef.value) return
-  const { valid } = await formRef.value.validate()
-  if (!valid) return
-  formLoading.value = true
-  try {
-    await updatePortalEmployee(formData.value)
-    toast.success('保存成功')
-    navigateBackPlus()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (!(await checkHrmPortalAccess())) {
-    return
-  }
-  await getDetail()
-})
-</script>

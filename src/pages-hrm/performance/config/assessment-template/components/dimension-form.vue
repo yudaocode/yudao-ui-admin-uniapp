@@ -1,72 +1,3 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    closable
-    safe-area-inset-bottom
-    @close="visible = false"
-  >
-    <view class="p-32rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="维度名称" prop="name" title-width="180rpx">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入维度名称"
-              :maxlength="50"
-            />
-          </wd-form-item>
-          <yd-form-picker
-            v-model="formData.quotaType"
-            label="指标类型"
-            label-width="180rpx"
-            prop="quotaType"
-            :columns="quotaTypeColumns"
-            placeholder="请选择指标类型"
-          />
-          <wd-form-item title="维度权重" prop="weight" title-width="180rpx">
-            <view class="flex items-center justify-end gap-8rpx">
-              <wd-input-number
-                v-model="formData.weight"
-                allow-null
-                :min="0"
-                :max="100"
-                :precision="2"
-              />
-              <text class="text-28rpx text-[#999]">%</text>
-            </view>
-          </wd-form-item>
-          <wd-form-item title="备注" prop="remark" title-width="180rpx" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="200"
-              show-word-limit
-            />
-          </wd-form-item>
-          <wd-form-item title="允许员工填写" prop="allowEdit" title-width="220rpx">
-            <wd-switch v-model="formData.allowEdit" />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-16rpx text-24rpx text-[#999]">
-        勾选后，员工在制定指标时可以为当前考核维度添加指标
-      </view>
-      <view class="mt-32rpx">
-        <wd-button type="primary" block @click="handleConfirm">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AssessmentDimension } from '@/api/hrm/performance/assessment'
@@ -135,3 +66,72 @@ function createDefaultDimension(): AssessmentDimension {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    closable
+    safe-area-inset-bottom
+    @close="visible = false"
+  >
+    <view class="p-32rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="维度名称" prop="name" title-width="180rpx">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入维度名称"
+              :maxlength="50"
+            />
+          </wd-form-item>
+          <yd-form-picker
+            v-model="formData.quotaType"
+            label="指标类型"
+            label-width="180rpx"
+            prop="quotaType"
+            :columns="quotaTypeColumns"
+            placeholder="请选择指标类型"
+          />
+          <wd-form-item title="维度权重" prop="weight" title-width="180rpx">
+            <view class="flex items-center justify-end gap-8rpx">
+              <wd-input-number
+                v-model="formData.weight"
+                allow-null
+                :min="0"
+                :max="100"
+                :precision="2"
+              />
+              <text class="text-28rpx text-[#999]">%</text>
+            </view>
+          </wd-form-item>
+          <wd-form-item title="备注" prop="remark" title-width="180rpx" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="200"
+              show-word-limit
+            />
+          </wd-form-item>
+          <wd-form-item title="允许员工填写" prop="allowEdit" title-width="220rpx">
+            <wd-switch v-model="formData.allowEdit" />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-16rpx text-24rpx text-[#999]">
+        勾选后，员工在制定指标时可以为当前考核维度添加指标
+      </view>
+      <view class="mt-32rpx">
+        <wd-button type="primary" block @click="handleConfirm">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

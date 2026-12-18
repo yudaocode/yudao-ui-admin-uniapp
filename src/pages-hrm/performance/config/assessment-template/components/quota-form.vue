@@ -1,3 +1,79 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AssessmentQuota } from '@/api/hrm/performance/assessment'
+import { computed, ref } from 'vue'
+import { HrmPerformanceQuotaScoreType } from '@/utils/constants'
+import { isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
+import { createFormSchema } from '@/utils/wot'
+
+const props = withDefaults(defineProps<{
+  targetValueReadonly?: boolean // 默认目标值是否只读：计划中以考核模板为准
+}>(), {
+  targetValueReadonly: false,
+})
+const emit = defineEmits<{
+  confirm: [quota: AssessmentQuota]
+}>()
+
+const visible = ref(false) // 弹窗显示
+const editing = ref(false) // 是否编辑
+const formRef = ref<FormInstance>() // 表单引用
+const formData = ref<AssessmentQuota>(createDefaultQuota())
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '指标名称不能为空' }],
+  standard: [{ required: true, message: '考核标准不能为空' }],
+  weight: [{ required: true, message: '指标权重不能为空' }],
+  scoreType: [{ required: true, message: '评分方式不能为空' }],
+  targetValue: [{
+    validator: (value, model) => !isCompletionRateQuota(model.scoreType) || !String(value ?? '').trim()
+      || isValidTargetValue(String(value)) || '完成率指标的默认目标值必须是大于 0 的数字',
+  }],
+})
+const title = computed(() => `${editing.value ? '编辑' : '新增'}考核指标`)
+const scoreTypeColumns = [
+  { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
+  { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },
+] // 评分方式选项
+
+/** 打开弹窗 */
+function open(quota?: AssessmentQuota) {
+  editing.value = !!quota
+  formData.value = quota ? { ...quota } : createDefaultQuota()
+  visible.value = true
+}
+
+/** 确认 */
+async function handleConfirm() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  emit('confirm', {
+    ...formData.value,
+    name: formData.value.name?.trim(),
+    illustrate: formData.value.illustrate?.trim(),
+    standard: formData.value.standard?.trim(),
+    targetValue: formData.value.targetValue?.trim(),
+  })
+  visible.value = false
+}
+
+/** 创建默认考核指标 */
+function createDefaultQuota(): AssessmentQuota {
+  return {
+    name: '',
+    illustrate: '',
+    standard: '',
+    weight: undefined,
+    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
+    targetValue: '',
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -85,79 +161,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AssessmentQuota } from '@/api/hrm/performance/assessment'
-import { computed, ref } from 'vue'
-import { HrmPerformanceQuotaScoreType } from '@/utils/constants'
-import { isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = withDefaults(defineProps<{
-  targetValueReadonly?: boolean // 默认目标值是否只读：计划中以考核模板为准
-}>(), {
-  targetValueReadonly: false,
-})
-const emit = defineEmits<{
-  confirm: [quota: AssessmentQuota]
-}>()
-
-const visible = ref(false) // 弹窗显示
-const editing = ref(false) // 是否编辑
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<AssessmentQuota>(createDefaultQuota())
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '指标名称不能为空' }],
-  standard: [{ required: true, message: '考核标准不能为空' }],
-  weight: [{ required: true, message: '指标权重不能为空' }],
-  scoreType: [{ required: true, message: '评分方式不能为空' }],
-  targetValue: [{
-    validator: (value, model) => !isCompletionRateQuota(model.scoreType) || !String(value ?? '').trim()
-      || isValidTargetValue(String(value)) || '完成率指标的默认目标值必须是大于 0 的数字',
-  }],
-})
-const title = computed(() => `${editing.value ? '编辑' : '新增'}考核指标`)
-const scoreTypeColumns = [
-  { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
-  { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },
-] // 评分方式选项
-
-/** 打开弹窗 */
-function open(quota?: AssessmentQuota) {
-  editing.value = !!quota
-  formData.value = quota ? { ...quota } : createDefaultQuota()
-  visible.value = true
-}
-
-/** 确认 */
-async function handleConfirm() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  emit('confirm', {
-    ...formData.value,
-    name: formData.value.name?.trim(),
-    illustrate: formData.value.illustrate?.trim(),
-    standard: formData.value.standard?.trim(),
-    targetValue: formData.value.targetValue?.trim(),
-  })
-  visible.value = false
-}
-
-/** 创建默认考核指标 */
-function createDefaultQuota(): AssessmentQuota {
-  return {
-    name: '',
-    illustrate: '',
-    standard: '',
-    weight: undefined,
-    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
-    targetValue: '',
-  }
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

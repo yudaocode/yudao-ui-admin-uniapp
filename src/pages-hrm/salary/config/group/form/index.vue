@@ -1,75 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border title="基本信息">
-          <wd-form-item title="薪资组" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入薪资组名称"
-              :maxlength="64"
-            />
-          </wd-form-item>
-          <yd-form-picker
-            v-model="formData.taxRuleId"
-            label="计税规则"
-            label-width="180rpx"
-            prop="taxRuleId"
-            :columns="taxRuleColumns"
-            placeholder="请选择计税规则"
-          />
-          <wd-cell title="计薪标准" :value="`${HRM_SALARY_GROUP_DEFAULT_STANDARD} 天 / 月`" />
-          <wd-cell title="调薪规则" :value="HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL" />
-        </wd-cell-group>
-
-        <wd-cell-group border title="适用范围" class="mt-24rpx">
-          <yd-tree-select
-            v-model="formData.deptIds"
-            label="部门范围"
-            label-width="180rpx"
-            placeholder="请选择部门"
-            :data="deptOptions"
-            :props="treeProps"
-            multiple
-            check-strictly
-            filterable
-          />
-          <EmployeeFormPicker
-            v-model="formData.employeeIds"
-            type="checkbox"
-            label="员工范围"
-            label-width="180rpx"
-            prop="employeeIds"
-            placeholder="请选择员工"
-          />
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
+
+import { isIdType, parseId } from '@/utils/id'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
 import {
@@ -195,3 +130,69 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border title="基本信息">
+          <wd-form-item title="薪资组" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入薪资组名称"
+              :maxlength="64"
+            />
+          </wd-form-item>
+          <yd-form-picker
+            v-model="formData.taxRuleId"
+            label="计税规则"
+            label-width="180rpx"
+            prop="taxRuleId"
+            :columns="taxRuleColumns"
+            placeholder="请选择计税规则"
+          />
+          <wd-cell title="计薪标准" :value="`${HRM_SALARY_GROUP_DEFAULT_STANDARD} 天 / 月`" />
+          <wd-cell title="调薪规则" :value="HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL" />
+        </wd-cell-group>
+
+        <wd-cell-group border title="适用范围" class="mt-24rpx">
+          <yd-tree-select
+            v-model="formData.deptIds"
+            label="部门范围"
+            label-width="180rpx"
+            placeholder="请选择部门"
+            :data="deptOptions"
+            :props="treeProps"
+            multiple
+            check-strictly
+            filterable
+          />
+          <EmployeeFormPicker
+            v-model="formData.employeeIds"
+            type="checkbox"
+            label="员工范围"
+            label-width="180rpx"
+            prop="employeeIds"
+            placeholder="请选择员工"
+          />
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

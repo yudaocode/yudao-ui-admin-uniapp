@@ -1,3 +1,120 @@
+<script lang="ts" setup>
+import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import {
+  deletePerformanceAssessmentTemplate,
+  getPerformanceAssessmentTemplate,
+} from '@/api/hrm/performance/config/assessment-template'
+import { useAccess } from '@/hooks/useAccess'
+import { formatHrmPerformanceQuotaType } from '@/pages-hrm/utils'
+import { delay, navigateBackPlus } from '@/utils'
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceScoreCalculation,
+  HrmPerformanceUpperLimitType,
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({
+  name: '',
+  scoreCalculation: HrmPerformanceScoreCalculation.WEIGHTED,
+  upperLimitType: HrmPerformanceUpperLimitType.UNIFIED,
+  upperLimitScore: 100,
+  dimensions: [],
+})
+const deleting = ref(false) // 删除中
+const quotaCount = computed(() => (detailData.value.dimensions || []).reduce(
+  (total, dimension) => total + (dimension.quotas?.length || 0),
+  0,
+)) // 指标数量兜底
+const hasFooter = computed(() => hasAccessByCodes([
+  'hrm:performance:assessment-template:update',
+  'hrm:performance:assessment-template:delete',
+])) // 底部操作区
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/performance/config/assessment-template/index')
+}
+
+/** 格式化评分方式 */
+function formatScoreType(scoreType?: number) {
+  if (scoreType === HrmPerformanceQuotaScoreType.COMPLETION_RATE) {
+    return '完成率'
+  }
+  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : ''
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id || deleting.value) {
+    return
+  }
+  detailData.value = await getPerformanceAssessmentTemplate(props.id)
+}
+
+/** 编辑 */
+function handleEdit() {
+  uni.navigateTo({
+    url: `/pages-hrm/performance/config/assessment-template/form/index?id=${props.id}`,
+  })
+}
+
+/** 删除 */
+async function handleDelete() {
+  if (!props.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除考核指标模板「${detailData.value.name}」吗？`,
+    })
+  } catch {
+    return
+  }
+
+  deleting.value = true
+  try {
+    await deletePerformanceAssessmentTemplate(props.id)
+    toast.success('删除成功')
+    uni.$emit('hrm:performance:assessment-template:reload')
+    delay(handleBack)
+  } catch {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:performance:assessment-template:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:performance:assessment-template:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -122,120 +239,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  deletePerformanceAssessmentTemplate,
-  getPerformanceAssessmentTemplate,
-} from '@/api/hrm/performance/config/assessment-template'
-import { useAccess } from '@/hooks/useAccess'
-import { formatHrmPerformanceQuotaType } from '@/pages-hrm/utils'
-import { delay, navigateBackPlus } from '@/utils'
-import {
-  DICT_TYPE,
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceScoreCalculation,
-  HrmPerformanceUpperLimitType,
-} from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({
-  name: '',
-  scoreCalculation: HrmPerformanceScoreCalculation.WEIGHTED,
-  upperLimitType: HrmPerformanceUpperLimitType.UNIFIED,
-  upperLimitScore: 100,
-  dimensions: [],
-})
-const deleting = ref(false) // 删除中
-const quotaCount = computed(() => (detailData.value.dimensions || []).reduce(
-  (total, dimension) => total + (dimension.quotas?.length || 0),
-  0,
-)) // 指标数量兜底
-const hasFooter = computed(() => hasAccessByCodes([
-  'hrm:performance:assessment-template:update',
-  'hrm:performance:assessment-template:delete',
-])) // 底部操作区
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/performance/config/assessment-template/index')
-}
-
-/** 格式化评分方式 */
-function formatScoreType(scoreType?: number) {
-  if (scoreType === HrmPerformanceQuotaScoreType.COMPLETION_RATE) {
-    return '完成率'
-  }
-  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : ''
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  detailData.value = await getPerformanceAssessmentTemplate(props.id)
-}
-
-/** 编辑 */
-function handleEdit() {
-  uni.navigateTo({
-    url: `/pages-hrm/performance/config/assessment-template/form/index?id=${props.id}`,
-  })
-}
-
-/** 删除 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除考核指标模板「${detailData.value.name}」吗？`,
-    })
-  } catch {
-    return
-  }
-
-  deleting.value = true
-  try {
-    await deletePerformanceAssessmentTemplate(props.id)
-    toast.success('删除成功')
-    uni.$emit('hrm:performance:assessment-template:reload')
-    delay(handleBack)
-  } catch {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:performance:assessment-template:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:performance:assessment-template:reload', getDetail)
-})
-</script>

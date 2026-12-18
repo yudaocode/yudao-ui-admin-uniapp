@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmEmployeeWorkExperienceRespVO, HrmEmployeeWorkExperienceSaveReqVO } from '@/api/hrm/employee/work-experience'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+import {
+  createEmployeeWorkExperience,
+  updateEmployeeWorkExperience,
+} from '@/api/hrm/employee/work-experience'
+import { formatDate } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{ success: [] }>()
+const toast = useToast()
+const visible = ref(false)
+const formLoading = ref(false)
+const startVisible = ref(false)
+const endVisible = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<HrmEmployeeWorkExperienceSaveReqVO>({ sort: 1 })
+const formSchema = createFormSchema({
+  workUnit: [{ required: true, message: '工作单位不能为空' }],
+  postName: [{ required: true, message: '职务不能为空' }],
+})
+const title = computed(() => formData.value.id ? '修改工作经历' : '新增工作经历')
+
+/** 打开弹窗 */
+function open(employeeId: number, row?: HrmEmployeeWorkExperienceRespVO) {
+  visible.value = true
+  formData.value = {
+    sort: 1,
+    employeeId,
+    ...row,
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateEmployeeWorkExperience(formData.value)
+    } else {
+      await createEmployeeWorkExperience(formData.value)
+    }
+    toast.success('保存成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
     <scroll-view scroll-y class="max-h-80vh px-32rpx pb-32rpx pt-24rpx">
@@ -71,64 +132,3 @@
     </scroll-view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { HrmEmployeeWorkExperienceRespVO, HrmEmployeeWorkExperienceSaveReqVO } from '@/api/hrm/employee/work-experience'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import {
-  createEmployeeWorkExperience,
-  updateEmployeeWorkExperience,
-} from '@/api/hrm/employee/work-experience'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{ success: [] }>()
-const toast = useToast()
-const visible = ref(false)
-const formLoading = ref(false)
-const startVisible = ref(false)
-const endVisible = ref(false)
-const formRef = ref<FormInstance>()
-const formData = ref<HrmEmployeeWorkExperienceSaveReqVO>({ sort: 1 })
-const formSchema = createFormSchema({
-  workUnit: [{ required: true, message: '工作单位不能为空' }],
-  postName: [{ required: true, message: '职务不能为空' }],
-})
-const title = computed(() => formData.value.id ? '修改工作经历' : '新增工作经历')
-
-/** 打开弹窗 */
-function open(employeeId: number, row?: HrmEmployeeWorkExperienceRespVO) {
-  visible.value = true
-  formData.value = {
-    sort: 1,
-    employeeId,
-    ...row,
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateEmployeeWorkExperience(formData.value)
-    } else {
-      await createEmployeeWorkExperience(formData.value)
-    }
-    toast.success('保存成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

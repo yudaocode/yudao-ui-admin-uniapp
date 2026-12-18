@@ -1,18 +1,3 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="pickerLabel"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
@@ -61,10 +46,23 @@ function format(value?: number | null) {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 
 /** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="pickerLabel"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

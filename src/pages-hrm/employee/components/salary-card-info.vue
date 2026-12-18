@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref, watch } from 'vue'
+import {
+  deleteEmployeeSalaryCard,
+  getEmployeeSalaryCard,
+} from '@/api/hrm/employee/salary-card'
+import { useAccess } from '@/hooks/useAccess'
+import InsuranceInfo from './insurance-info.vue'
+import SalaryCardForm from './salary-card-form.vue'
+
+const props = defineProps<{
+  employeeId: number
+  socialSecurityNumber?: string
+  accumulationFundNumber?: string
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO>()
+const formRef = ref<InstanceType<typeof SalaryCardForm>>()
+
+/** 加载工资卡 */
+async function getSalaryCard() {
+  if (!props.employeeId) {
+    salaryCard.value = undefined
+    return
+  }
+  salaryCard.value = await getEmployeeSalaryCard(props.employeeId)
+}
+
+/** 编辑工资卡 */
+function openForm() {
+  formRef.value?.open(props.employeeId)
+}
+
+/** 删除工资卡 */
+async function handleDelete() {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定删除当前员工的工资卡信息吗？',
+    })
+  } catch {
+    return
+  }
+  await deleteEmployeeSalaryCard(props.employeeId)
+  toast.success('工资卡删除成功')
+  await getSalaryCard()
+}
+
+watch(() => props.employeeId, () => getSalaryCard())
+
+/** 初始化 */
+onMounted(getSalaryCard)
+
+defineExpose({ getSalaryCard, openForm })
+</script>
+
 <template>
   <view class="p-24rpx pb-160rpx">
     <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
@@ -60,65 +122,3 @@
     <SalaryCardForm ref="formRef" @success="getSalaryCard" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeSalaryCardRespVO } from '@/api/hrm/employee/salary-card'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import {
-  deleteEmployeeSalaryCard,
-  getEmployeeSalaryCard,
-} from '@/api/hrm/employee/salary-card'
-import { useAccess } from '@/hooks/useAccess'
-import InsuranceInfo from './insurance-info.vue'
-import SalaryCardForm from './salary-card-form.vue'
-
-const props = defineProps<{
-  employeeId: number
-  socialSecurityNumber?: string
-  accumulationFundNumber?: string
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const salaryCard = ref<HrmEmployeeSalaryCardRespVO>()
-const formRef = ref<InstanceType<typeof SalaryCardForm>>()
-
-/** 加载工资卡 */
-async function getSalaryCard() {
-  if (!props.employeeId) {
-    salaryCard.value = undefined
-    return
-  }
-  salaryCard.value = await getEmployeeSalaryCard(props.employeeId)
-}
-
-/** 编辑工资卡 */
-function openForm() {
-  formRef.value?.open(props.employeeId)
-}
-
-/** 删除工资卡 */
-async function handleDelete() {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定删除当前员工的工资卡信息吗？',
-    })
-  } catch {
-    return
-  }
-  await deleteEmployeeSalaryCard(props.employeeId)
-  toast.success('工资卡删除成功')
-  await getSalaryCard()
-}
-
-watch(() => props.employeeId, () => getSalaryCard())
-
-/** 初始化 */
-onMounted(() => getSalaryCard())
-
-defineExpose({ getSalaryCard, openForm })
-</script>

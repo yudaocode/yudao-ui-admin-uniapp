@@ -1,211 +1,9 @@
-<template>
-  <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="候选人详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 头部摘要 -->
-    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
-      <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-        <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ detailData.name }}
-        </view>
-        <dict-tag
-          v-if="detailData.status != null"
-          :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
-          :value="detailData.status"
-        />
-      </view>
-      <view class="mb-8rpx text-26rpx text-[#999]">
-        编号：{{ detailData.id }}
-      </view>
-      <view class="text-26rpx text-[#666]">
-        {{ detailData.postName }} · {{ detailData.deptName }}
-      </view>
-      <view class="mt-8rpx text-26rpx text-[#666]">
-        负责人：{{ detailData.ownerEmployeeName }} · 渠道：{{ detailData.channelName }}
-      </view>
-      <view v-if="detailData.interviewTime" class="mt-8rpx text-26rpx text-[#666]">
-        面试时间：{{ formatDateTime(detailData.interviewTime) }}
-      </view>
-    </view>
-
-    <!-- 详情分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always">
-        <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
-      </wd-tabs>
-    </view>
-
-    <!-- 详细资料 -->
-    <view v-if="activeTab === 'basic'" class="pb-160rpx">
-      <wd-cell-group border title="候选人信息">
-        <wd-cell title="姓名" :value="detailData.name" />
-        <wd-cell title="手机号码" :value="detailData.mobile" />
-        <wd-cell title="性别">
-          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
-        </wd-cell>
-        <wd-cell title="年龄" :value="detailData.age" />
-        <wd-cell title="邮箱" :value="detailData.email" />
-        <wd-cell title="工作年限" :value="detailData.workTime != null ? `${detailData.workTime} 年` : ''" />
-        <wd-cell title="学历">
-          <dict-tag
-            :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
-            :value="detailData.education"
-          />
-        </wd-cell>
-        <wd-cell title="毕业院校" :value="detailData.graduateSchool" />
-        <wd-cell title="最近工作单位" :value="detailData.latestWorkPlace" />
-        <wd-cell title="备注" :value="detailData.remark" />
-      </wd-cell-group>
-      <wd-cell-group border title="招聘信息">
-        <wd-cell title="应聘职位" :value="detailData.postName" />
-        <wd-cell title="用人部门" :value="detailData.deptName" />
-        <wd-cell title="招聘负责人" :value="detailData.ownerEmployeeName" />
-        <wd-cell title="招聘渠道" :value="detailData.channelName" />
-        <wd-cell title="候选人状态">
-          <dict-tag
-            :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
-            :value="detailData.status"
-          />
-        </wd-cell>
-        <wd-cell title="面试轮次" :value="detailData.stageNumber" />
-        <wd-cell title="状态更新时间" :value="formatDateTime(detailData.statusUpdateTime)" />
-        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime)" />
-        <wd-cell title="淘汰原因" :value="detailData.eliminate" />
-        <wd-cell title="创建人" :value="detailData.creatorName" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 材料附件 -->
-    <view v-else-if="activeTab === 'materials'" class="p-24rpx pb-160rpx">
-      <view v-if="!(detailData.resumeUrls || []).length" class="py-80rpx text-center text-28rpx text-[#999]">
-        暂无简历附件
-      </view>
-      <view
-        v-for="(url, index) in detailData.resumeUrls || []"
-        :key="`${url}-${index}`"
-        class="mb-24rpx flex items-center justify-between rounded-12rpx bg-white p-24rpx shadow-sm"
-        @click="openAttachment(url)"
-      >
-        <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-          {{ getFileNameFromUrl(url) || `简历附件 ${index + 1}` }}
-        </text>
-        <text class="ml-16rpx shrink-0 text-28rpx text-[#1677ff]">
-          查看
-        </text>
-      </view>
-    </view>
-
-    <!-- 面试记录 -->
-    <view v-else-if="activeTab === 'interviews'" class="p-24rpx pb-160rpx">
-      <view v-if="!interviewList.length" class="py-80rpx text-center text-28rpx text-[#999]">
-        暂无面试记录
-      </view>
-      <view
-        v-for="item in interviewList"
-        :key="item.id"
-        class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-      >
-        <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-          <text class="text-30rpx text-[#333] font-semibold">
-            {{ item.stageNumber != null ? `第 ${item.stageNumber} 轮` : '' }}
-          </text>
-          <dict-tag
-            v-if="item.result != null"
-            :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT"
-            :value="item.result"
-          />
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          方式：
-          <dict-tag
-            :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
-            :value="item.type"
-          />
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          主面试官：{{ item.interviewEmployeeName }}
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          其他面试官：{{ item.otherInterviewEmployeeNames?.join('、') }}
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          时间：{{ formatDateTime(item.interviewTime) }}
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          地址：{{ item.address }}
-        </view>
-        <view v-if="item.evaluate" class="mb-8rpx text-26rpx text-[#666]">
-          评价：{{ item.evaluate }}
-        </view>
-        <view v-if="item.cancelReason" class="mb-8rpx text-26rpx text-[#666]">
-          取消原因：{{ item.cancelReason }}
-        </view>
-        <view v-if="item.remark" class="text-26rpx text-[#666]">
-          备注：{{ item.remark }}
-        </view>
-      </view>
-    </view>
-
-    <!-- 操作日志 -->
-    <OperateLogList
-      v-else-if="activeTab === 'log' && props.id"
-      class="min-h-0 flex-1"
-      :biz-id="parseId(props.id) as number"
-      :biz-type="HrmBizType.RECRUIT_CANDIDATE"
-    />
-
-    <!-- 底部操作 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['hrm:recruit:candidate:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="canDelete"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-        <wd-button
-          v-if="moreActions.length"
-          class="flex-1"
-          type="info"
-          @click="moreActionVisible = true"
-        >
-          更多
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 业务操作菜单 -->
-    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
-
-    <!-- 业务表单 -->
-    <EliminateForm ref="eliminateFormRef" @success="handleActionSuccess" />
-    <InterviewForm ref="interviewFormRef" @success="handleActionSuccess" />
-    <InterviewResultForm ref="interviewResultFormRef" @success="handleActionSuccess" />
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
 import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
+
+import { parseId } from '@/utils/id'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -491,7 +289,208 @@ async function handleActionSuccess() {
 }
 
 /** 初始化 / 返回刷新 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="候选人详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 头部摘要 -->
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
+      <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+        <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
+          {{ detailData.name }}
+        </view>
+        <dict-tag
+          v-if="detailData.status != null"
+          :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
+          :value="detailData.status"
+        />
+      </view>
+      <view class="mb-8rpx text-26rpx text-[#999]">
+        编号：{{ detailData.id }}
+      </view>
+      <view class="text-26rpx text-[#666]">
+        {{ detailData.postName }} · {{ detailData.deptName }}
+      </view>
+      <view class="mt-8rpx text-26rpx text-[#666]">
+        负责人：{{ detailData.ownerEmployeeName }} · 渠道：{{ detailData.channelName }}
+      </view>
+      <view v-if="detailData.interviewTime" class="mt-8rpx text-26rpx text-[#666]">
+        面试时间：{{ formatDateTime(detailData.interviewTime) }}
+      </view>
+    </view>
+
+    <!-- 详情分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always">
+        <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
+      </wd-tabs>
+    </view>
+
+    <!-- 详细资料 -->
+    <view v-if="activeTab === 'basic'" class="pb-160rpx">
+      <wd-cell-group border title="候选人信息">
+        <wd-cell title="姓名" :value="detailData.name" />
+        <wd-cell title="手机号码" :value="detailData.mobile" />
+        <wd-cell title="性别">
+          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
+        </wd-cell>
+        <wd-cell title="年龄" :value="detailData.age" />
+        <wd-cell title="邮箱" :value="detailData.email" />
+        <wd-cell title="工作年限" :value="detailData.workTime != null ? `${detailData.workTime} 年` : ''" />
+        <wd-cell title="学历">
+          <dict-tag
+            :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_EDUCATION"
+            :value="detailData.education"
+          />
+        </wd-cell>
+        <wd-cell title="毕业院校" :value="detailData.graduateSchool" />
+        <wd-cell title="最近工作单位" :value="detailData.latestWorkPlace" />
+        <wd-cell title="备注" :value="detailData.remark" />
+      </wd-cell-group>
+      <wd-cell-group border title="招聘信息">
+        <wd-cell title="应聘职位" :value="detailData.postName" />
+        <wd-cell title="用人部门" :value="detailData.deptName" />
+        <wd-cell title="招聘负责人" :value="detailData.ownerEmployeeName" />
+        <wd-cell title="招聘渠道" :value="detailData.channelName" />
+        <wd-cell title="候选人状态">
+          <dict-tag
+            :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
+            :value="detailData.status"
+          />
+        </wd-cell>
+        <wd-cell title="面试轮次" :value="detailData.stageNumber" />
+        <wd-cell title="状态更新时间" :value="formatDateTime(detailData.statusUpdateTime)" />
+        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime)" />
+        <wd-cell title="淘汰原因" :value="detailData.eliminate" />
+        <wd-cell title="创建人" :value="detailData.creatorName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 材料附件 -->
+    <view v-else-if="activeTab === 'materials'" class="p-24rpx pb-160rpx">
+      <view v-if="!(detailData.resumeUrls || []).length" class="py-80rpx text-center text-28rpx text-[#999]">
+        暂无简历附件
+      </view>
+      <view
+        v-for="(url, index) in detailData.resumeUrls || []"
+        :key="`${url}-${index}`"
+        class="mb-24rpx flex items-center justify-between rounded-12rpx bg-white p-24rpx shadow-sm"
+        @click="openAttachment(url)"
+      >
+        <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
+          {{ getFileNameFromUrl(url) || `简历附件 ${index + 1}` }}
+        </text>
+        <text class="ml-16rpx shrink-0 text-28rpx text-[#1677ff]">
+          查看
+        </text>
+      </view>
+    </view>
+
+    <!-- 面试记录 -->
+    <view v-else-if="activeTab === 'interviews'" class="p-24rpx pb-160rpx">
+      <view v-if="!interviewList.length" class="py-80rpx text-center text-28rpx text-[#999]">
+        暂无面试记录
+      </view>
+      <view
+        v-for="item in interviewList"
+        :key="item.id"
+        class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+      >
+        <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+          <text class="text-30rpx text-[#333] font-semibold">
+            {{ item.stageNumber != null ? `第 ${item.stageNumber} 轮` : '' }}
+          </text>
+          <dict-tag
+            v-if="item.result != null"
+            :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT"
+            :value="item.result"
+          />
+        </view>
+        <view class="mb-8rpx text-26rpx text-[#666]">
+          方式：
+          <dict-tag
+            :type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
+            :value="item.type"
+          />
+        </view>
+        <view class="mb-8rpx text-26rpx text-[#666]">
+          主面试官：{{ item.interviewEmployeeName }}
+        </view>
+        <view class="mb-8rpx text-26rpx text-[#666]">
+          其他面试官：{{ item.otherInterviewEmployeeNames?.join('、') }}
+        </view>
+        <view class="mb-8rpx text-26rpx text-[#666]">
+          时间：{{ formatDateTime(item.interviewTime) }}
+        </view>
+        <view class="mb-8rpx text-26rpx text-[#666]">
+          地址：{{ item.address }}
+        </view>
+        <view v-if="item.evaluate" class="mb-8rpx text-26rpx text-[#666]">
+          评价：{{ item.evaluate }}
+        </view>
+        <view v-if="item.cancelReason" class="mb-8rpx text-26rpx text-[#666]">
+          取消原因：{{ item.cancelReason }}
+        </view>
+        <view v-if="item.remark" class="text-26rpx text-[#666]">
+          备注：{{ item.remark }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 操作日志 -->
+    <OperateLogList
+      v-else-if="activeTab === 'log' && props.id"
+      class="min-h-0 flex-1"
+      :biz-id="parseId(props.id) as number"
+      :biz-type="HrmBizType.RECRUIT_CANDIDATE"
+    />
+
+    <!-- 底部操作 -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['hrm:recruit:candidate:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="canDelete"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+        <wd-button
+          v-if="moreActions.length"
+          class="flex-1"
+          type="info"
+          @click="moreActionVisible = true"
+        >
+          更多
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 业务操作菜单 -->
+    <wd-action-sheet v-model="moreActionVisible" :actions="moreActions" @select="handleMoreAction" />
+
+    <!-- 业务表单 -->
+    <EliminateForm ref="eliminateFormRef" @success="handleActionSuccess" />
+    <InterviewForm ref="interviewFormRef" @success="handleActionSuccess" />
+    <InterviewResultForm ref="interviewResultFormRef" @success="handleActionSuccess" />
+  </view>
+</template>

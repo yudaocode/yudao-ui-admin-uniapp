@@ -1,3 +1,86 @@
+<script lang="ts" setup>
+import type { PortalPerformanceAssessment } from '@/api/hrm/portal/performance/assessment'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+import {
+  confirmPortalPerformanceAssessmentTarget,
+  getPortalPerformanceAssessment,
+} from '@/api/hrm/portal/performance/assessment'
+import { HrmPerformanceConfirmationResult } from '@/utils/constants'
+import { checkHrmPortalAccess, isCompletionRateQuota } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+
+const props = defineProps<{
+  id?: number | string
+  stageId?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const accessible = ref(false) // 是否可访问
+const loading = ref(false)
+const submitting = ref(false) // 提交中
+const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
+const comment = ref('') // 处理意见
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 提交目标确认 */
+async function submitConfirm(pass: number) {
+  if (!detail.value.id) {
+    return
+  }
+  if (pass === HrmPerformanceConfirmationResult.REJECT && !comment.value.trim()) {
+    toast.error('退回指标时请填写原因')
+    return
+  }
+  submitting.value = true
+  try {
+    await confirmPortalPerformanceAssessmentTarget({
+      assessmentId: detail.value.id,
+      pass,
+      comment: comment.value.trim()
+        || (pass === HrmPerformanceConfirmationResult.PASS ? '指标确认通过' : undefined),
+    })
+    toast.success(pass === HrmPerformanceConfirmationResult.PASS ? '指标已确认' : '指标已退回')
+    navigateBackPlus()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id || !props.stageId) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getPortalPerformanceAssessment(props.id as number, props.stageId as number)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  accessible.value = await checkHrmPortalAccess()
+  if (!accessible.value) {
+    return
+  }
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -103,86 +186,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PortalPerformanceAssessment } from '@/api/hrm/portal/performance/assessment'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import {
-  confirmPortalPerformanceAssessmentTarget,
-  getPortalPerformanceAssessment,
-} from '@/api/hrm/portal/performance/assessment'
-import { HrmPerformanceConfirmationResult } from '@/utils/constants'
-import { checkHrmPortalAccess, isCompletionRateQuota } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-
-const props = defineProps<{
-  id?: number | string
-  stageId?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const accessible = ref(false) // 是否可访问
-const loading = ref(false)
-const submitting = ref(false) // 提交中
-const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
-const comment = ref('') // 处理意见
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 提交目标确认 */
-async function submitConfirm(pass: number) {
-  if (!detail.value.id) {
-    return
-  }
-  if (pass === HrmPerformanceConfirmationResult.REJECT && !comment.value.trim()) {
-    toast.error('退回指标时请填写原因')
-    return
-  }
-  submitting.value = true
-  try {
-    await confirmPortalPerformanceAssessmentTarget({
-      assessmentId: detail.value.id,
-      pass,
-      comment: comment.value.trim()
-        || (pass === HrmPerformanceConfirmationResult.PASS ? '指标确认通过' : undefined),
-    })
-    toast.success(pass === HrmPerformanceConfirmationResult.PASS ? '指标已确认' : '指标已退回')
-    navigateBackPlus()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id || !props.stageId) {
-    return
-  }
-  loading.value = true
-  try {
-    detail.value = await getPortalPerformanceAssessment(props.id as number, props.stageId as number)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  accessible.value = await checkHrmPortalAccess()
-  if (!accessible.value) {
-    return
-  }
-  await getDetail()
-})
-</script>

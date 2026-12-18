@@ -1,3 +1,83 @@
+<script lang="ts" setup>
+import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
+import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
+import { useAccess } from '@/hooks/useAccess'
+import { formatHrmDate, formatHrmInsuranceProjectName } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { formatDisplayPercent, formatYuan } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | any
+  editable?: number | string | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
+  socialSecurityProjectList: [],
+  providentFundProjectList: [],
+})
+
+const projects = computed(() => {
+  return [
+    ...(detailData.value.socialSecurityProjectList || []),
+    ...(detailData.value.providentFundProjectList || []),
+  ].map(project => ({
+    ...project,
+    totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0),
+  }))
+})
+
+const projectSummary = computed(() => projects.value.reduce(
+  (summary, project) => ({
+    personalAmount: summary.personalAmount + Number(project.personalAmount || 0),
+    corporateAmount: summary.corporateAmount + Number(project.corporateAmount || 0),
+    totalAmount: summary.totalAmount + Number(project.totalAmount || 0),
+  }),
+  { personalAmount: 0, corporateAmount: 0, totalAmount: 0 },
+))
+
+const canEdit = computed(() => // 未归档月表且有更新权限
+  String(props.editable) === '1'
+  && hasAccessByCodes(['hrm:insurance:month-record:update']),
+)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  detailData.value = await getInsuranceMonthEmployeeRecord(props.id)
+}
+
+/** 编辑参保方案 */
+function handleEdit() {
+  if (!props.id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/insurance/month-record/employee/form/index?id=${props.id}`,
+  })
+}
+
+/** 初始化 / 返回刷新 */
+onShow(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -116,85 +196,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/month-record/employee'
-import { onShow } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
-import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
-import { useAccess } from '@/hooks/useAccess'
-import { formatHrmDate, formatHrmInsuranceProjectName } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
-import { formatDisplayPercent, formatYuan } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | any
-  editable?: number | string | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
-  socialSecurityProjectList: [],
-  providentFundProjectList: [],
-})
-
-const projects = computed(() => {
-  return [
-    ...(detailData.value.socialSecurityProjectList || []),
-    ...(detailData.value.providentFundProjectList || []),
-  ].map(project => ({
-    ...project,
-    totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0),
-  }))
-})
-
-const projectSummary = computed(() => projects.value.reduce(
-  (summary, project) => ({
-    personalAmount: summary.personalAmount + Number(project.personalAmount || 0),
-    corporateAmount: summary.corporateAmount + Number(project.corporateAmount || 0),
-    totalAmount: summary.totalAmount + Number(project.totalAmount || 0),
-  }),
-  { personalAmount: 0, corporateAmount: 0, totalAmount: 0 },
-))
-
-const canEdit = computed(() => // 未归档月表且有更新权限
-  String(props.editable) === '1'
-  && hasAccessByCodes(['hrm:insurance:month-record:update']),
-)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  detailData.value = await getInsuranceMonthEmployeeRecord(props.id)
-}
-
-/** 编辑参保方案 */
-function handleEdit() {
-  if (!props.id) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/insurance/month-record/employee/form/index?id=${props.id}`,
-  })
-}
-
-/** 初始化 / 返回刷新 */
-onShow(() => {
-  getDetail()
-})
-</script>

@@ -68,7 +68,9 @@ export function formatHrmAttendanceSpecialDate(
   specialDate: NonNullable<HrmAttendanceGroupRespVO['specialDates']>[number],
   shifts?: AttendanceShift[],
 ): string {
-  if (specialDate.type === HrmAttendanceHolidayType.REST) return '休息'
+  if (specialDate.type === HrmAttendanceHolidayType.REST) {
+    return '休息'
+  }
   const week = specialDate.date ? dayjs(specialDate.date).day() || 7 : undefined
   const shift = shifts?.find(item => week && item.weeks.includes(week)) || shifts?.[0]
   return shift ? `${shift.startTime} - ${shift.endTime}` : '上班'
@@ -76,8 +78,12 @@ export function formatHrmAttendanceSpecialDate(
 
 /** 格式化迟到早退扣款单位 */
 export function formatHrmAttendanceDeductUnit(method?: number): string {
-  if (method === HrmAttendanceLateEarlyDeductMethod.BY_MINUTE) return '分钟'
-  if (method === HrmAttendanceLateEarlyDeductMethod.BY_COUNT) return '次'
+  if (method === HrmAttendanceLateEarlyDeductMethod.BY_MINUTE) {
+    return '分钟'
+  }
+  if (method === HrmAttendanceLateEarlyDeductMethod.BY_COUNT) {
+    return '次'
+  }
   return '月'
 }
 
@@ -93,7 +99,9 @@ export function formatHrmAttendanceShiftDuration(shift: AttendanceShift): string
 
 /** 计算时间范围分钟数（结束早于开始按次日） */
 function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
-  if (!startTime || !endTime) return 0
+  if (!startTime || !endTime) {
+    return 0
+  }
   const [startHour, startMinute] = startTime.split(':').map(Number)
   const [endHour, endMinute] = endTime.split(':').map(Number)
   const start = startHour * 60 + startMinute
@@ -111,7 +119,9 @@ export function formatHrmSalaryTaxCycleType(cycleType?: number | null): string {
 
 /** 格式化薪资项加减类型 */
 export function formatHrmSalaryOptionType(type?: number | null): string {
-  if (type === undefined || type === null || type === HrmSalaryOptionType.CALCULATED) return ''
+  if (type === undefined || type === null || type === HrmSalaryOptionType.CALCULATED) {
+    return ''
+  }
   return HrmSalaryOptionTypeOptions.find(item => item.value === type)?.label || ''
 }
 
@@ -143,7 +153,9 @@ export function isHrmInsuranceProvidentFundProject(type?: number) {
 
 /** 格式化 HRM 日期 */
 export function formatHrmDate(value?: dayjs.ConfigType): string {
-  if (!value) return ''
+  if (!value) {
+    return ''
+  }
   return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM-DD') : ''
 }
 
@@ -152,25 +164,33 @@ export function formatHrmDateRange(
   startDate?: dayjs.ConfigType,
   endDate?: dayjs.ConfigType,
 ): string {
-  if (!startDate && !endDate) return ''
+  if (!startDate && !endDate) {
+    return ''
+  }
   return `${formatHrmDate(startDate)} 至 ${formatHrmDate(endDate)}`
 }
 
 /** 格式化 HRM 年月 */
 export function formatHrmYearMonth(year?: number | null, month?: number | null): string {
-  if (!year || !month) return ''
+  if (!year || !month) {
+    return ''
+  }
   return `${year}-${String(month).padStart(2, '0')}`
 }
 
 /** 格式化 HRM 月份时间戳 */
 export function formatHrmMonth(value?: dayjs.ConfigType): string {
-  if (!value) return ''
+  if (!value) {
+    return ''
+  }
   return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM') : ''
 }
 
 /** 格式化 HRM 是否值 */
 export function formatHrmYesNo(value?: boolean | null): string {
-  if (value === undefined || value === null) return ''
+  if (value === undefined || value === null) {
+    return ''
+  }
   return value ? '是' : '否'
 }
 
@@ -185,11 +205,15 @@ export function getAttendanceYearMonth(month?: dayjs.ConfigType): { year: number
 
 /** 格式化招聘职位薪资范围 */
 export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
-  if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) return '面议'
+  if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) {
+    return '面议'
+  }
   const salaryRange = [post.minSalary, post.maxSalary]
     .filter(salary => salary !== undefined && salary !== null)
     .join('-')
-  if (!salaryRange) return ''
+  if (!salaryRange) {
+    return ''
+  }
   const salaryUnit = post.salaryUnit !== undefined && post.salaryUnit !== null
     ? getDictLabel(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT, post.salaryUnit)
     : ''
@@ -198,7 +222,9 @@ export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
 
 /** 格式化招聘职位年龄要求 */
 export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
-  if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) return '不限'
+  if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) {
+    return '不限'
+  }
   const hasMinAge = post.minAge !== undefined && post.minAge !== null
   const hasMaxAge = post.maxAge !== undefined && post.maxAge !== null
   if (hasMinAge && hasMaxAge) {
@@ -267,7 +293,9 @@ export function formatEmployeeQuitReason(value?: number): string {
 export function formatEmployeeFileType(value?: number): string {
   for (const group of HrmEmployeeFileGroups) {
     const option = group.options.find(item => item.value === value)
-    if (option) return option.label
+    if (option) {
+      return option.label
+    }
   }
   return ''
 }
@@ -320,13 +348,17 @@ export function formatHrmPerformanceCycleType(type?: number): string {
 
 /** 格式化绩效指标制定方式 */
 export function formatHrmPerformanceQuotaSettingType(type?: number): string {
-  if (type === HrmPerformanceQuotaSettingType.SYSTEM) return '系统制定'
+  if (type === HrmPerformanceQuotaSettingType.SYSTEM) {
+    return '系统制定'
+  }
   return type === HrmPerformanceQuotaSettingType.EMPLOYEE ? '员工制定' : ''
 }
 
 /** 格式化绩效申诉超期处理方式 */
 export function formatHrmPerformanceAppealTimeout(plan: HrmPerformancePlanRespVO): string {
-  if (!plan.resultConfirmation || !plan.appealTimeoutDays) return ''
+  if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
+    return ''
+  }
   const action = {
     [HrmPerformanceAppealTimeoutAction.REJECT]: '自动拒绝',
     [HrmPerformanceAppealTimeoutAction.APPROVE]: '自动通过',
@@ -348,7 +380,9 @@ export function formatHrmPerformanceRaterType(type?: number): string {
 
 /** 格式化绩效指标类型 */
 export function formatHrmPerformanceQuotaType(type?: number): string {
-  if (type === HrmPerformanceQuotaType.BEHAVIOR) return '行为态度指标'
+  if (type === HrmPerformanceQuotaType.BEHAVIOR) {
+    return '行为态度指标'
+  }
   return type === HrmPerformanceQuotaType.PERFORMANCE ? '业绩指标' : ''
 }
 

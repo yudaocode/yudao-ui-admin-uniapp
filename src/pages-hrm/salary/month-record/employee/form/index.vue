@@ -1,61 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="编辑员工工资"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-        <view class="mb-8rpx truncate text-32rpx text-[#333] font-semibold">
-          {{ formData.employeeName }}
-        </view>
-        <view class="text-26rpx text-[#999]">
-          {{ formData.jobNumber }} · {{ formData.deptName }}
-        </view>
-      </view>
-
-      <view class="mx-24rpx mt-24rpx">
-        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          可编辑工资项
-        </view>
-        <view
-          v-for="option in editableOptions"
-          :key="option.code"
-          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-12rpx text-28rpx text-[#333]">
-            {{ option.name }}
-          </view>
-          <wd-input-number
-            :model-value="getSalaryOptionValue(formData, option.code)"
-            allow-null
-            :precision="2"
-            :min="0"
-            :max="100000000"
-            @update:model-value="(value) => updateSalaryOptionValue(formData, option.code, value)"
-          />
-        </view>
-        <view v-if="!editableOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
-          暂无可编辑工资项
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
@@ -134,7 +76,63 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="编辑员工工资"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+        <view class="mb-8rpx truncate text-32rpx text-[#333] font-semibold">
+          {{ formData.employeeName }}
+        </view>
+        <view class="text-26rpx text-[#999]">
+          {{ formData.jobNumber }} · {{ formData.deptName }}
+        </view>
+      </view>
+
+      <view class="mx-24rpx mt-24rpx">
+        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+          可编辑工资项
+        </view>
+        <view
+          v-for="option in editableOptions"
+          :key="option.code"
+          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-12rpx text-28rpx text-[#333]">
+            {{ option.name }}
+          </view>
+          <wd-input-number
+            :model-value="getSalaryOptionValue(formData, option.code)"
+            allow-null
+            :precision="2"
+            :min="0"
+            :max="100000000"
+            @update:model-value="(value) => updateSalaryOptionValue(formData, option.code, value)"
+          />
+        </view>
+        <view v-if="!editableOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
+          暂无可编辑工资项
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

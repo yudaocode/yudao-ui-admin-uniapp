@@ -1,133 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="批量调薪"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <yd-tree-select
-            v-model="formData.deptIds"
-            label="部门范围"
-            label-width="180rpx"
-            placeholder="请选择调薪部门"
-            :data="deptOptions"
-            :props="treeProps"
-            multiple
-            check-strictly
-          />
-          <EmployeeFormPicker
-            v-model="formData.employeeIds"
-            type="checkbox"
-            label="指定员工"
-            placeholder="请选择调薪员工"
-          />
-          <yd-form-picker
-            v-model="formData.changeReason"
-            label="调整原因"
-            label-width="180rpx"
-            prop="changeReason"
-            :dict-type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
-            placeholder="请选择调整原因"
-          />
-          <wd-form-item title="生效日期" title-width="180rpx" prop="effectTime" center>
-            <view class="w-full" @click="effectTimeVisible = true">
-              <wd-input
-                :model-value="formatDate(formData.effectTime)"
-                readonly
-                align-right
-                placeholder="请选择生效日期"
-              />
-            </view>
-          </wd-form-item>
-          <wd-datetime-picker
-            v-if="effectTimeVisible"
-            v-model="formData.effectTime"
-            v-model:visible="effectTimeVisible"
-            type="date"
-            title="生效日期"
-          />
-          <yd-form-picker
-            v-model="formData.type"
-            label="调薪方式"
-            label-width="180rpx"
-            prop="type"
-            :columns="adjustTypeColumns"
-            placeholder="请选择调薪方式"
-          />
-          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="500"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <view
-        v-if="isPendingChange"
-        class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] px-24rpx py-20rpx text-26rpx text-[#d48806]"
-      >
-        批量调整将在生效日期前保持待生效，不会提前修改所选员工的薪资档案。
-      </view>
-
-      <view class="mx-24rpx mt-24rpx">
-        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          调薪项
-        </view>
-        <view
-          v-for="item in formData.salaryOptions"
-          :key="item.code"
-          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-            {{ item.name }}
-          </view>
-          <view class="mb-16rpx text-24rpx text-[#999]">
-            编码：{{ item.code }}
-          </view>
-          <view class="mb-8rpx text-26rpx text-[#666]">
-            {{ formData.type === HrmSalaryBatchAdjustType.PERCENT ? '调薪比例（%）' : '调薪金额（元）' }}
-          </view>
-          <wd-input-number
-            v-model="item.value"
-            allow-null
-            :precision="2"
-            :min="formData.type === HrmSalaryBatchAdjustType.PERCENT ? -9999.99 : -9999999.99"
-            :max="formData.type === HrmSalaryBatchAdjustType.PERCENT ? 9999.99 : 9999999.99"
-          />
-        </view>
-        <view v-if="!formData.salaryOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
-          暂无可调薪项
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { HrmSalaryEmployeeInfoUpdateListReqVO } from '@/api/hrm/salary/employee-info'
+
+import { isIdType, parseId } from '@/utils/id'
+
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
@@ -273,7 +150,129 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadSimpleData()
-})
+onMounted(loadSimpleData)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="批量调薪"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-tree-select
+            v-model="formData.deptIds"
+            label="部门范围"
+            label-width="180rpx"
+            placeholder="请选择调薪部门"
+            :data="deptOptions"
+            :props="treeProps"
+            multiple
+            check-strictly
+          />
+          <EmployeeFormPicker
+            v-model="formData.employeeIds"
+            type="checkbox"
+            label="指定员工"
+            placeholder="请选择调薪员工"
+          />
+          <yd-form-picker
+            v-model="formData.changeReason"
+            label="调整原因"
+            label-width="180rpx"
+            prop="changeReason"
+            :dict-type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
+            placeholder="请选择调整原因"
+          />
+          <wd-form-item title="生效日期" title-width="180rpx" prop="effectTime" center>
+            <view class="w-full" @click="effectTimeVisible = true">
+              <wd-input
+                :model-value="formatDate(formData.effectTime)"
+                readonly
+                align-right
+                placeholder="请选择生效日期"
+              />
+            </view>
+          </wd-form-item>
+          <wd-datetime-picker
+            v-if="effectTimeVisible"
+            v-model="formData.effectTime"
+            v-model:visible="effectTimeVisible"
+            type="date"
+            title="生效日期"
+          />
+          <yd-form-picker
+            v-model="formData.type"
+            label="调薪方式"
+            label-width="180rpx"
+            prop="type"
+            :columns="adjustTypeColumns"
+            placeholder="请选择调薪方式"
+          />
+          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="500"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <view
+        v-if="isPendingChange"
+        class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] px-24rpx py-20rpx text-26rpx text-[#d48806]"
+      >
+        批量调整将在生效日期前保持待生效，不会提前修改所选员工的薪资档案。
+      </view>
+
+      <view class="mx-24rpx mt-24rpx">
+        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+          调薪项
+        </view>
+        <view
+          v-for="item in formData.salaryOptions"
+          :key="item.code"
+          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-8rpx text-28rpx text-[#333] font-medium">
+            {{ item.name }}
+          </view>
+          <view class="mb-16rpx text-24rpx text-[#999]">
+            编码：{{ item.code }}
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            {{ formData.type === HrmSalaryBatchAdjustType.PERCENT ? '调薪比例（%）' : '调薪金额（元）' }}
+          </view>
+          <wd-input-number
+            v-model="item.value"
+            allow-null
+            :precision="2"
+            :min="formData.type === HrmSalaryBatchAdjustType.PERCENT ? -9999.99 : -9999999.99"
+            :max="formData.type === HrmSalaryBatchAdjustType.PERCENT ? 9999.99 : 9999999.99"
+          />
+        </view>
+        <view v-if="!formData.salaryOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
+          暂无可调薪项
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

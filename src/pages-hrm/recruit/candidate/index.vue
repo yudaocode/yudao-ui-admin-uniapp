@@ -1,164 +1,7 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="候选人"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 候选人状态 tab -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
-        <wd-tab
-          v-for="tab in statusTabs"
-          :key="tab.value"
-          :title="`${tab.label}(${tab.count})`"
-        />
-      </wd-tabs>
-    </view>
-
-    <!-- 分页列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无候选人数据"
-      @query="queryList"
-    >
-      <view class="p-24rpx" :class="showBatchBar || hasAccessByCodes(['hrm:recruit:candidate:delete']) ? 'pb-160rpx' : ''">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-16rpx flex items-start gap-16rpx">
-            <view
-              v-if="canSelect"
-              class="mt-4rpx shrink-0"
-              @click.stop="toggleSelect(item)"
-            >
-              <wd-checkbox :model-value="isSelected(item.id)" />
-            </view>
-            <view class="min-w-0 flex-1" @click.stop="handleDetail(item)">
-              <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-                <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name }}
-                </view>
-                <dict-tag
-                  v-if="item.status != null"
-                  :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
-                  :value="item.status"
-                />
-              </view>
-              <view
-                v-if="item.status === HrmRecruitCandidateStatus.INTERVIEW && item.interviewResult && item.interviewResult !== HrmRecruitInterviewResult.UNFINISHED"
-                class="mb-12rpx text-24rpx text-[#999]"
-              >
-                面试{{ getDictLabel(DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT, item.interviewResult) }}
-              </view>
-              <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">职位：</text>{{ item.postName }}
-              </view>
-              <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
-              </view>
-              <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile }}
-              </view>
-              <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerEmployeeName }}
-              </view>
-              <view class="text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">渠道：</text>{{ item.channelName }}
-              </view>
-            </view>
-          </view>
-          <view
-            v-if="getPrimaryAction(item)"
-            class="mt-16rpx border-t border-[#f0f0f0] pt-16rpx"
-            @click.stop="handlePrimaryAction(getPrimaryAction(item)!.command, item)"
-          >
-            <text class="text-28rpx text-[#1677ff]">{{ getPrimaryAction(item)!.label }}</text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 批量操作栏 / 清理 -->
-    <view
-      v-if="showBatchBar || hasAccessByCodes(['hrm:recruit:candidate:delete'])"
-      class="yd-detail-footer"
-    >
-      <view class="yd-detail-footer-actions">
-        <template v-if="showBatchBar">
-          <wd-button
-            class="flex-1"
-            variant="plain"
-            :disabled="!selectedIds.length"
-            @click="selectedIds = []"
-          >
-            清空
-          </wd-button>
-          <wd-button
-            class="flex-1"
-            type="primary"
-            :disabled="!selectedIds.length || !batchActions.length"
-            @click="batchActionVisible = true"
-          >
-            批量操作({{ selectedIds.length }})
-          </wd-button>
-        </template>
-        <wd-button
-          v-else
-          class="flex-1"
-          variant="plain"
-          @click="cleanFormRef?.open()"
-        >
-          清理候选人
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['hrm:recruit:candidate:create']) && !showBatchBar"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
-
-    <!-- 批量操作菜单 -->
-    <wd-action-sheet
-      v-model="batchActionVisible"
-      :title="`已选 ${selectedIds.length}`"
-      :actions="batchActions"
-      cancel-text="取消"
-      @select="handleBatchAction"
-    />
-
-    <!-- 批量表单 -->
-    <StatusListForm ref="statusListFormRef" @success="handleBatchSuccess" />
-    <PostListForm ref="postListFormRef" @success="handleBatchSuccess" />
-    <ChannelListForm ref="channelListFormRef" @success="handleBatchSuccess" />
-    <EliminateForm ref="eliminateFormRef" @success="handleBatchSuccess" />
-    <InterviewForm ref="interviewFormRef" @success="handleBatchSuccess" />
-    <InterviewResultForm ref="interviewResultFormRef" @success="reload" />
-    <CleanForm ref="cleanFormRef" @success="reload" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmRecruitCandidatePageReqVO, HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -174,7 +17,6 @@ import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmRecruitCandidateStatus, HrmRecruitInterviewResult } from '@/utils/constants'
 import { executeBatch } from '@/pages-hrm/utils'
-import type { HrmRecruitCandidateStatusValue } from '@/utils/constants'
 import SearchForm from './modules/search-form.vue'
 import StatusListForm from './components/status-list-form.vue'
 import PostListForm from './components/post-list-form.vue'
@@ -531,3 +373,162 @@ onUnload(() => {
   uni.$off('hrm:recruit:candidate:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="候选人"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 候选人状态 tab -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
+        <wd-tab
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          :title="`${tab.label}(${tab.count})`"
+        />
+      </wd-tabs>
+    </view>
+
+    <!-- 分页列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无候选人数据"
+      @query="queryList"
+    >
+      <view class="p-24rpx" :class="showBatchBar || hasAccessByCodes(['hrm:recruit:candidate:delete']) ? 'pb-160rpx' : ''">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-16rpx flex items-start gap-16rpx">
+            <view
+              v-if="canSelect"
+              class="mt-4rpx shrink-0"
+              @click.stop="toggleSelect(item)"
+            >
+              <wd-checkbox :model-value="isSelected(item.id)" />
+            </view>
+            <view class="min-w-0 flex-1" @click.stop="handleDetail(item)">
+              <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+                <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+                  {{ item.name }}
+                </view>
+                <dict-tag
+                  v-if="item.status != null"
+                  :type="DICT_TYPE.HRM_RECRUIT_CANDIDATE_STATUS"
+                  :value="item.status"
+                />
+              </view>
+              <view
+                v-if="item.status === HrmRecruitCandidateStatus.INTERVIEW && item.interviewResult && item.interviewResult !== HrmRecruitInterviewResult.UNFINISHED"
+                class="mb-12rpx text-24rpx text-[#999]"
+              >
+                面试{{ getDictLabel(DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT, item.interviewResult) }}
+              </view>
+              <view class="mb-12rpx text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">职位：</text>{{ item.postName }}
+              </view>
+              <view class="mb-12rpx text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
+              </view>
+              <view class="mb-12rpx text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile }}
+              </view>
+              <view class="mb-12rpx text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerEmployeeName }}
+              </view>
+              <view class="text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">渠道：</text>{{ item.channelName }}
+              </view>
+            </view>
+          </view>
+          <view
+            v-if="getPrimaryAction(item)"
+            class="mt-16rpx border-t border-[#f0f0f0] pt-16rpx"
+            @click.stop="handlePrimaryAction(getPrimaryAction(item)!.command, item)"
+          >
+            <text class="text-28rpx text-[#1677ff]">{{ getPrimaryAction(item)!.label }}</text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 批量操作栏 / 清理 -->
+    <view
+      v-if="showBatchBar || hasAccessByCodes(['hrm:recruit:candidate:delete'])"
+      class="yd-detail-footer"
+    >
+      <view class="yd-detail-footer-actions">
+        <template v-if="showBatchBar">
+          <wd-button
+            class="flex-1"
+            variant="plain"
+            :disabled="!selectedIds.length"
+            @click="selectedIds = []"
+          >
+            清空
+          </wd-button>
+          <wd-button
+            class="flex-1"
+            type="primary"
+            :disabled="!selectedIds.length || !batchActions.length"
+            @click="batchActionVisible = true"
+          >
+            批量操作({{ selectedIds.length }})
+          </wd-button>
+        </template>
+        <wd-button
+          v-else
+          class="flex-1"
+          variant="plain"
+          @click="cleanFormRef?.open()"
+        >
+          清理候选人
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['hrm:recruit:candidate:create']) && !showBatchBar"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+
+    <!-- 批量操作菜单 -->
+    <wd-action-sheet
+      v-model="batchActionVisible"
+      :title="`已选 ${selectedIds.length}`"
+      :actions="batchActions"
+      cancel-text="取消"
+      @select="handleBatchAction"
+    />
+
+    <!-- 批量表单 -->
+    <StatusListForm ref="statusListFormRef" @success="handleBatchSuccess" />
+    <PostListForm ref="postListFormRef" @success="handleBatchSuccess" />
+    <ChannelListForm ref="channelListFormRef" @success="handleBatchSuccess" />
+    <EliminateForm ref="eliminateFormRef" @success="handleBatchSuccess" />
+    <InterviewForm ref="interviewFormRef" @success="handleBatchSuccess" />
+    <InterviewResultForm ref="interviewResultFormRef" @success="reload" />
+    <CleanForm ref="cleanFormRef" @success="reload" />
+  </view>
+</template>

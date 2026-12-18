@@ -1,3 +1,33 @@
+<script lang="ts" setup>
+import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import { onMounted, ref } from 'vue'
+import { getPortalEmployeeQuitInfo } from '@/api/hrm/portal/employee/quit-info'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import {
+  formatEmployeeQuitReason,
+  formatEmployeeQuitType,
+  formatHrmDate,
+} from '@/pages-hrm/utils'
+
+defineProps<{
+  employee: HrmPortalEmployeeRespVO
+}>()
+
+const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息
+
+/** 获得当前员工离职信息 */
+async function getQuitInfo() {
+  quitInfo.value = await getPortalEmployeeQuitInfo()
+}
+
+/** 初始化 */
+onMounted(getQuitInfo)
+
+defineExpose({ getQuitInfo })
+</script>
+
 <template>
   <view>
     <wd-cell-group border title="岗位信息">
@@ -49,35 +79,3 @@
     </wd-cell-group>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
-import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
-import { onMounted, ref } from 'vue'
-import { getPortalEmployeeQuitInfo } from '@/api/hrm/portal/employee/quit-info'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import {
-  formatEmployeeQuitReason,
-  formatEmployeeQuitType,
-  formatHrmDate,
-} from '@/pages-hrm/utils'
-
-defineProps<{
-  employee: HrmPortalEmployeeRespVO
-}>()
-
-const quitInfo = ref<HrmEmployeeQuitInfoRespVO>() // 离职信息
-
-/** 获得当前员工离职信息 */
-async function getQuitInfo() {
-  quitInfo.value = await getPortalEmployeeQuitInfo()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getQuitInfo()
-})
-
-defineExpose({ getQuitInfo })
-</script>

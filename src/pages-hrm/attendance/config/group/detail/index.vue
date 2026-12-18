@@ -1,3 +1,113 @@
+<script lang="ts" setup>
+import type { AttendancePoint, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import { deleteAttendanceGroup, getAttendanceGroup } from '@/api/hrm/attendance/group'
+import { useAccess } from '@/hooks/useAccess'
+import {
+  formatAttendanceGroupScope,
+  formatHrmAttendanceDeductUnit,
+  formatHrmAttendanceSpecialDate,
+  formatHrmAttendanceWeeks,
+} from '@/pages-hrm/utils'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<HrmAttendanceGroupRespVO>({
+  name: '',
+})
+const deleting = ref(false) // 删除中
+const canDelete = computed(() => !detailData.value.defaultStatus && hasAccessByCodes(['hrm:attendance:group:delete'])) // 非默认组可删
+const hasFooter = computed(() => hasAccessByCodes(['hrm:attendance:group:update']) || canDelete.value) // 底部操作区
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/attendance/config/group/index')
+}
+
+/** 格式化经纬度 */
+function formatPointCoordinate(point: AttendancePoint) {
+  if (point.longitude === undefined || point.latitude === undefined) {
+    return ''
+  }
+  return `${point.longitude}, ${point.latitude}`
+}
+
+/** 格式化扣款金额 */
+function formatDeductMoney(money?: number, method?: number) {
+  return `${formatYuan(money ?? 0)} 元/${formatHrmAttendanceDeductUnit(method)}`
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id || deleting.value) {
+    return
+  }
+  detailData.value = await getAttendanceGroup(props.id)
+}
+
+/** 编辑 */
+function handleEdit() {
+  uni.navigateTo({
+    url: `/pages-hrm/attendance/config/group/form/index?id=${props.id}`,
+  })
+}
+
+/** 删除 */
+async function handleDelete() {
+  if (!props.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除考勤组「${detailData.value.name}」吗？`,
+    })
+  } catch {
+    return
+  }
+
+  deleting.value = true
+  try {
+    await deleteAttendanceGroup(props.id)
+    toast.success('删除成功')
+    uni.$emit('hrm:attendance:group:reload')
+    delay(handleBack)
+  } catch {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:attendance:group:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:attendance:group:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -191,113 +301,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AttendancePoint, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { deleteAttendanceGroup, getAttendanceGroup } from '@/api/hrm/attendance/group'
-import { useAccess } from '@/hooks/useAccess'
-import {
-  formatAttendanceGroupScope,
-  formatHrmAttendanceDeductUnit,
-  formatHrmAttendanceSpecialDate,
-  formatHrmAttendanceWeeks,
-} from '@/pages-hrm/utils'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { formatYuan } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const detailData = ref<HrmAttendanceGroupRespVO>({
-  name: '',
-})
-const deleting = ref(false) // 删除中
-const canDelete = computed(() => !detailData.value.defaultStatus && hasAccessByCodes(['hrm:attendance:group:delete'])) // 非默认组可删
-const hasFooter = computed(() => hasAccessByCodes(['hrm:attendance:group:update']) || canDelete.value) // 底部操作区
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/attendance/config/group/index')
-}
-
-/** 格式化经纬度 */
-function formatPointCoordinate(point: AttendancePoint) {
-  if (point.longitude === undefined || point.latitude === undefined) {
-    return ''
-  }
-  return `${point.longitude}, ${point.latitude}`
-}
-
-/** 格式化扣款金额 */
-function formatDeductMoney(money?: number, method?: number) {
-  return `${formatYuan(money ?? 0)} 元/${formatHrmAttendanceDeductUnit(method)}`
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id || deleting.value) {
-    return
-  }
-  detailData.value = await getAttendanceGroup(props.id)
-}
-
-/** 编辑 */
-function handleEdit() {
-  uni.navigateTo({
-    url: `/pages-hrm/attendance/config/group/form/index?id=${props.id}`,
-  })
-}
-
-/** 删除 */
-async function handleDelete() {
-  if (!props.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除考勤组「${detailData.value.name}」吗？`,
-    })
-  } catch {
-    return
-  }
-
-  deleting.value = true
-  try {
-    await deleteAttendanceGroup(props.id)
-    toast.success('删除成功')
-    uni.$emit('hrm:attendance:group:reload')
-    delay(handleBack)
-  } catch {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:attendance:group:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:attendance:group:reload', getDetail)
-})
-</script>

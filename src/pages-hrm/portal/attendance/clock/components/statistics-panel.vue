@@ -24,12 +24,8 @@ const loading = ref(false) // 统计加载状态
 const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
 
 const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
-const monthStart = computed(() =>
-  dayjs(selectedMonth.value).startOf('month').valueOf(),
-)
-const monthEnd = computed(() =>
-  dayjs(selectedMonth.value).endOf('month').valueOf(),
-)
+const monthStart = computed(() => dayjs(selectedMonth.value).startOf('month').valueOf())
+const monthEnd = computed(() => dayjs(selectedMonth.value).endOf('month').valueOf())
 const selectedDateKey = computed(() => formatDate(selectedDate.value))
 const dailyDetailMap = computed(
   () =>
@@ -40,9 +36,7 @@ const dailyDetailMap = computed(
       ]),
     ),
 )
-const selectedDayDetail = computed(() =>
-  dailyDetailMap.value.get(selectedDateKey.value),
-)
+const selectedDayDetail = computed(() => dailyDetailMap.value.get(selectedDateKey.value))
 const calendarFormatter = computed<CalendarFormatter>(() => {
   // 月历考勤状态
   return (day: CalendarDayItem) => {

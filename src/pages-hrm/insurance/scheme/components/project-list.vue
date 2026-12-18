@@ -1,178 +1,3 @@
-<template>
-  <view>
-    <view
-      v-for="section in projectSections"
-      :key="section.key"
-      class="mt-24rpx"
-    >
-      <view class="mb-16rpx flex items-center justify-between px-24rpx">
-        <view>
-          <text class="text-30rpx text-[#333] font-semibold">{{ section.label }}</text>
-          <text class="ml-16rpx text-24rpx text-[#999]">
-            {{ section.projects.length }} 项
-          </text>
-        </view>
-        <wd-button
-          v-if="!disabled"
-          size="small"
-          type="primary"
-          @click="openAddPopup(section.key)"
-        >
-          添加项目
-        </wd-button>
-      </view>
-
-      <view
-        v-if="!section.projects.length"
-        class="mx-24rpx rounded-12rpx bg-white py-60rpx text-center text-28rpx text-[#999] shadow-sm"
-      >
-        暂无{{ section.label }}项目
-      </view>
-
-      <view
-        v-for="(project, index) in section.projects"
-        :key="project.id || `${section.key}-${project.type}-${index}`"
-        class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-      >
-        <view class="flex items-start justify-between gap-16rpx border-b border-[#f0f0f0] px-24rpx py-20rpx">
-          <view class="min-w-0 flex-1">
-            <wd-input
-              v-if="isHrmInsuranceCustomProject(project.type) && !disabled"
-              v-model="project.name"
-              clearable
-              placeholder="请输入项目名称"
-              :maxlength="64"
-            />
-            <view v-else class="text-30rpx text-[#333] font-semibold">
-              {{ formatHrmInsuranceProjectName(project) }}
-            </view>
-          </view>
-          <wd-button
-            v-if="!disabled"
-            size="small"
-            type="danger"
-            variant="text"
-            @click="removeProject(project)"
-          >
-            删除
-          </wd-button>
-        </view>
-
-        <wd-cell-group border>
-          <wd-cell title="默认基数" title-width="200rpx">
-            <wd-input-number
-              v-model="project.baseAmount"
-              allow-null
-              :min="0"
-              :precision="2"
-              :disabled="disabled"
-            />
-          </wd-cell>
-          <template v-if="schemeType === HrmInsuranceSchemeType.PROPORTION">
-            <wd-cell title="公司比例(%)" title-width="200rpx">
-              <wd-input-number
-                v-model="project.corporateRate"
-                allow-null
-                :min="0"
-                :max="100"
-                :precision="2"
-                :disabled="disabled"
-              />
-            </wd-cell>
-            <wd-cell title="个人比例(%)" title-width="200rpx">
-              <wd-input-number
-                v-model="project.personalRate"
-                allow-null
-                :min="0"
-                :max="100"
-                :precision="2"
-                :disabled="disabled"
-              />
-            </wd-cell>
-            <wd-cell
-              title="公司金额"
-              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'corporate'))"
-            />
-            <wd-cell
-              title="个人金额"
-              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'personal'))"
-            />
-          </template>
-          <template v-else>
-            <wd-cell title="公司金额" title-width="200rpx">
-              <wd-input-number
-                v-model="project.corporateAmount"
-                allow-null
-                :min="0"
-                :precision="2"
-                :disabled="disabled"
-              />
-            </wd-cell>
-            <wd-cell title="个人金额" title-width="200rpx">
-              <wd-input-number
-                v-model="project.personalAmount"
-                allow-null
-                :min="0"
-                :precision="2"
-                :disabled="disabled"
-              />
-            </wd-cell>
-          </template>
-        </wd-cell-group>
-      </view>
-
-      <view
-        v-if="section.projects.length"
-        class="mx-24rpx mb-8rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-      >
-        <view class="text-28rpx text-[#333] font-semibold">
-          {{ section.label }}合计
-        </view>
-        <view class="mt-12rpx text-26rpx text-[#666]">
-          公司：{{ formatYuan(section.corporateTotal) }}
-          <text class="mx-8rpx text-[#ddd]">|</text>
-          个人：{{ formatYuan(section.personalTotal) }}
-        </view>
-      </view>
-    </view>
-
-    <!-- 添加项目弹窗 -->
-    <wd-popup
-      v-model="addVisible"
-      position="bottom"
-      root-portal
-      closable
-      safe-area-inset-bottom
-      @close="addVisible = false"
-    >
-      <view class="p-32rpx">
-        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          添加{{ currentSection?.label }}项目
-        </view>
-        <wd-checkbox-group v-model="checkedTypes">
-          <view
-            v-for="option in currentSection?.options || []"
-            :key="option.value"
-            class="mb-16rpx"
-          >
-            <wd-checkbox :name="option.value" shape="square">
-              {{ option.label }}
-            </wd-checkbox>
-          </view>
-        </wd-checkbox-group>
-        <view class="mt-24rpx flex gap-16rpx">
-          <wd-button class="flex-1" variant="plain" @click="addCustomProject">
-            其他
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="confirmAddProjects">
-            确定
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -363,3 +188,178 @@ function validate() {
 
 defineExpose({ validate })
 </script>
+
+<template>
+  <view>
+    <view
+      v-for="section in projectSections"
+      :key="section.key"
+      class="mt-24rpx"
+    >
+      <view class="mb-16rpx flex items-center justify-between px-24rpx">
+        <view>
+          <text class="text-30rpx text-[#333] font-semibold">{{ section.label }}</text>
+          <text class="ml-16rpx text-24rpx text-[#999]">
+            {{ section.projects.length }} 项
+          </text>
+        </view>
+        <wd-button
+          v-if="!disabled"
+          size="small"
+          type="primary"
+          @click="openAddPopup(section.key)"
+        >
+          添加项目
+        </wd-button>
+      </view>
+
+      <view
+        v-if="!section.projects.length"
+        class="mx-24rpx rounded-12rpx bg-white py-60rpx text-center text-28rpx text-[#999] shadow-sm"
+      >
+        暂无{{ section.label }}项目
+      </view>
+
+      <view
+        v-for="(project, index) in section.projects"
+        :key="project.id || `${section.key}-${project.type}-${index}`"
+        class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+      >
+        <view class="flex items-start justify-between gap-16rpx border-b border-[#f0f0f0] px-24rpx py-20rpx">
+          <view class="min-w-0 flex-1">
+            <wd-input
+              v-if="isHrmInsuranceCustomProject(project.type) && !disabled"
+              v-model="project.name"
+              clearable
+              placeholder="请输入项目名称"
+              :maxlength="64"
+            />
+            <view v-else class="text-30rpx text-[#333] font-semibold">
+              {{ formatHrmInsuranceProjectName(project) }}
+            </view>
+          </view>
+          <wd-button
+            v-if="!disabled"
+            size="small"
+            type="danger"
+            variant="text"
+            @click="removeProject(project)"
+          >
+            删除
+          </wd-button>
+        </view>
+
+        <wd-cell-group border>
+          <wd-cell title="默认基数" title-width="200rpx">
+            <wd-input-number
+              v-model="project.baseAmount"
+              allow-null
+              :min="0"
+              :precision="2"
+              :disabled="disabled"
+            />
+          </wd-cell>
+          <template v-if="schemeType === HrmInsuranceSchemeType.PROPORTION">
+            <wd-cell title="公司比例(%)" title-width="200rpx">
+              <wd-input-number
+                v-model="project.corporateRate"
+                allow-null
+                :min="0"
+                :max="100"
+                :precision="2"
+                :disabled="disabled"
+              />
+            </wd-cell>
+            <wd-cell title="个人比例(%)" title-width="200rpx">
+              <wd-input-number
+                v-model="project.personalRate"
+                allow-null
+                :min="0"
+                :max="100"
+                :precision="2"
+                :disabled="disabled"
+              />
+            </wd-cell>
+            <wd-cell
+              title="公司金额"
+              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'corporate'))"
+            />
+            <wd-cell
+              title="个人金额"
+              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'personal'))"
+            />
+          </template>
+          <template v-else>
+            <wd-cell title="公司金额" title-width="200rpx">
+              <wd-input-number
+                v-model="project.corporateAmount"
+                allow-null
+                :min="0"
+                :precision="2"
+                :disabled="disabled"
+              />
+            </wd-cell>
+            <wd-cell title="个人金额" title-width="200rpx">
+              <wd-input-number
+                v-model="project.personalAmount"
+                allow-null
+                :min="0"
+                :precision="2"
+                :disabled="disabled"
+              />
+            </wd-cell>
+          </template>
+        </wd-cell-group>
+      </view>
+
+      <view
+        v-if="section.projects.length"
+        class="mx-24rpx mb-8rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+      >
+        <view class="text-28rpx text-[#333] font-semibold">
+          {{ section.label }}合计
+        </view>
+        <view class="mt-12rpx text-26rpx text-[#666]">
+          公司：{{ formatYuan(section.corporateTotal) }}
+          <text class="mx-8rpx text-[#ddd]">|</text>
+          个人：{{ formatYuan(section.personalTotal) }}
+        </view>
+      </view>
+    </view>
+
+    <!-- 添加项目弹窗 -->
+    <wd-popup
+      v-model="addVisible"
+      position="bottom"
+      root-portal
+      closable
+      safe-area-inset-bottom
+      @close="addVisible = false"
+    >
+      <view class="p-32rpx">
+        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+          添加{{ currentSection?.label }}项目
+        </view>
+        <wd-checkbox-group v-model="checkedTypes">
+          <view
+            v-for="option in currentSection?.options || []"
+            :key="option.value"
+            class="mb-16rpx"
+          >
+            <wd-checkbox :name="option.value" shape="square">
+              {{ option.label }}
+            </wd-checkbox>
+          </view>
+        </wd-checkbox-group>
+        <view class="mt-24rpx flex gap-16rpx">
+          <wd-button class="flex-1" variant="plain" @click="addCustomProject">
+            其他
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="confirmAddProjects">
+            确定
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

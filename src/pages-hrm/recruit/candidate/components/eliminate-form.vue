@@ -1,50 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
-    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="候选人" title-width="180rpx">
-            <text>{{ candidateLabel }}</text>
-          </wd-form-item>
-          <yd-form-picker
-            v-model="formData.eliminate"
-            label="常用淘汰原因"
-            label-width="180rpx"
-            :columns="reasonOptions"
-            label-key="label"
-            value-key="value"
-            placeholder="请选择或输入淘汰原因"
-            filterable
-          />
-          <wd-form-item title="淘汰原因" title-width="180rpx" prop="eliminate">
-            <wd-input v-model="formData.eliminate" clearable placeholder="请选择或输入淘汰原因" :maxlength="255" />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="255"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="danger" :loading="formLoading" @click="handleSubmit">
-          确认淘汰
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -128,3 +81,50 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
+    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="候选人" title-width="180rpx">
+            <text>{{ candidateLabel }}</text>
+          </wd-form-item>
+          <yd-form-picker
+            v-model="formData.eliminate"
+            label="常用淘汰原因"
+            label-width="180rpx"
+            :columns="reasonOptions"
+            label-key="label"
+            value-key="value"
+            placeholder="请选择或输入淘汰原因"
+            filterable
+          />
+          <wd-form-item title="淘汰原因" title-width="180rpx" prop="eliminate">
+            <wd-input v-model="formData.eliminate" clearable placeholder="请选择或输入淘汰原因" :maxlength="255" />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="255"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="danger" :loading="formLoading" @click="handleSubmit">
+          确认淘汰
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

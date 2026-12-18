@@ -1,3 +1,83 @@
+<script lang="ts" setup>
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
+import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
+
+import { parseId } from '@/utils/id'
+
+import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+import { getEmployee } from '@/api/hrm/employee'
+import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
+import { useAccess } from '@/hooks/useAccess'
+import { formatHrmDate } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import ChangeRecordList from '../components/change-record-list.vue'
+import { formatYuan } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const employee = ref<Partial<HrmEmployeeRespVO>>({}) // 员工档案
+const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({}) // 薪资档案
+const tabIndex = ref(0) // 当前页签
+const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>() // 调薪记录
+const tabs = [
+  { key: 'salary', title: '薪资档案' },
+  { key: 'records', title: '调薪记录' },
+] // tab 配置
+
+const activeTab = computed(() => tabs[tabIndex.value]?.key || 'salary')
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const [employeeData, salaryEmployeeData] = await Promise.all([
+    getEmployee(props.id),
+    getSalaryEmployeeInfo(props.id),
+  ])
+  employee.value = employeeData
+  salaryEmployee.value = salaryEmployeeData || {}
+}
+
+/** 打开定薪/调薪表单 */
+function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
+  if (!props.id) {
+    return
+  }
+  const query = [
+    `employeeId=${props.id}`,
+    record?.id ? `recordId=${record.id}` : '',
+  ].filter(Boolean).join('&')
+  uni.navigateTo({
+    url: `/pages-hrm/salary/employee-info/form/index?${query}`,
+  })
+}
+
+/** 初始化 */
+onShow(async () => {
+  await getDetail()
+  await changeRecordListRef.value?.getList()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -140,82 +220,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
-import type { HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
-import { onShow } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
-import { getEmployee } from '@/api/hrm/employee'
-import { getSalaryEmployeeInfo } from '@/api/hrm/salary/employee-info'
-import { useAccess } from '@/hooks/useAccess'
-import { formatHrmDate } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import ChangeRecordList from '../components/change-record-list.vue'
-import { formatYuan } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const employee = ref<Partial<HrmEmployeeRespVO>>({}) // 员工档案
-const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({}) // 薪资档案
-const tabIndex = ref(0) // 当前页签
-const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>() // 调薪记录
-const tabs = [
-  { key: 'salary', title: '薪资档案' },
-  { key: 'records', title: '调薪记录' },
-] // tab 配置
-
-const activeTab = computed(() => tabs[tabIndex.value]?.key || 'salary')
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const [employeeData, salaryEmployeeData] = await Promise.all([
-    getEmployee(props.id),
-    getSalaryEmployeeInfo(props.id),
-  ])
-  employee.value = employeeData
-  salaryEmployee.value = salaryEmployeeData || {}
-}
-
-/** 打开定薪/调薪表单 */
-function openSetSalary(record?: HrmSalaryChangeRecordRespVO) {
-  if (!props.id) {
-    return
-  }
-  const query = [
-    `employeeId=${props.id}`,
-    record?.id ? `recordId=${record.id}` : '',
-  ].filter(Boolean).join('&')
-  uni.navigateTo({
-    url: `/pages-hrm/salary/employee-info/form/index?${query}`,
-  })
-}
-
-/** 初始化 */
-onShow(async () => {
-  await getDetail()
-  await changeRecordListRef.value?.getList()
-})
-</script>

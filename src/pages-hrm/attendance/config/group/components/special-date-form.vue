@@ -1,53 +1,3 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    closable
-    safe-area-inset-bottom
-    @close="visible = false"
-  >
-    <view class="p-32rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <yd-form-picker
-            v-model="formData.type"
-            label="特殊日期类型"
-            label-width="200rpx"
-            prop="type"
-            :columns="typeColumns"
-            placeholder="请选择类型"
-          />
-          <wd-form-item
-            title="日期"
-            title-width="200rpx"
-            prop="date"
-            is-link
-            :value="formatDate(formData.date)"
-            placeholder="请选择日期"
-            @click="dateVisible = true"
-          />
-          <wd-datetime-picker
-            v-model:visible="dateVisible"
-            :model-value="formData.date ?? ''"
-            title="请选择日期"
-            type="date"
-            @update:model-value="formData.date = $event === '' ? undefined : $event"
-          />
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx">
-        <wd-button type="primary" block @click="handleConfirm">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmAttendanceGroupSaveReqVO } from '@/api/hrm/attendance/group'
@@ -105,3 +55,53 @@ function createDefaultSpecialDate(): NonNullable<HrmAttendanceGroupSaveReqVO['sp
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    closable
+    safe-area-inset-bottom
+    @close="visible = false"
+  >
+    <view class="p-32rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker
+            v-model="formData.type"
+            label="特殊日期类型"
+            label-width="200rpx"
+            prop="type"
+            :columns="typeColumns"
+            placeholder="请选择类型"
+          />
+          <wd-form-item
+            title="日期"
+            title-width="200rpx"
+            prop="date"
+            is-link
+            :value="formatDate(formData.date)"
+            placeholder="请选择日期"
+            @click="dateVisible = true"
+          />
+          <wd-datetime-picker
+            v-model:visible="dateVisible"
+            :model-value="formData.date ?? ''"
+            title="请选择日期"
+            type="date"
+            @update:model-value="formData.date = $event === '' ? undefined : $event"
+          />
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx">
+        <wd-button type="primary" block @click="handleConfirm">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

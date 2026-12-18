@@ -1,71 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
-    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ dialogTitle }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item v-if="formType === 'batch'" title="候选人数" title-width="180rpx">
-            <text>{{ candidateIds.length }} 人</text>
-          </wd-form-item>
-          <yd-form-picker
-            v-model="formData.type"
-            label="面试方式"
-            label-width="180rpx"
-            prop="type"
-            :dict-type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
-            placeholder="请选择面试方式"
-          />
-          <wd-form-item title="面试时间" title-width="180rpx" prop="interviewTime">
-            <wd-datetime-picker
-              :model-value="formData.interviewTime ?? ''"
-              type="datetime"
-              placeholder="请选择面试时间"
-              @update:model-value="formData.interviewTime = $event === '' ? undefined : $event"
-            />
-          </wd-form-item>
-          <EmployeeFormPicker
-            v-model="formData.interviewEmployeeId"
-            label="主面试官"
-            prop="interviewEmployeeId"
-            placeholder="请选择主面试官"
-            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-          />
-          <EmployeeFormPicker
-            v-model="formData.otherInterviewEmployeeIds"
-            type="checkbox"
-            label="其他面试官"
-            prop="otherInterviewEmployeeIds"
-            placeholder="请选择其他面试官"
-            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-          />
-          <wd-form-item title="面试地址" title-width="180rpx" prop="address">
-            <wd-input v-model="formData.address" clearable placeholder="请输入面试地址" :maxlength="255" />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="255"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmRecruitInterviewRespVO, HrmRecruitInterviewSaveReqVO } from '@/api/hrm/recruit/interview'
@@ -188,3 +120,71 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
+    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ dialogTitle }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item v-if="formType === 'batch'" title="候选人数" title-width="180rpx">
+            <text>{{ candidateIds.length }} 人</text>
+          </wd-form-item>
+          <yd-form-picker
+            v-model="formData.type"
+            label="面试方式"
+            label-width="180rpx"
+            prop="type"
+            :dict-type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
+            placeholder="请选择面试方式"
+          />
+          <wd-form-item title="面试时间" title-width="180rpx" prop="interviewTime">
+            <wd-datetime-picker
+              :model-value="formData.interviewTime ?? ''"
+              type="datetime"
+              placeholder="请选择面试时间"
+              @update:model-value="formData.interviewTime = $event === '' ? undefined : $event"
+            />
+          </wd-form-item>
+          <EmployeeFormPicker
+            v-model="formData.interviewEmployeeId"
+            label="主面试官"
+            prop="interviewEmployeeId"
+            placeholder="请选择主面试官"
+            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+          />
+          <EmployeeFormPicker
+            v-model="formData.otherInterviewEmployeeIds"
+            type="checkbox"
+            label="其他面试官"
+            prop="otherInterviewEmployeeIds"
+            placeholder="请选择其他面试官"
+            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+          />
+          <wd-form-item title="面试地址" title-width="180rpx" prop="address">
+            <wd-input v-model="formData.address" clearable placeholder="请输入面试地址" :maxlength="255" />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="255"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

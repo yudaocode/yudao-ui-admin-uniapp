@@ -1,3 +1,216 @@
+<script lang="ts" setup>
+import type { HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
+import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
+import dayjs from 'dayjs'
+import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { getPortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
+import {
+  cancelMyAttendanceLeave,
+  getMyAttendanceLeaveList,
+} from '@/api/hrm/portal/attendance/leave'
+import { useAccess } from '@/hooks/useAccess'
+import {
+  checkHrmPortalAccess,
+  formatHrmDays,
+  formatHrmYearMonth,
+  getAttendanceYearMonth,
+  getHrmAttendanceDayState,
+} from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+
+const accessible = ref(false) // 是否可访问
+const loading = ref(false) // 月度详情加载中
+const leaveLoading = ref(false) // 请假列表加载中
+const selectedMonth = ref(Date.now()) // 选中月份
+const monthVisible = ref(false) // 月份选择器显隐
+const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
+const leaveList = ref<HrmAttendanceLeaveRespVO[]>([]) // 请假申请列表
+const tabIndex = ref(0) // 当前 tab
+const dailyStatusFilter = ref('all') // 每日考勤状态筛选
+const maxMonth = dayjs().endOf('month').valueOf() // 禁止选择未来月
+const tabs = [
+  { key: 'summary', title: '月度概况' },
+  { key: 'daily', title: '每日明细' },
+  { key: 'leave', title: '我的请假' },
+] // tab 配置
+const dailyStatusOptions = [ // 每日状态筛选
+  { label: '全部', value: 'all' },
+  { label: '实际出勤', value: 'attendance' },
+  { label: '迟到', value: 'late' },
+  { label: '早退', value: 'early' },
+  { label: '旷工', value: 'absenteeism' },
+  { label: '缺卡', value: 'misscard' },
+] as const
+
+const activeTab = computed(() => tabs[tabIndex.value]?.key || 'summary')
+const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
+const monthText = computed(() => formatHrmYearMonth(yearMonth.value.year, yearMonth.value.month))
+const attendanceCycle = computed(() => {
+  const month = dayjs(selectedMonth.value)
+  return `${month.format('MM')}月01日 至 ${month.format('MM')}月${month.endOf('month').format('DD')}日`
+})
+const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => monthDetail.value?.summary || {})
+const summaryItems = computed(() => [
+  { label: '应出勤', value: summary.value.attendDays ?? 0, unit: '天' },
+  { label: '实出勤', value: formatHrmDays(summary.value.actualDays), unit: '天' },
+  { label: '迟到', value: summary.value.lateCount ?? 0, unit: '次' },
+  { label: '早退', value: summary.value.earlyCount ?? 0, unit: '次' },
+  { label: '缺卡', value: summary.value.misscardCount ?? 0, unit: '次' },
+  { label: '请假', value: formatHrmDays(summary.value.leaveDays), unit: '天' },
+])
+const filteredDailyDetails = computed(() =>
+  (monthDetail.value?.dailyDetails || []).filter(item => isDailyDetailVisible(item)),
+)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 判断每日考勤明细是否符合筛选条件 */
+function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
+  switch (dailyStatusFilter.value) {
+    case 'attendance':
+      return (item.clockList?.length || 0) > 0
+    case 'late':
+      return item.lateCount > 0
+    case 'early':
+      return item.earlyCount > 0
+    case 'absenteeism':
+      return item.absenteeism === true
+    case 'misscard':
+      return (item.misscardCount || 0) > 0
+    default:
+      return true
+  }
+}
+
+/** 获得每日明细边框样式 */
+function getDailyBorderClass(detail?: HrmAttendanceDailyDetailRespVO) {
+  const state = getHrmAttendanceDayState(detail)
+  if (state === 'normal') {
+    return 'border-l-6rpx border-l-[#52c41a]'
+  }
+  if (state === 'abnormal') {
+    return 'border-l-6rpx border-l-[#ff4d4f]'
+  }
+  return state === 'rest' ? 'border-l-6rpx border-l-[#d9d9d9]' : ''
+}
+
+/** 获得考勤结果样式 */
+function getAttendanceResultClass(result?: string) {
+  if (result === '正常') {
+    return 'bg-[#f6ffed] text-[#52c41a]'
+  }
+  if (result?.includes('旷工')) {
+    return 'bg-[#fff1f0] text-[#f5222d]'
+  }
+  if (result?.includes('缺卡') || result?.includes('迟到') || result?.includes('早退')) {
+    return 'bg-[#fff7e6] text-[#fa8c16]'
+  }
+  return 'bg-[#f5f5f5] text-[#666]'
+}
+
+/** 加载月度考勤详情 */
+async function loadMonthDetail() {
+  loading.value = true
+  try {
+    monthDetail.value = await getPortalAttendanceMonthDetail(yearMonth.value)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 加载请假申请列表 */
+async function loadLeaveList() {
+  leaveLoading.value = true
+  try {
+    leaveList.value = await getMyAttendanceLeaveList()
+  } finally {
+    leaveLoading.value = false
+  }
+}
+
+/** 刷新页面数据 */
+async function refreshAll() {
+  await Promise.all([loadMonthDetail(), loadLeaveList()])
+}
+
+/** 月份切换操作 */
+function handleMonthChange() {
+  dailyStatusFilter.value = 'all'
+  loadMonthDetail()
+}
+
+/** 打开请假申请表单 */
+function handleCreateLeave() {
+  uni.navigateTo({ url: '/pages-hrm/portal/attendance/leave/form/index' })
+}
+
+/** 查看审批进度 */
+function handleViewProcess(processInstanceId?: string) {
+  if (!processInstanceId) {
+    toast.show('暂无审批流程')
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-bpm/process-instance/detail/index?id=${processInstanceId}`,
+  })
+}
+
+/** 取消请假申请 */
+async function handleCancelLeave(id?: number) {
+  if (!id) {
+    return
+  }
+  let reason: string | undefined
+  try {
+    const result = await dialog.prompt({
+      title: '取消请假申请',
+      msg: '请输入取消原因',
+      inputProps: { maxlength: 200, placeholder: '请输入取消原因' },
+    })
+    reason = String(result.value || '').trim()
+  } catch {
+    return
+  }
+  if (!reason) {
+    toast.warning('请输入取消原因')
+    return
+  }
+  await cancelMyAttendanceLeave({ id, reason })
+  toast.success('请假申请已取消')
+  await refreshAll()
+}
+
+/** 初始化 / 返回刷新 */
+onShow(async () => {
+  accessible.value = await checkHrmPortalAccess()
+  if (!accessible.value) {
+    return
+  }
+  await refreshAll()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -237,216 +450,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
-import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
-import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
-import dayjs from 'dayjs'
-import { onShow } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getPortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
-import {
-  cancelMyAttendanceLeave,
-  getMyAttendanceLeaveList,
-} from '@/api/hrm/portal/attendance/leave'
-import { useAccess } from '@/hooks/useAccess'
-import {
-  checkHrmPortalAccess,
-  formatHrmDays,
-  formatHrmYearMonth,
-  getAttendanceYearMonth,
-  getHrmAttendanceDayState,
-} from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { BpmProcessInstanceStatus, DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { formatYuan } from '@/utils/number'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-
-const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 月度详情加载中
-const leaveLoading = ref(false) // 请假列表加载中
-const selectedMonth = ref(Date.now()) // 选中月份
-const monthVisible = ref(false) // 月份选择器显隐
-const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
-const leaveList = ref<HrmAttendanceLeaveRespVO[]>([]) // 请假申请列表
-const tabIndex = ref(0) // 当前 tab
-const dailyStatusFilter = ref('all') // 每日考勤状态筛选
-const maxMonth = dayjs().endOf('month').valueOf() // 禁止选择未来月
-const tabs = [
-  { key: 'summary', title: '月度概况' },
-  { key: 'daily', title: '每日明细' },
-  { key: 'leave', title: '我的请假' },
-] // tab 配置
-const dailyStatusOptions = [ // 每日状态筛选
-  { label: '全部', value: 'all' },
-  { label: '实际出勤', value: 'attendance' },
-  { label: '迟到', value: 'late' },
-  { label: '早退', value: 'early' },
-  { label: '旷工', value: 'absenteeism' },
-  { label: '缺卡', value: 'misscard' },
-] as const
-
-const activeTab = computed(() => tabs[tabIndex.value]?.key || 'summary')
-const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
-const monthText = computed(() => formatHrmYearMonth(yearMonth.value.year, yearMonth.value.month))
-const attendanceCycle = computed(() => {
-  const month = dayjs(selectedMonth.value)
-  return `${month.format('MM')}月01日 至 ${month.format('MM')}月${month.endOf('month').format('DD')}日`
-})
-const summary = computed<Partial<HrmAttendanceMonthRecordRespVO>>(() => monthDetail.value?.summary || {})
-const summaryItems = computed(() => [
-  { label: '应出勤', value: summary.value.attendDays ?? 0, unit: '天' },
-  { label: '实出勤', value: formatHrmDays(summary.value.actualDays), unit: '天' },
-  { label: '迟到', value: summary.value.lateCount ?? 0, unit: '次' },
-  { label: '早退', value: summary.value.earlyCount ?? 0, unit: '次' },
-  { label: '缺卡', value: summary.value.misscardCount ?? 0, unit: '次' },
-  { label: '请假', value: formatHrmDays(summary.value.leaveDays), unit: '天' },
-])
-const filteredDailyDetails = computed(() =>
-  (monthDetail.value?.dailyDetails || []).filter(item => isDailyDetailVisible(item)),
-)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 判断每日考勤明细是否符合筛选条件 */
-function isDailyDetailVisible(item: HrmAttendanceDailyDetailRespVO) {
-  switch (dailyStatusFilter.value) {
-    case 'attendance':
-      return (item.clockList?.length || 0) > 0
-    case 'late':
-      return item.lateCount > 0
-    case 'early':
-      return item.earlyCount > 0
-    case 'absenteeism':
-      return item.absenteeism === true
-    case 'misscard':
-      return (item.misscardCount || 0) > 0
-    default:
-      return true
-  }
-}
-
-/** 获得每日明细边框样式 */
-function getDailyBorderClass(detail?: HrmAttendanceDailyDetailRespVO) {
-  const state = getHrmAttendanceDayState(detail)
-  if (state === 'normal') {
-    return 'border-l-6rpx border-l-[#52c41a]'
-  }
-  if (state === 'abnormal') {
-    return 'border-l-6rpx border-l-[#ff4d4f]'
-  }
-  return state === 'rest' ? 'border-l-6rpx border-l-[#d9d9d9]' : ''
-}
-
-/** 获得考勤结果样式 */
-function getAttendanceResultClass(result?: string) {
-  if (result === '正常') {
-    return 'bg-[#f6ffed] text-[#52c41a]'
-  }
-  if (result?.includes('旷工')) {
-    return 'bg-[#fff1f0] text-[#f5222d]'
-  }
-  if (result?.includes('缺卡') || result?.includes('迟到') || result?.includes('早退')) {
-    return 'bg-[#fff7e6] text-[#fa8c16]'
-  }
-  return 'bg-[#f5f5f5] text-[#666]'
-}
-
-/** 加载月度考勤详情 */
-async function loadMonthDetail() {
-  loading.value = true
-  try {
-    monthDetail.value = await getPortalAttendanceMonthDetail(yearMonth.value)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 加载请假申请列表 */
-async function loadLeaveList() {
-  leaveLoading.value = true
-  try {
-    leaveList.value = await getMyAttendanceLeaveList()
-  } finally {
-    leaveLoading.value = false
-  }
-}
-
-/** 刷新页面数据 */
-async function refreshAll() {
-  await Promise.all([loadMonthDetail(), loadLeaveList()])
-}
-
-/** 月份切换操作 */
-function handleMonthChange() {
-  dailyStatusFilter.value = 'all'
-  loadMonthDetail()
-}
-
-/** 打开请假申请表单 */
-function handleCreateLeave() {
-  uni.navigateTo({ url: '/pages-hrm/portal/attendance/leave/form/index' })
-}
-
-/** 查看审批进度 */
-function handleViewProcess(processInstanceId?: string) {
-  if (!processInstanceId) {
-    toast.show('暂无审批流程')
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-bpm/processInstance/detail/index?id=${processInstanceId}`,
-  })
-}
-
-/** 取消请假申请 */
-async function handleCancelLeave(id?: number) {
-  if (!id) {
-    return
-  }
-  let reason: string | undefined
-  try {
-    const result = await dialog.prompt({
-      title: '取消请假申请',
-      msg: '请输入取消原因',
-      inputProps: { maxlength: 200, placeholder: '请输入取消原因' },
-    })
-    reason = String(result.value || '').trim()
-  } catch {
-    return
-  }
-  if (!reason) {
-    toast.warning('请输入取消原因')
-    return
-  }
-  await cancelMyAttendanceLeave({ id, reason })
-  toast.success('请假申请已取消')
-  await refreshAll()
-}
-
-/** 初始化 / 返回刷新 */
-onShow(async () => {
-  accessible.value = await checkHrmPortalAccess()
-  if (!accessible.value) {
-    return
-  }
-  await refreshAll()
-})
-</script>

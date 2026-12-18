@@ -1,3 +1,253 @@
+<script lang="ts" setup>
+import type {
+  HrmPerformanceProcessRecordRespVO,
+  PortalPerformanceAssessment,
+} from '@/api/hrm/portal/performance/assessment'
+
+import { parseId } from '@/utils/id'
+
+import { onShow } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+import {
+  confirmPortalPerformanceAssessmentResult,
+  getPortalPerformanceAssessment,
+  getPortalPerformanceAssessmentProcessRecordList,
+} from '@/api/hrm/portal/performance/assessment'
+import { useAccess } from '@/hooks/useAccess'
+import { checkHrmPortalAccess, formatHrmDate, isCompletionRateQuota } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import {
+  DICT_TYPE,
+  HrmPerformanceAppealStatus,
+  HrmPerformanceConfirmationResult,
+  HrmPerformanceStageType,
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { formatDecimal } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | string
+  stageId?: number | string
+  actionable?: string | boolean
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const accessible = ref(false) // 是否可访问
+const loading = ref(false)
+const tabIndex = ref(0) // 当前页签
+const detailData = ref<PortalPerformanceAssessment>({}) // 考核详情
+const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
+const canAction = computed(() => {
+  const actionable = props.actionable === true || props.actionable === '1' || props.actionable === 'true'
+  return actionable && hasAccessByCodes(['hrm:portal:performance:action'])
+}) // 可处理绩效任务（待处理入口）
+
+const targetConfirmResultText = computed(() => {
+  if (detailData.value.targetConfirmationResult === HrmPerformanceConfirmationResult.PASS) {
+    return '已通过'
+  }
+  if (detailData.value.targetConfirmationResult === HrmPerformanceConfirmationResult.REJECT) {
+    return '已退回'
+  }
+  return ''
+})
+
+const handleStageId = computed(() => {
+  return props.stageId
+    ? parseId(props.stageId) as number
+    : (detailData.value.currentStage?.id || detailData.value.currentReviewStage?.id)
+}) // 当前处理阶段编号
+
+const canFillQuota = computed(() => {
+  return canAction.value
+    && detailData.value.stageType === HrmPerformanceStageType.FILL_QUOTA
+    && !!detailData.value.id
+}) // 可制定指标
+
+const canTargetConfirm = computed(() => {
+  return canAction.value
+    && (detailData.value.canConfirmTarget
+      || detailData.value.currentStage?.canHandle
+      || detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM)
+    && !!detailData.value.id
+    && !!handleStageId.value
+    && detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM
+}) // 可确认目标
+
+const canReview = computed(() => {
+  const reviewStage = detailData.value.currentReviewStage
+  return canAction.value
+    && !!detailData.value.id
+    && !!reviewStage?.id
+    && (reviewStage.canScore
+      || detailData.value.stageType === HrmPerformanceStageType.OTHER_SCORE
+      || detailData.value.stageType === HrmPerformanceStageType.SELF_SCORE)
+    && (detailData.value.stageType === HrmPerformanceStageType.OTHER_SCORE
+      || detailData.value.stageType === HrmPerformanceStageType.SELF_SCORE)
+}) // 可评分
+
+const canResultAudit = computed(() => {
+  return canAction.value
+    && detailData.value.stageType === HrmPerformanceStageType.RESULT_AUDIT
+    && !!detailData.value.id
+    && !!handleStageId.value
+    && (detailData.value.currentStage?.canHandle !== false)
+}) // 可审核结果
+
+const canConfirmResult = computed(() => {
+  return canAction.value
+    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
+    && !!detailData.value.id
+}) // 可确认结果
+
+const canAppeal = computed(() => {
+  return canAction.value
+    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
+    && detailData.value.appealStatus !== HrmPerformanceAppealStatus.PENDING
+    && !!detailData.value.id
+}) // 可提交申诉
+
+const canAppealHandle = computed(() => {
+  return canAction.value
+    && detailData.value.stageType === HrmPerformanceStageType.APPEAL_CONFIRM
+    && !!detailData.value.id
+    && !!handleStageId.value
+    && (detailData.value.currentStage?.canHandle !== false)
+}) // 可处理申诉
+
+const showFooter = computed(() => {
+  return canFillQuota.value
+    || canTargetConfirm.value
+    || canReview.value
+    || canResultAudit.value
+    || canConfirmResult.value
+    || canAppeal.value
+    || canAppealHandle.value
+}) // 是否展示底部操作
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  loading.value = true
+  try {
+    const stageId = props.stageId ? parseId(props.stageId) : undefined
+    const [assessmentData, records] = await Promise.all([
+      getPortalPerformanceAssessment(props.id as number, stageId),
+      getPortalPerformanceAssessmentProcessRecordList(props.id as number, stageId),
+    ])
+    detailData.value = assessmentData
+    recordList.value = records
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 制定指标 */
+function handleQuota() {
+  if (!detailData.value.id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/quota/index?id=${detailData.value.id}` })
+}
+
+/** 确认绩效结果 */
+async function handleConfirmResult() {
+  if (!detailData.value.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认当前绩效结果？确认后将进入后续流程。',
+    })
+    await confirmPortalPerformanceAssessmentResult({
+      assessmentId: detailData.value.id,
+      pass: 1,
+      comment: '结果确认',
+    })
+    toast.success('绩效结果已确认')
+    await getDetail()
+  } catch {}
+}
+
+/** 提交申诉 */
+function handleAppeal() {
+  if (!detailData.value.id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/appeal/index?id=${detailData.value.id}` })
+}
+
+/** 目标确认 */
+function handleTargetConfirm() {
+  if (!detailData.value.id || !handleStageId.value) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/portal/performance/assessment/target-confirm/index?id=${detailData.value.id}&stageId=${handleStageId.value}`,
+  })
+}
+
+/** 去评分 */
+function handleReview() {
+  const stageId = detailData.value.currentReviewStage?.id || handleStageId.value
+  if (!detailData.value.id || !stageId) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/portal/performance/assessment/review/index?id=${detailData.value.id}&stageId=${stageId}`,
+  })
+}
+
+/** 结果审核 */
+function handleResultAudit() {
+  if (!detailData.value.id || !handleStageId.value) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detailData.value.id}&stageId=${handleStageId.value}&mode=result-audit`,
+  })
+}
+
+/** 申诉处理 */
+function handleAppealHandle() {
+  if (!detailData.value.id || !handleStageId.value) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detailData.value.id}&stageId=${handleStageId.value}&mode=appeal`,
+  })
+}
+
+/** 初始化 / 返回刷新 */
+onShow(async () => {
+  accessible.value = await checkHrmPortalAccess()
+  if (!accessible.value) {
+    return
+  }
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
@@ -240,252 +490,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type {
-  HrmPerformanceProcessRecordRespVO,
-  PortalPerformanceAssessment,
-} from '@/api/hrm/portal/performance/assessment'
-import { onShow } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import {
-  confirmPortalPerformanceAssessmentResult,
-  getPortalPerformanceAssessment,
-  getPortalPerformanceAssessmentProcessRecordList,
-} from '@/api/hrm/portal/performance/assessment'
-import { useAccess } from '@/hooks/useAccess'
-import { checkHrmPortalAccess, formatHrmDate, isCompletionRateQuota } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import {
-  DICT_TYPE,
-  HrmPerformanceAppealStatus,
-  HrmPerformanceConfirmationResult,
-  HrmPerformanceStageType,
-} from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { formatDecimal } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | string
-  stageId?: number | string
-  actionable?: string | boolean
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const accessible = ref(false) // 是否可访问
-const loading = ref(false)
-const tabIndex = ref(0) // 当前页签
-const detailData = ref<PortalPerformanceAssessment>({}) // 考核详情
-const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
-const canAction = computed(() => {
-  const actionable = props.actionable === true || props.actionable === '1' || props.actionable === 'true'
-  return actionable && hasAccessByCodes(['hrm:portal:performance:action'])
-}) // 可处理绩效任务（待处理入口）
-
-const targetConfirmResultText = computed(() => {
-  if (detailData.value.targetConfirmationResult === HrmPerformanceConfirmationResult.PASS) {
-    return '已通过'
-  }
-  if (detailData.value.targetConfirmationResult === HrmPerformanceConfirmationResult.REJECT) {
-    return '已退回'
-  }
-  return ''
-})
-
-const handleStageId = computed(() => {
-  return props.stageId
-    ? parseId(props.stageId) as number
-    : (detailData.value.currentStage?.id || detailData.value.currentReviewStage?.id)
-}) // 当前处理阶段编号
-
-const canFillQuota = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.FILL_QUOTA
-    && !!detailData.value.id
-}) // 可制定指标
-
-const canTargetConfirm = computed(() => {
-  return canAction.value
-    && (detailData.value.canConfirmTarget
-      || detailData.value.currentStage?.canHandle
-      || detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM)
-    && !!detailData.value.id
-    && !!handleStageId.value
-    && detailData.value.stageType === HrmPerformanceStageType.TARGET_CONFIRM
-}) // 可确认目标
-
-const canReview = computed(() => {
-  const reviewStage = detailData.value.currentReviewStage
-  return canAction.value
-    && !!detailData.value.id
-    && !!reviewStage?.id
-    && (reviewStage.canScore
-      || detailData.value.stageType === HrmPerformanceStageType.OTHER_SCORE
-      || detailData.value.stageType === HrmPerformanceStageType.SELF_SCORE)
-    && (detailData.value.stageType === HrmPerformanceStageType.OTHER_SCORE
-      || detailData.value.stageType === HrmPerformanceStageType.SELF_SCORE)
-}) // 可评分
-
-const canResultAudit = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.RESULT_AUDIT
-    && !!detailData.value.id
-    && !!handleStageId.value
-    && (detailData.value.currentStage?.canHandle !== false)
-}) // 可审核结果
-
-const canConfirmResult = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
-    && !!detailData.value.id
-}) // 可确认结果
-
-const canAppeal = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.RESULT_CONFIRM
-    && detailData.value.appealStatus !== HrmPerformanceAppealStatus.PENDING
-    && !!detailData.value.id
-}) // 可提交申诉
-
-const canAppealHandle = computed(() => {
-  return canAction.value
-    && detailData.value.stageType === HrmPerformanceStageType.APPEAL_CONFIRM
-    && !!detailData.value.id
-    && !!handleStageId.value
-    && (detailData.value.currentStage?.canHandle !== false)
-}) // 可处理申诉
-
-const showFooter = computed(() => {
-  return canFillQuota.value
-    || canTargetConfirm.value
-    || canReview.value
-    || canResultAudit.value
-    || canConfirmResult.value
-    || canAppeal.value
-    || canAppealHandle.value
-}) // 是否展示底部操作
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  loading.value = true
-  try {
-    const stageId = props.stageId ? parseId(props.stageId) : undefined
-    const [assessmentData, records] = await Promise.all([
-      getPortalPerformanceAssessment(props.id as number, stageId),
-      getPortalPerformanceAssessmentProcessRecordList(props.id as number, stageId),
-    ])
-    detailData.value = assessmentData
-    recordList.value = records
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 制定指标 */
-function handleQuota() {
-  if (!detailData.value.id) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/quota/index?id=${detailData.value.id}` })
-}
-
-/** 确认绩效结果 */
-async function handleConfirmResult() {
-  if (!detailData.value.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认当前绩效结果？确认后将进入后续流程。',
-    })
-    await confirmPortalPerformanceAssessmentResult({
-      assessmentId: detailData.value.id,
-      pass: 1,
-      comment: '结果确认',
-    })
-    toast.success('绩效结果已确认')
-    await getDetail()
-  } catch {}
-}
-
-/** 提交申诉 */
-function handleAppeal() {
-  if (!detailData.value.id) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-hrm/portal/performance/assessment/appeal/index?id=${detailData.value.id}` })
-}
-
-/** 目标确认 */
-function handleTargetConfirm() {
-  if (!detailData.value.id || !handleStageId.value) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/target-confirm/index?id=${detailData.value.id}&stageId=${handleStageId.value}`,
-  })
-}
-
-/** 去评分 */
-function handleReview() {
-  const stageId = detailData.value.currentReviewStage?.id || handleStageId.value
-  if (!detailData.value.id || !stageId) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/review/index?id=${detailData.value.id}&stageId=${stageId}`,
-  })
-}
-
-/** 结果审核 */
-function handleResultAudit() {
-  if (!detailData.value.id || !handleStageId.value) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detailData.value.id}&stageId=${handleStageId.value}&mode=result-audit`,
-  })
-}
-
-/** 申诉处理 */
-function handleAppealHandle() {
-  if (!detailData.value.id || !handleStageId.value) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/portal/performance/assessment/handle/index?id=${detailData.value.id}&stageId=${handleStageId.value}&mode=appeal`,
-  })
-}
-
-/** 初始化 / 返回刷新 */
-onShow(async () => {
-  accessible.value = await checkHrmPortalAccess()
-  if (!accessible.value) {
-    return
-  }
-  await getDetail()
-})
-</script>

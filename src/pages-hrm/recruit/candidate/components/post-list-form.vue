@@ -1,29 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
-    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        修改应聘职位
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="候选人数" title-width="180rpx">
-            <text>{{ candidateIds.length }} 人</text>
-          </wd-form-item>
-          <PostFormPicker v-model="formData.postId" prop="postId" :clearable="false" />
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -84,3 +58,29 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
+    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        修改应聘职位
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="候选人数" title-width="180rpx">
+            <text>{{ candidateIds.length }} 人</text>
+          </wd-form-item>
+          <PostFormPicker v-model="formData.postId" prop="postId" :clearable="false" />
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

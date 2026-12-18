@@ -1,52 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="节假日详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view class="pb-160rpx">
-      <wd-cell-group border>
-        <wd-cell title="编号" :value="detailData.id" />
-        <wd-cell title="日期" :value="formatDate(detailData.date)" />
-        <wd-cell title="日期类型">
-          <dict-tag
-            :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
-            :value="detailData.type"
-          />
-        </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['hrm:attendance:holiday:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['hrm:attendance:holiday:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 import { onUnload } from '@dcloudio/uni-app'
@@ -138,3 +89,52 @@ onUnload(() => {
   uni.$off('hrm:attendance:holiday:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="节假日详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view class="pb-160rpx">
+      <wd-cell-group border>
+        <wd-cell title="编号" :value="detailData.id" />
+        <wd-cell title="日期" :value="formatDate(detailData.date)" />
+        <wd-cell title="日期类型">
+          <dict-tag
+            :type="DICT_TYPE.HRM_ATTENDANCE_HOLIDAY_TYPE"
+            :value="detailData.type"
+          />
+        </wd-cell>
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['hrm:attendance:holiday:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['hrm:attendance:holiday:delete'])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

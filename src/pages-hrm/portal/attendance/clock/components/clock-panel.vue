@@ -1,233 +1,3 @@
-<template>
-  <scroll-view class="min-h-0 flex-1" scroll-y>
-    <view class="pb-40rpx">
-      <!-- 个人信息 -->
-      <view
-        v-if="employee"
-        class="mx-24rpx mt-24rpx flex items-center gap-20rpx rounded-16rpx bg-white p-24rpx shadow-sm"
-      >
-        <view
-          class="h-88rpx w-88rpx shrink-0 overflow-hidden rounded-full bg-[#f0f2f5]"
-        >
-          <wd-img
-            v-if="employee.avatar"
-            :src="employee.avatar"
-            width="88rpx"
-            height="88rpx"
-            radius="50%"
-            mode="aspectFill"
-          />
-          <view
-            v-else
-            class="h-full w-full flex items-center justify-center text-32rpx text-[#1677ff] font-semibold"
-          >
-            {{ (employee.name || "?").slice(0, 1) }}
-          </view>
-        </view>
-        <view class="min-w-0 flex-1">
-          <view class="truncate text-30rpx text-[#333] font-semibold">
-            {{ employee.name }}
-          </view>
-          <view class="mt-8rpx truncate text-24rpx text-[#999]">
-            {{ employee.deptName || "未设置部门" }} ·
-            {{ employee.postName || "未设置岗位" }}
-          </view>
-        </view>
-      </view>
-
-      <!-- 考勤组与班次 -->
-      <view
-        class="mx-24rpx mt-20rpx rounded-16rpx bg-white px-24rpx py-20rpx shadow-sm"
-      >
-        <view class="flex items-center justify-between gap-16rpx">
-          <text class="text-26rpx text-[#999]"> 考勤组 </text>
-          <text
-            class="min-w-0 flex-1 truncate text-right text-28rpx text-[#333]"
-          >
-            {{ clockDetail?.groupName }}
-          </text>
-        </view>
-        <view class="flex items-center justify-between gap-16rpx">
-          <text class="mt-16rpx text-26rpx text-[#999]"> 今日班次 </text>
-          <text
-            class="mt-16rpx min-w-0 flex-1 text-right text-28rpx text-[#333]"
-          >
-            {{ clockDetail?.shiftTitle || (clockDetail?.restDay ? "休息" : "") }}
-          </text>
-        </view>
-      </view>
-
-      <!-- WiFi / 定位要求 -->
-      <view
-        class="mx-24rpx mt-20rpx rounded-16rpx bg-white px-24rpx py-20rpx shadow-sm"
-      >
-        <view class="flex items-start gap-12rpx">
-          <wd-icon name="wifi" size="32rpx" color="#1677ff" />
-          <view class="min-w-0 flex-1">
-            <template v-if="clockDetail?.openWifiCard">
-              <view class="text-28rpx text-[#333]">
-                {{ attendanceWifiText }}
-              </view>
-              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
-                <template v-if="wifiLoading">
-                  正在读取当前 WiFi…
-                </template>
-                <template v-else-if="wifiState === 'ready' && wifiMatched">
-                  {{ wifiText }}，已符合考勤要求
-                </template>
-                <template v-else-if="wifiState === 'ready'">
-                  {{ wifiText }}，请切换至考勤 WiFi
-                </template>
-                <template v-else>
-                  {{ wifiText }}
-                </template>
-              </view>
-            </template>
-            <template v-else>
-              <view class="text-28rpx text-[#333]">
-                未启用 WiFi 打卡
-              </view>
-              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
-                当前考勤组未要求连接指定 WiFi
-              </view>
-            </template>
-          </view>
-          <wd-button
-            v-if="clockDetail?.openWifiCard"
-            size="small"
-            type="primary"
-            variant="plain"
-            :loading="wifiLoading"
-            @click="refreshWifi"
-          >
-            刷新
-          </wd-button>
-        </view>
-        <view class="mt-16rpx flex items-start gap-12rpx">
-          <wd-icon name="location" size="32rpx" color="#1677ff" />
-          <view class="min-w-0 flex-1">
-            <template v-if="clockDetail?.openPointCard">
-              <view class="text-28rpx text-[#333]">
-                {{ clockDetail.points?.[0]?.name ? `考勤地点：${clockDetail.points[0].name}` : "已启用定位打卡" }}
-              </view>
-              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
-                {{ attendanceLocationText }}
-              </view>
-            </template>
-            <template v-else>
-              <view class="text-28rpx text-[#333]">
-                未启用定位打卡
-              </view>
-              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
-                当前考勤组未要求获取位置
-              </view>
-            </template>
-          </view>
-          <wd-button
-            v-if="clockDetail?.openPointCard"
-            size="small"
-            type="primary"
-            variant="plain"
-            :loading="locating"
-            @click="refreshLocation"
-          >
-            刷新
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 打卡按钮 -->
-      <view class="mt-48rpx flex flex-col items-center">
-        <view
-          class="clock-btn h-280rpx w-280rpx flex flex-col items-center justify-center rounded-full text-white"
-          :class="[clockButtonClass, clockLoading ? 'opacity-75' : '']"
-          @click="handleClock"
-        >
-          <text class="text-40rpx font-semibold">{{ clockButtonText }}</text>
-          <text class="mt-12rpx text-48rpx font-semibold tracking-wide">{{ currentTimeText }}</text>
-        </view>
-        <view
-          class="mt-24rpx px-48rpx text-center text-24rpx text-[#999] leading-36rpx"
-        >
-          <template v-if="clockDetail?.openPointCard">
-            {{ attendanceLocationText }}
-          </template>
-          <template v-else-if="clockDetail?.openWifiCard">
-            {{ wifiText }}
-          </template>
-          <template v-else>
-            当前考勤组无需定位或 WiFi
-          </template>
-        </view>
-      </view>
-
-      <!-- 当日打卡详情 -->
-      <view class="mx-24rpx mt-48rpx rounded-16rpx bg-white p-24rpx shadow-sm">
-        <view class="mb-20rpx text-30rpx text-[#333] font-semibold">
-          打卡详情
-        </view>
-        <view
-          v-if="!clockDetail?.timeline?.length"
-          class="py-40rpx text-center text-26rpx text-[#999]"
-        >
-          {{ clockDetail?.restDay ? "今日休息，无需打卡" : "暂无打卡安排" }}
-        </view>
-        <view
-          v-for="(item, index) in clockDetail?.timeline || []"
-          :key="`${item.type}-${item.attendanceTime}`"
-          class="relative flex gap-20rpx pb-28rpx"
-          :class="
-            index === (clockDetail?.timeline?.length || 0) - 1 ? 'pb-0' : ''
-          "
-        >
-          <view class="flex flex-col items-center">
-            <view
-              class="mt-8rpx h-16rpx w-16rpx rounded-full"
-              :class="
-                item.missCard
-                  ? 'bg-[#ff4d4f]'
-                  : item.clockTime
-                    ? 'bg-[#52c41a]'
-                    : 'bg-[#d9d9d9]'
-              "
-            />
-            <view
-              v-if="index < (clockDetail?.timeline?.length || 0) - 1"
-              class="mt-8rpx w-2rpx flex-1 bg-[#f0f0f0]"
-            />
-          </view>
-          <view class="min-w-0 flex-1">
-            <view class="flex items-center justify-between gap-16rpx">
-              <text class="text-28rpx text-[#333] font-medium">
-                {{ item.type === HrmAttendanceClockType.OFF_DUTY ? "下班打卡" : "上班打卡" }}
-              </text>
-              <text
-                class="text-26rpx"
-                :class="item.missCard ? 'text-[#ff4d4f]' : 'text-[#333]'"
-              >
-                {{ item.missCard ? "缺卡" : formatDate(item.clockTime, "HH:mm:ss") || "--:--" }}
-              </text>
-            </view>
-            <view class="mt-8rpx text-24rpx text-[#999]">
-              应打 {{ formatDate(item.attendanceTime, "HH:mm") || "--:--" }}
-              <text
-                v-if="item.status != null && !item.missCard"
-                class="ml-12rpx"
-              >
-                ·
-                {{ getDictLabel(DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS, item.status) }}
-              </text>
-            </view>
-            <view v-if="item.address" class="mt-6rpx text-24rpx text-[#999]">
-              {{ item.address }}
-            </view>
-          </view>
-        </view>
-      </view>
-    </view>
-  </scroll-view>
-</template>
-
 <script lang="ts" setup>
 import type {
   HrmPortalAttendanceClockCreateReqVO,
@@ -558,6 +328,236 @@ onUnmounted(() => {
   stopWifi()
 })
 </script>
+
+<template>
+  <scroll-view class="min-h-0 flex-1" scroll-y>
+    <view class="pb-40rpx">
+      <!-- 个人信息 -->
+      <view
+        v-if="employee"
+        class="mx-24rpx mt-24rpx flex items-center gap-20rpx rounded-16rpx bg-white p-24rpx shadow-sm"
+      >
+        <view
+          class="h-88rpx w-88rpx shrink-0 overflow-hidden rounded-full bg-[#f0f2f5]"
+        >
+          <wd-img
+            v-if="employee.avatar"
+            :src="employee.avatar"
+            width="88rpx"
+            height="88rpx"
+            radius="50%"
+            mode="aspectFill"
+          />
+          <view
+            v-else
+            class="h-full w-full flex items-center justify-center text-32rpx text-[#1677ff] font-semibold"
+          >
+            {{ (employee.name || "?").slice(0, 1) }}
+          </view>
+        </view>
+        <view class="min-w-0 flex-1">
+          <view class="truncate text-30rpx text-[#333] font-semibold">
+            {{ employee.name }}
+          </view>
+          <view class="mt-8rpx truncate text-24rpx text-[#999]">
+            {{ employee.deptName || "未设置部门" }} ·
+            {{ employee.postName || "未设置岗位" }}
+          </view>
+        </view>
+      </view>
+
+      <!-- 考勤组与班次 -->
+      <view
+        class="mx-24rpx mt-20rpx rounded-16rpx bg-white px-24rpx py-20rpx shadow-sm"
+      >
+        <view class="flex items-center justify-between gap-16rpx">
+          <text class="text-26rpx text-[#999]"> 考勤组 </text>
+          <text
+            class="min-w-0 flex-1 truncate text-right text-28rpx text-[#333]"
+          >
+            {{ clockDetail?.groupName }}
+          </text>
+        </view>
+        <view class="flex items-center justify-between gap-16rpx">
+          <text class="mt-16rpx text-26rpx text-[#999]"> 今日班次 </text>
+          <text
+            class="mt-16rpx min-w-0 flex-1 text-right text-28rpx text-[#333]"
+          >
+            {{ clockDetail?.shiftTitle || (clockDetail?.restDay ? "休息" : "") }}
+          </text>
+        </view>
+      </view>
+
+      <!-- WiFi / 定位要求 -->
+      <view
+        class="mx-24rpx mt-20rpx rounded-16rpx bg-white px-24rpx py-20rpx shadow-sm"
+      >
+        <view class="flex items-start gap-12rpx">
+          <wd-icon name="wifi" size="32rpx" color="#1677ff" />
+          <view class="min-w-0 flex-1">
+            <template v-if="clockDetail?.openWifiCard">
+              <view class="text-28rpx text-[#333]">
+                {{ attendanceWifiText }}
+              </view>
+              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
+                <template v-if="wifiLoading">
+                  正在读取当前 WiFi…
+                </template>
+                <template v-else-if="wifiState === 'ready' && wifiMatched">
+                  {{ wifiText }}，已符合考勤要求
+                </template>
+                <template v-else-if="wifiState === 'ready'">
+                  {{ wifiText }}，请切换至考勤 WiFi
+                </template>
+                <template v-else>
+                  {{ wifiText }}
+                </template>
+              </view>
+            </template>
+            <template v-else>
+              <view class="text-28rpx text-[#333]">
+                未启用 WiFi 打卡
+              </view>
+              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
+                当前考勤组未要求连接指定 WiFi
+              </view>
+            </template>
+          </view>
+          <wd-button
+            v-if="clockDetail?.openWifiCard"
+            size="small"
+            type="primary"
+            variant="plain"
+            :loading="wifiLoading"
+            @click="refreshWifi"
+          >
+            刷新
+          </wd-button>
+        </view>
+        <view class="mt-16rpx flex items-start gap-12rpx">
+          <wd-icon name="location" size="32rpx" color="#1677ff" />
+          <view class="min-w-0 flex-1">
+            <template v-if="clockDetail?.openPointCard">
+              <view class="text-28rpx text-[#333]">
+                {{ clockDetail.points?.[0]?.name ? `考勤地点：${clockDetail.points[0].name}` : "已启用定位打卡" }}
+              </view>
+              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
+                {{ attendanceLocationText }}
+              </view>
+            </template>
+            <template v-else>
+              <view class="text-28rpx text-[#333]">
+                未启用定位打卡
+              </view>
+              <view class="mt-8rpx text-24rpx text-[#999] leading-36rpx">
+                当前考勤组未要求获取位置
+              </view>
+            </template>
+          </view>
+          <wd-button
+            v-if="clockDetail?.openPointCard"
+            size="small"
+            type="primary"
+            variant="plain"
+            :loading="locating"
+            @click="refreshLocation"
+          >
+            刷新
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 打卡按钮 -->
+      <view class="mt-48rpx flex flex-col items-center">
+        <view
+          class="clock-btn h-280rpx w-280rpx flex flex-col items-center justify-center rounded-full text-white"
+          :class="[clockButtonClass, clockLoading ? 'opacity-75' : '']"
+          @click="handleClock"
+        >
+          <text class="text-40rpx font-semibold">{{ clockButtonText }}</text>
+          <text class="mt-12rpx text-48rpx font-semibold tracking-wide">{{ currentTimeText }}</text>
+        </view>
+        <view
+          class="mt-24rpx px-48rpx text-center text-24rpx text-[#999] leading-36rpx"
+        >
+          <template v-if="clockDetail?.openPointCard">
+            {{ attendanceLocationText }}
+          </template>
+          <template v-else-if="clockDetail?.openWifiCard">
+            {{ wifiText }}
+          </template>
+          <template v-else>
+            当前考勤组无需定位或 WiFi
+          </template>
+        </view>
+      </view>
+
+      <!-- 当日打卡详情 -->
+      <view class="mx-24rpx mt-48rpx rounded-16rpx bg-white p-24rpx shadow-sm">
+        <view class="mb-20rpx text-30rpx text-[#333] font-semibold">
+          打卡详情
+        </view>
+        <view
+          v-if="!clockDetail?.timeline?.length"
+          class="py-40rpx text-center text-26rpx text-[#999]"
+        >
+          {{ clockDetail?.restDay ? "今日休息，无需打卡" : "暂无打卡安排" }}
+        </view>
+        <view
+          v-for="(item, index) in clockDetail?.timeline || []"
+          :key="`${item.type}-${item.attendanceTime}`"
+          class="relative flex gap-20rpx pb-28rpx"
+          :class="
+            index === (clockDetail?.timeline?.length || 0) - 1 ? 'pb-0' : ''
+          "
+        >
+          <view class="flex flex-col items-center">
+            <view
+              class="mt-8rpx h-16rpx w-16rpx rounded-full"
+              :class="
+                item.missCard
+                  ? 'bg-[#ff4d4f]'
+                  : item.clockTime
+                    ? 'bg-[#52c41a]'
+                    : 'bg-[#d9d9d9]'
+              "
+            />
+            <view
+              v-if="index < (clockDetail?.timeline?.length || 0) - 1"
+              class="mt-8rpx w-2rpx flex-1 bg-[#f0f0f0]"
+            />
+          </view>
+          <view class="min-w-0 flex-1">
+            <view class="flex items-center justify-between gap-16rpx">
+              <text class="text-28rpx text-[#333] font-medium">
+                {{ item.type === HrmAttendanceClockType.OFF_DUTY ? "下班打卡" : "上班打卡" }}
+              </text>
+              <text
+                class="text-26rpx"
+                :class="item.missCard ? 'text-[#ff4d4f]' : 'text-[#333]'"
+              >
+                {{ item.missCard ? "缺卡" : formatDate(item.clockTime, "HH:mm:ss") || "--:--" }}
+              </text>
+            </view>
+            <view class="mt-8rpx text-24rpx text-[#999]">
+              应打 {{ formatDate(item.attendanceTime, "HH:mm") || "--:--" }}
+              <text
+                v-if="item.status != null && !item.missCard"
+                class="ml-12rpx"
+              >
+                ·
+                {{ getDictLabel(DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS, item.status) }}
+              </text>
+            </view>
+            <view v-if="item.address" class="mt-6rpx text-24rpx text-[#999]">
+              {{ item.address }}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+</template>
 
 <style lang="scss" scoped>
 .clock-btn {

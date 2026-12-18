@@ -1,3 +1,60 @@
+<script lang="ts" setup>
+import dayjs from 'dayjs'
+import { computed, reactive, ref, watch } from 'vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate } from '@/utils/date'
+
+const props = defineProps<{
+  year?: number // 当前筛选年份
+  firstYear?: number // 首个参保年份，限制可选下限
+}>()
+
+const emit = defineEmits<{
+  search: [data: { year: number }]
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const yearVisible = ref(false) // 年份选择器显隐
+const formData = reactive({
+  yearTime: dayjs().startOf('year').valueOf() as number | string,
+}) // 搜索表单数据
+
+const yearText = computed(() => formatDate(formData.yearTime, 'YYYY'))
+const placeholder = computed(() => `年份:${yearText.value}`)
+const minDate = computed(() => {
+  if (props.firstYear == null) {
+    return dayjs().subtract(10, 'year').startOf('year').valueOf()
+  }
+  return dayjs(`${props.firstYear}-01-01`).valueOf()
+}) // 早于首个参保年不可选；未加载前沿用组件默认下限
+
+watch(
+  () => props.year,
+  (year) => {
+    if (year == null) {
+      return
+    }
+    formData.yearTime = dayjs(`${year}-01-01`).startOf('year').valueOf()
+  },
+  { immediate: true },
+)
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    year: Number(formatDate(formData.yearTime, 'YYYY')),
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -43,60 +100,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import dayjs from 'dayjs'
-import { computed, reactive, ref, watch } from 'vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate } from '@/utils/date'
-
-const props = defineProps<{
-  year?: number // 当前筛选年份
-  firstYear?: number // 首个参保年份，限制可选下限
-}>()
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const yearVisible = ref(false) // 年份选择器显隐
-const formData = reactive({
-  yearTime: dayjs().startOf('year').valueOf() as number | string,
-}) // 搜索表单数据
-
-const yearText = computed(() => formatDate(formData.yearTime, 'YYYY'))
-const placeholder = computed(() => `年份:${yearText.value}`)
-const minDate = computed(() => {
-  if (props.firstYear == null) {
-    return dayjs().subtract(10, 'year').startOf('year').valueOf()
-  }
-  return dayjs(`${props.firstYear}-01-01`).valueOf()
-}) // 早于首个参保年不可选；未加载前沿用组件默认下限
-
-watch(
-  () => props.year,
-  (year) => {
-    if (year == null) {
-      return
-    }
-    formData.yearTime = dayjs(`${year}-01-01`).startOf('year').valueOf()
-  },
-  { immediate: true },
-)
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    year: Number(formatDate(formData.yearTime, 'YYYY')),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  visible.value = false
-  emit('reset')
-}
-</script>

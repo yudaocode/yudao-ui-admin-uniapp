@@ -1,51 +1,3 @@
-<template>
-  <view class="yd-page-container flex flex-col">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="activeTab === 'clock' ? '打卡' : '统计'"
-      left-arrow
-      placeholder
-      safe-area-inset-top
-      fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="accessible">
-      <!-- 打卡 -->
-      <ClockPanel
-        v-show="activeTab === 'clock'"
-        :active="pageVisible && activeTab === 'clock'"
-        :employee="employee"
-        :detail="detail"
-        @clocked="loadDetail"
-        @day-change="handleDayChange"
-      />
-
-      <!-- 统计 -->
-      <StatisticsPanel
-        v-show="activeTab === 'statistics'"
-        ref="statisticsPanelRef"
-      />
-
-      <!-- 底部导航 -->
-      <wd-tabbar
-        v-model="activeTab"
-        placeholder
-        bordered
-        safe-area-inset-bottom
-        fixed
-        active-color="#1677ff"
-        inactive-color="#666"
-        :z-index="20"
-        @change="handleTabChange"
-      >
-        <wd-tabbar-item name="clock" title="打卡" icon="location" />
-        <wd-tabbar-item name="statistics" title="统计" icon="calendar-line" />
-      </wd-tabbar>
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmPortalAttendanceClockDetailRespVO } from '@/api/hrm/portal/attendance/clock'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
@@ -128,3 +80,51 @@ onUnload(() => {
   pageVisible.value = false
 })
 </script>
+
+<template>
+  <view class="yd-page-container flex flex-col">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="activeTab === 'clock' ? '打卡' : '统计'"
+      left-arrow
+      placeholder
+      safe-area-inset-top
+      fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="accessible">
+      <!-- 打卡 -->
+      <ClockPanel
+        v-show="activeTab === 'clock'"
+        :active="pageVisible && activeTab === 'clock'"
+        :employee="employee"
+        :detail="detail"
+        @clocked="loadDetail"
+        @day-change="handleDayChange"
+      />
+
+      <!-- 统计 -->
+      <StatisticsPanel
+        v-show="activeTab === 'statistics'"
+        ref="statisticsPanelRef"
+      />
+
+      <!-- 底部导航 -->
+      <wd-tabbar
+        v-model="activeTab"
+        placeholder
+        bordered
+        safe-area-inset-bottom
+        fixed
+        active-color="#1677ff"
+        inactive-color="#666"
+        :z-index="20"
+        @change="handleTabChange"
+      >
+        <wd-tabbar-item name="clock" title="打卡" icon="location" />
+        <wd-tabbar-item name="statistics" title="统计" icon="calendar-line" />
+      </wd-tabbar>
+    </template>
+  </view>
+</template>

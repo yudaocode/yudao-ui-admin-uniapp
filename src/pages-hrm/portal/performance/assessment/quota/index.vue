@@ -1,3 +1,207 @@
+<script lang="ts" setup>
+import type {
+  PerformanceAssessmentQuota,
+  PortalPerformanceAssessment,
+} from '@/api/hrm/portal/performance/assessment'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import {
+  fillPortalPerformanceAssessmentQuota,
+  getPortalPerformanceAssessment,
+} from '@/api/hrm/portal/performance/assessment'
+import { checkHrmPortalAccess, isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import {
+  DICT_TYPE,
+  HrmPerformanceConfirmationResult,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceStageType,
+} from '@/utils/constants'
+
+interface DimensionGroup {
+  key: string
+  dimensionId?: number
+  name: string
+  weight: number
+  allowEdit?: boolean
+  quotas: PerformanceAssessmentQuota[]
+}
+
+const props = defineProps<{
+  id?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const accessible = ref(false) // 是否可访问
+const loading = ref(false)
+const submitting = ref(false) // 提交中
+const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
+const scoreTypeOptions = [
+  { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
+  { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },
+] // 评分方式选项
+
+const dimensionGroups = computed(() => {
+  const groups = new Map<string, DimensionGroup>()
+  for (const dimension of detail.value.dimensions || []) {
+    const key = dimension.id !== undefined ? String(dimension.id) : dimension.name || 'default'
+    groups.set(key, {
+      key,
+      dimensionId: dimension.id,
+      name: dimension.name || '未命名维度',
+      weight: Number(dimension.weight || 0),
+      allowEdit: dimension.allowEdit,
+      quotas: [],
+    })
+  }
+  for (const quota of detail.value.quotas || []) {
+    const key = quota.dimensionId ? String(quota.dimensionId) : quota.dimensionName || 'default'
+    if (!groups.has(key)) {
+      groups.set(key, {
+        key,
+        dimensionId: quota.dimensionId,
+        name: quota.dimensionName || '未命名维度',
+        weight: Number(quota.dimensionWeight || 0),
+        allowEdit: quota.allowEdit,
+        quotas: [],
+      })
+    }
+    groups.get(key)?.quotas.push(quota)
+  }
+  return Array.from(groups.values())
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 计算指标权重合计 */
+function weightTotal(group: DimensionGroup) {
+  return Number(
+    group.quotas.reduce((total, quota) => total + Number(quota.weight || 0), 0).toFixed(2),
+  )
+}
+
+/** 新增指标 */
+function addQuota(group: DimensionGroup) {
+  const remainingWeight = Math.max(0, Number((100 - weightTotal(group)).toFixed(2)))
+  detail.value.quotas ||= []
+  detail.value.quotas.push({
+    dimensionId: group.dimensionId,
+    preset: false,
+    name: '',
+    description: '',
+    standard: '',
+    weight: remainingWeight || undefined,
+    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
+    targetValue: '',
+  })
+}
+
+/** 删除指标 */
+function removeQuota(quota: PerformanceAssessmentQuota) {
+  const index = detail.value.quotas?.indexOf(quota) ?? -1
+  if (index >= 0) {
+    detail.value.quotas?.splice(index, 1)
+  }
+}
+
+/** 校验绩效指标 */
+function validateQuota() {
+  for (const group of dimensionGroups.value) {
+    if (weightTotal(group) !== 100) {
+      toast.error(`${group.name}的指标权重合计必须等于 100%`)
+      return false
+    }
+    const customQuotas = group.quotas.filter(quota => !quota.preset)
+    if (
+      customQuotas.some(
+        quota => !quota.name?.trim() || !quota.standard?.trim() || !quota.weight || quota.weight <= 0,
+      )
+    ) {
+      toast.error(`请完整填写${group.name}的新增指标`)
+      return false
+    }
+    const names = group.quotas.map(quota => quota.name?.trim()).filter(Boolean)
+    if (new Set(names).size !== names.length) {
+      toast.error(`${group.name}存在重复指标名称`)
+      return false
+    }
+    const invalidQuota = group.quotas.find(
+      quota => isCompletionRateQuota(quota.scoreType) && !isValidTargetValue(quota.targetValue),
+    )
+    if (invalidQuota) {
+      toast.error(`完成率指标【${invalidQuota.name || ''}】的目标值必须是大于 0 的数字`)
+      return false
+    }
+  }
+  return dimensionGroups.value.length > 0
+}
+
+/** 提交绩效指标 */
+async function handleSubmit() {
+  if (!detail.value.id || !validateQuota()) {
+    return
+  }
+  submitting.value = true
+  try {
+    await fillPortalPerformanceAssessmentQuota({
+      assessmentId: detail.value.id,
+      quotas: (detail.value.quotas || []).map(quota => ({
+        id: quota.id,
+        dimensionId: quota.dimensionId,
+        name: quota.name,
+        description: quota.description,
+        standard: quota.standard,
+        weight: quota.weight,
+        scoreType: quota.scoreType,
+        targetValue: quota.targetValue?.trim(),
+        actualValue: quota.actualValue,
+        selfScore: quota.selfScore,
+        reviewerScore: quota.reviewerScore,
+        finalScore: quota.finalScore,
+        comment: quota.comment,
+        sort: quota.sort,
+      })),
+    })
+    toast.success('绩效指标已提交')
+    navigateBackPlus()
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getPortalPerformanceAssessment(props.id as number)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  accessible.value = await checkHrmPortalAccess()
+  if (!accessible.value) {
+    return
+  }
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -206,207 +410,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type {
-  PerformanceAssessmentQuota,
-  PortalPerformanceAssessment,
-} from '@/api/hrm/portal/performance/assessment'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  fillPortalPerformanceAssessmentQuota,
-  getPortalPerformanceAssessment,
-} from '@/api/hrm/portal/performance/assessment'
-import { checkHrmPortalAccess, isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import {
-  DICT_TYPE,
-  HrmPerformanceConfirmationResult,
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceStageType,
-} from '@/utils/constants'
-
-interface DimensionGroup {
-  key: string
-  dimensionId?: number
-  name: string
-  weight: number
-  allowEdit?: boolean
-  quotas: PerformanceAssessmentQuota[]
-}
-
-const props = defineProps<{
-  id?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const accessible = ref(false) // 是否可访问
-const loading = ref(false)
-const submitting = ref(false) // 提交中
-const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
-const scoreTypeOptions = [
-  { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
-  { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },
-] // 评分方式选项
-
-const dimensionGroups = computed(() => {
-  const groups = new Map<string, DimensionGroup>()
-  for (const dimension of detail.value.dimensions || []) {
-    const key = dimension.id !== undefined ? String(dimension.id) : dimension.name || 'default'
-    groups.set(key, {
-      key,
-      dimensionId: dimension.id,
-      name: dimension.name || '未命名维度',
-      weight: Number(dimension.weight || 0),
-      allowEdit: dimension.allowEdit,
-      quotas: [],
-    })
-  }
-  for (const quota of detail.value.quotas || []) {
-    const key = quota.dimensionId ? String(quota.dimensionId) : quota.dimensionName || 'default'
-    if (!groups.has(key)) {
-      groups.set(key, {
-        key,
-        dimensionId: quota.dimensionId,
-        name: quota.dimensionName || '未命名维度',
-        weight: Number(quota.dimensionWeight || 0),
-        allowEdit: quota.allowEdit,
-        quotas: [],
-      })
-    }
-    groups.get(key)?.quotas.push(quota)
-  }
-  return Array.from(groups.values())
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 计算指标权重合计 */
-function weightTotal(group: DimensionGroup) {
-  return Number(
-    group.quotas.reduce((total, quota) => total + Number(quota.weight || 0), 0).toFixed(2),
-  )
-}
-
-/** 新增指标 */
-function addQuota(group: DimensionGroup) {
-  const remainingWeight = Math.max(0, Number((100 - weightTotal(group)).toFixed(2)))
-  detail.value.quotas ||= []
-  detail.value.quotas.push({
-    dimensionId: group.dimensionId,
-    preset: false,
-    name: '',
-    description: '',
-    standard: '',
-    weight: remainingWeight || undefined,
-    scoreType: HrmPerformanceQuotaScoreType.DIRECT_INPUT,
-    targetValue: '',
-  })
-}
-
-/** 删除指标 */
-function removeQuota(quota: PerformanceAssessmentQuota) {
-  const index = detail.value.quotas?.indexOf(quota) ?? -1
-  if (index >= 0) {
-    detail.value.quotas?.splice(index, 1)
-  }
-}
-
-/** 校验绩效指标 */
-function validateQuota() {
-  for (const group of dimensionGroups.value) {
-    if (weightTotal(group) !== 100) {
-      toast.error(`${group.name}的指标权重合计必须等于 100%`)
-      return false
-    }
-    const customQuotas = group.quotas.filter(quota => !quota.preset)
-    if (
-      customQuotas.some(
-        quota => !quota.name?.trim() || !quota.standard?.trim() || !quota.weight || quota.weight <= 0,
-      )
-    ) {
-      toast.error(`请完整填写${group.name}的新增指标`)
-      return false
-    }
-    const names = group.quotas.map(quota => quota.name?.trim()).filter(Boolean)
-    if (new Set(names).size !== names.length) {
-      toast.error(`${group.name}存在重复指标名称`)
-      return false
-    }
-    const invalidQuota = group.quotas.find(
-      quota => isCompletionRateQuota(quota.scoreType) && !isValidTargetValue(quota.targetValue),
-    )
-    if (invalidQuota) {
-      toast.error(`完成率指标【${invalidQuota.name || ''}】的目标值必须是大于 0 的数字`)
-      return false
-    }
-  }
-  return dimensionGroups.value.length > 0
-}
-
-/** 提交绩效指标 */
-async function handleSubmit() {
-  if (!detail.value.id || !validateQuota()) {
-    return
-  }
-  submitting.value = true
-  try {
-    await fillPortalPerformanceAssessmentQuota({
-      assessmentId: detail.value.id,
-      quotas: (detail.value.quotas || []).map(quota => ({
-        id: quota.id,
-        dimensionId: quota.dimensionId,
-        name: quota.name,
-        description: quota.description,
-        standard: quota.standard,
-        weight: quota.weight,
-        scoreType: quota.scoreType,
-        targetValue: quota.targetValue?.trim(),
-        actualValue: quota.actualValue,
-        selfScore: quota.selfScore,
-        reviewerScore: quota.reviewerScore,
-        finalScore: quota.finalScore,
-        comment: quota.comment,
-        sort: quota.sort,
-      })),
-    })
-    toast.success('绩效指标已提交')
-    navigateBackPlus()
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  loading.value = true
-  try {
-    detail.value = await getPortalPerformanceAssessment(props.id as number)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  accessible.value = await checkHrmPortalAccess()
-  if (!accessible.value) {
-    return
-  }
-  await getDetail()
-})
-</script>

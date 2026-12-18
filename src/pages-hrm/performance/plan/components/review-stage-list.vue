@@ -1,3 +1,93 @@
+<script lang="ts" setup>
+import type { PerformanceReviewStage } from '@/api/hrm/performance/plan'
+import { computed } from 'vue'
+import {
+  HRM_PERFORMANCE_RATER_MAX_LEVEL,
+  HrmPerformanceRaterType,
+  HrmPerformanceRaterTypeOptions,
+  HrmPerformanceReviewScoringType,
+  HrmPerformanceReviewVisibleContent,
+} from '@/utils/constants'
+import {
+  formatHrmPerformanceRaterLevel,
+  formatHrmPerformanceReviewStageName,
+} from '@/pages-hrm/utils'
+import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+
+withDefaults(defineProps<{
+  disabled?: boolean
+}>(), {
+  disabled: false,
+})
+
+const model = defineModel<PerformanceReviewStage[]>({ required: true })
+
+const raterTypeColumns = computed(() =>
+  HrmPerformanceRaterTypeOptions.map(item => ({ label: item.label, value: item.value })),
+)
+const visibleContentColumns = [
+  { label: '全部评分', value: HrmPerformanceReviewVisibleContent.ALL },
+  { label: '仅自己', value: HrmPerformanceReviewVisibleContent.SELF },
+]
+const weightTotal = computed(() => Number(
+  (model.value || [])
+    .reduce((total, stage) => total + Number(stage.weight || 0), 0)
+    .toFixed(2),
+))
+const hasSelfStage = computed(() => (model.value || []).some(stage => stage.rater?.type === HrmPerformanceRaterType.SELF))
+
+/** 是否层级型评分人 */
+function isLevelType(type?: number) {
+  return type === HrmPerformanceRaterType.SUPERIOR || type === HrmPerformanceRaterType.DEPT_LEADER
+}
+
+/** 层级选项 */
+function levelColumns(type?: number) {
+  return Array.from({ length: HRM_PERFORMANCE_RATER_MAX_LEVEL }, (_, index) => {
+    const level = index + 1
+    return {
+      label: formatHrmPerformanceRaterLevel(type, level),
+      value: level,
+    }
+  })
+}
+
+/** 新增评分阶段 */
+function addStage(raterType: number) {
+  model.value = [
+    ...(model.value || []),
+    {
+      rater: {
+        type: raterType,
+        level: isLevelType(raterType) ? 1 : undefined,
+      },
+      weight: 0,
+      scoringType: HrmPerformanceReviewScoringType.QUOTA,
+      visibleContent: HrmPerformanceReviewVisibleContent.ALL,
+      requiredSetting: false,
+      rejectAuthority: raterType !== HrmPerformanceRaterType.SELF,
+    },
+  ]
+}
+
+/** 删除评分阶段 */
+function removeStage(index: number) {
+  model.value = (model.value || []).filter((_, stageIndex) => stageIndex !== index)
+}
+
+/** 评分人类型变化 */
+function handleRaterTypeChange(stage: PerformanceReviewStage) {
+  if (!stage.rater) {
+    return
+  }
+  stage.rater.level = isLevelType(stage.rater.type) ? 1 : undefined
+  stage.rater.employeeId = undefined
+  if (stage.rater.type === HrmPerformanceRaterType.SELF) {
+    stage.rejectAuthority = false
+  }
+}
+</script>
+
 <template>
   <view>
     <view class="mb-8rpx flex items-center justify-between px-24rpx py-12rpx">
@@ -106,93 +196,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PerformanceReviewStage } from '@/api/hrm/performance/plan'
-import { computed } from 'vue'
-import {
-  HRM_PERFORMANCE_RATER_MAX_LEVEL,
-  HrmPerformanceRaterType,
-  HrmPerformanceRaterTypeOptions,
-  HrmPerformanceReviewScoringType,
-  HrmPerformanceReviewVisibleContent,
-} from '@/utils/constants'
-import {
-  formatHrmPerformanceRaterLevel,
-  formatHrmPerformanceReviewStageName,
-} from '@/pages-hrm/utils'
-import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
-
-withDefaults(defineProps<{
-  disabled?: boolean
-}>(), {
-  disabled: false,
-})
-
-const model = defineModel<PerformanceReviewStage[]>({ required: true })
-
-const raterTypeColumns = computed(() =>
-  HrmPerformanceRaterTypeOptions.map(item => ({ label: item.label, value: item.value })),
-)
-const visibleContentColumns = [
-  { label: '全部评分', value: HrmPerformanceReviewVisibleContent.ALL },
-  { label: '仅自己', value: HrmPerformanceReviewVisibleContent.SELF },
-]
-const weightTotal = computed(() => Number(
-  (model.value || [])
-    .reduce((total, stage) => total + Number(stage.weight || 0), 0)
-    .toFixed(2),
-))
-const hasSelfStage = computed(() => (model.value || []).some(stage => stage.rater?.type === HrmPerformanceRaterType.SELF))
-
-/** 是否层级型评分人 */
-function isLevelType(type?: number) {
-  return type === HrmPerformanceRaterType.SUPERIOR || type === HrmPerformanceRaterType.DEPT_LEADER
-}
-
-/** 层级选项 */
-function levelColumns(type?: number) {
-  return Array.from({ length: HRM_PERFORMANCE_RATER_MAX_LEVEL }, (_, index) => {
-    const level = index + 1
-    return {
-      label: formatHrmPerformanceRaterLevel(type, level),
-      value: level,
-    }
-  })
-}
-
-/** 新增评分阶段 */
-function addStage(raterType: number) {
-  model.value = [
-    ...(model.value || []),
-    {
-      rater: {
-        type: raterType,
-        level: isLevelType(raterType) ? 1 : undefined,
-      },
-      weight: 0,
-      scoringType: HrmPerformanceReviewScoringType.QUOTA,
-      visibleContent: HrmPerformanceReviewVisibleContent.ALL,
-      requiredSetting: false,
-      rejectAuthority: raterType !== HrmPerformanceRaterType.SELF,
-    },
-  ]
-}
-
-/** 删除评分阶段 */
-function removeStage(index: number) {
-  model.value = (model.value || []).filter((_, stageIndex) => stageIndex !== index)
-}
-
-/** 评分人类型变化 */
-function handleRaterTypeChange(stage: PerformanceReviewStage) {
-  if (!stage.rater) {
-    return
-  }
-  stage.rater.level = isLevelType(stage.rater.type) ? 1 : undefined
-  stage.rater.employeeId = undefined
-  if (stage.rater.type === HrmPerformanceRaterType.SELF) {
-    stage.rejectAuthority = false
-  }
-}
-</script>

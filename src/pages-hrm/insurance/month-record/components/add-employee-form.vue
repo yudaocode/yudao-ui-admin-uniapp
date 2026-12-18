@@ -1,3 +1,98 @@
+<script lang="ts" setup>
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, ref } from 'vue'
+import {
+  createInsuranceMonthEmployeeRecordList,
+  getUninsuredEmployeeList,
+} from '@/api/hrm/insurance/month-record/employee'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const toast = useToast()
+const visible = ref(false) // 弹窗显示状态
+const formLoading = ref(false) // 表单提交状态
+const loading = ref(false) // 未参保员工加载中
+const monthRecordId = ref<number>() // 月度社保表编号
+const formRef = ref<FormInstance>() // 表单引用
+const employeeList = ref<HrmEmployeeRespVO[]>([]) // 可添加员工
+const formData = ref({
+  employeeIds: [] as number[],
+}) // 表单数据
+
+const selectedText = computed(() => {
+  if (!formData.value.employeeIds.length) {
+    return ''
+  }
+  return `已选 ${formData.value.employeeIds.length} 人`
+})
+
+const formSchema = createFormSchema({
+  employeeIds: [{ required: true, message: '请选择员工' }],
+})
+
+/** 是否已选 */
+function isSelected(id?: number) {
+  return id != null && formData.value.employeeIds.includes(id)
+}
+
+/** 切换选中 */
+function toggleItem(item: HrmEmployeeRespVO) {
+  if (item.id == null) {
+    return
+  }
+  if (isSelected(item.id)) {
+    formData.value.employeeIds = formData.value.employeeIds.filter(id => id !== item.id)
+    return
+  }
+  formData.value.employeeIds = [...formData.value.employeeIds, item.id]
+}
+
+/** 打开弹窗 */
+async function open(recordId: number) {
+  visible.value = true
+  monthRecordId.value = recordId
+  formData.value.employeeIds = []
+  employeeList.value = []
+  loading.value = true
+  try {
+    employeeList.value = await getUninsuredEmployeeList(recordId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!formRef.value) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid || !monthRecordId.value) {
+    return
+  }
+  formLoading.value = true
+  try {
+    await createInsuranceMonthEmployeeRecordList({
+      monthRecordId: monthRecordId.value,
+      employeeIds: formData.value.employeeIds,
+    })
+    toast.success('添加成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -64,92 +159,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import {
-  createInsuranceMonthEmployeeRecordList,
-  getUninsuredEmployeeList,
-} from '@/api/hrm/insurance/month-record/employee'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{
-  success: []
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const loading = ref(false) // 未参保员工加载中
-const monthRecordId = ref<number>() // 月度社保表编号
-const formRef = ref<FormInstance>() // 表单引用
-const employeeList = ref<HrmEmployeeRespVO[]>([]) // 可添加员工
-const formData = ref({
-  employeeIds: [] as number[],
-}) // 表单数据
-
-const selectedText = computed(() => {
-  if (!formData.value.employeeIds.length) {
-    return ''
-  }
-  return `已选 ${formData.value.employeeIds.length} 人`
-})
-
-const formSchema = createFormSchema({
-  employeeIds: [{ required: true, message: '请选择员工' }],
-})
-
-/** 是否已选 */
-function isSelected(id?: number) {
-  return id != null && formData.value.employeeIds.includes(id)
-}
-
-/** 切换选中 */
-function toggleItem(item: HrmEmployeeRespVO) {
-  if (item.id == null) return
-  if (isSelected(item.id)) {
-    formData.value.employeeIds = formData.value.employeeIds.filter(id => id !== item.id)
-    return
-  }
-  formData.value.employeeIds = [...formData.value.employeeIds, item.id]
-}
-
-/** 打开弹窗 */
-async function open(recordId: number) {
-  visible.value = true
-  monthRecordId.value = recordId
-  formData.value.employeeIds = []
-  employeeList.value = []
-  loading.value = true
-  try {
-    employeeList.value = await getUninsuredEmployeeList(recordId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  if (!formRef.value) return
-  const { valid } = await formRef.value.validate()
-  if (!valid || !monthRecordId.value) return
-  formLoading.value = true
-  try {
-    await createInsuranceMonthEmployeeRecordList({
-      monthRecordId: monthRecordId.value,
-      employeeIds: formData.value.employeeIds,
-    })
-    toast.success('添加成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

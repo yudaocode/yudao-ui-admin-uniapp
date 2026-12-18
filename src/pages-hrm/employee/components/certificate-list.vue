@@ -1,3 +1,58 @@
+<script lang="ts" setup>
+import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref, watch } from 'vue'
+import {
+  deleteEmployeeCertificate,
+  getEmployeeCertificateList,
+} from '@/api/hrm/employee/certificate'
+import { useAccess } from '@/hooks/useAccess'
+import { formatDate } from '@/utils/date'
+import { formatHrmDateRange } from '@/pages-hrm/utils'
+import CertificateForm from './certificate-form.vue'
+
+const props = defineProps<{ employeeId: number }>()
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<HrmEmployeeCertificateRespVO[]>([])
+const formRef = ref<InstanceType<typeof CertificateForm>>()
+
+async function getList() {
+  if (!props.employeeId) {
+    list.value = []
+    return
+  }
+  list.value = await getEmployeeCertificateList(props.employeeId)
+}
+
+function openForm(row?: HrmEmployeeCertificateRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+async function handleDelete(item: HrmEmployeeCertificateRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认删除证书“${item.name || ''}”吗？` })
+  } catch {
+    return
+  }
+  await deleteEmployeeCertificate(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList })
+</script>
+
 <template>
   <view class="p-24rpx pb-8rpx">
     <view class="mb-16rpx flex items-center justify-between">
@@ -58,58 +113,3 @@
     <CertificateForm ref="formRef" @success="getList" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import {
-  deleteEmployeeCertificate,
-  getEmployeeCertificateList,
-} from '@/api/hrm/employee/certificate'
-import { useAccess } from '@/hooks/useAccess'
-import { formatDate } from '@/utils/date'
-import { formatHrmDateRange } from '@/pages-hrm/utils'
-import CertificateForm from './certificate-form.vue'
-
-const props = defineProps<{ employeeId: number }>()
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<HrmEmployeeCertificateRespVO[]>([])
-const formRef = ref<InstanceType<typeof CertificateForm>>()
-
-async function getList() {
-  if (!props.employeeId) {
-    list.value = []
-    return
-  }
-  list.value = await getEmployeeCertificateList(props.employeeId)
-}
-
-function openForm(row?: HrmEmployeeCertificateRespVO) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-async function handleDelete(item: HrmEmployeeCertificateRespVO) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认删除证书“${item.name || ''}”吗？` })
-  } catch {
-    return
-  }
-  await deleteEmployeeCertificate(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-watch(() => props.employeeId, () => getList())
-
-/** 初始化 */
-onMounted(() => getList())
-
-defineExpose({ getList })
-</script>

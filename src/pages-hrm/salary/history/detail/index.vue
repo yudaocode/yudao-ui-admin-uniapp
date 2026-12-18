@@ -1,3 +1,112 @@
+<script lang="ts" setup>
+import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
+import type { HrmSalaryMonthEmployeeRecordPageReqVO, HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
+import { getSalaryMonthEmployeeRecordPage } from '@/api/hrm/salary/month-record/employee'
+import { HrmSalaryMonthStatus } from '@/utils/constants'
+import { formatHrmYearMonth } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import SearchForm from '../../month-record/components/search-form.vue'
+import { formatYuan } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const detailData = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
+const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
+const pagingRef = ref<ZPagingRef<HrmSalaryMonthEmployeeRecordRespVO>>()
+const queryParams = ref<Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>>({
+  employeeName: undefined,
+  jobNumber: undefined,
+  deptId: undefined,
+}) // 查询参数
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/salary/history/index')
+}
+
+/** 加载工资表详情 */
+async function getDetail() {
+  if (!props.id) {
+    toast.warning('参数错误，历史工资表不能为空！')
+    handleBack()
+    return
+  }
+  const data = await getSalaryMonthRecord(props.id)
+  if (!data || data.status !== HrmSalaryMonthStatus.HISTORY) {
+    toast.warning('历史工资表不存在')
+    handleBack()
+    return
+  }
+  detailData.value = data
+  reload()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!detailData.value.id) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getSalaryMonthEmployeeRecordPage({
+      pageNo,
+      pageSize,
+      monthRecordId: detailData.value.id,
+      ...queryParams.value,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>) {
+  queryParams.value = {
+    employeeName: data?.employeeName,
+    jobNumber: data?.jobNumber,
+    deptId: data?.deptId,
+  }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看员工工资明细 */
+function handleEmployeeDetail(item: HrmSalaryMonthEmployeeRecordRespVO) {
+  if (!item.monthRecordId || !item.employeeId) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/salary/month-record/employee/detail/index?monthRecordId=${item.monthRecordId}&employeeId=${item.employeeId}`,
+  })
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
@@ -105,114 +214,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmSalaryMonthRecordRespVO } from '@/api/hrm/salary/month-record'
-import type { HrmSalaryMonthEmployeeRecordPageReqVO, HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
-import { getSalaryMonthEmployeeRecordPage } from '@/api/hrm/salary/month-record/employee'
-import { HrmSalaryMonthStatus } from '@/utils/constants'
-import { formatHrmYearMonth } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import SearchForm from '../../month-record/components/search-form.vue'
-import { formatYuan } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const detailData = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
-const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
-const pagingRef = ref<ZPagingRef<HrmSalaryMonthEmployeeRecordRespVO>>()
-const queryParams = ref<Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>>({
-  employeeName: undefined,
-  jobNumber: undefined,
-  deptId: undefined,
-}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/salary/history/index')
-}
-
-/** 加载工资表详情 */
-async function getDetail() {
-  if (!props.id) {
-    toast.warning('参数错误，历史工资表不能为空！')
-    handleBack()
-    return
-  }
-  const data = await getSalaryMonthRecord(props.id)
-  if (!data || data.status !== HrmSalaryMonthStatus.HISTORY) {
-    toast.warning('历史工资表不存在')
-    handleBack()
-    return
-  }
-  detailData.value = data
-  reload()
-}
-
-/** 加载分页数据 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!detailData.value.id) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getSalaryMonthEmployeeRecordPage({
-      pageNo,
-      pageSize,
-      monthRecordId: detailData.value.id,
-      ...queryParams.value,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>) {
-  queryParams.value = {
-    employeeName: data?.employeeName,
-    jobNumber: data?.jobNumber,
-    deptId: data?.deptId,
-  }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看员工工资明细 */
-function handleEmployeeDetail(item: HrmSalaryMonthEmployeeRecordRespVO) {
-  if (!item.monthRecordId || !item.employeeId) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/salary/month-record/employee/detail/index?monthRecordId=${item.monthRecordId}&employeeId=${item.employeeId}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

@@ -1,170 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="打卡记录"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 概况 / 明细 tab -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always">
-        <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
-      </wd-tabs>
-    </view>
-
-    <!-- 打卡概况 -->
-    <template v-if="activeTab === 'overview'">
-      <OverviewSearchForm @search="handleOverviewQuery" @reset="handleOverviewReset" />
-      <z-paging
-        ref="overviewPagingRef"
-        v-model="overviewList"
-        :fixed="false"
-        class="min-h-0 flex-1"
-        :default-page-size="10"
-        :refresher-enabled="true"
-        :inside-more="true"
-        :loading-more-default-as-loading="true"
-        empty-view-text="暂无打卡概况"
-        @query="queryOverviewList"
-      >
-        <view class="p-24rpx">
-          <view
-            v-for="item in overviewList"
-            :key="`${item.employeeId}-${item.year}-${item.month}`"
-            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          >
-            <view class="mb-16rpx">
-              <view class="truncate text-32rpx text-[#333] font-semibold">
-                {{ item.employeeName }}
-              </view>
-              <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                {{ item.jobNumber }} · {{ item.deptName }} · {{ item.postName }}
-              </view>
-            </view>
-            <scroll-view scroll-x class="whitespace-nowrap">
-              <view
-                v-for="day in getOverviewDays(item)"
-                :key="day.date"
-                class="mr-12rpx w-160rpx inline-flex flex-col border border-[#f0f0f0] rounded-8rpx border-solid px-12rpx py-12rpx align-top"
-                :class="day.overview ? 'bg-[#fafafa]' : 'bg-[#fff]'"
-                @click="handleDailyDetail(item, day.date, day.overview)"
-              >
-                <view class="mb-8rpx text-center text-22rpx text-[#999]">
-                  {{ day.day }} · {{ day.week }}
-                </view>
-                <template v-if="day.overview">
-                  <view
-                    v-for="(overviewItem, index) in day.overview.overviews || []"
-                    :key="`${overviewItem.text || overviewItem.type}-${index}`"
-                    class="mb-4rpx text-20rpx leading-28rpx"
-                  >
-                    <template v-if="overviewItem.type">
-                      <view class="text-[#999]">
-                        {{ overviewItem.type }} {{ overviewItem.time }}
-                      </view>
-                      <view :class="getOverviewTextClass(overviewItem.status)">
-                        {{ overviewItem.status }}
-                      </view>
-                    </template>
-                    <view
-                      v-else
-                      class="text-center"
-                      :class="getOverviewTextClass(overviewItem.text)"
-                    >
-                      {{ overviewItem.text }}
-                    </view>
-                  </view>
-                </template>
-              </view>
-            </scroll-view>
-          </view>
-        </view>
-      </z-paging>
-    </template>
-
-    <!-- 打卡明细 -->
-    <template v-else>
-      <SearchForm @search="handleQuery" @reset="handleReset" />
-      <z-paging
-        ref="pagingRef"
-        v-model="list"
-        :fixed="false"
-        class="min-h-0 flex-1"
-        :default-page-size="10"
-        :refresher-enabled="true"
-        :inside-more="true"
-        :loading-more-default-as-loading="true"
-        empty-view-text="暂无打卡记录"
-        @query="queryList"
-      >
-        <view class="p-24rpx">
-          <view
-            v-for="item in list"
-            :key="item.id"
-            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-            @click="handleDetail(item)"
-          >
-            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1">
-                <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.employeeName }}
-                </view>
-                <view class="mt-8rpx truncate text-24rpx text-[#999]">
-                  {{ item.jobNumber }} · {{ item.deptName }}
-                </view>
-              </view>
-              <dict-tag
-                v-if="item.status != null"
-                :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
-                :value="item.status"
-              />
-            </view>
-            <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
-              <text class="text-[#999]">打卡类型：</text>
-              <dict-tag
-                :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
-                :value="item.type"
-              />
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">应打卡：</text>{{ formatDateTime(item.attendanceTime) }}
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">打卡时间：</text>{{ formatDateTime(item.clockTime) }}
-            </view>
-            <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
-              <text class="text-[#999]">来源：</text>
-              <dict-tag
-                :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE"
-                :value="item.sourceType"
-              />
-            </view>
-            <view v-if="item.address" class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">地点：</text>
-              <text class="line-clamp-1">{{ item.address }}</text>
-            </view>
-            <view v-if="item.remark" class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">备注：</text>
-              <text class="line-clamp-1">{{ item.remark }}</text>
-            </view>
-          </view>
-        </view>
-      </z-paging>
-
-      <!-- 手工录入按钮 -->
-      <wd-fab
-        v-if="hasAccessByCodes(['hrm:attendance:clock:create'])"
-        position="right-bottom"
-        type="primary"
-        :expandable="false"
-        @click="handleForm"
-      />
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmAttendanceClockPageReqVO, HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import type {
@@ -348,3 +181,170 @@ onUnload(() => {
   uni.$off('hrm:attendance:clock:reload', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="打卡记录"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 概况 / 明细 tab -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always">
+        <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
+      </wd-tabs>
+    </view>
+
+    <!-- 打卡概况 -->
+    <template v-if="activeTab === 'overview'">
+      <OverviewSearchForm @search="handleOverviewQuery" @reset="handleOverviewReset" />
+      <z-paging
+        ref="overviewPagingRef"
+        v-model="overviewList"
+        :fixed="false"
+        class="min-h-0 flex-1"
+        :default-page-size="10"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        empty-view-text="暂无打卡概况"
+        @query="queryOverviewList"
+      >
+        <view class="p-24rpx">
+          <view
+            v-for="item in overviewList"
+            :key="`${item.employeeId}-${item.year}-${item.month}`"
+            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          >
+            <view class="mb-16rpx">
+              <view class="truncate text-32rpx text-[#333] font-semibold">
+                {{ item.employeeName }}
+              </view>
+              <view class="mt-8rpx truncate text-24rpx text-[#999]">
+                {{ item.jobNumber }} · {{ item.deptName }} · {{ item.postName }}
+              </view>
+            </view>
+            <scroll-view scroll-x class="whitespace-nowrap">
+              <view
+                v-for="day in getOverviewDays(item)"
+                :key="day.date"
+                class="mr-12rpx w-160rpx inline-flex flex-col border border-[#f0f0f0] rounded-8rpx border-solid px-12rpx py-12rpx align-top"
+                :class="day.overview ? 'bg-[#fafafa]' : 'bg-[#fff]'"
+                @click="handleDailyDetail(item, day.date, day.overview)"
+              >
+                <view class="mb-8rpx text-center text-22rpx text-[#999]">
+                  {{ day.day }} · {{ day.week }}
+                </view>
+                <template v-if="day.overview">
+                  <view
+                    v-for="(overviewItem, index) in day.overview.overviews || []"
+                    :key="`${overviewItem.text || overviewItem.type}-${index}`"
+                    class="mb-4rpx text-20rpx leading-28rpx"
+                  >
+                    <template v-if="overviewItem.type">
+                      <view class="text-[#999]">
+                        {{ overviewItem.type }} {{ overviewItem.time }}
+                      </view>
+                      <view :class="getOverviewTextClass(overviewItem.status)">
+                        {{ overviewItem.status }}
+                      </view>
+                    </template>
+                    <view
+                      v-else
+                      class="text-center"
+                      :class="getOverviewTextClass(overviewItem.text)"
+                    >
+                      {{ overviewItem.text }}
+                    </view>
+                  </view>
+                </template>
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+      </z-paging>
+    </template>
+
+    <!-- 打卡明细 -->
+    <template v-else>
+      <SearchForm @search="handleQuery" @reset="handleReset" />
+      <z-paging
+        ref="pagingRef"
+        v-model="list"
+        :fixed="false"
+        class="min-h-0 flex-1"
+        :default-page-size="10"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        empty-view-text="暂无打卡记录"
+        @query="queryList"
+      >
+        <view class="p-24rpx">
+          <view
+            v-for="item in list"
+            :key="item.id"
+            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+            @click="handleDetail(item)"
+          >
+            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1">
+                <view class="truncate text-32rpx text-[#333] font-semibold">
+                  {{ item.employeeName }}
+                </view>
+                <view class="mt-8rpx truncate text-24rpx text-[#999]">
+                  {{ item.jobNumber }} · {{ item.deptName }}
+                </view>
+              </view>
+              <dict-tag
+                v-if="item.status != null"
+                :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
+                :value="item.status"
+              />
+            </view>
+            <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
+              <text class="text-[#999]">打卡类型：</text>
+              <dict-tag
+                :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
+                :value="item.type"
+              />
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">应打卡：</text>{{ formatDateTime(item.attendanceTime) }}
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">打卡时间：</text>{{ formatDateTime(item.clockTime) }}
+            </view>
+            <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
+              <text class="text-[#999]">来源：</text>
+              <dict-tag
+                :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE"
+                :value="item.sourceType"
+              />
+            </view>
+            <view v-if="item.address" class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">地点：</text>
+              <text class="line-clamp-1">{{ item.address }}</text>
+            </view>
+            <view v-if="item.remark" class="text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">备注：</text>
+              <text class="line-clamp-1">{{ item.remark }}</text>
+            </view>
+          </view>
+        </view>
+      </z-paging>
+
+      <!-- 手工录入按钮 -->
+      <wd-fab
+        v-if="hasAccessByCodes(['hrm:attendance:clock:create'])"
+        position="right-bottom"
+        type="primary"
+        :expandable="false"
+        @click="handleForm"
+      />
+    </template>
+  </view>
+</template>

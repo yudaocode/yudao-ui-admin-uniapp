@@ -1,83 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="方案名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入方案名称"
-              :maxlength="64"
-            />
-          </wd-form-item>
-          <yd-form-picker
-            v-model="formData.type"
-            label="个税类型"
-            label-width="180rpx"
-            prop="type"
-            :dict-type="DICT_TYPE.HRM_SALARY_TAX_TYPE"
-            placeholder="请选择个税类型"
-            @confirm="handleTypeChange"
-          />
-          <wd-form-item title="是否计税" title-width="180rpx" prop="taxEnabled" center>
-            <wd-switch
-              v-model="formData.taxEnabled"
-              :disabled="formData.type === HrmSalaryTaxType.NONE"
-            />
-          </wd-form-item>
-          <template v-if="formData.type !== HrmSalaryTaxType.NONE">
-            <wd-form-item title="起征点" title-width="180rpx" prop="threshold">
-              <wd-input-number
-                v-model="formData.threshold"
-                allow-null
-                :min="0"
-                :precision="2"
-              />
-            </wd-form-item>
-            <wd-form-item title="小数位" title-width="180rpx" prop="decimalScale">
-              <wd-input-number
-                v-model="formData.decimalScale"
-                allow-null
-                :min="0"
-                :max="4"
-                :precision="0"
-              />
-            </wd-form-item>
-            <view class="mx-24rpx mb-16rpx rounded-12rpx bg-[#f0f5ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]">
-              工资薪金默认起征点为 5000 元，劳务报酬默认 800 元，起征点不得小于 0；小数位决定个税计算结果保留 0～4 位。
-            </view>
-          </template>
-          <yd-form-picker
-            v-if="formData.type === HrmSalaryTaxType.SALARY"
-            v-model="formData.cycleType"
-            label="计税周期"
-            label-width="180rpx"
-            prop="cycleType"
-            :columns="cycleTypeColumns"
-            placeholder="请选择计税周期"
-          />
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmSalaryTaxRuleSaveReqVO } from '@/api/hrm/salary/config/tax-rule'
@@ -205,7 +125,85 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="方案名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入方案名称"
+              :maxlength="64"
+            />
+          </wd-form-item>
+          <yd-form-picker
+            v-model="formData.type"
+            label="个税类型"
+            label-width="180rpx"
+            prop="type"
+            :dict-type="DICT_TYPE.HRM_SALARY_TAX_TYPE"
+            placeholder="请选择个税类型"
+            @confirm="handleTypeChange"
+          />
+          <wd-form-item title="是否计税" title-width="180rpx" prop="taxEnabled" center>
+            <wd-switch
+              v-model="formData.taxEnabled"
+              :disabled="formData.type === HrmSalaryTaxType.NONE"
+            />
+          </wd-form-item>
+          <template v-if="formData.type !== HrmSalaryTaxType.NONE">
+            <wd-form-item title="起征点" title-width="180rpx" prop="threshold">
+              <wd-input-number
+                v-model="formData.threshold"
+                allow-null
+                :min="0"
+                :precision="2"
+              />
+            </wd-form-item>
+            <wd-form-item title="小数位" title-width="180rpx" prop="decimalScale">
+              <wd-input-number
+                v-model="formData.decimalScale"
+                allow-null
+                :min="0"
+                :max="4"
+                :precision="0"
+              />
+            </wd-form-item>
+            <view class="mx-24rpx mb-16rpx rounded-12rpx bg-[#f0f5ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]">
+              工资薪金默认起征点为 5000 元，劳务报酬默认 800 元，起征点不得小于 0；小数位决定个税计算结果保留 0～4 位。
+            </view>
+          </template>
+          <yd-form-picker
+            v-if="formData.type === HrmSalaryTaxType.SALARY"
+            v-model="formData.cycleType"
+            label="计税周期"
+            label-width="180rpx"
+            prop="cycleType"
+            :columns="cycleTypeColumns"
+            placeholder="请选择计税周期"
+          />
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

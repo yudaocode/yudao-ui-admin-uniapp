@@ -1,254 +1,8 @@
-<template>
-  <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="员工档案"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 头部摘要 -->
-    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
-      <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-        <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ detailData.name }}
-        </view>
-        <view class="flex shrink-0 flex-col items-end gap-8rpx">
-          <dict-tag
-            v-if="detailData.entryStatus != null"
-            :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
-            :value="detailData.entryStatus"
-          />
-          <dict-tag
-            v-if="detailData.status != null"
-            :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-            :value="detailData.status"
-          />
-        </view>
-      </view>
-      <view class="mb-8rpx text-26rpx text-[#999]">
-        员工编号：{{ detailData.id }}
-      </view>
-      <view class="text-26rpx text-[#666]">
-        {{ detailData.deptName }} · {{ detailData.postName }}
-      </view>
-      <view class="mt-8rpx text-26rpx text-[#666]">
-        工号：{{ detailData.jobNumber }} · 手机：{{ detailData.mobile }}
-      </view>
-      <view class="mt-8rpx text-26rpx text-[#666]">
-        直属上级：{{ detailData.leaderEmployeeName }}
-      </view>
-    </view>
-
-    <!-- 详情分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always">
-        <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
-      </wd-tabs>
-    </view>
-
-    <!-- 岗位信息 -->
-    <view v-if="activeTab === 'post'" class="pb-160rpx">
-      <wd-cell-group border title="岗位信息">
-        <wd-cell title="工号" :value="detailData.jobNumber" />
-        <wd-cell title="所属部门" :value="detailData.deptName" />
-        <wd-cell title="岗位" :value="detailData.postName" />
-        <wd-cell title="岗位职级" :value="detailData.postLevel" />
-        <wd-cell title="直属上级" :value="detailData.leaderEmployeeName" />
-        <wd-cell title="入职状态">
-          <dict-tag
-            :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
-            :value="detailData.entryStatus"
-          />
-        </wd-cell>
-        <wd-cell title="员工状态">
-          <dict-tag
-            :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-            :value="detailData.status"
-          />
-        </wd-cell>
-        <wd-cell title="聘用形式">
-          <dict-tag
-            :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-            :value="detailData.type"
-          />
-        </wd-cell>
-        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime)" />
-        <wd-cell title="试用期" :value="detailData.probation != null ? `${detailData.probation} 个月` : ''" />
-        <wd-cell title="转正时间" :value="formatDateTime(detailData.regularTime)" />
-        <wd-cell title="离职时间" :value="formatDateTime(detailData.leaveTime)" />
-        <wd-cell title="工作城市" :value="detailData.workCity" />
-        <wd-cell title="工作地点" :value="detailData.workAddress" />
-        <wd-cell title="详细地址" :value="detailData.workDetailAddress" />
-        <wd-cell title="招聘渠道" :value="detailData.channelName" />
-        <wd-cell title="司龄起算时间" :value="formatDateTime(detailData.companyAgeStartTime)" />
-        <wd-cell title="司龄" :value="detailData.companyAge != null ? `${detailData.companyAge} 年` : ''" />
-      </wd-cell-group>
-      <view class="mt-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
-        异动记录
-      </view>
-      <ChangeRecordList ref="changeRecordListRef" :employee-id="parseId(props.id) as number" />
-      <QuitInfoCard
-        ref="quitInfoRef"
-        :employee-id="parseId(props.id) as number"
-        editable
-        @edit="openQuit"
-      />
-    </view>
-
-    <!-- 基本信息 -->
-    <view v-else-if="activeTab === 'basic'" class="pb-160rpx">
-      <wd-cell-group border title="基本信息">
-        <wd-cell title="员工姓名" :value="detailData.name" />
-        <wd-cell title="手机号" :value="detailData.mobile" />
-        <wd-cell title="性别">
-          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
-        </wd-cell>
-        <wd-cell title="年龄" :value="detailData.age" />
-        <wd-cell title="国家或地区" :value="detailData.country" />
-        <wd-cell title="民族" :value="detailData.nation" />
-        <wd-cell title="证件类型" :value="formatEmployeeIdType(detailData.idType)" />
-        <wd-cell title="证件号码" :value="detailData.idNumber" />
-        <wd-cell title="邮箱" :value="detailData.email" />
-        <wd-cell title="籍贯" :value="detailData.nativePlace" />
-        <wd-cell title="出生时间" :value="formatDateTime(detailData.birthday)" />
-        <wd-cell title="最高学历">
-          <dict-tag
-            :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
-            :value="detailData.highestEducation"
-          />
-        </wd-cell>
-        <wd-cell title="户籍地址" :value="detailData.address" />
-      </wd-cell-group>
-      <wd-cell-group border title="系统信息">
-        <wd-cell title="后台账号" :value="detailData.userNickname" />
-        <wd-cell title="账号编号" :value="detailData.userId" />
-        <wd-cell title="候选人编号" :value="detailData.candidateId" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
-        <wd-cell title="备注" :value="detailData.remark" />
-      </wd-cell-group>
-      <EducationExperienceList :employee-id="parseId(props.id) as number" />
-      <WorkExperienceList :employee-id="parseId(props.id) as number" />
-      <CertificateList :employee-id="parseId(props.id) as number" />
-      <TrainingExperienceList :employee-id="parseId(props.id) as number" />
-      <ContactList :employee-id="parseId(props.id) as number" />
-    </view>
-
-    <!-- 员工合同 -->
-    <ContractList
-      v-else-if="activeTab === 'contract'"
-      ref="contractListRef"
-      :employee-id="parseId(props.id) as number"
-    />
-
-    <!-- 工资社保 -->
-    <SalaryCardInfo
-      v-else-if="activeTab === 'salary'"
-      ref="salaryCardRef"
-      :employee-id="parseId(props.id) as number"
-      :social-security-number="detailData.socialSecurityNumber"
-      :accumulation-fund-number="detailData.accumulationFundNumber"
-    />
-
-    <!-- 材料附件 -->
-    <MaterialFiles v-else-if="activeTab === 'file'" :employee-id="parseId(props.id) as number" />
-
-    <!-- 操作日志 -->
-    <OperateLogList
-      v-else-if="activeTab === 'log' && props.id"
-      class="min-h-0 flex-1"
-      :biz-id="parseId(props.id) as number"
-      :biz-type="HrmBizType.EMPLOYEE"
-    />
-
-    <!-- 底部操作（岗位/基本信息放生命周期；合同/工资卡放附属操作） -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <template v-if="activeTab === 'post' || activeTab === 'basic'">
-          <wd-button
-            v-if="hasAccessByCodes(['hrm:employee:update'])"
-            class="flex-1"
-            type="warning"
-            @click="handleEdit"
-          >
-            编辑
-          </wd-button>
-          <wd-button
-            v-if="canConfirmEntry"
-            class="flex-1"
-            type="success"
-            @click="handleConfirmEntry"
-          >
-            确认入职
-          </wd-button>
-          <wd-button
-            v-if="canRehire"
-            class="flex-1"
-            type="warning"
-            @click="handleRehire"
-          >
-            再入职
-          </wd-button>
-          <wd-button
-            v-if="changeActions.length"
-            class="flex-1"
-            type="primary"
-            @click="changeActionVisible = true"
-          >
-            办理异动
-          </wd-button>
-          <wd-button
-            v-if="moreActions.length"
-            class="flex-1"
-            type="info"
-            @click="moreActionVisible = true"
-          >
-            更多
-          </wd-button>
-        </template>
-        <wd-button
-          v-else-if="activeTab === 'contract' && hasAccessByCodes(['hrm:employee:update'])"
-          class="flex-1"
-          type="primary"
-          @click="contractListRef?.openAdd()"
-        >
-          新增合同
-        </wd-button>
-        <wd-button
-          v-else-if="activeTab === 'salary' && hasAccessByCodes(['hrm:employee:update'])"
-          class="flex-1"
-          type="primary"
-          @click="salaryCardRef?.openForm()"
-        >
-          编辑工资卡
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 异动操作菜单 -->
-    <wd-action-sheet
-      v-model="changeActionVisible"
-      :actions="changeActions"
-      @select="handleChangeAction"
-    />
-
-    <!-- 更多操作菜单 -->
-    <wd-action-sheet
-      v-model="moreActionVisible"
-      :actions="moreActions"
-      @select="handleMoreAction"
-    />
-
-    <!-- 生命周期表单 -->
-    <QuitForm ref="quitFormRef" @success="handleLifecycleSuccess" />
-    <ChangeForm ref="changeFormRef" @success="handleLifecycleSuccess" />
-  </view>
-</template>
-
 <script lang="ts" setup>
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+
 import { parseId } from '@/utils/id'
 
-import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -514,7 +268,252 @@ async function handleLifecycleSuccess() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="员工档案"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 头部摘要 -->
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
+      <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+        <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
+          {{ detailData.name }}
+        </view>
+        <view class="flex shrink-0 flex-col items-end gap-8rpx">
+          <dict-tag
+            v-if="detailData.entryStatus != null"
+            :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
+            :value="detailData.entryStatus"
+          />
+          <dict-tag
+            v-if="detailData.status != null"
+            :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
+            :value="detailData.status"
+          />
+        </view>
+      </view>
+      <view class="mb-8rpx text-26rpx text-[#999]">
+        员工编号：{{ detailData.id }}
+      </view>
+      <view class="text-26rpx text-[#666]">
+        {{ detailData.deptName }} · {{ detailData.postName }}
+      </view>
+      <view class="mt-8rpx text-26rpx text-[#666]">
+        工号：{{ detailData.jobNumber }} · 手机：{{ detailData.mobile }}
+      </view>
+      <view class="mt-8rpx text-26rpx text-[#666]">
+        直属上级：{{ detailData.leaderEmployeeName }}
+      </view>
+    </view>
+
+    <!-- 详情分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always">
+        <wd-tab v-for="tab in tabs" :key="tab.key" :title="tab.title" />
+      </wd-tabs>
+    </view>
+
+    <!-- 岗位信息 -->
+    <view v-if="activeTab === 'post'" class="pb-160rpx">
+      <wd-cell-group border title="岗位信息">
+        <wd-cell title="工号" :value="detailData.jobNumber" />
+        <wd-cell title="所属部门" :value="detailData.deptName" />
+        <wd-cell title="岗位" :value="detailData.postName" />
+        <wd-cell title="岗位职级" :value="detailData.postLevel" />
+        <wd-cell title="直属上级" :value="detailData.leaderEmployeeName" />
+        <wd-cell title="入职状态">
+          <dict-tag
+            :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
+            :value="detailData.entryStatus"
+          />
+        </wd-cell>
+        <wd-cell title="员工状态">
+          <dict-tag
+            :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
+            :value="detailData.status"
+          />
+        </wd-cell>
+        <wd-cell title="聘用形式">
+          <dict-tag
+            :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+            :value="detailData.type"
+          />
+        </wd-cell>
+        <wd-cell title="入职时间" :value="formatDateTime(detailData.entryTime)" />
+        <wd-cell title="试用期" :value="detailData.probation != null ? `${detailData.probation} 个月` : ''" />
+        <wd-cell title="转正时间" :value="formatDateTime(detailData.regularTime)" />
+        <wd-cell title="离职时间" :value="formatDateTime(detailData.leaveTime)" />
+        <wd-cell title="工作城市" :value="detailData.workCity" />
+        <wd-cell title="工作地点" :value="detailData.workAddress" />
+        <wd-cell title="详细地址" :value="detailData.workDetailAddress" />
+        <wd-cell title="招聘渠道" :value="detailData.channelName" />
+        <wd-cell title="司龄起算时间" :value="formatDateTime(detailData.companyAgeStartTime)" />
+        <wd-cell title="司龄" :value="detailData.companyAge != null ? `${detailData.companyAge} 年` : ''" />
+      </wd-cell-group>
+      <view class="mt-24rpx px-24rpx text-28rpx text-[#333] font-semibold">
+        异动记录
+      </view>
+      <ChangeRecordList ref="changeRecordListRef" :employee-id="parseId(props.id) as number" />
+      <QuitInfoCard
+        ref="quitInfoRef"
+        :employee-id="parseId(props.id) as number"
+        editable
+        @edit="openQuit"
+      />
+    </view>
+
+    <!-- 基本信息 -->
+    <view v-else-if="activeTab === 'basic'" class="pb-160rpx">
+      <wd-cell-group border title="基本信息">
+        <wd-cell title="员工姓名" :value="detailData.name" />
+        <wd-cell title="手机号" :value="detailData.mobile" />
+        <wd-cell title="性别">
+          <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="detailData.sex" />
+        </wd-cell>
+        <wd-cell title="年龄" :value="detailData.age" />
+        <wd-cell title="国家或地区" :value="detailData.country" />
+        <wd-cell title="民族" :value="detailData.nation" />
+        <wd-cell title="证件类型" :value="formatEmployeeIdType(detailData.idType)" />
+        <wd-cell title="证件号码" :value="detailData.idNumber" />
+        <wd-cell title="邮箱" :value="detailData.email" />
+        <wd-cell title="籍贯" :value="detailData.nativePlace" />
+        <wd-cell title="出生时间" :value="formatDateTime(detailData.birthday)" />
+        <wd-cell title="最高学历">
+          <dict-tag
+            :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
+            :value="detailData.highestEducation"
+          />
+        </wd-cell>
+        <wd-cell title="户籍地址" :value="detailData.address" />
+      </wd-cell-group>
+      <wd-cell-group border title="系统信息">
+        <wd-cell title="后台账号" :value="detailData.userNickname" />
+        <wd-cell title="账号编号" :value="detailData.userId" />
+        <wd-cell title="候选人编号" :value="detailData.candidateId" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+        <wd-cell title="备注" :value="detailData.remark" />
+      </wd-cell-group>
+      <EducationExperienceList :employee-id="parseId(props.id) as number" />
+      <WorkExperienceList :employee-id="parseId(props.id) as number" />
+      <CertificateList :employee-id="parseId(props.id) as number" />
+      <TrainingExperienceList :employee-id="parseId(props.id) as number" />
+      <ContactList :employee-id="parseId(props.id) as number" />
+    </view>
+
+    <!-- 员工合同 -->
+    <ContractList
+      v-else-if="activeTab === 'contract'"
+      ref="contractListRef"
+      :employee-id="parseId(props.id) as number"
+    />
+
+    <!-- 工资社保 -->
+    <SalaryCardInfo
+      v-else-if="activeTab === 'salary'"
+      ref="salaryCardRef"
+      :employee-id="parseId(props.id) as number"
+      :social-security-number="detailData.socialSecurityNumber"
+      :accumulation-fund-number="detailData.accumulationFundNumber"
+    />
+
+    <!-- 材料附件 -->
+    <MaterialFiles v-else-if="activeTab === 'file'" :employee-id="parseId(props.id) as number" />
+
+    <!-- 操作日志 -->
+    <OperateLogList
+      v-else-if="activeTab === 'log' && props.id"
+      class="min-h-0 flex-1"
+      :biz-id="parseId(props.id) as number"
+      :biz-type="HrmBizType.EMPLOYEE"
+    />
+
+    <!-- 底部操作（岗位/基本信息放生命周期；合同/工资卡放附属操作） -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <template v-if="activeTab === 'post' || activeTab === 'basic'">
+          <wd-button
+            v-if="hasAccessByCodes(['hrm:employee:update'])"
+            class="flex-1"
+            type="warning"
+            @click="handleEdit"
+          >
+            编辑
+          </wd-button>
+          <wd-button
+            v-if="canConfirmEntry"
+            class="flex-1"
+            type="success"
+            @click="handleConfirmEntry"
+          >
+            确认入职
+          </wd-button>
+          <wd-button
+            v-if="canRehire"
+            class="flex-1"
+            type="warning"
+            @click="handleRehire"
+          >
+            再入职
+          </wd-button>
+          <wd-button
+            v-if="changeActions.length"
+            class="flex-1"
+            type="primary"
+            @click="changeActionVisible = true"
+          >
+            办理异动
+          </wd-button>
+          <wd-button
+            v-if="moreActions.length"
+            class="flex-1"
+            type="info"
+            @click="moreActionVisible = true"
+          >
+            更多
+          </wd-button>
+        </template>
+        <wd-button
+          v-else-if="activeTab === 'contract' && hasAccessByCodes(['hrm:employee:update'])"
+          class="flex-1"
+          type="primary"
+          @click="contractListRef?.openAdd()"
+        >
+          新增合同
+        </wd-button>
+        <wd-button
+          v-else-if="activeTab === 'salary' && hasAccessByCodes(['hrm:employee:update'])"
+          class="flex-1"
+          type="primary"
+          @click="salaryCardRef?.openForm()"
+        >
+          编辑工资卡
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 异动操作菜单 -->
+    <wd-action-sheet
+      v-model="changeActionVisible"
+      :actions="changeActions"
+      @select="handleChangeAction"
+    />
+
+    <!-- 更多操作菜单 -->
+    <wd-action-sheet
+      v-model="moreActionVisible"
+      :actions="moreActions"
+      @select="handleMoreAction"
+    />
+
+    <!-- 生命周期表单 -->
+    <QuitForm ref="quitFormRef" @success="handleLifecycleSuccess" />
+    <ChangeForm ref="changeFormRef" @success="handleLifecycleSuccess" />
+  </view>
+</template>

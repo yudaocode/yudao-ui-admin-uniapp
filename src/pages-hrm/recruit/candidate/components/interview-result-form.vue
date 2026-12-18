@@ -1,64 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
-    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ dialogTitle }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <yd-form-picker
-            v-if="!cancelMode"
-            v-model="formData.result"
-            label="面试结果"
-            label-width="180rpx"
-            prop="result"
-            :columns="resultOptions"
-            placeholder="请选择面试结果"
-          />
-          <wd-form-item
-            v-if="cancelMode"
-            title="取消原因"
-            title-width="180rpx"
-            prop="cancelReason"
-            vertical
-          >
-            <wd-textarea
-              v-model="formData.cancelReason"
-              clearable
-              placeholder="请输入取消原因"
-              :maxlength="255"
-              show-word-limit
-            />
-          </wd-form-item>
-          <wd-form-item
-            v-else
-            title="面试评价"
-            title-width="180rpx"
-            prop="evaluate"
-            vertical
-          >
-            <wd-textarea
-              v-model="formData.evaluate"
-              clearable
-              placeholder="请输入面试评价"
-              :maxlength="255"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmRecruitInterviewRespVO } from '@/api/hrm/recruit/interview'
@@ -134,3 +73,64 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
+    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ dialogTitle }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker
+            v-if="!cancelMode"
+            v-model="formData.result"
+            label="面试结果"
+            label-width="180rpx"
+            prop="result"
+            :columns="resultOptions"
+            placeholder="请选择面试结果"
+          />
+          <wd-form-item
+            v-if="cancelMode"
+            title="取消原因"
+            title-width="180rpx"
+            prop="cancelReason"
+            vertical
+          >
+            <wd-textarea
+              v-model="formData.cancelReason"
+              clearable
+              placeholder="请输入取消原因"
+              :maxlength="255"
+              show-word-limit
+            />
+          </wd-form-item>
+          <wd-form-item
+            v-else
+            title="面试评价"
+            title-width="180rpx"
+            prop="evaluate"
+            vertical
+          >
+            <wd-textarea
+              v-model="formData.evaluate"
+              clearable
+              placeholder="请输入面试评价"
+              :maxlength="255"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

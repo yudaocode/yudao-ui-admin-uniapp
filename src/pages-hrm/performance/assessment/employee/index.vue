@@ -1,123 +1,12 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="navbarTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 员工摘要 -->
-    <view class="bg-white px-24rpx py-24rpx">
-      <view class="mb-12rpx text-36rpx text-[#333] font-semibold">
-        {{ employee.employeeName }}的绩效档案
-      </view>
-      <view class="mb-8rpx text-28rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">部门：</text>{{ employee.deptName }}
-      </view>
-      <view class="mb-8rpx text-28rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">职位：</text>{{ employee.postName }}
-      </view>
-      <view class="mb-8rpx text-28rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">工号：</text>{{ employee.jobNumber }}
-      </view>
-      <view class="flex items-center text-28rpx text-[#666]">
-        <text class="mr-8rpx text-[#999]">聘用形式：</text>
-        <dict-tag
-          :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-          :value="employee.employeeType"
-        />
-      </view>
-    </view>
-
-    <!-- 搜索 -->
-    <SearchEmployeeForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 考核记录列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无归档考核"
-      @query="queryList"
-    >
-      <view class="p-24rpx" :class="canSelect ? 'pb-160rpx' : ''">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="flex items-start gap-16rpx">
-            <view
-              v-if="canSelect"
-              class="mt-4rpx shrink-0"
-              @click.stop="toggleSelect(item.id)"
-            >
-              <wd-checkbox :model-value="isSelected(item.id)" />
-            </view>
-            <view class="min-w-0 flex-1" @click.stop="handleAssessmentDetail(item)">
-              <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-                <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.name }}
-                </view>
-                <wd-tag type="primary" plain>
-                  已归档
-                </wd-tag>
-              </view>
-              <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">周期类型：</text>{{ formatHrmPerformanceCycleType(item.cycleType) }}
-              </view>
-              <view class="mb-12rpx text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle }}
-              </view>
-              <view class="text-28rpx text-[#666]">
-                <text class="mr-8rpx text-[#999]">评分：</text>{{ item.score }}
-                <text class="mx-8rpx text-[#ddd]">|</text>
-                <text class="mr-8rpx text-[#999]">结果：</text>{{ item.resultLevel }}
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 批量删除 -->
-    <view v-if="canSelect" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          class="flex-1"
-          variant="plain"
-          :disabled="!selectedIds.length"
-          @click="selectedIds = []"
-        >
-          清空
-        </wd-button>
-        <wd-button
-          class="flex-1"
-          type="danger"
-          :disabled="!selectedIds.length"
-          @click="handleDelete(selectedIds)"
-        >
-          批量删除({{ selectedIds.length }})
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type {
   HrmPerformanceArchiveEmployeeRespVO,
   HrmPerformanceArchivePageReqVO,
   PerformanceAssessment,
 } from '@/api/hrm/performance/assessment'
+
+import { parseId } from '@/utils/id'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -296,3 +185,115 @@ onUnload(() => {
   uni.$off('hrm-performance-archive-refresh', handleRefresh)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="navbarTitle"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 员工摘要 -->
+    <view class="bg-white px-24rpx py-24rpx">
+      <view class="mb-12rpx text-36rpx text-[#333] font-semibold">
+        {{ employee.employeeName }}的绩效档案
+      </view>
+      <view class="mb-8rpx text-28rpx text-[#666]">
+        <text class="mr-8rpx text-[#999]">部门：</text>{{ employee.deptName }}
+      </view>
+      <view class="mb-8rpx text-28rpx text-[#666]">
+        <text class="mr-8rpx text-[#999]">职位：</text>{{ employee.postName }}
+      </view>
+      <view class="mb-8rpx text-28rpx text-[#666]">
+        <text class="mr-8rpx text-[#999]">工号：</text>{{ employee.jobNumber }}
+      </view>
+      <view class="flex items-center text-28rpx text-[#666]">
+        <text class="mr-8rpx text-[#999]">聘用形式：</text>
+        <dict-tag
+          :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+          :value="employee.employeeType"
+        />
+      </view>
+    </view>
+
+    <!-- 搜索 -->
+    <SearchEmployeeForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 考核记录列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无归档考核"
+      @query="queryList"
+    >
+      <view class="p-24rpx" :class="canSelect ? 'pb-160rpx' : ''">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="flex items-start gap-16rpx">
+            <view
+              v-if="canSelect"
+              class="mt-4rpx shrink-0"
+              @click.stop="toggleSelect(item.id)"
+            >
+              <wd-checkbox :model-value="isSelected(item.id)" />
+            </view>
+            <view class="min-w-0 flex-1" @click.stop="handleAssessmentDetail(item)">
+              <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+                <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+                  {{ item.name }}
+                </view>
+                <wd-tag type="primary" plain>
+                  已归档
+                </wd-tag>
+              </view>
+              <view class="mb-12rpx text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">周期类型：</text>{{ formatHrmPerformanceCycleType(item.cycleType) }}
+              </view>
+              <view class="mb-12rpx text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle }}
+              </view>
+              <view class="text-28rpx text-[#666]">
+                <text class="mr-8rpx text-[#999]">评分：</text>{{ item.score }}
+                <text class="mx-8rpx text-[#ddd]">|</text>
+                <text class="mr-8rpx text-[#999]">结果：</text>{{ item.resultLevel }}
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 批量删除 -->
+    <view v-if="canSelect" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          class="flex-1"
+          variant="plain"
+          :disabled="!selectedIds.length"
+          @click="selectedIds = []"
+        >
+          清空
+        </wd-button>
+        <wd-button
+          class="flex-1"
+          type="danger"
+          :disabled="!selectedIds.length"
+          @click="handleDelete(selectedIds)"
+        >
+          批量删除({{ selectedIds.length }})
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

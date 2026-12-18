@@ -1,45 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <PlanBasicSection
-          v-model="formData"
-          v-model:custom-date-range="customDateRange"
-          :disabled="!planEditable"
-        />
-        <PlanAssessmentSection
-          v-model="formData"
-          :disabled="!planEditable"
-          :assessment-templates="assessmentTemplates"
-        />
-        <PlanProcessSection v-model="formData" :disabled="!planEditable" />
-        <PlanResultSection
-          v-model="formData"
-          :disabled="!planEditable"
-          :result-templates="resultTemplates"
-        />
-      </wd-form>
-    </view>
-
-    <!-- 底部保存 -->
-    <view v-if="planEditable" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { AssessmentConfig } from '@/api/hrm/performance/assessment'
 import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
@@ -210,9 +168,13 @@ function fillCycleDates() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (!(formData.value.reviewStages || []).length) {
     toast.show('请至少配置一个评分阶段')
     return
@@ -373,7 +335,9 @@ function createDefaultFormData(): HrmPerformancePlanSaveReqVO {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   const data = await getPerformancePlan(props.id as number)
   if (
     !viewMode.value
@@ -443,3 +407,45 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <PlanBasicSection
+          v-model="formData"
+          v-model:custom-date-range="customDateRange"
+          :disabled="!planEditable"
+        />
+        <PlanAssessmentSection
+          v-model="formData"
+          :disabled="!planEditable"
+          :assessment-templates="assessmentTemplates"
+        />
+        <PlanProcessSection v-model="formData" :disabled="!planEditable" />
+        <PlanResultSection
+          v-model="formData"
+          :disabled="!planEditable"
+          :result-templates="resultTemplates"
+        />
+      </wd-form>
+    </view>
+
+    <!-- 底部保存 -->
+    <view v-if="planEditable" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

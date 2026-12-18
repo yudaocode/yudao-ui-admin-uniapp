@@ -1,71 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="打卡记录详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="员工" :value="detailData.employeeName" />
-        <wd-cell title="工号" :value="detailData.jobNumber" />
-        <wd-cell title="部门" :value="detailData.deptName" />
-        <wd-cell title="岗位" :value="detailData.postName" />
-        <wd-cell title="打卡类型">
-          <dict-tag
-            :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
-            :value="detailData.type"
-          />
-        </wd-cell>
-        <wd-cell title="应打卡时间" :value="formatDateTime(detailData.attendanceTime)" />
-        <wd-cell title="打卡时间" :value="formatDateTime(detailData.clockTime)" />
-        <wd-cell title="状态">
-          <dict-tag
-            :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
-            :value="detailData.status"
-          />
-        </wd-cell>
-        <wd-cell title="打卡来源">
-          <dict-tag
-            :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE"
-            :value="detailData.sourceType"
-          />
-        </wd-cell>
-        <wd-cell title="打卡地点" :value="detailData.address" />
-        <wd-cell title="WiFi 名称" :value="detailData.ssid" />
-        <wd-cell title="备注" :value="detailData.remark" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮：仅手工录入可编辑/删除 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="canUpdate"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="canDelete"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
 import { onUnload } from '@dcloudio/uni-app'
@@ -157,3 +89,71 @@ onUnload(() => {
   uni.$off('hrm:attendance:clock:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="打卡记录详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="员工" :value="detailData.employeeName" />
+        <wd-cell title="工号" :value="detailData.jobNumber" />
+        <wd-cell title="部门" :value="detailData.deptName" />
+        <wd-cell title="岗位" :value="detailData.postName" />
+        <wd-cell title="打卡类型">
+          <dict-tag
+            :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
+            :value="detailData.type"
+          />
+        </wd-cell>
+        <wd-cell title="应打卡时间" :value="formatDateTime(detailData.attendanceTime)" />
+        <wd-cell title="打卡时间" :value="formatDateTime(detailData.clockTime)" />
+        <wd-cell title="状态">
+          <dict-tag
+            :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_STATUS"
+            :value="detailData.status"
+          />
+        </wd-cell>
+        <wd-cell title="打卡来源">
+          <dict-tag
+            :type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_SOURCE"
+            :value="detailData.sourceType"
+          />
+        </wd-cell>
+        <wd-cell title="打卡地点" :value="detailData.address" />
+        <wd-cell title="WiFi 名称" :value="detailData.ssid" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮：仅手工录入可编辑/删除 -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="canUpdate"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="canDelete"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

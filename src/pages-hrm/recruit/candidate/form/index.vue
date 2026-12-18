@@ -1,3 +1,113 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmRecruitCandidateSaveReqVO } from '@/api/hrm/recruit/candidate'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import {
+  createRecruitCandidate,
+  getRecruitCandidate,
+  updateRecruitCandidate,
+} from '@/api/hrm/recruit/candidate'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
+import PostFormPicker from '@/pages-hrm/recruit/post/components/post-form-picker.vue'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}候选人`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<HrmRecruitCandidateSaveReqVO>({
+  id: undefined,
+  name: '',
+  mobile: '',
+  sex: SystemUserSexEnum.MALE,
+  age: undefined,
+  email: '',
+  postId: undefined,
+  workTime: undefined,
+  education: undefined,
+  graduateSchool: '',
+  latestWorkPlace: '',
+  channelId: undefined,
+  remark: '',
+  resumeUrls: [],
+}) // 表单数据
+const sexOptions = computed(() => // 性别选项，过滤未知
+  getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).filter(item => item.value !== SystemUserSexEnum.UNKNOWN),
+)
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '候选人姓名不能为空' }],
+  mobile: [
+    { required: true, message: '手机号码不能为空' },
+    {
+      pattern: /^(\+?0?\d{2,4}-?)?\d{6,11}$/,
+      message: '请输入正确的手机号码',
+    },
+  ],
+  sex: [{ required: true, message: '性别不能为空' }],
+  postId: [{ required: true, message: '应聘职位不能为空' }],
+  education: [{ required: true, message: '学历不能为空' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/recruit/candidate/index')
+}
+
+/** 加载候选人详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const data = await getRecruitCandidate(props.id)
+  formData.value = {
+    ...data,
+    resumeUrls: data.resumeUrls ?? [],
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateRecruitCandidate(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createRecruitCandidate(formData.value)
+      toast.success('新增成功')
+    }
+    uni.$emit('hrm:recruit:candidate:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -109,115 +219,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { HrmRecruitCandidateSaveReqVO } from '@/api/hrm/recruit/candidate'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createRecruitCandidate,
-  getRecruitCandidate,
-  updateRecruitCandidate,
-} from '@/api/hrm/recruit/candidate'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
-import PostFormPicker from '@/pages-hrm/recruit/post/components/post-form-picker.vue'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const title = computed(() => `${props.id ? '编辑' : '新增'}候选人`)
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<HrmRecruitCandidateSaveReqVO>({
-  id: undefined,
-  name: '',
-  mobile: '',
-  sex: SystemUserSexEnum.MALE,
-  age: undefined,
-  email: '',
-  postId: undefined,
-  workTime: undefined,
-  education: undefined,
-  graduateSchool: '',
-  latestWorkPlace: '',
-  channelId: undefined,
-  remark: '',
-  resumeUrls: [],
-}) // 表单数据
-const sexOptions = computed(() => // 性别选项，过滤未知
-  getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX).filter(item => item.value !== SystemUserSexEnum.UNKNOWN),
-)
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '候选人姓名不能为空' }],
-  mobile: [
-    { required: true, message: '手机号码不能为空' },
-    {
-      pattern: /^(\+?0?\d{2,4}-?)?\d{6,11}$/,
-      message: '请输入正确的手机号码',
-    },
-  ],
-  sex: [{ required: true, message: '性别不能为空' }],
-  postId: [{ required: true, message: '应聘职位不能为空' }],
-  education: [{ required: true, message: '学历不能为空' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/recruit/candidate/index')
-}
-
-/** 加载候选人详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getRecruitCandidate(props.id)
-  formData.value = {
-    ...data,
-    resumeUrls: data.resumeUrls ?? [],
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateRecruitCandidate(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createRecruitCandidate(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('hrm:recruit:candidate:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

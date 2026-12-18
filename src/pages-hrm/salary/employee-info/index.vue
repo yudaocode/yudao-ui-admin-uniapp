@@ -1,102 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="薪资档案"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 员工状态 tab -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
-        <wd-tab
-          v-for="tab in statusTabs"
-          :key="tab.value"
-          :title="`${tab.label}(${tab.count})`"
-        />
-      </wd-tabs>
-    </view>
-
-    <!-- 分页列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无薪资档案"
-      @query="queryList"
-    >
-      <view class="p-24rpx" :class="hasAccessByCodes(['hrm:salary:employee-info:update']) ? 'pb-160rpx' : ''">
-        <view
-          v-for="item in list"
-          :key="item.employeeId"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.employeeName }}
-            </view>
-            <dict-tag
-              v-if="item.status != null"
-              :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-              :value="item.status"
-            />
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">入职：</text>{{ formatHrmDate(item.entryTime) }}
-            <text class="mx-8rpx text-[#ddd]">|</text>
-            转正：{{ formatHrmDate(item.regularTime) }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">最近调整：</text>{{ formatHrmDate(item.effectTime) }}
-          </view>
-          <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
-            <text class="text-[#999]">调薪原因：</text>
-            <dict-tag
-              :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
-              :value="item.changeReason"
-            />
-          </view>
-          <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">工资合计：</text>
-            <text class="text-[#333] font-medium">{{ formatYuan(getSalaryTotal(item)) }}</text>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 批量调薪（详情无法替代，保留列表底部入口） -->
-    <view
-      v-if="hasAccessByCodes(['hrm:salary:employee-info:update'])"
-      class="yd-detail-footer"
-    >
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" @click="handleBatch">
-          批量调薪
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmSalaryEmployeeInfoPageReqVO, HrmSalaryEmployeeInfoRespVO } from '@/api/hrm/salary/employee-info'
 import { onShow } from '@dcloudio/uni-app'
@@ -241,3 +142,102 @@ onShow(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="薪资档案"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 员工状态 tab -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
+        <wd-tab
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          :title="`${tab.label}(${tab.count})`"
+        />
+      </wd-tabs>
+    </view>
+
+    <!-- 分页列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无薪资档案"
+      @query="queryList"
+    >
+      <view class="p-24rpx" :class="hasAccessByCodes(['hrm:salary:employee-info:update']) ? 'pb-160rpx' : ''">
+        <view
+          v-for="item in list"
+          :key="item.employeeId"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+              {{ item.employeeName }}
+            </view>
+            <dict-tag
+              v-if="item.status != null"
+              :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
+              :value="item.status"
+            />
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">入职：</text>{{ formatHrmDate(item.entryTime) }}
+            <text class="mx-8rpx text-[#ddd]">|</text>
+            转正：{{ formatHrmDate(item.regularTime) }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">最近调整：</text>{{ formatHrmDate(item.effectTime) }}
+          </view>
+          <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
+            <text class="text-[#999]">调薪原因：</text>
+            <dict-tag
+              :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
+              :value="item.changeReason"
+            />
+          </view>
+          <view class="text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">工资合计：</text>
+            <text class="text-[#333] font-medium">{{ formatYuan(getSalaryTotal(item)) }}</text>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 批量调薪（详情无法替代，保留列表底部入口） -->
+    <view
+      v-if="hasAccessByCodes(['hrm:salary:employee-info:update'])"
+      class="yd-detail-footer"
+    >
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" @click="handleBatch">
+          批量调薪
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

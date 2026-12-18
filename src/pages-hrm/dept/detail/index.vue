@@ -1,3 +1,113 @@
+<script lang="ts" setup>
+import type { DeptRespVO } from '@/api/system/dept'
+
+import { parseId } from '@/utils/id'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
+import { getDept, getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList } from '@/api/system/user'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import EmployeeList from '../components/employee-list.vue'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const tabs = [
+  { key: 'details', title: '详细资料' },
+  { key: 'employees', title: '员工列表' },
+]
+
+const { hasAccessByCodes } = useAccess()
+const detailData = ref<Partial<DeptRespVO>>({})
+const parentDeptName = ref<string>()
+const leaderUserName = ref<string>()
+const statistics = ref({
+  activeCount: 0,
+  fullTimeCount: 0,
+  nonFullTimeCount: 0,
+}) // 部门直属员工统计
+const tabIndex = ref(0)
+const activeTab = computed(() => tabs[tabIndex.value]?.key)
+const hasFooter = computed(() => hasAccessByCodes(['system:dept:update']) || hasAccessByCodes(['system:dept:delete']))
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/dept/index')
+}
+
+/** 加载组织详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const deptId = parseId(props.id) as number
+  const [deptData, deptList, userList, statisticsList] = await Promise.all([
+    getDept(deptId),
+    getSimpleDeptList(),
+    getSimpleUserList(),
+    getEmployeeDeptStatistics(),
+  ])
+  if (!deptData) {
+    return
+  }
+  detailData.value = deptData
+  parentDeptName.value = deptList.find(item => item.id === deptData.parentId)?.name
+  leaderUserName.value = userList.find(item => item.id === deptData.leaderUserId)?.nickname
+  const matched = statisticsList.find(item => item.deptId === deptId)
+  statistics.value = matched
+    ? {
+        activeCount: matched.activeCount,
+        fullTimeCount: matched.fullTimeCount,
+        nonFullTimeCount: matched.nonFullTimeCount,
+      }
+    : {
+        activeCount: 0,
+        fullTimeCount: 0,
+        nonFullTimeCount: 0,
+      }
+}
+
+/** 编辑部门（跳转系统部门管理） */
+function handleEdit() {
+  uni.navigateTo({
+    url: `/pages-system/dept/form/index?id=${props.id}`,
+  })
+}
+
+/** 删除部门（跳转系统部门详情） */
+function handleDelete() {
+  uni.navigateTo({
+    url: `/pages-system/dept/detail/index?id=${props.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:dept:reload', getDetail)
+  uni.$on('system:dept:reload', getDetail)
+  getDetail()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:dept:reload', getDetail)
+  uni.$off('system:dept:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container" :class="{ 'yd-page-container-paging': activeTab === 'employees' }">
     <!-- 导航栏 -->
@@ -103,112 +213,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { DeptRespVO } from '@/api/system/dept'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getEmployeeDeptStatistics } from '@/api/hrm/employee'
-import { getDept, getSimpleDeptList } from '@/api/system/dept'
-import { getSimpleUserList } from '@/api/system/user'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import EmployeeList from '../components/employee-list.vue'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const tabs = [
-  { key: 'details', title: '详细资料' },
-  { key: 'employees', title: '员工列表' },
-]
-
-const { hasAccessByCodes } = useAccess()
-const detailData = ref<Partial<DeptRespVO>>({})
-const parentDeptName = ref<string>()
-const leaderUserName = ref<string>()
-const statistics = ref({
-  activeCount: 0,
-  fullTimeCount: 0,
-  nonFullTimeCount: 0,
-}) // 部门直属员工统计
-const tabIndex = ref(0)
-const activeTab = computed(() => tabs[tabIndex.value]?.key)
-const hasFooter = computed(() => hasAccessByCodes(['system:dept:update']) || hasAccessByCodes(['system:dept:delete']))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/dept/index')
-}
-
-/** 加载组织详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const deptId = parseId(props.id) as number
-  const [deptData, deptList, userList, statisticsList] = await Promise.all([
-    getDept(deptId),
-    getSimpleDeptList(),
-    getSimpleUserList(),
-    getEmployeeDeptStatistics(),
-  ])
-  if (!deptData) {
-    return
-  }
-  detailData.value = deptData
-  parentDeptName.value = deptList.find(item => item.id === deptData.parentId)?.name
-  leaderUserName.value = userList.find(item => item.id === deptData.leaderUserId)?.nickname
-  const matched = statisticsList.find(item => item.deptId === deptId)
-  statistics.value = matched
-    ? {
-        activeCount: matched.activeCount,
-        fullTimeCount: matched.fullTimeCount,
-        nonFullTimeCount: matched.nonFullTimeCount,
-      }
-    : {
-        activeCount: 0,
-        fullTimeCount: 0,
-        nonFullTimeCount: 0,
-      }
-}
-
-/** 编辑部门（跳转系统部门管理） */
-function handleEdit() {
-  uni.navigateTo({
-    url: `/pages-system/dept/form/index?id=${props.id}`,
-  })
-}
-
-/** 删除部门（跳转系统部门详情） */
-function handleDelete() {
-  uni.navigateTo({
-    url: `/pages-system/dept/detail/index?id=${props.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:dept:reload', getDetail)
-  uni.$on('system:dept:reload', getDetail)
-  getDetail()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:dept:reload', getDetail)
-  uni.$off('system:dept:reload', getDetail)
-})
-</script>

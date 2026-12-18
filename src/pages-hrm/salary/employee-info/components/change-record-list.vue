@@ -1,75 +1,3 @@
-<template>
-  <view class="p-24rpx">
-    <view v-if="!list.length" class="py-40rpx text-center text-28rpx text-[#999]">
-      暂无调薪记录
-    </view>
-    <view
-      v-for="item in list"
-      :key="item.id"
-      class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-    >
-      <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-        <text class="text-30rpx text-[#333] font-semibold">
-          {{ item.recordType === HrmSalaryRecordType.FIXED ? '定薪' : '调薪' }}
-        </text>
-        <dict-tag
-          v-if="item.status != null"
-          :type="DICT_TYPE.HRM_SALARY_CHANGE_RECORD_STATUS"
-          :value="item.status"
-        />
-      </view>
-      <view class="mb-8rpx flex items-center gap-12rpx text-26rpx text-[#666]">
-        <text class="text-[#999]">调整原因：</text>
-        <dict-tag
-          :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
-          :value="item.changeReason"
-        />
-      </view>
-      <view class="mb-8rpx text-26rpx text-[#666]">
-        生效日期：{{ formatHrmDate(item.effectTime) }}
-      </view>
-      <view class="mb-8rpx text-26rpx text-[#666]">
-        正式：{{ formatYuan(item.beforeTotal) }} → {{ formatYuan(item.afterTotal) }}
-      </view>
-      <view class="mb-8rpx text-26rpx text-[#666]">
-        试用：{{ formatYuan(item.probationBeforeTotal) }} → {{ formatYuan(item.probationAfterTotal) }}
-      </view>
-      <view v-if="item.remark" class="mb-12rpx text-26rpx text-[#666]">
-        备注：{{ item.remark }}
-      </view>
-      <view class="flex flex-wrap justify-end gap-16rpx">
-        <wd-button
-          v-if="canEditRecord(item) && hasAccessByCodes(['hrm:salary:employee-info:update'])"
-          size="small"
-          type="primary"
-          variant="plain"
-          @click="emit('edit', item)"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="item.status === HrmSalaryChangeRecordStatus.PENDING && hasAccessByCodes(['hrm:salary:employee-info:update'])"
-          size="small"
-          type="warning"
-          variant="plain"
-          @click="handleCancel(item.id)"
-        >
-          取消
-        </wd-button>
-        <wd-button
-          v-if="item.status !== HrmSalaryChangeRecordStatus.EFFECTIVE && hasAccessByCodes(['hrm:salary:change-record:delete'])"
-          size="small"
-          type="error"
-          variant="plain"
-          @click="handleDelete(item.id)"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmSalaryChangeRecordRespVO } from '@/api/hrm/salary/change-record'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -160,9 +88,79 @@ async function handleDelete(recordId?: number) {
 watch(() => props.employeeId, () => getList())
 
 /** 初始化 */
-onMounted(() => {
-  getList()
-})
+onMounted(getList)
 
 defineExpose({ getList })
 </script>
+
+<template>
+  <view class="p-24rpx">
+    <view v-if="!list.length" class="py-40rpx text-center text-28rpx text-[#999]">
+      暂无调薪记录
+    </view>
+    <view
+      v-for="item in list"
+      :key="item.id"
+      class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+    >
+      <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+        <text class="text-30rpx text-[#333] font-semibold">
+          {{ item.recordType === HrmSalaryRecordType.FIXED ? '定薪' : '调薪' }}
+        </text>
+        <dict-tag
+          v-if="item.status != null"
+          :type="DICT_TYPE.HRM_SALARY_CHANGE_RECORD_STATUS"
+          :value="item.status"
+        />
+      </view>
+      <view class="mb-8rpx flex items-center gap-12rpx text-26rpx text-[#666]">
+        <text class="text-[#999]">调整原因：</text>
+        <dict-tag
+          :type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
+          :value="item.changeReason"
+        />
+      </view>
+      <view class="mb-8rpx text-26rpx text-[#666]">
+        生效日期：{{ formatHrmDate(item.effectTime) }}
+      </view>
+      <view class="mb-8rpx text-26rpx text-[#666]">
+        正式：{{ formatYuan(item.beforeTotal) }} → {{ formatYuan(item.afterTotal) }}
+      </view>
+      <view class="mb-8rpx text-26rpx text-[#666]">
+        试用：{{ formatYuan(item.probationBeforeTotal) }} → {{ formatYuan(item.probationAfterTotal) }}
+      </view>
+      <view v-if="item.remark" class="mb-12rpx text-26rpx text-[#666]">
+        备注：{{ item.remark }}
+      </view>
+      <view class="flex flex-wrap justify-end gap-16rpx">
+        <wd-button
+          v-if="canEditRecord(item) && hasAccessByCodes(['hrm:salary:employee-info:update'])"
+          size="small"
+          type="primary"
+          variant="plain"
+          @click="emit('edit', item)"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="item.status === HrmSalaryChangeRecordStatus.PENDING && hasAccessByCodes(['hrm:salary:employee-info:update'])"
+          size="small"
+          type="warning"
+          variant="plain"
+          @click="handleCancel(item.id)"
+        >
+          取消
+        </wd-button>
+        <wd-button
+          v-if="item.status !== HrmSalaryChangeRecordStatus.EFFECTIVE && hasAccessByCodes(['hrm:salary:change-record:delete'])"
+          size="small"
+          type="error"
+          variant="plain"
+          @click="handleDelete(item.id)"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

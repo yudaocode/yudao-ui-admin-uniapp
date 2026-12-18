@@ -1,3 +1,50 @@
+<script lang="ts" setup>
+import type { HrmSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/salary/slip'
+import { onMounted, ref } from 'vue'
+import { getSalarySlip } from '@/api/hrm/salary/slip'
+import { formatHrmYearMonth } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const detailData = ref<HrmSalarySlipRespVO>({}) // 工资条明细
+const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 工资条项行键 */
+function getOptionKey(option: SalarySlipOption) {
+  return option.code !== undefined ? `option-${option.code}` : `category-${option.sort ?? option.name}`
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  detailData.value = await getSalarySlip(props.id)
+  displayOptions.value = detailData.value.options || []
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -84,52 +131,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/salary/slip'
-import { onMounted, ref } from 'vue'
-import { getSalarySlip } from '@/api/hrm/salary/slip'
-import { formatHrmYearMonth } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { formatYuan } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const detailData = ref<HrmSalarySlipRespVO>({}) // 工资条明细
-const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 工资条项行键 */
-function getOptionKey(option: SalarySlipOption) {
-  return option.code !== undefined ? `option-${option.code}` : `category-${option.sort ?? option.name}`
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  detailData.value = await getSalarySlip(props.id)
-  displayOptions.value = detailData.value.options || []
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

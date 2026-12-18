@@ -1,103 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="KPI 考核"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 状态 tab -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
-        <wd-tab
-          v-for="tab in statusTabs"
-          :key="tab.value"
-          :title="`${tab.label}(${tab.count})`"
-        />
-      </wd-tabs>
-    </view>
-
-    <!-- 分页列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无 KPI 考核"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="min-w-0" @click="handleDetail(item)">
-            <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name }}
-              </view>
-              <dict-tag
-                v-if="item.status != null"
-                :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
-                :value="item.status"
-              />
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">考核模板：</text>{{ item.assessmentTemplateName }}
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">结果模板：</text>{{ item.resultTemplateName }}
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle }}
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">起止：</text>{{ formatHrmDateRange(item.startTime, item.endTime) }}
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">参评/完成：</text>{{ item.employeeCount || 0 }} / {{ item.finishedCount || 0 }}
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">阶段：</text>
-              <dict-tag
-                :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-                :value="item.stageType"
-              />
-            </view>
-            <view v-if="getStageCountList(item).length" class="flex flex-wrap gap-8rpx">
-              <view
-                v-for="stage in getStageCountList(item)"
-                :key="stage.stageType"
-                class="rounded-8rpx bg-[#f5f5f5] px-12rpx py-4rpx text-22rpx text-[#666]"
-              >
-                {{ getDictLabel(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS, stage.stageType) || '未知' }}（{{ stage.count }}）
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['hrm:performance:plan:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleForm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmPerformancePlanPageReqVO, HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { onUnload } from '@dcloudio/uni-app'
@@ -239,3 +139,103 @@ onUnload(() => {
   uni.$off('hrm-performance-plan-refresh', reload)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="KPI 考核"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 状态 tab -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
+        <wd-tab
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          :title="`${tab.label}(${tab.count})`"
+        />
+      </wd-tabs>
+    </view>
+
+    <!-- 分页列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无 KPI 考核"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="min-w-0" @click="handleDetail(item)">
+            <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+                {{ item.name }}
+              </view>
+              <dict-tag
+                v-if="item.status != null"
+                :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
+                :value="item.status"
+              />
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">考核模板：</text>{{ item.assessmentTemplateName }}
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">结果模板：</text>{{ item.resultTemplateName }}
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">考核周期：</text>{{ item.cycle }}
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">起止：</text>{{ formatHrmDateRange(item.startTime, item.endTime) }}
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">参评/完成：</text>{{ item.employeeCount || 0 }} / {{ item.finishedCount || 0 }}
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">阶段：</text>
+              <dict-tag
+                :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
+                :value="item.stageType"
+              />
+            </view>
+            <view v-if="getStageCountList(item).length" class="flex flex-wrap gap-8rpx">
+              <view
+                v-for="stage in getStageCountList(item)"
+                :key="stage.stageType"
+                class="rounded-8rpx bg-[#f5f5f5] px-12rpx py-4rpx text-22rpx text-[#666]"
+              >
+                {{ getDictLabel(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS, stage.stageType) || '未知' }}（{{ stage.count }}）
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['hrm:performance:plan:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+  </view>
+</template>

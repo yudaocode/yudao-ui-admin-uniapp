@@ -1,77 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border title="基本信息">
-          <wd-form-item title="方案名称" title-width="200rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入方案名称"
-              :maxlength="64"
-            />
-          </wd-form-item>
-          <yd-tree-select
-            v-model="formData.areaId"
-            :data="areaTree"
-            label="参保城市"
-            prop="areaId"
-            label-width="200rpx"
-            placeholder="请选择参保城市"
-            @change="handleAreaChange"
-          />
-          <yd-form-picker
-            v-model="formData.householdType"
-            label="可选参保方案"
-            label-width="200rpx"
-            prop="householdType"
-            :columns="householdTypeColumns"
-            clearable
-            placeholder="请选择参保方案"
-            @confirm="handleHouseTypeChange"
-            @clear="handleHouseTypeClear"
-          />
-          <wd-form-item title="方案类型" title-width="200rpx" prop="type" vertical>
-            <wd-radio-group v-model="formData.type" type="button">
-              <wd-radio :value="HrmInsuranceSchemeType.PROPORTION">
-                设置参保基数和比例
-              </wd-radio>
-              <wd-radio :value="HrmInsuranceSchemeType.AMOUNT">
-                仅设置参保金额
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
-        </wd-cell-group>
-
-        <view class="mx-24rpx mt-16rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]">
-          比例模式：公司或个人缴纳金额 = 参保基数 × 对应比例；金额模式直接填写公司和个人缴纳金额。
-        </view>
-
-        <ProjectList
-          ref="projectListRef"
-          v-model="formData.projectList"
-          :scheme-type="formData.type"
-        />
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmInsuranceSchemeProjectSaveReqVO, HrmInsuranceSchemeSaveReqVO } from '@/api/hrm/insurance/scheme'
@@ -302,3 +228,77 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border title="基本信息">
+          <wd-form-item title="方案名称" title-width="200rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入方案名称"
+              :maxlength="64"
+            />
+          </wd-form-item>
+          <yd-tree-select
+            v-model="formData.areaId"
+            :data="areaTree"
+            label="参保城市"
+            prop="areaId"
+            label-width="200rpx"
+            placeholder="请选择参保城市"
+            @change="handleAreaChange"
+          />
+          <yd-form-picker
+            v-model="formData.householdType"
+            label="可选参保方案"
+            label-width="200rpx"
+            prop="householdType"
+            :columns="householdTypeColumns"
+            clearable
+            placeholder="请选择参保方案"
+            @confirm="handleHouseTypeChange"
+            @clear="handleHouseTypeClear"
+          />
+          <wd-form-item title="方案类型" title-width="200rpx" prop="type" vertical>
+            <wd-radio-group v-model="formData.type" type="button">
+              <wd-radio :value="HrmInsuranceSchemeType.PROPORTION">
+                设置参保基数和比例
+              </wd-radio>
+              <wd-radio :value="HrmInsuranceSchemeType.AMOUNT">
+                仅设置参保金额
+              </wd-radio>
+            </wd-radio-group>
+          </wd-form-item>
+        </wd-cell-group>
+
+        <view class="mx-24rpx mt-16rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]">
+          比例模式：公司或个人缴纳金额 = 参保基数 × 对应比例；金额模式直接填写公司和个人缴纳金额。
+        </view>
+
+        <ProjectList
+          ref="projectListRef"
+          v-model="formData.projectList"
+          :scheme-type="formData.type"
+        />
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

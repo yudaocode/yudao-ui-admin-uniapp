@@ -1,3 +1,82 @@
+<script lang="ts" setup>
+import { computed, reactive, ref } from 'vue'
+import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: { startMonth?: string, endMonth?: string, sort: number }] // 排序选项由列表页转换为接口排序参数
+  reset: []
+}>()
+
+const visible = ref(false) // 搜索弹窗显示状态
+const startMonthVisible = ref(false) // 开始月份选择器显隐
+const endMonthVisible = ref(false) // 结束月份选择器显隐
+const formData = reactive({
+  startMonth: '' as number | string,
+  endMonth: '' as number | string,
+  sort: HrmSalarySlipSort.RECENT_SEND as number,
+}) // 搜索表单数据
+
+const sortColumns = HRM_SALARY_SLIP_SORT_OPTIONS.map(item => ({
+  label: item.label,
+  value: item.value,
+}))
+const startMonthText = computed(() => {
+  if (!formData.startMonth) {
+    return '全部'
+  }
+  return formatDate(formData.startMonth, 'YYYY-MM')
+})
+const endMonthText = computed(() => {
+  if (!formData.endMonth) {
+    return '全部'
+  }
+  return formatDate(formData.endMonth, 'YYYY-MM')
+})
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.startMonth || formData.endMonth) {
+    conditions.push(`月份:${startMonthText.value}~${endMonthText.value}`)
+  }
+  const sortLabel = sortColumns.find(item => item.value === formData.sort)?.label
+  if (sortLabel && formData.sort !== HrmSalarySlipSort.RECENT_SEND) {
+    conditions.push(`排序:${sortLabel}`)
+  }
+  return conditions.length ? conditions.join(' | ') : '搜索我的工资条'
+})
+
+/** 组装搜索参数 */
+function buildSearchData() {
+  const startMonth = formData.startMonth
+    ? formatDate(formData.startMonth, 'YYYY-MM')
+    : undefined
+  const endMonth = formData.endMonth
+    ? formatDate(formData.endMonth, 'YYYY-MM')
+    : undefined
+  return {
+    startMonth: startMonth && endMonth ? startMonth : undefined,
+    endMonth: startMonth && endMonth ? endMonth : undefined,
+    sort: formData.sort,
+  }
+}
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', buildSearchData())
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.startMonth = ''
+  formData.endMonth = ''
+  formData.sort = HrmSalarySlipSort.RECENT_SEND
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -79,82 +158,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const startMonthVisible = ref(false) // 开始月份选择器显隐
-const endMonthVisible = ref(false) // 结束月份选择器显隐
-const formData = reactive({
-  startMonth: '' as number | string,
-  endMonth: '' as number | string,
-  sort: HrmSalarySlipSort.RECENT_SEND as number,
-}) // 搜索表单数据
-
-const sortColumns = HRM_SALARY_SLIP_SORT_OPTIONS.map(item => ({
-  label: item.label,
-  value: item.value,
-}))
-const startMonthText = computed(() => {
-  if (!formData.startMonth) {
-    return '全部'
-  }
-  return formatDate(formData.startMonth, 'YYYY-MM')
-})
-const endMonthText = computed(() => {
-  if (!formData.endMonth) {
-    return '全部'
-  }
-  return formatDate(formData.endMonth, 'YYYY-MM')
-})
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.startMonth || formData.endMonth) {
-    conditions.push(`月份:${startMonthText.value}~${endMonthText.value}`)
-  }
-  const sortLabel = sortColumns.find(item => item.value === formData.sort)?.label
-  if (sortLabel && formData.sort !== HrmSalarySlipSort.RECENT_SEND) {
-    conditions.push(`排序:${sortLabel}`)
-  }
-  return conditions.length ? conditions.join(' | ') : '搜索我的工资条'
-})
-
-/** 组装搜索参数 */
-function buildSearchData() {
-  const startMonth = formData.startMonth
-    ? formatDate(formData.startMonth, 'YYYY-MM')
-    : undefined
-  const endMonth = formData.endMonth
-    ? formatDate(formData.endMonth, 'YYYY-MM')
-    : undefined
-  return {
-    startMonth: startMonth && endMonth ? startMonth : undefined,
-    endMonth: startMonth && endMonth ? endMonth : undefined,
-    sort: formData.sort,
-  }
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', buildSearchData())
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.startMonth = ''
-  formData.endMonth = ''
-  formData.sort = HrmSalarySlipSort.RECENT_SEND
-  visible.value = false
-  emit('reset')
-}
-</script>

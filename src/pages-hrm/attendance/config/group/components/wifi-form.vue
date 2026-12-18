@@ -1,45 +1,3 @@
-<template>
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    root-portal
-    closable
-    safe-area-inset-bottom
-    @close="visible = false"
-  >
-    <view class="p-32rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ title }}
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="WiFi 名称" prop="ssid" title-width="180rpx">
-            <wd-input
-              v-model="formData.ssid"
-              clearable
-              placeholder="请输入 WiFi 名称"
-              :maxlength="50"
-            />
-          </wd-form-item>
-          <wd-form-item title="MAC 地址" prop="mac" title-width="180rpx">
-            <wd-input
-              v-model="formData.mac"
-              clearable
-              placeholder="例如 00:11:22:33:44:55"
-              :maxlength="17"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx">
-        <wd-button type="primary" block @click="handleConfirm">
-          确定
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AttendanceWifi } from '@/api/hrm/attendance/group'
@@ -92,3 +50,45 @@ function createDefaultWifi(): AttendanceWifi {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    root-portal
+    closable
+    safe-area-inset-bottom
+    @close="visible = false"
+  >
+    <view class="p-32rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        {{ title }}
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="WiFi 名称" prop="ssid" title-width="180rpx">
+            <wd-input
+              v-model="formData.ssid"
+              clearable
+              placeholder="请输入 WiFi 名称"
+              :maxlength="50"
+            />
+          </wd-form-item>
+          <wd-form-item title="MAC 地址" prop="mac" title-width="180rpx">
+            <wd-input
+              v-model="formData.mac"
+              clearable
+              placeholder="例如 00:11:22:33:44:55"
+              :maxlength="17"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx">
+        <wd-button type="primary" block @click="handleConfirm">
+          确定
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

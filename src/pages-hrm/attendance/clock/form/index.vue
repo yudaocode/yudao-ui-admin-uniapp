@@ -1,83 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <EmployeeFormPicker
-            v-model="formData.employeeId"
-            label="员工"
-            prop="employeeId"
-            placeholder="请选择员工"
-            :disabled="!!props.id"
-            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
-            @confirm="handleShiftConditionChange"
-          />
-          <yd-form-picker
-            v-model="formData.type"
-            label="打卡类型"
-            label-width="180rpx"
-            prop="type"
-            :dict-type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
-            placeholder="请选择打卡类型"
-            @confirm="applyShiftDefaultTime"
-          />
-          <wd-form-item title="打卡日期" title-width="180rpx" prop="attendanceDate" is-link :value="formatDate(formData.attendanceDate, 'YYYY-MM-DD')" placeholder="请选择打卡日期" @click="dateVisible = true" />
-          <wd-datetime-picker
-            v-model:visible="dateVisible"
-            :model-value="formData.attendanceDate ?? ''"
-            title="请选择打卡日期"
-            type="date"
-            @update:model-value="formData.attendanceDate = $event === '' ? undefined : $event"
-            @confirm="handleShiftConditionChange"
-          />
-          <wd-form-item title="打卡时间" title-width="180rpx" prop="clockTime" is-link :value="formData.clockTime" placeholder="请选择打卡时间" @click="timeVisible = true" />
-          <wd-datetime-picker
-            v-model="formData.clockTime"
-            v-model:visible="timeVisible"
-            title="请选择打卡时间"
-            type="time"
-          />
-          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="255"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 班次提示 -->
-      <view v-if="shiftInfo" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] p-24rpx text-26rpx text-[#1677ff]">
-        {{ shiftTimeTip }}
-      </view>
-      <view
-        v-else-if="formData.employeeId && formData.attendanceDate && !shiftLoading"
-        class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] p-24rpx text-26rpx text-[#fa8c16]"
-      >
-        该员工当天未配置有效班次，不能补录打卡
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmAttendanceClockSaveReqVO, HrmAttendanceClockShiftRespVO } from '@/api/hrm/attendance/clock'
@@ -285,7 +205,85 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <EmployeeFormPicker
+            v-model="formData.employeeId"
+            label="员工"
+            prop="employeeId"
+            placeholder="请选择员工"
+            :disabled="!!props.id"
+            :entry-status="HrmEmployeeEntryStatus.ACTIVE"
+            @confirm="handleShiftConditionChange"
+          />
+          <yd-form-picker
+            v-model="formData.type"
+            label="打卡类型"
+            label-width="180rpx"
+            prop="type"
+            :dict-type="DICT_TYPE.HRM_ATTENDANCE_CLOCK_TYPE"
+            placeholder="请选择打卡类型"
+            @confirm="applyShiftDefaultTime"
+          />
+          <wd-form-item title="打卡日期" title-width="180rpx" prop="attendanceDate" is-link :value="formatDate(formData.attendanceDate, 'YYYY-MM-DD')" placeholder="请选择打卡日期" @click="dateVisible = true" />
+          <wd-datetime-picker
+            v-model:visible="dateVisible"
+            :model-value="formData.attendanceDate ?? ''"
+            title="请选择打卡日期"
+            type="date"
+            @update:model-value="formData.attendanceDate = $event === '' ? undefined : $event"
+            @confirm="handleShiftConditionChange"
+          />
+          <wd-form-item title="打卡时间" title-width="180rpx" prop="clockTime" is-link :value="formData.clockTime" placeholder="请选择打卡时间" @click="timeVisible = true" />
+          <wd-datetime-picker
+            v-model="formData.clockTime"
+            v-model:visible="timeVisible"
+            title="请选择打卡时间"
+            type="time"
+          />
+          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="255"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 班次提示 -->
+      <view v-if="shiftInfo" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] p-24rpx text-26rpx text-[#1677ff]">
+        {{ shiftTimeTip }}
+      </view>
+      <view
+        v-else-if="formData.employeeId && formData.attendanceDate && !shiftLoading"
+        class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] p-24rpx text-26rpx text-[#fa8c16]"
+      >
+        该员工当天未配置有效班次，不能补录打卡
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -1,69 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="模板名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入模板名称"
-              :maxlength="64"
-            />
-          </wd-form-item>
-          <wd-form-item title="默认模板" title-width="180rpx" prop="defaultStatus" center>
-            <wd-switch v-model="formData.defaultStatus" />
-          </wd-form-item>
-          <yd-form-picker
-            v-model="selectedCodes"
-            label="调薪项"
-            label-width="180rpx"
-            prop="options"
-            type="checkbox"
-            filterable
-            clearable
-            :columns="optionColumns"
-            placeholder="请选择调薪项"
-            @confirm="syncOptionsFromCodes"
-            @clear="syncOptionsFromCodes"
-          />
-        </wd-cell-group>
-      </wd-form>
-
-      <!-- 已选调薪项预览 -->
-      <view v-if="formData.options.length" class="mx-24rpx mt-24rpx">
-        <view class="mb-16rpx text-28rpx text-[#999]">
-          已选 {{ formData.options.length }} 项
-        </view>
-        <view class="flex flex-wrap gap-12rpx">
-          <view
-            v-for="option in formData.options"
-            :key="option.code"
-            class="rounded-6rpx bg-[#e6f4ff] px-12rpx py-4rpx text-22rpx text-[#1677ff]"
-          >
-            {{ option.name }}
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SalaryOption } from '@/api/hrm/salary/config/option'
@@ -183,7 +117,71 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="模板名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入模板名称"
+              :maxlength="64"
+            />
+          </wd-form-item>
+          <wd-form-item title="默认模板" title-width="180rpx" prop="defaultStatus" center>
+            <wd-switch v-model="formData.defaultStatus" />
+          </wd-form-item>
+          <yd-form-picker
+            v-model="selectedCodes"
+            label="调薪项"
+            label-width="180rpx"
+            prop="options"
+            type="checkbox"
+            filterable
+            clearable
+            :columns="optionColumns"
+            placeholder="请选择调薪项"
+            @confirm="syncOptionsFromCodes"
+            @clear="syncOptionsFromCodes"
+          />
+        </wd-cell-group>
+      </wd-form>
+
+      <!-- 已选调薪项预览 -->
+      <view v-if="formData.options.length" class="mx-24rpx mt-24rpx">
+        <view class="mb-16rpx text-28rpx text-[#999]">
+          已选 {{ formData.options.length }} 项
+        </view>
+        <view class="flex flex-wrap gap-12rpx">
+          <view
+            v-for="option in formData.options"
+            :key="option.code"
+            class="rounded-6rpx bg-[#e6f4ff] px-12rpx py-4rpx text-22rpx text-[#1677ff]"
+          >
+            {{ option.name }}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -1,3 +1,36 @@
+<script lang="ts" setup>
+import type { HrmEmployeeChangeRecordRespVO } from '@/api/hrm/employee/change-record'
+import { onMounted, ref, watch } from 'vue'
+import { getEmployeeChangeRecordList } from '@/api/hrm/employee/change-record'
+import { formatDateTime } from '@/utils/date'
+import {
+  formatEmployeeChangeReason,
+  formatEmployeeChangeType,
+} from '@/pages-hrm/utils'
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const list = ref<HrmEmployeeChangeRecordRespVO[]>([]) // 异动记录
+
+/** 加载异动记录 */
+async function getList() {
+  if (!props.employeeId) {
+    list.value = []
+    return
+  }
+  list.value = await getEmployeeChangeRecordList(props.employeeId)
+}
+
+watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList })
+</script>
+
 <template>
   <view class="p-24rpx">
     <view v-if="!list.length" class="py-40rpx text-center text-28rpx text-[#999]">
@@ -33,38 +66,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeChangeRecordRespVO } from '@/api/hrm/employee/change-record'
-import { onMounted, ref, watch } from 'vue'
-import { getEmployeeChangeRecordList } from '@/api/hrm/employee/change-record'
-import { formatDateTime } from '@/utils/date'
-import {
-  formatEmployeeChangeReason,
-  formatEmployeeChangeType,
-} from '@/pages-hrm/utils'
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const list = ref<HrmEmployeeChangeRecordRespVO[]>([]) // 异动记录
-
-/** 加载异动记录 */
-async function getList() {
-  if (!props.employeeId) {
-    list.value = []
-    return
-  }
-  list.value = await getEmployeeChangeRecordList(props.employeeId)
-}
-
-watch(() => props.employeeId, () => getList())
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-
-defineExpose({ getList })
-</script>

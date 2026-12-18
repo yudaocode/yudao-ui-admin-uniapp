@@ -1,3 +1,72 @@
+<script lang="ts" setup>
+import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref, watch } from 'vue'
+import {
+  deleteEmployeeContract,
+  getEmployeeContractList,
+} from '@/api/hrm/employee/contract'
+import { useAccess } from '@/hooks/useAccess'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { formatDate } from '@/utils/date'
+import {
+  formatEmployeeContractStatus,
+  formatEmployeeContractType,
+  formatHrmDateRange,
+} from '@/pages-hrm/utils'
+import ContractForm from './contract-form.vue'
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<HrmEmployeeContractRespVO[]>([])
+const formRef = ref<InstanceType<typeof ContractForm>>()
+
+/** 加载合同列表 */
+async function getList() {
+  if (!props.employeeId) {
+    list.value = []
+    return
+  }
+  list.value = await getEmployeeContractList(props.employeeId)
+}
+
+/** 打开表单 */
+function openForm(row?: HrmEmployeeContractRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+/** 删除合同 */
+async function handleDelete(item: HrmEmployeeContractRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除合同“${item.no || ''}”吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteEmployeeContract(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList, openAdd: () => openForm() })
+</script>
+
 <template>
   <view class="p-24rpx pb-160rpx">
     <view class="mb-16rpx flex items-center justify-between">
@@ -78,72 +147,3 @@
     <ContractForm ref="formRef" @success="getList" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeContractRespVO } from '@/api/hrm/employee/contract'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import {
-  deleteEmployeeContract,
-  getEmployeeContractList,
-} from '@/api/hrm/employee/contract'
-import { useAccess } from '@/hooks/useAccess'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { formatDate } from '@/utils/date'
-import {
-  formatEmployeeContractStatus,
-  formatEmployeeContractType,
-  formatHrmDateRange,
-} from '@/pages-hrm/utils'
-import ContractForm from './contract-form.vue'
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<HrmEmployeeContractRespVO[]>([])
-const formRef = ref<InstanceType<typeof ContractForm>>()
-
-/** 加载合同列表 */
-async function getList() {
-  if (!props.employeeId) {
-    list.value = []
-    return
-  }
-  list.value = await getEmployeeContractList(props.employeeId)
-}
-
-/** 打开表单 */
-function openForm(row?: HrmEmployeeContractRespVO) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-/** 删除合同 */
-async function handleDelete(item: HrmEmployeeContractRespVO) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除合同“${item.no || ''}”吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteEmployeeContract(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-watch(() => props.employeeId, () => getList())
-
-/** 初始化 */
-onMounted(() => getList())
-
-defineExpose({ getList, openAdd: () => openForm() })
-</script>

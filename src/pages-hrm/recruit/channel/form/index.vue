@@ -1,50 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="渠道名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              :disabled="formData.systemFlag"
-              clearable
-              placeholder="请输入渠道名称"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <wd-form-item title="显示顺序" title-width="180rpx" prop="sort">
-            <wd-input-number v-model="formData.sort" allow-null :min="0" :precision="0" />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="180rpx" prop="remark">
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="500"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmRecruitChannelRespVO, HrmRecruitChannelSaveReqVO } from '@/api/hrm/recruit/channel'
@@ -127,7 +80,52 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="渠道名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              :disabled="formData.systemFlag"
+              clearable
+              placeholder="请输入渠道名称"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <wd-form-item title="显示顺序" title-width="180rpx" prop="sort">
+            <wd-input-number v-model="formData.sort" allow-null :min="0" :precision="0" />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="180rpx" prop="remark">
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="500"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

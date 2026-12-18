@@ -1,42 +1,3 @@
-<template>
-  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
-    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        一键清理候选人
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <yd-form-picker
-            v-model="formData.statuses"
-            label="候选人状态"
-            label-width="180rpx"
-            prop="statuses"
-            type="checkbox"
-            :columns="cleanStatusOptions"
-            placeholder="请选择候选人状态"
-          />
-          <yd-form-picker
-            v-model="formData.days"
-            label="持续天数"
-            label-width="180rpx"
-            prop="days"
-            :columns="dayOptions"
-            placeholder="请选择持续天数"
-          />
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="danger" :loading="formLoading" @click="handleSubmit">
-          确认清理
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -135,3 +96,42 @@ async function handleSubmit() {
 /** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
+    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        一键清理候选人
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker
+            v-model="formData.statuses"
+            label="候选人状态"
+            label-width="180rpx"
+            prop="statuses"
+            type="checkbox"
+            :columns="cleanStatusOptions"
+            placeholder="请选择候选人状态"
+          />
+          <yd-form-picker
+            v-model="formData.days"
+            label="持续天数"
+            label-width="180rpx"
+            prop="days"
+            :columns="dayOptions"
+            placeholder="请选择持续天数"
+          />
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="danger" :loading="formLoading" @click="handleSubmit">
+          确认清理
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

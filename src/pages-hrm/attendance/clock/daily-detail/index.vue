@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
+import { computed, onMounted, ref } from 'vue'
+import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
+import { formatHrmDays } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateStartTime, formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  employeeId?: number | any
+  attendanceDate?: string | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const loading = ref(false) // 详情加载中
+const detail = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
+const attendanceDate = computed(() => formatDate(props.attendanceDate)) // 考勤日期文案
+const navbarTitle = computed(() => {
+  if (!detail.value?.employeeName) {
+    return '每日考勤详情'
+  }
+  return `${detail.value.employeeName} ${attendanceDate.value}`.trim()
+}) // 导航栏标题
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/attendance/clock/index')
+}
+
+/** 加载每日考勤详情 */
+async function getDetail() {
+  if (!props.employeeId || !props.attendanceDate) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getAttendanceDailyDetail({
+      employeeId: props.employeeId,
+      attendanceTime: formatDateStartTime(String(props.attendanceDate)),
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -81,61 +137,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmAttendanceDailyDetailRespVO } from '@/api/hrm/attendance/statistics'
-import { computed, onMounted, ref } from 'vue'
-import { getAttendanceDailyDetail } from '@/api/hrm/attendance/statistics'
-import { formatHrmDays } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateStartTime, formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  employeeId?: number | any
-  attendanceDate?: string | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const loading = ref(false) // 详情加载中
-const detail = ref<HrmAttendanceDailyDetailRespVO>() // 每日考勤详情
-const attendanceDate = computed(() => formatDate(props.attendanceDate)) // 考勤日期文案
-const navbarTitle = computed(() => {
-  if (!detail.value?.employeeName) {
-    return '每日考勤详情'
-  }
-  return `${detail.value.employeeName} ${attendanceDate.value}`.trim()
-}) // 导航栏标题
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/attendance/clock/index')
-}
-
-/** 加载每日考勤详情 */
-async function getDetail() {
-  if (!props.employeeId || !props.attendanceDate) {
-    return
-  }
-  loading.value = true
-  try {
-    detail.value = await getAttendanceDailyDetail({
-      employeeId: props.employeeId,
-      attendanceTime: formatDateStartTime(String(props.attendanceDate)),
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

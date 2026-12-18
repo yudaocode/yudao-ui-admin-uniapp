@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmInsuranceEmployeeInfoRespVO, HrmInsuranceEmployeeInfoSaveReqVO } from '@/api/hrm/insurance/employee-info'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { ref } from 'vue'
+import { saveInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
+import SchemeFormPicker from '@/pages-hrm/insurance/month-record/components/scheme-form-picker.vue'
+import { formatHrmMonth } from '@/pages-hrm/utils'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{ success: [] }>()
+const toast = useToast()
+const visible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<HrmInsuranceEmployeeInfoSaveReqVO>({})
+const yesNoColumns = [
+  { label: '是', value: true },
+  { label: '否', value: false },
+]
+const formSchema = createFormSchema({
+  firstSocialSecurity: [{ required: true, message: '请选择是否本地首次缴纳社保' }],
+  firstAccumulationFund: [{ required: true, message: '请选择是否本地首次缴纳公积金' }],
+})
+
+/** 打开弹窗 */
+function open(row: HrmInsuranceEmployeeInfoRespVO) {
+  visible.value = true
+  formData.value = {
+    ...row,
+    socialSecurityNumber: row.socialSecurityNumber || '',
+    accumulationFundNumber: row.accumulationFundNumber || '',
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    await saveInsuranceEmployeeInfo(formData.value)
+    toast.success('保存成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
     <scroll-view scroll-y class="max-h-80vh px-32rpx pb-32rpx pt-24rpx">
@@ -57,59 +113,3 @@
     </scroll-view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { HrmInsuranceEmployeeInfoRespVO, HrmInsuranceEmployeeInfoSaveReqVO } from '@/api/hrm/insurance/employee-info'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { saveInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
-import SchemeFormPicker from '@/pages-hrm/insurance/month-record/components/scheme-form-picker.vue'
-import { formatHrmMonth } from '@/pages-hrm/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{ success: [] }>()
-const toast = useToast()
-const visible = ref(false)
-const formLoading = ref(false)
-const formRef = ref<FormInstance>()
-const formData = ref<HrmInsuranceEmployeeInfoSaveReqVO>({})
-const yesNoColumns = [
-  { label: '是', value: true },
-  { label: '否', value: false },
-]
-const formSchema = createFormSchema({
-  firstSocialSecurity: [{ required: true, message: '请选择是否本地首次缴纳社保' }],
-  firstAccumulationFund: [{ required: true, message: '请选择是否本地首次缴纳公积金' }],
-})
-
-/** 打开弹窗 */
-function open(row: HrmInsuranceEmployeeInfoRespVO) {
-  visible.value = true
-  formData.value = {
-    ...row,
-    socialSecurityNumber: row.socialSecurityNumber || '',
-    accumulationFundNumber: row.accumulationFundNumber || '',
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await saveInsuranceEmployeeInfo(formData.value)
-    toast.success('保存成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 供父组件打开表单弹窗 */
-defineExpose({ open })
-</script>

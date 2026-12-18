@@ -1,3 +1,90 @@
+<script lang="ts" setup>
+import type { HrmPortalSalarySlipListReqVO, HrmPortalSalarySlipRespVO } from '@/api/hrm/portal/salary/slip'
+import { onMounted, ref } from 'vue'
+import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
+import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
+import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import SearchForm from './modules/search-form.vue'
+import { formatYuan } from '@/utils/number'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const accessible = ref(false) // 是否可访问
+const list = ref<HrmPortalSalarySlipRespVO[]>([]) // 工资条列表
+const pagingRef = ref<ZPagingRef<HrmPortalSalarySlipRespVO>>()
+const queryParams = ref<{ startMonth?: string, endMonth?: string, sort?: number }>({
+  sort: HrmSalarySlipSort.RECENT_SEND,
+}) // 查询参数
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 组装列表请求参数 */
+function buildListParams(): HrmPortalSalarySlipListReqVO {
+  const params: HrmPortalSalarySlipListReqVO = {}
+  if (queryParams.value.startMonth && queryParams.value.endMonth) {
+    params.startMonth = queryParams.value.startMonth
+    params.endMonth = queryParams.value.endMonth
+  }
+  const sortOption = HRM_SALARY_SLIP_SORT_OPTIONS.find(
+    item => item.value === (queryParams.value.sort ?? HrmSalarySlipSort.RECENT_SEND),
+  )
+  if (sortOption) {
+    params.orderType = sortOption.orderType
+    params.order = sortOption.order
+  }
+  return params
+}
+
+/** 加载分页数据 */
+async function queryList() {
+  try {
+    const data = (await getSalarySlipList(buildListParams())) || []
+    list.value = data
+    pagingRef.value?.completeByTotal(data, data.length)
+    const unreadIds = data.filter(item => item.readStatus === 0).map(item => item.id)
+    if (unreadIds.length) {
+      await markSalarySlipRead(unreadIds)
+    }
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: { startMonth?: string, endMonth?: string, sort?: number }) {
+  queryParams.value = {
+    startMonth: data?.startMonth,
+    endMonth: data?.endMonth,
+    sort: data?.sort ?? HrmSalarySlipSort.RECENT_SEND,
+  }
+  pagingRef.value?.reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery({ sort: HrmSalarySlipSort.RECENT_SEND })
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmPortalSalarySlipRespVO) {
+  uni.navigateTo({ url: `/pages-hrm/portal/salary/slip/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  accessible.value = await checkHrmPortalAccess()
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
@@ -55,90 +142,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPortalSalarySlipListReqVO, HrmPortalSalarySlipRespVO } from '@/api/hrm/portal/salary/slip'
-import { onMounted, ref } from 'vue'
-import { getSalarySlipList, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
-import { HRM_SALARY_SLIP_SORT_OPTIONS, HrmSalarySlipSort } from '@/utils/constants'
-import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import SearchForm from './modules/search-form.vue'
-import { formatYuan } from '@/utils/number'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const accessible = ref(false) // 是否可访问
-const list = ref<HrmPortalSalarySlipRespVO[]>([]) // 工资条列表
-const pagingRef = ref<ZPagingRef<HrmPortalSalarySlipRespVO>>()
-const queryParams = ref<Record<string, any>>({
-  sort: HrmSalarySlipSort.RECENT_SEND,
-}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 组装列表请求参数 */
-function buildListParams(): HrmPortalSalarySlipListReqVO {
-  const params: HrmPortalSalarySlipListReqVO = {}
-  if (queryParams.value.startMonth && queryParams.value.endMonth) {
-    params.startMonth = queryParams.value.startMonth
-    params.endMonth = queryParams.value.endMonth
-  }
-  const sortOption = HRM_SALARY_SLIP_SORT_OPTIONS.find(
-    item => item.value === (queryParams.value.sort ?? HrmSalarySlipSort.RECENT_SEND),
-  )
-  if (sortOption) {
-    params.orderType = sortOption.orderType
-    params.order = sortOption.order
-  }
-  return params
-}
-
-/** 加载分页数据 */
-async function queryList() {
-  try {
-    const data = (await getSalarySlipList(buildListParams())) || []
-    list.value = data
-    pagingRef.value?.completeByTotal(data, data.length)
-    const unreadIds = data.filter(item => item.readStatus === 0).map(item => item.id)
-    if (unreadIds.length) {
-      await markSalarySlipRead(unreadIds)
-    }
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = {
-    startMonth: data?.startMonth,
-    endMonth: data?.endMonth,
-    sort: data?.sort ?? HrmSalarySlipSort.RECENT_SEND,
-  }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery({ sort: HrmSalarySlipSort.RECENT_SEND })
-}
-
-/** 查看详情 */
-function handleDetail(item: HrmPortalSalarySlipRespVO) {
-  uni.navigateTo({ url: `/pages-hrm/portal/salary/slip/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  accessible.value = await checkHrmPortalAccess()
-})
-</script>

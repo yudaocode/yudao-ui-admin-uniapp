@@ -1,3 +1,125 @@
+<script lang="ts" setup>
+import type { PortalPerformanceAssessment } from '@/api/hrm/portal/performance/assessment'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { computed, onMounted, ref } from 'vue'
+import {
+  getPortalPerformanceAssessment,
+  handlePortalPerformanceAssessmentAppeal,
+  handlePortalPerformanceAssessmentResultAudit,
+} from '@/api/hrm/portal/performance/assessment'
+import {
+  HrmPerformanceAssessmentStageStatus,
+  HrmPerformanceConfirmationResult,
+} from '@/utils/constants'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { formatDecimal } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | string
+  stageId?: number | string
+  mode?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const accessible = ref(false) // 是否可访问
+const loading = ref(false)
+const submitting = ref(false) // 提交中
+const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
+const reviewStageIds = ref<number[]>([]) // 评分阶段编号
+const comment = ref('') // 处理意见
+
+const isAppealMode = computed(() => props.mode === 'appeal') // 申诉处理模式
+const pageTitle = computed(() => (isAppealMode.value ? '绩效申诉确认' : '绩效结果审核'))
+const completedReviewStages = computed(() =>
+  (detail.value.reviewStages || []).filter(
+    stage => stage.id != null && stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED,
+  ),
+)
+const appealReviewStageNames = computed(() => {
+  const selectedIds = new Set(detail.value.appealReviewStageIds || [])
+  return completedReviewStages.value
+    .filter(stage => stage.id != null && selectedIds.has(stage.id))
+    .map(stage => stage.name || '评分阶段')
+    .join('、')
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 处理当前绩效阶段 */
+async function submitForm(pass: boolean) {
+  if (!detail.value.id || !detail.value.currentStage?.id) {
+    return
+  }
+  if (!pass && !isAppealMode.value && !reviewStageIds.value.length) {
+    toast.warning('请选择需要退回的评分节点')
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认${pass ? '通过' : '驳回'}当前${pageTitle.value}？`,
+    })
+    submitting.value = true
+    const data = {
+      assessmentId: detail.value.id,
+      stageId: detail.value.currentStage.id,
+      pass: pass ? HrmPerformanceConfirmationResult.PASS : HrmPerformanceConfirmationResult.REJECT,
+      comment: comment.value.trim() || undefined,
+      reviewStageIds: !pass && !isAppealMode.value ? reviewStageIds.value : undefined,
+    }
+    if (isAppealMode.value) {
+      await handlePortalPerformanceAssessmentAppeal(data)
+    } else {
+      await handlePortalPerformanceAssessmentResultAudit(data)
+    }
+    toast.success(`${pageTitle.value}处理成功`)
+    navigateBackPlus()
+  } catch {
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id || !props.stageId) {
+    return
+  }
+  loading.value = true
+  try {
+    detail.value = await getPortalPerformanceAssessment(props.id as number, props.stageId as number)
+    const latestStage = completedReviewStages.value[completedReviewStages.value.length - 1]
+    reviewStageIds.value = latestStage?.id ? [latestStage.id] : []
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  accessible.value = await checkHrmPortalAccess()
+  if (!accessible.value) {
+    return
+  }
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -124,125 +246,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PortalPerformanceAssessment } from '@/api/hrm/portal/performance/assessment'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  getPortalPerformanceAssessment,
-  handlePortalPerformanceAssessmentAppeal,
-  handlePortalPerformanceAssessmentResultAudit,
-} from '@/api/hrm/portal/performance/assessment'
-import {
-  HrmPerformanceAssessmentStageStatus,
-  HrmPerformanceConfirmationResult,
-} from '@/utils/constants'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import { getFileNameFromUrl, openAttachment } from '@/utils/download'
-import { formatDecimal } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | string
-  stageId?: number | string
-  mode?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const accessible = ref(false) // 是否可访问
-const loading = ref(false)
-const submitting = ref(false) // 提交中
-const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
-const reviewStageIds = ref<number[]>([]) // 评分阶段编号
-const comment = ref('') // 处理意见
-
-const isAppealMode = computed(() => props.mode === 'appeal') // 申诉处理模式
-const pageTitle = computed(() => (isAppealMode.value ? '绩效申诉确认' : '绩效结果审核'))
-const completedReviewStages = computed(() =>
-  (detail.value.reviewStages || []).filter(
-    stage => stage.id != null && stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED,
-  ),
-)
-const appealReviewStageNames = computed(() => {
-  const selectedIds = new Set(detail.value.appealReviewStageIds || [])
-  return completedReviewStages.value
-    .filter(stage => stage.id != null && selectedIds.has(stage.id))
-    .map(stage => stage.name || '评分阶段')
-    .join('、')
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 处理当前绩效阶段 */
-async function submitForm(pass: boolean) {
-  if (!detail.value.id || !detail.value.currentStage?.id) {
-    return
-  }
-  if (!pass && !isAppealMode.value && !reviewStageIds.value.length) {
-    toast.warning('请选择需要退回的评分节点')
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认${pass ? '通过' : '驳回'}当前${pageTitle.value}？`,
-    })
-    submitting.value = true
-    const data = {
-      assessmentId: detail.value.id,
-      stageId: detail.value.currentStage.id,
-      pass: pass ? HrmPerformanceConfirmationResult.PASS : HrmPerformanceConfirmationResult.REJECT,
-      comment: comment.value.trim() || undefined,
-      reviewStageIds: !pass && !isAppealMode.value ? reviewStageIds.value : undefined,
-    }
-    if (isAppealMode.value) {
-      await handlePortalPerformanceAssessmentAppeal(data)
-    } else {
-      await handlePortalPerformanceAssessmentResultAudit(data)
-    }
-    toast.success(`${pageTitle.value}处理成功`)
-    navigateBackPlus()
-  } catch {
-  } finally {
-    submitting.value = false
-  }
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id || !props.stageId) {
-    return
-  }
-  loading.value = true
-  try {
-    detail.value = await getPortalPerformanceAssessment(props.id as number, props.stageId as number)
-    const latestStage = completedReviewStages.value[completedReviewStages.value.length - 1]
-    reviewStageIds.value = latestStage?.id ? [latestStage.id] : []
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  accessible.value = await checkHrmPortalAccess()
-  if (!accessible.value) {
-    return
-  }
-  await getDetail()
-})
-</script>

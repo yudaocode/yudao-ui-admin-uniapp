@@ -1,268 +1,9 @@
-<template>
-  <view class="yd-page-container" :class="{ 'yd-page-container-paging': activeTab !== 'details' }">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="KPI 考核详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 头部摘要 -->
-    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
-      <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-        <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
-          {{ detailData.name }}
-        </view>
-        <dict-tag
-          v-if="detailData.status != null"
-          :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
-          :value="detailData.status"
-        />
-      </view>
-      <view class="mb-8rpx flex items-center gap-12rpx text-26rpx text-[#666]">
-        <text>计划编号：{{ detailData.id }}</text>
-        <dict-tag
-          v-if="detailData.stageType != null"
-          :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-          :value="detailData.stageType"
-        />
-      </view>
-      <view class="text-26rpx text-[#666]">
-        {{ formatHrmPerformancePlanCycle(detailData) }} · {{ formatHrmDateRange(detailData.startTime, detailData.endTime) }}
-      </view>
-      <view class="mt-8rpx text-26rpx text-[#666]">
-        参评 {{ detailData.employeeCount || 0 }} / 完成 {{ detailData.finishedCount || 0 }}
-      </view>
-    </view>
-
-    <!-- 详情分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always">
-        <wd-tab v-for="item in tabs" :key="item.key" :title="item.title" />
-      </wd-tabs>
-    </view>
-
-    <!-- 详细资料 -->
-    <scroll-view v-if="activeTab === 'details'" scroll-y class="min-h-0 flex-1 pb-160rpx">
-      <wd-cell-group border title="考核设置">
-        <wd-cell title="考核模板" :value="detailData.assessmentTemplateName" />
-        <wd-cell title="结果模板" :value="detailData.resultTemplateName" />
-        <wd-cell title="考核周期" :value="formatHrmPerformancePlanCycle(detailData)" />
-        <wd-cell title="结果等级" :value="resultLevelText" />
-        <wd-cell title="开始日期" :value="formatHrmDate(detailData.startTime)" />
-        <wd-cell title="结束日期" :value="formatHrmDate(detailData.endTime)" />
-        <wd-cell title="计薪月份" :value="detailData.paidForMonth" />
-        <wd-cell
-          v-if="detailData.terminateTime"
-          title="终止时间"
-          :value="formatDateTime(detailData.terminateTime)"
-        />
-        <wd-cell title="指标制定" :value="formatHrmPerformanceQuotaSettingType(detailData.quotaSettingType)" />
-        <wd-cell title="目标确认" :value="detailData.targetConfirmation ? '需要' : '不需要'" />
-        <wd-cell title="同步薪资" :value="detailData.syncToSalary ? '是' : '否'" />
-        <wd-cell title="结果审核" :value="detailData.resultAudit ? '需要' : '不需要'" />
-        <wd-cell title="结果确认" :value="detailData.resultConfirmation ? '需要' : '不需要'" />
-        <wd-cell title="申诉超期处理" :value="formatHrmPerformanceAppealTimeout(detailData)" />
-        <wd-cell title="考核说明" :value="detailData.description" />
-      </wd-cell-group>
-
-      <wd-cell-group border title="评分流程">
-        <view v-if="!(detailData.reviewStages || []).length" class="px-24rpx py-24rpx text-28rpx text-[#999]">
-          暂无评分阶段
-        </view>
-        <view
-          v-for="(stage, index) in detailData.reviewStages || []"
-          :key="index"
-          class="border-b border-[#f0f0f0] px-24rpx py-20rpx"
-        >
-          <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-            {{ index + 1 }}. {{ stage.name }}
-          </view>
-          <view class="text-26rpx text-[#666]">
-            评分人：{{ formatHrmPerformanceRaterType(stage.rater?.type) }}
-            <text class="mx-8rpx text-[#ddd]">|</text>
-            权重：{{ stage.weight || 0 }}%
-          </view>
-          <view class="mt-6rpx text-26rpx text-[#666]">
-            评语必填：{{ stage.requiredSetting ? '是' : '否' }}
-            <text class="mx-8rpx text-[#ddd]">|</text>
-            允许驳回：{{ stage.rejectAuthority ? '是' : '否' }}
-          </view>
-        </view>
-      </wd-cell-group>
-    </scroll-view>
-
-    <!-- 参评员工 -->
-    <view v-else-if="activeTab === 'employees'" class="min-h-0 flex flex-1 flex-col">
-      <SearchEmployeeForm
-        :level-list="levelList"
-        @search="handleEmployeeQuery"
-        @reset="handleEmployeeReset"
-      />
-      <view v-if="stageCountList.length" class="flex flex-wrap gap-8rpx bg-white px-24rpx py-16rpx">
-        <view
-          v-for="item in stageCountList"
-          :key="item.stageType"
-          class="rounded-8rpx bg-[#f5f5f5] px-12rpx py-4rpx text-22rpx text-[#666]"
-        >
-          {{ getDictLabel(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS, item.stageType) || '未知' }}（{{ item.count }}）
-        </view>
-      </view>
-      <z-paging
-        ref="employeePagingRef"
-        v-model="employeeList"
-        :fixed="false"
-        class="min-h-0 flex-1"
-        :default-page-size="10"
-        :refresher-enabled="true"
-        :inside-more="true"
-        :loading-more-default-as-loading="true"
-        empty-view-text="暂无参评员工"
-        @query="queryEmployeeList"
-      >
-        <view class="p-24rpx" :class="showEmployeeFooter ? 'pb-160rpx' : ''">
-          <view
-            v-for="item in employeeList"
-            :key="item.id"
-            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-            @click="handleAssessmentDetail(item)"
-          >
-            <view
-              v-if="isEditable"
-              class="mb-12rpx"
-              @click.stop="toggleEmployee(item)"
-            >
-              <wd-checkbox :model-value="isEmployeeSelected(item.employeeId)" />
-            </view>
-            <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.employeeName }}
-              </view>
-              <dict-tag
-                v-if="item.stageType != null"
-                :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-                :value="item.stageType"
-              />
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
-            </view>
-            <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">处理人：</text>{{ item.currentHandlerName }}
-            </view>
-            <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">分数：</text>{{ item.score }}
-              <text class="mx-8rpx text-[#ddd]">|</text>
-              <text class="mr-8rpx text-[#999]">等级：</text>{{ item.resultLevel }}
-              <text class="mx-8rpx text-[#ddd]">|</text>
-              <text class="mr-8rpx text-[#999]">系数：</text>{{ item.coefficient }}
-            </view>
-          </view>
-        </view>
-      </z-paging>
-    </view>
-
-    <!-- 操作日志 -->
-    <OperateLogList
-      v-else-if="activeTab === 'operateLog' && props.id"
-      class="min-h-0 flex-1"
-      :biz-id="parseId(props.id) as number"
-      :biz-type="HrmBizType.PERFORMANCE_PLAN"
-    />
-
-    <!-- 底部操作 -->
-    <view v-if="showFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <template v-if="activeTab === 'employees' && isEditable">
-          <wd-button
-            v-if="hasAccessByCodes(['hrm:performance:plan:update'])"
-            class="flex-1"
-            variant="plain"
-            @click="addEmployeeFormRef?.open(parseId(props.id) as number)"
-          >
-            添加员工
-          </wd-button>
-          <wd-button
-            v-if="hasAccessByCodes(['hrm:performance:plan:update'])"
-            class="flex-1"
-            variant="plain"
-            :disabled="!selectedEmployeeIds.length"
-            @click="selectedEmployeeIds = []"
-          >
-            清空
-          </wd-button>
-          <wd-button
-            v-if="hasAccessByCodes(['hrm:performance:plan:update'])"
-            class="flex-1"
-            type="danger"
-            :disabled="!selectedEmployeeIds.length"
-            @click="handleRemoveEmployees"
-          >
-            移除({{ selectedEmployeeIds.length }})
-          </wd-button>
-        </template>
-        <template v-else-if="activeTab === 'details'">
-          <wd-button
-            v-if="isEditable && hasAccessByCodes(['hrm:performance:plan:update'])"
-            class="flex-1"
-            variant="plain"
-            @click="handleEdit"
-          >
-            编辑
-          </wd-button>
-          <wd-button
-            v-else
-            class="flex-1"
-            variant="plain"
-            @click="handleViewSettings"
-          >
-            查看设置
-          </wd-button>
-          <wd-button
-            v-if="isEditable && hasAccessByCodes(['hrm:performance:plan:update'])"
-            class="flex-1"
-            type="primary"
-            @click="handleAction('start')"
-          >
-            启动
-          </wd-button>
-          <wd-button
-            v-else-if="detailData.status === HrmPerformancePlanStatus.RUNNING && detailData.scoringReady && hasAccessByCodes(['hrm:performance:plan:update'])"
-            class="flex-1"
-            type="primary"
-            @click="handleAction('open')"
-          >
-            开启评分
-          </wd-button>
-          <wd-button
-            v-if="showMoreActions && actionItems.length"
-            class="flex-1"
-            type="info"
-            @click="actionVisible = true"
-          >
-            更多
-          </wd-button>
-        </template>
-      </view>
-    </view>
-
-    <wd-action-sheet
-      v-model="actionVisible"
-      :actions="actionItems"
-      @select="handleActionSelect"
-    />
-    <AddEmployeeForm ref="addEmployeeFormRef" @success="refreshAll" />
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { HrmPerformanceAssessmentPageReqVO, PerformanceAssessment, PerformanceStageCount } from '@/api/hrm/performance/assessment'
 import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+
+import { parseId } from '@/utils/id'
+
 import { onShow } from '@dcloudio/uni-app'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -580,7 +321,265 @@ function handleActionSelect({ item }: { item: { key: string } }) {
 }
 
 /** 初始化 */
-onShow(() => {
-  refreshAll()
-})
+onShow(refreshAll)
 </script>
+
+<template>
+  <view class="yd-page-container" :class="{ 'yd-page-container-paging': activeTab !== 'details' }">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="KPI 考核详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 头部摘要 -->
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
+      <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+        <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
+          {{ detailData.name }}
+        </view>
+        <dict-tag
+          v-if="detailData.status != null"
+          :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
+          :value="detailData.status"
+        />
+      </view>
+      <view class="mb-8rpx flex items-center gap-12rpx text-26rpx text-[#666]">
+        <text>计划编号：{{ detailData.id }}</text>
+        <dict-tag
+          v-if="detailData.stageType != null"
+          :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
+          :value="detailData.stageType"
+        />
+      </view>
+      <view class="text-26rpx text-[#666]">
+        {{ formatHrmPerformancePlanCycle(detailData) }} · {{ formatHrmDateRange(detailData.startTime, detailData.endTime) }}
+      </view>
+      <view class="mt-8rpx text-26rpx text-[#666]">
+        参评 {{ detailData.employeeCount || 0 }} / 完成 {{ detailData.finishedCount || 0 }}
+      </view>
+    </view>
+
+    <!-- 详情分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always">
+        <wd-tab v-for="item in tabs" :key="item.key" :title="item.title" />
+      </wd-tabs>
+    </view>
+
+    <!-- 详细资料 -->
+    <scroll-view v-if="activeTab === 'details'" scroll-y class="min-h-0 flex-1 pb-160rpx">
+      <wd-cell-group border title="考核设置">
+        <wd-cell title="考核模板" :value="detailData.assessmentTemplateName" />
+        <wd-cell title="结果模板" :value="detailData.resultTemplateName" />
+        <wd-cell title="考核周期" :value="formatHrmPerformancePlanCycle(detailData)" />
+        <wd-cell title="结果等级" :value="resultLevelText" />
+        <wd-cell title="开始日期" :value="formatHrmDate(detailData.startTime)" />
+        <wd-cell title="结束日期" :value="formatHrmDate(detailData.endTime)" />
+        <wd-cell title="计薪月份" :value="detailData.paidForMonth" />
+        <wd-cell
+          v-if="detailData.terminateTime"
+          title="终止时间"
+          :value="formatDateTime(detailData.terminateTime)"
+        />
+        <wd-cell title="指标制定" :value="formatHrmPerformanceQuotaSettingType(detailData.quotaSettingType)" />
+        <wd-cell title="目标确认" :value="detailData.targetConfirmation ? '需要' : '不需要'" />
+        <wd-cell title="同步薪资" :value="detailData.syncToSalary ? '是' : '否'" />
+        <wd-cell title="结果审核" :value="detailData.resultAudit ? '需要' : '不需要'" />
+        <wd-cell title="结果确认" :value="detailData.resultConfirmation ? '需要' : '不需要'" />
+        <wd-cell title="申诉超期处理" :value="formatHrmPerformanceAppealTimeout(detailData)" />
+        <wd-cell title="考核说明" :value="detailData.description" />
+      </wd-cell-group>
+
+      <wd-cell-group border title="评分流程">
+        <view v-if="!(detailData.reviewStages || []).length" class="px-24rpx py-24rpx text-28rpx text-[#999]">
+          暂无评分阶段
+        </view>
+        <view
+          v-for="(stage, index) in detailData.reviewStages || []"
+          :key="index"
+          class="border-b border-[#f0f0f0] px-24rpx py-20rpx"
+        >
+          <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
+            {{ index + 1 }}. {{ stage.name }}
+          </view>
+          <view class="text-26rpx text-[#666]">
+            评分人：{{ formatHrmPerformanceRaterType(stage.rater?.type) }}
+            <text class="mx-8rpx text-[#ddd]">|</text>
+            权重：{{ stage.weight || 0 }}%
+          </view>
+          <view class="mt-6rpx text-26rpx text-[#666]">
+            评语必填：{{ stage.requiredSetting ? '是' : '否' }}
+            <text class="mx-8rpx text-[#ddd]">|</text>
+            允许驳回：{{ stage.rejectAuthority ? '是' : '否' }}
+          </view>
+        </view>
+      </wd-cell-group>
+    </scroll-view>
+
+    <!-- 参评员工 -->
+    <view v-else-if="activeTab === 'employees'" class="min-h-0 flex flex-1 flex-col">
+      <SearchEmployeeForm
+        :level-list="levelList"
+        @search="handleEmployeeQuery"
+        @reset="handleEmployeeReset"
+      />
+      <view v-if="stageCountList.length" class="flex flex-wrap gap-8rpx bg-white px-24rpx py-16rpx">
+        <view
+          v-for="item in stageCountList"
+          :key="item.stageType"
+          class="rounded-8rpx bg-[#f5f5f5] px-12rpx py-4rpx text-22rpx text-[#666]"
+        >
+          {{ getDictLabel(DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS, item.stageType) || '未知' }}（{{ item.count }}）
+        </view>
+      </view>
+      <z-paging
+        ref="employeePagingRef"
+        v-model="employeeList"
+        :fixed="false"
+        class="min-h-0 flex-1"
+        :default-page-size="10"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        empty-view-text="暂无参评员工"
+        @query="queryEmployeeList"
+      >
+        <view class="p-24rpx" :class="showEmployeeFooter ? 'pb-160rpx' : ''">
+          <view
+            v-for="item in employeeList"
+            :key="item.id"
+            class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+            @click="handleAssessmentDetail(item)"
+          >
+            <view
+              v-if="isEditable"
+              class="mb-12rpx"
+              @click.stop="toggleEmployee(item)"
+            >
+              <wd-checkbox :model-value="isEmployeeSelected(item.employeeId)" />
+            </view>
+            <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+                {{ item.employeeName }}
+              </view>
+              <dict-tag
+                v-if="item.stageType != null"
+                :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
+                :value="item.stageType"
+              />
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
+            </view>
+            <view class="mb-12rpx text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">处理人：</text>{{ item.currentHandlerName }}
+            </view>
+            <view class="text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">分数：</text>{{ item.score }}
+              <text class="mx-8rpx text-[#ddd]">|</text>
+              <text class="mr-8rpx text-[#999]">等级：</text>{{ item.resultLevel }}
+              <text class="mx-8rpx text-[#ddd]">|</text>
+              <text class="mr-8rpx text-[#999]">系数：</text>{{ item.coefficient }}
+            </view>
+          </view>
+        </view>
+      </z-paging>
+    </view>
+
+    <!-- 操作日志 -->
+    <OperateLogList
+      v-else-if="activeTab === 'operateLog' && props.id"
+      class="min-h-0 flex-1"
+      :biz-id="parseId(props.id) as number"
+      :biz-type="HrmBizType.PERFORMANCE_PLAN"
+    />
+
+    <!-- 底部操作 -->
+    <view v-if="showFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <template v-if="activeTab === 'employees' && isEditable">
+          <wd-button
+            v-if="hasAccessByCodes(['hrm:performance:plan:update'])"
+            class="flex-1"
+            variant="plain"
+            @click="addEmployeeFormRef?.open(parseId(props.id) as number)"
+          >
+            添加员工
+          </wd-button>
+          <wd-button
+            v-if="hasAccessByCodes(['hrm:performance:plan:update'])"
+            class="flex-1"
+            variant="plain"
+            :disabled="!selectedEmployeeIds.length"
+            @click="selectedEmployeeIds = []"
+          >
+            清空
+          </wd-button>
+          <wd-button
+            v-if="hasAccessByCodes(['hrm:performance:plan:update'])"
+            class="flex-1"
+            type="danger"
+            :disabled="!selectedEmployeeIds.length"
+            @click="handleRemoveEmployees"
+          >
+            移除({{ selectedEmployeeIds.length }})
+          </wd-button>
+        </template>
+        <template v-else-if="activeTab === 'details'">
+          <wd-button
+            v-if="isEditable && hasAccessByCodes(['hrm:performance:plan:update'])"
+            class="flex-1"
+            variant="plain"
+            @click="handleEdit"
+          >
+            编辑
+          </wd-button>
+          <wd-button
+            v-else
+            class="flex-1"
+            variant="plain"
+            @click="handleViewSettings"
+          >
+            查看设置
+          </wd-button>
+          <wd-button
+            v-if="isEditable && hasAccessByCodes(['hrm:performance:plan:update'])"
+            class="flex-1"
+            type="primary"
+            @click="handleAction('start')"
+          >
+            启动
+          </wd-button>
+          <wd-button
+            v-else-if="detailData.status === HrmPerformancePlanStatus.RUNNING && detailData.scoringReady && hasAccessByCodes(['hrm:performance:plan:update'])"
+            class="flex-1"
+            type="primary"
+            @click="handleAction('open')"
+          >
+            开启评分
+          </wd-button>
+          <wd-button
+            v-if="showMoreActions && actionItems.length"
+            class="flex-1"
+            type="info"
+            @click="actionVisible = true"
+          >
+            更多
+          </wd-button>
+        </template>
+      </view>
+    </view>
+
+    <wd-action-sheet
+      v-model="actionVisible"
+      :actions="actionItems"
+      @select="handleActionSelect"
+    />
+    <AddEmployeeForm ref="addEmployeeFormRef" @success="refreshAll" />
+  </view>
+</template>

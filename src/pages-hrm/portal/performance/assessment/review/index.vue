@@ -1,236 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="绩效评分"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="accessible">
-      <view v-if="loading && !detail.id" class="py-64rpx text-center text-26rpx text-[#999]">
-        <wd-loading size="32rpx" />
-        <view class="mt-12rpx">
-          正在加载评分信息
-        </view>
-      </view>
-
-      <view v-else class="pb-160rpx">
-        <view class="bg-white px-24rpx py-24rpx">
-          <view class="mb-8rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1">
-              <view class="text-34rpx text-[#333] font-semibold">
-                {{ detail.employeeName }}
-              </view>
-              <view class="mt-8rpx text-26rpx text-[#999]">
-                {{ detail.name }}
-              </view>
-            </view>
-            <view class="shrink-0 text-right">
-              <wd-tag type="warning" plain>
-                {{ currentStage?.name || '待评分' }}
-              </wd-tag>
-              <view class="mt-8rpx text-24rpx text-[#999]">
-                权重 {{ currentStage?.weight || 0 }}%
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <view v-if="detail.reviewStages?.length" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-            评分流程
-          </view>
-          <view
-            v-for="stage in detail.reviewStages"
-            :key="stage.id"
-            class="mb-16rpx flex items-center justify-between gap-16rpx border-b border-[#f0f0f0] pb-16rpx last:mb-0 last:border-b-0 last:pb-0"
-          >
-            <view class="min-w-0 flex-1">
-              <view class="text-26rpx text-[#333]">
-                {{ stage.name }}
-              </view>
-              <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ stage.handlerName }} · {{ stage.weight || 0 }}%
-              </view>
-            </view>
-            <view class="shrink-0 text-right">
-              <dict-tag
-                v-if="stage.status != null"
-                :type="DICT_TYPE.HRM_PERFORMANCE_ASSESSMENT_STAGE_STATUS"
-                :value="stage.status"
-              />
-              <view class="mt-4rpx text-26rpx text-[#666]">
-                {{ formatDecimal(stage.score) }}
-              </view>
-            </view>
-          </view>
-        </view>
-
-        <view
-          v-if="currentStage?.rejectReason"
-          class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] px-24rpx py-20rpx text-26rpx text-[#fa8c16]"
-        >
-          评分被驳回：{{ currentStage.rejectReason }}
-        </view>
-
-        <view
-          v-if="scorePreview"
-          class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-            <text class="text-26rpx text-[#999]">
-              本阶段试算
-            </text>
-            <text class="text-28rpx text-[#333] font-semibold">
-              {{ formatDecimal(scorePreview.stageScore) }} 分
-              <text v-if="scorePreview.stageResultLevel" class="ml-8rpx text-24rpx text-[#1677ff]">
-                {{ scorePreview.stageResultLevel }}
-              </text>
-            </text>
-          </view>
-          <view class="flex items-center justify-between gap-16rpx">
-            <text class="text-26rpx text-[#999]">
-              当前累计分
-            </text>
-            <text class="text-28rpx text-[#333] font-semibold">
-              {{ formatDecimal(scorePreview.cumulativeScore) }} 分
-              <text v-if="scorePreview.cumulativeResultLevel" class="ml-8rpx text-24rpx text-[#52c41a]">
-                {{ scorePreview.cumulativeResultLevel }}
-              </text>
-            </text>
-          </view>
-        </view>
-
-        <view class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]">
-          <text v-if="detail.upperLimitScore != null">单项评分范围为 0～{{ detail.upperLimitScore }} 分，</text>最多保留两位小数；总分按评分、维度权重和指标权重计算。
-        </view>
-
-        <view
-          v-if="hasCompletionRateQuota"
-          class="mx-24rpx mt-24rpx rounded-12rpx px-24rpx py-20rpx text-24rpx leading-36rpx"
-          :class="actualValueEditable ? 'bg-[#fff7e6] text-[#fa8c16]' : 'bg-[#e6f4ff] text-[#1677ff]'"
-        >
-          {{
-            actualValueEditable
-              ? '完成率指标请在本阶段录入实际值（纯数字），提交后后续阶段只读；得分 = min(实际值 ÷ 目标值, 1) × 评分上限，由系统计算。'
-              : '完成率指标的实际值由首个评分阶段录入，当前只读；得分由系统按目标值和实际值计算。'
-          }}
-        </view>
-
-        <view class="mx-24rpx mt-24rpx">
-          <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-            指标评分
-          </view>
-          <view
-            v-for="quota in detail.quotas || []"
-            :key="quota.id || `${quota.dimensionId}-${quota.name}`"
-            class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          >
-            <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-              {{ quota.dimensionName }} / {{ quota.name }}
-            </view>
-            <view class="mb-12rpx text-26rpx text-[#666]">
-              目标值：{{ quota.targetValue }}
-            </view>
-            <view
-              v-if="isCompletionRateQuota(quota.scoreType) && !actualValueEditable"
-              class="mb-12rpx text-26rpx text-[#666]"
-            >
-              实际值：{{ quota.actualValue }}
-            </view>
-            <view v-else class="mb-16rpx">
-              <view class="mb-8rpx text-24rpx text-[#999]">
-                实际值
-              </view>
-              <wd-input
-                v-if="isCompletionRateQuota(quota.scoreType)"
-                v-model="quota.actualValue"
-                clearable
-                placeholder="不小于 0 的数字"
-                :maxlength="1000"
-                @input="schedulePreview"
-                @clear="schedulePreview"
-              />
-              <wd-input
-                v-else
-                v-model="quota.actualValue"
-                clearable
-                placeholder="实际完成情况"
-                :maxlength="1000"
-              />
-            </view>
-            <view
-              v-if="isCompletionRateQuota(quota.scoreType)"
-              class="mb-16rpx flex items-center justify-between gap-16rpx text-26rpx"
-            >
-              <text class="text-[#999]">
-                评分（完成率计算）
-              </text>
-              <text class="text-[#333] font-semibold">{{ formatDecimal(quotaPreviewScoreMap.get(quota.id)) }}</text>
-            </view>
-            <view v-else class="mb-16rpx">
-              <view class="mb-8rpx text-24rpx text-[#999]">
-                评分
-              </view>
-              <wd-input-number
-                v-model="quota.finalScore"
-                :min="0"
-                :max="detail.upperLimitScore"
-                :precision="2"
-                allow-null
-                @change="schedulePreview"
-              />
-            </view>
-            <view>
-              <view class="mb-8rpx text-24rpx text-[#999]">
-                评语
-              </view>
-              <wd-textarea
-                v-model="quota.comment"
-                clearable
-                placeholder="指标评语"
-                :maxlength="1000"
-              />
-            </view>
-          </view>
-        </view>
-
-        <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-            {{ currentStage?.raterType === HrmPerformanceRaterType.SELF ? '自评说明' : '评分说明' }}
-          </view>
-          <wd-textarea
-            v-model="stageComment"
-            clearable
-            :placeholder="currentStage?.raterType === HrmPerformanceRaterType.SELF ? '自评说明' : '评分说明'"
-            :maxlength="2000"
-            show-word-limit
-          />
-        </view>
-      </view>
-
-      <view class="yd-detail-footer">
-        <view class="yd-detail-footer-actions">
-          <wd-button
-            v-if="canReject"
-            class="flex-1"
-            type="error"
-            variant="plain"
-            :loading="submitting"
-            @click="rejectPreviousStage"
-          >
-            驳回上一阶段
-          </wd-button>
-          <wd-button class="flex-1" type="primary" :loading="submitting" @click="submitReview">
-            提交评分
-          </wd-button>
-        </view>
-      </view>
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type {
   HrmPortalPerformanceScorePreviewRespVO,
@@ -488,3 +255,236 @@ onUnmounted(() => {
   invalidatePreview()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="绩效评分"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="accessible">
+      <view v-if="loading && !detail.id" class="py-64rpx text-center text-26rpx text-[#999]">
+        <wd-loading size="32rpx" />
+        <view class="mt-12rpx">
+          正在加载评分信息
+        </view>
+      </view>
+
+      <view v-else class="pb-160rpx">
+        <view class="bg-white px-24rpx py-24rpx">
+          <view class="mb-8rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1">
+              <view class="text-34rpx text-[#333] font-semibold">
+                {{ detail.employeeName }}
+              </view>
+              <view class="mt-8rpx text-26rpx text-[#999]">
+                {{ detail.name }}
+              </view>
+            </view>
+            <view class="shrink-0 text-right">
+              <wd-tag type="warning" plain>
+                {{ currentStage?.name || '待评分' }}
+              </wd-tag>
+              <view class="mt-8rpx text-24rpx text-[#999]">
+                权重 {{ currentStage?.weight || 0 }}%
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view v-if="detail.reviewStages?.length" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+            评分流程
+          </view>
+          <view
+            v-for="stage in detail.reviewStages"
+            :key="stage.id"
+            class="mb-16rpx flex items-center justify-between gap-16rpx border-b border-[#f0f0f0] pb-16rpx last:mb-0 last:border-b-0 last:pb-0"
+          >
+            <view class="min-w-0 flex-1">
+              <view class="text-26rpx text-[#333]">
+                {{ stage.name }}
+              </view>
+              <view class="mt-4rpx text-24rpx text-[#999]">
+                {{ stage.handlerName }} · {{ stage.weight || 0 }}%
+              </view>
+            </view>
+            <view class="shrink-0 text-right">
+              <dict-tag
+                v-if="stage.status != null"
+                :type="DICT_TYPE.HRM_PERFORMANCE_ASSESSMENT_STAGE_STATUS"
+                :value="stage.status"
+              />
+              <view class="mt-4rpx text-26rpx text-[#666]">
+                {{ formatDecimal(stage.score) }}
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <view
+          v-if="currentStage?.rejectReason"
+          class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] px-24rpx py-20rpx text-26rpx text-[#fa8c16]"
+        >
+          评分被驳回：{{ currentStage.rejectReason }}
+        </view>
+
+        <view
+          v-if="scorePreview"
+          class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+            <text class="text-26rpx text-[#999]">
+              本阶段试算
+            </text>
+            <text class="text-28rpx text-[#333] font-semibold">
+              {{ formatDecimal(scorePreview.stageScore) }} 分
+              <text v-if="scorePreview.stageResultLevel" class="ml-8rpx text-24rpx text-[#1677ff]">
+                {{ scorePreview.stageResultLevel }}
+              </text>
+            </text>
+          </view>
+          <view class="flex items-center justify-between gap-16rpx">
+            <text class="text-26rpx text-[#999]">
+              当前累计分
+            </text>
+            <text class="text-28rpx text-[#333] font-semibold">
+              {{ formatDecimal(scorePreview.cumulativeScore) }} 分
+              <text v-if="scorePreview.cumulativeResultLevel" class="ml-8rpx text-24rpx text-[#52c41a]">
+                {{ scorePreview.cumulativeResultLevel }}
+              </text>
+            </text>
+          </view>
+        </view>
+
+        <view class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]">
+          <text v-if="detail.upperLimitScore != null">单项评分范围为 0～{{ detail.upperLimitScore }} 分，</text>最多保留两位小数；总分按评分、维度权重和指标权重计算。
+        </view>
+
+        <view
+          v-if="hasCompletionRateQuota"
+          class="mx-24rpx mt-24rpx rounded-12rpx px-24rpx py-20rpx text-24rpx leading-36rpx"
+          :class="actualValueEditable ? 'bg-[#fff7e6] text-[#fa8c16]' : 'bg-[#e6f4ff] text-[#1677ff]'"
+        >
+          {{
+            actualValueEditable
+              ? '完成率指标请在本阶段录入实际值（纯数字），提交后后续阶段只读；得分 = min(实际值 ÷ 目标值, 1) × 评分上限，由系统计算。'
+              : '完成率指标的实际值由首个评分阶段录入，当前只读；得分由系统按目标值和实际值计算。'
+          }}
+        </view>
+
+        <view class="mx-24rpx mt-24rpx">
+          <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+            指标评分
+          </view>
+          <view
+            v-for="quota in detail.quotas || []"
+            :key="quota.id || `${quota.dimensionId}-${quota.name}`"
+            class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          >
+            <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
+              {{ quota.dimensionName }} / {{ quota.name }}
+            </view>
+            <view class="mb-12rpx text-26rpx text-[#666]">
+              目标值：{{ quota.targetValue }}
+            </view>
+            <view
+              v-if="isCompletionRateQuota(quota.scoreType) && !actualValueEditable"
+              class="mb-12rpx text-26rpx text-[#666]"
+            >
+              实际值：{{ quota.actualValue }}
+            </view>
+            <view v-else class="mb-16rpx">
+              <view class="mb-8rpx text-24rpx text-[#999]">
+                实际值
+              </view>
+              <wd-input
+                v-if="isCompletionRateQuota(quota.scoreType)"
+                v-model="quota.actualValue"
+                clearable
+                placeholder="不小于 0 的数字"
+                :maxlength="1000"
+                @input="schedulePreview"
+                @clear="schedulePreview"
+              />
+              <wd-input
+                v-else
+                v-model="quota.actualValue"
+                clearable
+                placeholder="实际完成情况"
+                :maxlength="1000"
+              />
+            </view>
+            <view
+              v-if="isCompletionRateQuota(quota.scoreType)"
+              class="mb-16rpx flex items-center justify-between gap-16rpx text-26rpx"
+            >
+              <text class="text-[#999]">
+                评分（完成率计算）
+              </text>
+              <text class="text-[#333] font-semibold">{{ formatDecimal(quotaPreviewScoreMap.get(quota.id)) }}</text>
+            </view>
+            <view v-else class="mb-16rpx">
+              <view class="mb-8rpx text-24rpx text-[#999]">
+                评分
+              </view>
+              <wd-input-number
+                v-model="quota.finalScore"
+                :min="0"
+                :max="detail.upperLimitScore"
+                :precision="2"
+                allow-null
+                @change="schedulePreview"
+              />
+            </view>
+            <view>
+              <view class="mb-8rpx text-24rpx text-[#999]">
+                评语
+              </view>
+              <wd-textarea
+                v-model="quota.comment"
+                clearable
+                placeholder="指标评语"
+                :maxlength="1000"
+              />
+            </view>
+          </view>
+        </view>
+
+        <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+            {{ currentStage?.raterType === HrmPerformanceRaterType.SELF ? '自评说明' : '评分说明' }}
+          </view>
+          <wd-textarea
+            v-model="stageComment"
+            clearable
+            :placeholder="currentStage?.raterType === HrmPerformanceRaterType.SELF ? '自评说明' : '评分说明'"
+            :maxlength="2000"
+            show-word-limit
+          />
+        </view>
+      </view>
+
+      <view class="yd-detail-footer">
+        <view class="yd-detail-footer-actions">
+          <wd-button
+            v-if="canReject"
+            class="flex-1"
+            type="error"
+            variant="plain"
+            :loading="submitting"
+            @click="rejectPreviousStage"
+          >
+            驳回上一阶段
+          </wd-button>
+          <wd-button class="flex-1" type="primary" :loading="submitting" @click="submitReview">
+            提交评分
+          </wd-button>
+        </view>
+      </view>
+    </template>
+  </view>
+</template>

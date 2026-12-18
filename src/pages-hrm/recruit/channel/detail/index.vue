@@ -1,66 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="招聘渠道详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="渠道编号" :value="detailData.id" />
-        <wd-cell title="渠道名称" :value="detailData.name" />
-        <wd-cell title="系统内置" :value="detailData.systemFlag ? '是' : '否'" />
-        <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
-        </wd-cell>
-        <wd-cell title="显示顺序" :value="detailData.sort" />
-        <wd-cell title="备注" :value="detailData.remark" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['hrm:recruit:channel:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="canDelete"
-          class="flex-1"
-          type="danger"
-          @click="deleteFormVisible = true"
-        >
-          删除
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['hrm:recruit:channel:update'])"
-          class="flex-1"
-          type="info"
-          @click="handleUpdateStatus"
-        >
-          {{ detailData.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
-        </wd-button>
-      </view>
-    </view>
-
-    <!-- 删除弹窗 -->
-    <ChannelDeleteForm
-      v-model="deleteFormVisible"
-      :channel="detailData"
-      @success="handleDeleteSuccess"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onUnload } from '@dcloudio/uni-app'
@@ -160,3 +97,66 @@ onUnload(() => {
   uni.$off('hrm:recruit:channel:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="招聘渠道详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="渠道编号" :value="detailData.id" />
+        <wd-cell title="渠道名称" :value="detailData.name" />
+        <wd-cell title="系统内置" :value="detailData.systemFlag ? '是' : '否'" />
+        <wd-cell title="状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData.status" />
+        </wd-cell>
+        <wd-cell title="显示顺序" :value="detailData.sort" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['hrm:recruit:channel:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="canDelete"
+          class="flex-1"
+          type="danger"
+          @click="deleteFormVisible = true"
+        >
+          删除
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['hrm:recruit:channel:update'])"
+          class="flex-1"
+          type="info"
+          @click="handleUpdateStatus"
+        >
+          {{ detailData.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
+        </wd-button>
+      </view>
+    </view>
+
+    <!-- 删除弹窗 -->
+    <ChannelDeleteForm
+      v-model="deleteFormVisible"
+      :channel="detailData"
+      @success="handleDeleteSuccess"
+    />
+  </view>
+</template>

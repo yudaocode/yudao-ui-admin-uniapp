@@ -1,3 +1,62 @@
+<script lang="ts" setup>
+import type { HrmPortalSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/portal/salary/slip'
+import { onMounted, ref } from 'vue'
+import { getSalarySlip, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
+import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const accessible = ref(false) // 是否可访问
+const detailData = ref<Partial<HrmPortalSalarySlipRespVO>>({}) // 工资条详情
+const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 工资条项行键 */
+function getOptionKey(option: SalarySlipOption) {
+  return option.code !== undefined ? `option-${option.code}` : `category-${option.sort ?? option.name}`
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (!props.id) {
+    return
+  }
+  const slip = await getSalarySlip(props.id)
+  detailData.value = slip
+  displayOptions.value = slip.options || []
+  if (slip.readStatus === 0) {
+    await markSalarySlipRead([slip.id])
+    detailData.value = { ...slip, readStatus: 1 }
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  accessible.value = await checkHrmPortalAccess()
+  if (!accessible.value) {
+    return
+  }
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
@@ -91,62 +150,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmPortalSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/portal/salary/slip'
-import { onMounted, ref } from 'vue'
-import { getSalarySlip, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'
-import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { formatYuan } from '@/utils/number'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const accessible = ref(false) // 是否可访问
-const detailData = ref<Partial<HrmPortalSalarySlipRespVO>>({}) // 工资条详情
-const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 工资条项行键 */
-function getOptionKey(option: SalarySlipOption) {
-  return option.code !== undefined ? `option-${option.code}` : `category-${option.sort ?? option.name}`
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const slip = await getSalarySlip(props.id)
-  detailData.value = slip
-  displayOptions.value = slip.options || []
-  if (slip.readStatus === 0) {
-    await markSalarySlipRead([slip.id])
-    detailData.value = { ...slip, readStatus: 1 }
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  accessible.value = await checkHrmPortalAccess()
-  if (!accessible.value) {
-    return
-  }
-  await getDetail()
-})
-</script>

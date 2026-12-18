@@ -1,177 +1,3 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="员工考核详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 头部摘要 -->
-    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
-      <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-        <view class="min-w-0 flex-1">
-          <view class="truncate text-36rpx text-[#333] font-semibold">
-            {{ detailData.name }}
-          </view>
-          <view class="mt-8rpx text-26rpx text-[#666]">
-            {{ detailData.employeeName }} · {{ detailData.jobNumber }}
-          </view>
-        </view>
-        <dict-tag
-          v-if="detailData.status != null"
-          :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
-          :value="detailData.status"
-        />
-      </view>
-      <view class="grid grid-cols-2 mt-16rpx gap-16rpx">
-        <view class="rounded-8rpx bg-[#e6f4ff] px-16rpx py-16rpx">
-          <view class="text-24rpx text-[#999]">
-            绩效得分
-          </view>
-          <view class="mt-8rpx text-32rpx text-[#1677ff] font-semibold">
-            {{ detailData.score }}
-          </view>
-        </view>
-        <view class="rounded-8rpx bg-[#f6ffed] px-16rpx py-16rpx">
-          <view class="text-24rpx text-[#999]">
-            考核结果
-          </view>
-          <view class="mt-8rpx text-28rpx text-[#52c41a] font-semibold">
-            {{ detailData.resultLevel }}
-            <text v-if="detailData.coefficient != null" class="text-22rpx font-normal">
-              （系数 {{ detailData.coefficient }}）
-            </text>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 基本信息 -->
-    <wd-cell-group border>
-      <wd-cell title="考核周期" :value="formatHrmPerformanceCycleType(detailData.cycleType)" />
-      <wd-cell title="周期范围" :value="detailData.cycle" />
-      <wd-cell title="部门" :value="detailData.deptName" />
-      <wd-cell title="职位" :value="detailData.postName" />
-      <wd-cell title="聘用形式">
-        <dict-tag
-          :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-          :value="detailData.employeeType"
-        />
-      </wd-cell>
-      <wd-cell title="当前阶段">
-        <dict-tag
-          :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
-          :value="detailData.stageType"
-        />
-      </wd-cell>
-      <wd-cell title="当前处理人" :value="detailData.currentHandlerName" />
-      <wd-cell title="考核时间" :value="formatHrmDateRange(detailData.startTime, detailData.endTime)" />
-    </wd-cell-group>
-
-    <!-- 分类 -->
-    <view class="mt-16rpx bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always">
-        <wd-tab title="考核评分" />
-        <wd-tab title="考核流程" />
-        <wd-tab title="考核记录" />
-      </wd-tabs>
-    </view>
-
-    <scroll-view scroll-y class="min-h-0 flex-1" :class="canDelete ? 'pb-160rpx' : ''">
-      <!-- 考核评分 -->
-      <view v-if="tabIndex === 0" class="p-24rpx pb-48rpx">
-        <view
-          v-for="row in scoreRows"
-          :key="row.key"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-            {{ row.dimensionName }} / {{ row.quotaName }}
-          </view>
-          <view class="mb-8rpx text-26rpx text-[#666]">
-            目标：{{ row.targetValue }} · 实际：{{ row.actualValue }} · 权重：{{ row.weight ?? 0 }}%
-          </view>
-          <view class="mb-8rpx text-26rpx text-[#666]">
-            评分人：{{ row.raterName }} · 评分：{{ row.score }}
-          </view>
-          <view class="text-26rpx text-[#666]">
-            评语：{{ row.comment }}
-          </view>
-          <view v-if="row.standard" class="mt-8rpx text-24rpx text-[#999]">
-            标准：{{ row.standard }}
-          </view>
-        </view>
-        <view v-if="!scoreRows.length" class="py-80rpx text-center text-28rpx text-[#999]">
-          暂无评分明细
-        </view>
-        <wd-cell-group v-if="hasAssessmentComment" border title="考核评语" class="mt-8rpx">
-          <wd-cell title="自评说明" :value="detailData.selfComment" />
-          <wd-cell title="评分说明" :value="detailData.reviewerComment" />
-          <wd-cell title="结果说明" :value="detailData.resultComment" />
-        </wd-cell-group>
-      </view>
-
-      <!-- 考核流程 -->
-      <view v-else-if="tabIndex === 1" class="p-24rpx pb-48rpx">
-        <view
-          v-for="(stage, index) in stageList"
-          :key="stage.id || index"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          :class="index === activeStage ? 'ring-2 ring-[#1677ff]' : ''"
-        >
-          <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-            <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">{{ stage.name }}</text>
-            <dict-tag
-              v-if="stage.status != null"
-              :type="DICT_TYPE.HRM_PERFORMANCE_ASSESSMENT_STAGE_STATUS"
-              :value="stage.status"
-            />
-          </view>
-          <view class="text-26rpx text-[#666]">
-            处理人：{{ stage.handlerName || '系统' }}
-          </view>
-        </view>
-        <view v-if="!stageList.length" class="py-80rpx text-center text-28rpx text-[#999]">
-          暂无考核流程
-        </view>
-      </view>
-
-      <!-- 考核记录 -->
-      <view v-else class="p-24rpx pb-48rpx">
-        <view
-          v-for="(record, index) in processRecordList"
-          :key="index"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-            <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">{{ record.title }}</text>
-            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(record.operateTime) }}</text>
-          </view>
-          <view class="mb-8rpx text-26rpx text-[#666]">
-            操作人：{{ record.operatorName }}
-          </view>
-          <view class="whitespace-pre-wrap break-words text-26rpx text-[#666]">
-            {{ record.content }}
-          </view>
-        </view>
-        <view v-if="!processRecordList.length" class="py-80rpx text-center text-28rpx text-[#999]">
-          暂无考核记录
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- 底部删除：归档考核可删 -->
-    <view v-if="canDelete" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type {
   HrmPerformanceProcessRecordRespVO,
@@ -347,7 +173,179 @@ async function getDetail() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="员工考核详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 头部摘要 -->
+    <view v-if="detailData.id" class="bg-white px-24rpx py-24rpx">
+      <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+        <view class="min-w-0 flex-1">
+          <view class="truncate text-36rpx text-[#333] font-semibold">
+            {{ detailData.name }}
+          </view>
+          <view class="mt-8rpx text-26rpx text-[#666]">
+            {{ detailData.employeeName }} · {{ detailData.jobNumber }}
+          </view>
+        </view>
+        <dict-tag
+          v-if="detailData.status != null"
+          :type="DICT_TYPE.HRM_PERFORMANCE_PLAN_STATUS"
+          :value="detailData.status"
+        />
+      </view>
+      <view class="grid grid-cols-2 mt-16rpx gap-16rpx">
+        <view class="rounded-8rpx bg-[#e6f4ff] px-16rpx py-16rpx">
+          <view class="text-24rpx text-[#999]">
+            绩效得分
+          </view>
+          <view class="mt-8rpx text-32rpx text-[#1677ff] font-semibold">
+            {{ detailData.score }}
+          </view>
+        </view>
+        <view class="rounded-8rpx bg-[#f6ffed] px-16rpx py-16rpx">
+          <view class="text-24rpx text-[#999]">
+            考核结果
+          </view>
+          <view class="mt-8rpx text-28rpx text-[#52c41a] font-semibold">
+            {{ detailData.resultLevel }}
+            <text v-if="detailData.coefficient != null" class="text-22rpx font-normal">
+              （系数 {{ detailData.coefficient }}）
+            </text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 基本信息 -->
+    <wd-cell-group border>
+      <wd-cell title="考核周期" :value="formatHrmPerformanceCycleType(detailData.cycleType)" />
+      <wd-cell title="周期范围" :value="detailData.cycle" />
+      <wd-cell title="部门" :value="detailData.deptName" />
+      <wd-cell title="职位" :value="detailData.postName" />
+      <wd-cell title="聘用形式">
+        <dict-tag
+          :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+          :value="detailData.employeeType"
+        />
+      </wd-cell>
+      <wd-cell title="当前阶段">
+        <dict-tag
+          :type="DICT_TYPE.HRM_PERFORMANCE_STAGE_STATUS"
+          :value="detailData.stageType"
+        />
+      </wd-cell>
+      <wd-cell title="当前处理人" :value="detailData.currentHandlerName" />
+      <wd-cell title="考核时间" :value="formatHrmDateRange(detailData.startTime, detailData.endTime)" />
+    </wd-cell-group>
+
+    <!-- 分类 -->
+    <view class="mt-16rpx bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always">
+        <wd-tab title="考核评分" />
+        <wd-tab title="考核流程" />
+        <wd-tab title="考核记录" />
+      </wd-tabs>
+    </view>
+
+    <scroll-view scroll-y class="min-h-0 flex-1" :class="canDelete ? 'pb-160rpx' : ''">
+      <!-- 考核评分 -->
+      <view v-if="tabIndex === 0" class="p-24rpx pb-48rpx">
+        <view
+          v-for="row in scoreRows"
+          :key="row.key"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
+            {{ row.dimensionName }} / {{ row.quotaName }}
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            目标：{{ row.targetValue }} · 实际：{{ row.actualValue }} · 权重：{{ row.weight ?? 0 }}%
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            评分人：{{ row.raterName }} · 评分：{{ row.score }}
+          </view>
+          <view class="text-26rpx text-[#666]">
+            评语：{{ row.comment }}
+          </view>
+          <view v-if="row.standard" class="mt-8rpx text-24rpx text-[#999]">
+            标准：{{ row.standard }}
+          </view>
+        </view>
+        <view v-if="!scoreRows.length" class="py-80rpx text-center text-28rpx text-[#999]">
+          暂无评分明细
+        </view>
+        <wd-cell-group v-if="hasAssessmentComment" border title="考核评语" class="mt-8rpx">
+          <wd-cell title="自评说明" :value="detailData.selfComment" />
+          <wd-cell title="评分说明" :value="detailData.reviewerComment" />
+          <wd-cell title="结果说明" :value="detailData.resultComment" />
+        </wd-cell-group>
+      </view>
+
+      <!-- 考核流程 -->
+      <view v-else-if="tabIndex === 1" class="p-24rpx pb-48rpx">
+        <view
+          v-for="(stage, index) in stageList"
+          :key="stage.id || index"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          :class="index === activeStage ? 'ring-2 ring-[#1677ff]' : ''"
+        >
+          <view class="mb-8rpx flex items-center justify-between gap-16rpx">
+            <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">{{ stage.name }}</text>
+            <dict-tag
+              v-if="stage.status != null"
+              :type="DICT_TYPE.HRM_PERFORMANCE_ASSESSMENT_STAGE_STATUS"
+              :value="stage.status"
+            />
+          </view>
+          <view class="text-26rpx text-[#666]">
+            处理人：{{ stage.handlerName || '系统' }}
+          </view>
+        </view>
+        <view v-if="!stageList.length" class="py-80rpx text-center text-28rpx text-[#999]">
+          暂无考核流程
+        </view>
+      </view>
+
+      <!-- 考核记录 -->
+      <view v-else class="p-24rpx pb-48rpx">
+        <view
+          v-for="(record, index) in processRecordList"
+          :key="index"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-8rpx flex items-center justify-between gap-16rpx">
+            <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">{{ record.title }}</text>
+            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(record.operateTime) }}</text>
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            操作人：{{ record.operatorName }}
+          </view>
+          <view class="whitespace-pre-wrap break-words text-26rpx text-[#666]">
+            {{ record.content }}
+          </view>
+        </view>
+        <view v-if="!processRecordList.length" class="py-80rpx text-center text-28rpx text-[#999]">
+          暂无考核记录
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 底部删除：归档考核可删 -->
+    <view v-if="canDelete" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

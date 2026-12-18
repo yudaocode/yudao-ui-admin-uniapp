@@ -1,50 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="薪资组详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view class="pb-160rpx">
-      <wd-cell-group border title="基本信息">
-        <wd-cell title="薪资组编号" :value="detailData.id" />
-        <wd-cell title="薪资组名称" :value="detailData.name" />
-        <wd-cell title="计薪标准" :value="`${detailData.salaryStandard ?? 0} 天/月`" />
-        <wd-cell title="计税规则" :value="detailData.taxRuleName" />
-        <wd-cell title="调薪规则" :value="detailData.changeRule" />
-        <wd-cell title="适用范围" :value="formatSalaryGroupScope(detailData)" />
-        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['hrm:salary:group:update'])"
-          class="flex-1"
-          type="warning"
-          @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['hrm:salary:group:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
 import { onUnload } from '@dcloudio/uni-app'
@@ -136,3 +89,50 @@ onUnload(() => {
   uni.$off('hrm:salary:group:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="薪资组详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view class="pb-160rpx">
+      <wd-cell-group border title="基本信息">
+        <wd-cell title="薪资组编号" :value="detailData.id" />
+        <wd-cell title="薪资组名称" :value="detailData.name" />
+        <wd-cell title="计薪标准" :value="`${detailData.salaryStandard ?? 0} 天/月`" />
+        <wd-cell title="计税规则" :value="detailData.taxRuleName" />
+        <wd-cell title="调薪规则" :value="detailData.changeRule" />
+        <wd-cell title="适用范围" :value="formatSalaryGroupScope(detailData)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['hrm:salary:group:update'])"
+          class="flex-1"
+          type="warning"
+          @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['hrm:salary:group:delete'])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

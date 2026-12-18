@@ -1,3 +1,67 @@
+<script lang="ts" setup>
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref, watch } from 'vue'
+import {
+  deleteEmployeeEducationExperience,
+  getEmployeeEducationExperienceList,
+} from '@/api/hrm/employee/education-experience'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatEmployeeTeachingMethod, formatHrmDateRange } from '@/pages-hrm/utils'
+import EducationExperienceForm from './education-experience-form.vue'
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<HrmEmployeeEducationExperienceRespVO[]>([])
+const formRef = ref<InstanceType<typeof EducationExperienceForm>>()
+
+/** 加载教育经历列表 */
+async function getList() {
+  if (!props.employeeId) {
+    list.value = []
+    return
+  }
+  list.value = await getEmployeeEducationExperienceList(props.employeeId)
+}
+
+/** 打开表单 */
+function openForm(row?: HrmEmployeeEducationExperienceRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+/** 删除 */
+async function handleDelete(item: HrmEmployeeEducationExperienceRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除教育经历“${item.graduateSchool || ''}”吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteEmployeeEducationExperience(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList })
+</script>
+
 <template>
   <view class="p-24rpx pb-8rpx">
     <view class="mb-16rpx flex items-center justify-between">
@@ -63,67 +127,3 @@
     <EducationExperienceForm ref="formRef" @success="getList" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import {
-  deleteEmployeeEducationExperience,
-  getEmployeeEducationExperienceList,
-} from '@/api/hrm/employee/education-experience'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatEmployeeTeachingMethod, formatHrmDateRange } from '@/pages-hrm/utils'
-import EducationExperienceForm from './education-experience-form.vue'
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<HrmEmployeeEducationExperienceRespVO[]>([])
-const formRef = ref<InstanceType<typeof EducationExperienceForm>>()
-
-/** 加载教育经历列表 */
-async function getList() {
-  if (!props.employeeId) {
-    list.value = []
-    return
-  }
-  list.value = await getEmployeeEducationExperienceList(props.employeeId)
-}
-
-/** 打开表单 */
-function openForm(row?: HrmEmployeeEducationExperienceRespVO) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-/** 删除 */
-async function handleDelete(item: HrmEmployeeEducationExperienceRespVO) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除教育经历“${item.graduateSchool || ''}”吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteEmployeeEducationExperience(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-watch(() => props.employeeId, () => getList())
-
-/** 初始化 */
-onMounted(() => getList())
-
-defineExpose({ getList })
-</script>

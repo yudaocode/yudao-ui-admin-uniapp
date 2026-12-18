@@ -1,48 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border title="基本信息">
-          <wd-form-item title="考核模板名称" title-width="200rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入考核模板名称"
-              :maxlength="50"
-            />
-          </wd-form-item>
-          <wd-form-item title="考核指标说明" title-width="200rpx" prop="illustrate" vertical>
-            <wd-textarea
-              v-model="formData.illustrate"
-              clearable
-              placeholder="请输入考核指标说明"
-              :maxlength="200"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-
-        <AssessmentConfigEditor ref="configEditorRef" v-model="formData" />
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmPerformanceAssessmentTemplateSaveReqVO } from '@/api/hrm/performance/config/assessment-template'
@@ -135,7 +90,50 @@ function createDefaultFormData(): HrmPerformanceAssessmentTemplateSaveReqVO {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border title="基本信息">
+          <wd-form-item title="考核模板名称" title-width="200rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入考核模板名称"
+              :maxlength="50"
+            />
+          </wd-form-item>
+          <wd-form-item title="考核指标说明" title-width="200rpx" prop="illustrate" vertical>
+            <wd-textarea
+              v-model="formData.illustrate"
+              clearable
+              placeholder="请输入考核指标说明"
+              :maxlength="200"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+
+        <AssessmentConfigEditor ref="configEditorRef" v-model="formData" />
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

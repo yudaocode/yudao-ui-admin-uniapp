@@ -66,7 +66,9 @@ async function open(row: HrmEmployeeRespVO) {
     reason: undefined,
     remark: '',
   }
-  if (!row.id) return
+  if (!row.id) {
+    return
+  }
   formLoading.value = true
   try {
     const quitInfo = await getEmployeeQuitInfo(row.id)
@@ -93,9 +95,13 @@ function handleQuitTypeChange() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     await quitEmployee({

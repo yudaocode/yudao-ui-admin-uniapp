@@ -35,7 +35,9 @@ const formSchema = createFormSchema({
 
 /** 打开弹窗 */
 function open(ids: number[]) {
-  if (!ids.length) return
+  if (!ids.length) {
+    return
+  }
   visible.value = true
   formData.value = { ids: [...ids], schemeId: undefined }
   schemeType.value = undefined
@@ -72,9 +74,13 @@ function buildProjectUpdateList() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (!formRef.value) return
+  if (!formRef.value) {
+    return
+  }
   const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.schemeId) return
+  if (!valid || !formData.value.schemeId) {
+    return
+  }
   formLoading.value = true
   try {
     const schemeId = formData.value.schemeId

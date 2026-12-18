@@ -1,69 +1,3 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 导航栏 -->
-    <wd-navbar
-      title="员工工资明细"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view class="pb-160rpx">
-      <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-        <view class="mb-12rpx truncate text-34rpx text-[#333] font-semibold">
-          {{ detailData.employeeName }}
-        </view>
-        <view class="text-26rpx text-[#999]">
-          {{ detailData.postName }}<text v-if="detailData.year && detailData.month"> · {{ detailData.year }} 年 {{ detailData.month }} 月</text>
-        </view>
-      </view>
-
-      <view class="mt-24rpx">
-        <wd-cell-group border>
-          <wd-cell title="工号" :value="detailData.jobNumber" />
-          <wd-cell title="部门" :value="detailData.deptName" />
-          <wd-cell title="计薪天数" :value="formatHrmDays(detailData.needWorkDay)" />
-          <wd-cell title="实际计薪天数" :value="formatHrmDays(detailData.actualWorkDay)" />
-          <wd-cell title="绩效系数" :value="detailData.performanceCoefficient" />
-          <wd-cell title="应发工资" :value="formatYuan(detailData.expectedPaySalary)" />
-          <wd-cell title="应税工资" :value="formatYuan(detailData.taxableSalary)" />
-          <wd-cell title="个人所得税" :value="formatYuan(detailData.personalTax)" />
-          <wd-cell title="实发工资" :value="formatYuan(detailData.realPaySalary)" />
-        </wd-cell-group>
-      </view>
-
-      <!-- 工资项 -->
-      <view class="mx-24rpx mt-24rpx">
-        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          工资项明细
-        </view>
-        <view
-          v-for="option in displayOptions"
-          :key="option.code"
-          class="mb-16rpx flex items-center justify-between rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
-        >
-          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
-            {{ option.name || `编码 ${option.code}` }}
-          </text>
-          <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">{{ formatYuan(option.value) }}</text>
-        </view>
-        <view v-if="!displayOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
-          暂无工资项
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部编辑 -->
-    <view v-if="canEdit" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" @click="handleEdit">
-          编辑
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
@@ -149,7 +83,71 @@ function handleEdit() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="员工工资明细"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view class="pb-160rpx">
+      <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+        <view class="mb-12rpx truncate text-34rpx text-[#333] font-semibold">
+          {{ detailData.employeeName }}
+        </view>
+        <view class="text-26rpx text-[#999]">
+          {{ detailData.postName }}<text v-if="detailData.year && detailData.month"> · {{ detailData.year }} 年 {{ detailData.month }} 月</text>
+        </view>
+      </view>
+
+      <view class="mt-24rpx">
+        <wd-cell-group border>
+          <wd-cell title="工号" :value="detailData.jobNumber" />
+          <wd-cell title="部门" :value="detailData.deptName" />
+          <wd-cell title="计薪天数" :value="formatHrmDays(detailData.needWorkDay)" />
+          <wd-cell title="实际计薪天数" :value="formatHrmDays(detailData.actualWorkDay)" />
+          <wd-cell title="绩效系数" :value="detailData.performanceCoefficient" />
+          <wd-cell title="应发工资" :value="formatYuan(detailData.expectedPaySalary)" />
+          <wd-cell title="应税工资" :value="formatYuan(detailData.taxableSalary)" />
+          <wd-cell title="个人所得税" :value="formatYuan(detailData.personalTax)" />
+          <wd-cell title="实发工资" :value="formatYuan(detailData.realPaySalary)" />
+        </wd-cell-group>
+      </view>
+
+      <!-- 工资项 -->
+      <view class="mx-24rpx mt-24rpx">
+        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+          工资项明细
+        </view>
+        <view
+          v-for="option in displayOptions"
+          :key="option.code"
+          class="mb-16rpx flex items-center justify-between rounded-12rpx bg-white px-24rpx py-20rpx shadow-sm"
+        >
+          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">
+            {{ option.name || `编码 ${option.code}` }}
+          </text>
+          <text class="ml-16rpx shrink-0 text-28rpx text-[#333] font-semibold">{{ formatYuan(option.value) }}</text>
+        </view>
+        <view v-if="!displayOptions.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
+          暂无工资项
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部编辑 -->
+    <view v-if="canEdit" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" @click="handleEdit">
+          编辑
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

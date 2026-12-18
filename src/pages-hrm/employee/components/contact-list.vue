@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref, watch } from 'vue'
+import {
+  deleteEmployeeContact,
+  getEmployeeContactList,
+} from '@/api/hrm/employee/contact'
+import { useAccess } from '@/hooks/useAccess'
+import ContactForm from './contact-form.vue'
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
+const formRef = ref<InstanceType<typeof ContactForm>>()
+
+/** 加载联系人 */
+async function getList() {
+  if (!props.employeeId) {
+    list.value = []
+    return
+  }
+  list.value = await getEmployeeContactList(props.employeeId)
+}
+
+/** 打开表单 */
+function openForm(row?: HrmEmployeeContactRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+/** 删除联系人 */
+async function handleDelete(item: HrmEmployeeContactRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除联系人“${item.name || ''}”吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteEmployeeContact(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList, openAdd: () => openForm() })
+</script>
+
 <template>
   <view class="p-24rpx pb-32rpx">
     <view class="mb-16rpx flex items-center justify-between">
@@ -61,67 +123,3 @@
     <ContactForm ref="formRef" @success="getList" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import {
-  deleteEmployeeContact,
-  getEmployeeContactList,
-} from '@/api/hrm/employee/contact'
-import { useAccess } from '@/hooks/useAccess'
-import ContactForm from './contact-form.vue'
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
-const formRef = ref<InstanceType<typeof ContactForm>>()
-
-/** 加载联系人 */
-async function getList() {
-  if (!props.employeeId) {
-    list.value = []
-    return
-  }
-  list.value = await getEmployeeContactList(props.employeeId)
-}
-
-/** 打开表单 */
-function openForm(row?: HrmEmployeeContactRespVO) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-/** 删除联系人 */
-async function handleDelete(item: HrmEmployeeContactRespVO) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除联系人“${item.name || ''}”吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteEmployeeContact(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-watch(() => props.employeeId, () => getList())
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-
-defineExpose({ getList, openAdd: () => openForm() })
-</script>

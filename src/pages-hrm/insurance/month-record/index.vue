@@ -1,3 +1,136 @@
+<script lang="ts" setup>
+import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
+import { onUnload } from '@dcloudio/uni-app'
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { onMounted, ref } from 'vue'
+import {
+  createNextInsuranceMonthRecord,
+  getInsuranceMonthRecordList,
+  getLastInsuranceMonthRecord,
+} from '@/api/hrm/insurance/month-record'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import FirstMonthForm from './components/first-month-form.vue'
+import SearchForm from './modules/search-form.vue'
+import { formatYuan } from '@/utils/number'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<HrmInsuranceMonthRecordRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmInsuranceMonthRecordRespVO>>()
+const createLoading = ref(false) // 新建次月加载中
+const queryYear = ref(new Date().getFullYear()) // 查询年份
+const yearInited = ref(false) // 是否已按最近月表初始化年份
+const latestRecord = ref<HrmInsuranceMonthRecordRespVO>() // 最近月度社保表
+const firstMonthFormRef = ref<InstanceType<typeof FirstMonthForm>>() // 首月社保表单
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList() {
+  try {
+    latestRecord.value = await getLastInsuranceMonthRecord()
+    if (!yearInited.value && latestRecord.value?.year) {
+      queryYear.value = latestRecord.value.year
+      yearInited.value = true
+    }
+    const data = await getInsuranceMonthRecordList(queryYear.value)
+    list.value = data
+    pagingRef.value?.completeByTotal(data, data.length)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: { year: number }) {
+  queryYear.value = data?.year ?? new Date().getFullYear()
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery({ year: new Date().getFullYear() })
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmInsuranceMonthRecordRespVO) {
+  if (!item.id) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/insurance/month-record/detail/index?id=${item.id}`,
+  })
+}
+
+/** 新建月度社保表 */
+function handleCreate() {
+  if (!latestRecord.value) {
+    firstMonthFormRef.value?.open()
+    return
+  }
+  handleCreateNext()
+}
+
+/** 首月社保表创建成功 */
+function handleCreateFirstSuccess(year: number) {
+  queryYear.value = year
+  uni.$emit('hrm:insurance:month-record:reload')
+  reload()
+}
+
+/** 新建次月社保表 */
+async function handleCreateNext() {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '新建次月社保后，本月数据将不可修改。请确认要新建次月社保吗？',
+    })
+  } catch {
+    return
+  }
+  createLoading.value = true
+  try {
+    const id = await createNextInsuranceMonthRecord()
+    toast.success('新建成功')
+    uni.$emit('hrm:insurance:month-record:reload')
+    uni.navigateTo({
+      url: `/pages-hrm/insurance/month-record/detail/index?id=${id}`,
+    })
+  } finally {
+    createLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:insurance:month-record:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:insurance:month-record:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
@@ -73,136 +206,3 @@
     <FirstMonthForm ref="firstMonthFormRef" @success="handleCreateFirstSuccess" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrmInsuranceMonthRecordRespVO } from '@/api/hrm/insurance/month-record'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import {
-  createNextInsuranceMonthRecord,
-  getInsuranceMonthRecordList,
-  getLastInsuranceMonthRecord,
-} from '@/api/hrm/insurance/month-record'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import FirstMonthForm from './components/first-month-form.vue'
-import SearchForm from './modules/search-form.vue'
-import { formatYuan } from '@/utils/number'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<HrmInsuranceMonthRecordRespVO[]>([])
-const pagingRef = ref<ZPagingRef<HrmInsuranceMonthRecordRespVO>>()
-const createLoading = ref(false) // 新建次月加载中
-const queryYear = ref(new Date().getFullYear()) // 查询年份
-const yearInited = ref(false) // 是否已按最近月表初始化年份
-const latestRecord = ref<HrmInsuranceMonthRecordRespVO>() // 最近月度社保表
-const firstMonthFormRef = ref<InstanceType<typeof FirstMonthForm>>() // 首月社保表单
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载分页数据 */
-async function queryList() {
-  try {
-    latestRecord.value = await getLastInsuranceMonthRecord()
-    if (!yearInited.value && latestRecord.value?.year) {
-      queryYear.value = latestRecord.value.year
-      yearInited.value = true
-    }
-    const data = await getInsuranceMonthRecordList(queryYear.value)
-    list.value = data
-    pagingRef.value?.completeByTotal(data, data.length)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryYear.value = data?.year ?? new Date().getFullYear()
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery({ year: new Date().getFullYear() })
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: HrmInsuranceMonthRecordRespVO) {
-  if (!item.id) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/insurance/month-record/detail/index?id=${item.id}`,
-  })
-}
-
-/** 新建月度社保表 */
-function handleCreate() {
-  if (!latestRecord.value) {
-    firstMonthFormRef.value?.open()
-    return
-  }
-  handleCreateNext()
-}
-
-/** 首月社保表创建成功 */
-function handleCreateFirstSuccess(year: number) {
-  queryYear.value = year
-  uni.$emit('hrm:insurance:month-record:reload')
-  reload()
-}
-
-/** 新建次月社保表 */
-async function handleCreateNext() {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '新建次月社保后，本月数据将不可修改。请确认要新建次月社保吗？',
-    })
-  } catch {
-    return
-  }
-  createLoading.value = true
-  try {
-    const id = await createNextInsuranceMonthRecord()
-    toast.success('新建成功')
-    uni.$emit('hrm:insurance:month-record:reload')
-    uni.navigateTo({
-      url: `/pages-hrm/insurance/month-record/detail/index?id=${id}`,
-    })
-  } finally {
-    createLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:insurance:month-record:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:insurance:month-record:reload', reload)
-})
-</script>
