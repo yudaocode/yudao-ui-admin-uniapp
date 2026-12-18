@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { ImGroupMessageManagerRespVO } from '@/api/im/manager/message/group'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getManagerGroupMessage } from '@/api/im/manager/message/group'
 import MessageContent from '@/pages-im/components/message-content.vue'

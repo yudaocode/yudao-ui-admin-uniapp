@@ -4,8 +4,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { ImChannelMessageReceiverTypeValue } from '@/utils/constants'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleManagerChannelMaterialList } from '@/api/im/manager/channel/material'
 import { sendManagerChannelMessage } from '@/api/im/manager/channel/message'

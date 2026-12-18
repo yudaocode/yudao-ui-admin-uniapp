@@ -3,9 +3,10 @@
 import type { ImFacePackItemRespVO } from '@/api/im/manager/face/item'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteManagerFacePackItem, getManagerFacePackItem } from '@/api/im/manager/face/item'
 import { useAccess } from '@/hooks/useAccess'

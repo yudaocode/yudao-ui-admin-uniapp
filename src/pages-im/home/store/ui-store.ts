@@ -1,5 +1,6 @@
-import { defineStore } from 'pinia'
 import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
 
 /** IM 移动端全局交互 Store */
 export const useImUiStore = defineStore('imUiStore', () => {

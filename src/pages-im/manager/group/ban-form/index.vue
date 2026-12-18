@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { banManagerGroup } from '@/api/im/manager/group'
 import { delay, navigateBackPlus } from '@/utils'

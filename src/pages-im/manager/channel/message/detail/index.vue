@@ -3,8 +3,9 @@
 import type { ImChannelMessageRespVO } from '@/api/im/manager/channel/message'
 import type { UserSimpleRespVO } from '@/api/system/user'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getManagerChannelMessage } from '@/api/im/manager/channel/message'
 import { getSimpleUserList } from '@/api/system/user'
