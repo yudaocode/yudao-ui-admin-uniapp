@@ -31,7 +31,6 @@ export interface StoreSchema {
   indexes: StoreIndex[]
 }
 
-/** 全部表结构；新增表只改这里，两套适配层自动覆盖 */
 export const STORE_SCHEMA: Record<DbStoreName, StoreSchema> = {
   conversations: {
     keyPath: 'clientConversationId',
@@ -83,7 +82,7 @@ export const STORE_SCHEMA: Record<DbStoreName, StoreSchema> = {
     keyPath: 'key',
     indexes: [],
   },
-}
+} // 全部表结构；新增表只改这里，两套适配层自动覆盖
 
 /** IM 本地存储 key */
 export const StorageKeys = {

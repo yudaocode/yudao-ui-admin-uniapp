@@ -73,7 +73,6 @@ watch([() => props.audioTrack, audioHostRef, () => props.isLocal], ([track, host
   audioElement = element
 }, { immediate: true, flush: 'post' })
 
-/** 同步扬声器开关 */
 watch(() => props.speakerEnabled, (enabled) => {
   if (audioElement) {
     audioElement.muted = !enabled

@@ -63,12 +63,10 @@ export const WS_RECONNECT_MAX_MS = 30 * 1000 // WebSocket 重连等待上限
 
 export const WS_RECONNECT_JITTER_MS = 1000 // WebSocket 重连随机抖动上限
 
-/** 图片、视频和文件大小上限 */
-const MESSAGE_FILE_MAX_MB = 16
+const MESSAGE_FILE_MAX_MB = 16 // 图片、视频和文件大小上限
 export const MESSAGE_MEDIA_MAX_BYTES = MESSAGE_FILE_MAX_MB * 1024 * 1024
 
-/** 语音文件大小上限 */
-const MESSAGE_VOICE_MAX_MB = 5
+const MESSAGE_VOICE_MAX_MB = 5 // 语音文件大小上限
 export const MESSAGE_VOICE_MAX_BYTES = MESSAGE_VOICE_MAX_MB * 1024 * 1024
 
 export const DANGEROUS_FILE_EXTENSIONS = [
