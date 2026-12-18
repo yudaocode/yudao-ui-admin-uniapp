@@ -1,32 +1,23 @@
+import type { MenuItem } from '@/menu/types'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
 import { useAccess } from '@/hooks/useAccess'
+import { menuGroups } from '@/menu'
 import { ONLY_PC_PAGE } from '@/router/config'
 import { useUserStore } from '@/store/user'
 import { isTabBarPage } from '@/tabbar/config'
 import { parseUrlToObj } from '@/utils'
 import { setTabParams } from '@/utils/url'
-import menuConfig from './menu.json'
 
 /**
  * 工作台菜单数据
  *
  * 菜单结构为三层：分组(group) ▸ 二级分组(subGroup) ▸ 菜单项(menu)，
- * 四种布局（小标题 / 折叠 / 纵向分类 / 横向分类）共用同一份 menu.json，仅渲染外壳不同。
+ * 四种布局（小标题 / 折叠 / 纵向分类 / 横向分类）共用 src/menu 的同一份配置，仅渲染外壳不同。
  */
 
-/** 菜单项类型 */
-export interface MenuItem {
-  key: string // 菜单唯一标识
-  name: string // 菜单名称
-  icon: string // 菜单图标（支持 @wot-ui/ui 图标名或图片路径）
-  url?: string // 跳转路径
-  iconColor?: string // 图标颜色（可选）
-  visible?: boolean // 是否显示，默认 true
-  permission?: string // 权限标识（可选）
-  permissions?: string[] // 权限标识列表（任一匹配即展示）
-  onlyPc?: boolean // 仅 PC 端可用（移动端点击跳转至提示页）
-}
+export type { MenuItem }
 
 /** 二级分组类型 */
 export interface MenuSubGroup {
@@ -58,22 +49,6 @@ export function setMenuLayout(layout: MenuLayout) {
   uni.setStorageSync(LAYOUT_STORAGE_KEY, layout)
 }
 
-/** menu.json 的原始结构（未做权限过滤） */
-interface RawSubGroup {
-  key: string
-  name: string
-  visible?: boolean // 是否显示，默认 true
-  menus: MenuItem[]
-}
-interface RawGroup {
-  key: string
-  name: string
-  visible?: boolean // 是否显示，默认 true
-  subGroups: RawSubGroup[]
-}
-
-const groupsData = (menuConfig as { groups: RawGroup[] }).groups
-
 /** 解析菜单项：onlyPc 落地为「仅 PC 提示页」跳转地址 */
 function resolveItem(item: MenuItem): MenuItem {
   if (item.onlyPc) {
@@ -99,12 +74,12 @@ function hasMenuAccess(item: MenuItem, hasAccessByCodes: (codes: string[]) => bo
  * 获取所有菜单分组数据（带显隐和权限过滤）
  *
  * 隐藏 visible 为 false 的分组和菜单；过滤掉没有权限的菜单项；空的二级分组和大分组均不展示。
- * 分组、二级分组、菜单的展示顺序均以 menu.json 中的排列顺序为准。
+ * 分组、二级分组、菜单的展示顺序均以 src/menu 中的排列顺序为准。
  */
 export function getMenuGroups(): MenuGroup[] {
   const { hasAccessByCodes } = useAccess()
   const result: MenuGroup[] = []
-  for (const group of groupsData) {
+  for (const group of menuGroups) {
     if (group.visible === false) {
       continue
     }
