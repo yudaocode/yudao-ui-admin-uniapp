@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import type { HrHomeSalarySurvey } from '@/api/hrm/home'
+
 import { computed } from 'vue'
+
 import { useAccess } from '@/hooks/useAccess'
-import YdChart from '../../components/yd-chart/yd-chart.vue'
 import { formatRatioAsPercent, formatYuan } from '@/utils/number'
+
+import YdChart from '../../components/yd-chart/yd-chart.vue'
 
 const props = defineProps<{
   survey?: HrHomeSalarySurvey

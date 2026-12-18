@@ -1,13 +1,16 @@
 <script lang="ts" setup>
 import type { TeamHomeAnalysisItem, TeamHomeSurvey } from '@/api/hrm/home'
+
 import { computed } from 'vue'
-import YdChart from '../../components/yd-chart/yd-chart.vue'
+
 import { formatHrmAnalysisDictType, formatHrmAnalysisRangeType } from '@/pages-statistics/hrm/utils'
 import {
   DICT_TYPE,
   HrmTeamHomeAgeRangeType,
   HrmTeamHomeCompanyAgeRangeType,
 } from '@/utils/constants'
+
+import YdChart from '../../components/yd-chart/yd-chart.vue'
 
 const props = defineProps<{
   survey?: TeamHomeSurvey

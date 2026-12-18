@@ -1,11 +1,15 @@
+<!-- HR 工作台页 -->
 <script lang="ts" setup>
 import type { HrmHomeCalendarItemRespVO, HrmHrHomeStatisticsRespVO } from '@/api/hrm/home'
+
 import { onMounted, ref } from 'vue'
+
 import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '@/api/hrm/home'
 import { navigateBackPlus } from '@/utils'
 import { HrmHomeCalendarItemType } from '@/utils/constants'
-import EmployeeSurvey from '../components/employee-survey.vue'
 import HomeCalendar from '@/components/hrm-calendar/home-calendar.vue'
+
+import EmployeeSurvey from '../components/employee-survey.vue'
 import RecruitSurvey from '../components/recruit-survey.vue'
 import SalarySurvey from '../components/salary-survey.vue'
 import TodoSurvey from '../components/todo-survey.vue'

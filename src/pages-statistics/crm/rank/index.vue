@@ -1,6 +1,9 @@
+<!-- CRM 排行榜页 -->
 <script lang="ts" setup>
 import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, reactive, ref } from 'vue'
+
 import {
   getContactsCountRank,
   getContractCountRank,
@@ -14,12 +17,13 @@ import {
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'
-import SearchForm from './modules/search-form.vue'
 import {
   getDefaultDeptId,
   normalizeRows,
 } from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {

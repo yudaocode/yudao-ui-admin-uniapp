@@ -1,15 +1,19 @@
+<!-- 商城商品统计页 -->
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getProductStatisticsAnalyse, getProductStatisticsList, getProductStatisticsRankPage } from '@/api/mall/statistics'
 import { navigateBackPlus } from '@/utils'
 import { formatDateRange } from '@/utils/date'
-import SearchForm from '../components/search-form.vue'
 import { fenToYuan } from '@/utils/number'
 import { normalizeRows } from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
+
+import SearchForm from '../components/search-form.vue'
 
 definePage({
   style: {

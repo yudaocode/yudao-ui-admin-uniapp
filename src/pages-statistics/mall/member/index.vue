@@ -1,18 +1,22 @@
+<!-- 商城会员统计页 -->
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getMemberAnalyse, getMemberAreaStatisticsList, getMemberSexStatisticsList, getMemberSummary, getMemberTerminalStatisticsList } from '@/api/mall/statistics'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
-import YdChart from '../../components/yd-chart/yd-chart.vue'
-import SearchForm from '../components/search-form.vue'
 import { fenToYuan, formatFenToYuan } from '@/utils/number'
 import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
+
+import YdChart from '../../components/yd-chart/yd-chart.vue'
+import SearchForm from '../components/search-form.vue'
 
 definePage({
   style: {
