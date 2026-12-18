@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { PmsWorkItemLabelRespVO, PmsWorkItemLabelSaveReqVO } from '@/api/pms/pm/workitem/label'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import {
   createWorkItemLabel,

@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { PmsKnowledgeDocumentCommentRespVO } from '@/api/pms/kb/interaction/comment'
 
+import { computed, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref, watch } from 'vue'
 
 import {
   createKnowledgeDocumentComment,

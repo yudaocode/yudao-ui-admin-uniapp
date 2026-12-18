@@ -6,9 +6,10 @@ import type { PmsKnowledgeLibraryRespVO } from '@/api/pms/kb/library'
 import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { deleteKnowledgeFolder, getKnowledgeFolder, getKnowledgeTree } from '@/api/pms/kb/content/folder'

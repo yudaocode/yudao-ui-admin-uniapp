@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { PmsKnowledgeGroupRespVO, PmsKnowledgeGroupSaveReqVO } from '@/api/pms/kb/library/group'
 
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import {
   createKnowledgeGroup,

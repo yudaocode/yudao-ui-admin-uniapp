@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { PmsProjectRespVO } from '@/api/pms/pm/project'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { getProjectPage, restoreProject } from '@/api/pms/pm/project'
 import { useAccess } from '@/hooks/useAccess'

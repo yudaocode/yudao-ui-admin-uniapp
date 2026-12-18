@@ -6,8 +6,9 @@ import type {
 } from '@/api/pms/kb/content/permission'
 import type { PmsKnowledgeLibraryMemberRespVO } from '@/api/pms/kb/library/member'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getKnowledgeContentPermission, updateKnowledgeContentPermission } from '@/api/pms/kb/content/permission'
 import { getKnowledgeLibrary } from '@/api/pms/kb/library'

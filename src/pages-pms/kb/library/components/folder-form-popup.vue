@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { PmsKnowledgeFolderSaveReqVO } from '@/api/pms/kb/content/folder'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createKnowledgeFolder, getKnowledgeFolder, updateKnowledgeFolder } from '@/api/pms/kb/content/folder'
 import { PmsKnowledgeRootId } from '@/utils/constants'

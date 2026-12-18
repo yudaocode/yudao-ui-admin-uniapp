@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { PmsKnowledgeInteractionItemRespVO } from '@/api/pms/kb/interaction/types'
 
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
 
 import { deleteKnowledgeFavorite, getKnowledgeFavoritePage } from '@/api/pms/kb/interaction/favorite'
 import { getDictLabel } from '@/hooks/useDict'

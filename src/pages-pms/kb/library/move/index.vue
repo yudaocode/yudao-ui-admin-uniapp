@@ -8,8 +8,9 @@ import type {
   PmsKnowledgeTreeRespVO,
 } from '@/api/pms/kb/content/folder'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getKnowledgeDocument, moveKnowledgeDocument } from '@/api/pms/kb/content/document'
 import { getKnowledgeFolder, getKnowledgeTree, moveKnowledgeFolder } from '@/api/pms/kb/content/folder'

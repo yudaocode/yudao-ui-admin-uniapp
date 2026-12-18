@@ -3,9 +3,10 @@
 import type { PmsKnowledgeLibraryTemplatePageReqVO, PmsKnowledgeLibraryTemplateRespVO } from '@/api/pms/kb/library/template'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteKnowledgeLibraryTemplate, getKnowledgeLibraryTemplatePage } from '@/api/pms/kb/library/template'
 import { useAccess } from '@/hooks/useAccess'

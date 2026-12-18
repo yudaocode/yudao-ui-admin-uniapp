@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { PmsProjectGroupRespVO, PmsProjectGroupSaveReqVO } from '@/api/pms/pm/project/group'
 
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import {
   createProjectGroup,

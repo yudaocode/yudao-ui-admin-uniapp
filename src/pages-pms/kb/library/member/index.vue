@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { PmsKnowledgeLibraryMemberRespVO } from '@/api/pms/kb/library/member'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getKnowledgeLibraryMemberList, updateKnowledgeLibraryMemberList } from '@/api/pms/kb/library/member'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'

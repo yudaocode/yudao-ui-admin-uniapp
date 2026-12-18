@@ -3,9 +3,10 @@
 import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
 import type { PmsKnowledgeDocumentLabelRespVO, PmsKnowledgeDocumentLabelSaveReqVO } from '@/api/pms/kb/content/document/label'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { createKnowledgeDocumentLabel, deleteKnowledgeDocumentLabel, getKnowledgeDocumentLabelList, getKnowledgeDocumentPageByLabel, updateKnowledgeDocumentLabel } from '@/api/pms/kb/content/document/label'
 import { useAccess } from '@/hooks/useAccess'
