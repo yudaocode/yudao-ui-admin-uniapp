@@ -5,10 +5,8 @@
 import { useTokenStore } from '@/store/token'
 import { getEnvBaseUrlRoot } from '@/utils'
 
-/** 客服新消息帧 type */
-const KEFU_MESSAGE_TYPE = 'kefu_message_type'
-/** 客服已读回执帧 type */
-const KEFU_MESSAGE_READ = 'kefu_message_read_status_change'
+const KEFU_MESSAGE_TYPE = 'kefu_message_type' // 客服新消息帧 type
+const KEFU_MESSAGE_READ = 'kefu_message_read_status_change' // 客服已读回执帧 type
 
 let socketTask: UniApp.SocketTask | null = null
 let connected = false

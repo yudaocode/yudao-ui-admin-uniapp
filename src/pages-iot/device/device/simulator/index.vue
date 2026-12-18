@@ -48,9 +48,9 @@ const sendingKey = ref<string>() // 单项发送标识符
 const deviceData = ref<IotDeviceRespVO>()
 const productData = ref<IotProductRespVO>() // 产品详情，透传下发按协议校验
 const rawHex = ref('') // 透传下发载荷 HEX
-const canRawSend = computed(() => {
-  return hasAccessByCodes(['iot:device:message-send']) && hasAccessByCodes(['iot:device:message-raw-send'])
-}) // 是否有透传下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
+const canRawSend = computed(() =>
+  hasAccessByCodes(['iot:device:message-send']) && hasAccessByCodes(['iot:device:message-raw-send']),
+) // 是否有透传下发权限：需要同时拥有消息发送、透传下发权限（hasAccessByCodes 为任一匹配，需分别判断）
 const thingModelList = ref<IotThingModelRespVO[]>([])
 const formData = ref<Record<string, string>>({})
 const propertyList = computed(() => getFilteredThingModelList(IoTThingModelTypeEnum.PROPERTY))

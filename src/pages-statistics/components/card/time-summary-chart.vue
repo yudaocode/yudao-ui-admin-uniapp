@@ -21,16 +21,14 @@ const props = withDefaults(defineProps<{
   prefix: '￥',
 })
 
-/** 合计金额文案 */
 const totalText = computed(() => {
   if (props.value.length === 0) {
     return ''
   }
   const total = props.value.reduce((sum, item) => sum + toNumber(item.price), 0)
   return formatStatisticsAmount(total, props.prefix)
-})
+}) // 合计金额文案
 
-/** 折线图配置 */
 const chartOption = computed(() => ({
   color: [props.color],
   dataset: {
@@ -75,7 +73,7 @@ const chartOption = computed(() => ({
     axisLabel: { color: '#999', fontSize: 10 },
     splitLine: { lineStyle: { color: '#f0f0f0' } },
   },
-}))
+})) // 折线图配置
 </script>
 
 <template>

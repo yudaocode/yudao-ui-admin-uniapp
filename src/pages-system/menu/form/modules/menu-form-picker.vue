@@ -48,7 +48,6 @@ watch(
   { immediate: true },
 )
 
-/** 监听选中值变化，更新外部值 */
 watch(selectedValue, (value) => {
   emit('update:modelValue', value === undefined ? 0 : parseId(value) as number)
 })
