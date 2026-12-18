@@ -1,34 +1,3 @@
-<template>
-  <view class="fc-transfer">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-select-picker
-      ref="pickerRef"
-      v-model="pickerValue"
-      :title="rule.title || '请选择'"
-      :columns="columns"
-      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
-      custom-content-class="fc-transfer__content"
-      filterable
-      label-key="label"
-      type="checkbox"
-      value-key="value"
-      @open="emit('open')"
-      @close="emit('close')"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
@@ -137,3 +106,34 @@ function getOptionLabel(value: TransferValue) {
   return option?.label || String(value)
 }
 </script>
+
+<template>
+  <view class="fc-transfer">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-select-picker
+      ref="pickerRef"
+      v-model="pickerValue"
+      :title="rule.title || '请选择'"
+      :columns="columns"
+      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
+      custom-content-class="fc-transfer__content"
+      filterable
+      label-key="label"
+      type="checkbox"
+      value-key="value"
+      @open="emit('open')"
+      @close="emit('close')"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

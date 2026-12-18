@@ -1,36 +1,3 @@
-<template>
-  <view class="fc-dict-select">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-select-picker
-      ref="pickerRef"
-      v-model="pickerValue"
-      :title="rule.title || '选择选项'"
-      :columns="options"
-      :type="isMultiple ? 'checkbox' : 'radio'"
-      :show-confirm="isMultiple"
-      :loading="loading"
-      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
-      custom-content-class="fc-custom-select__content"
-      filterable
-      label-key="label"
-      value-key="value"
-      @open="emit('open')"
-      @close="emit('close')"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
@@ -168,6 +135,39 @@ function showLoadError(message: string) {
   })
 }
 </script>
+
+<template>
+  <view class="fc-dict-select">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-select-picker
+      ref="pickerRef"
+      v-model="pickerValue"
+      :title="rule.title || '选择选项'"
+      :columns="options"
+      :type="isMultiple ? 'checkbox' : 'radio'"
+      :show-confirm="isMultiple"
+      :loading="loading"
+      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
+      custom-content-class="fc-custom-select__content"
+      filterable
+      label-key="label"
+      value-key="value"
+      @open="emit('open')"
+      @close="emit('close')"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>
 
 <style lang="scss">
 @use './style.scss';

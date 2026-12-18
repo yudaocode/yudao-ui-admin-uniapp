@@ -36,7 +36,9 @@ function handleBack() {
 
 /** 加载流程表达式详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getProcessExpression(props.id)
@@ -54,7 +56,9 @@ function handleEdit() {
 
 /** 删除流程表达式 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

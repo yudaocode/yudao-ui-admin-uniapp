@@ -20,7 +20,9 @@ import {
 export function normalizeRules(rules: FormCreateRule[] = []): NormalizedFormCreateRule[] {
   const result: NormalizedFormCreateRule[] = []
   function walk(rule: FormCreateRule | undefined, indexPath: string) {
-    if (!rule) return
+    if (!rule) {
+      return
+    }
     const children = getRuleChildren(rule)
     if (!rule.field && children.length > 0) {
       walkChildren(children, indexPath)
@@ -42,7 +44,9 @@ export function normalizeRules(rules: FormCreateRule[] = []): NormalizedFormCrea
 }
 
 export function normalizeOptions(options?: FormCreateOptionItem[]) {
-  if (!Array.isArray(options)) return []
+  if (!Array.isArray(options)) {
+    return []
+  }
   return options.map(item => ({
     ...item,
     label: item.label ?? item.text ?? String(item.value ?? ''),
@@ -84,7 +88,9 @@ export function createInitialFormData(
 ) {
   const data: Record<string, any> = {}
   rules.forEach((rule) => {
-    if (!rule.field) return
+    if (!rule.field) {
+      return
+    }
     if (hasOwn(values, rule.field)) {
       data[rule.field] = values[rule.field]
     } else if (rule.value !== undefined) {
@@ -105,12 +111,18 @@ export function getDefaultValue(rule: NormalizedFormCreateRule): FormCreateValue
   }
   if (isCascaderTypeName(rule.type)) {
     const emitPath = rule.props?.emitPath ?? rule.props?.props?.emitPath
-    if (emitPath !== false) return []
+    if (emitPath !== false) {
+      return []
+    }
   }
   if (isCalendarTypeName(rule.type)) {
-    if (isCalendarArrayValueType(rule.type, rule.props)) return []
+    if (isCalendarArrayValueType(rule.type, rule.props)) {
+      return []
+    }
   }
-  if (isDatePickerArrayValueType(rule.type, rule.props)) return []
+  if (isDatePickerArrayValueType(rule.type, rule.props)) {
+    return []
+  }
   return getDefaultValueByType(rule.type)
 }
 

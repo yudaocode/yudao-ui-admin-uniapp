@@ -45,21 +45,31 @@ export function getSubFormColumnRules(column: Record<string, any>): FormCreateRu
 function pickFirstRuleSource(...sources: unknown[]) {
   for (const source of sources) {
     if (Array.isArray(source)) {
-      if (source.length > 0) return source
+      if (source.length > 0) {
+        return source
+      }
       continue
     }
-    if (source && typeof source === 'object') return source
+    if (source && typeof source === 'object') {
+      return source
+    }
   }
   return undefined
 }
 
 function extractSubFormRules(rules: unknown, depth = 0, visited = new WeakSet<object>()): FormCreateRule[] {
-  if (!rules) return []
-  if (depth > MAX_EXTRACT_DEPTH) return []
+  if (!rules) {
+    return []
+  }
+  if (depth > MAX_EXTRACT_DEPTH) {
+    return []
+  }
   let target: object | undefined
   if (typeof rules === 'object') {
     target = rules as object
-    if (visited.has(target)) return []
+    if (visited.has(target)) {
+      return []
+    }
     visited.add(target)
   }
   const result = extractSubFormRulesSource(rules, depth, visited)

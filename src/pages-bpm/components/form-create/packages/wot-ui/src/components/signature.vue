@@ -1,45 +1,3 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <view class="fc-signature">
-      <view v-if="signatureUrl" class="fc-signature__preview">
-        <image class="fc-signature__image" :src="signatureUrl" mode="aspectFit" />
-      </view>
-
-      <template v-if="!disabled">
-        <wd-signature
-          :pen-color="penColor"
-          :line-width="lineWidth"
-          :confirm-text="confirmText"
-          :clear-text="clearText"
-          :revoke-text="revokeText"
-          :restore-text="restoreText"
-          :file-type="fileType"
-          :quality="quality"
-          :export-scale="exportScale"
-          :height="height"
-          :width="width"
-          :background-color="backgroundColor"
-          :disable-scroll="disableScroll"
-          :enable-history="enableHistory"
-          :pressure="pressure"
-          :max-width="maxWidth"
-          :min-width="minWidth"
-          :min-speed="minSpeed"
-          @confirm="handleConfirm"
-          @clear="handleClear"
-        />
-        <view v-if="uploading" class="fc-signature__tip">
-          签名上传中...
-        </view>
-      </template>
-
-      <view v-else-if="!signatureUrl" class="fc-signature__empty">
-        暂无签名
-      </view>
-    </view>
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { SignatureResult } from '@wot-ui/ui/components/wd-signature/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
@@ -141,6 +99,48 @@ function normalizeSignatureUrl(value: any): string {
   return String(value)
 }
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <view class="fc-signature">
+      <view v-if="signatureUrl" class="fc-signature__preview">
+        <image class="fc-signature__image" :src="signatureUrl" mode="aspectFit" />
+      </view>
+
+      <template v-if="!disabled">
+        <wd-signature
+          :pen-color="penColor"
+          :line-width="lineWidth"
+          :confirm-text="confirmText"
+          :clear-text="clearText"
+          :revoke-text="revokeText"
+          :restore-text="restoreText"
+          :file-type="fileType"
+          :quality="quality"
+          :export-scale="exportScale"
+          :height="height"
+          :width="width"
+          :background-color="backgroundColor"
+          :disable-scroll="disableScroll"
+          :enable-history="enableHistory"
+          :pressure="pressure"
+          :max-width="maxWidth"
+          :min-width="minWidth"
+          :min-speed="minSpeed"
+          @confirm="handleConfirm"
+          @clear="handleClear"
+        />
+        <view v-if="uploading" class="fc-signature__tip">
+          签名上传中...
+        </view>
+      </template>
+
+      <view v-else-if="!signatureUrl" class="fc-signature__empty">
+        暂无签名
+      </view>
+    </view>
+  </wd-form-item>
+</template>
 
 <style lang="scss" scoped>
 .fc-signature {

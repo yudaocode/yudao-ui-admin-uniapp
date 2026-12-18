@@ -11,7 +11,9 @@ export default {
     return SPACE_TYPES.has(rule.type)
   },
   render(rule: FormCreateRule, indexPath: string, parseRule: ParseRule) {
-    if (getRuleChildren(rule).length > 0) return parseRuleChildren(rule, indexPath, parseRule)
+    if (getRuleChildren(rule).length > 0) {
+      return parseRuleChildren(rule, indexPath, parseRule)
+    }
     return [createLayoutGapRule(rule, indexPath)]
   },
 }

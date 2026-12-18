@@ -75,7 +75,7 @@ function handleDetail(id: number) {
 
 /** 查看审批进度 */
 function handleProgress(item: BpmOALeaveRespVO) {
-  uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstanceId}` })
+  uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.processInstanceId}` })
 }
 
 /** 取消请假 */
@@ -85,7 +85,9 @@ function handleCancel(item: BpmOALeaveRespVO) {
     editable: true,
     placeholderText: '请输入取消原因',
     success: async (res) => {
-      if (!res.confirm) return
+      if (!res.confirm) {
+        return
+      }
       const reason = res.content?.trim()
       if (!reason) {
         toast.show('请输入取消原因')

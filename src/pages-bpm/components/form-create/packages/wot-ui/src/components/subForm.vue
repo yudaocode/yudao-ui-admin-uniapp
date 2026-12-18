@@ -1,71 +1,3 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <view class="fc-sub-form">
-      <view v-for="(item, itemIndex) in rows" :key="getItemRowKey(item)" class="fc-sub-form__item">
-        <view class="fc-sub-form__header">
-          <view class="fc-sub-form__header-main" @click="toggleItem(itemIndex)">
-            <text class="fc-sub-form__title">{{ getItemTitle(itemIndex) }}</text>
-            <text v-if="collapseEnabled" class="fc-sub-form__collapse">
-              {{ isItemCollapsed(itemIndex) ? '展开' : '收起' }}
-            </text>
-          </view>
-          <view class="fc-sub-form__actions">
-            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === 0" @click.stop="moveItem(itemIndex, itemIndex - 1)">
-              上移
-            </wd-button>
-            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === rows.length - 1" @click.stop="moveItem(itemIndex, itemIndex + 1)">
-              下移
-            </wd-button>
-            <wd-button v-if="canRemove" size="small" type="danger" variant="plain" :disabled="disabled" @click.stop="removeItem(itemIndex)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-
-        <view v-show="!isItemCollapsed(itemIndex)" class="fc-sub-form__body">
-          <template v-for="childRule in getItemRules(itemIndex)" :key="`${getItemRowKey(item)}_${childRule.__fcId}`">
-            <FcSubForm
-              v-if="isSubFormType(childRule)"
-              :model-value="getItemValue(itemIndex, childRule.field)"
-              :rule="getRenderRule(childRule, itemIndex)"
-              :api="createItemApi(itemIndex)"
-              :option="option"
-              :root-api="rootApi || api"
-              :root-rules="rootRules"
-              :title-width="childTitleWidth"
-              :disabled="isChildDisabled(childRule, itemIndex)"
-              style=""
-              @emit-event="emitChildEvent"
-              @rule-emit="emitChildRuleEvent"
-              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
-            />
-
-            <FcFieldRenderer
-              v-else
-              :model-value="getItemValue(itemIndex, childRule.field)"
-              :rule="getRenderRule(childRule, itemIndex)"
-              :title-width="childTitleWidth"
-              :disabled="isChildDisabled(childRule, itemIndex)"
-              unsupported-suffix="子字段"
-              style=""
-              @rule-event="(eventName, ...args) => handleChildRuleEvent(itemIndex, getRenderRule(childRule, itemIndex), childRule, undefined, eventName, ...args)"
-              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
-            />
-          </template>
-        </view>
-      </view>
-
-      <wd-button v-if="canAdd" variant="plain" block type="primary" :disabled="disabled" @click="addItem">
-        添加{{ rule.title || '子表单' }}
-      </wd-button>
-
-      <view v-else-if="rows.length === 0" class="fc-sub-form__empty">
-        暂无{{ rule.title || '子表单' }}数据
-      </view>
-    </view>
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { FormCreateApi, FormCreateFieldState, FormCreateOption, FormCreateRule, NormalizedFormCreateRule } from '../../../../types/typing'
 import type { FormCreateProviderContext, FormCreateProviderState } from '../../../core/src/provider'
@@ -938,6 +870,74 @@ onBeforeUnmount(() => {
   }
 })
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <view class="fc-sub-form">
+      <view v-for="(item, itemIndex) in rows" :key="getItemRowKey(item)" class="fc-sub-form__item">
+        <view class="fc-sub-form__header">
+          <view class="fc-sub-form__header-main" @click="toggleItem(itemIndex)">
+            <text class="fc-sub-form__title">{{ getItemTitle(itemIndex) }}</text>
+            <text v-if="collapseEnabled" class="fc-sub-form__collapse">
+              {{ isItemCollapsed(itemIndex) ? '展开' : '收起' }}
+            </text>
+          </view>
+          <view class="fc-sub-form__actions">
+            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === 0" @click.stop="moveItem(itemIndex, itemIndex - 1)">
+              上移
+            </wd-button>
+            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === rows.length - 1" @click.stop="moveItem(itemIndex, itemIndex + 1)">
+              下移
+            </wd-button>
+            <wd-button v-if="canRemove" size="small" type="danger" variant="plain" :disabled="disabled" @click.stop="removeItem(itemIndex)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+
+        <view v-show="!isItemCollapsed(itemIndex)" class="fc-sub-form__body">
+          <template v-for="childRule in getItemRules(itemIndex)" :key="`${getItemRowKey(item)}_${childRule.__fcId}`">
+            <FcSubForm
+              v-if="isSubFormType(childRule)"
+              :model-value="getItemValue(itemIndex, childRule.field)"
+              :rule="getRenderRule(childRule, itemIndex)"
+              :api="createItemApi(itemIndex)"
+              :option="option"
+              :root-api="rootApi || api"
+              :root-rules="rootRules"
+              :title-width="childTitleWidth"
+              :disabled="isChildDisabled(childRule, itemIndex)"
+              style=""
+              @emit-event="emitChildEvent"
+              @rule-emit="emitChildRuleEvent"
+              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
+            />
+
+            <FcFieldRenderer
+              v-else
+              :model-value="getItemValue(itemIndex, childRule.field)"
+              :rule="getRenderRule(childRule, itemIndex)"
+              :title-width="childTitleWidth"
+              :disabled="isChildDisabled(childRule, itemIndex)"
+              unsupported-suffix="子字段"
+              style=""
+              @rule-event="(eventName, ...args) => handleChildRuleEvent(itemIndex, getRenderRule(childRule, itemIndex), childRule, undefined, eventName, ...args)"
+              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
+            />
+          </template>
+        </view>
+      </view>
+
+      <wd-button v-if="canAdd" variant="plain" block type="primary" :disabled="disabled" @click="addItem">
+        添加{{ rule.title || '子表单' }}
+      </wd-button>
+
+      <view v-else-if="rows.length === 0" class="fc-sub-form__empty">
+        暂无{{ rule.title || '子表单' }}数据
+      </view>
+    </view>
+  </wd-form-item>
+</template>
 
 <style lang="scss" scoped>
 .fc-sub-form {

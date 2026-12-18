@@ -1,25 +1,3 @@
-<template>
-  <view class="fc-date-picker">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      is-link
-      @click="open"
-    />
-    <wd-datetime-picker
-      v-model:visible="visible"
-      :model-value="pickerValue"
-      :type="pickerType"
-      :title="placeholder"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import dayjs from 'dayjs'
@@ -137,3 +115,25 @@ function getDefaultFormat() {
   return 'YYYY-MM-DD'
 }
 </script>
+
+<template>
+  <view class="fc-date-picker">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      is-link
+      @click="open"
+    />
+    <wd-datetime-picker
+      v-model:visible="visible"
+      :model-value="pickerValue"
+      :type="pickerType"
+      :title="placeholder"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

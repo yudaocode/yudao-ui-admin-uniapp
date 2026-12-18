@@ -1,35 +1,3 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <view class="fc-iframe">
-      <template v-if="iframeUrl">
-        <!-- #ifdef H5 -->
-        <iframe
-          :src="iframeUrl"
-          :style="{ height: iframeHeight }"
-          class="fc-iframe__frame"
-          frameborder="0"
-        />
-        <!-- #endif -->
-
-        <!-- #ifndef H5 -->
-        <view class="fc-iframe__card" @click="copyUrl">
-          <view class="fc-iframe__url">
-            {{ iframeUrl }}
-          </view>
-          <view class="fc-iframe__action">
-            复制网页地址
-          </view>
-        </view>
-        <!-- #endif -->
-      </template>
-
-      <view v-else class="fc-iframe__empty">
-        未配置网页地址
-      </view>
-    </view>
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
@@ -98,6 +66,38 @@ function copyUrl() {
   })
 }
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <view class="fc-iframe">
+      <template v-if="iframeUrl">
+        <!-- #ifdef H5 -->
+        <iframe
+          :src="iframeUrl"
+          :style="{ height: iframeHeight }"
+          class="fc-iframe__frame"
+          frameborder="0"
+        />
+        <!-- #endif -->
+
+        <!-- #ifndef H5 -->
+        <view class="fc-iframe__card" @click="copyUrl">
+          <view class="fc-iframe__url">
+            {{ iframeUrl }}
+          </view>
+          <view class="fc-iframe__action">
+            复制网页地址
+          </view>
+        </view>
+        <!-- #endif -->
+      </template>
+
+      <view v-else class="fc-iframe__empty">
+        未配置网页地址
+      </view>
+    </view>
+  </wd-form-item>
+</template>
 
 <style lang="scss" scoped>
 .fc-iframe {

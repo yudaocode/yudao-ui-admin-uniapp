@@ -38,10 +38,14 @@ function createControlledRules(
   formData: Record<string, any>,
   depth = 0,
 ): NormalizedFormCreateRule[] {
-  if (depth >= MAX_CONTROL_DEPTH) return rules
+  if (depth >= MAX_CONTROL_DEPTH) {
+    return rules
+  }
 
   const insertions = collectDynamicInsertions(rules, formData, depth)
-  if (insertions.length === 0) return rules
+  if (insertions.length === 0) {
+    return rules
+  }
 
   const output: NormalizedFormCreateRule[] = []
   const usedInsertions = new Set<DynamicInsertion>()
@@ -70,9 +74,13 @@ function collectDynamicInsertions(
   const insertions: DynamicInsertion[] = []
   rules.forEach((rule) => {
     getControlList(rule).forEach((control, controlIndex) => {
-      if (!isControlMatched(control, getRuleValue(rule, formData))) return
+      if (!isControlMatched(control, getRuleValue(rule, formData))) {
+        return
+      }
       const controlRules = getDynamicControlRules(control, rule, controlIndex)
-      if (controlRules.length === 0) return
+      if (controlRules.length === 0) {
+        return
+      }
       insertions.push({
         afterField: getStringProp(control.append),
         afterId: control.append || control.prepend ? undefined : rule.__fcId,
@@ -92,7 +100,9 @@ function createControlFieldStates(
   rules.forEach((rule) => {
     getControlList(rule).forEach((control) => {
       const fields = getFieldControlRules(control)
-      if (fields.length === 0) return
+      if (fields.length === 0) {
+        return
+      }
       const matched = isControlMatched(control, getRuleValue(rule, formData))
       fields.forEach((field) => {
         states[field] = {
@@ -106,7 +116,9 @@ function createControlFieldStates(
 }
 
 function getControlList(rule: NormalizedFormCreateRule) {
-  if (!rule.control) return []
+  if (!rule.control) {
+    return []
+  }
   return Array.isArray(rule.control) ? rule.control : [rule.control]
 }
 
@@ -177,8 +189,12 @@ function compareValue(value: any, compare: any, condition: string) {
 }
 
 function testPattern(value: any, compare: any) {
-  if (compare === undefined || compare === null || value === undefined || value === null) return false
-  if (!['string', 'number', 'boolean', 'bigint'].includes(typeof value)) return false
+  if (compare === undefined || compare === null || value === undefined || value === null) {
+    return false
+  }
+  if (!['string', 'number', 'boolean', 'bigint'].includes(typeof value)) {
+    return false
+  }
   try {
     const pattern = compare instanceof RegExp ? compare : new RegExp(compare)
     return pattern.test(String(value ?? ''))
@@ -234,7 +250,9 @@ function appendFieldInsertions(
   key: 'afterField' | 'afterId' | 'beforeField',
   value?: string,
 ) {
-  if (!value) return
+  if (!value) {
+    return
+  }
   insertions.forEach((insertion) => {
     if (!usedInsertions.has(insertion) && insertion[key] === value) {
       output.push(...insertion.rules)

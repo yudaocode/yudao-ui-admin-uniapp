@@ -1,32 +1,3 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <view class="fc-color-picker" :class="{ 'is-disabled': disabled }">
-      <view class="fc-color-picker__input">
-        <view class="fc-color-picker__preview" :style="{ backgroundColor: previewColor }" />
-        <wd-input
-          :model-value="inputValue"
-          :placeholder="placeholder"
-          :disabled="disabled"
-          clearable
-          v-bind="inputProps"
-          @update:model-value="handleInput"
-        />
-      </view>
-
-      <view v-if="presetColors.length > 0" class="fc-color-picker__presets">
-        <view
-          v-for="color in presetColors"
-          :key="color"
-          class="fc-color-picker__swatch"
-          :class="{ 'is-active': color === inputValue }"
-          :style="{ backgroundColor: color }"
-          @click="selectColor(color)"
-        />
-      </view>
-    </view>
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
@@ -94,6 +65,35 @@ function selectColor(color: string) {
   emit('change', color)
 }
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <view class="fc-color-picker" :class="{ 'is-disabled': disabled }">
+      <view class="fc-color-picker__input">
+        <view class="fc-color-picker__preview" :style="{ backgroundColor: previewColor }" />
+        <wd-input
+          :model-value="inputValue"
+          :placeholder="placeholder"
+          :disabled="disabled"
+          clearable
+          v-bind="inputProps"
+          @update:model-value="handleInput"
+        />
+      </view>
+
+      <view v-if="presetColors.length > 0" class="fc-color-picker__presets">
+        <view
+          v-for="color in presetColors"
+          :key="color"
+          class="fc-color-picker__swatch"
+          :class="{ 'is-active': color === inputValue }"
+          :style="{ backgroundColor: color }"
+          @click="selectColor(color)"
+        />
+      </view>
+    </view>
+  </wd-form-item>
+</template>
 
 <style lang="scss" scoped>
 .fc-color-picker {

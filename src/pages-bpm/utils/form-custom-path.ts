@@ -38,6 +38,8 @@ function normalizePcPath(pcPath: string): string {
  * @returns 移动端的跳转路径，如果没有映射则返回 undefined
  */
 export function getMobileFormCustomPath(pcPath: string | undefined): string | undefined {
-  if (!pcPath) return undefined
+  if (!pcPath) {
+    return undefined
+  }
   return PC_TO_MOBILE_PATH_MAP[normalizePcPath(pcPath)]
 }

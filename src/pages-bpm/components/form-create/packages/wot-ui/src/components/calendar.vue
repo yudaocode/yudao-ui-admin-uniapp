@@ -1,29 +1,3 @@
-<template>
-  <view class="fc-calendar">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-calendar
-      v-model:visible="visible"
-      :model-value="calendarValue"
-      :type="calendarType"
-      :title="rule.title || placeholder"
-      :min-date="minDate"
-      :max-date="maxDate"
-      v-bind="componentProps"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { CalendarType } from '@wot-ui/ui/components/wd-calendar-view/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
@@ -213,3 +187,29 @@ function isRangeType(type: CalendarType) {
   return type.endsWith('range')
 }
 </script>
+
+<template>
+  <view class="fc-calendar">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-calendar
+      v-model:visible="visible"
+      :model-value="calendarValue"
+      :type="calendarType"
+      :title="rule.title || placeholder"
+      :min-date="minDate"
+      :max-date="maxDate"
+      v-bind="componentProps"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

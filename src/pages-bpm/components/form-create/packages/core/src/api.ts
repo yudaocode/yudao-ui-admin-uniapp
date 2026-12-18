@@ -23,13 +23,19 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     ctx.rules.value.find(rule => rule.field === field || rule.name === field || rule.__fcId === field)
 
   const isIgnoredRule = (rule: NormalizedFormCreateRule, state?: FormCreateFieldState) => {
-    if (rule.ignore === true) return true
-    if ((rule.ignore === 'hidden' || ctx.option?.value.ignoreHiddenFields) && isRuleHidden(rule, state)) return true
+    if (rule.ignore === true) {
+      return true
+    }
+    if ((rule.ignore === 'hidden' || ctx.option?.value.ignoreHiddenFields) && isRuleHidden(rule, state)) {
+      return true
+    }
     return false
   }
 
   function filterSubFormValue(rule: NormalizedFormCreateRule, value: any): any {
-    if (!Array.isArray(value)) return value
+    if (!Array.isArray(value)) {
+      return value
+    }
     const childRules = normalizeSubFormRules(rule, ctx.parseSubFormRules)
     return value.map(row => filterSubFormRow(childRules, row || {}))
   }
@@ -38,7 +44,9 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     const result: Record<string, any> = {}
     const controlResult = applyControlRules(childRules, row)
     controlResult.rules.forEach((rule) => {
-      if (!rule.field || isIgnoredRule(rule, controlResult.fieldStates[rule.field]) || !hasOwn(row, rule.field)) return
+      if (!rule.field || isIgnoredRule(rule, controlResult.fieldStates[rule.field]) || !hasOwn(row, rule.field)) {
+        return
+      }
       result[rule.field] = isSubFormRule(rule)
         ? filterSubFormValue(rule, row[rule.field])
         : row[rule.field]
@@ -68,7 +76,9 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
       return
     }
     ctx.rules.value.forEach((rule) => {
-      if (!rule.field) return
+      if (!rule.field) {
+        return
+      }
       if (!ctx.fieldStates[rule.field]) {
         ctx.fieldStates[rule.field] = {}
       }
@@ -78,7 +88,9 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
 
   const ensureGlobalData = () => {
     const option = ctx.option?.value
-    if (!option) return undefined
+    if (!option) {
+      return undefined
+    }
     if (!option.globalData) {
       option.globalData = {}
     }
@@ -160,7 +172,9 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
       const nextData = { ...ctx.formData.value }
       normalizeFields(fields).forEach((field) => {
         const rule = findRule(field)
-        if (!rule?.field) return
+        if (!rule?.field) {
+          return
+        }
         nextData[rule.field] = ctx.initialFormData?.value && hasOwn(ctx.initialFormData.value, rule.field)
           ? ctx.initialFormData.value[rule.field]
           : getDefaultValue(rule)
@@ -188,7 +202,9 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     },
     updateRule(field, rule) {
       const target = findRule(field)
-      if (!target || !ctx.rulePatches) return
+      if (!target || !ctx.rulePatches) {
+        return
+      }
       ctx.rulePatches[target.__fcId] = {
         ...rule,
         __fcId: target.__fcId,
@@ -202,7 +218,9 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     },
     mergeRule(field, rule) {
       const target = findRule(field)
-      if (!target || !ctx.rulePatches) return
+      if (!target || !ctx.rulePatches) {
+        return
+      }
       ctx.rulePatches[target.__fcId] = {
         ...deepMerge(ctx.rulePatches[target.__fcId], rule),
         __fcId: target.__fcId,
@@ -248,13 +266,17 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     },
     setGlobalData(name, value) {
       const globalData = ensureGlobalData()
-      if (!globalData) return
+      if (!globalData) {
+        return
+      }
       globalData[name] = { type: 'static', data: value }
       ctx.refresh?.()
     },
     setGlobalVar(name, value) {
       const globalData = ensureGlobalData()
-      if (!globalData) return
+      if (!globalData) {
+        return
+      }
       const vars = globalData.$var?.data && typeof globalData.$var.data === 'object'
         ? globalData.$var.data
         : {}
@@ -264,8 +286,12 @@ export function createApi(ctx: FormCreateApiContext): FormCreateApi {
     },
     getGlobalEvent(name) {
       const event = ctx.option?.value.globalEvent?.[name]
-      if (typeof event === 'function') return event
-      if (event && typeof event.handle === 'function') return event.handle
+      if (typeof event === 'function') {
+        return event
+      }
+      if (event && typeof event.handle === 'function') {
+        return event.handle
+      }
       return undefined
     },
     emitGlobalEvent(name, ...args) {

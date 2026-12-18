@@ -17,7 +17,9 @@ export default {
 
 function getGroupChildren(rule: FormCreateRule, indexPath: string, parseRule: ParseRule) {
   const children = parseRuleChildren(rule, indexPath, parseRule)
-  if (children.length > 0) return children
+  if (children.length > 0) {
+    return children
+  }
   return extractRules(rule.props?.rule).flatMap((child, index) => parseRule(child, `${indexPath}_${index}`))
 }
 

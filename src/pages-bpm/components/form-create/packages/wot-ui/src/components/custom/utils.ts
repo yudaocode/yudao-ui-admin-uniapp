@@ -21,7 +21,9 @@ export function formatSelectedSummary(
 ) {
   if (multiple) {
     const values = normalizeSelectValue(value, true) as CustomSelectValue[]
-    if (values.length === 0) return ''
+    if (values.length === 0) {
+      return ''
+    }
     const labels = values.map(item => getOptionLabel(item, options)).filter(Boolean)
     const visibleLabels = labels.slice(0, maxVisible).join('、')
     if (values.length > maxVisible) {
@@ -31,7 +33,9 @@ export function formatSelectedSummary(
   }
 
   const nextValue = normalizeSelectValue(value, false)
-  if (nextValue === '') return ''
+  if (nextValue === '') {
+    return ''
+  }
   return getOptionLabel(nextValue as CustomSelectValue, options)
 }
 
@@ -45,7 +49,9 @@ export function isSameValue(left: CustomSelectValue, right: CustomSelectValue) {
 }
 
 export function flattenDeptList(list: Record<string, any>[] = []) {
-  if (hasTreeChildren(list)) return flattenTreeDepts(list)
+  if (hasTreeChildren(list)) {
+    return flattenTreeDepts(list)
+  }
   return flattenFlatDepts(list)
 }
 

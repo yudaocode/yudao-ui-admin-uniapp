@@ -57,7 +57,7 @@ function handleReset() {
 /** 查看任务所属的流程实例详情 */
 function handleDetail(item: BpmTaskRespVO) {
   if (item.processInstance?.id) {
-    uni.navigateTo({ url: `/pages-bpm/processInstance/detail/index?id=${item.processInstance.id}` })
+    uni.navigateTo({ url: `/pages-bpm/process-instance/detail/index?id=${item.processInstance.id}` })
   }
 }
 

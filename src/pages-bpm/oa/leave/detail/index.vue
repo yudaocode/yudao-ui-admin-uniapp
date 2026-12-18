@@ -31,7 +31,9 @@ const detailData = ref<Partial<BpmOALeaveRespVO>>({})
 /** 编辑业务表单，保存后返回当前详情 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-bpm/oa/leave/create/index?id=${id}&type=update`,
   })

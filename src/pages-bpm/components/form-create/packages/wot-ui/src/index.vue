@@ -1,55 +1,3 @@
-<template>
-  <view class="fc-wot">
-    <view class="fc-wot__content" :style="{ display: hidden ? 'none' : 'block' }">
-      <wd-form
-        ref="formRef"
-        :model="formData"
-        :schema="formSchema"
-        :border="formOption.form?.border"
-        :error-type="formOption.form?.errorType || 'toast'"
-        :layout="formOption.form?.layout"
-        :title-width="titleWidth"
-        :value-align="formOption.form?.valueAlign"
-      >
-        <wd-cell-group :border="formOption.form?.border !== false">
-          <template v-for="fieldRule in visibleRules" :key="fieldRule.__fcId">
-            <FcSubForm
-              v-if="isSubFormType(fieldRule)"
-              :model-value="getValue(fieldRule)"
-              :rule="fieldRule"
-              :api="api"
-              :option="formOption"
-              :root-api="api"
-              :root-rules="props.rule"
-              :title-width="titleWidth"
-              :disabled="isDisabled(fieldRule)"
-              style=""
-              @emit-event="handleSubFormEmitEvent"
-              @rule-emit="handleSubFormRuleEmit"
-              @update:model-value="handleUpdate(fieldRule, $event)"
-            />
-
-            <FcFieldRenderer
-              v-else
-              :model-value="getValue(fieldRule)"
-              :rule="fieldRule"
-              :title-width="titleWidth"
-              :disabled="isDisabled(fieldRule)"
-              style=""
-              @rule-event="(eventName, ...args) => handleRuleEvent(fieldRule, eventName, ...args)"
-              @update:model-value="handleUpdate(fieldRule, $event)"
-            />
-          </template>
-
-          <view v-if="visibleRules.length === 0" class="fc-wot__empty">
-            暂无表单字段
-          </view>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance, FormSchemaIssue } from '@wot-ui/ui/components/wd-form/types'
 import type {
@@ -625,6 +573,58 @@ defineExpose({
   api,
 })
 </script>
+
+<template>
+  <view class="fc-wot">
+    <view class="fc-wot__content" :style="{ display: hidden ? 'none' : 'block' }">
+      <wd-form
+        ref="formRef"
+        :model="formData"
+        :schema="formSchema"
+        :border="formOption.form?.border"
+        :error-type="formOption.form?.errorType || 'toast'"
+        :layout="formOption.form?.layout"
+        :title-width="titleWidth"
+        :value-align="formOption.form?.valueAlign"
+      >
+        <wd-cell-group :border="formOption.form?.border !== false">
+          <template v-for="fieldRule in visibleRules" :key="fieldRule.__fcId">
+            <FcSubForm
+              v-if="isSubFormType(fieldRule)"
+              :model-value="getValue(fieldRule)"
+              :rule="fieldRule"
+              :api="api"
+              :option="formOption"
+              :root-api="api"
+              :root-rules="props.rule"
+              :title-width="titleWidth"
+              :disabled="isDisabled(fieldRule)"
+              style=""
+              @emit-event="handleSubFormEmitEvent"
+              @rule-emit="handleSubFormRuleEmit"
+              @update:model-value="handleUpdate(fieldRule, $event)"
+            />
+
+            <FcFieldRenderer
+              v-else
+              :model-value="getValue(fieldRule)"
+              :rule="fieldRule"
+              :title-width="titleWidth"
+              :disabled="isDisabled(fieldRule)"
+              style=""
+              @rule-event="(eventName, ...args) => handleRuleEvent(fieldRule, eventName, ...args)"
+              @update:model-value="handleUpdate(fieldRule, $event)"
+            />
+          </template>
+
+          <view v-if="visibleRules.length === 0" class="fc-wot__empty">
+            暂无表单字段
+          </view>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import './style/index.scss';

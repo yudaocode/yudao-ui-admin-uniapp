@@ -12,7 +12,9 @@ export default {
   },
   render(rule: FormCreateRule, indexPath: string, parseRule: ParseRule) {
     const children = parseRuleChildren(rule, indexPath, parseRule)
-    if (COLLAPSE_TYPES.has(rule.type)) return children
+    if (COLLAPSE_TYPES.has(rule.type)) {
+      return children
+    }
     const title = getLayoutTitle(rule)
     return title ? [createLayoutTitleRule(rule, indexPath, title), ...children] : children
   },

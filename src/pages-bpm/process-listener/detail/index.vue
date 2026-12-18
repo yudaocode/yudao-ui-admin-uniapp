@@ -36,7 +36,9 @@ function handleBack() {
 
 /** 加载流程监听器详情 */
 async function getDetail() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getProcessListener(props.id)
@@ -54,7 +56,9 @@ function handleEdit() {
 
 /** 删除流程监听器 */
 async function handleDelete() {
-  if (!props.id) return
+  if (!props.id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

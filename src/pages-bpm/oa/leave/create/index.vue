@@ -11,7 +11,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { getProcessDefinition } from '@/api/bpm/definition'
 import { createLeave, getLeave, updateLeave } from '@/api/bpm/oa/leave'
 import { getApprovalDetail } from '@/api/bpm/process-instance'
-import ProcessInstanceTimeline from '@/pages-bpm/processInstance/components/time-line.vue'
+import ProcessInstanceTimeline from '@/pages-bpm/process-instance/components/time-line.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BpmCandidateStrategyEnum, BpmNodeIdEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -64,14 +64,18 @@ const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 
 const leaveDays = computed(() => {
-  if (!formData.value.startTime || !formData.value.endTime) return 0
+  if (!formData.value.startTime || !formData.value.endTime) {
+    return 0
+  }
   return Math.floor((Number(formData.value.endTime) - Number(formData.value.startTime)) / (1000 * 60 * 60 * 24))
 })
 
 /** 编辑模式只提交业务编号和发生变化的业务字段 */
 async function handleUpdate() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   const data: BpmOALeaveUpdateReqVO = {
     id,
   }
@@ -106,7 +110,9 @@ async function handleBack() {
 
 /** 加载流程审批详情 */
 async function getProcessApprovalDetail() {
-  if (!processDefinitionId.value) return
+  if (!processDefinitionId.value) {
+    return
+  }
 
   processTimeLineLoading.value = true
   try {
@@ -178,7 +184,9 @@ async function flushPreview(): Promise<boolean> {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value!.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   if (formData.value.startTime! >= formData.value.endTime!) {
     toast.show('结束时间必须大于开始时间')
     return
@@ -231,7 +239,9 @@ async function handleSubmit() {
 watch(
   () => [formData.value.startTime, formData.value.endTime, formData.value.type],
   (newValue, oldValue) => {
-    if (!oldValue || !oldValue.some(v => v !== undefined)) return
+    if (!oldValue || !oldValue.some(v => v !== undefined)) {
+      return
+    }
     if (newValue && newValue.some(v => v !== undefined)) {
       refreshPreview()
     }
@@ -258,11 +268,15 @@ async function getDetail(id: number) {
 onMounted(async () => {
   if (isUpdate.value || props.id != null) {
     const id = parseId(props.id)
-    if (!id) return navigateBackPlus('/pages-bpm/oa/leave/index')
+    if (!id) {
+      return navigateBackPlus('/pages-bpm/oa/leave/index')
+    }
     await getDetail(id)
   }
   // 编辑模式只加载业务数据，不需要流程预览
-  if (isUpdate.value) return
+  if (isUpdate.value) {
+    return
+  }
 
   // 获取流程定义详情
   const processDefinitionDetail = await getProcessDefinition(undefined, processDefineKey)

@@ -24,17 +24,25 @@ export interface FormCreatePreview {
 
 /** 解码表单配置 */
 export function decodeConf(conf?: string | Record<string, any>): Record<string, any> {
-  if (!conf) return {}
-  if (typeof conf !== 'string') return conf
+  if (!conf) {
+    return {}
+  }
+  if (typeof conf !== 'string') {
+    return conf
+  }
   return parseJson<Record<string, any>>(conf, {})
 }
 
 /** 解码表单字段 */
 export function decodeFields(fields?: Array<FormCreateRule | string>): FormCreateRule[] {
-  if (!Array.isArray(fields)) return []
+  if (!Array.isArray(fields)) {
+    return []
+  }
   return fields
     .map((item) => {
-      if (typeof item !== 'string') return item
+      if (typeof item !== 'string') {
+        return item
+      }
       // 解析失败返回 null，由 filter 去掉，避免生成没有 type 的空规则
       return parseJson<FormCreateRule | null>(item, null)
     })
@@ -118,7 +126,9 @@ export function hasSubForm(rules: FormCreateRule[]): boolean {
  * @param fieldsPermission 表单字段权限
  */
 export function applySubFormsPermission(rules: FormCreateRule[], fieldsPermission?: Record<string, string>) {
-  if (!fieldsPermission) return
+  if (!fieldsPermission) {
+    return
+  }
   rules.forEach((rule) => {
     if (isSubForm(rule) && rule.field) {
       applySubFormPermission(rule, rule.field, fieldsPermission)
@@ -137,7 +147,9 @@ function applySubFormPermission(rule: FormCreateRule, subFormField: string, fiel
   const subFormPermission = fieldsPermission[subFormField]
   const subFieldRules = getSubFieldRules(rule)
   // 子表单隐藏时，由表单字段权限隐藏整个子表单；没有子字段时（如表格表单未配置列），无需处理
-  if (subFormPermission === FORM_FIELD_PERMISSION.HIDDEN || subFieldRules.length === 0) return
+  if (subFormPermission === FORM_FIELD_PERMISSION.HIDDEN || subFieldRules.length === 0) {
+    return
+  }
   let hiddenCount = 0
   subFieldRules.forEach((item) => {
     const permission = getSubFieldPermission(subFormPermission, fieldsPermission[`${subFormField}.${item.field}`])
@@ -180,10 +192,16 @@ function getSubFieldRules(rule: FormCreateRule) {
  */
 export function getMobileUnsupportedField(rules: FormCreateRule[], fields: string[]) {
   for (const rule of collectFieldRules(rules)) {
-    if (!fields.includes(rule.field!)) continue
+    if (!fields.includes(rule.field!)) {
+      continue
+    }
     const title = rule.title || rule.field
-    if (!MOBILE_FIELD_TYPES.has(rule.type) || (isSubForm(rule) && rule.props?.field)) return title
-    if (!isSubForm(rule)) continue
+    if (!MOBILE_FIELD_TYPES.has(rule.type) || (isSubForm(rule) && rule.props?.field)) {
+      return title
+    }
+    if (!isSubForm(rule)) {
+      continue
+    }
     const subFieldRule = getSubFieldRules(rule).find(item => !item.hidden && !item.props?.disabled && !MOBILE_FIELD_TYPES.has(item.type))
     if (subFieldRule) {
       return `${title}.${subFieldRule.title || subFieldRule.field}`
@@ -205,7 +223,9 @@ function removeHiddenTableFormColumns(rule: FormCreateRule) {
   const hiddenRules: FormCreateRule[] = []
   const columns = rule.props!.columns.filter((column: Record<string, any>) => {
     const items = collectFieldRules(column.rule)
-    if (items.length === 0 || !items.every(item => item.hidden)) return true
+    if (items.length === 0 || !items.every(item => item.hidden)) {
+      return true
+    }
     hiddenRules.push(...items)
     return false
   })
@@ -218,7 +238,9 @@ function removeHiddenTableFormColumns(rule: FormCreateRule) {
 /** 收集组件规则中的字段：递归布局组件，不进入字段组件内部 */
 function collectFieldRules(rules?: FormCreateRule[], fieldRules: FormCreateRule[] = []) {
   rules?.forEach((rule) => {
-    if (!rule || typeof rule !== 'object') return
+    if (!rule || typeof rule !== 'object') {
+      return
+    }
     if (rule.field) {
       fieldRules.push(rule)
     } else {
@@ -249,14 +271,18 @@ export function applyCurrentUserDefaults(rules: FormCreateRule[], user?: Partial
 }
 
 function applyCurrentUserDefault(rule: FormCreateRule, userId?: number | string, deptId?: number | string) {
-  if (!isEmptyValue(rule.value)) return
+  if (!isEmptyValue(rule.value)) {
+    return
+  }
   let value: number | string | undefined
   if (rule.type === 'UserSelect' && rule.props?.defaultCurrentUser) {
     value = userId
   } else if (rule.type === 'DeptSelect' && rule.props?.defaultCurrentDept && rule.props?.returnType !== 'name') {
     value = deptId
   }
-  if (!isValidId(value)) return
+  if (!isValidId(value)) {
+    return
+  }
   rule.value = rule.props?.multiple || rule.props?.mode === 'multiple' ? [value] : value
 }
 
@@ -270,7 +296,9 @@ export function filterFormVariablesByFields(
   fields?: Array<FormCreateRule | string>,
   variables?: Record<string, any>,
 ) {
-  if (!variables) return {}
+  if (!variables) {
+    return {}
+  }
   const allowedFields = collectFormFieldSet(decodeFields(fields))
   return Object.keys(variables).reduce<Record<string, any>>((result, key) => {
     if (allowedFields.has(key)) {
@@ -283,7 +311,9 @@ export function filterFormVariablesByFields(
 function collectFormFieldSet(rules: FormCreateRule[]) {
   const fields = new Set<string>()
   const walk = (rule: FormCreateRule | undefined) => {
-    if (!rule || typeof rule !== 'object') return
+    if (!rule || typeof rule !== 'object') {
+      return
+    }
     if (rule.field) {
       fields.add(rule.field)
     }

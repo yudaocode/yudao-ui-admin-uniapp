@@ -19,8 +19,12 @@ type JsonFunction = ((...args: any[]) => any) & {
 export function parseJson<T = any>(json?: string | T, ...options: [fallbackOrMode?: T | boolean, mode?: boolean]): T {
   const [fallbackOrMode, mode] = options
   const fallback = options.length === 0 || typeof fallbackOrMode === 'boolean' ? {} as T : fallbackOrMode as T
-  if (!json) return fallback
-  if (typeof json !== 'string') return json
+  if (!json) {
+    return fallback
+  }
+  if (typeof json !== 'string') {
+    return json
+  }
   try {
     const parseMode = typeof fallbackOrMode === 'boolean' ? fallbackOrMode : !!mode
     return JSON.parse(json, (_, value) => parseFn(value, parseMode))
@@ -30,7 +34,9 @@ export function parseJson<T = any>(json?: string | T, ...options: [fallbackOrMod
 }
 
 export function parseFn(value: unknown, mode = false) {
-  if (typeof value !== 'string' || value.length <= 4) return value
+  if (typeof value !== 'string' || value.length <= 4) {
+    return value
+  }
   let fn = value.trim()
   let shouldParse = false
   try {
@@ -62,7 +68,9 @@ export function parseFn(value: unknown, mode = false) {
     } else if (!mode && fn.startsWith('function(') && fn !== 'function(') {
       shouldParse = true
     }
-    if (!shouldParse) return value
+    if (!shouldParse) {
+      return value
+    }
     let parsed: JsonFunction
     try {
       parsed = makeFn(fn) as JsonFunction
@@ -79,11 +87,19 @@ export function parseFn(value: unknown, mode = false) {
 
 export function toJson(value: unknown, space?: number) {
   return JSON.stringify(value, (_, val) => {
-    if (val && val._isVue === true) return undefined
-    if (typeof val !== 'function') return val
-    if (val.__json) return val.__json
+    if (val && val._isVue === true) {
+      return undefined
+    }
+    if (typeof val !== 'function') {
+      return val
+    }
+    if (val.__json) {
+      return val.__json
+    }
     const fn = val.__origin || val
-    if (fn.__emit) return undefined
+    if (fn.__emit) {
+      return undefined
+    }
     return `${FUNCTION_PREFIX}${String(fn)}${FUNCTION_SUFFIX}`
   }, space)
 }
@@ -110,7 +126,9 @@ function makeInterpretedFn(fn: string): JsonFunction {
   })
   interpreter.run(`exports.default = (${fn})`)
   const parsed = interpreter.exports.default
-  if (typeof parsed !== 'function') throw new TypeError('form-create schema function is invalid')
+  if (typeof parsed !== 'function') {
+    throw new TypeError('form-create schema function is invalid')
+  }
   return parsed as JsonFunction
 }
 // #endif
