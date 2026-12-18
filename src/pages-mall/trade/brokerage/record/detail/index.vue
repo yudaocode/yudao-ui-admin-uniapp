@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { BrokerageRecordRespVO } from '@/api/mall/trade/brokerage/record'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getBrokerageRecord } from '@/api/mall/trade/brokerage/record'
 import { formatDisplayMoney } from '@/utils/number'

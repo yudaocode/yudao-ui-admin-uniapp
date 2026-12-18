@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { ProductSkuRespVO, ProductSpuRespVO, ProductSpuSimpleRespVO } from '@/api/mall/product/spu'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleSpuList, getSpuDetail } from '@/api/mall/product/spu'
 import { fenToYuan, formatDisplayMoney } from '@/utils/number'

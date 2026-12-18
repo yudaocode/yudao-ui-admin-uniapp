@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { AfterSaleDetailRespVO } from '@/api/mall/trade/after-sale'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { agreeAfterSale, disagreeAfterSale, getAfterSaleDetail, receiveAfterSale, refundAfterSale, refuseAfterSale } from '@/api/mall/trade/after-sale'
 import { getDictLabel, getDictObj } from '@/hooks/useDict'

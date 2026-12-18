@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SeckillConfigSaveReqVO } from '@/api/mall/promotion/seckill'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createSeckillConfig, getSeckillConfig, updateSeckillConfig } from '@/api/mall/promotion/seckill'
 import { getIntDictOptions } from '@/hooks/useDict'

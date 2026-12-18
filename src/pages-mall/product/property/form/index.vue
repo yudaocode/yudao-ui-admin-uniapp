@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductPropertySaveReqVO } from '@/api/mall/product/property'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createProperty, getProperty, updateProperty } from '@/api/mall/product/property'
 import { delay, navigateBackPlus } from '@/utils'

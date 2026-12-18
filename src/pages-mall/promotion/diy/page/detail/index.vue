@@ -3,9 +3,10 @@
 import type { DiyPagePropertyRespVO, DiyPageRespVO } from '@/api/mall/promotion/diy/page'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteDiyPage, getDiyPage, getDiyPageProperty } from '@/api/mall/promotion/diy/page'
 import { useAccess } from '@/hooks/useAccess'

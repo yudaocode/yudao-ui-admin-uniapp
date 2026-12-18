@@ -3,9 +3,10 @@
 import type { BannerRespVO } from '@/api/mall/promotion/banner'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteBanner, getBanner } from '@/api/mall/promotion/banner'
 import { useAccess } from '@/hooks/useAccess'

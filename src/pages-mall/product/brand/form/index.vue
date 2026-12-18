@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductBrandSaveReqVO } from '@/api/mall/product/brand'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createBrand, getBrand, updateBrand } from '@/api/mall/product/brand'
 import { getIntDictOptions } from '@/hooks/useDict'

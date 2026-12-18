@@ -3,9 +3,10 @@
 import type { TradeOrderDetailRespVO, TradeOrderPageItemRespVO, TradeOrderPageReqVO } from '@/api/mall/trade/order'
 import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { useUserStore } from '@/store/user'

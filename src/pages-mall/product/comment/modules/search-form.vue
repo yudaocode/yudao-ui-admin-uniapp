@@ -1,8 +1,9 @@
 <script lang="ts" setup>
 import type { ProductCommentPageReqVO } from '@/api/mall/product/comment'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDate, formatDateRange } from '@/utils/date'

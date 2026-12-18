@@ -3,9 +3,10 @@
 import type { DeliveryExpressRespVO } from '@/api/mall/trade/delivery/express'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteDeliveryExpress, getDeliveryExpress } from '@/api/mall/trade/delivery/express'
 import { useAccess } from '@/hooks/useAccess'

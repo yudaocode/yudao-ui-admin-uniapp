@@ -3,9 +3,10 @@
 import type { TradeOrderDetailRespVO, TradeOrderUpdateAddressReqVO } from '@/api/mall/trade/order'
 import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 
+import { computed, onMounted, reactive, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
 
 import { deliveryOrder, getOrderDetail, getOrderExpressTrackList, pickUpOrderById, updateOrderAddress, updateOrderPrice, updateOrderRemark } from '@/api/mall/trade/order'
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'

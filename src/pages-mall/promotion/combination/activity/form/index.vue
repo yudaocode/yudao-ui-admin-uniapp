@@ -5,8 +5,9 @@ import type { ProductSkuRespVO } from '@/api/mall/product/spu'
 import type { CombinationActivitySaveReqVO } from '@/api/mall/promotion/combination'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createCombinationActivity, getCombinationActivity, updateCombinationActivity } from '@/api/mall/promotion/combination'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'

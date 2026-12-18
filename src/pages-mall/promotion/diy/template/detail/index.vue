@@ -3,9 +3,10 @@
 import type { DiyTemplatePropertyRespVO, DiyTemplateRespVO } from '@/api/mall/promotion/diy/template'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteDiyTemplate, getDiyTemplate, getDiyTemplateProperty, useDiyTemplate } from '@/api/mall/promotion/diy/template'
 import { useAccess } from '@/hooks/useAccess'

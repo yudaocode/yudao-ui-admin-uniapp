@@ -3,9 +3,10 @@
 import type { BrokerageUserPageReqVO, BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { getBrokerageUserPage, updateBrokerageEnabled } from '@/api/mall/trade/brokerage/user'

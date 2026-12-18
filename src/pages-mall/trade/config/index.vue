@@ -2,8 +2,9 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getConfig, updateConfig } from '@/api/mall/trade/config'
 import { useAccess } from '@/hooks/useAccess'

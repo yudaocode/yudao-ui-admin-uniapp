@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { BrokerageUserRespVO } from '@/api/mall/trade/brokerage/user'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { clearBindUser, getBrokerageUser, updateBindUser, updateBrokerageEnabled } from '@/api/mall/trade/brokerage/user'

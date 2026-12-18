@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { DiyPagePropertyRespVO } from '@/api/mall/promotion/diy/page'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import { createDiyPage, getDiyPage, getDiyPageProperty, updateDiyPage, updateDiyPageProperty } from '@/api/mall/promotion/diy/page'

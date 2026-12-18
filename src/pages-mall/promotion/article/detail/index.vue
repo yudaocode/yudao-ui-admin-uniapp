@@ -4,9 +4,10 @@ import type { ArticleRespVO } from '@/api/mall/promotion/article'
 import type { ArticleCategorySimpleRespVO } from '@/api/mall/promotion/article-category'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { deleteArticle, getArticle } from '@/api/mall/promotion/article'
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'

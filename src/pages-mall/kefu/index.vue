@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversation'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteConversation, getConversationList, updateConversationPinned } from '@/api/mall/promotion/kefu/conversation'
 import { navigateBackPlus } from '@/utils'

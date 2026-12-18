@@ -5,8 +5,9 @@ import type { ProductSkuRespVO } from '@/api/mall/product/spu'
 import type { BargainActivitySaveReqVO } from '@/api/mall/promotion/bargain'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createBargainActivity, getBargainActivity, updateBargainActivity } from '@/api/mall/promotion/bargain'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteCouponTemplate, getCouponTemplate, updateCouponTemplateStatus } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'

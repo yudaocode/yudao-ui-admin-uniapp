@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ArticleCategorySaveReqVO } from '@/api/mall/promotion/article-category'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createArticleCategory, getArticleCategory, updateArticleCategory } from '@/api/mall/promotion/article-category'
 import { getIntDictOptions } from '@/hooks/useDict'

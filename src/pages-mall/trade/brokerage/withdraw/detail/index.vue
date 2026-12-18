@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { BrokerageWithdrawRespVO } from '@/api/mall/trade/brokerage/withdraw'
 
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
 
 import { approveBrokerageWithdraw, getBrokerageWithdraw, rejectBrokerageWithdraw } from '@/api/mall/trade/brokerage/withdraw'
 import { useAccess } from '@/hooks/useAccess'

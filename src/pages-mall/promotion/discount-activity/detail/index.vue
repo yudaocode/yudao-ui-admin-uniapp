@@ -4,9 +4,10 @@ import type { DiscountActivityRespVO } from '@/api/mall/promotion/discount'
 import type { SpuSkuViewField } from '@/pages-mall/promotion/components/spu-sku-view.vue'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { closeDiscountActivity, deleteDiscountActivity, getDiscountActivity } from '@/api/mall/promotion/discount'
 import { getDictLabel } from '@/hooks/useDict'

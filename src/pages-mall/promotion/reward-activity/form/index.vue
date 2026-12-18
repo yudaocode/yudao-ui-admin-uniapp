@@ -4,8 +4,9 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
 import type { RewardActivitySaveReqVO } from '@/api/mall/promotion/reward'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import { getCouponTemplateList, getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'

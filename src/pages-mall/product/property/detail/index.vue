@@ -3,9 +3,10 @@
 import type { ProductPropertyRespVO } from '@/api/mall/product/property'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteProperty, getProperty } from '@/api/mall/product/property'
 import { useAccess } from '@/hooks/useAccess'

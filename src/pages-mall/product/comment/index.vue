@@ -3,8 +3,9 @@
 import type { ProductCommentPageReqVO, ProductCommentRespVO } from '@/api/mall/product/comment'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getCommentPage } from '@/api/mall/product/comment'
 import { useAccess } from '@/hooks/useAccess'

@@ -2,9 +2,10 @@
 <script lang="ts" setup>
 import type { SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
 
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { deleteSeckillConfig, getSeckillConfig, updateSeckillConfigStatus } from '@/api/mall/promotion/seckill'
 import { useAccess } from '@/hooks/useAccess'

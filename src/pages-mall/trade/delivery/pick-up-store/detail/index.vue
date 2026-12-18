@@ -3,9 +3,10 @@
 import type { DeliveryPickUpStoreRespVO } from '@/api/mall/trade/delivery/pick-up-store'
 
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { bindDeliveryPickUpStore, deleteDeliveryPickUpStore, getDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'

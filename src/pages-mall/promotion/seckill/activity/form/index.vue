@@ -5,8 +5,9 @@ import type { ProductSkuRespVO } from '@/api/mall/product/spu'
 import type { SeckillActivitySaveReqVO, SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { isIdType, parseId } from '@/utils/id'
 import { createSeckillActivity, getSeckillActivity, getSeckillConfigList, updateSeckillActivity } from '@/api/mall/promotion/seckill'

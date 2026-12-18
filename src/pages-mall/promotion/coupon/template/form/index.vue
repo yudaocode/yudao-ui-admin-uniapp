@@ -3,8 +3,9 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { CouponTemplateSaveReqVO } from '@/api/mall/promotion/coupon/coupon-template'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createCouponTemplate, getCouponTemplate, updateCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
 import { getIntDictOptions } from '@/hooks/useDict'

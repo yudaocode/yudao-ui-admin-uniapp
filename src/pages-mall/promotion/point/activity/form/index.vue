@@ -5,8 +5,9 @@ import type { ProductSkuRespVO } from '@/api/mall/product/spu'
 import type { PointActivitySaveReqVO, PointProductSaveReqVO } from '@/api/mall/promotion/point'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createPointActivity, getPointActivity, updatePointActivity } from '@/api/mall/promotion/point'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
