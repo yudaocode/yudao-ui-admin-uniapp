@@ -206,8 +206,7 @@ export const IotRuleSceneTriggerConditionParameterOperatorEnum = {
   NOT_NULL: { name: '非空', value: 'not null' },
 } as const
 
-/** 操作符选项（场景联动比较条件） */
-export const operatorOptions = Object.values(IotRuleSceneTriggerConditionParameterOperatorEnum).map(item => ({ label: item.name, value: item.value })) // 操作符选项
+export const operatorOptions = Object.values(IotRuleSceneTriggerConditionParameterOperatorEnum).map(item => ({ label: item.name, value: item.value })) // 操作符选项（场景联动比较条件）
 
 /** 场景联动触发条件类型枚举 */
 export const IotRuleSceneTriggerConditionTypeEnum = {

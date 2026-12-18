@@ -1,9 +1,12 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { HrmEmployeePersonalNoteCreateReqVO } from '@/api/hrm/employee/personal-note'
+
+import { ref, watch } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
-import { ref, watch } from 'vue'
+
 import { createEmployeePersonalNote } from '@/api/hrm/employee/personal-note'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'

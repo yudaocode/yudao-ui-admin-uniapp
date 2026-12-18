@@ -21,7 +21,6 @@ const readStatusOptions = [
   { label: '未读', value: false },
 ]
 
-/** 搜索条件 placeholder 拼接 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.readStatus === true) {
@@ -33,7 +32,7 @@ const placeholder = computed(() => {
     conditions.push(`${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索消息'
-})
+}) // 按已选条件拼接的搜索框占位文案，无条件时为「搜索消息」
 
 /** 全部已读 */
 function handleReadAll() {

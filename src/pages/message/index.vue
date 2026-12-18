@@ -1,8 +1,11 @@
 <script lang="ts" setup>
 import type { NotifyMessageMyPageReqVO, NotifyMessageRespVO } from '@/api/system/notify/message'
+
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
+
 import {
   getMyNotifyMessagePage,
   updateAllNotifyMessageRead,
@@ -11,6 +14,7 @@ import {
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+
 import DetailPopup from './components/detail-popup.vue'
 import SearchForm from './modules/search-form.vue'
 

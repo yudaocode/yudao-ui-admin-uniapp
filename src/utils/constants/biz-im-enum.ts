@@ -169,8 +169,7 @@ export const ImGroupAddSource = {
   SHARE_LINK: 4,
 } as const
 
-/** @全体成员的特殊用户编号 */
-export const IM_AT_ALL_USER_ID = -1
+export const IM_AT_ALL_USER_ID = -1 // @全体成员的特殊用户编号
 
 export const IM_AT_ALL_NICKNAME = '所有人' // @全体成员的展示名
 

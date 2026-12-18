@@ -27,13 +27,12 @@ watch(() => active.value, () => {
   })
 })
 
-/** 当前选中的分组（active 为空时回退到首个分组） */
 const activeGroup = computed<MenuGroup | null>(() => {
   if (active.value === FAVORITE_TAB_KEY) {
     return null
   }
   return props.groups.find(group => group.key === active.value) || props.groups[0] || null
-})
+}) // 当前选中的分组：常用页签时为 null，未匹配时回退到首个分组
 
 /** 判断分组是否选中（兼容 active 为空时的首个分组高亮） */
 function isActiveGroup(group: MenuGroup): boolean {
@@ -93,7 +92,7 @@ function isActiveGroup(group: MenuGroup): boolean {
         </template>
       </template>
 
-      <!-- 底部安全区域 -->
+      <!-- 底部留白 -->
       <view class="h-40rpx" />
     </scroll-view>
   </view>

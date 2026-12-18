@@ -1,7 +1,9 @@
 import type { DictDataSimpleRespVO } from '@/api/system/dict/data'
-import { defineStore } from 'pinia'
 
 import { computed, ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { getSimpleDictDataList } from '@/api/system/dict/data'
 import { sleep } from '@/utils/promise'
 

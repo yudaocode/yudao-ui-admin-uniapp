@@ -68,7 +68,7 @@ async function loadTenantOptions() {
   }
 }
 
-/** 初始化租户选项 */
+/** 初始化 */
 onMounted(loadTenantOptions)
 </script>
 

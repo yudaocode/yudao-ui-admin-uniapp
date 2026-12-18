@@ -10,7 +10,6 @@ defineOptions({
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 
-/** 根据时间获取问候语 */
 const greeting = computed(() => {
   const hour = new Date().getHours()
   if (hour < 6) {
@@ -28,9 +27,8 @@ const greeting = computed(() => {
   } else {
     return '晚上好'
   }
-})
+}) // 按当前时段的问候语
 
-/** 描述语 */
 const description = computed(() => {
   const hour = new Date().getHours()
   if (hour < 9) {
@@ -44,7 +42,7 @@ const description = computed(() => {
   } else {
     return '辛苦了，注意休息！'
   }
-})
+}) // 按当前时段的提示语
 </script>
 
 <template>

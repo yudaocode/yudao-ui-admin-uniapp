@@ -1,11 +1,15 @@
 <script lang="ts" setup>
 import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { UserRespVO, UserSimpleRespVO } from '@/api/system/user'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList, getUser } from '@/api/system/user'
 import { findChildren, handleTree } from '@/utils/tree'
+
 import Breadcrumb from './components/breadcrumb.vue'
 
 type DeptTreeNode = DeptSimpleRespVO & { children?: DeptTreeNode[] } // 精简部门构成的树节点

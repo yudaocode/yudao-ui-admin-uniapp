@@ -1,7 +1,9 @@
 import type { MenuItem } from '@/menu/types'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { useAccess } from '@/hooks/useAccess'
 import { menuGroups } from '@/menu'
 import { ONLY_PC_PAGE } from '@/router/config'

@@ -5,8 +5,10 @@ import type { MpAccountSimpleRespVO } from '@/api/mp/account'
 
 import { parseId } from '@/utils/id'
 
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getSimpleAccountList } from '@/api/mp/account'
 
 const props = withDefaults(defineProps<{

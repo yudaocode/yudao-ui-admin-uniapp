@@ -1,6 +1,9 @@
 import type { AuthPermissionInfo, IUserInfoRes } from '@/api/types/login'
-import { defineStore } from 'pinia'
+
 import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import {
   // getUserInfo,
   getAuthPermissionInfo,

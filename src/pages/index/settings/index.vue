@@ -29,16 +29,14 @@ const layoutOptions: { value: MenuLayout, label: string }[] = [
 
 const searchKeyword = ref('') // 搜索关键词
 const menuGroups = ref<MenuGroup[]>([]) // 菜单分组列表
-/** 常用服务菜单（从 store 中计算得出） */
 const favoriteMenus = computed<MenuItem[]>(() => {
   const keys = userStore.favoriteMenus
   if (!keys || keys.length === 0) {
     return []
   }
   return keys.map(key => getMenuItemByKey(key)).filter(Boolean) as MenuItem[]
-})
+}) // 常用服务菜单
 
-/** 过滤后的菜单分组 */
 const filteredMenuGroups = computed(() => {
   if (!searchKeyword.value) {
     return menuGroups.value
@@ -210,7 +208,7 @@ onLoad(() => {
       </view>
     </view>
 
-    <!-- 底部安全区域 -->
+    <!-- 底部留白 -->
     <view class="h-40rpx" />
   </view>
 </template>

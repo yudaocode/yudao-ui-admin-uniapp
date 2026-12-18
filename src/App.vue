@@ -47,11 +47,13 @@ function syncTabbarWhenPageVisible() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   document.addEventListener('visibilitychange', syncTabbarWhenPageVisible)
   window.addEventListener('pageshow', syncTabbarWhenPageVisible)
 })
 
+/** 卸载 */
 onUnmounted(() => {
   document.removeEventListener('visibilitychange', syncTabbarWhenPageVisible)
   window.removeEventListener('pageshow', syncTabbarWhenPageVisible)

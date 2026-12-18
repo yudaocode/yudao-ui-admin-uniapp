@@ -64,7 +64,6 @@ function scoreMenu(menu: SearchableMenuItem, tokens: string[]): number {
   return total
 }
 
-/** 模糊匹配 + 相关性排序的结果 */
 const results = computed<SearchableMenuItem[]>(() => {
   const kw = trimmedKeyword.value.toLowerCase()
   if (!kw) {
@@ -76,7 +75,7 @@ const results = computed<SearchableMenuItem[]>(() => {
     .filter(item => item.score >= 0)
     .sort((a, b) => b.score - a.score)
     .map(item => item.menu)
-})
+}) // 模糊匹配 + 相关性排序的结果
 
 /** 结果副标题：所属模块 · 二级分组 */
 function groupLabel(menu: SearchableMenuItem): string {

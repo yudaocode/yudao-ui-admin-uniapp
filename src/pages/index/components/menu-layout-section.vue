@@ -37,7 +37,7 @@ defineProps<{
       </template>
     </view>
 
-    <!-- 底部安全区域 -->
+    <!-- 底部留白 -->
     <view class="h-40rpx" />
   </scroll-view>
 </template>

@@ -1,16 +1,20 @@
 <script lang="ts" setup>
 import type { TenantRespVO } from '@/api/system/tenant'
 import type { UserProfileRespVO } from '@/api/system/user/profile'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref } from 'vue'
+
 import { getUserProfile } from '@/api/system/user/profile'
 import { useAccess } from '@/hooks/useAccess'
 import { LOGIN_PAGE } from '@/router/config'
 import { useUserStore } from '@/store'
 import { useDictStore } from '@/store/dict'
 import { useTokenStore } from '@/store/token'
+
 import TenantVisitPicker from './components/tenant-visit-picker.vue'
 
 definePage({
@@ -105,7 +109,7 @@ async function handleLogout() {
   }, 500)
 }
 
-/** 页面加载时获取用户信息 */
+/** 初始化 */
 onMounted(async () => {
   userProfile.value = await getUserProfile()
   await userStore.fetchUserInfo()

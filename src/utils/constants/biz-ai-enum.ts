@@ -1091,7 +1091,6 @@ const VIDEO_WAN_LEGACY_T2V_SIZES: Record<string, string[]> = {
   'wanx2.1-t2v-turbo': [...VIDEO_WAN_SIZES_480P, ...VIDEO_WAN_SIZES_720P],
   'wanx2.1-t2v-plus': VIDEO_WAN_SIZES_720P,
 }
-/** 万相 2.6 及更早图生视频的分辨率 */
 const VIDEO_WAN_LEGACY_I2V_RESOLUTIONS: Record<string, string[]> = {
   'wan2.6-i2v-flash': ['1080P', '720P'],
   'wan2.6-i2v': ['1080P', '720P'],
@@ -1100,7 +1099,7 @@ const VIDEO_WAN_LEGACY_I2V_RESOLUTIONS: Record<string, string[]> = {
   'wan2.2-i2v-plus': ['1080P', '480P'],
   'wanx2.1-i2v-turbo': ['720P', '480P'],
   'wanx2.1-i2v-plus': ['720P'],
-}
+} // 万相 2.6 及更早图生视频的分辨率
 
 /** 生成连续的时长选项 */
 function getVideoDurationRange(start: number, end: number) {
