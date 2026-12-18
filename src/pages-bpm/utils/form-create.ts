@@ -140,10 +140,12 @@ export function applySubFormsPermission(rules: FormCreateRule[], fieldsPermissio
   })
 }
 
+/** 是否为子表单：表格表单或分组表单 */
 function isSubForm(rule?: FormCreateRule) {
   return rule?.type === TABLE_FORM_TYPE || rule?.type === GROUP_FORM_TYPE
 }
 
+/** 按字段权限处理单个子表单的子字段 */
 function applySubFormPermission(rule: FormCreateRule, subFormField: string, fieldsPermission: Record<string, string>) {
   const subFormPermission = fieldsPermission[subFormField]
   const subFieldRules = getSubFieldRules(rule)
@@ -271,6 +273,7 @@ export function applyCurrentUserDefaults(rules: FormCreateRule[], user?: Partial
   })
 }
 
+/** 为单个用户或部门字段预填当前用户、部门 */
 function applyCurrentUserDefault(rule: FormCreateRule, userId?: number | string, deptId?: number | string) {
   if (!isEmptyValue(rule.value)) {
     return
@@ -309,6 +312,7 @@ export function filterFormVariablesByFields(
   }, {})
 }
 
+/** 收集表单规则中的全部字段名，含嵌套的子规则 */
 function collectFormFieldSet(rules: FormCreateRule[]) {
   const fields = new Set<string>()
   const walk = (rule: FormCreateRule | undefined) => {

@@ -38,6 +38,7 @@ const userComparison = ref<Record<string, any>>({ value: {}, reference: {} }) //
 const cache = reactive<Record<string, any>>({}) // 分组数据缓存：key=`分组@时间区间`
 
 const times = computed(() => formatDateRange([filters.startTime, filters.endTime])) // 查询时间区间
+/** 获得分组数据的缓存键 */
 function tabCacheKey(tab: number) {
   return `${tab}@${times.value}`
 }

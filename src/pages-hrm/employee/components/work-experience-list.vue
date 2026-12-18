@@ -18,6 +18,7 @@ const toast = useToast()
 const list = ref<HrmEmployeeWorkExperienceRespVO[]>([])
 const formRef = ref<InstanceType<typeof WorkExperienceForm>>()
 
+/** 加载工作经历列表 */
 async function getList() {
   if (!props.employeeId) {
     list.value = []
@@ -26,10 +27,12 @@ async function getList() {
   list.value = await getEmployeeWorkExperienceList(props.employeeId)
 }
 
+/** 新增或编辑工作经历 */
 function openForm(row?: HrmEmployeeWorkExperienceRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
+/** 删除工作经历 */
 async function handleDelete(item: HrmEmployeeWorkExperienceRespVO) {
   if (!item.id) {
     return

@@ -83,11 +83,13 @@ function refresh() {
   instance.value?.refresh?.()
 }
 
+/** 关闭弹窗并刷新验证码 */
 function closeBox() {
   clickShow.value = false
   refresh()
 }
 
+/** 弹出模式下显示验证弹窗 */
 function show() {
   if (mode.value === 'pop') {
     clickShow.value = true
@@ -111,6 +113,7 @@ watchEffect(() => {
   }
 })
 
+/** 验证成功：关闭弹窗并通知父组件 */
 function success(captchaValue: { captchaVerification: string }) {
   closeBox()
   emit('success', captchaValue)

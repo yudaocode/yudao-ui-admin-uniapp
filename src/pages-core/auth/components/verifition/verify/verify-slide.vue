@@ -111,6 +111,7 @@ function setTimer(fn, delay) {
   timers.add(timer)
 }
 
+/** 初始化提示文案、验证码图片和尺寸 */
 function init() {
   if (explain.value === '') {
     text.value = '向右滑动完成验证'
@@ -132,6 +133,7 @@ watch(type, () => {
   init()
 })
 
+/** 获取触摸或鼠标事件的横坐标 */
 function getPointerX(e) {
   const touch = e?.touches?.[0] || e?.changedTouches?.[0]
   if (touch) {
@@ -275,6 +277,7 @@ function cancel() {
   }
 }
 
+/** 刷新验证码 */
 async function refresh() {
   // 校验中或获取验证码中不重复刷新
   if (checking.value || refreshing.value) {

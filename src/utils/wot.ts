@@ -104,10 +104,12 @@ export function createFormIssue(path: string, message: string): FormSchemaIssue 
   return { path: path.split('.'), message }
 }
 
+/** 按点分路径读取对象值 */
 function getValueByPath(model: Record<string, any>, path: string) {
   return path.split('.').reduce((value, key) => value?.[key], model)
 }
 
+/** 把单条或多条规则统一为数组 */
 function normalizeFormRules(rules?: WotFormRule | readonly WotFormRule[]): readonly WotFormRule[] {
   if (!rules) {
     return []
@@ -115,10 +117,12 @@ function normalizeFormRules(rules?: WotFormRule | readonly WotFormRule[]): reado
   return isFormRuleArray(rules) ? rules : [rules]
 }
 
+/** 获取表单规则，支持传入返回规则的函数 */
 function getFormRules(rules: WotFormRulesGetter) {
   return typeof rules === 'function' ? rules() : rules
 }
 
+/** 判断规则是否必填，支持按表单数据动态判断 */
 function isRuleRequired(rule: WotFormRule, model?: Record<string, any>) {
   if (typeof rule.required === 'function') {
     return rule.required(model)
@@ -126,6 +130,7 @@ function isRuleRequired(rule: WotFormRule, model?: Record<string, any>) {
   return !!rule.required
 }
 
+/** 获取规则的错误提示，未配置时用默认提示 */
 function getRuleMessage(rule: WotFormRule, model: Record<string, any>, fallback: string) {
   if (typeof rule.message === 'function') {
     return rule.message(model)
@@ -133,6 +138,7 @@ function getRuleMessage(rule: WotFormRule, model: Record<string, any>, fallback:
   return rule.message || fallback
 }
 
+/** 判断是否为规则数组 */
 function isFormRuleArray(rules: WotFormRule | readonly WotFormRule[]): rules is readonly WotFormRule[] {
   return Array.isArray(rules)
 }

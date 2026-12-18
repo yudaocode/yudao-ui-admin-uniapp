@@ -30,6 +30,7 @@ const activeTab = ref(0) // 当前分组：0 趋势 / 1 排行
 const cache = reactive<Record<string, any>>({}) // 数据缓存：key=`分组@时间区间`
 
 const times = computed(() => formatDateRange([filters.startTime, filters.endTime])) // 查询时间区间
+/** 获得数据缓存键 */
 function cacheKey(name: string | number) {
   return `${name}@${times.value}`
 }

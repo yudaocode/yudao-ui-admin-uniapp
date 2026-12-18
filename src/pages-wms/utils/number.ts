@@ -8,6 +8,7 @@ export const PRICE_PRECISION = 2 // 金额小数位
 export const WEIGHT_PRECISION = 3 // 重量小数位
 export const DIMENSION_PRECISION = 1 // 长宽高小数位
 
+/** 是否未填写：0 是有效值 */
 function isNullOrUndefined(value: unknown) {
   return value === null || value === undefined
 }

@@ -19,6 +19,7 @@ const toast = useToast()
 const list = ref<HrmEmployeeCertificateRespVO[]>([])
 const formRef = ref<InstanceType<typeof CertificateForm>>()
 
+/** 加载证书列表 */
 async function getList() {
   if (!props.employeeId) {
     list.value = []
@@ -27,10 +28,12 @@ async function getList() {
   list.value = await getEmployeeCertificateList(props.employeeId)
 }
 
+/** 新增或编辑证书 */
 function openForm(row?: HrmEmployeeCertificateRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
+/** 删除证书 */
 async function handleDelete(item: HrmEmployeeCertificateRespVO) {
   if (!item.id) {
     return

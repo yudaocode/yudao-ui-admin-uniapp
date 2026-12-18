@@ -70,6 +70,7 @@ async function handleLoginExpired(tokenStore: ReturnType<typeof useTokenStore>) 
   }, 2000)
 }
 
+/** 发起请求，处理响应解密、登录过期和无感刷新 token */
 export function http<T>(options: CustomRequestOptions) {
   // 1. 返回 Promise 对象
   return new Promise<T>((resolve, reject) => {

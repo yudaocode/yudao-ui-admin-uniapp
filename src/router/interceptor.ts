@@ -15,6 +15,7 @@ import { EXCLUDE_LOGIN_PATH_LIST, isNeedLoginMode, LOGIN_PAGE, LOGIN_PAGE_ENABLE
 export const FG_LOG_ENABLE = false
 
 let excludeListInited = false // 标记 EXCLUDE_LOGIN_PATH_LIST 是否已经根据 getAllPages('excludeLoginPath') 做过一次性补充（仅非开发环境）
+/** 判断路径是否在 EXCLUDE_LOGIN_PATH_LIST 或页面的 excludeLoginPath 配置中 */
 export function judgeIsExcludePath(path: string) {
   const isDev = import.meta.env.DEV
   if (!isDev) {
@@ -34,6 +35,7 @@ export function judgeIsExcludePath(path: string) {
   return EXCLUDE_LOGIN_PATH_LIST.includes(path) || (isDev && allExcludeLoginPages.some(page => page.path === path))
 }
 
+/** 放行路由，并同步 tabbar 高亮 */
 function allowRoute(path: string) {
   tabbarStore.setAutoCurIdx(path)
   return true

@@ -6,6 +6,7 @@ import { isPageTabbar } from '@/tabbar/store'
 
 export type PageInstance = Page.PageInstance<AnyObject, object> & { $page: Page.PageInstance<AnyObject, object> & { fullPath: string } }
 
+/** 获取当前页面实例（页面栈顶） */
 export function getLastPage() {
   // getCurrentPages() 至少有1个元素，所以不再额外判断
   // const lastPage = getCurrentPages().at(-1)
@@ -40,6 +41,7 @@ export function currRoute() {
   return parseUrlToObj(fullPath)
 }
 
+/** 解码多次编码的 URL，解码失败时返回原值 */
 export function ensureDecodeURIComponent(url?: string) {
   if (!url) {
     return ''
@@ -136,6 +138,7 @@ export function getAllPages(key?: string) {
   return result
 }
 
+/** 获取当前页面的导航栏标题 */
 export function getCurrentPageI18nKey() {
   const routeObj = currRoute()
   const currPage = (pages as PageMetaDatum[]).find(page => `/${page.path}` === routeObj.path)

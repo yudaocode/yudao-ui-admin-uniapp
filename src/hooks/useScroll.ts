@@ -16,6 +16,7 @@ interface UseScrollReturn<T> {
   loadMore: () => Promise<void>
 }
 
+/** 滚动分页加载列表 */
 export function useScroll<T>({
   fetchData,
   pageSize = 10,
