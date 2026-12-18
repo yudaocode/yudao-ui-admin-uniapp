@@ -33,7 +33,9 @@ function handleBack() {
 /** 加载短信日志详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getSmsLog(id)

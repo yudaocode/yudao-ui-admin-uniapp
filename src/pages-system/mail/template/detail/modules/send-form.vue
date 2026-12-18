@@ -81,13 +81,21 @@ function initSendForm() {
 async function handleSendSubmit() {
   // 校验表单
   const { valid } = await sendFormRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   const toMails = normalizeMailList(sendFormData.value.toMails)
-  if (!toMails || toMails.length === 0) return
+  if (!toMails || toMails.length === 0) {
+    return
+  }
   const ccMails = normalizeMailList(sendFormData.value.ccMails)
-  if (ccMails === null) return
+  if (ccMails === null) {
+    return
+  }
   const bccMails = normalizeMailList(sendFormData.value.bccMails)
-  if (bccMails === null) return
+  if (bccMails === null) {
+    return
+  }
   sendLoading.value = true
   try {
     // 提交请求

@@ -32,7 +32,9 @@ function handleBack() {
 
 /** 拼接收件、抄送、密送邮箱 */
 function formatReceiveInfo(data?: MailLogRespVO) {
-  if (!data) return ''
+  if (!data) {
+    return ''
+  }
   const lines: string[] = []
   if (data.toMails && data.toMails.length > 0) {
     lines.push(`收件：${data.toMails.join('、')}`)
@@ -48,7 +50,9 @@ function formatReceiveInfo(data?: MailLogRespVO) {
 
 /** 格式化邮件参数 */
 function formatTemplateParams(params: any) {
-  if (!params) return ''
+  if (!params) {
+    return ''
+  }
   try {
     return typeof params === 'string' ? params : JSON.stringify(params)
   } catch {
@@ -59,7 +63,9 @@ function formatTemplateParams(params: any) {
 /** 加载邮件日志详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMailLog(id)

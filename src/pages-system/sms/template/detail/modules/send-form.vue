@@ -62,7 +62,9 @@ function initSendForm() {
 async function handleSendSubmit() {
   // 校验表单
   const { valid } = await sendFormRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   sendLoading.value = true
   try {
     // 提交请求

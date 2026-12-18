@@ -30,7 +30,9 @@ const queryParams = ref<DeptListReqVO>({})
 const userList = ref<UserSimpleRespVO[]>([]) // 负责人名称映射
 const currentParentId = ref(0)
 const currentList = computed(() => {
-  if (currentParentId.value === 0) return list.value
+  if (currentParentId.value === 0) {
+    return list.value
+  }
   return findChildren(list.value, currentParentId.value)
 })
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()

@@ -20,7 +20,9 @@ const selectedIds = ref<number[]>([]) // 已选岗位编号
 const pickerRef = ref<SelectPickerInstance>()
 
 const selectedLabel = computed(() => {
-  if (selectedIds.value.length === 0) return ''
+  if (selectedIds.value.length === 0) {
+    return ''
+  }
   return selectedIds.value
     .map(id => postList.value.find(post => post.id === id)?.name)
     .filter(Boolean)

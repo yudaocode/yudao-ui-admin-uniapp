@@ -62,7 +62,9 @@ function handleBack() {
 /** 加载用户详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getUser(id)
@@ -77,7 +79,9 @@ async function getDetail() {
 /** 编辑用户 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-system/user/form/index?id=${id}`,
   })
@@ -86,7 +90,9 @@ function handleEdit() {
 /** 删除用户 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',
@@ -122,7 +128,9 @@ function handleMoreAction({ item }: { item: { value: string } }) {
 /** 更新用户状态 */
 async function handleUpdateStatus() {
   const id = parseId(props.id)
-  if (!id || !detailData.value) return
+  if (!id || !detailData.value) {
+    return
+  }
   const willEnable = detailData.value.status === CommonStatusEnum.DISABLE
   try {
     await dialog.confirm({

@@ -76,9 +76,13 @@ function handleTypeChange() {
 
 /** 加载菜单详情 */
 async function getDetail() {
-  if (props.id === undefined) return
+  if (props.id == null) {
+    return
+  }
   const id = parseId(props.id)
-  if (!id) return handleBack()
+  if (!id) {
+    return handleBack()
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -95,7 +99,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   // 校验路由地址
   if (formData.value.type !== SystemMenuTypeEnum.BUTTON) {
     const path = formData.value.path

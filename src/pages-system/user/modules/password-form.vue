@@ -44,10 +44,14 @@ function handleClose() {
 
 /** 重置用户密码 */
 async function handleConfirm() {
-  if (!props.userId) return
+  if (!props.userId) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   loading.value = true
   try {
     // 提交请求

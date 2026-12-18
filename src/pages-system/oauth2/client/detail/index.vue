@@ -39,7 +39,9 @@ function handleBack() {
 /** 加载 OAuth2 客户端详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getOAuth2Client(id)
@@ -54,7 +56,9 @@ async function getDetail() {
 /** 编辑 OAuth2 客户端 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-system/oauth2/client/form/index?id=${id}`,
   })
@@ -63,7 +67,9 @@ function handleEdit() {
 /** 删除 OAuth2 客户端 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

@@ -17,7 +17,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const tabTypes: string[] = ['client', 'token']
-const tabIndex = ref('0')
+const tabIndex = ref(hasAccessByCodes(['system:oauth2-client:query']) ? '0' : '1')
 const tabType = computed<string>(() => tabTypes[Number(tabIndex.value)])
 
 /** Tab 切换 */
@@ -41,16 +41,16 @@ function handleBack() {
     />
 
     <!-- Tab 切换 -->
-    <view v-if="hasAccessByCodes(['system:oauth2-client:query', 'system:oauth2-token:query'])" class="bg-white">
+    <view v-if="hasAccessByCodes(['system:oauth2-client:query', 'system:oauth2-token:page'])" class="bg-white">
       <wd-tabs v-model="tabIndex" shrink @change="handleTabChange">
         <wd-tab v-if="hasAccessByCodes(['system:oauth2-client:query'])" name="0" title="应用管理" />
-        <wd-tab v-if="hasAccessByCodes(['system:oauth2-token:query'])" name="1" title="令牌管理" />
+        <wd-tab v-if="hasAccessByCodes(['system:oauth2-token:page'])" name="1" title="令牌管理" />
       </wd-tabs>
     </view>
 
     <wd-empty v-else icon="content" tip="暂无访问权限" />
     <!-- 列表内容 -->
     <ClientList v-if="tabType === 'client' && hasAccessByCodes(['system:oauth2-client:query'])" class="min-h-0 flex-1" />
-    <TokenList v-if="tabType === 'token' && hasAccessByCodes(['system:oauth2-token:query'])" class="min-h-0 flex-1" />
+    <TokenList v-if="tabType === 'token' && hasAccessByCodes(['system:oauth2-token:page'])" class="min-h-0 flex-1" />
   </view>
 </template>

@@ -64,9 +64,13 @@ async function loadMenuOptions() {
 
 /** 加载租户套餐详情 */
 async function getDetail() {
-  if (props.id === undefined) return
+  if (props.id == null) {
+    return
+  }
   const id = parseId(props.id)
-  if (!id) return handleBack()
+  if (!id) {
+    return handleBack()
+  }
   formData.value.id = id
   formLoading.value = true
   try {
@@ -83,7 +87,9 @@ async function getDetail() {
 async function handleSubmit() {
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) return
+  if (!valid) {
+    return
+  }
   formLoading.value = true
   try {
     // 合并全选和半选的菜单节点，半选的父节点也要提交
@@ -111,9 +117,8 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  // 先加载菜单树，便于编辑时回显权限名称
-  await loadMenuOptions()
-  await getDetail()
+  // 菜单树与详情并行加载：编号先写入表单，菜单未返回或失败时也不会按新增提交
+  await Promise.all([loadMenuOptions(), getDetail()])
 })
 </script>
 

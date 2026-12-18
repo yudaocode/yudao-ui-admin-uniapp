@@ -33,7 +33,9 @@ function handleClose() {
 
 /** 分配用户角色 */
 async function handleConfirm() {
-  if (!props.userId) return
+  if (!props.userId) {
+    return
+  }
   loading.value = true
   try {
     // 提交请求
@@ -50,7 +52,9 @@ async function handleConfirm() {
 watch(
   () => props.modelValue,
   async (val) => {
-    if (!val || !props.userId) return
+    if (!val || !props.userId) {
+      return
+    }
     if (roleList.value.length === 0) {
       roleList.value = await getSimpleRoleList()
     }

@@ -60,7 +60,9 @@ function getAccountMail(accountId?: number) {
 /** 加载邮件模板详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMailTemplate(id)
@@ -75,7 +77,9 @@ async function getDetail() {
 /** 编辑邮件模板 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-system/mail/template/form/index?id=${id}`,
   })
@@ -84,7 +88,9 @@ function handleEdit() {
 /** 删除邮件模板 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

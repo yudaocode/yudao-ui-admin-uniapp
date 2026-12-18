@@ -43,7 +43,9 @@ const canSubmit = computed(() => loadSucceeded.value && menuOptions.value.length
 watch(
   () => props.modelValue,
   async (val) => {
-    if (!val || !props.role?.id) return
+    if (!val || !props.role?.id) {
+      return
+    }
     await loadData()
   },
 )
@@ -75,7 +77,9 @@ function handleClose() {
 
 /** 提交菜单权限 */
 async function handleConfirm() {
-  if (!props.role?.id || !canSubmit.value || !menuTreeRef.value) return
+  if (!props.role?.id || !canSubmit.value || !menuTreeRef.value) {
+    return
+  }
   loading.value = true
   try {
     // 提交请求

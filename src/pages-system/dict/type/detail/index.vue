@@ -41,7 +41,9 @@ function handleBack() {
 /** 加载字典类型详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getDictType(id)
@@ -56,7 +58,9 @@ async function getDetail() {
 /** 编辑字典类型 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-system/dict/type/form/index?id=${id}`,
   })
@@ -65,7 +69,9 @@ function handleEdit() {
 /** 删除字典类型 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

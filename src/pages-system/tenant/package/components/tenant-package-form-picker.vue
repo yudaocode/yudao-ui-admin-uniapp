@@ -30,7 +30,9 @@ let loadingPromise: Promise<void> | undefined // 加载中的套餐请求
 
 /** 加载租户套餐选项 */
 async function loadOptions() {
-  if (options.value.length > 0) return
+  if (options.value.length > 0) {
+    return
+  }
   if (!loadingPromise) {
     loadingPromise = getSimpleTenantPackageList()
       .then((data) => {

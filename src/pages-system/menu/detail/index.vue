@@ -53,7 +53,9 @@ function getParentMenuName(menuList: MenuSimpleRespVO[], parentId: number) {
   while (currentParentId && !visitedIds.has(currentParentId)) {
     visitedIds.add(currentParentId)
     const parent = menuMap.get(currentParentId)
-    if (!parent) break
+    if (!parent) {
+      break
+    }
     names.unshift(parent.name)
     currentParentId = parent.parentId
   }
@@ -63,7 +65,9 @@ function getParentMenuName(menuList: MenuSimpleRespVO[], parentId: number) {
 /** 加载菜单详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getMenu(id)
@@ -86,7 +90,9 @@ async function getDetail() {
 /** 编辑菜单 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-system/menu/form/index?id=${id}`,
   })
@@ -95,7 +101,9 @@ function handleEdit() {
 /** 删除菜单 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

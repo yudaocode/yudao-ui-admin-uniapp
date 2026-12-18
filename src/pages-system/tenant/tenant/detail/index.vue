@@ -46,7 +46,9 @@ async function loadPackageList() {
 
 /** 获取租户套餐名称 */
 function getPackageName(packageId?: number) {
-  if (packageId === 0) return '系统租户'
+  if (packageId === 0) {
+    return '系统租户'
+  }
   const pkg = packageList.value.find(item => item.id === packageId)
   return pkg?.name
 }
@@ -54,7 +56,9 @@ function getPackageName(packageId?: number) {
 /** 加载租户详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getTenant(id)
@@ -69,7 +73,9 @@ async function getDetail() {
 /** 编辑租户 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-system/tenant/tenant/form/index?id=${id}`,
   })
@@ -78,7 +84,9 @@ function handleEdit() {
 /** 删除租户 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

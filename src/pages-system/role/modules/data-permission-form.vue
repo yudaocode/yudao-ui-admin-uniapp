@@ -50,8 +50,12 @@ const treeProps = {
 const dataScopeOptions = computed(() => getIntDictOptions(DICT_TYPE.SYSTEM_DATA_SCOPE))
 const deptOptions = computed(() => handleTree(deptList.value))
 const canSubmit = computed(() => {
-  if (!props.role?.id || !dataLoaded.value) return false
-  if (formData.value.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM) return true
+  if (!props.role?.id || !dataLoaded.value) {
+    return false
+  }
+  if (formData.value.dataScope !== SystemDataScopeEnum.DEPT_CUSTOM) {
+    return true
+  }
   return deptLoaded.value && deptOptions.value.length > 0
 })
 
@@ -59,7 +63,9 @@ const canSubmit = computed(() => {
 watch(
   () => props.modelValue,
   async (val) => {
-    if (!val || !props.role?.id) return
+    if (!val || !props.role?.id) {
+      return
+    }
     await loadData()
   },
 )
@@ -100,9 +106,13 @@ function handleDataScopeConfirm({ value }: { value: number[] }) {
 
 /** 提交数据权限 */
 async function handleConfirm() {
-  if (!props.role?.id || !canSubmit.value) return
+  if (!props.role?.id || !canSubmit.value) {
+    return
+  }
   // 指定部门范围要从部门树取勾选结果，树未挂载时不提交
-  if (formData.value.dataScope === SystemDataScopeEnum.DEPT_CUSTOM && !deptTreeRef.value) return
+  if (formData.value.dataScope === SystemDataScopeEnum.DEPT_CUSTOM && !deptTreeRef.value) {
+    return
+  }
   loading.value = true
   try {
     // 提交请求

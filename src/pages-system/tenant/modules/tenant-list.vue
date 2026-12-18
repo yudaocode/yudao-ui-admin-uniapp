@@ -74,8 +74,8 @@ function handleDetail(id: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  await loadPackageList()
   uni.$on('system:tenant:reload', handleRefresh)
+  await loadPackageList()
 })
 
 /** 卸载 */

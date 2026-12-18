@@ -23,7 +23,9 @@ const areaList = ref<AreaNodeRespVO[]>([]) // 地区树
 const showIpQuery = ref(false)
 const currentParentId = ref(0)
 const currentList = computed(() => {
-  if (currentParentId.value === 0) return areaList.value
+  if (currentParentId.value === 0) {
+    return areaList.value
+  }
   return findChildren(areaList.value, currentParentId.value)
 }) // 当前层级的地区列表
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
@@ -47,7 +49,9 @@ async function handleRefresh() {
 
 /** 进入下级地区层级 */
 function handleEnterChildren(item: AreaNodeRespVO) {
-  if (!item.children || item.children.length === 0) return
+  if (!item.children || item.children.length === 0) {
+    return
+  }
   breadcrumbRef.value?.enter({ id: item.id, name: item.name })
 }
 

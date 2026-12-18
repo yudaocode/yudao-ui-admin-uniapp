@@ -39,7 +39,9 @@ function handleBack() {
 /** 加载租户套餐详情 */
 async function getDetail() {
   const id = parseId(props.id)
-  if (!id || deleting.value) return
+  if (!id || deleting.value) {
+    return
+  }
   try {
     toast.loading('加载中...')
     detailData.value = await getTenantPackage(id)
@@ -54,7 +56,9 @@ async function getDetail() {
 /** 编辑租户套餐 */
 function handleEdit() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   uni.navigateTo({
     url: `/pages-system/tenant/package/form/index?id=${id}`,
   })
@@ -63,7 +67,9 @@ function handleEdit() {
 /** 删除租户套餐 */
 async function handleDelete() {
   const id = parseId(props.id)
-  if (!id) return
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

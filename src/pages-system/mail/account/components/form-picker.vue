@@ -31,7 +31,9 @@ const options = ref<MailAccountSimpleRespVO[]>([])
 
 /** 加载邮箱账号选项 */
 async function loadOptions() {
-  if (options.value.length > 0) return
+  if (options.value.length > 0) {
+    return
+  }
   options.value = await getSimpleMailAccountList()
 }
 
