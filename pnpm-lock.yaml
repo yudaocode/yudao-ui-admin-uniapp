@@ -9,6 +9,9 @@ overrides:
   unconfig: 7.3.2
 
 patchedDependencies:
+  '@dcloudio/uni-h5@3.0.0-4070620250821001':
+    hash: 2b7046555d78b215c19da83f522b6b6fca93c1afa9ca771da60b339a64adcb92
+    path: patches/@dcloudio__uni-h5@3.0.0-4070620250821001.patch
   '@wot-ui/ui@2.5.1':
     hash: 24d27421a02c89014b6ebd2dae753bd77a7e7a7c53d6c56fa91387f2106c4bec
     path: patches/@wot-ui__ui@2.5.1.patch
@@ -31,7 +34,7 @@ importers:
         version: 3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
       '@dcloudio/uni-h5':
         specifier: 3.0.0-4070620250821001
-        version: 3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
+        version: 3.0.0-4070620250821001(patch_hash=2b7046555d78b215c19da83f522b6b6fca93c1afa9ca771da60b339a64adcb92)(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
       '@dcloudio/uni-mp-alipay':
         specifier: 3.0.0-4070620250821001
         version: 3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
@@ -11536,7 +11539,7 @@ snapshots:
   '@dcloudio/uni-components@3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       '@dcloudio/uni-cloud': 3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
-      '@dcloudio/uni-h5': 3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
+      '@dcloudio/uni-h5': 3.0.0-4070620250821001(patch_hash=2b7046555d78b215c19da83f522b6b6fca93c1afa9ca771da60b339a64adcb92)(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
       '@dcloudio/uni-i18n': 3.0.0-4070620250821001
     transitivePeerDependencies:
       - '@nuxt/kit'
@@ -11589,7 +11592,7 @@ snapshots:
     transitivePeerDependencies:
       - vue
 
-  '@dcloudio/uni-h5@3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))':
+  '@dcloudio/uni-h5@3.0.0-4070620250821001(patch_hash=2b7046555d78b215c19da83f522b6b6fca93c1afa9ca771da60b339a64adcb92)(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))':
     dependencies:
       '@dcloudio/uni-h5-vite': 3.0.0-4070620250821001(postcss@8.5.6)(rollup@4.50.0)(vue@3.4.21(typescript@5.8.3))
       '@dcloudio/uni-h5-vue': 3.0.0-4070620250821001(vue@3.4.21(typescript@5.8.3))
