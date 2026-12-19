@@ -6,7 +6,7 @@ import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-
 import { onUnload } from '@dcloudio/uni-app'
 
 import { getVoucherTemplateList } from '@/api/fms/config/voucher-template'
-import { getVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
+import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { useFmsStore } from '@/store/fms'
@@ -41,7 +41,6 @@ const canManageCategory = computed(() =>
     'fms:config:voucher-template-category:delete',
   ]),
 ) // 账套可写且有分类维护权限时才允许管理分类
-const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template:create'])) // 当前账套可写且有新增权限时才允许新增模板
 
 /** 返回上一页 */
 function handleBack() {
@@ -61,7 +60,7 @@ async function handleRefresh() {
   try {
     ;[templates.value, categories.value] = await Promise.all([
       getVoucherTemplateList(accountSetId),
-      getVoucherTemplateCategoryList(accountSetId),
+      getSimpleVoucherTemplateCategoryList(accountSetId),
     ])
     currentCategory.value
       = categories.value.find(item => item.id === currentCategory.value?.id) || categories.value[0]
@@ -83,11 +82,6 @@ function handleCategoryChange(item: FmsVoucherTemplateCategoryRespVO) {
 /** 打开分类管理弹窗 */
 function openCategoryManage() {
   categoryManageRef.value?.open()
-}
-
-/** 新增凭证模板 */
-function handleForm() {
-  uni.navigateTo({ url: '/pages-fms/config/voucher-template/form/index' })
 }
 
 /** 查看凭证模板详情 */
@@ -174,15 +168,6 @@ onUnload(() => {
           />
         </view>
       </view>
-
-      <!-- 新增按钮 -->
-      <wd-fab
-        v-if="canCreate"
-        position="right-bottom"
-        type="primary"
-        :expandable="false"
-        @click="handleForm"
-      />
     </template>
 
     <!-- 分类管理弹窗 -->

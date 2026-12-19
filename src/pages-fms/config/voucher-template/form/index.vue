@@ -1,4 +1,4 @@
-<!-- 凭证模板新增和编辑表单 -->
+<!-- 凭证模板编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
@@ -13,12 +13,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
-import {
-  createVoucherTemplate,
-  getVoucherTemplateList,
-  updateVoucherTemplate,
-} from '@/api/fms/config/voucher-template'
+import { getVoucherTemplateList, updateVoucherTemplate } from '@/api/fms/config/voucher-template'
 import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
+import { useAccess } from '@/hooks/useAccess'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
@@ -50,8 +47,9 @@ definePage({
 })
 
 const toast = useToast()
+const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const title = computed(() => `${props.id ? '编辑' : '新增'}凭证模板`)
+const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template:update'])) // 仅账套可写且有权限时可编辑
 const formLoading = ref(false)
 const formData = ref<FmsVoucherTemplateFormData>({
   id: undefined,
@@ -77,9 +75,6 @@ function handleBack() {
 
 /** 加载凭证模板详情（凭证模板无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (props.id == null) {
-    return
-  }
   const id = parseId(props.id)
   if (!id) {
     return handleBack()
@@ -91,14 +86,15 @@ async function getDetail() {
   try {
     const list = await getVoucherTemplateList(accountSetId)
     const template = list.find(item => item.id === id)
-    if (template) {
-      formData.value = {
-        id: template.id,
-        accountSetId: template.accountSetId,
-        categoryId: template.categoryId,
-        name: template.name,
-        entries: template.entries.map(entry => ({ ...entry, auxiliaries: entry.auxiliaries || [] })),
-      }
+    if (!template) {
+      return handleBack()
+    }
+    formData.value = {
+      id: template.id,
+      accountSetId: template.accountSetId,
+      categoryId: template.categoryId,
+      name: template.name,
+      entries: template.entries.map(entry => ({ ...entry, auxiliaries: entry.auxiliaries || [] })),
     }
   } catch (error) {
     handleBack()
@@ -116,7 +112,7 @@ async function handleSubmit() {
     return
   }
   const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !formData.value.categoryId) {
+  if (!accountSetId || !formData.value.id || !formData.value.categoryId) {
     return
   }
 
@@ -139,13 +135,8 @@ async function handleSubmit() {
           .map(item => ({ type: item.type, typeId: item.typeId, itemId: item.itemId!, name: item.name })),
       })),
     }
-    if (props.id) {
-      await updateVoucherTemplate(data)
-      toast.success('修改成功')
-    } else {
-      await createVoucherTemplate(data)
-      toast.success('新增成功')
-    }
+    await updateVoucherTemplate(data)
+    toast.success('修改成功')
     uni.$emit('fms:config:voucher-template:reload')
     delay(handleBack)
   } finally {
@@ -156,6 +147,10 @@ async function handleSubmit() {
 /** 初始化 */
 onMounted(async () => {
   await fmsStore.loadAccountSetList()
+  // 只读账套或无修改权限时，直达链接也不进入编辑
+  if (!canEdit.value) {
+    return handleBack()
+  }
   const accountSetId = fmsStore.accountSet?.id
   formData.value.accountSetId = accountSetId || 0
   if (accountSetId) {
@@ -166,13 +161,6 @@ onMounted(async () => {
     ])
   }
   await getDetail()
-  // 新增时预置两条空白分录，后端要求模板至少两条分录
-  if (!props.id && formData.value.entries.length === 0) {
-    formData.value.entries = [
-      { digest: '', subjectId: 0, auxiliaries: [] },
-      { digest: '', subjectId: 0, auxiliaries: [] },
-    ]
-  }
 })
 </script>
 
@@ -180,7 +168,7 @@ onMounted(async () => {
   <view class="yd-page-container">
     <!-- 导航栏 -->
     <wd-navbar
-      :title="title"
+      title="编辑凭证模板"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />

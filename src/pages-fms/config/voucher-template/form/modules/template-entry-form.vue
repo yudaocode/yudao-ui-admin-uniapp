@@ -7,6 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import AuxiliaryPicker from '@/pages-fms/config/auxiliary/components/auxiliary-picker.vue'
 import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
 import { FMS_SUBJECT_STATUS } from '@/utils/constants'
+import { roundDecimal, sumNumberValue, toOptionalNumber } from '@/utils/number'
 
 /** 凭证模板分录编辑状态 */
 interface EntryFormItem {
@@ -92,27 +93,49 @@ function handleSubjectConfirm(entry: EntryFormItem, subject?: FmsSubjectRespVO) 
   })
 }
 
-/** 处理借贷金额互斥 */
+/** 拦截金额变更：Wot 会把单独的负号按最小值提交，改为清空本侧 */
+function beforeAmountChange(entry: EntryFormItem, field: 'debitAmount' | 'creditAmount', value: number | string) {
+  if (value !== Number.MIN_SAFE_INTEGER) {
+    return true
+  }
+  // 原本为空时绑定值不变，输入框会残留负号，先置 0 再清空让输入框同步显示
+  entry[field] = 0
+  clearMismatchedQuantity(entry)
+  nextTick(() => entry[field] = undefined)
+  return false
+}
+
+/** 处理借贷金额互斥：本侧提交非 0 金额时才清空对侧 */
 function handleAmountChange(entry: EntryFormItem, direction: 'debit' | 'credit') {
-  if (direction === 'debit' && entry.debitAmount != null) {
+  if (direction === 'debit' && entry.debitAmount) {
     entry.creditAmount = undefined
-  } else if (direction === 'credit' && entry.creditAmount != null) {
+  } else if (direction === 'credit' && entry.creditAmount) {
     entry.debitAmount = undefined
   }
   clearMismatchedQuantity(entry)
 }
 
-/** 数量乘单价与分录金额不一致时清空数量单价，移动端没有数量录入，无法自行修正 */
+/** 数量单价与分录金额不符时清空数量单价，移动端没有数量录入，无法自行修正 */
 function clearMismatchedQuantity(entry: EntryFormItem) {
-  if (!entry.quantity && !entry.unitPrice) {
-    return
+  if (!isQuantityValid(entry)) {
+    entry.quantity = undefined
+    entry.unitPrice = undefined
+  }
+}
+
+/** 校验分录数量单价：未启用数量核算的科目不能填写；填写时两者都要大于 0，且乘积按分向下截断后等于分录金额 */
+function isQuantityValid(entry: EntryFormItem) {
+  const quantity = Number(entry.quantity || 0)
+  const unitPrice = Number(entry.unitPrice || 0)
+  if (getSubject(entry.subjectId)?.quantityAccounting === false) {
+    return quantity <= 0 && unitPrice <= 0
+  }
+  if (quantity === 0 && unitPrice === 0) {
+    return true
   }
   const amount = Math.abs(Number(entry.debitAmount || entry.creditAmount || 0))
-  if (entry.quantity && entry.unitPrice && Math.floor(entry.quantity * entry.unitPrice * 100) / 100 === amount) {
-    return
-  }
-  entry.quantity = undefined
-  entry.unitPrice = undefined
+  // 先消除浮点误差再截断，避免 1 × 1.15 截成 1.14
+  return quantity > 0 && unitPrice > 0 && Math.floor(roundDecimal(quantity * unitPrice * 100, 8)) / 100 === amount
 }
 
 /** 打开辅助核算选择器 */
@@ -138,7 +161,7 @@ function handleAuxiliaryConfirm({ typeId, item }: { typeId: number, item: { id?:
   currentAuxiliary.value = undefined
 }
 
-/** 校验分录：至少两条，摘要和末级科目必填，借贷金额不能同时填写 */
+/** 校验分录：至少两条，摘要和末级科目必填，借贷金额不能同时填写，数量单价与金额相符，填写金额时借贷平衡 */
 function validate() {
   if (items.value.length < 2) {
     toast.warning('凭证模板至少需要两条分录')
@@ -162,10 +185,20 @@ function validate() {
       toast.warning('同一条分录不能同时填写借方和贷方金额')
       return false
     }
+    if (!isQuantityValid(entry)) {
+      toast.warning(`会计科目“${subject.name}”的数量单价与金额不符，请重新填写金额`)
+      return false
+    }
     if (getSubjectAuxiliaryTypeIds(entry).some(typeId => !getEntryAuxiliary(entry, typeId)?.itemId)) {
       toast.warning(`请完整选择“${subject.name}”的辅助核算项目`)
       return false
     }
+  }
+  const debitTotal = roundDecimal(sumNumberValue(items.value, entry => entry.debitAmount), 2)
+  const creditTotal = roundDecimal(sumNumberValue(items.value, entry => entry.creditAmount), 2)
+  if (debitTotal !== creditTotal) {
+    toast.warning('凭证模板借贷金额不平衡')
+    return false
   }
   return true
 }
@@ -243,9 +276,13 @@ defineExpose({ validate })
       <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="text-26rpx text-[#666]">借方金额</text>
         <wd-input-number
-          v-model="entry.debitAmount"
+          :model-value="entry.debitAmount ?? ''"
           allow-null
+          :min="Number.MIN_SAFE_INTEGER"
           :precision="2"
+          :immediate-change="false"
+          :before-change="value => beforeAmountChange(entry, 'debitAmount', value)"
+          @update:model-value="value => entry.debitAmount = toOptionalNumber(value)"
           @change="handleAmountChange(entry, 'debit')"
         />
       </view>
@@ -254,9 +291,13 @@ defineExpose({ validate })
       <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="text-26rpx text-[#666]">贷方金额</text>
         <wd-input-number
-          v-model="entry.creditAmount"
+          :model-value="entry.creditAmount ?? ''"
           allow-null
+          :min="Number.MIN_SAFE_INTEGER"
           :precision="2"
+          :immediate-change="false"
+          :before-change="value => beforeAmountChange(entry, 'creditAmount', value)"
+          @update:model-value="value => entry.creditAmount = toOptionalNumber(value)"
           @change="handleAmountChange(entry, 'credit')"
         />
       </view>

@@ -8,6 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getSimpleDigestList } from '@/api/fms/config/digest'
 import SubjectFormPicker from '@/pages-fms/config/subject/components/subject-form-picker.vue'
 import { FMS_SUBJECT_STATUS } from '@/utils/constants'
+import { roundDecimal, toOptionalNumber } from '@/utils/number'
 
 import AuxiliaryPicker from '../../../config/auxiliary/components/auxiliary-picker.vue'
 
@@ -105,11 +106,23 @@ function handleSubjectConfirm(entry: EntryFormItem, subject?: FmsSubjectRespVO) 
   })
 }
 
-/** 处理借贷金额互斥 */
+/** 拦截金额变更：Wot 会把单独的负号按最小值提交，改为清空本侧 */
+function beforeAmountChange(entry: EntryFormItem, field: 'debitAmount' | 'creditAmount', value: number | string) {
+  if (value !== Number.MIN_SAFE_INTEGER) {
+    return true
+  }
+  // 原本为空时绑定值不变，输入框会残留负号，先置 0 再清空让输入框同步显示
+  entry[field] = 0
+  clearMismatchedQuantity(entry)
+  nextTick(() => entry[field] = undefined)
+  return false
+}
+
+/** 处理借贷金额互斥：本侧提交非 0 金额时才清空对侧 */
 function handleAmountChange(entry: EntryFormItem, direction: 'debit' | 'credit') {
-  if (direction === 'debit' && entry.debitAmount != null) {
+  if (direction === 'debit' && entry.debitAmount) {
     entry.creditAmount = undefined
-  } else if (direction === 'credit' && entry.creditAmount != null) {
+  } else if (direction === 'credit' && entry.creditAmount) {
     entry.debitAmount = undefined
   }
   clearMismatchedQuantity(entry)
@@ -121,7 +134,8 @@ function clearMismatchedQuantity(entry: EntryFormItem) {
     return
   }
   const amount = Math.abs(Number(entry.debitAmount || entry.creditAmount || 0))
-  if (entry.quantity && entry.unitPrice && Math.floor(entry.quantity * entry.unitPrice * 100) / 100 === amount) {
+  // 先消除浮点误差再截断，避免 1 × 1.15 截成 1.14
+  if (entry.quantity && entry.unitPrice && Math.floor(roundDecimal(entry.quantity * entry.unitPrice * 100, 8)) / 100 === amount) {
     return
   }
   entry.quantity = undefined
@@ -308,10 +322,14 @@ defineExpose({ validate })
       <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="text-26rpx text-[#666]">借方金额</text>
         <wd-input-number
-          v-model="entry.debitAmount"
+          :model-value="entry.debitAmount ?? ''"
           allow-null
+          :min="Number.MIN_SAFE_INTEGER"
           :precision="2"
           :disabled="disabled"
+          :immediate-change="false"
+          :before-change="value => beforeAmountChange(entry, 'debitAmount', value)"
+          @update:model-value="value => entry.debitAmount = toOptionalNumber(value)"
           @change="handleAmountChange(entry, 'debit')"
         />
       </view>
@@ -320,10 +338,14 @@ defineExpose({ validate })
       <view class="mt-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="text-26rpx text-[#666]">贷方金额</text>
         <wd-input-number
-          v-model="entry.creditAmount"
+          :model-value="entry.creditAmount ?? ''"
           allow-null
+          :min="Number.MIN_SAFE_INTEGER"
           :precision="2"
           :disabled="disabled"
+          :immediate-change="false"
+          :before-change="value => beforeAmountChange(entry, 'creditAmount', value)"
+          @update:model-value="value => entry.creditAmount = toOptionalNumber(value)"
           @change="handleAmountChange(entry, 'credit')"
         />
       </view>
