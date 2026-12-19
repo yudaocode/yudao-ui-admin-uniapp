@@ -62,8 +62,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
-    <scroll-view scroll-y class="max-h-80vh px-32rpx pb-32rpx pt-24rpx">
+  <wd-popup v-model="visible" position="bottom" :z-index="11" root-portal closable safe-area-inset-bottom @close="visible = false">
+    <scroll-view scroll-y class="box-border max-h-80vh w-full px-32rpx pb-32rpx pt-24rpx">
       <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
         {{ title }}
       </view>
@@ -80,13 +80,13 @@ defineExpose({ open })
               <wd-input :model-value="formatDate(formData.startTime)" readonly align-right placeholder="请选择" />
             </view>
           </wd-form-item>
-          <wd-datetime-picker v-model:visible="startVisible" :model-value="formData.startTime ?? ''" type="date" title="开始日期" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
+          <wd-datetime-picker v-model:visible="startVisible" root-portal :model-value="formData.startTime ?? ''" type="date" title="开始日期" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
           <wd-form-item title="结束日期" title-width="200rpx" prop="endTime" center>
             <view class="w-full" @click="endVisible = true">
               <wd-input :model-value="formatDate(formData.endTime)" readonly align-right placeholder="请选择" />
             </view>
           </wd-form-item>
-          <wd-datetime-picker v-model:visible="endVisible" :model-value="formData.endTime ?? ''" type="date" title="结束日期" @update:model-value="formData.endTime = $event === '' ? undefined : $event" />
+          <wd-datetime-picker v-model:visible="endVisible" root-portal :model-value="formData.endTime ?? ''" type="date" title="结束日期" @update:model-value="formData.endTime = $event === '' ? undefined : $event" />
           <wd-form-item title="培训时长" title-width="200rpx" prop="duration">
             <wd-input v-model="formData.duration" clearable placeholder="请输入培训时长" :maxlength="64" />
           </wd-form-item>

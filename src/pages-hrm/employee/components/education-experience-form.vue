@@ -83,8 +83,8 @@ defineExpose({ open })
 </script>
 
 <template>
-  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
-    <scroll-view scroll-y class="max-h-80vh px-32rpx pb-32rpx pt-24rpx">
+  <wd-popup v-model="visible" position="bottom" :z-index="11" root-portal closable safe-area-inset-bottom @close="visible = false">
+    <scroll-view scroll-y class="box-border max-h-80vh w-full px-32rpx pb-32rpx pt-24rpx">
       <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
         {{ title }}
       </view>
@@ -116,6 +116,7 @@ defineExpose({ open })
           </wd-form-item>
           <wd-datetime-picker
             v-model:visible="admissionVisible"
+            root-portal
             :model-value="formData.admissionTime ?? ''"
             type="date"
             title="入学日期"
@@ -133,6 +134,7 @@ defineExpose({ open })
           </wd-form-item>
           <wd-datetime-picker
             v-model:visible="graduationVisible"
+            root-portal
             :model-value="formData.graduationTime ?? ''"
             type="date"
             title="毕业日期"
