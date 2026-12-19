@@ -36,7 +36,6 @@ const formData = ref<ErpAccountSaveReqVO>({
 const formRef = ref<FormInstance>()
 const formSchema = createFormSchema({
   name: [{ required: true, message: '账户名称不能为空' }],
-  no: [{ required: true, message: '账户编码不能为空' }],
   status: [{ required: true, message: '账户状态不能为空' }],
   sort: [{ required: true, message: '排序不能为空' }],
 })
