@@ -121,7 +121,7 @@ onUnmounted(() => {
 
     <!-- 新增按钮（工作台为 tabbar 页，底部留出 tabbar 高度避免遮挡） -->
     <wd-fab
-      v-if="hasAccessByCodes(['bpm:process-instance:create'])"
+      v-if="hasAccessByCodes(['bpm:process-instance:query'])"
       position="right-bottom"
       type="primary"
       :gap="{ bottom: 100 }"

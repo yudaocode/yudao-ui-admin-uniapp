@@ -115,7 +115,7 @@ async function handleSubmit() {
     return
   }
   // 校验产品清单
-  const productError = productLinesRef.value?.validate({ requireAtLeastOne: true })
+  const productError = productLinesRef.value?.validate()
   if (productError) {
     toast.show(productError)
     return

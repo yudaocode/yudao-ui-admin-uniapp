@@ -1,6 +1,6 @@
 <!-- AI 会话工作空间：会话在沙箱里的工作目录，按目录逐级浏览，支持上传、打开、打包下载、删除、清空 -->
 <script lang="ts" setup>
-import type { AiSessionWorkspaceFile, AiSessionWorkspaceRespVO } from '@/api/ai/session/workspace'
+import type { AiSessionWorkspaceFileRespVO, AiSessionWorkspaceRespVO } from '@/api/ai/session/workspace'
 
 import { computed, reactive, ref, watch } from 'vue'
 
@@ -52,7 +52,7 @@ const uploadProgress = reactive({ done: 0, total: 0 }) // 上传进度
 const downloading = ref(false) // 打包下载中
 const zipFile = ref<ZipFile>() // 微信小程序：已打包待转发的 ZIP
 const actionVisible = ref(false) // 单项操作菜单
-const actionFile = ref<AiSessionWorkspaceFile>() // 单项操作的文件、目录
+const actionFile = ref<AiSessionWorkspaceFileRespVO>() // 单项操作的文件、目录
 
 const files = computed(() => workspace.value?.files || []) // 文件与目录
 const fileCount = computed(() => files.value.filter(item => !item.directory).length) // 文件数，不含目录
@@ -108,7 +108,7 @@ function getParentPath(path: string) {
 }
 
 /** 展示名称：根目录下挂的截断项展示完整路径 */
-function getEntryName(file: AiSessionWorkspaceFile) {
+function getEntryName(file: AiSessionWorkspaceFileRespVO) {
   const parent = getParentPath(file.path)
   return parent === currentDirectory.value ? file.path.slice(parent ? parent.length + 1 : 0) : file.path
 }
@@ -158,7 +158,7 @@ watch(visible, (value) => {
 })
 
 /** 点击条目：多选时切换勾选；目录进入，文件打开 */
-function handleEntryClick(file: AiSessionWorkspaceFile) {
+function handleEntryClick(file: AiSessionWorkspaceFileRespVO) {
   if (selecting.value) {
     toggleChecked(file.path)
     return
@@ -184,7 +184,7 @@ function toggleSelecting() {
 }
 
 /** 打开单项操作菜单 */
-function openAction(file: AiSessionWorkspaceFile) {
+function openAction(file: AiSessionWorkspaceFileRespVO) {
   actionFile.value = file
   actionVisible.value = true
 }
@@ -263,7 +263,7 @@ async function upload(items: UploadItem[]) {
 // ==================== 打开、下载、删除 ====================
 
 /** 打开文件：H5 下载到本地，小程序下载后用系统能力预览 */
-async function handleOpen(file: AiSessionWorkspaceFile) {
+async function handleOpen(file: AiSessionWorkspaceFileRespVO) {
   if (!props.sessionId) {
     return
   }

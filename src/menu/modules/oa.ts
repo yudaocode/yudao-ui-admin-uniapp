@@ -15,6 +15,7 @@ const menu: MenuModule = {
           icon: 'dashboard',
           iconColor: '#1677ff',
           url: '/pages-oa/home/index',
+          permission: 'oa:home:query',
         },
       ],
     },

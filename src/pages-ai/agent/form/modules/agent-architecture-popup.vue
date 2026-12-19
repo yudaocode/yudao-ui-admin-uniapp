@@ -9,7 +9,7 @@ import { getSimpleKnowledgeList } from '@/api/ai/knowledge/knowledge'
 import { getSimpleMcpList } from '@/api/ai/mcp'
 import { getSimpleModelList } from '@/api/ai/model/model'
 import { getSimpleSensitiveWordConfigList } from '@/api/ai/safety'
-import { getUsableSimpleSandboxConfigList } from '@/api/ai/sandbox'
+import { getUsableSandboxConfigSimpleList } from '@/api/ai/sandbox'
 import { getSimpleSkillList } from '@/api/ai/skill'
 import { getSimpleToolList } from '@/api/ai/tool'
 import { getSimpleWorkflowList } from '@/api/ai/workflow'
@@ -80,7 +80,7 @@ async function loadNames() {
       knowledge: () => getSimpleKnowledgeList(),
       skill: () => getSimpleSkillList(),
       agent: () => getSimpleAgentList(),
-      sandbox: () => getUsableSimpleSandboxConfigList(),
+      sandbox: () => getUsableSandboxConfigSimpleList(),
       hook: () => getSimpleHookList(),
       sensitive: () => getSimpleSensitiveWordConfigList(),
     }

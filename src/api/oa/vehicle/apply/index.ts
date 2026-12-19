@@ -65,12 +65,12 @@ export function getAvailableVehiclePage(params: Record<string, any>) {
 }
 
 /** 创建用车申请草稿 */
-export function createVehicleApply(data: Partial<OaVehicleApplySaveReqVO>) {
+export function createVehicleApply(data: OaVehicleApplySaveReqVO) {
   return http.post<number>('/oa/vehicle-apply/create', data)
 }
 
 /** 更新用车申请草稿 */
-export function updateVehicleApply(data: Partial<OaVehicleApplySaveReqVO>) {
+export function updateVehicleApply(data: OaVehicleApplySaveReqVO) {
   return http.put<boolean>('/oa/vehicle-apply/update', data)
 }
 

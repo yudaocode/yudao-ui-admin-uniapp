@@ -566,7 +566,7 @@ async function submitContinuation(
       role: AiSessionMessageRoleEnum.ASSISTANT,
       parts: [],
       status: AiSessionMessageStatusEnum.GENERATING,
-      createTime: Date.now(),
+      createTime: new Date(),
     }))
     await nextTick()
     // 取回列表中的响应式对象，保证视图更新
@@ -752,6 +752,7 @@ async function sendMessage(override?: { content: string, attachments?: string[] 
     attachmentUrls.value = []
   }
   const now = Date.now()
+  const createTime = new Date(now)
   const userMessage = reactive<AiSessionMessageItem>({
     id: -now,
     sessionId,
@@ -759,7 +760,7 @@ async function sendMessage(override?: { content: string, attachments?: string[] 
     parts: [{ id: 'p1', type: AiSessionMessagePartTypeEnum.TEXT, text: content }],
     status: AiSessionMessageStatusEnum.SUCCESS,
     attachments: attachments?.map(url => ({ name: getFileNameFromUrl(url), url })),
-    createTime: now,
+    createTime,
   })
   const assistantMessage = reactive<AiSessionMessageItem>({
     id: -now - 1,
@@ -767,7 +768,7 @@ async function sendMessage(override?: { content: string, attachments?: string[] 
     role: AiSessionMessageRoleEnum.ASSISTANT,
     parts: [],
     status: AiSessionMessageStatusEnum.GENERATING,
-    createTime: now,
+    createTime,
   })
   // 按时间正序传入，z-paging 会插入到列表最前（底部）并滚动到底部
   pagingRef.value?.addChatRecordData([userMessage, assistantMessage])
@@ -1340,7 +1341,7 @@ function adoptStream(connection: SessionConnection, sessionId: number, messageId
       role: AiSessionMessageRoleEnum.ASSISTANT,
       parts: [],
       status: AiSessionMessageStatusEnum.GENERATING,
-      createTime: Date.now(),
+      createTime: new Date(),
     })
     pagingRef.value?.addChatRecordData(assistantMessage)
   }

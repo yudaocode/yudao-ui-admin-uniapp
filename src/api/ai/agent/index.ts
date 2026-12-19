@@ -5,7 +5,7 @@ import { http } from '@/http/http'
 export interface AiAgentPageReqVO extends PageParam {
   name?: string // 名称，模糊匹配
   status?: number // 状态，参见 CommonStatusEnum 枚举
-  category?: number // 分类，参见 ai1_agent_category 字典
+  category?: number // 分类，参见 ai_agent_category 字典
   publicStatus?: boolean // 是否公开
   userId?: number // 创建者用户编号；【我的】接口由后端填充，不传
 }
@@ -34,7 +34,7 @@ export interface AiAgentSaveReqVO {
   name: string // 名称
   description?: string // 描述
   avatar?: string // 头像
-  category: number // 分类，参见 ai1_agent_category 字典
+  category: number // 分类，参见 ai_agent_category 字典
   sort?: number // 排序
   providerId: number // 模型供应商编号
   modelId: number // 对话模型编号
@@ -82,7 +82,7 @@ export interface AiAgentRespVO {
   description?: string // 描述
   avatar?: string // 头像
   userId?: number // 创建者用户编号，为空表示管理后台创建
-  category?: number // 分类，参见 ai1_agent_category 字典
+  category?: number // 分类，参见 ai_agent_category 字典
   sort?: number // 排序
   publicStatus?: boolean // 是否公开
   providerId: number // 模型供应商编号

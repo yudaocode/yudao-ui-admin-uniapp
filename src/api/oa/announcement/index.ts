@@ -57,12 +57,12 @@ export function getAnnouncement(id: number) {
 }
 
 /** 创建公告 */
-export function createAnnouncement(data: Partial<OaAnnouncementSaveReqVO>) {
+export function createAnnouncement(data: OaAnnouncementSaveReqVO) {
   return http.post<number>('/oa/announcement/create', data)
 }
 
 /** 更新公告 */
-export function updateAnnouncement(data: Partial<OaAnnouncementSaveReqVO>) {
+export function updateAnnouncement(data: OaAnnouncementSaveReqVO) {
   return http.put<boolean>('/oa/announcement/update', data)
 }
 

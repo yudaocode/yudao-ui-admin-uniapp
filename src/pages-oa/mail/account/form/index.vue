@@ -81,12 +81,13 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
+  const data = formData.value as OaMailAccountSaveReqVO
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMailAccount(formData.value)
+      await updateMailAccount(data)
     } else {
-      await createMailAccount(formData.value)
+      await createMailAccount(data)
     }
     toast.success('保存成功')
     navigateBackPlus('/pages-oa/mail/account/index')

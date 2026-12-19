@@ -9,7 +9,6 @@ import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
 import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
 import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
 import type { MesProCardRespVO } from '@/api/mes/pro/card'
-import type { MesProTaskRespVO } from '@/api/mes/pro/task'
 import type { MesWmBarcodeSaveReqVO } from '@/api/mes/wm/barcode'
 import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
 import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/material-stock'
@@ -25,7 +24,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getDictLabel } from '@/hooks/useDict'
 import MachineryPicker from '@/pages-mes/dv/machinery/components/machinery-picker.vue'
 import ClientPicker from '@/pages-mes/md/client/components/client-picker.vue'
 import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
@@ -36,7 +35,6 @@ import WorkshopPicker from '@/pages-mes/md/workstation/workshop/components/works
 import CardPicker from '@/pages-mes/pro/card/components/card-picker.vue'
 import ToolPicker from '@/pages-mes/tm/tool/components/tool-picker.vue'
 import BatchPicker from '@/pages-mes/wm/batch/components/batch-picker.vue'
-import TaskPicker from '@/pages-mes/pro/task/components/task-picker.vue'
 import MaterialStockPicker from '@/pages-mes/wm/materialstock/components/material-stock-picker.vue'
 import PackagePicker from '@/pages-mes/wm/packages/components/package-picker.vue'
 import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
@@ -86,11 +84,9 @@ const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
 const batchPickerRef = ref<InstanceType<typeof BatchPicker>>()
 const toolPickerRef = ref<InstanceType<typeof ToolPicker>>()
 const cardPickerRef = ref<InstanceType<typeof CardPicker>>()
-const taskPickerRef = ref<InstanceType<typeof TaskPicker>>()
 const workshopPickerRef = ref<InstanceType<typeof WorkshopPicker>>()
 const warehouseId = ref<number>()
 const locationId = ref<number>()
-const taskPickerStatuses = [0, 1, 2, 3, 4, 5, 10] // 条码选择任务时不过滤状态
 const formData = ref<BarcodeFormData>({
   bizType: undefined,
   bizId: undefined,
@@ -110,13 +106,6 @@ const formSchema = createFormSchema({
   remark: [{ max: 200, message: '备注长度不能超过 200 个字符' }],
 })
 const title = computed(() => `${currentId.value ? '编辑' : '新增'}条码`)
-const bizTypeOptions = computed(() => {
-  const options = [...getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE)]
-  if (!options.some(item => item.value === BarcodeBizTypeEnum.TASK)) {
-    options.push({ label: '任务', value: BarcodeBizTypeEnum.TASK })
-  }
-  return options
-})
 const supportedBizTypes: number[] = [
   BarcodeBizTypeEnum.ITEM,
   BarcodeBizTypeEnum.VENDOR,
@@ -132,7 +121,6 @@ const supportedBizTypes: number[] = [
   BarcodeBizTypeEnum.MACHINERY,
   BarcodeBizTypeEnum.TOOL,
   BarcodeBizTypeEnum.WORKSTATION,
-  BarcodeBizTypeEnum.TASK,
   BarcodeBizTypeEnum.WORKSHOP,
   BarcodeBizTypeEnum.USER,
 ] // 已接入移动端选择器的业务类型
@@ -273,10 +261,6 @@ function openBizPicker() {
     cardPickerRef.value?.open()
     return
   }
-  if (formData.value.bizType === BarcodeBizTypeEnum.TASK) {
-    taskPickerRef.value?.open()
-    return
-  }
   if (formData.value.bizType === BarcodeBizTypeEnum.WORKSHOP) {
     workshopPickerRef.value?.open()
     return
@@ -414,11 +398,6 @@ function handleCardConfirm(item: MesProCardRespVO) {
   fillBizObject(item.id, item.code || '', item.workOrderName || item.itemName || item.code || '')
 }
 
-/** 确认生产任务 */
-function handleTaskConfirm(item: MesProTaskRespVO) {
-  fillBizObject(item.id, item.code || item.name || String(item.id), item.name || item.itemName || item.processName || '')
-}
-
 /** 确认车间 */
 function handleWorkshopConfirm(item: MesMdWorkshopRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
@@ -543,7 +522,7 @@ onMounted(async () => {
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <yd-form-picker v-model="formData.bizType" label="业务类型" label-width="220rpx" prop="bizType" :disabled="!!currentId" :columns="bizTypeOptions" placeholder="请选择业务类型" />
+          <yd-form-picker v-model="formData.bizType" label="业务类型" label-width="220rpx" prop="bizType" :disabled="!!currentId" :dict-type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" placeholder="请选择业务类型" />
           <wd-form-item v-if="isWarehouseBizType && currentId" title="业务对象" title-width="220rpx" prop="bizId">
             <view
               class="min-h-72rpx flex items-center rounded-8rpx bg-[#f7f8fa] px-20rpx text-28rpx text-[#333]"
@@ -656,7 +635,6 @@ onMounted(async () => {
     <BatchPicker ref="batchPickerRef" @confirm="handleBatchConfirm" />
     <ToolPicker ref="toolPickerRef" @confirm="handleToolConfirm" />
     <CardPicker ref="cardPickerRef" @confirm="handleCardConfirm" />
-    <TaskPicker ref="taskPickerRef" :statuses="taskPickerStatuses" @confirm="handleTaskConfirm" />
     <WorkshopPicker ref="workshopPickerRef" @confirm="handleWorkshopConfirm" />
   </view>
 </template>

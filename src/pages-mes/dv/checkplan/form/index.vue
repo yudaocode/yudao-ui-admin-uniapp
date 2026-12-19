@@ -11,6 +11,7 @@ import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/che
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -41,6 +42,7 @@ const formSchema = createFormSchema({
   cycleCount: [{ required: true, message: '周期数量不能为空' }],
 })
 const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
 
 /** 默认表单数据 */
 function getDefaultFormData(): Partial<MesDvCheckPlanSaveReqVO> {
@@ -169,20 +171,38 @@ onMounted(initPage)
             />
           </wd-form-item>
           <yd-form-picker v-model="formData.type" label="方案类型" label-width="200rpx" prop="type" :dict-type="DICT_TYPE.MES_DV_SUBJECT_TYPE" placeholder="请选择方案类型" />
+          <wd-form-item title="开始日期" title-width="200rpx" prop="startDate" is-link @click="pickerVisible.startDate = true">
+            <view class="flex items-center justify-end gap-12rpx">
+              <text class="text-28rpx" :class="formData.startDate == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startDate == null ? '请选择开始日期' : formatDate(formData.startDate) }}
+              </text>
+              <text v-if="formData.startDate != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.startDate = undefined">
+                清除
+              </text>
+            </view>
+          </wd-form-item>
           <wd-datetime-picker
+            v-model:visible="pickerVisible.startDate"
             :model-value="formData.startDate ?? ''"
+            title="请选择开始日期"
             type="date"
-            label="开始日期"
-            label-width="200rpx"
-            prop="startDate"
             @update:model-value="formData.startDate = $event === '' ? undefined : $event"
           />
+          <wd-form-item title="结束日期" title-width="200rpx" prop="endDate" is-link @click="pickerVisible.endDate = true">
+            <view class="flex items-center justify-end gap-12rpx">
+              <text class="text-28rpx" :class="formData.endDate == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endDate == null ? '请选择结束日期' : formatDate(formData.endDate) }}
+              </text>
+              <text v-if="formData.endDate != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.endDate = undefined">
+                清除
+              </text>
+            </view>
+          </wd-form-item>
           <wd-datetime-picker
+            v-model:visible="pickerVisible.endDate"
             :model-value="formData.endDate ?? ''"
+            title="请选择结束日期"
             type="date"
-            label="结束日期"
-            label-width="200rpx"
-            prop="endDate"
             @update:model-value="formData.endDate = $event === '' ? undefined : $event"
           />
           <yd-form-picker v-model="formData.cycleType" label="周期类型" label-width="200rpx" prop="cycleType" :dict-type="DICT_TYPE.MES_DV_CYCLE_TYPE" placeholder="请选择周期类型" />

@@ -53,7 +53,17 @@ const formSchema = createFormSchema({
     { required: true, message: 'DeviceName 不能为空' },
     { pattern: /^[\w.\-:@]{4,32}$/, message: 'DeviceName 长度 4~32，支持字母、数字和 _-.:@' },
   ],
-  nickname: [{ pattern: /^.{2,64}$/, message: '备注名称长度为 2~64 个字符' }],
+  nickname: [
+    {
+      validator: (value) => {
+        const length = String(value).replace(/[\u4E00-\u9FA5\u3040-\u30FF]/g, 'aa').length
+        return length >= 4 && length <= 64
+      },
+      message: '备注名称长度限制为 4~64 个字符，中文及日文算 2 个字符',
+    },
+    { pattern: /^[\u4E00-\u9FA5\u3040-\u30FF\w]+$/, message: '备注名称只能包含中文、英文字母、日文、数字和下划线（_）' },
+  ],
+  serialNumber: [{ pattern: /^[\w-]+$/, message: '序列号只能包含字母、数字、中划线和下划线' }],
   longitude: [{ validator: validateLongitude, message: '经度需在 -180 ~ 180 之间' }],
   latitude: [{ validator: validateLatitude, message: '纬度需在 -90 ~ 90 之间' }],
 })

@@ -66,12 +66,12 @@ export function getSupplyItem(id: number) {
 }
 
 /** 创建办公用品 */
-export function createSupplyItem(data: Partial<OaSupplyItemSaveReqVO>) {
+export function createSupplyItem(data: OaSupplyItemSaveReqVO) {
   return http.post<number>('/oa/supply-item/create', data)
 }
 
 /** 更新办公用品 */
-export function updateSupplyItem(data: Partial<OaSupplyItemSaveReqVO>) {
+export function updateSupplyItem(data: OaSupplyItemSaveReqVO) {
   return http.put<boolean>('/oa/supply-item/update', data)
 }
 

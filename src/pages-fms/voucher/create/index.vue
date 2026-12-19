@@ -89,7 +89,7 @@ const templateList = ref<FmsVoucherTemplateRespVO[]>([])
 const templateSaveVisible = ref(false)
 const templateSaveLoading = ref(false)
 const templateCategories = ref<FmsVoucherTemplateCategoryRespVO[]>([])
-const templateForm = ref({ name: '', categoryId: undefined as number | undefined })
+const templateForm = ref({ name: '', categoryId: undefined as number | undefined, saveMoney: false }) // saveMoney：是否保存数量、单价和借贷金额
 const formSchema = createFormSchema({
   voucherWordId: [{ required: true, message: '凭证字不能为空' }],
   voucherNumber: [
@@ -331,7 +331,7 @@ async function handleOpenTemplateSave() {
   if (templateCategories.value.length === 0) {
     templateCategories.value = await getSimpleVoucherTemplateCategoryList(currentAccountSetId)
   }
-  templateForm.value = { name: '', categoryId: undefined }
+  templateForm.value = { name: '', categoryId: undefined, saveMoney: false }
   templateSaveVisible.value = true
 }
 
@@ -358,10 +358,10 @@ async function handleSaveTemplate() {
       entries: filledEntries.value.map(entry => ({
         digest: entry.digest.trim(),
         subjectId: entry.subjectId!,
-        quantity: entry.quantity,
-        unitPrice: entry.unitPrice,
-        debitAmount: entry.debitAmount,
-        creditAmount: entry.creditAmount,
+        quantity: templateForm.value.saveMoney ? entry.quantity : undefined,
+        unitPrice: templateForm.value.saveMoney ? entry.unitPrice : undefined,
+        debitAmount: templateForm.value.saveMoney ? entry.debitAmount : undefined,
+        creditAmount: templateForm.value.saveMoney ? entry.creditAmount : undefined,
         auxiliaries: entry.auxiliaries
           .filter(item => item.itemId)
           .map(item => ({ typeId: item.typeId, itemId: item.itemId! })),
@@ -587,6 +587,11 @@ onMounted(async () => {
                 {{ item.name }}
               </wd-radio>
             </wd-radio-group>
+          </view>
+          <view class="mb-32rpx">
+            <wd-checkbox v-model="templateForm.saveMoney">
+              保留数量、单价和借贷金额
+            </wd-checkbox>
           </view>
           <wd-button type="primary" block :loading="templateSaveLoading" @click="handleSaveTemplate">
             确 定

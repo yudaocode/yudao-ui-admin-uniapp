@@ -28,6 +28,7 @@ const menu: MenuModule = {
           icon: 'user',
           iconColor: '#1890ff',
           url: '/pages-im/manager/friend/index',
+          permission: 'im:manager:friend:query',
         },
         {
           key: 'imFriendRequest',
@@ -35,6 +36,7 @@ const menu: MenuModule = {
           icon: 'user-add',
           iconColor: '#fa8c16',
           url: '/pages-im/manager/friend/request/index',
+          permission: 'im:manager:friend-request:query',
         },
         {
           key: 'imPrivateMessage',
@@ -42,6 +44,7 @@ const menu: MenuModule = {
           icon: 'message',
           iconColor: '#722ed1',
           url: '/pages-im/manager/message/private/index',
+          permission: 'im:manager:message:query',
         },
       ],
     },
@@ -55,6 +58,7 @@ const menu: MenuModule = {
           icon: 'user-group',
           iconColor: '#52c41a',
           url: '/pages-im/manager/group/index',
+          permission: 'im:manager:group:query',
         },
         {
           key: 'imGroupRequest',
@@ -62,6 +66,7 @@ const menu: MenuModule = {
           icon: 'user-add',
           iconColor: '#13c2c2',
           url: '/pages-im/manager/group/request/index',
+          permission: 'im:manager:group-request:query',
         },
         {
           key: 'imGroupMessage',
@@ -69,6 +74,7 @@ const menu: MenuModule = {
           icon: 'message',
           iconColor: '#eb2f96',
           url: '/pages-im/manager/message/group/index',
+          permission: 'im:manager:message:query',
         },
       ],
     },
@@ -82,6 +88,7 @@ const menu: MenuModule = {
           icon: 'send',
           iconColor: '#2f54eb',
           url: '/pages-im/manager/channel/index',
+          permission: 'im:manager:channel:query',
         },
         {
           key: 'imChannelMaterial',
@@ -89,6 +96,7 @@ const menu: MenuModule = {
           icon: 'image',
           iconColor: '#fa541c',
           url: '/pages-im/manager/channel/material/index',
+          permission: 'im:manager:channel-material:query',
         },
         {
           key: 'imChannelMessage',
@@ -96,6 +104,7 @@ const menu: MenuModule = {
           icon: 'email',
           iconColor: '#faad14',
           url: '/pages-im/manager/channel/message/index',
+          permission: 'im:manager:channel-message:query',
         },
       ],
     },
@@ -117,6 +126,7 @@ const menu: MenuModule = {
           icon: 'phone',
           iconColor: '#08979c',
           url: '/pages-im/manager/rtc/index',
+          permission: 'im:manager:rtc:query',
         },
         {
           key: 'imSensitiveWord',
@@ -124,6 +134,7 @@ const menu: MenuModule = {
           icon: 'message-banned',
           iconColor: '#f5222d',
           url: '/pages-im/manager/sensitive-word/index',
+          permission: 'im:manager:sensitive-word:query',
         },
         {
           key: 'imFacePack',
@@ -131,6 +142,7 @@ const menu: MenuModule = {
           icon: 'face-smile-fill',
           iconColor: '#9254de',
           url: '/pages-im/manager/face/pack/index',
+          permission: 'im:manager:face-pack:query',
         },
         {
           key: 'imFaceUserItem',
@@ -138,6 +150,7 @@ const menu: MenuModule = {
           icon: 'face-meh-fill',
           iconColor: '#36cfc9',
           url: '/pages-im/manager/face/user-item/index',
+          permission: 'im:manager:face-user-item:query',
         },
       ],
     },

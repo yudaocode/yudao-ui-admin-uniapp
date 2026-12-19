@@ -123,12 +123,12 @@ export function getMailAccount(id: number) {
 }
 
 /** 绑定本人邮箱账号 */
-export function createMailAccount(data: Partial<OaMailAccountSaveReqVO>) {
+export function createMailAccount(data: OaMailAccountSaveReqVO) {
   return http.post<number>('/oa/mail-account/create', data)
 }
 
 /** 修改本人邮箱账号 */
-export function updateMailAccount(data: Partial<OaMailAccountSaveReqVO>) {
+export function updateMailAccount(data: OaMailAccountSaveReqVO) {
   return http.put<boolean>('/oa/mail-account/update', data)
 }
 
@@ -163,12 +163,12 @@ export function getMailProvider(id: number) {
 }
 
 /** 新增邮箱服务配置 */
-export function createMailProvider(data: Partial<OaMailProviderSaveReqVO>) {
+export function createMailProvider(data: OaMailProviderSaveReqVO) {
   return http.post<number>('/oa/mail-provider/create', data)
 }
 
 /** 修改邮箱服务配置 */
-export function updateMailProvider(data: Partial<OaMailProviderSaveReqVO>) {
+export function updateMailProvider(data: OaMailProviderSaveReqVO) {
   return http.put<boolean>('/oa/mail-provider/update', data)
 }
 

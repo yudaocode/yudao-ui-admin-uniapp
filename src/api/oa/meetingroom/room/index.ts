@@ -54,12 +54,12 @@ export interface OaMeetingRoomPageReqVO extends PageParam {
 }
 
 /** 创建会议室 */
-export function createMeetingRoom(data: Partial<OaMeetingRoomSaveReqVO>) {
+export function createMeetingRoom(data: OaMeetingRoomSaveReqVO) {
   return http.post<number>('/oa/meeting-room/create', data)
 }
 
 /** 更新会议室 */
-export function updateMeetingRoom(data: Partial<OaMeetingRoomSaveReqVO>) {
+export function updateMeetingRoom(data: OaMeetingRoomSaveReqVO) {
   return http.put<boolean>('/oa/meeting-room/update', data)
 }
 

@@ -30,7 +30,7 @@ export interface AiSandboxConfigSaveReqVO {
   name: string // 配置名称
   backendType: number // 执行后端，参见 AiSandboxBackendTypeEnum 枚举
   backendConfig?: AiSandboxBackendConfig // 后端参数
-  workspaceRoot?: string // 工作目录根
+  workspaceRoot: string // 工作目录根
   idleTimeoutSeconds?: number // 闲置回收时间，单位：秒
   reuseEnabled?: boolean // 是否复用容器：同一用户、同一 Agent 的会话共用实例，各用会话子目录
   userIds?: number[] // 允许使用的用户编号；为空表示不授权任何用户
@@ -85,7 +85,7 @@ export function getSimpleSandboxConfigList() {
 }
 
 /** 查询当前用户可用的沙箱配置精简列表：Agent 表单使用 */
-export function getUsableSimpleSandboxConfigList() {
+export function getUsableSandboxConfigSimpleList() {
   return http.get<AiSandboxConfigRespVO[]>('/ai/sandbox/usable-simple-list')
 }
 

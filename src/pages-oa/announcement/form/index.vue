@@ -60,19 +60,21 @@ async function getDetail() {
 }
 
 /** 提交表单 */
+// TODO @AI：方法内注释风格；
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
   }
 
+  const data = formData.value as OaAnnouncementSaveReqVO
   formLoading.value = true
   try {
     if (props.id) {
-      await updateAnnouncement(formData.value)
+      await updateAnnouncement(data)
       toast.success('修改成功')
     } else {
-      await createAnnouncement(formData.value)
+      await createAnnouncement(data)
       toast.success('新增成功')
     }
     uni.$emit('oa:announcement:reload')

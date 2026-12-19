@@ -58,12 +58,12 @@ export interface OaVehiclePageReqVO extends PageParam {
 }
 
 /** 创建车辆 */
-export function createVehicle(data: Partial<OaVehicleSaveReqVO>) {
+export function createVehicle(data: OaVehicleSaveReqVO) {
   return http.post<number>('/oa/vehicle/create', data)
 }
 
 /** 更新车辆 */
-export function updateVehicle(data: Partial<OaVehicleSaveReqVO>) {
+export function updateVehicle(data: OaVehicleSaveReqVO) {
   return http.put<boolean>('/oa/vehicle/update', data)
 }
 

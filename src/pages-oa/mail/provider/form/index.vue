@@ -78,12 +78,13 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
+  const data = formData.value as OaMailProviderSaveReqVO
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMailProvider(formData.value)
+      await updateMailProvider(data)
     } else {
-      await createMailProvider(formData.value)
+      await createMailProvider(data)
     }
     toast.success('保存成功')
     navigateBackPlus('/pages-oa/mail/provider/index')

@@ -63,12 +63,12 @@ export function getReimbursement(id: number) {
 }
 
 /** 创建费用报销草稿 */
-export function createReimbursement(data: Partial<OaReimbursementSaveReqVO>) {
+export function createReimbursement(data: OaReimbursementSaveReqVO) {
   return http.post<number>('/oa/reimbursement/create', data)
 }
 
 /** 更新费用报销草稿 */
-export function updateReimbursement(data: Partial<OaReimbursementSaveReqVO>) {
+export function updateReimbursement(data: OaReimbursementSaveReqVO) {
   return http.put<boolean>('/oa/reimbursement/update', data)
 }
 

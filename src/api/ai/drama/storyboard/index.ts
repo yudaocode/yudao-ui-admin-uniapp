@@ -41,7 +41,7 @@ export interface AiDramaStoryboardSaveReqVO {
   title?: string // 镜头标题
   sourceText?: string // 剧本原文
   sceneText?: string // 画面描述
-  sceneType?: number // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai1_drama_scene_type 字典
+  sceneType?: number // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai_drama_scene_type 字典
   shotType?: string // 景别
   cameraMove?: string // 运镜
   duration?: number // 预计时长（秒）
@@ -109,7 +109,7 @@ export interface AiDramaStoryboardRespVO {
   title?: string // 镜头标题
   sourceText?: string // 剧本原文
   sceneText?: string // 画面描述
-  sceneType?: number // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai1_drama_scene_type 字典
+  sceneType?: number // 场景类型，参见 AiDramaSceneTypeEnum 枚举，对应 ai_drama_scene_type 字典
   shotType?: string // 景别
   cameraMove?: string // 运镜
   duration?: number // 预计时长（秒）

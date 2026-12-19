@@ -24,26 +24,19 @@ const shareUserIds = ref<number[]>([])
 
 const qrCodeDataUrl = ref('')
 
+const adminWebBaseUrl = getAdminWebBaseUrl()
 const shareUrl = computed(() => {
-  if (!share.value) {
+  if (!share.value || !adminWebBaseUrl) {
     return ''
   }
-  // 分享链接指向 PC 管理端公开查看页（路由 /pms/kb/document/share/:token 注册在 vue3 端）
-  return `${getPcAdminOrigin()}/pms/kb/document/share/${share.value.token}`
+  // 分享链接指向管理后台的公开查看页 /pms/kb/document/share/:token
+  return `${adminWebBaseUrl}/pms/kb/document/share/${encodeURIComponent(share.value.token)}`
 })
 
-/** 获得 PC 管理端地址：优先读 VITE_PC_ADMIN_ORIGIN 配置，H5 开发环境回退当前 origin */
-function getPcAdminOrigin() {
-  const configured = import.meta.env.VITE_PC_ADMIN_ORIGIN
-  if (configured) {
-    return configured
-  }
-  // #ifdef H5
-  return window.location.origin
-  // #endif
-  // #ifndef H5
-  return ''
-  // #endif
+/** 获得管理后台地址：读部署配置 VITE_ADMIN_WEB_BASEURL，只接受不带查询串、锚点的 http(s) 绝对地址，未配置或不合法时返回空 */
+function getAdminWebBaseUrl(): string {
+  const baseUrl = (import.meta.env.VITE_ADMIN_WEB_BASEURL || '').trim()
+  return /^https?:\/\/[^/?#\s]+(?:\/[^?#\s]*)?$/i.test(baseUrl) ? baseUrl.replace(/\/+$/, '') : ''
 }
 
 /** 打开弹窗 */
@@ -153,7 +146,10 @@ defineExpose({ open })
         <view class="mb-12rpx text-28rpx text-[#666]">
           公开链接
         </view>
-        <view v-if="share" class="rounded-8rpx bg-[#f7f8fa] p-20rpx">
+        <view v-if="share && !shareUrl" class="rounded-8rpx bg-[#f7f8fa] p-20rpx text-26rpx text-[#999]">
+          分享已开启，但当前未配置管理后台地址（VITE_ADMIN_WEB_BASEURL），无法生成可访问的链接。请联系管理员配置，或在电脑端管理后台复制链接。
+        </view>
+        <view v-else-if="share" class="rounded-8rpx bg-[#f7f8fa] p-20rpx">
           <view class="mb-12rpx break-all text-26rpx text-[#333]">
             {{ shareUrl }}
           </view>

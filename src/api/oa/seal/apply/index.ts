@@ -90,12 +90,12 @@ export function getAvailableSealPage(params: Record<string, any>) {
 }
 
 /** 创建用印申请草稿 */
-export function createSealApply(data: Partial<OaSealApplySaveReqVO>) {
+export function createSealApply(data: OaSealApplySaveReqVO) {
   return http.post<number>('/oa/seal-apply/create', data)
 }
 
 /** 更新用印申请草稿 */
-export function updateSealApply(data: Partial<OaSealApplySaveReqVO>) {
+export function updateSealApply(data: OaSealApplySaveReqVO) {
   return http.put<boolean>('/oa/seal-apply/update', data)
 }
 

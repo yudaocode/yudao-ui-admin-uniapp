@@ -83,12 +83,13 @@ async function handleSubmit() {
   if (!valid) {
     return
   }
+  const data = formData.value as OaMeetingRoomSaveReqVO
   formLoading.value = true
   try {
     if (props.id) {
-      await updateMeetingRoom(formData.value)
+      await updateMeetingRoom(data)
     } else {
-      await createMeetingRoom(formData.value)
+      await createMeetingRoom(data)
     }
     toast.success('保存成功')
     uni.$emit('oa:meeting-room:reload')

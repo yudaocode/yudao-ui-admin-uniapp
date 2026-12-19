@@ -80,13 +80,14 @@ async function handleSubmit() {
     return
   }
 
+  const data = formData.value as OaNoteSaveReqVO
   formLoading.value = true
   try {
     if (props.id) {
-      await updateNote(formData.value)
+      await updateNote(data)
       toast.success('修改成功')
     } else {
-      await createNote(formData.value)
+      await createNote(data)
       toast.success('新增成功')
     }
     uni.$emit('oa:note:reload')

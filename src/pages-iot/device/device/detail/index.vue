@@ -54,13 +54,16 @@ const authPasswordText = computed(() => {
   return authPasswordVisible.value ? authInfo.value.password : '******'
 })
 const moreActions = computed(() => {
-  const actions: Array<{ name: string, value: string }> = [
-    { name: '认证信息', value: 'auth' },
+  const actions: Array<{ name: string, value: string }> = []
+  if (hasAccessByCodes(['iot:device:auth-info'])) {
+    actions.push({ name: '认证信息', value: 'auth' })
+  }
+  actions.push(
     { name: '物模型数据', value: 'thing-model' },
     { name: '设备消息', value: 'message' },
     { name: '模拟设备', value: 'simulator' },
     { name: '设备配置', value: 'config' },
-  ]
+  )
   if (hasAccessByCodes(['iot:device:shadow-query'])) {
     actions.push({ name: '设备影子', value: 'shadow' })
   }

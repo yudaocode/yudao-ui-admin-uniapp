@@ -5,7 +5,7 @@ import { useTokenStore } from '@/store/token'
 import { buildApiDownloadUrl, buildDownloadHeader, downloadApiFile, downloadBlobH5 } from '@/utils/download'
 
 /** 会话工作空间里的文件或目录 */
-export interface AiSessionWorkspaceFile {
+export interface AiSessionWorkspaceFileRespVO {
   path: string // 相对会话工作目录的路径，以 / 分隔
   directory: boolean // 是否目录
   size?: number // 文件大小，单位：字节；目录为空
@@ -19,7 +19,7 @@ export interface AiSessionWorkspaceRespVO {
   reason?: string // 不可用的原因
   backendType?: number // 执行后端，参见 AiSandboxBackendTypeEnum 枚举
   workingDirectory?: string // 工具看到的会话工作目录
-  files: AiSessionWorkspaceFile[] // 文件与目录，按路径排序
+  files: AiSessionWorkspaceFileRespVO[] // 文件与目录，按路径排序
 }
 
 /** AI 会话工作空间上传 Request VO */

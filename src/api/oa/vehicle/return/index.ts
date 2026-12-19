@@ -62,12 +62,12 @@ export function getVehicleReturn(id: number) {
 }
 
 /** 创建还车申请草稿 */
-export function createVehicleReturn(data: Partial<OaVehicleReturnSaveReqVO>) {
+export function createVehicleReturn(data: OaVehicleReturnSaveReqVO) {
   return http.post<number>('/oa/vehicle-return/create', data)
 }
 
 /** 更新还车申请草稿 */
-export function updateVehicleReturn(data: Partial<OaVehicleReturnSaveReqVO>) {
+export function updateVehicleReturn(data: OaVehicleReturnSaveReqVO) {
   return http.put<boolean>('/oa/vehicle-return/update', data)
 }
 

@@ -124,6 +124,10 @@ async function handleComplete() {
   if (!props.id || actionLoading.value || deleting.value) {
     return
   }
+  if (detailData.value && !detailData.value.details?.length) {
+    toast.warning('至少包含一条移库明细')
+    return
+  }
   try {
     await dialog.confirm({
       title: '提示',

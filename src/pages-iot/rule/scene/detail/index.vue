@@ -191,7 +191,7 @@ onShow(getDetail)
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
-          v-if="hasAccessByCodes(['iot:scene-rule:update', 'iot:rule-scene:update'])"
+          v-if="hasAccessByCodes(['iot:scene-rule:update'])"
           class="flex-1"
           type="info"
           :loading="statusLoading"
@@ -201,7 +201,7 @@ onShow(getDetail)
           {{ statusButtonText }}
         </wd-button>
         <wd-button
-          v-if="hasAccessByCodes(['iot:scene-rule:update', 'iot:rule-scene:update'])"
+          v-if="hasAccessByCodes(['iot:scene-rule:update'])"
           class="flex-1"
           type="warning"
           :disabled="deleting || statusLoading"
@@ -210,7 +210,7 @@ onShow(getDetail)
           编辑
         </wd-button>
         <wd-button
-          v-if="hasAccessByCodes(['iot:scene-rule:delete', 'iot:rule-scene:delete'])"
+          v-if="hasAccessByCodes(['iot:scene-rule:delete'])"
           class="flex-1"
           type="danger"
           :loading="deleting"

@@ -74,7 +74,7 @@ const menu: MenuModule = {
           icon: 'sound',
           iconColor: '#5cdbd3',
           url: '/pages-iot/rule/scene/index',
-          permissions: ['iot:scene-rule:query', 'iot:rule-scene:query'],
+          permission: 'iot:scene-rule:query',
         },
         {
           key: 'iotDataFlow',

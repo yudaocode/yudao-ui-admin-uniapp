@@ -56,12 +56,12 @@ export function getNote(id: number) {
 }
 
 /** 创建笔记 */
-export function createNote(data: Partial<OaNoteSaveReqVO>) {
+export function createNote(data: OaNoteSaveReqVO) {
   return http.post<number>('/oa/note/create', data)
 }
 
 /** 更新笔记 */
-export function updateNote(data: Partial<OaNoteSaveReqVO>) {
+export function updateNote(data: OaNoteSaveReqVO) {
   return http.put<boolean>('/oa/note/update', data)
 }
 

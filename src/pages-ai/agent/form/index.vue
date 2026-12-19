@@ -16,7 +16,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createAgentMy, generateAgentDraft, getAgentMy, getSimpleAgentList, updateAgentMy } from '@/api/ai/agent'
 import { getSimpleMcpList } from '@/api/ai/mcp'
-import { getUsableSimpleSandboxConfigList } from '@/api/ai/sandbox'
+import { getUsableSandboxConfigSimpleList } from '@/api/ai/sandbox'
 import { getSimpleToolList } from '@/api/ai/tool'
 import { getSimpleWorkflowList } from '@/api/ai/workflow'
 import KnowledgeFormPicker from '@/pages-ai/knowledge/components/knowledge-form-picker.vue'
@@ -185,7 +185,7 @@ async function loadOptions() {
     getSimpleAgentList().then((list) => {
       subAgentList.value = list
     }),
-    getUsableSimpleSandboxConfigList().then((list) => {
+    getUsableSandboxConfigSimpleList().then((list) => {
       sandboxList.value = list
     }),
   ])

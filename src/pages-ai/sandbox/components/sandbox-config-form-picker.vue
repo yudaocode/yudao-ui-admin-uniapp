@@ -4,7 +4,7 @@ import type { AiSandboxConfigRespVO } from '@/api/ai/sandbox'
 
 import { onMounted, ref } from 'vue'
 
-import { getSimpleSandboxConfigList, getUsableSimpleSandboxConfigList } from '@/api/ai/sandbox'
+import { getSimpleSandboxConfigList, getUsableSandboxConfigSimpleList } from '@/api/ai/sandbox'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -33,7 +33,7 @@ const options = ref<AiSandboxConfigRespVO[]>([])
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = props.usable ? await getUsableSimpleSandboxConfigList() : await getSimpleSandboxConfigList()
+  options.value = props.usable ? await getUsableSandboxConfigSimpleList() : await getSimpleSandboxConfigList()
 })
 </script>
 

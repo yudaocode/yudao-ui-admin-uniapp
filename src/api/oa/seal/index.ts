@@ -67,12 +67,12 @@ export function getSeal(id: number) {
 }
 
 /** 创建印章 */
-export function createSeal(data: Partial<OaSealSaveReqVO>) {
+export function createSeal(data: OaSealSaveReqVO) {
   return http.post<number>('/oa/seal/create', data)
 }
 
 /** 更新印章 */
-export function updateSeal(data: Partial<OaSealSaveReqVO>) {
+export function updateSeal(data: OaSealSaveReqVO) {
   return http.put<boolean>('/oa/seal/update', data)
 }
 

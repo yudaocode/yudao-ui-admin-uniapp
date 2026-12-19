@@ -11,6 +11,7 @@ import {
   updateRecruitInterview,
 } from '@/api/hrm/recruit/interview'
 import { DICT_TYPE, HrmEmployeeEntryStatus, HrmRecruitInterviewType } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch } from '@/pages-hrm/utils'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
@@ -50,6 +51,7 @@ const formSchema = createFormSchema({
   }],
 })
 const formRef = ref<FormInstance>() // 表单引用
+const pickerVisible = ref<Record<string, boolean>>({}) // 时间选择器显示状态
 
 /** 打开弹窗 */
 function open(
@@ -82,6 +84,7 @@ function open(
       otherInterviewEmployeeIds: interview.otherInterviewEmployeeIds ?? [],
     }
   }
+  pickerVisible.value = {}
   visible.value = true
 }
 
@@ -125,7 +128,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
+  <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false" @leave="pickerVisible = {}">
     <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
       <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
         {{ dialogTitle }}
@@ -143,14 +146,22 @@ defineExpose({ open })
             :dict-type="DICT_TYPE.HRM_RECRUIT_INTERVIEW_TYPE"
             placeholder="请选择面试方式"
           />
-          <wd-form-item title="面试时间" title-width="180rpx" prop="interviewTime">
-            <wd-datetime-picker
-              :model-value="formData.interviewTime ?? ''"
-              type="datetime"
-              placeholder="请选择面试时间"
-              @update:model-value="formData.interviewTime = $event === '' ? undefined : $event"
-            />
-          </wd-form-item>
+          <wd-form-item
+            title="面试时间"
+            title-width="180rpx"
+            prop="interviewTime"
+            is-link
+            placeholder="请选择面试时间"
+            :value="formatDateTime(formData.interviewTime)"
+            @click="pickerVisible.interviewTime = true"
+          />
+          <wd-datetime-picker
+            v-model:visible="pickerVisible.interviewTime"
+            :model-value="formData.interviewTime ?? ''"
+            title="请选择面试时间"
+            type="datetime"
+            @update:model-value="formData.interviewTime = $event === '' ? undefined : $event"
+          />
           <EmployeeFormPicker
             v-model="formData.interviewEmployeeId"
             label="主面试官"

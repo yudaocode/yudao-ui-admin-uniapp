@@ -123,7 +123,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['iot:scene-rule:create', 'iot:rule-scene:create'])"
+      v-if="hasAccessByCodes(['iot:scene-rule:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"
