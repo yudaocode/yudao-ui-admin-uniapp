@@ -10,6 +10,7 @@ import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { getDeviceLocationList } from '@/api/iot/device/device'
 import { getDeviceMessageSummaryByDate, getStatisticsSummary } from '@/api/iot/statistics'
+import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DeviceStateEnum, DICT_TYPE } from '@/utils/constants'
@@ -42,6 +43,8 @@ interface DeviceLocationItem {
   latitude: number // 纬度（百度 BD09）
 }
 
+const { hasAccessByCodes } = useAccess()
+
 // #ifdef H5
 const mapContainerRef = ref<ComponentPublicInstance>() // 百度地图容器（H5 view 组件实例）
 let mapInstance: any = null // 百度地图实例
@@ -54,10 +57,11 @@ const IOT_HOME_TAB = {
 } as const
 type IotHomeTab = typeof IOT_HOME_TAB[keyof typeof IOT_HOME_TAB]
 const tabs = [
-  { key: IOT_HOME_TAB.OVERVIEW, title: '概览' },
-  { key: IOT_HOME_TAB.MESSAGE, title: '消息' },
-  { key: IOT_HOME_TAB.MAP, title: '地图' },
-] // 分组配置
+  { key: IOT_HOME_TAB.OVERVIEW, title: '概览', description: '设备概览' },
+  { key: IOT_HOME_TAB.MESSAGE, title: '消息', description: '消息趋势' },
+  { key: IOT_HOME_TAB.MAP, title: '地图', description: '设备地图', permission: 'iot:device:query' },
+].filter(item => !item.permission || hasAccessByCodes([item.permission])) // 分组配置：地图需设备查询权限
+const tabDescription = tabs.map(item => item.description).join(' / ') // 标题说明：跟随可见分组
 const initialTabState: Record<IotHomeTab, boolean> = {
   [IOT_HOME_TAB.OVERVIEW]: false,
   [IOT_HOME_TAB.MESSAGE]: false,
@@ -533,7 +537,7 @@ onUnmounted(destroyDeviceMap)
                 IoT 首页
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                设备概览 / 消息趋势 / 设备地图
+                {{ tabDescription }}
               </view>
             </view>
             <wd-button size="small" type="primary" :loading="isActiveTabLoading" @click="reloadStatistics">
