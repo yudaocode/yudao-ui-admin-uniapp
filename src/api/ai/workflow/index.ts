@@ -76,70 +76,70 @@ export interface AiWorkflowVersionRespVO {
 
 /** 查询【我的】AI 工作流分页 */
 export function getWorkflowMyPage(params: AiWorkflowPageReqVO) {
-  return http.get<PageResult<AiWorkflowRespVO>>('/ai1/workflow/my-page', params)
+  return http.get<PageResult<AiWorkflowRespVO>>('/ai/workflow/my-page', params)
 }
 
 /** 查询 AI 工作流广场分页：已公开、启用并且已发布 */
 export function getWorkflowMarketPage(params: AiWorkflowPageReqVO) {
-  return http.get<PageResult<AiWorkflowRespVO>>('/ai1/workflow/market-page', params)
+  return http.get<PageResult<AiWorkflowRespVO>>('/ai/workflow/market-page', params)
 }
 
 /** 查询 AI 工作流分页 */
 export function getWorkflowPage(params: AiWorkflowPageReqVO) {
-  return http.get<PageResult<AiWorkflowRespVO>>('/ai1/workflow/page', params)
+  return http.get<PageResult<AiWorkflowRespVO>>('/ai/workflow/page', params)
 }
 
 /** 查询可用 AI 工作流精简列表：启用、已发布，且已公开或属于自己 */
 export function getSimpleWorkflowList() {
-  return http.get<AiWorkflowRespVO[]>('/ai1/workflow/simple-list')
+  return http.get<AiWorkflowRespVO[]>('/ai/workflow/simple-list')
 }
 
 /** 查询 AI 工作流；copy 为 true 时读取复制的来源：自己的返回草稿，他人已公开的返回线上版本的图 */
 export function getWorkflow(id: number, copy?: boolean) {
-  return http.get<AiWorkflowRespVO>('/ai1/workflow/get', { id, copy })
+  return http.get<AiWorkflowRespVO>('/ai/workflow/get', { id, copy })
 }
 
 /** 查询 AI 工作流线上版本的图（JSON 字符串）；还没有发布时为空 */
 export function getWorkflowVersionGraph(id: number) {
-  return http.get<string | null>(`/ai1/workflow/get-version-graph?id=${id}`)
+  return http.get<string | null>(`/ai/workflow/get-version-graph?id=${id}`)
 }
 
 /** 新增 AI 工作流 */
 export function createWorkflow(data: AiWorkflowSaveReqVO) {
-  return http.post<number>('/ai1/workflow/create', data)
+  return http.post<number>('/ai/workflow/create', data)
 }
 
 /** 更新 AI 工作流 */
 export function updateWorkflow(data: AiWorkflowSaveReqVO) {
-  return http.put<boolean>('/ai1/workflow/update', data)
+  return http.put<boolean>('/ai/workflow/update', data)
 }
 
 /** 删除 AI 工作流 */
 export function deleteWorkflow(id: number) {
-  return http.delete<boolean>(`/ai1/workflow/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/workflow/delete?id=${id}`)
 }
 
 /** 发布 AI 工作流：完整校验草稿后保存为新版本，返回新的版本号 */
 export function publishWorkflow(data: AiWorkflowPublishReqVO) {
-  return http.post<number>('/ai1/workflow/publish', data)
+  return http.post<number>('/ai/workflow/publish', data)
 }
 
 /** 更新 AI 工作流公开状态：公开到广场、取消公开；管理员可以强制下架 */
 export function updateWorkflowPublicStatus(id: number, publicStatus: boolean) {
-  return http.put<boolean>('/ai1/workflow/update-public-status', undefined, { id, publicStatus })
+  return http.put<boolean>('/ai/workflow/update-public-status', undefined, { id, publicStatus })
 }
 
 /** 校验 AI 工作流的图（可未保存） */
 export function validateWorkflow(data: AiWorkflowValidateReqVO) {
-  return http.post<AiWorkflowValidateRespVO>('/ai1/workflow/validate', data)
+  return http.post<AiWorkflowValidateRespVO>('/ai/workflow/validate', data)
 }
 
 /** 查询 AI 工作流版本列表：按版本号倒序，含发布时的图快照 */
 export function getWorkflowVersionList(workflowId: number) {
-  return http.get<AiWorkflowVersionRespVO[]>(`/ai1/workflow/version/list?workflowId=${workflowId}`)
+  return http.get<AiWorkflowVersionRespVO[]>(`/ai/workflow/version/list?workflowId=${workflowId}`)
 }
 
 /** 把 AI 工作流版本恢复为草稿：线上版本不变 */
 export function restoreWorkflowVersion(id: number) {
-  return http.put<boolean>(`/ai1/workflow/version/restore?id=${id}`)
+  return http.put<boolean>(`/ai/workflow/version/restore?id=${id}`)
 }

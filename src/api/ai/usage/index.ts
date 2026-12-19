@@ -107,20 +107,20 @@ export interface AiUsageMyRespVO {
 
 /** 查询【我的】使用概览：只统计当前登录用户 */
 export function getUsageMy(days = 7) {
-  return http.get<AiUsageMyRespVO>('/ai1/usage/summary-my', { days })
+  return http.get<AiUsageMyRespVO>('/ai/usage/summary-my', { days })
 }
 
 /** 查询用量汇总 */
 export function getUsageSummary(params: AiUsageReqVO) {
-  return http.get<AiUsageSummaryRespVO>('/ai1/usage/summary', params)
+  return http.get<AiUsageSummaryRespVO>('/ai/usage/summary', params)
 }
 
 /** 查询用量趋势 */
 export function getUsageTrendList(params: AiUsageReqVO) {
-  return http.get<AiUsageTrendRespVO[]>('/ai1/usage/trend', params)
+  return http.get<AiUsageTrendRespVO[]>('/ai/usage/trend', params)
 }
 
 /** 查询用量明细分页 */
 export function getUsagePage(params: AiUsageReqVO) {
-  return http.get<PageResult<AiUsageDetailRespVO>>('/ai1/usage/page', params)
+  return http.get<PageResult<AiUsageDetailRespVO>>('/ai/usage/page', params)
 }

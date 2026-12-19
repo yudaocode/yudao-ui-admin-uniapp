@@ -39,35 +39,35 @@ const RECOGNIZE_TIMEOUT = 2 * 60 * 1000 // 同步识别，超时时间放宽到 
 
 /** 识别音频中的语音：音频先上传到文件服务，同步返回识别记录，成功、失败都会新增一条记录 */
 export function recognizeAsr(data: AiAsrRecognizeReqVO) {
-  return http.post<AiAsrRespVO>('/ai1/asr/recognize', data, undefined, undefined, { timeout: RECOGNIZE_TIMEOUT })
+  return http.post<AiAsrRespVO>('/ai/asr/recognize', data, undefined, undefined, { timeout: RECOGNIZE_TIMEOUT })
 }
 
 /** 查询【我的】识别记录分页 */
 export function getAsrMyPage(params: PageParam) {
-  return http.get<PageResult<AiAsrRespVO>>('/ai1/asr/my-page', params)
+  return http.get<PageResult<AiAsrRespVO>>('/ai/asr/my-page', params)
 }
 
 /** 查询【我的】识别记录 */
 export function getAsrMy(id: number) {
-  return http.get<AiAsrRespVO>(`/ai1/asr/get-my?id=${id}`)
+  return http.get<AiAsrRespVO>(`/ai/asr/get-my?id=${id}`)
 }
 
 /** 删除【我的】识别记录 */
 export function deleteAsrMy(id: number) {
-  return http.delete<boolean>(`/ai1/asr/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/asr/delete-my?id=${id}`)
 }
 
 /** 查询识别记录分页 */
 export function getAsrPage(params: AiAsrPageReqVO) {
-  return http.get<PageResult<AiAsrRespVO>>('/ai1/asr/page', params)
+  return http.get<PageResult<AiAsrRespVO>>('/ai/asr/page', params)
 }
 
 /** 查询识别记录：不存在时返回空 */
 export function getAsr(id: number) {
-  return http.get<AiAsrRespVO | null>(`/ai1/asr/get?id=${id}`)
+  return http.get<AiAsrRespVO | null>(`/ai/asr/get?id=${id}`)
 }
 
 /** 删除识别记录 */
 export function deleteAsr(id: number) {
-  return http.delete<boolean>(`/ai1/asr/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/asr/delete?id=${id}`)
 }

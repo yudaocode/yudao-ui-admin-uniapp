@@ -41,35 +41,35 @@ export interface AiSpeechRespVO {
 
 /** 合成语音：返回语音编号，结果轮询【我的】语音获取 */
 export function generateSpeech(data: AiSpeechGenerateReqVO) {
-  return http.post<number>('/ai1/speech/generate', data)
+  return http.post<number>('/ai/speech/generate', data)
 }
 
 /** 查询【我的】语音分页 */
 export function getSpeechMyPage(params: PageParam) {
-  return http.get<PageResult<AiSpeechRespVO>>('/ai1/speech/my-page', params)
+  return http.get<PageResult<AiSpeechRespVO>>('/ai/speech/my-page', params)
 }
 
 /** 查询【我的】语音：生成中的会同步一次结果 */
 export function getSpeechMy(id: number) {
-  return http.get<AiSpeechRespVO>(`/ai1/speech/get-my?id=${id}`)
+  return http.get<AiSpeechRespVO>(`/ai/speech/get-my?id=${id}`)
 }
 
 /** 删除【我的】语音 */
 export function deleteSpeechMy(id: number) {
-  return http.delete<boolean>(`/ai1/speech/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/speech/delete-my?id=${id}`)
 }
 
 /** 查询语音分页 */
 export function getSpeechPage(params: AiSpeechPageReqVO) {
-  return http.get<PageResult<AiSpeechRespVO>>('/ai1/speech/page', params)
+  return http.get<PageResult<AiSpeechRespVO>>('/ai/speech/page', params)
 }
 
 /** 查询语音：不存在时返回空 */
 export function getSpeech(id: number) {
-  return http.get<AiSpeechRespVO | null>(`/ai1/speech/get?id=${id}`)
+  return http.get<AiSpeechRespVO | null>(`/ai/speech/get?id=${id}`)
 }
 
 /** 删除语音 */
 export function deleteSpeech(id: number) {
-  return http.delete<boolean>(`/ai1/speech/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/speech/delete?id=${id}`)
 }

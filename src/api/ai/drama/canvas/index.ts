@@ -29,20 +29,20 @@ export interface AiDramaDirectorSaveReqVO<T = any> {
 
 /** 查询【我的】项目的画布：未保存过时，修订号为 0、文档为空 */
 export function getDramaCanvas<T = any>(projectId: number) {
-  return http.get<AiDramaCanvasRespVO<T>>(`/ai1/drama/canvas/get?projectId=${projectId}`)
+  return http.get<AiDramaCanvasRespVO<T>>(`/ai/drama/canvas/get?projectId=${projectId}`)
 }
 
 /** 保存【我的】项目的画布：修订号与当前不一致时拒绝；返回新的修订号 */
 export function saveDramaCanvas<T = any>(data: AiDramaCanvasSaveReqVO<T>) {
-  return http.put<number>('/ai1/drama/canvas/save', data)
+  return http.put<number>('/ai/drama/canvas/save', data)
 }
 
 /** 查询【我的】项目的 3D 导演工程：未保存过时，修订号为 0、文档为空 */
 export function getDramaDirector<T = any>(projectId: number, nodeId: string) {
-  return http.get<AiDramaDirectorRespVO<T>>(`/ai1/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`)
+  return http.get<AiDramaDirectorRespVO<T>>(`/ai/drama/canvas/get-director?projectId=${projectId}&nodeId=${encodeURIComponent(nodeId)}`)
 }
 
 /** 保存【我的】项目的 3D 导演工程：修订号与当前不一致时拒绝；返回新的修订号 */
 export function saveDramaDirector<T = any>(data: AiDramaDirectorSaveReqVO<T>) {
-  return http.put<number>('/ai1/drama/canvas/save-director', data)
+  return http.put<number>('/ai/drama/canvas/save-director', data)
 }

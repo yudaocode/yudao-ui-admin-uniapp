@@ -88,45 +88,45 @@ export interface AiVideoRespVO {
 
 /** 生成视频：视频生成、数字人口播、动作模仿，返回视频编号 */
 export function generateVideo(data: AiVideoGenerateReqVO) {
-  return http.post<number>('/ai1/video/generate', data)
+  return http.post<number>('/ai/video/generate', data)
 }
 
 /** 查询【我的】视频分页 */
 export function getVideoMyPage(params: AiVideoMyPageReqVO) {
-  return http.get<PageResult<AiVideoRespVO>>('/ai1/video/my-page', params)
+  return http.get<PageResult<AiVideoRespVO>>('/ai/video/my-page', params)
 }
 
 /** 查询视频市场分页：同租户已公开、已完成的视频 */
 export function getVideoMarketPage(params: AiVideoPublicPageReqVO) {
-  return http.get<PageResult<AiVideoRespVO>>('/ai1/video/market-page', params)
+  return http.get<PageResult<AiVideoRespVO>>('/ai/video/market-page', params)
 }
 
 /** 查询视频详情：本人的视频，或已公开、已完成的视频 */
 export function getVideoDetail(id: number) {
-  return http.get<AiVideoRespVO>(`/ai1/video/get-detail?id=${id}`)
+  return http.get<AiVideoRespVO>(`/ai/video/get-detail?id=${id}`)
 }
 
 /** 删除【我的】视频 */
 export function deleteVideoMy(id: number) {
-  return http.delete<boolean>(`/ai1/video/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/video/delete-my?id=${id}`)
 }
 
 /** 查询视频分页 */
 export function getVideoPage(params: AiVideoPageReqVO) {
-  return http.get<PageResult<AiVideoRespVO>>('/ai1/video/page', params)
+  return http.get<PageResult<AiVideoRespVO>>('/ai/video/page', params)
 }
 
 /** 查询视频：不存在（例如已删除）时返回空 */
 export function getVideo(id: number) {
-  return http.get<AiVideoRespVO | null>(`/ai1/video/get?id=${id}`)
+  return http.get<AiVideoRespVO | null>(`/ai/video/get?id=${id}`)
 }
 
 /** 更新视频：目前只支持修改是否公开 */
 export function updateVideo(data: AiVideoUpdateReqVO) {
-  return http.put<boolean>('/ai1/video/update', data)
+  return http.put<boolean>('/ai/video/update', data)
 }
 
 /** 删除视频 */
 export function deleteVideo(id: number) {
-  return http.delete<boolean>(`/ai1/video/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/video/delete?id=${id}`)
 }

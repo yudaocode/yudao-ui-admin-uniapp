@@ -34,35 +34,35 @@ export interface AiHookRespVO {
 
 /** 查询 Hook 分页 */
 export function getHookPage(params: AiHookPageReqVO) {
-  return http.get<PageResult<AiHookRespVO>>('/ai1/hook/page', params)
+  return http.get<PageResult<AiHookRespVO>>('/ai/hook/page', params)
 }
 
 /** 查询 Hook */
 export function getHook(id: number) {
-  return http.get<AiHookRespVO>(`/ai1/hook/get?id=${id}`)
+  return http.get<AiHookRespVO>(`/ai/hook/get?id=${id}`)
 }
 
 /** 查询已开启的 Hook 精简列表：Agent 表单使用，不含脚本代码 */
 export function getSimpleHookList() {
-  return http.get<AiHookRespVO[]>('/ai1/hook/simple-list')
+  return http.get<AiHookRespVO[]>('/ai/hook/simple-list')
 }
 
 /** 新增自定义 Hook */
 export function createHook(data: AiHookSaveReqVO) {
-  return http.post<number>('/ai1/hook/create', data)
+  return http.post<number>('/ai/hook/create', data)
 }
 
 /** 更新自定义 Hook */
 export function updateHook(data: AiHookSaveReqVO) {
-  return http.put<boolean>('/ai1/hook/update', data)
+  return http.put<boolean>('/ai/hook/update', data)
 }
 
 /** 更新 Hook 状态 */
 export function updateHookStatus(id: number, status: number) {
-  return http.put<boolean>('/ai1/hook/update-status', undefined, { id, status })
+  return http.put<boolean>('/ai/hook/update-status', undefined, { id, status })
 }
 
 /** 删除自定义 Hook */
 export function deleteHook(id: number) {
-  return http.delete<boolean>(`/ai1/hook/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/hook/delete?id=${id}`)
 }

@@ -199,17 +199,17 @@ const pendingStops = new Map<number, Promise<unknown>>() // 进行中的停止�
 
 /** 查询【我的】会话消息列表 */
 export function getSessionMessageMyList(sessionId: number) {
-  return http.get<AiSessionMessageRespVO[]>(`/ai1/session/message/my-list?sessionId=${sessionId}`)
+  return http.get<AiSessionMessageRespVO[]>(`/ai/session/message/my-list?sessionId=${sessionId}`)
 }
 
 /** 查询会话消息列表 */
 export function getSessionMessageList(sessionId: number) {
-  return http.get<AiSessionMessageRespVO[]>(`/ai1/session/message/list?sessionId=${sessionId}`)
+  return http.get<AiSessionMessageRespVO[]>(`/ai/session/message/list?sessionId=${sessionId}`)
 }
 
 /** 查询会话消息分页 */
 export function getSessionMessagePage(params: AiSessionMessagePageReqVO) {
-  return http.get<PageResult<AiSessionMessageRespVO>>('/ai1/session/message/page', params)
+  return http.get<PageResult<AiSessionMessageRespVO>>('/ai/session/message/page', params)
 }
 
 /** 停止【我的】会话生成：只停止指定的生成中助手消息；消息未落库（编号无效）时不能停止 */
@@ -217,7 +217,7 @@ export async function stopSessionMessageMy(messageId: number, sessionId: number)
   if (!isPositiveId(messageId)) {
     throw new Error('消息尚未提交，暂时不能停止')
   }
-  const promise = http.post<boolean>('/ai1/session/message/stop-my', undefined, { messageId })
+  const promise = http.post<boolean>('/ai/session/message/stop-my', undefined, { messageId })
   // 与同会话之前的停止请求合并等待，结束后才允许发送
   const settled = Promise.all([pendingStops.get(sessionId), promise.catch(() => {})])
   pendingStops.set(sessionId, settled)
@@ -231,12 +231,12 @@ export async function stopSessionMessageMy(messageId: number, sessionId: number)
 
 /** 确认工具调用：允许或拒绝助手消息里待确认的工具，返回续接占位的助手消息编号，按它续传接收流式结果 */
 export function confirmSessionMessageTool(data: AiSessionMessageConfirmToolReqVO, hideErrorToast = false) {
-  return http.post<number>('/ai1/session/message/confirm-tool', data, undefined, undefined, { hideErrorToast })
+  return http.post<number>('/ai/session/message/confirm-tool', data, undefined, undefined, { hideErrorToast })
 }
 
 /** 回答提问（可逐题跳过）：登记回答并投递续接任务，返回续接的助手消息编号；流式结果走续传接口 */
 export function answerSessionMessage(data: AiSessionMessageAnswerReqVO, hideErrorToast = false) {
-  return http.post<number>('/ai1/session/message/answer', data, undefined, undefined, { hideErrorToast })
+  return http.post<number>('/ai/session/message/answer', data, undefined, undefined, { hideErrorToast })
 }
 
 /** 发送消息（流式） */
@@ -248,7 +248,7 @@ export async function sendSessionMessageStream(data: AiSessionMessageSendReqVO, 
   if (controller.signal.aborted) {
     return
   }
-  return await openSessionStream('/ai1/session/message/send-stream', data, controller, handlers)
+  return await openSessionStream('/ai/session/message/send-stream', data, controller, handlers)
 }
 
 /** 断线续传（流式） */
@@ -257,5 +257,5 @@ export function resumeSessionMessageStream(messageId: number, lastEventId: strin
     `messageId=${messageId}`,
     lastEventId ? `lastEventId=${encodeURIComponent(lastEventId)}` : '',
   ].filter(Boolean).join('&')
-  return openSessionStream(`/ai1/session/message/resume-stream?${query}`, undefined, controller, handlers)
+  return openSessionStream(`/ai/session/message/resume-stream?${query}`, undefined, controller, handlers)
 }

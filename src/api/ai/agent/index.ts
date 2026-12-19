@@ -152,61 +152,61 @@ export interface AiAgentUpdateStatusReqVO {
 
 /** 查询【我的】Agent 分页 */
 export function getAgentMyPage(params: AiAgentPageReqVO) {
-  return http.get<PageResult<AiAgentRespVO>>('/ai1/agent/my-page', params)
+  return http.get<PageResult<AiAgentRespVO>>('/ai/agent/my-page', params)
 }
 
 /** 查询【我的】Agent */
 export function getAgentMy(id: number) {
-  return http.get<AiAgentRespVO>(`/ai1/agent/get-my?id=${id}`)
+  return http.get<AiAgentRespVO>(`/ai/agent/get-my?id=${id}`)
 }
 
 /** 新增【我的】Agent */
 export function createAgentMy(data: AiAgentSaveReqVO) {
-  return http.post<number>('/ai1/agent/create-my', data)
+  return http.post<number>('/ai/agent/create-my', data)
 }
 
 /** 更新【我的】Agent */
 export function updateAgentMy(data: AiAgentSaveReqVO) {
-  return http.put<boolean>('/ai1/agent/update-my', data)
+  return http.put<boolean>('/ai/agent/update-my', data)
 }
 
 /** 删除【我的】Agent */
 export function deleteAgentMy(id: number) {
-  return http.delete<boolean>(`/ai1/agent/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/agent/delete-my?id=${id}`)
 }
 
 /** 根据描述生成 Agent 草稿：整份一次返回，只用于填充未保存的表单，不落库；带 systemPrompt 时在现有系统指令的基础上优化 */
 export function generateAgentDraft(data: AiAgentDraftGenerateReqVO) {
-  return http.post<AiAgentDraftRespVO>('/ai1/agent/generate-draft', data, undefined, undefined, { timeout: 120000 })
+  return http.post<AiAgentDraftRespVO>('/ai/agent/generate-draft', data, undefined, undefined, { timeout: 120000 })
 }
 
 /** 查询 Agent 市场分页 */
 export function getAgentMarketPage(params: AiAgentPageReqVO) {
-  return http.get<PageResult<AiAgentRespVO>>('/ai1/agent/market-page', params)
+  return http.get<PageResult<AiAgentRespVO>>('/ai/agent/market-page', params)
 }
 
 /** 查询可用 Agent 精简列表 */
 export function getSimpleAgentList() {
-  return http.get<AiAgentRespVO[]>('/ai1/agent/simple-list')
+  return http.get<AiAgentRespVO[]>('/ai/agent/simple-list')
 }
 
 /** 查询 Agent 分页 */
 export function getAgentPage(params: AiAgentPageReqVO) {
-  return http.get<PageResult<AiAgentRespVO>>('/ai1/agent/page', params)
+  return http.get<PageResult<AiAgentRespVO>>('/ai/agent/page', params)
 }
 
 /** 查询 Agent 精简列表（控制台）：同租户全部 Agent，只返回编号、名称、头像；status 为空时不过滤 */
 export function getAgentAdminSimpleList(status?: number) {
-  return http.get<AiAgentRespVO[]>('/ai1/agent/admin-simple-list', { status })
+  return http.get<AiAgentRespVO[]>('/ai/agent/admin-simple-list', { status })
 }
 
 /** 更新 Agent 状态 */
 export function updateAgentStatus(id: number, status: number) {
   const data: AiAgentUpdateStatusReqVO = { id, status }
-  return http.put<boolean>('/ai1/agent/update-status', data)
+  return http.put<boolean>('/ai/agent/update-status', data)
 }
 
 /** 上架、下架 Agent 市场 */
 export function updateAgentPublicStatus(id: number, publicStatus: boolean) {
-  return http.put<boolean>('/ai1/agent/update-public-status', undefined, { id, publicStatus })
+  return http.put<boolean>('/ai/agent/update-public-status', undefined, { id, publicStatus })
 }

@@ -78,20 +78,20 @@ export function writeStream(options: {
   onClose?: (...args: any[]) => void
   ctrl: AbortController
 }) {
-  return sendSsePost('/ai1/write/generate-stream', options)
+  return sendSsePost('/ai/write/generate-stream', options)
 }
 
 /** 查询写作分页 */
 export function getWritePage(params: AiWritePageReqVO) {
-  return http.get<PageResult<AiWriteRespVO>>('/ai1/write/page', params)
+  return http.get<PageResult<AiWriteRespVO>>('/ai/write/page', params)
 }
 
 /** 查询写作 */
 export function getWrite(id: number) {
-  return http.get<AiWriteRespVO>(`/ai1/write/get?id=${id}`)
+  return http.get<AiWriteRespVO>(`/ai/write/get?id=${id}`)
 }
 
 /** 删除写作 */
 export function deleteWrite(id: number) {
-  return http.delete<boolean>(`/ai1/write/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/write/delete?id=${id}`)
 }

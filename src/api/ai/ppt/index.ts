@@ -77,60 +77,60 @@ export interface AiPptRespVO {
 
 /** 生成 PPT：上传材料时只提交文件地址，由后端按地址读取 */
 export function generatePpt(data: AiPptGenerateReqVO) {
-  return http.post<number>('/ai1/ppt/generate', data)
+  return http.post<number>('/ai/ppt/generate', data)
 }
 
 /** 继续生成【我的】PPT */
 export function resumePptMy(id: number) {
-  return http.post<boolean>(`/ai1/ppt/resume-my?id=${id}`)
+  return http.post<boolean>(`/ai/ppt/resume-my?id=${id}`)
 }
 
 /** 重绘【我的】PPT 的一页 */
 export function redrawSlideMy(data: AiPptRedrawReqVO) {
-  return http.post<boolean>('/ai1/ppt/redraw-slide-my', data)
+  return http.post<boolean>('/ai/ppt/redraw-slide-my', data)
 }
 
 /** 切换【我的】PPT 一页的图片版本 */
 export function updateSlideImageMy(data: AiPptSlideImageReqVO) {
-  return http.put<boolean>('/ai1/ppt/update-slide-image-my', data)
+  return http.put<boolean>('/ai/ppt/update-slide-image-my', data)
 }
 
 /** 查询【我的】PPT 分页 */
 export function getPptMyPage(params: PageParam) {
-  return http.get<PageResult<AiPptRespVO>>('/ai1/ppt/my-page', params)
+  return http.get<PageResult<AiPptRespVO>>('/ai/ppt/my-page', params)
 }
 
 /** 查询【我的】PPT */
 export function getPptMy(id: number) {
-  return http.get<AiPptRespVO>(`/ai1/ppt/get-my?id=${id}`)
+  return http.get<AiPptRespVO>(`/ai/ppt/get-my?id=${id}`)
 }
 
 /** 导出【我的】PPT：仅已完成，format 参见 AiPptExportFormatEnum */
 export function exportPptMy(id: number, format: string, fileName: string) {
-  return downloadApiFile('/ai1/ppt/export-my', { id, format }, fileName)
+  return downloadApiFile('/ai/ppt/export-my', { id, format }, fileName)
 }
 
 /** 删除【我的】PPT */
 export function deletePptMy(id: number) {
-  return http.delete<boolean>(`/ai1/ppt/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/ppt/delete-my?id=${id}`)
 }
 
 /** 查询 PPT 分页 */
 export function getPptPage(params: AiPptPageReqVO) {
-  return http.get<PageResult<AiPptRespVO>>('/ai1/ppt/page', params)
+  return http.get<PageResult<AiPptRespVO>>('/ai/ppt/page', params)
 }
 
 /** 查询 PPT */
 export function getPpt(id: number) {
-  return http.get<AiPptRespVO>(`/ai1/ppt/get?id=${id}`)
+  return http.get<AiPptRespVO>(`/ai/ppt/get?id=${id}`)
 }
 
 /** 导出 PPT：仅已完成，format 参见 AiPptExportFormatEnum */
 export function exportPpt(id: number, format: string, fileName: string) {
-  return downloadApiFile('/ai1/ppt/export', { id, format }, fileName)
+  return downloadApiFile('/ai/ppt/export', { id, format }, fileName)
 }
 
 /** 删除 PPT */
 export function deletePpt(id: number) {
-  return http.delete<boolean>(`/ai1/ppt/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/ppt/delete?id=${id}`)
 }

@@ -71,45 +71,45 @@ export interface AiSandboxConfigTestRespVO {
 
 /** 查询沙箱配置分页 */
 export function getSandboxConfigPage(params: AiSandboxConfigPageReqVO) {
-  return http.get<PageResult<AiSandboxConfigRespVO>>('/ai1/sandbox/page', params)
+  return http.get<PageResult<AiSandboxConfigRespVO>>('/ai/sandbox/page', params)
 }
 
 /** 查询沙箱配置 */
 export function getSandboxConfig(id: number) {
-  return http.get<AiSandboxConfigRespVO>(`/ai1/sandbox/get?id=${id}`)
+  return http.get<AiSandboxConfigRespVO>(`/ai/sandbox/get?id=${id}`)
 }
 
 /** 查询沙箱配置精简列表：控制台筛选使用，含已停用 */
 export function getSimpleSandboxConfigList() {
-  return http.get<AiSandboxConfigRespVO[]>('/ai1/sandbox/simple-list')
+  return http.get<AiSandboxConfigRespVO[]>('/ai/sandbox/simple-list')
 }
 
 /** 查询当前用户可用的沙箱配置精简列表：Agent 表单使用 */
 export function getUsableSimpleSandboxConfigList() {
-  return http.get<AiSandboxConfigRespVO[]>('/ai1/sandbox/usable-simple-list')
+  return http.get<AiSandboxConfigRespVO[]>('/ai/sandbox/usable-simple-list')
 }
 
 /** 新增沙箱配置 */
 export function createSandboxConfig(data: AiSandboxConfigSaveReqVO) {
-  return http.post<number>('/ai1/sandbox/create', data)
+  return http.post<number>('/ai/sandbox/create', data)
 }
 
 /** 更新沙箱配置 */
 export function updateSandboxConfig(data: AiSandboxConfigSaveReqVO) {
-  return http.put<boolean>('/ai1/sandbox/update', data)
+  return http.put<boolean>('/ai/sandbox/update', data)
 }
 
 /** 更新沙箱配置状态 */
 export function updateSandboxConfigStatus(id: number, status: number) {
-  return http.put<boolean>('/ai1/sandbox/update-status', undefined, { id, status })
+  return http.put<boolean>('/ai/sandbox/update-status', undefined, { id, status })
 }
 
 /** 删除沙箱配置 */
 export function deleteSandboxConfig(id: number) {
-  return http.delete<boolean>(`/ai1/sandbox/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/sandbox/delete?id=${id}`)
 }
 
 /** 按表单测试沙箱配置：不保存配置 */
 export function testSandboxConfig(data: AiSandboxConfigSaveReqVO) {
-  return http.post<AiSandboxConfigTestRespVO>('/ai1/sandbox/test', data)
+  return http.post<AiSandboxConfigTestRespVO>('/ai/sandbox/test', data)
 }

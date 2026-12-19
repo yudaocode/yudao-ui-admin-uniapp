@@ -121,32 +121,32 @@ export interface AiSkillImportGitRespVO {
 
 /** 查询技能分页（控制台） */
 export function getSkillPage(params: AiSkillPageReqVO) {
-  return http.get<PageResult<AiSkillRespVO>>('/ai1/skill/page', params)
+  return http.get<PageResult<AiSkillRespVO>>('/ai/skill/page', params)
 }
 
 /** 查询【我的】技能分页 */
 export function getSkillMyPage(params: AiSkillPageReqVO) {
-  return http.get<PageResult<AiSkillRespVO>>('/ai1/skill/my-page', params)
+  return http.get<PageResult<AiSkillRespVO>>('/ai/skill/my-page', params)
 }
 
 /** 查询技能市场分页 */
 export function getSkillMarketPage(params: AiSkillPageReqVO) {
-  return http.get<PageResult<AiSkillRespVO>>('/ai1/skill/market-page', params)
+  return http.get<PageResult<AiSkillRespVO>>('/ai/skill/market-page', params)
 }
 
 /** 查询技能：本人的、公开的，或拥有发布权限的管理员可看 */
 export function getSkill(id: number) {
-  return http.get<AiSkillRespVO>(`/ai1/skill/get?id=${id}`)
+  return http.get<AiSkillRespVO>(`/ai/skill/get?id=${id}`)
 }
 
 /** 查询可用技能精简列表：只有编号、名称、描述 */
 export function getSimpleSkillList() {
-  return http.get<AiSkillRespVO[]>('/ai1/skill/simple-list')
+  return http.get<AiSkillRespVO[]>('/ai/skill/simple-list')
 }
 
 /** 新增【我的】技能 */
 export function createSkillMy(data: AiSkillSaveReqVO) {
-  return http.post<number>('/ai1/skill/create-my', data)
+  return http.post<number>('/ai/skill/create-my', data)
 }
 
 /** 上传技能 ZIP：根级必须有 SKILL.md。传相对路径，由全局拦截器拼接地址（H5 走代理前缀）并携带令牌、租户请求头 */
@@ -178,75 +178,75 @@ async function uploadSkillZip<T>(url: string, filePath: string, formData?: Recor
 
 /** ZIP 导入【我的】技能：单个 ZIP 对应一个技能；overwrite 为 true 时覆盖我已有的同名技能 */
 export function importSkillZipMy(filePath: string, overwrite?: boolean) {
-  return uploadSkillZip<number>('/ai1/skill/import-zip-my', filePath, { overwrite: String(!!overwrite) })
+  return uploadSkillZip<number>('/ai/skill/import-zip-my', filePath, { overwrite: String(!!overwrite) })
 }
 
 /** 解析【我的】技能 ZIP 包：导入前确认用，不落库 */
 export function previewSkillZipImportMy(filePath: string) {
-  return uploadSkillZip<AiSkillImportZipPreviewRespVO>('/ai1/skill/import-zip-preview-my', filePath)
+  return uploadSkillZip<AiSkillImportZipPreviewRespVO>('/ai/skill/import-zip-preview-my', filePath)
 }
 
 /** 从 Git 导入【我的】技能：一次性拉取，仓库较大时耗时较长 */
 export function importSkillGitMy(data: AiSkillImportGitReqVO) {
-  return http.post<AiSkillImportGitRespVO>('/ai1/skill/import-git-my', data, undefined, undefined, { timeout: 150000 })
+  return http.post<AiSkillImportGitRespVO>('/ai/skill/import-git-my', data, undefined, undefined, { timeout: 150000 })
 }
 
 /** AI 生成 SKILL.md 草稿：按需求说明生成整篇，不带当前内容；只返回文本，不落库 */
 export function generateSkillDraft(data: AiSkillDraftReqVO) {
-  return http.post<string>('/ai1/skill/generate-draft', data, undefined, undefined, { timeout: 120000 })
+  return http.post<string>('/ai/skill/generate-draft', data, undefined, undefined, { timeout: 120000 })
 }
 
 /** AI 优化 / 改写 SKILL.md 草稿：基于非空的当前内容；只返回文本，不落库 */
 export function optimizeSkillDraft(data: AiSkillDraftOptimizeReqVO) {
-  return http.post<string>('/ai1/skill/optimize-draft', data, undefined, undefined, { timeout: 120000 })
+  return http.post<string>('/ai/skill/optimize-draft', data, undefined, undefined, { timeout: 120000 })
 }
 
 /** 更新【我的】技能 */
 export function updateSkillMy(data: AiSkillSaveReqVO) {
-  return http.put<boolean>('/ai1/skill/update-my', data)
+  return http.put<boolean>('/ai/skill/update-my', data)
 }
 
 /** 上架、下架技能市场 */
 export function updateSkillPublicStatus(id: number, publicStatus: boolean) {
-  return http.put<boolean>('/ai1/skill/update-public-status', undefined, { id, publicStatus })
+  return http.put<boolean>('/ai/skill/update-public-status', undefined, { id, publicStatus })
 }
 
 /** 删除【我的】技能 */
 export function deleteSkillMy(id: number) {
-  return http.delete<boolean>(`/ai1/skill/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/skill/delete-my?id=${id}`)
 }
 
 /** 查询技能文件列表 */
 export function getSkillFileList(skillId: number) {
-  return http.get<AiSkillFileRespVO[]>(`/ai1/skill/file/list?skillId=${skillId}`)
+  return http.get<AiSkillFileRespVO[]>(`/ai/skill/file/list?skillId=${skillId}`)
 }
 
 /** 查询技能文件 */
 export function getSkillFile(id: number) {
-  return http.get<AiSkillFileRespVO>(`/ai1/skill/file/get?id=${id}`)
+  return http.get<AiSkillFileRespVO>(`/ai/skill/file/get?id=${id}`)
 }
 
 /** 新增技能目录或文件 */
 export function createSkillFile(data: AiSkillFileCreateReqVO) {
-  return http.post<number>('/ai1/skill/file/create', data)
+  return http.post<number>('/ai/skill/file/create', data)
 }
 
 /** 重命名技能目录或文件 */
 export function renameSkillFile(data: AiSkillFileRenameReqVO) {
-  return http.put<boolean>('/ai1/skill/file/rename', data)
+  return http.put<boolean>('/ai/skill/file/rename', data)
 }
 
 /** 移动技能目录或文件 */
 export function moveSkillFile(data: AiSkillFileMoveReqVO) {
-  return http.put<boolean>('/ai1/skill/file/move', data)
+  return http.put<boolean>('/ai/skill/file/move', data)
 }
 
 /** 更新技能文件内容 */
 export function updateSkillFileContent(data: AiSkillFileContentReqVO) {
-  return http.put<boolean>('/ai1/skill/file/update-content', data)
+  return http.put<boolean>('/ai/skill/file/update-content', data)
 }
 
 /** 删除技能目录或文件 */
 export function deleteSkillFile(id: number) {
-  return http.delete<boolean>(`/ai1/skill/file/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/skill/file/delete?id=${id}`)
 }

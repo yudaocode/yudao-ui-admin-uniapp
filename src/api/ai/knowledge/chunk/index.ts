@@ -135,53 +135,53 @@ export interface AiKnowledgeChunkSearchFailure {
 
 /** 查询分段分页 */
 export function getKnowledgeChunkPage(params: AiKnowledgeChunkPageReqVO) {
-  return http.get<PageResult<AiKnowledgeChunkRespVO>>('/ai1/knowledge/chunk/page', params)
+  return http.get<PageResult<AiKnowledgeChunkRespVO>>('/ai/knowledge/chunk/page', params)
 }
 
 /** 查询分段 */
 export function getKnowledgeChunk(id: number) {
-  return http.get<AiKnowledgeChunkRespVO>(`/ai1/knowledge/chunk/get?id=${id}`)
+  return http.get<AiKnowledgeChunkRespVO>(`/ai/knowledge/chunk/get?id=${id}`)
 }
 
 /** 删除分段 */
 export function deleteKnowledgeChunk(id: number) {
-  return http.delete<boolean>(`/ai1/knowledge/chunk/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/knowledge/chunk/delete?id=${id}`)
 }
 
 /** 新增分段 */
 export function createKnowledgeChunk(data: AiKnowledgeChunkSaveReqVO) {
-  return http.post<number>('/ai1/knowledge/chunk/create', data)
+  return http.post<number>('/ai/knowledge/chunk/create', data)
 }
 
 /** 更新分段内容 */
 export function updateKnowledgeChunk(data: AiKnowledgeChunkSaveReqVO) {
-  return http.put<boolean>('/ai1/knowledge/chunk/update', data)
+  return http.put<boolean>('/ai/knowledge/chunk/update', data)
 }
 
 /** 更新分段状态 */
 export function updateKnowledgeChunkStatus(data: AiKnowledgeChunkUpdateStatusReqVO) {
-  return http.put<boolean>('/ai1/knowledge/chunk/update-status', data)
+  return http.put<boolean>('/ai/knowledge/chunk/update-status', data)
 }
 
 /** 分段预览：导入第二步，智能分段会调用模型 */
 export function splitContent(data: AiKnowledgeChunkSplitReqVO) {
-  return http.post<AiKnowledgeChunkRespVO[]>('/ai1/knowledge/chunk/split', data)
+  return http.post<AiKnowledgeChunkRespVO[]>('/ai/knowledge/chunk/split', data)
 }
 
 /** 智能分段调用预估：只解析，不调用模型；非智能分段为 0 */
 export function estimateSplitCalls(data: AiKnowledgeChunkSplitReqVO) {
-  return http.post<AiKnowledgeChunkSplitEstimateRespVO>('/ai1/knowledge/chunk/split-estimate', data)
+  return http.post<AiKnowledgeChunkSplitEstimateRespVO>('/ai/knowledge/chunk/split-estimate', data)
 }
 
 /** 召回测试 */
 export function searchKnowledgeChunk(data: AiKnowledgeChunkSearchReqVO) {
-  return http.post<AiKnowledgeChunkSearchRespVO>('/ai1/knowledge/chunk/search', data)
+  return http.post<AiKnowledgeChunkSearchRespVO>('/ai/knowledge/chunk/search', data)
 }
 
 /** 召回测试：同一问题按指定检索模式检索；业务失败不弹全局提示，返回 { failed, msg } 供页面就地展示 */
 export async function searchKnowledgeChunkForCompare(data: AiKnowledgeChunkSearchReqVO): Promise<AiKnowledgeChunkSearchRespVO | AiKnowledgeChunkSearchFailure> {
   try {
-    return await http.post<AiKnowledgeChunkSearchRespVO>('/ai1/knowledge/chunk/search', data, undefined, undefined, { hideErrorToast: true })
+    return await http.post<AiKnowledgeChunkSearchRespVO>('/ai/knowledge/chunk/search', data, undefined, undefined, { hideErrorToast: true })
   } catch (error: any) {
     // 业务错误（code 非 0，且不是 401）转成失败结果，避免并行请求各自弹出全局错误
     if (error && typeof error.code === 'number' && error.code !== 0 && error.code !== 401) {

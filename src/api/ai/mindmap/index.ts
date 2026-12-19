@@ -48,20 +48,20 @@ export function generateMindMap(options: {
   onClose?: (...args: any[]) => void
   ctrl: AbortController
 }) {
-  return sendSsePost('/ai1/mind-map/generate-stream', options)
+  return sendSsePost('/ai/mind-map/generate-stream', options)
 }
 
 /** 查询思维导图分页 */
 export function getMindMapPage(params: AiMindMapPageReqVO) {
-  return http.get<PageResult<AiMindMapRespVO>>('/ai1/mind-map/page', params)
+  return http.get<PageResult<AiMindMapRespVO>>('/ai/mind-map/page', params)
 }
 
 /** 查询思维导图 */
 export function getMindMap(id: number) {
-  return http.get<AiMindMapRespVO>(`/ai1/mind-map/get?id=${id}`)
+  return http.get<AiMindMapRespVO>(`/ai/mind-map/get?id=${id}`)
 }
 
 /** 删除思维导图 */
 export function deleteMindMap(id: number) {
-  return http.delete<boolean>(`/ai1/mind-map/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/mind-map/delete?id=${id}`)
 }

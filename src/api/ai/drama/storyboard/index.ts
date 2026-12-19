@@ -179,90 +179,90 @@ const GENERATE_TIMEOUT = 5 * 60 * 1000 // 同步渲染、转码耗时较长，�
 
 /** 新增分镜：返回分镜编号 */
 export function createDramaStoryboard(data: AiDramaStoryboardSaveReqVO) {
-  return http.post<number>('/ai1/drama/storyboard/create', data)
+  return http.post<number>('/ai/drama/storyboard/create', data)
 }
 
 /** 更新分镜：镜头视频生成中时不允许 */
 export function updateDramaStoryboard(data: AiDramaStoryboardSaveReqVO) {
-  return http.put<boolean>('/ai1/drama/storyboard/update', data)
+  return http.put<boolean>('/ai/drama/storyboard/update', data)
 }
 
 /** 删除分镜 */
 export function deleteDramaStoryboard(id: number) {
-  return http.delete<boolean>(`/ai1/drama/storyboard/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/drama/storyboard/delete?id=${id}`)
 }
 
 /** 查询分镜：包括历史剧本版本的分镜；不存在时为空 */
 export function getDramaStoryboard(id: number) {
-  return http.get<AiDramaStoryboardRespVO | undefined>(`/ai1/drama/storyboard/get?id=${id}`)
+  return http.get<AiDramaStoryboardRespVO | undefined>(`/ai/drama/storyboard/get?id=${id}`)
 }
 
 /** 查询指定剧本版本的分镜列表：用于只读查看历史剧本版本的镜头 */
 export function getDramaStoryboardList(scriptId: number) {
-  return http.get<AiDramaStoryboardRespVO[]>(`/ai1/drama/storyboard/list?scriptId=${scriptId}`)
+  return http.get<AiDramaStoryboardRespVO[]>(`/ai/drama/storyboard/list?scriptId=${scriptId}`)
 }
 
 /** 生成镜头视频：id 为分镜编号；requestId 每次点击生成一个，网络重试时沿用 */
 export function generateDramaStoryboardVideo(data: AiDramaStoryboardVideoReqVO) {
-  return http.post<boolean>('/ai1/drama/storyboard/generate-video', data)
+  return http.post<boolean>('/ai/drama/storyboard/generate-video', data)
 }
 
 /** 批量生成镜头视频：id 为项目编号；未生成、已失败的镜头逐个提交，返回提交的数量 */
 export function generateDramaStoryboardVideoBatch(data: AiDramaStoryboardVideoReqVO) {
-  return http.post<number>('/ai1/drama/storyboard/generate-video-batch', data)
+  return http.post<number>('/ai/drama/storyboard/generate-video-batch', data)
 }
 
 /** 生成镜头关键帧：异步出图；有修正说明时以当前关键帧为参考 */
 export function generateDramaStoryboardFrame(data: AiDramaStoryboardFrameReqVO) {
-  return http.post<boolean>('/ai1/drama/storyboard/generate-frame', data)
+  return http.post<boolean>('/ai/drama/storyboard/generate-frame', data)
 }
 
 /** 批量生成镜头关键帧：当前剧本中镜头序号在范围内、还没有关键帧的镜头，返回提交的数量 */
 export function generateDramaStoryboardFrameBatch(data: AiDramaStoryboardFrameBatchReqVO) {
-  return http.post<number>('/ai1/drama/storyboard/generate-frame-batch', data)
+  return http.post<number>('/ai/drama/storyboard/generate-frame-batch', data)
 }
 
 /** 承接上一镜头：上一镜头视频的尾帧，作为本镜头的起始帧 */
 export function useDramaPreviousLastFrame(id: number) {
-  return http.put<boolean>(`/ai1/drama/storyboard/use-previous-last-frame?id=${id}`)
+  return http.put<boolean>(`/ai/drama/storyboard/use-previous-last-frame?id=${id}`)
 }
 
 /** 素材图片渲染为镜头视频 */
 export function renderDramaStoryboardMaterial(id: number) {
-  return http.post<boolean>(`/ai1/drama/storyboard/render-material?id=${id}`, undefined, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<boolean>(`/ai/drama/storyboard/render-material?id=${id}`, undefined, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 导入外部视频为镜头视频：直接作为已完成的镜头视频 */
 export function importDramaStoryboardVideo(data: AiDramaStoryboardImportVideoReqVO) {
-  return http.post<boolean>('/ai1/drama/storyboard/import-video', data, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<boolean>('/ai/drama/storyboard/import-video', data, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 查询镜头的声音预览：生成镜头视频时使用的发言角色、参考音频 */
 export function getDramaStoryboardVoice(id: number) {
-  return http.get<AiDramaStoryboardVoiceRespVO>(`/ai1/drama/storyboard/get-voice?id=${id}`)
+  return http.get<AiDramaStoryboardVoiceRespVO>(`/ai/drama/storyboard/get-voice?id=${id}`)
 }
 
 /** 更新镜头的发言角色：为空时按台词自动识别 */
 export function updateDramaStoryboardSpeakers(data: AiDramaStoryboardSpeakerReqVO) {
-  return http.put<boolean>('/ai1/drama/storyboard/update-speakers', data)
+  return http.put<boolean>('/ai/drama/storyboard/update-speakers', data)
 }
 
 /** 查询镜头视频的提交记录列表：新的在前 */
 export function getDramaVideoSubmissionList(storyboardId: number) {
-  return http.get<AiDramaVideoSubmissionRespVO[]>(`/ai1/drama/storyboard/video-submission/list?storyboardId=${storyboardId}`)
+  return http.get<AiDramaVideoSubmissionRespVO[]>(`/ai/drama/storyboard/video-submission/list?storyboardId=${storyboardId}`)
 }
 
 /** 确认提交结果未知的任务编号：填写在服务商控制台核对到的任务编号，镜头改为生成中 */
 export function resolveDramaVideoSubmission(data: AiDramaVideoSubmissionResolveReqVO) {
-  return http.put<boolean>('/ai1/drama/storyboard/video-submission/resolve', data)
+  return http.put<boolean>('/ai/drama/storyboard/video-submission/resolve', data)
 }
 
 /** 确认提交结果未知的提交为已失败：已核对服务商未创建任务 */
 export function confirmDramaVideoSubmissionFail(id: number) {
-  return http.put<boolean>(`/ai1/drama/storyboard/video-submission/confirm-fail?id=${id}`)
+  return http.put<boolean>(`/ai/drama/storyboard/video-submission/confirm-fail?id=${id}`)
 }
 
 /** 使用提交记录的视频：previous 为 true 时恢复提交前的视频，否则使用本次提交成功的视频 */
 export function useDramaVideoSubmission(id: number, previous: boolean) {
-  return http.put<boolean>(`/ai1/drama/storyboard/video-submission/use-video?id=${id}&previous=${previous}`)
+  return http.put<boolean>(`/ai/drama/storyboard/video-submission/use-video?id=${id}&previous=${previous}`)
 }

@@ -76,55 +76,55 @@ export interface AiMcpConnectRespVO {
 
 /** 查询 MCP 分页：不含请求头、环境变量 */
 export function getMcpPage(params: AiMcpPageReqVO) {
-  return http.get<PageResult<AiMcpRespVO>>('/ai1/mcp/page', params)
+  return http.get<PageResult<AiMcpRespVO>>('/ai/mcp/page', params)
 }
 
 /** 查询【我的】MCP 分页 */
 export function getMcpMyPage(params: AiMcpPageReqVO) {
-  return http.get<PageResult<AiMcpRespVO>>('/ai1/mcp/my-page', params)
+  return http.get<PageResult<AiMcpRespVO>>('/ai/mcp/my-page', params)
 }
 
 /** 查询 MCP 市场分页：不含连接配置 */
 export function getMcpMarketPage(params: AiMcpPageReqVO) {
-  return http.get<PageResult<AiMcpRespVO>>('/ai1/mcp/market-page', params)
+  return http.get<PageResult<AiMcpRespVO>>('/ai/mcp/market-page', params)
 }
 
 /** 查询 MCP：不含请求头、环境变量 */
 export function getMcp(id: number) {
-  return http.get<AiMcpRespVO>(`/ai1/mcp/get?id=${id}`)
+  return http.get<AiMcpRespVO>(`/ai/mcp/get?id=${id}`)
 }
 
 /** 查询【我的】MCP */
 export function getMcpMy(id: number) {
-  return http.get<AiMcpRespVO>(`/ai1/mcp/get-my?id=${id}`)
+  return http.get<AiMcpRespVO>(`/ai/mcp/get-my?id=${id}`)
 }
 
 /** 查询可用 MCP 精简列表 */
 export function getSimpleMcpList() {
-  return http.get<AiMcpRespVO[]>('/ai1/mcp/simple-list')
+  return http.get<AiMcpRespVO[]>('/ai/mcp/simple-list')
 }
 
 /** 新增【我的】MCP */
 export function createMcpMy(data: AiMcpSaveReqVO) {
-  return http.post<number>('/ai1/mcp/create-my', data)
+  return http.post<number>('/ai/mcp/create-my', data)
 }
 
 /** 更新【我的】MCP：完整表单，或仅传 { id, allowedTools } 只更新允许的工具 */
 export function updateMcpMy(data: AiMcpSaveReqVO) {
-  return http.put<boolean>('/ai1/mcp/update-my', data)
+  return http.put<boolean>('/ai/mcp/update-my', data)
 }
 
 /** 上架、下架 MCP 市场 */
 export function updateMcpPublicStatus(id: number, publicStatus: boolean) {
-  return http.put<boolean>('/ai1/mcp/update-public-status', undefined, { id, publicStatus })
+  return http.put<boolean>('/ai/mcp/update-public-status', undefined, { id, publicStatus })
 }
 
 /** 删除【我的】MCP */
 export function deleteMcpMy(id: number) {
-  return http.delete<boolean>(`/ai1/mcp/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/mcp/delete-my?id=${id}`)
 }
 
 /** 按表单连接配置测试 MCP 连通：不保存配置、不刷新工具快照 */
 export function testMcp(data: AiMcpTestReqVO) {
-  return http.post<AiMcpConnectRespVO>('/ai1/mcp/test-connect', data)
+  return http.post<AiMcpConnectRespVO>('/ai/mcp/test-connect', data)
 }

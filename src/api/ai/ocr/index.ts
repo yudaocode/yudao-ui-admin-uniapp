@@ -40,40 +40,40 @@ const RECOGNIZE_TIMEOUT = 2 * 60 * 1000 // 同步识别，超时时间放宽到 
 
 /** 查询可用的文字识别模型列表：不返回密钥 */
 export function getOcrModelList() {
-  return http.get<AiModelRespVO[]>('/ai1/ocr/model-list')
+  return http.get<AiModelRespVO[]>('/ai/ocr/model-list')
 }
 
 /** 识别图片中的文字：图片先上传到文件服务，同步返回识别记录，成功、失败都会新增一条记录 */
 export function recognizeOcr(data: AiOcrRecognizeReqVO) {
-  return http.post<AiOcrRespVO>('/ai1/ocr/recognize', data, undefined, undefined, { timeout: RECOGNIZE_TIMEOUT })
+  return http.post<AiOcrRespVO>('/ai/ocr/recognize', data, undefined, undefined, { timeout: RECOGNIZE_TIMEOUT })
 }
 
 /** 查询【我的】识别记录分页 */
 export function getOcrMyPage(params: PageParam) {
-  return http.get<PageResult<AiOcrRespVO>>('/ai1/ocr/my-page', params)
+  return http.get<PageResult<AiOcrRespVO>>('/ai/ocr/my-page', params)
 }
 
 /** 查询【我的】识别记录 */
 export function getOcrMy(id: number) {
-  return http.get<AiOcrRespVO>(`/ai1/ocr/get-my?id=${id}`)
+  return http.get<AiOcrRespVO>(`/ai/ocr/get-my?id=${id}`)
 }
 
 /** 删除【我的】识别记录 */
 export function deleteOcrMy(id: number) {
-  return http.delete<boolean>(`/ai1/ocr/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/ocr/delete-my?id=${id}`)
 }
 
 /** 查询识别记录分页 */
 export function getOcrPage(params: AiOcrPageReqVO) {
-  return http.get<PageResult<AiOcrRespVO>>('/ai1/ocr/page', params)
+  return http.get<PageResult<AiOcrRespVO>>('/ai/ocr/page', params)
 }
 
 /** 查询识别记录：不存在时返回空 */
 export function getOcr(id: number) {
-  return http.get<AiOcrRespVO | null>(`/ai1/ocr/get?id=${id}`)
+  return http.get<AiOcrRespVO | null>(`/ai/ocr/get?id=${id}`)
 }
 
 /** 删除识别记录 */
 export function deleteOcr(id: number) {
-  return http.delete<boolean>(`/ai1/ocr/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/ocr/delete?id=${id}`)
 }

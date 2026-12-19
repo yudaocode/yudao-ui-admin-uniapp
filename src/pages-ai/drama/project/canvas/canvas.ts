@@ -1,7 +1,7 @@
 /**
  * AI 短剧画布：节点、连线规则，分组、复制，以及按项目业务数据构建的资源关系图
  *
- * 与 PC 端画布读写同一份文档（/ai1/drama/canvas），规则须保持兼容；
+ * 与 PC 端画布读写同一份文档（/ai/drama/canvas），规则须保持兼容；
  * 移动端没有自由画布，节点位置只在新建、复制、成组时按 PC 端规则写入，其余保持原值
  */
 import type { AiDramaVisualAssetRespVO } from '@/api/ai/drama/asset'

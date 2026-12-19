@@ -64,45 +64,45 @@ export interface AiAutomationLogRespVO {
 
 /** 查询定时任务分页 */
 export function getAutomationPage(params: AiAutomationPageReqVO) {
-  return http.get<PageResult<AiAutomationRespVO>>('/ai1/automation/page', params)
+  return http.get<PageResult<AiAutomationRespVO>>('/ai/automation/page', params)
 }
 
 /** 查询定时任务 */
 export function getAutomation(id: number) {
-  return http.get<AiAutomationRespVO | null>(`/ai1/automation/get?id=${id}`)
+  return http.get<AiAutomationRespVO | null>(`/ai/automation/get?id=${id}`)
 }
 
 /** 新增定时任务 */
 export function createAutomation(data: AiAutomationSaveReqVO) {
-  return http.post<number>('/ai1/automation/create', data)
+  return http.post<number>('/ai/automation/create', data)
 }
 
 /** 更新定时任务 */
 export function updateAutomation(data: AiAutomationSaveReqVO) {
-  return http.put<boolean>('/ai1/automation/update', data)
+  return http.put<boolean>('/ai/automation/update', data)
 }
 
 /** 更新定时任务状态 */
 export function updateAutomationStatus(id: number, status: number) {
-  return http.put<boolean>('/ai1/automation/update-status', undefined, { id, status })
+  return http.put<boolean>('/ai/automation/update-status', undefined, { id, status })
 }
 
 /** 删除定时任务 */
 export function deleteAutomation(id: number) {
-  return http.delete<boolean>(`/ai1/automation/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/automation/delete?id=${id}`)
 }
 
 /** 立即执行一次定时任务，返回执行记录编号 */
 export function executeAutomation(id: number) {
-  return http.post<number>('/ai1/automation/execute', undefined, { id })
+  return http.post<number>('/ai/automation/execute', undefined, { id })
 }
 
 /** 查询定时任务执行记录分页 */
 export function getAutomationLogPage(params: AiAutomationLogPageReqVO) {
-  return http.get<PageResult<AiAutomationLogRespVO>>('/ai1/automation/log/page', params)
+  return http.get<PageResult<AiAutomationLogRespVO>>('/ai/automation/log/page', params)
 }
 
 /** 查询定时任务执行记录 */
 export function getAutomationLog(id: number) {
-  return http.get<AiAutomationLogRespVO | null>(`/ai1/automation/log/get?id=${id}`)
+  return http.get<AiAutomationLogRespVO | null>(`/ai/automation/log/get?id=${id}`)
 }

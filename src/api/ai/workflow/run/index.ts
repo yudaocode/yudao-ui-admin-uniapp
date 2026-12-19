@@ -95,45 +95,45 @@ export interface AiWorkflowRunCreateReqVO {
 
 /** 调试 AI 工作流：运行当前画布，返回运行编号 */
 export function debugWorkflowRun(data: AiWorkflowRunDebugReqVO) {
-  return http.post<number>('/ai1/workflow/run/debug', data)
+  return http.post<number>('/ai/workflow/run/debug', data)
 }
 
 /** 单节点试跑 AI 工作流，同步返回这个节点的输入输出 */
 export function debugWorkflowNode(data: AiWorkflowNodeDebugReqVO) {
-  return http.post<AiWorkflowNodeDebugRespVO>('/ai1/workflow/run/debug-node', data)
+  return http.post<AiWorkflowNodeDebugRespVO>('/ai/workflow/run/debug-node', data)
 }
 
 /** 正式运行 AI 工作流的线上版本，返回运行编号 */
 export function createWorkflowRun(data: AiWorkflowRunCreateReqVO) {
-  return http.post<number>('/ai1/workflow/run/create', data)
+  return http.post<number>('/ai/workflow/run/create', data)
 }
 
 /** 停止 AI 工作流运行 */
 export function stopWorkflowRun(id: number) {
-  return http.post<boolean>(`/ai1/workflow/run/stop?id=${id}`)
+  return http.post<boolean>(`/ai/workflow/run/stop?id=${id}`)
 }
 
 /** 提交 AI 工作流人工确认 */
 export function confirmWorkflowRun(data: AiWorkflowRunConfirmReqVO) {
-  return http.post<boolean>('/ai1/workflow/run/confirm', data)
+  return http.post<boolean>('/ai/workflow/run/confirm', data)
 }
 
 /** 查询 AI 工作流运行（含节点摘要） */
 export function getWorkflowRun(id: number) {
-  return http.get<AiWorkflowRunRespVO>(`/ai1/workflow/run/get?id=${id}`)
+  return http.get<AiWorkflowRunRespVO>(`/ai/workflow/run/get?id=${id}`)
 }
 
 /** 查询 AI 工作流运行使用的图（JSON 字符串） */
 export function getWorkflowRunGraph(id: number) {
-  return http.get<string>(`/ai1/workflow/run/get-graph?id=${id}`)
+  return http.get<string>(`/ai/workflow/run/get-graph?id=${id}`)
 }
 
 /** 查询 AI 工作流节点运行的输入输出快照；循环体内的节点按轮次查询 */
 export function getWorkflowRunNode(runId: number, nodeKey: string, iterationIndex?: number) {
-  return http.get<AiWorkflowRunNodeRespVO>('/ai1/workflow/run/get-node', { runId, nodeKey, iterationIndex })
+  return http.get<AiWorkflowRunNodeRespVO>('/ai/workflow/run/get-node', { runId, nodeKey, iterationIndex })
 }
 
 /** 查询 AI 工作流运行分页 */
 export function getWorkflowRunPage(params: AiWorkflowRunPageReqVO) {
-  return http.get<PageResult<AiWorkflowRunRespVO>>('/ai1/workflow/run/page', params)
+  return http.get<PageResult<AiWorkflowRunRespVO>>('/ai/workflow/run/page', params)
 }

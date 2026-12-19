@@ -55,15 +55,15 @@ export interface AiRequestLogStatisticsRespVO {
 
 /** 查询请求日志分页 */
 export function getRequestLogPage(params: AiRequestLogPageReqVO) {
-  return http.get<PageResult<AiRequestLogRespVO>>('/ai1/request-log/page', params)
+  return http.get<PageResult<AiRequestLogRespVO>>('/ai/request-log/page', params)
 }
 
 /** 查询请求日志 */
 export function getRequestLog(id: number) {
-  return http.get<AiRequestLogRespVO>(`/ai1/request-log/get?id=${id}`)
+  return http.get<AiRequestLogRespVO>(`/ai/request-log/get?id=${id}`)
 }
 
 /** 查询请求日志统计：统计全部匹配记录，不受分页影响 */
 export function getRequestLogStatistics(params: AiRequestLogPageReqVO) {
-  return http.get<AiRequestLogStatisticsRespVO>('/ai1/request-log/statistics', params)
+  return http.get<AiRequestLogStatisticsRespVO>('/ai/request-log/statistics', params)
 }

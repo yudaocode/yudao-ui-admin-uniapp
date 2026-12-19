@@ -29,5 +29,5 @@ export interface AiSandboxInstanceRespVO {
 
 /** 查询沙箱实例分页：已回收的实例仍可查 */
 export function getSandboxInstancePage(params: AiSandboxInstancePageReqVO) {
-  return http.get<PageResult<AiSandboxInstanceRespVO>>('/ai1/sandbox/instance/page', params)
+  return http.get<PageResult<AiSandboxInstanceRespVO>>('/ai/sandbox/instance/page', params)
 }

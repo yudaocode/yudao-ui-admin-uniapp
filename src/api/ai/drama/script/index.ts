@@ -62,57 +62,57 @@ const GENERATE_TIMEOUT = 5 * 60 * 1000 // 同步调用模型生成，超时时�
 
 /** 保存【我的】剧本：指定编号时更新该剧本版本，不新增版本；未指定时新增版本，返回剧本编号 */
 export function updateDramaScript(data: AiDramaScriptUpdateReqVO) {
-  return http.put<number>('/ai1/drama/script/update', data)
+  return http.put<number>('/ai/drama/script/update', data)
 }
 
 /** 查询【我的】项目的剧本版本列表：新的在前，第一条为当前剧本 */
 export function getDramaScriptList(projectId: number) {
-  return http.get<AiDramaScriptRespVO[]>(`/ai1/drama/script/list?projectId=${projectId}`)
+  return http.get<AiDramaScriptRespVO[]>(`/ai/drama/script/list?projectId=${projectId}`)
 }
 
 /** 根据故事想法生成剧本：同步调用对话模型，新增一个剧本版本 */
 export function generateDramaScript(projectId: number, modelId?: number) {
-  return http.post<AiDramaScriptRespVO>('/ai1/drama/script/generate', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<AiDramaScriptRespVO>('/ai/drama/script/generate', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 按修改意见打磨剧本：同步调用对话模型，新增一个剧本版本，记录修改意见 */
 export function polishDramaScript(projectId: number, note: string, modelId?: number) {
-  return http.post<AiDramaScriptRespVO>('/ai1/drama/script/polish', { projectId, note, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<AiDramaScriptRespVO>('/ai/drama/script/polish', { projectId, note, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 从剧本分析角色、场景、道具：只新增名称不重复的 */
 export function analyzeDramaAssetList(projectId: number, modelId?: number) {
-  return http.post<boolean>('/ai1/drama/script/analyze-asset-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<boolean>('/ai/drama/script/analyze-asset-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 由剧本拆分分镜：替换当前剧本的分镜，其它剧本版本的分镜保留 */
 export function generateDramaStoryboardList(projectId: number, modelId?: number) {
-  return http.post<boolean>('/ai1/drama/script/generate-storyboard-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<boolean>('/ai/drama/script/generate-storyboard-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 由剧本规划分镜：只返回不保存，审阅修改后通过导入接口保存 */
 export function planDramaStoryboardList(projectId: number, modelId?: number) {
-  return http.post<AiDramaStoryboardRespVO[]>('/ai1/drama/script/plan-storyboard-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<AiDramaStoryboardRespVO[]>('/ai/drama/script/plan-storyboard-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 导入审阅后的分镜：替换当前剧本的分镜 */
 export function importDramaStoryboardList(data: AiDramaStoryboardImportReqVO) {
-  return http.post<boolean>('/ai1/drama/script/import-storyboard-list', data)
+  return http.post<boolean>('/ai/drama/script/import-storyboard-list', data)
 }
 
 /** 为分镜生成摄影规则：当前剧本的全部分镜 */
 export function generateDramaPhotographyRules(projectId: number, modelId?: number) {
-  return http.post<boolean>('/ai1/drama/script/generate-photography-rules', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<boolean>('/ai/drama/script/generate-photography-rules', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 为分镜生成表演指导：当前剧本的全部分镜 */
 export function generateDramaActingNotes(projectId: number, modelId?: number) {
-  return http.post<boolean>('/ai1/drama/script/generate-acting-notes', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<boolean>('/ai/drama/script/generate-acting-notes', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 为分镜规划关键帧：生成关键帧画面描述与画面焦点；当前剧本的全部分镜 */
 export function planDramaFrameList(projectId: number, modelId?: number) {
-  return http.post<boolean>('/ai1/drama/script/plan-frame-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
+  return http.post<boolean>('/ai/drama/script/plan-frame-list', { projectId, modelId }, undefined, undefined, { timeout: GENERATE_TIMEOUT })
 }
 
 /** 从故事想法创建项目：流式生成初版剧本；data 生成中为增量文本 content，最后一条为项目编号 projectId */
@@ -123,7 +123,7 @@ export function createDramaProjectStream(
   onError?: (...args: any[]) => void,
   onClose?: (...args: any[]) => void,
 ) {
-  return sendSsePost('/ai1/drama/script/create-stream', {
+  return sendSsePost('/ai/drama/script/create-stream', {
     data,
     ctrl,
     onMessage,

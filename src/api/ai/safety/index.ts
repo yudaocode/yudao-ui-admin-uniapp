@@ -36,35 +36,35 @@ export interface AiSensitiveWordConfigRespVO {
 
 /** 查询敏感词配置分页 */
 export function getSensitiveWordConfigPage(params: AiSensitiveWordConfigPageReqVO) {
-  return http.get<PageResult<AiSensitiveWordConfigRespVO>>('/ai1/sensitive-word-config/page', params)
+  return http.get<PageResult<AiSensitiveWordConfigRespVO>>('/ai/sensitive-word-config/page', params)
 }
 
 /** 查询敏感词配置 */
 export function getSensitiveWordConfig(id: number) {
-  return http.get<AiSensitiveWordConfigRespVO>(`/ai1/sensitive-word-config/get?id=${id}`)
+  return http.get<AiSensitiveWordConfigRespVO>(`/ai/sensitive-word-config/get?id=${id}`)
 }
 
 /** 查询已开启的敏感词配置精简列表：Agent 选用，不返回敏感词 */
 export function getSimpleSensitiveWordConfigList() {
-  return http.get<AiSensitiveWordConfigRespVO[]>('/ai1/sensitive-word-config/simple-list')
+  return http.get<AiSensitiveWordConfigRespVO[]>('/ai/sensitive-word-config/simple-list')
 }
 
 /** 新增敏感词配置 */
 export function createSensitiveWordConfig(data: AiSensitiveWordConfigSaveReqVO) {
-  return http.post<number>('/ai1/sensitive-word-config/create', data)
+  return http.post<number>('/ai/sensitive-word-config/create', data)
 }
 
 /** 更新敏感词配置 */
 export function updateSensitiveWordConfig(data: AiSensitiveWordConfigSaveReqVO) {
-  return http.put<boolean>('/ai1/sensitive-word-config/update', data)
+  return http.put<boolean>('/ai/sensitive-word-config/update', data)
 }
 
 /** 更新敏感词配置状态 */
 export function updateSensitiveWordConfigStatus(id: number, status: number) {
-  return http.put<boolean>('/ai1/sensitive-word-config/update-status', undefined, { id, status })
+  return http.put<boolean>('/ai/sensitive-word-config/update-status', undefined, { id, status })
 }
 
 /** 删除敏感词配置 */
 export function deleteSensitiveWordConfig(id: number) {
-  return http.delete<boolean>(`/ai1/sensitive-word-config/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/sensitive-word-config/delete?id=${id}`)
 }

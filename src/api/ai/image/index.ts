@@ -183,85 +183,85 @@ export interface AiImageRespVO {
 
 /** 查询【我的】绘图分页 */
 export function getImagePageMy(params: PageParam) {
-  return http.get<PageResult<AiImageRespVO>>('/ai1/image/my-page', params)
+  return http.get<PageResult<AiImageRespVO>>('/ai/image/my-page', params)
 }
 
 /** 查询图片市场分页 */
 export function getImageMarketPage(params: AiImagePublicPageReqVO) {
-  return http.get<PageResult<AiImageRespVO>>('/ai1/image/market-page', params)
+  return http.get<PageResult<AiImageRespVO>>('/ai/image/market-page', params)
 }
 
 /** 查询图片市场详情 */
 export function getImageMarketDetail(id: number) {
-  return http.get<AiImageRespVO>(`/ai1/image/market-detail?id=${id}`)
+  return http.get<AiImageRespVO>(`/ai/image/market-detail?id=${id}`)
 }
 
 /** 查询【我的】绘图记录：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
 export function getImageMy(id: number) {
-  return http.get<AiImageRespVO | null>(`/ai1/image/get-my?id=${id}`)
+  return http.get<AiImageRespVO | null>(`/ai/image/get-my?id=${id}`)
 }
 
 /** 按编号查询【我的】绘图记录列表 */
 export function getImageListMyByIds(ids: number[]) {
-  return http.get<AiImageRespVO[]>('/ai1/image/my-list-by-ids', { ids: ids.join(',') })
+  return http.get<AiImageRespVO[]>('/ai/image/my-list-by-ids', { ids: ids.join(',') })
 }
 
 /** 生成图片：返回绘画编号 */
 export function drawImage(data: AiImageDrawReqVO) {
-  return http.post<number>('/ai1/image/draw', data)
+  return http.post<number>('/ai/image/draw', data)
 }
 
 /** 生成专业绘画指令：使用默认的对话模型，把描述改写为专业的绘画提示词 */
 export function optimizePrompt(prompt: string) {
-  return http.post<string>('/ai1/image/optimize-prompt', { prompt })
+  return http.post<string>('/ai/image/optimize-prompt', { prompt })
 }
 
 /** 删除【我的】绘画记录 */
 export function deleteImageMy(id: number) {
-  return http.delete<boolean>(`/ai1/image/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/image/delete-my?id=${id}`)
 }
 
 /** 【Midjourney】生成图片：文生图、图生图、一致性 */
 export function midjourneyImagine(data: AiMidjourneyImagineReqVO) {
-  return http.post<number>('/ai1/image/midjourney/imagine', data)
+  return http.post<number>('/ai/image/midjourney/imagine', data)
 }
 
 /** 【Midjourney】融图 */
 export function midjourneyBlend(data: AiMidjourneyBlendReqVO) {
-  return http.post<number>('/ai1/image/midjourney/blend', data)
+  return http.post<number>('/ai/image/midjourney/blend', data)
 }
 
 /** 【Midjourney】换脸 */
 export function midjourneySwapFace(data: AiMidjourneySwapFaceReqVO) {
-  return http.post<number>('/ai1/image/midjourney/swap-face', data)
+  return http.post<number>('/ai/image/midjourney/swap-face', data)
 }
 
 /** 【Midjourney】Action 操作（二次生成图片）：例如说放大、缩小、U1、U2 等 */
 export function midjourneyAction(data: AiMidjourneyActionReqVO) {
-  return http.post<number>('/ai1/image/midjourney/action', data)
+  return http.post<number>('/ai/image/midjourney/action', data)
 }
 
 /** 【Midjourney】局部重绘：提交蒙版，黑色背景，白色为重绘区域 */
 export function midjourneyModal(data: AiMidjourneyModalReqVO) {
-  return http.post<number>('/ai1/image/midjourney/modal', data)
+  return http.post<number>('/ai/image/midjourney/modal', data)
 }
 
 /** 查询绘画分页 */
 export function getImagePage(params: AiImagePageReqVO) {
-  return http.get<PageResult<AiImageRespVO>>('/ai1/image/page', params)
+  return http.get<PageResult<AiImageRespVO>>('/ai/image/page', params)
 }
 
 /** 查询绘画：包含按钮动作、局部重绘产生的子任务；不存在时返回空 */
 export function getImage(id: number) {
-  return http.get<AiImageRespVO | null>(`/ai1/image/get?id=${id}`)
+  return http.get<AiImageRespVO | null>(`/ai/image/get?id=${id}`)
 }
 
 /** 更新绘画：目前只支持修改是否发布 */
 export function updateImage(data: AiImageUpdateReqVO) {
-  return http.put<boolean>('/ai1/image/update', data)
+  return http.put<boolean>('/ai/image/update', data)
 }
 
 /** 删除绘画 */
 export function deleteImage(id: number) {
-  return http.delete<boolean>(`/ai1/image/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/image/delete?id=${id}`)
 }

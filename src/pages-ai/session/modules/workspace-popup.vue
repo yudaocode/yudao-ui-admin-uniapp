@@ -330,7 +330,7 @@ async function downloadZipMp(sessionId: number, paths?: string[]): Promise<ZipFi
   const header = { ...await buildDownloadHeader(), 'Content-Type': 'application/json' }
   const res = await new Promise<UniApp.RequestSuccessCallbackResult>((resolve, reject) => {
     uni.request({
-      url: buildApiDownloadUrl('/ai1/session/workspace/download-zip-my'),
+      url: buildApiDownloadUrl('/ai/session/workspace/download-zip-my'),
       method: 'POST',
       header,
       data: { sessionId, paths },

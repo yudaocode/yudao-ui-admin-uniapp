@@ -62,50 +62,50 @@ export interface AiModelProviderImportModelsReqVO {
 
 /** 查询模型供应商分页 */
 export function getModelProviderPage(params: AiModelProviderPageReqVO) {
-  return http.get<PageResult<AiModelProviderRespVO>>('/ai1/model-provider/page', params)
+  return http.get<PageResult<AiModelProviderRespVO>>('/ai/model-provider/page', params)
 }
 
 /** 查询模型供应商精简列表：包含禁用的供应商，不含密钥、地址、请求头 */
 export function getSimpleModelProviderList() {
-  return http.get<AiModelProviderRespVO[]>('/ai1/model-provider/simple-list')
+  return http.get<AiModelProviderRespVO[]>('/ai/model-provider/simple-list')
 }
 
 /** 查询模型供应商 */
 export function getModelProvider(id: number) {
-  return http.get<AiModelProviderRespVO>(`/ai1/model-provider/get?id=${id}`)
+  return http.get<AiModelProviderRespVO>(`/ai/model-provider/get?id=${id}`)
 }
 
 /** 新增模型供应商 */
 export function createModelProvider(data: AiModelProviderSaveReqVO) {
-  return http.post<number>('/ai1/model-provider/create', data)
+  return http.post<number>('/ai/model-provider/create', data)
 }
 
 /** 更新模型供应商 */
 export function updateModelProvider(data: AiModelProviderSaveReqVO) {
-  return http.put<boolean>('/ai1/model-provider/update', data)
+  return http.put<boolean>('/ai/model-provider/update', data)
 }
 
 /** 删除模型供应商 */
 export function deleteModelProvider(id: number) {
-  return http.delete<boolean>(`/ai1/model-provider/delete?id=${id}`)
+  return http.delete<boolean>(`/ai/model-provider/delete?id=${id}`)
 }
 
 /** 测试模型供应商连通性 */
 export function testModelProvider(id: number) {
-  return http.post<AiModelProviderConnectRespVO>(`/ai1/model-provider/test?id=${id}`)
+  return http.post<AiModelProviderConnectRespVO>(`/ai/model-provider/test?id=${id}`)
 }
 
 /** 查询模型供应商的远程模型列表：上下文窗口、输出 Token 上限按供应商返回的元数据解析，用于导入时预填 */
 export function getRemoteModelList(id: number) {
-  return http.get<AiModelProviderRemoteModelRespVO[]>(`/ai1/model-provider/remote-model-list?id=${id}`)
+  return http.get<AiModelProviderRemoteModelRespVO[]>(`/ai/model-provider/remote-model-list?id=${id}`)
 }
 
 /** 查询模型供应商已导入的模型标识列表：含已停用的模型 */
 export function getImportedModelList(id: number) {
-  return http.get<string[]>(`/ai1/model-provider/imported-model-list?id=${id}`)
+  return http.get<string[]>(`/ai/model-provider/imported-model-list?id=${id}`)
 }
 
 /** 导入远程模型：返回导入数量；每个模型必须带上下文窗口、输出 Token 上限 */
 export function importModelList(data: AiModelProviderImportModelsReqVO) {
-  return http.post<number>('/ai1/model-provider/import-model-list', data)
+  return http.post<number>('/ai/model-provider/import-model-list', data)
 }

@@ -52,55 +52,55 @@ export interface AiChannelCheckRespVO {
 
 /** 查询【我的】消息渠道分页 */
 export function getChannelMyPage(params: AiChannelPageReqVO) {
-  return http.get<PageResult<AiChannelRespVO>>('/ai1/channel/my-page', params)
+  return http.get<PageResult<AiChannelRespVO>>('/ai/channel/my-page', params)
 }
 
 /** 查询【我的】消息渠道 */
 export function getChannelMy(id: number) {
-  return http.get<AiChannelRespVO | null>(`/ai1/channel/get-my?id=${id}`)
+  return http.get<AiChannelRespVO | null>(`/ai/channel/get-my?id=${id}`)
 }
 
 /** 新增【我的】消息渠道 */
 export function createChannelMy(data: AiChannelSaveReqVO) {
-  return http.post<number>('/ai1/channel/create-my', data)
+  return http.post<number>('/ai/channel/create-my', data)
 }
 
 /** 更新【我的】消息渠道 */
 export function updateChannelMy(data: AiChannelSaveReqVO) {
-  return http.put<boolean>('/ai1/channel/update-my', data)
+  return http.put<boolean>('/ai/channel/update-my', data)
 }
 
 /** 更新【我的】消息渠道状态 */
 export function updateChannelStatusMy(id: number, status: number) {
-  return http.put<boolean>('/ai1/channel/update-status-my', undefined, { id, status })
+  return http.put<boolean>('/ai/channel/update-status-my', undefined, { id, status })
 }
 
 /** 删除【我的】消息渠道 */
 export function deleteChannelMy(id: number) {
-  return http.delete<boolean>(`/ai1/channel/delete-my?id=${id}`)
+  return http.delete<boolean>(`/ai/channel/delete-my?id=${id}`)
 }
 
 /** 检测【我的】消息渠道的连接，不保存检测结果 */
 export function checkChannelMy(id: number) {
-  return http.post<AiChannelCheckRespVO>('/ai1/channel/check-my', undefined, { id }, undefined, { timeout: 30000 })
+  return http.post<AiChannelCheckRespVO>('/ai/channel/check-my', undefined, { id }, undefined, { timeout: 30000 })
 }
 
 /** 按表单里的凭证配置检测连接，不保存 */
 export function testChannel(data: AiChannelSaveReqVO) {
-  return http.post<AiChannelCheckRespVO>('/ai1/channel/test', data, undefined, undefined, { timeout: 30000 })
+  return http.post<AiChannelCheckRespVO>('/ai/channel/test', data, undefined, undefined, { timeout: 30000 })
 }
 
 /** 查询可用的消息渠道精简列表：自己的、已启用的 */
 export function getSimpleChannelList() {
-  return http.get<AiChannelRespVO[]>('/ai1/channel/simple-list')
+  return http.get<AiChannelRespVO[]>('/ai/channel/simple-list')
 }
 
 /** 查询消息渠道分页 */
 export function getChannelPage(params: AiChannelPageReqVO) {
-  return http.get<PageResult<AiChannelRespVO>>('/ai1/channel/page', params)
+  return http.get<PageResult<AiChannelRespVO>>('/ai/channel/page', params)
 }
 
 /** 更新消息渠道状态 */
 export function updateChannelStatus(id: number, status: number) {
-  return http.put<boolean>('/ai1/channel/update-status', undefined, { id, status })
+  return http.put<boolean>('/ai/channel/update-status', undefined, { id, status })
 }

@@ -1,7 +1,7 @@
 /**
  * AI 短剧 3D 导演：导演工程的文档结构、关键帧插值与校验，以及示例工程
  *
- * 与 PC 端读写同一份导演工程（/ai1/drama/canvas/get-director、save-director），结构与校验规则须保持兼容；
+ * 与 PC 端读写同一份导演工程（/ai/drama/canvas/get-director、save-director），结构与校验规则须保持兼容；
  * 移动端不引入 three：关节姿态的四元数插值按 three 的 XYZ 欧拉角顺序用纯数学实现，结果一致
  */
 import { newUuid } from '../canvas/canvas'
