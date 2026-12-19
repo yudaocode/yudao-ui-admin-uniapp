@@ -38,13 +38,12 @@ const placeholder = computed(() => {
 })
 
 watch(
-  () => [props.deptId, props.defaultDeptId, props.initialStartTime, props.initialEndTime],
+  () => [props.deptId, props.defaultDeptId],
   () => {
     if (visible.value) {
       return
     }
-    formData.startTime = props.initialStartTime
-    formData.endTime = props.initialEndTime
+    // 只同步部门，日期由本组件维护，避免覆盖自定义范围
     formData.deptId = props.deptId || props.defaultDeptId
   },
 )
@@ -116,7 +115,7 @@ onMounted(async () => {
           type="date"
         />
       </view>
-      <DeptSearchPicker ref="deptPickerRef" v-model="formData.deptId" label="归属部门" placeholder="请选择归属部门" />
+      <DeptSearchPicker ref="deptPickerRef" v-model="formData.deptId" :clearable="false" label="归属部门" placeholder="请选择归属部门" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置

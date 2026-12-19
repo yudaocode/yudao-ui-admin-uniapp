@@ -15,7 +15,7 @@ import BusinessStatusTypeFormPicker from '@/components/crm-select/business-statu
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
+import { formatDate, formatDateRange, getLastNDays } from '@/utils/date'
 import {
   getDefaultDeptId,
   normalizeRows,
@@ -30,10 +30,10 @@ definePage({
 })
 
 const userStore = useUserStore()
-const now = new Date()
+const [defaultStartTime, defaultEndTime] = getLastNDays(7) // 默认近 7 天，截至昨天
 const filters = reactive({
-  startTime: now.getTime() - 3600 * 1000 * 24 * 30,
-  endTime: now.getTime(),
+  startTime: defaultStartTime,
+  endTime: defaultEndTime,
   interval: 2,
   statusTypeId: undefined as number | undefined,
   deptId: getDefaultDeptId(userStore.userInfo),

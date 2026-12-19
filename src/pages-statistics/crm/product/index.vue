@@ -15,7 +15,7 @@ import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
+import { formatDate, formatDateRange, getLastNDays } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
 import {
   getDefaultDeptId,
@@ -31,10 +31,10 @@ definePage({
 })
 
 const userStore = useUserStore()
-const now = new Date()
+const [defaultStartTime, defaultEndTime] = getLastNDays(30) // 默认近 30 天，截至昨天
 const filters = reactive({
-  startTime: now.getTime() - 3600 * 1000 * 24 * 30,
-  endTime: now.getTime(),
+  startTime: defaultStartTime,
+  endTime: defaultEndTime,
   deptId: getDefaultDeptId(userStore.userInfo),
   userId: undefined as number | undefined,
   categoryId: undefined as number | undefined,

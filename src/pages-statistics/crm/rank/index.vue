@@ -16,7 +16,7 @@ import {
 } from '@/api/crm/statistics/rank'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
+import { formatDate, formatDateRange, getLastNDays } from '@/utils/date'
 import {
   getDefaultDeptId,
   normalizeRows,
@@ -33,9 +33,7 @@ definePage({
 })
 
 const userStore = useUserStore()
-const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
-const defaultEndTime = now.getTime()
+const [defaultStartTime, defaultEndTime] = getLastNDays(7) // 默认近 7 天，截至昨天
 const defaultDeptId = ref(getDefaultDeptId(userStore.userInfo)) // 默认归属部门
 const filters = reactive({
   startTime: defaultStartTime,
