@@ -1,12 +1,13 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import SaleOutReceiptPicker from '@/pages-erp/sale/out/components/sale-out-receipt-picker.vue'
 import SaleReturnRefundPicker from '@/pages-erp/sale/return/components/sale-return-refund-picker.vue'
 import { ErpBizType } from '@/utils/constants'
-import { formatYuan, toNumber } from '@/utils/number'
+import { compareId } from '@/utils/id'
+import { fenToYuan, formatFenToYuan, formatYuan, isFiniteNumberValue, toNumber, toOptionalNumber, yuanToFen } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -52,9 +53,18 @@ function openSaleReturnPicker() {
   saleReturnSelectorRef.value?.open(props.customerId)
 }
 
+/** 判断单据是否已添加，业务类型和编号都相同才是同一单据 */
+function hasItem(bizType: number, bizId: number | string) {
+  return items.value.some(item => item.bizType === bizType && compareId(item.bizId, bizId) === 0)
+}
+
 /** 添加销售出库明细 */
 function handleAddSaleOut(rows: Record<string, any>[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.SALE_OUT, row.id)) {
+      toast.warning(`销售出库单 ${row.no} 已添加`)
+      return
+    }
     const receiptedPrice = toNumber(row.receiptPrice)
     items.value.push({
       bizId: row.id,
@@ -62,7 +72,7 @@ function handleAddSaleOut(rows: Record<string, any>[]) {
       bizNo: row.no,
       totalPrice: toNumber(row.totalPrice),
       receiptedPrice,
-      receiptPrice: toNumber(row.totalPrice) - receiptedPrice,
+      receiptPrice: fenToYuan(yuanToFen(row.totalPrice) - yuanToFen(receiptedPrice)),
     })
   })
 }
@@ -70,6 +80,10 @@ function handleAddSaleOut(rows: Record<string, any>[]) {
 /** 添加销售退货明细 */
 function handleAddSaleReturn(rows: Record<string, any>[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.SALE_RETURN, row.id)) {
+      toast.warning(`销售退货单 ${row.no} 已添加`)
+      return
+    }
     const refundPrice = toNumber(row.refundPrice)
     items.value.push({
       bizId: row.id,
@@ -77,8 +91,18 @@ function handleAddSaleReturn(rows: Record<string, any>[]) {
       bizNo: row.no,
       totalPrice: -toNumber(row.totalPrice),
       receiptedPrice: -refundPrice,
-      receiptPrice: -toNumber(row.totalPrice) + refundPrice,
+      receiptPrice: fenToYuan(yuanToFen(refundPrice) - yuanToFen(row.totalPrice)),
     })
+  })
+}
+
+/** 本次收款只输入负号这类不完整内容时按空处理 */
+function handleReceiptPriceBlur(item: Record<string, any>, value: number | string) {
+  if (!Number.isNaN(Number(value))) {
+    return
+  }
+  nextTick(() => {
+    item.receiptPrice = undefined
   })
 }
 
@@ -93,18 +117,25 @@ function validate() {
     toast.warning('请至少添加一条收款明细')
     return false
   }
-  const invalidIndex = items.value.findIndex(item => item.receiptPrice === undefined || item.receiptPrice === null || item.receiptPrice === '')
+  const invalidIndex = items.value.findIndex(item => !isFiniteNumberValue(item.receiptPrice))
   if (invalidIndex >= 0) {
     toast.warning(`请完善收款明细 ${invalidIndex + 1}`)
     return false
   }
-  const signInvalidIndex = items.value.findIndex((item) => {
-    const receiptPrice = toNumber(item.receiptPrice)
-    return item.bizType === ErpBizType.SALE_RETURN ? receiptPrice > 0 : receiptPrice < 0
-  })
-  if (signInvalidIndex >= 0) {
-    toast.warning(`收款明细 ${signInvalidIndex + 1} 的金额方向不正确`)
-    return false
+  for (let index = 0; index < items.value.length; index++) {
+    const item = items.value[index]
+    const receiptPrice = yuanToFen(item.receiptPrice)
+    // 已保存收款项的已收金额是保存时的快照，只按应收金额限制，累计由后端校验
+    const limitPrice = yuanToFen(item.totalPrice) - (item.id ? 0 : yuanToFen(item.receiptedPrice))
+    if (item.bizType === ErpBizType.SALE_RETURN) {
+      if (receiptPrice > 0 || receiptPrice < limitPrice) {
+        toast.warning(`收款明细 ${index + 1} 的本次收款应在 ${formatFenToYuan(limitPrice)} 到 0 之间`)
+        return false
+      }
+    } else if (receiptPrice < 0 || receiptPrice > limitPrice) {
+      toast.warning(`收款明细 ${index + 1} 的本次收款应在 0 到 ${formatFenToYuan(limitPrice)} 之间`)
+      return false
+    }
   }
   return true
 }
@@ -151,11 +182,13 @@ defineExpose({ openSaleOutPicker, openSaleReturnPicker, validate })
       <view class="mb-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="text-26rpx text-[#666]">本次收款</text>
         <wd-input-number
-          v-model="item.receiptPrice"
+          :model-value="item.receiptPrice ?? ''"
+          allow-null
+          :min="Number.MIN_SAFE_INTEGER"
           :precision="2"
-          :min="item.bizType === ErpBizType.SALE_RETURN ? item.totalPrice : 0"
-          :max="item.bizType === ErpBizType.SALE_RETURN ? 0 : undefined"
           :disabled="disabled"
+          @update:model-value="value => item.receiptPrice = toOptionalNumber(value)"
+          @blur="({ value }) => handleReceiptPriceBlur(item, value)"
         />
       </view>
       <wd-input v-model="item.remark" label="备注" label-width="80rpx" placeholder="请输入备注" clearable :disabled="disabled" />

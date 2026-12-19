@@ -1,12 +1,13 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import PurchaseInPaymentPicker from '@/pages-erp/purchase/in/components/purchase-in-payment-picker.vue'
 import PurchaseReturnRefundPicker from '@/pages-erp/purchase/return/components/purchase-return-refund-picker.vue'
 import { ErpBizType } from '@/utils/constants'
-import { formatYuan, toNumber } from '@/utils/number'
+import { compareId } from '@/utils/id'
+import { fenToYuan, formatFenToYuan, formatYuan, isFiniteNumberValue, toNumber, toOptionalNumber, yuanToFen } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -52,9 +53,18 @@ function openPurchaseReturnPicker() {
   purchaseReturnSelectorRef.value?.open(props.supplierId)
 }
 
+/** 判断单据是否已添加，业务类型和编号都相同才是同一单据 */
+function hasItem(bizType: number, bizId: number | string) {
+  return items.value.some(item => item.bizType === bizType && compareId(item.bizId, bizId) === 0)
+}
+
 /** 添加采购入库明细 */
 function handleAddPurchaseIn(rows: Record<string, any>[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.PURCHASE_IN, row.id)) {
+      toast.warning(`采购入库单 ${row.no} 已添加`)
+      return
+    }
     const paidPrice = toNumber(row.paymentPrice)
     items.value.push({
       bizId: row.id,
@@ -62,7 +72,7 @@ function handleAddPurchaseIn(rows: Record<string, any>[]) {
       bizNo: row.no,
       totalPrice: toNumber(row.totalPrice),
       paidPrice,
-      paymentPrice: toNumber(row.totalPrice) - paidPrice,
+      paymentPrice: fenToYuan(yuanToFen(row.totalPrice) - yuanToFen(paidPrice)),
     })
   })
 }
@@ -70,6 +80,10 @@ function handleAddPurchaseIn(rows: Record<string, any>[]) {
 /** 添加采购退货明细 */
 function handleAddPurchaseReturn(rows: Record<string, any>[]) {
   rows.forEach((row) => {
+    if (hasItem(ErpBizType.PURCHASE_RETURN, row.id)) {
+      toast.warning(`采购退货单 ${row.no} 已添加`)
+      return
+    }
     const refundPrice = toNumber(row.refundPrice)
     items.value.push({
       bizId: row.id,
@@ -77,8 +91,18 @@ function handleAddPurchaseReturn(rows: Record<string, any>[]) {
       bizNo: row.no,
       totalPrice: -toNumber(row.totalPrice),
       paidPrice: -refundPrice,
-      paymentPrice: -toNumber(row.totalPrice) + refundPrice,
+      paymentPrice: fenToYuan(yuanToFen(refundPrice) - yuanToFen(row.totalPrice)),
     })
+  })
+}
+
+/** 本次付款只输入负号这类不完整内容时按空处理 */
+function handlePaymentPriceBlur(item: Record<string, any>, value: number | string) {
+  if (!Number.isNaN(Number(value))) {
+    return
+  }
+  nextTick(() => {
+    item.paymentPrice = undefined
   })
 }
 
@@ -93,18 +117,25 @@ function validate() {
     toast.warning('请至少添加一条付款明细')
     return false
   }
-  const invalidIndex = items.value.findIndex(item => item.paymentPrice === undefined || item.paymentPrice === null || item.paymentPrice === '')
+  const invalidIndex = items.value.findIndex(item => !isFiniteNumberValue(item.paymentPrice))
   if (invalidIndex >= 0) {
     toast.warning(`请完善付款明细 ${invalidIndex + 1}`)
     return false
   }
-  const signInvalidIndex = items.value.findIndex((item) => {
-    const paymentPrice = toNumber(item.paymentPrice)
-    return item.bizType === ErpBizType.PURCHASE_RETURN ? paymentPrice > 0 : paymentPrice < 0
-  })
-  if (signInvalidIndex >= 0) {
-    toast.warning(`付款明细 ${signInvalidIndex + 1} 的金额方向不正确`)
-    return false
+  for (let index = 0; index < items.value.length; index++) {
+    const item = items.value[index]
+    const paymentPrice = yuanToFen(item.paymentPrice)
+    // 已保存付款项的已付金额是保存时的快照，只按应付金额限制，累计由后端校验
+    const limitPrice = yuanToFen(item.totalPrice) - (item.id ? 0 : yuanToFen(item.paidPrice))
+    if (item.bizType === ErpBizType.PURCHASE_RETURN) {
+      if (paymentPrice > 0 || paymentPrice < limitPrice) {
+        toast.warning(`付款明细 ${index + 1} 的本次付款应在 ${formatFenToYuan(limitPrice)} 到 0 之间`)
+        return false
+      }
+    } else if (paymentPrice < 0 || paymentPrice > limitPrice) {
+      toast.warning(`付款明细 ${index + 1} 的本次付款应在 0 到 ${formatFenToYuan(limitPrice)} 之间`)
+      return false
+    }
   }
   return true
 }
@@ -151,11 +182,13 @@ defineExpose({ openPurchaseInPicker, openPurchaseReturnPicker, validate })
       <view class="mb-20rpx flex items-center justify-between rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="text-26rpx text-[#666]">本次付款</text>
         <wd-input-number
-          v-model="item.paymentPrice"
+          :model-value="item.paymentPrice ?? ''"
+          allow-null
+          :min="Number.MIN_SAFE_INTEGER"
           :precision="2"
-          :min="item.bizType === ErpBizType.PURCHASE_RETURN ? item.totalPrice : 0"
-          :max="item.bizType === ErpBizType.PURCHASE_RETURN ? 0 : undefined"
           :disabled="disabled"
+          @update:model-value="value => item.paymentPrice = toOptionalNumber(value)"
+          @blur="({ value }) => handlePaymentPriceBlur(item, value)"
         />
       </view>
       <wd-input v-model="item.remark" label="备注" label-width="80rpx" placeholder="请输入备注" clearable :disabled="disabled" />
