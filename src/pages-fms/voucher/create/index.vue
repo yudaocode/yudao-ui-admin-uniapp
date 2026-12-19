@@ -30,6 +30,7 @@ import { FMS_SUBJECT_STATUS, FMS_VOUCHER_STATUS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import VoucherEntryForm from './modules/entry-form.vue'
@@ -179,13 +180,20 @@ async function initCreate() {
 
 /** 加载凭证详情 */
 async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
   const currentAccountSetId = accountSetId.value
-  if (!props.id || !currentAccountSetId) {
+  if (!currentAccountSetId) {
     return
   }
   try {
     toast.loading('加载中...')
-    const data = await getVoucher(currentAccountSetId, props.id)
+    const data = await getVoucher(currentAccountSetId, id)
     detail.value = data
     formData.value = {
       id: data.id,
@@ -208,6 +216,9 @@ async function getDetail() {
         })),
       })),
     }
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }
@@ -215,6 +226,10 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 编辑详情未加载成功时不提交，避免发出无编号的修改
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid || !entryEditorRef.value?.validate()) {
     return
@@ -379,8 +394,11 @@ async function loadBaseData() {
 
 /** 账套变化后重载基础数据并重建表单 */
 async function handleAccountSetChange() {
+  // 先清空旧账套的凭证，避免加载期间带旧编号提交
+  detail.value = undefined
+  formData.value = { attachmentCount: 0, entries: [] }
   await loadBaseData()
-  if (props.id) {
+  if (props.id != null) {
     await getDetail()
   } else {
     await initCreate()
@@ -391,7 +409,7 @@ async function handleAccountSetChange() {
 onMounted(async () => {
   await fmsStore.loadAccountSetList()
   await loadBaseData()
-  if (props.id) {
+  if (props.id != null) {
     await getDetail()
   } else {
     await initCreate()
