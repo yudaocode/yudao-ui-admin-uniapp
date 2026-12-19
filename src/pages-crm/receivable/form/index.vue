@@ -126,7 +126,13 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getReceivable(id) as CrmReceivableSaveReqVO
+    const data = await getReceivable(id)
+    if (data.auditStatus !== CrmAuditStatusEnum.DRAFT) {
+      toast.show('仅草稿状态的回款可以编辑')
+      delay(handleBack)
+      return
+    }
+    formData.value = data as CrmReceivableSaveReqVO
   } catch (error) {
     handleBack()
     throw error

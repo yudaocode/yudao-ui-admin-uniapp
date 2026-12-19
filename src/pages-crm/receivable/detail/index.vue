@@ -45,8 +45,8 @@ const activeTab = computed(() => tabs[tabIndex.value].key)
 const isPagingTab = computed(() => activeTab.value === 'log') // 操作日志 tab 用 z-paging 固定高布局
 const validateWrite = computed(() => teamRef.value?.validateWrite ?? false) // 读写权限（负责人或读写成员）
 const validateOwnerUser = computed(() => teamRef.value?.validateOwnerUser ?? false) // 负责人权限
-const canEdit = computed(() => hasAccessByCodes(['crm:receivable:update']) && validateWrite.value) // 可编辑（菜单权限 + 读写权限）
 const isDraft = computed(() => Number(detailData.value.auditStatus) === CrmAuditStatusEnum.DRAFT) // 未提交（草稿）
+const canEdit = computed(() => hasAccessByCodes(['crm:receivable:update']) && validateWrite.value && isDraft.value) // 可编辑（菜单权限 + 读写权限 + 草稿）
 const moreActions = computed(() => {
   const data = detailData.value
   if (!data?.id || !hasAccessByCodes(['crm:receivable:update'])) {
