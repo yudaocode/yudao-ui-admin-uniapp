@@ -43,7 +43,7 @@ function handleBack() {
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (!sessionId.value || !hasAccessByCodes(['ai1:session:query-message'])) {
+  if (!sessionId.value || !hasAccessByCodes(['ai:session:query-message'])) {
     pagingRef.value?.complete([])
     return
   }
@@ -70,9 +70,9 @@ async function queryList(pageNo: number, pageSize: number) {
       ref="pagingRef"
       v-model="list"
       :fixed="false"
-      :auto="hasAccessByCodes(['ai1:session:query-message'])"
-      :refresher-enabled="hasAccessByCodes(['ai1:session:query-message'])"
-      :hide-empty-view="!hasAccessByCodes(['ai1:session:query-message'])"
+      :auto="hasAccessByCodes(['ai:session:query-message'])"
+      :refresher-enabled="hasAccessByCodes(['ai:session:query-message'])"
+      :hide-empty-view="!hasAccessByCodes(['ai:session:query-message'])"
       class="min-h-0 flex-1"
       :default-page-size="10"
       :inside-more="true"
@@ -107,7 +107,7 @@ async function queryList(pageNo: number, pageSize: number) {
 
         <!-- 无查看会话消息权限：保留上方会话摘要，不主动请求消息列表 -->
         <view
-          v-if="!hasAccessByCodes(['ai1:session:query-message'])"
+          v-if="!hasAccessByCodes(['ai:session:query-message'])"
           class="rounded-12rpx bg-white px-48rpx py-120rpx text-center text-26rpx text-[#999] shadow-sm"
         >
           暂无查看会话消息的权限

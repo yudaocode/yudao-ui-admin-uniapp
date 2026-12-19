@@ -166,7 +166,7 @@ defineExpose({ getUsage })
       我的
     </wd-tag>
     <view
-      v-if="hasAccessByCodes(['ai1:usage:query'])"
+      v-if="hasAccessByCodes(['ai:usage:query'])"
       class="ml-auto flex items-center gap-4rpx text-24rpx text-[#1677ff]"
       @click="handleOpenUsage"
     >

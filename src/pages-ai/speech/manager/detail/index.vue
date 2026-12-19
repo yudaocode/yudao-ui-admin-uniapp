@@ -96,7 +96,7 @@ onMounted(getDetail)
     </scroll-view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['ai1:speech:delete'])" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['ai:speech:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
           删除

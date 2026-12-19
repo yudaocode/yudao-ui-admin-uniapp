@@ -71,7 +71,7 @@ function handleRefresh() {
 
 /** 切换批量选择模式 */
 function toggleSelecting() {
-  if (!hasAccessByCodes(['ai1:memory:delete'])) {
+  if (!hasAccessByCodes(['ai:memory:delete'])) {
     return
   }
   selecting.value = !selecting.value
@@ -94,7 +94,7 @@ function handleItemClick(item: AiAgentMemoryRespVO) {
     toggleChecked(item.id)
     return
   }
-  if (hasAccessByCodes(['ai1:memory:query'])) {
+  if (hasAccessByCodes(['ai:memory:query'])) {
     handleDetail(item)
   }
 }
@@ -161,7 +161,7 @@ onUnload(() => {
     <!-- 导航栏 -->
     <wd-navbar
       title="记忆管理"
-      :right-text="hasAccessByCodes(['ai1:memory:delete']) ? (selecting ? '取消' : '批量') : ''"
+      :right-text="hasAccessByCodes(['ai:memory:delete']) ? (selecting ? '取消' : '批量') : ''"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
       @click-right="toggleSelecting"
@@ -218,13 +218,13 @@ onUnload(() => {
             </view>
             <!-- 卡片操作 -->
             <view v-if="!selecting" class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx" @click.stop>
-              <wd-button v-if="hasAccessByCodes(['ai1:memory:query'])" size="small" variant="plain" @click="handleDetail(item)">
+              <wd-button v-if="hasAccessByCodes(['ai:memory:query'])" size="small" variant="plain" @click="handleDetail(item)">
                 查看
               </wd-button>
-              <wd-button v-if="hasAccessByCodes(['ai1:memory:update'])" size="small" variant="plain" @click="handleEdit(item)">
+              <wd-button v-if="hasAccessByCodes(['ai:memory:update'])" size="small" variant="plain" @click="handleEdit(item)">
                 编辑
               </wd-button>
-              <wd-button v-if="hasAccessByCodes(['ai1:memory:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">
+              <wd-button v-if="hasAccessByCodes(['ai:memory:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">
                 删除
               </wd-button>
             </view>

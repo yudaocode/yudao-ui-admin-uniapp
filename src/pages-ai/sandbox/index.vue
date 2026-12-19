@@ -194,13 +194,13 @@ onUnload(() => {
           </view>
           <!-- 操作：查看容器、编辑、开启 / 停用、删除 -->
           <view
-            v-if="hasAccessByCodes(['ai1:sandbox:query', 'ai1:sandbox:update', 'ai1:sandbox:delete'])"
+            v-if="hasAccessByCodes(['ai:sandbox:query', 'ai:sandbox:update', 'ai:sandbox:delete'])"
             class="mt-16rpx flex flex-wrap justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
-            <wd-button v-if="hasAccessByCodes(['ai1:sandbox:query'])" size="small" variant="plain" @click="handleInstance(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:sandbox:query'])" size="small" variant="plain" @click="handleInstance(item)">
               查看容器
             </wd-button>
-            <template v-if="hasAccessByCodes(['ai1:sandbox:update'])">
+            <template v-if="hasAccessByCodes(['ai:sandbox:update'])">
               <wd-button size="small" variant="plain" @click="handleForm(item)">
                 编辑
               </wd-button>
@@ -213,7 +213,7 @@ onUnload(() => {
                 {{ item.status === CommonStatusEnum.ENABLE ? '停用' : '开启' }}
               </wd-button>
             </template>
-            <wd-button v-if="hasAccessByCodes(['ai1:sandbox:delete'])" size="small" variant="plain" type="danger" @click="handleDelete(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:sandbox:delete'])" size="small" variant="plain" type="danger" @click="handleDelete(item)">
               删除
             </wd-button>
           </view>
@@ -223,7 +223,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:sandbox:create'])"
+      v-if="hasAccessByCodes(['ai:sandbox:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

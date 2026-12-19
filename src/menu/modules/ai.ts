@@ -84,7 +84,7 @@ const menu: MenuModule = {
           icon: 'tool',
           iconColor: '#36cfc9',
           url: '/pages-ai/workflow/index',
-          permission: 'ai1:workflow:query',
+          permission: 'ai:workflow:query',
         },
         {
           key: 'aiAutomation',
@@ -92,7 +92,7 @@ const menu: MenuModule = {
           icon: 'clock-circle',
           iconColor: '#faad14',
           url: '/pages-ai/automation/index',
-          permission: 'ai1:automation:query',
+          permission: 'ai:automation:query',
         },
       ],
     },
@@ -182,7 +182,7 @@ const menu: MenuModule = {
           icon: 'apps',
           iconColor: '#722ed1',
           url: '/pages-ai/agent/manager/index',
-          permission: 'ai1:agent:query',
+          permission: 'ai:agent:query',
         },
         {
           key: 'aiSessionManager',
@@ -190,7 +190,7 @@ const menu: MenuModule = {
           icon: 'message',
           iconColor: '#2f54eb',
           url: '/pages-ai/session/manager/index',
-          permission: 'ai1:session:query',
+          permission: 'ai:session:query',
         },
         {
           key: 'aiSandbox',
@@ -198,7 +198,7 @@ const menu: MenuModule = {
           icon: 'code-block',
           iconColor: '#2f54eb',
           url: '/pages-ai/sandbox/index',
-          permission: 'ai1:sandbox:query',
+          permission: 'ai:sandbox:query',
         },
         {
           key: 'aiSafety',
@@ -206,7 +206,7 @@ const menu: MenuModule = {
           icon: 'safe',
           iconColor: '#f5222d',
           url: '/pages-ai/safety/index',
-          permission: 'ai1:sensitive-word-config:query',
+          permission: 'ai:sensitive-word-config:query',
         },
         {
           key: 'aiHook',
@@ -214,7 +214,7 @@ const menu: MenuModule = {
           icon: 'thunderbolt',
           iconColor: '#fa8c16',
           url: '/pages-ai/hook/index',
-          permission: 'ai1:hook:query',
+          permission: 'ai:hook:query',
         },
         {
           key: 'aiModelConfig',
@@ -222,7 +222,7 @@ const menu: MenuModule = {
           icon: 'settings',
           iconColor: '#13c2c2',
           url: '/pages-ai/model/model/index',
-          permission: 'ai1:model:query',
+          permission: 'ai:model:query',
         },
         {
           key: 'aiModelProvider',
@@ -230,7 +230,7 @@ const menu: MenuModule = {
           icon: 'company',
           iconColor: '#1677ff',
           url: '/pages-ai/model/provider/index',
-          permission: 'ai1:model-provider:query',
+          permission: 'ai:model-provider:query',
         },
         {
           key: 'aiSkillManager',
@@ -238,7 +238,7 @@ const menu: MenuModule = {
           icon: 'code',
           iconColor: '#13c2c2',
           url: '/pages-ai/skill/manager/index',
-          permission: 'ai1:skill:query',
+          permission: 'ai:skill:query',
         },
         {
           key: 'aiMcpManager',
@@ -246,7 +246,7 @@ const menu: MenuModule = {
           icon: 'link',
           iconColor: '#fa8c16',
           url: '/pages-ai/mcp/manager/index',
-          permission: 'ai1:mcp:query',
+          permission: 'ai:mcp:query',
         },
         {
           key: 'aiToolManager',
@@ -254,7 +254,7 @@ const menu: MenuModule = {
           icon: 'tool',
           iconColor: '#1677ff',
           url: '/pages-ai/tool/manager/index',
-          permission: 'ai1:tool:query',
+          permission: 'ai:tool:query',
         },
         {
           key: 'aiMemoryManager',
@@ -262,7 +262,7 @@ const menu: MenuModule = {
           icon: 'book',
           iconColor: '#52c41a',
           url: '/pages-ai/memory/manager/index',
-          permission: 'ai1:memory:query',
+          permission: 'ai:memory:query',
         },
         {
           key: 'aiKnowledgeManager',
@@ -270,7 +270,7 @@ const menu: MenuModule = {
           icon: 'folder',
           iconColor: '#2f54eb',
           url: '/pages-ai/knowledge/manager/index',
-          permission: 'ai1:knowledge:query',
+          permission: 'ai:knowledge:query',
         },
         {
           key: 'aiChannelManager',
@@ -278,7 +278,7 @@ const menu: MenuModule = {
           icon: 'send',
           iconColor: '#eb2f96',
           url: '/pages-ai/channel/manager/index',
-          permission: 'ai1:channel:query',
+          permission: 'ai:channel:query',
         },
         {
           key: 'aiWorkflowManager',
@@ -286,7 +286,7 @@ const menu: MenuModule = {
           icon: 'tool',
           iconColor: '#36cfc9',
           url: '/pages-ai/workflow/manager/index',
-          permission: 'ai1:workflow:manage',
+          permission: 'ai:workflow:manage',
         },
         {
           key: 'aiRequestLog',
@@ -294,7 +294,7 @@ const menu: MenuModule = {
           icon: 'history',
           iconColor: '#1677ff',
           url: '/pages-ai/request-log/index',
-          permission: 'ai1:request-log:query',
+          permission: 'ai:request-log:query',
         },
         {
           key: 'aiUsage',
@@ -302,7 +302,7 @@ const menu: MenuModule = {
           icon: 'dashboard',
           iconColor: '#722ed1',
           url: '/pages-ai/usage/index',
-          permission: 'ai1:usage:query',
+          permission: 'ai:usage:query',
         },
         {
           key: 'aiImageManager',
@@ -310,7 +310,7 @@ const menu: MenuModule = {
           icon: 'image',
           iconColor: '#eb2f96',
           url: '/pages-ai/image/manager/index',
-          permission: 'ai1:image:query',
+          permission: 'ai:image:query',
         },
         {
           key: 'aiOcrManager',
@@ -318,7 +318,7 @@ const menu: MenuModule = {
           icon: 'scan',
           iconColor: '#1677ff',
           url: '/pages-ai/ocr/manager/index',
-          permission: 'ai1:ocr:query',
+          permission: 'ai:ocr:query',
         },
         {
           key: 'aiVideoManager',
@@ -326,7 +326,7 @@ const menu: MenuModule = {
           icon: 'video-camera',
           iconColor: '#eb2f96',
           url: '/pages-ai/video/manager/index',
-          permission: 'ai1:video:query',
+          permission: 'ai:video:query',
         },
         {
           key: 'aiDramaManager',
@@ -334,7 +334,7 @@ const menu: MenuModule = {
           icon: 'play-circle',
           iconColor: '#faad14',
           url: '/pages-ai/drama/manager/index',
-          permission: 'ai1:drama:query',
+          permission: 'ai:drama:query',
         },
         {
           key: 'aiMusicManager',
@@ -342,7 +342,7 @@ const menu: MenuModule = {
           icon: 'sound',
           iconColor: '#f5222d',
           url: '/pages-ai/music/manager/index',
-          permission: 'ai1:music:query',
+          permission: 'ai:music:query',
         },
         {
           key: 'aiSpeechManager',
@@ -350,7 +350,7 @@ const menu: MenuModule = {
           icon: 'notification',
           iconColor: '#13c2c2',
           url: '/pages-ai/speech/manager/index',
-          permission: 'ai1:speech:query',
+          permission: 'ai:speech:query',
         },
         {
           key: 'aiAsrManager',
@@ -358,7 +358,7 @@ const menu: MenuModule = {
           icon: 'sound',
           iconColor: '#2f54eb',
           url: '/pages-ai/asr/manager/index',
-          permission: 'ai1:asr:query',
+          permission: 'ai:asr:query',
         },
         {
           key: 'aiPptManager',
@@ -366,7 +366,7 @@ const menu: MenuModule = {
           icon: 'desktop',
           iconColor: '#fa541c',
           url: '/pages-ai/ppt/manager/index',
-          permission: 'ai1:ppt:query',
+          permission: 'ai:ppt:query',
         },
         {
           key: 'aiWriteManager',
@@ -374,7 +374,7 @@ const menu: MenuModule = {
           icon: 'edit',
           iconColor: '#faad14',
           url: '/pages-ai/write/manager/index',
-          permission: 'ai1:write:query',
+          permission: 'ai:write:query',
         },
         {
           key: 'aiMindMapManager',
@@ -382,7 +382,7 @@ const menu: MenuModule = {
           icon: 'share-alt',
           iconColor: '#52c41a',
           url: '/pages-ai/mindmap/manager/index',
-          permission: 'ai1:mind-map:query',
+          permission: 'ai:mind-map:query',
         },
       ],
     },

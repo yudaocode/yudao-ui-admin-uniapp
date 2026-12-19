@@ -131,7 +131,7 @@ onUnmounted(() => {
         <view class="mt-16rpx flex items-center justify-between gap-16rpx" @click.stop>
           <text class="text-26rpx text-[#666]">{{ item.publicStatus ? '已公开' : '未公开' }}</text>
           <wd-button
-            v-if="hasAccessByCodes(['ai1:drama:update'])"
+            v-if="hasAccessByCodes(['ai:drama:update'])"
             size="small"
             variant="plain"
             :type="item.publicStatus ? 'warning' : 'success'"

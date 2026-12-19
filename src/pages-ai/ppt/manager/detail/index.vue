@@ -146,7 +146,7 @@ onMounted(getDetail)
           查看大纲
         </wd-button>
         <wd-button
-          v-if="detailData.status === AiPptStatusEnum.SUCCESS && hasAccessByCodes(['ai1:ppt:query'])"
+          v-if="detailData.status === AiPptStatusEnum.SUCCESS && hasAccessByCodes(['ai:ppt:query'])"
           size="small"
           variant="plain"
           @click="exportVisible = true"
@@ -157,7 +157,7 @@ onMounted(getDetail)
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['ai1:ppt:delete'])" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['ai:ppt:delete'])" class="yd-detail-footer">
       <wd-button
         type="danger"
         block

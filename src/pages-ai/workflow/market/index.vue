@@ -137,7 +137,7 @@ function handleCopy(item: AiWorkflowRespVO) {
               </view>
             </view>
             <wd-button
-              v-if="hasAccessByCodes(['ai1:workflow:test'])"
+              v-if="hasAccessByCodes(['ai:workflow:test'])"
               size="small"
               type="primary"
               variant="plain"
@@ -149,7 +149,7 @@ function handleCopy(item: AiWorkflowRespVO) {
             <wd-button size="small" variant="plain" @click="handleRecords(item)">
               记录
             </wd-button>
-            <wd-button v-if="hasAccessByCodes(['ai1:workflow:create'])" size="small" variant="plain" @click="handleCopy(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:workflow:create'])" size="small" variant="plain" @click="handleCopy(item)">
               复制
             </wd-button>
           </template>

@@ -50,7 +50,7 @@ const ocrModelList = ref<AiModelRespVO[]>([])
 
 const hasFooter = computed(() => {
   if (props.scene === 'manager') {
-    return hasAccessByCodes(['ai1:knowledge:update'])
+    return hasAccessByCodes(['ai:knowledge:update'])
   }
   if (props.scene === 'market') {
     return !!detailData.value && detailData.value.userId === userStore.userInfo.userId

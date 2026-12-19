@@ -163,7 +163,7 @@ onUnload(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="isManager ? hasAccessByCodes(['ai1:mcp:public']) : hasAccessByCodes(['ai1:mcp:update', 'ai1:mcp:delete'])" class="yd-detail-footer">
+    <view v-if="isManager ? hasAccessByCodes(['ai:mcp:public']) : hasAccessByCodes(['ai:mcp:update', 'ai:mcp:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <template v-if="isManager">
           <wd-button class="flex-1" :type="detailData?.publicStatus ? 'warning' : 'success'" :disabled="!detailData" @click="handlePublicStatus">
@@ -171,10 +171,10 @@ onUnload(() => {
           </wd-button>
         </template>
         <template v-else>
-          <wd-button v-if="hasAccessByCodes(['ai1:mcp:update'])" class="flex-1" type="warning" @click="handleEdit">
+          <wd-button v-if="hasAccessByCodes(['ai:mcp:update'])" class="flex-1" type="warning" @click="handleEdit">
             编辑
           </wd-button>
-          <wd-button v-if="hasAccessByCodes(['ai1:mcp:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          <wd-button v-if="hasAccessByCodes(['ai:mcp:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
             删除
           </wd-button>
         </template>

@@ -133,7 +133,7 @@ function handleDetail(item: AiSessionRespVO) {
             创建：{{ formatDateTime(item.createTime) }} / 最近活跃：{{ formatDateTime(item.updateTime) }}
           </view>
           <view
-            v-if="hasAccessByCodes(['ai1:session:query'])"
+            v-if="hasAccessByCodes(['ai:session:query'])"
             class="mt-16rpx flex justify-end border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
             <wd-button size="small" variant="plain" @click="handleDetail(item)">

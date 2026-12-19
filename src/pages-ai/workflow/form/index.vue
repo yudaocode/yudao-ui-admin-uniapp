@@ -98,7 +98,7 @@ const moreActions = computed(() => {
   const actions: Array<{ name: string, key: string, disabled?: boolean }> = [
     { name: '校验', key: 'validate' },
   ]
-  if (formData.value.id && hasAccessByCodes(['ai1:workflow:query', 'ai1:workflow:manage'])) {
+  if (formData.value.id && hasAccessByCodes(['ai:workflow:query', 'ai:workflow:manage'])) {
     actions.push({ name: '版本', key: 'version' }, { name: '运行记录', key: 'records' })
   }
   return actions
@@ -318,7 +318,7 @@ function handleDebugNode(nodeId: string) {
 async function handleValidate() {
   const localError = getGraphError()
   let errors: AiWorkflowValidateRespVO['errors'] = []
-  if (hasAccessByCodes(['ai1:workflow:create', 'ai1:workflow:update']) && !parseWorkflowGraph(formData.value.graph).error) {
+  if (hasAccessByCodes(['ai:workflow:create', 'ai:workflow:update']) && !parseWorkflowGraph(formData.value.graph).error) {
     try {
       toast.loading('校验中...')
       errors = (await validateWorkflow({ graph: formData.value.graph })).errors || []
@@ -393,7 +393,7 @@ function handleRestored(data: { workflowId: number, version: number, graph: stri
 watch(getSnapshot, () => {
   cancelAutoSave()
   saveFailed.value = false
-  if (dirty.value && formData.value.id && hasAccessByCodes(['ai1:workflow:update'])) {
+  if (dirty.value && formData.value.id && hasAccessByCodes(['ai:workflow:update'])) {
     autoSaveTimer = setTimeout(() => saveWorkflow(true), AUTO_SAVE_DELAY_MS)
   }
 })
@@ -460,7 +460,7 @@ onUnload(() => {
           <view v-show="graphMode === GRAPH_MODES[0]" class="bg-[#f5f6f7]">
             <GraphEditor
               v-model="formData.graph"
-              :debuggable="hasAccessByCodes(['ai1:workflow:test'])"
+              :debuggable="hasAccessByCodes(['ai:workflow:test'])"
               @debug-node="handleDebugNode"
             />
           </view>
@@ -491,7 +491,7 @@ onUnload(() => {
           更多
         </wd-button>
         <wd-button
-          v-if="hasAccessByCodes(['ai1:workflow:test'])"
+          v-if="hasAccessByCodes(['ai:workflow:test'])"
           class="flex-1"
           variant="plain"
           @click="handleTest"
@@ -499,7 +499,7 @@ onUnload(() => {
           调试
         </wd-button>
         <wd-button
-          v-if="formData.id && hasAccessByCodes(['ai1:workflow:update'])"
+          v-if="formData.id && hasAccessByCodes(['ai:workflow:update'])"
           class="flex-1"
           type="success"
           @click="handlePublish"

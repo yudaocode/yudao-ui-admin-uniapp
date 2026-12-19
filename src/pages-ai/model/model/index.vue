@@ -227,7 +227,7 @@ onUnload(() => {
       </view>
       <!-- 从供应商导入 -->
       <view
-        v-if="selectedProvider && hasAccessByCodes(['ai1:model:create']) && hasAccessByCodes(['ai1:model-provider:update'])"
+        v-if="selectedProvider && hasAccessByCodes(['ai:model:create']) && hasAccessByCodes(['ai:model-provider:update'])"
         class="mt-16rpx"
       >
         <wd-button size="small" variant="plain" @click="handleImport">
@@ -295,7 +295,7 @@ onUnload(() => {
           <!-- 操作 -->
           <view class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx" @click.stop>
             <wd-button
-              v-if="hasAccessByCodes(['ai1:model:update'])"
+              v-if="hasAccessByCodes(['ai:model:update'])"
               size="small"
               variant="plain"
               @click="handleEdit(item)"
@@ -303,7 +303,7 @@ onUnload(() => {
               编辑
             </wd-button>
             <wd-button
-              v-if="hasAccessByCodes(['ai1:model:update'])"
+              v-if="hasAccessByCodes(['ai:model:update'])"
               size="small"
               variant="plain"
               :loading="testingId === item.id"
@@ -313,7 +313,7 @@ onUnload(() => {
               验证
             </wd-button>
             <wd-button
-              v-if="hasAccessByCodes(['ai1:model:delete'])"
+              v-if="hasAccessByCodes(['ai:model:delete'])"
               size="small"
               type="danger"
               variant="plain"
@@ -328,7 +328,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:model:create'])"
+      v-if="hasAccessByCodes(['ai:model:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

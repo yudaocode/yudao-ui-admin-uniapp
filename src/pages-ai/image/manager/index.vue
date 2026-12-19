@@ -176,7 +176,7 @@ onUnload(() => {
               {{ item.errorMessage }}
             </view>
             <!-- 操作：公开 / 不公开 -->
-            <view v-if="hasAccessByCodes(['ai1:image:update'])" class="mt-16rpx flex justify-end" @click.stop>
+            <view v-if="hasAccessByCodes(['ai:image:update'])" class="mt-16rpx flex justify-end" @click.stop>
               <wd-button
                 size="small"
                 variant="plain"

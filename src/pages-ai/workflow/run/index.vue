@@ -167,7 +167,7 @@ onUnload(() => {
           <view v-if="item.errorMessage" class="line-clamp-2 mt-8rpx break-all text-24rpx text-[#f5222d]">
             {{ item.errorMessage }}
           </view>
-          <view v-if="isStoppable(item) && hasAccessByCodes(['ai1:workflow:test'])" class="mt-16rpx flex justify-end">
+          <view v-if="isStoppable(item) && hasAccessByCodes(['ai:workflow:test'])" class="mt-16rpx flex justify-end">
             <wd-button size="small" type="danger" variant="plain" @click.stop="handleStop(item)">
               停止
             </wd-button>

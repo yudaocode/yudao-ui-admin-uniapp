@@ -47,7 +47,7 @@ const moreActions = computed(() => {
     return []
   }
   const actions: Array<{ name: string, key: string, color?: string, disabled?: boolean }> = []
-  if (hasAccessByCodes(['ai1:workflow:query', 'ai1:workflow:manage'])) {
+  if (hasAccessByCodes(['ai:workflow:query', 'ai:workflow:manage'])) {
     actions.push({ name: '运行记录', key: 'records' }, { name: '版本', key: 'version' })
   }
   // 控制台只保留查询与下架
@@ -57,15 +57,15 @@ const moreActions = computed(() => {
     }
     return actions
   }
-  if (hasAccessByCodes(['ai1:workflow:create'])) {
+  if (hasAccessByCodes(['ai:workflow:create'])) {
     actions.push({ name: '复制', key: 'copy' })
   }
-  if (hasAccessByCodes(['ai1:workflow:update'])) {
+  if (hasAccessByCodes(['ai:workflow:update'])) {
     actions.push(data.publicStatus
       ? { name: '取消公开', key: 'private' }
       : { name: '公开到广场', key: 'public', disabled: !data.version })
   }
-  if (hasAccessByCodes(['ai1:workflow:delete'])) {
+  if (hasAccessByCodes(['ai:workflow:delete'])) {
     actions.push({ name: '删除', key: 'delete', color: '#f5222d' })
   }
   return actions
@@ -259,7 +259,7 @@ onUnload(() => {
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
-          v-if="!isManager && hasAccessByCodes(['ai1:workflow:update'])"
+          v-if="!isManager && hasAccessByCodes(['ai:workflow:update'])"
           class="flex-1"
           type="warning"
           @click="handleEdit"
@@ -267,7 +267,7 @@ onUnload(() => {
           设计
         </wd-button>
         <wd-button
-          v-if="!isManager && hasAccessByCodes(['ai1:workflow:test'])"
+          v-if="!isManager && hasAccessByCodes(['ai:workflow:test'])"
           class="flex-1"
           type="primary"
           :disabled="!isWorkflowRunnable(detailData)"

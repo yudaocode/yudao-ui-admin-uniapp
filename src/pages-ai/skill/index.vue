@@ -110,7 +110,7 @@ onUnload(() => {
         Skills 市场
       </wd-button>
       <wd-button
-        v-if="hasAccessByCodes(['ai1:skill:create'])"
+        v-if="hasAccessByCodes(['ai:skill:create'])"
         class="flex-1"
         size="small"
         type="success"
@@ -171,7 +171,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:skill:create'])"
+      v-if="hasAccessByCodes(['ai:skill:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

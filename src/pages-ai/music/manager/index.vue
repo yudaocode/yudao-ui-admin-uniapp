@@ -169,7 +169,7 @@ onUnload(() => {
           <view class="mt-12rpx text-22rpx text-[#999]">
             {{ formatDateTime(item.createTime) }}
           </view>
-          <view v-if="hasAccessByCodes(['ai1:music:update'])" class="mt-16rpx flex justify-end" @click.stop>
+          <view v-if="hasAccessByCodes(['ai:music:update'])" class="mt-16rpx flex justify-end" @click.stop>
             <wd-button
               size="small"
               variant="plain"

@@ -155,7 +155,7 @@ onUnload(() => {
             </view>
             <view @click.stop>
               <wd-button
-                v-if="hasAccessByCodes(['ai1:knowledge:update'])"
+                v-if="hasAccessByCodes(['ai:knowledge:update'])"
                 size="small"
                 :type="item.publicStatus ? 'warning' : 'success'"
                 variant="plain"

@@ -310,7 +310,7 @@ onUnload(() => {
             刷新
           </wd-button>
         </view>
-        <view v-if="active && hasAccessByCodes(['ai1:workflow:test'])" class="flex-1">
+        <view v-if="active && hasAccessByCodes(['ai:workflow:test'])" class="flex-1">
           <wd-button block type="danger" :loading="stopping" @click="handleStop">
             停止运行
           </wd-button>

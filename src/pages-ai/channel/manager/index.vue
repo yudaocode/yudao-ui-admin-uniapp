@@ -133,7 +133,7 @@ async function handleStatusChange(item: AiChannelRespVO) {
           </view>
           <!-- 操作：启用 / 停用 -->
           <view
-            v-if="hasAccessByCodes(['ai1:channel:manage'])"
+            v-if="hasAccessByCodes(['ai:channel:manage'])"
             class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
             <wd-button

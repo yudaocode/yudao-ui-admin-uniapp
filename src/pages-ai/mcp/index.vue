@@ -161,7 +161,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:mcp:create'])"
+      v-if="hasAccessByCodes(['ai:mcp:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

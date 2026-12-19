@@ -289,7 +289,7 @@ onMounted(getDetail)
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="detailData && hasAccessByCodes(['ai1:drama:update'])" class="yd-detail-footer">
+    <view v-if="detailData && hasAccessByCodes(['ai:drama:update'])" class="yd-detail-footer">
       <wd-button
         :type="detailData.project.publicStatus ? 'warning' : 'success'"
         block

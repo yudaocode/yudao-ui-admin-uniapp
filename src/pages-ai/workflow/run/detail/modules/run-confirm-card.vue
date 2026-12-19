@@ -230,18 +230,18 @@ onBeforeUnmount(() => {
 
     <!-- 确认操作 -->
     <view class="mt-8rpx flex gap-16rpx">
-      <view v-if="hasAccessByCodes(['ai1:workflow:test'])" class="flex-1">
+      <view v-if="hasAccessByCodes(['ai:workflow:test'])" class="flex-1">
         <wd-button block type="danger" variant="plain" :disabled="submitting" @click="emit('stop')">
           终止运行
         </wd-button>
       </view>
-      <view v-if="hasAccessByCodes(['ai1:workflow:confirm'])" class="flex-1">
+      <view v-if="hasAccessByCodes(['ai:workflow:confirm'])" class="flex-1">
         <wd-button block type="primary" :loading="submitting" :disabled="!loaded || expired" @click="handleSubmit">
           提交并继续
         </wd-button>
       </view>
     </view>
-    <view v-if="!hasAccessByCodes(['ai1:workflow:confirm'])" class="mt-12rpx text-22rpx text-[#999]">
+    <view v-if="!hasAccessByCodes(['ai:workflow:confirm'])" class="mt-12rpx text-22rpx text-[#999]">
       没有确认权限，请联系有权限的用户处理
     </view>
   </view>

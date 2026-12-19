@@ -171,7 +171,7 @@ onUnload(() => {
                 :model-value="item.status"
                 :active-value="CommonStatusEnum.ENABLE"
                 :inactive-value="CommonStatusEnum.DISABLE"
-                :disabled="!hasAccessByCodes(['ai1:hook:update'])"
+                :disabled="!hasAccessByCodes(['ai:hook:update'])"
                 @change="handleStatusChange(item, $event)"
               />
             </view>
@@ -193,13 +193,13 @@ onUnload(() => {
           </view>
           <!-- 操作：自定义 Hook 可编辑、删除；内置 Hook 只读 -->
           <view
-            v-if="item.type === AiScriptTypeEnum.GROOVY && hasAccessByCodes(['ai1:hook:update', 'ai1:hook:delete'])"
+            v-if="item.type === AiScriptTypeEnum.GROOVY && hasAccessByCodes(['ai:hook:update', 'ai:hook:delete'])"
             class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
-            <wd-button v-if="hasAccessByCodes(['ai1:hook:update'])" size="small" variant="plain" @click="handleEdit(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:hook:update'])" size="small" variant="plain" @click="handleEdit(item)">
               编辑
             </wd-button>
-            <wd-button v-if="hasAccessByCodes(['ai1:hook:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:hook:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">
               删除
             </wd-button>
           </view>
@@ -215,7 +215,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:hook:create'])"
+      v-if="hasAccessByCodes(['ai:hook:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

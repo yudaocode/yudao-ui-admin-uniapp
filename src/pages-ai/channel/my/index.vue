@@ -187,10 +187,10 @@ onUnload(() => {
           </view>
           <!-- 操作：检测连接、编辑、启用 / 停用、删除 -->
           <view
-            v-if="hasAccessByCodes(['ai1:channel:update', 'ai1:channel:delete'])"
+            v-if="hasAccessByCodes(['ai:channel:update', 'ai:channel:delete'])"
             class="mt-16rpx flex flex-wrap justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
-            <template v-if="hasAccessByCodes(['ai1:channel:update'])">
+            <template v-if="hasAccessByCodes(['ai:channel:update'])">
               <wd-button size="small" variant="plain" :loading="checkingId === item.id" @click="handleCheck(item)">
                 检测连接
               </wd-button>
@@ -206,7 +206,7 @@ onUnload(() => {
                 {{ item.status === CommonStatusEnum.ENABLE ? '停用' : '启用' }}
               </wd-button>
             </template>
-            <wd-button v-if="hasAccessByCodes(['ai1:channel:delete'])" size="small" variant="plain" type="danger" @click="handleDelete(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:channel:delete'])" size="small" variant="plain" type="danger" @click="handleDelete(item)">
               删除
             </wd-button>
           </view>
@@ -216,7 +216,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:channel:create'])"
+      v-if="hasAccessByCodes(['ai:channel:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

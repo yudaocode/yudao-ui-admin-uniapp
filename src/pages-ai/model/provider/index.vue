@@ -145,13 +145,13 @@ onUnload(() => {
         </view>
         <!-- 操作 -->
         <view class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx">
-          <wd-button v-if="hasAccessByCodes(['ai1:model-provider:update'])" size="small" variant="plain" @click="handleEdit(item)">
+          <wd-button v-if="hasAccessByCodes(['ai:model-provider:update'])" size="small" variant="plain" @click="handleEdit(item)">
             编辑
           </wd-button>
-          <wd-button v-if="hasAccessByCodes(['ai1:model-provider:update'])" size="small" variant="plain" @click="handleTest(item)">
+          <wd-button v-if="hasAccessByCodes(['ai:model-provider:update'])" size="small" variant="plain" @click="handleTest(item)">
             测试
           </wd-button>
-          <wd-button v-if="hasAccessByCodes(['ai1:model-provider:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">
+          <wd-button v-if="hasAccessByCodes(['ai:model-provider:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">
             删除
           </wd-button>
         </view>
@@ -163,7 +163,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:model-provider:create'])"
+      v-if="hasAccessByCodes(['ai:model-provider:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

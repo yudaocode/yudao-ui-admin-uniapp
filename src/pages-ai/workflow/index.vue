@@ -169,7 +169,7 @@ onUnload(() => {
             <text class="text-22rpx text-[#999]">更新时间：{{ formatDateTime(item.updateTime) }}</text>
             <view class="flex shrink-0 gap-16rpx" @click.stop>
               <wd-button
-                v-if="hasAccessByCodes(['ai1:workflow:test'])"
+                v-if="hasAccessByCodes(['ai:workflow:test'])"
                 size="small"
                 type="primary"
                 variant="plain"
@@ -178,7 +178,7 @@ onUnload(() => {
               >
                 运行
               </wd-button>
-              <wd-button v-if="hasAccessByCodes(['ai1:workflow:update'])" size="small" variant="plain" @click="handleForm(item.id)">
+              <wd-button v-if="hasAccessByCodes(['ai:workflow:update'])" size="small" variant="plain" @click="handleForm(item.id)">
                 设计
               </wd-button>
             </view>
@@ -189,7 +189,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:workflow:create'])"
+      v-if="hasAccessByCodes(['ai:workflow:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

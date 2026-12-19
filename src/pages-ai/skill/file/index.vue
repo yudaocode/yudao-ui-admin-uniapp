@@ -48,7 +48,7 @@ const selectedNode = ref<AiSkillFileRespVO>()
 const actionVisible = ref(false)
 const moveVisible = ref(false) // 移动目录弹窗显示状态
 const isReadonly = computed(() => props.readonly === 'true')
-const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai1:skill:update'])) // 可新建、重命名、移动、删除
+const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai:skill:update'])) // 可新建、重命名、移动、删除
 
 const nodeMap = computed(() => new Map(list.value.map(item => [item.id, item]))) // 节点编号 -> 节点
 const currentList = computed(() => {

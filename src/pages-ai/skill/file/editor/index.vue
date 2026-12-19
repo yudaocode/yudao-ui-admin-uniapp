@@ -32,7 +32,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const isReadonly = computed(() => props.readonly === 'true')
-const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai1:skill:update']))
+const canUpdate = computed(() => !isReadonly.value && hasAccessByCodes(['ai:skill:update']))
 const file = ref<AiSkillFileRespVO>()
 const content = ref('') // 编辑器内容
 const original = ref('') // 已加载或已保存的内容

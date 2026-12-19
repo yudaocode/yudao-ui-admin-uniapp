@@ -40,7 +40,7 @@ const previewVisible = ref(false)
 
 const title = computed(() => props.name ? `版本：${props.name}` : '版本')
 const onlineVersion = computed(() => parseId(props.onlineVersion))
-const canRestore = computed(() => props.restorable === '1' && hasAccessByCodes(['ai1:workflow:update']))
+const canRestore = computed(() => props.restorable === '1' && hasAccessByCodes(['ai:workflow:update']))
 
 /** 返回上一页 */
 function handleBack() {

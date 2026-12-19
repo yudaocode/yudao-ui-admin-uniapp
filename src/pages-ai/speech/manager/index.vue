@@ -76,7 +76,7 @@ function handleReset() {
 
 /** 查看详情 */
 function handleDetail(item: AiSpeechRespVO) {
-  if (!hasAccessByCodes(['ai1:speech:query'])) {
+  if (!hasAccessByCodes(['ai:speech:query'])) {
     return
   }
   uni.navigateTo({ url: `/pages-ai/speech/manager/detail/index?id=${item.id}` })
@@ -164,7 +164,7 @@ onUnload(() => {
           <view class="mt-12rpx flex items-center justify-between">
             <text class="text-22rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>
             <wd-button
-              v-if="hasAccessByCodes(['ai1:speech:delete'])"
+              v-if="hasAccessByCodes(['ai:speech:delete'])"
               size="small" type="danger" variant="plain"
               @click.stop="handleDelete(item)"
             >

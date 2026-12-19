@@ -168,7 +168,7 @@ async function handlePublicStatus(item: AiAgentRespVO) {
           </view>
           <!-- 卡片操作 -->
           <view
-            v-if="hasAccessByCodes(['ai1:agent:update'])"
+            v-if="hasAccessByCodes(['ai:agent:update'])"
             class="mt-16rpx flex justify-end border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
             <wd-button size="small" variant="plain" :type="item.publicStatus ? 'warning' : 'success'" @click="handlePublicStatus(item)">

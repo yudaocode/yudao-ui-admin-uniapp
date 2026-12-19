@@ -162,14 +162,14 @@ async function handlePublicStatus(item: AiToolRespVO) {
           </view>
           <!-- 操作：预览、公开 / 不公开 -->
           <view
-            v-if="hasAccessByCodes(['ai1:tool:query', 'ai1:tool:public'])"
+            v-if="hasAccessByCodes(['ai:tool:query', 'ai:tool:public'])"
             class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
-            <wd-button v-if="hasAccessByCodes(['ai1:tool:query'])" size="small" variant="plain" @click="handlePreview(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:tool:query'])" size="small" variant="plain" @click="handlePreview(item)">
               预览
             </wd-button>
             <wd-button
-              v-if="hasAccessByCodes(['ai1:tool:public'])"
+              v-if="hasAccessByCodes(['ai:tool:public'])"
               size="small"
               :type="item.publicStatus ? 'warning' : 'success'"
               @click="handlePublicStatus(item)"

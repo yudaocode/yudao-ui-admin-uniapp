@@ -203,11 +203,11 @@ onUnload(() => {
           </view>
           <!-- 操作：执行一次、执行日志、编辑、启用 / 暂停、删除 -->
           <view
-            v-if="hasAccessByCodes(['ai1:automation:execute', 'ai1:automation:query', 'ai1:automation:update', 'ai1:automation:delete'])"
+            v-if="hasAccessByCodes(['ai:automation:execute', 'ai:automation:query', 'ai:automation:update', 'ai:automation:delete'])"
             class="mt-16rpx flex flex-wrap justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
             <wd-button
-              v-if="hasAccessByCodes(['ai1:automation:execute'])"
+              v-if="hasAccessByCodes(['ai:automation:execute'])"
               size="small"
               variant="plain"
               :loading="executingId === item.id"
@@ -215,10 +215,10 @@ onUnload(() => {
             >
               执行一次
             </wd-button>
-            <wd-button v-if="hasAccessByCodes(['ai1:automation:query'])" size="small" variant="plain" @click="handleLog(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:automation:query'])" size="small" variant="plain" @click="handleLog(item)">
               执行日志
             </wd-button>
-            <template v-if="hasAccessByCodes(['ai1:automation:update'])">
+            <template v-if="hasAccessByCodes(['ai:automation:update'])">
               <wd-button size="small" variant="plain" @click="handleForm(item)">
                 编辑
               </wd-button>
@@ -231,7 +231,7 @@ onUnload(() => {
                 {{ item.status === CommonStatusEnum.ENABLE ? '暂停' : '启用' }}
               </wd-button>
             </template>
-            <wd-button v-if="hasAccessByCodes(['ai1:automation:delete'])" size="small" variant="plain" type="danger" @click="handleDelete(item)">
+            <wd-button v-if="hasAccessByCodes(['ai:automation:delete'])" size="small" variant="plain" type="danger" @click="handleDelete(item)">
               删除
             </wd-button>
           </view>
@@ -241,7 +241,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['ai1:automation:create'])"
+      v-if="hasAccessByCodes(['ai:automation:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

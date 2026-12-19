@@ -59,8 +59,8 @@ const formSchema = createFormSchema({
 })
 const formRef = ref<FormInstance>()
 const transportOptions = computed(() => AI_MCP_TRANSPORT_OPTIONS.filter(
-  item => item.value !== AiMcpTransportEnum.STDIO || hasAccessByCodes(['ai1:mcp:stdio']),
-)) // 没有 ai1:mcp:stdio 权限时不提供本地进程（服务端同样校验）
+  item => item.value !== AiMcpTransportEnum.STDIO || hasAccessByCodes(['ai:mcp:stdio']),
+)) // 没有 ai:mcp:stdio 权限时不提供本地进程（服务端同样校验）
 const testing = ref(false) // 测试连接中
 const testResult = ref<AiMcpConnectRespVO>() // 本次打开后最近一次测试结果
 const tools = ref<AiMcpTool[]>([]) // 可勾选的工具：编辑时回显已保存的快照，测试成功后替换为本轮结果
@@ -308,7 +308,7 @@ onMounted(getDetail)
             </wd-radio>
           </wd-radio-group>
           <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
-            本地进程（stdio）默认关闭，仅开启后由拥有 ai1:mcp:stdio 权限的平台管理员登记；服务端会再次校验
+            本地进程（stdio）默认关闭，仅开启后由拥有 ai:mcp:stdio 权限的平台管理员登记；服务端会再次校验
           </view>
         </wd-form-item>
 
@@ -398,7 +398,7 @@ onMounted(getDetail)
       </view>
       <view class="flex items-center gap-16rpx">
         <wd-button
-          v-if="hasAccessByCodes(['ai1:mcp:update'])"
+          v-if="hasAccessByCodes(['ai:mcp:update'])"
           size="small"
           variant="plain"
           icon="link"

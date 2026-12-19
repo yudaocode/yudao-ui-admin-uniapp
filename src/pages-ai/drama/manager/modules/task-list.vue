@@ -158,7 +158,7 @@ onMounted(async () => {
 
         <!-- 操作 -->
         <view
-          v-if="hasAccessByCodes(['ai1:drama:task']) && (item.status === AiDramaStatusEnum.FAIL || isSyncable(item) || isAiDramaRunning(item.status))"
+          v-if="hasAccessByCodes(['ai:drama:task']) && (item.status === AiDramaStatusEnum.FAIL || isSyncable(item) || isAiDramaRunning(item.status))"
           class="mt-16rpx flex flex-wrap items-center justify-end gap-16rpx"
         >
           <wd-button

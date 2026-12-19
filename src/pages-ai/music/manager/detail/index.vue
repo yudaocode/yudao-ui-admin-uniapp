@@ -213,7 +213,7 @@ onUnload(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="detailData && hasAccessByCodes(['ai1:music:update'])" class="yd-detail-footer">
+    <view v-if="detailData && hasAccessByCodes(['ai:music:update'])" class="yd-detail-footer">
       <wd-button
         :type="detailData.publicStatus ? 'warning' : 'success'"
         block

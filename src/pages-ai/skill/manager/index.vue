@@ -148,7 +148,7 @@ async function handlePublicStatus(item: AiSkillRespVO) {
           </view>
           <!-- 操作：预览、公开 / 不公开 -->
           <view
-            v-if="hasAccessByCodes(['ai1:skill:publish'])"
+            v-if="hasAccessByCodes(['ai:skill:publish'])"
             class="mt-16rpx flex justify-end gap-16rpx border-t border-t-[#f0f0f0] border-t-solid pt-16rpx"
           >
             <wd-button size="small" variant="plain" @click="handlePreview(item)">
