@@ -42,8 +42,6 @@ type MesDvMaintenRecordFormData = Partial<MesDvMaintenRecordSaveReqVO & Pick<Mes
 const formData = ref<MesDvMaintenRecordFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   machineryId: [{ required: true, message: '设备不能为空' }],
-  planId: [{ required: true, message: '保养计划不能为空' }],
-  userId: [{ required: true, message: '保养人不能为空' }],
   maintenTime: [{ required: true, message: '保养时间不能为空' }],
 })
 const formRef = ref<FormInstance>()

@@ -42,8 +42,6 @@ type MesDvCheckRecordFormData = Partial<MesDvCheckRecordSaveReqVO & Pick<MesDvCh
 const formData = ref<MesDvCheckRecordFormData>(getDefaultFormData())
 const formSchema = createFormSchema({
   machineryId: [{ required: true, message: '设备不能为空' }],
-  planId: [{ required: true, message: '点检方案不能为空' }],
-  userId: [{ required: true, message: '点检人不能为空' }],
   checkTime: [{ required: true, message: '点检时间不能为空' }],
 })
 const formRef = ref<FormInstance>()
