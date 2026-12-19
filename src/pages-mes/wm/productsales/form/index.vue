@@ -23,8 +23,9 @@ import {
   updateProductSales,
 } from '@/api/mes/wm/product-sales'
 import { getSalesNotice } from '@/api/mes/wm/sales-notice'
+import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductSalesStatusEnum } from '@/utils/constants'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductSalesStatusEnum, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -46,6 +47,7 @@ definePage({
   },
 })
 
+const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
@@ -136,7 +138,16 @@ async function loadNoticePreset() {
   if (!currentNoticeId.value || formData.value.id) {
     return
   }
+  if (!hasAccessByCodes(['mes:wm-product-sales:create'])) {
+    handleBack()
+    return
+  }
   const notice = await getSalesNotice(currentNoticeId.value)
+  if (notice.status !== MesWmSalesNoticeStatusEnum.APPROVED) {
+    toast.warning('发货通知单不是待出库状态，无法执行出库')
+    handleBack()
+    return
+  }
   handleNoticeConfirm(notice)
   if (!formData.value.name) {
     formData.value.name = notice.name || notice.code

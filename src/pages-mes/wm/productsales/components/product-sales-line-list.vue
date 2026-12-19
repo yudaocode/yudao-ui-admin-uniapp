@@ -120,7 +120,7 @@ const detailFormSchema = createFormSchema({
 function getDefaultFormData(): ProductSalesLineFormData {
   return {
     salesId: props.salesId,
-    oqcCheckFlag: true,
+    oqcCheckFlag: false,
   }
 }
 
@@ -203,7 +203,7 @@ function openCreateForm() {
 function openUpdateForm(item: ProductSalesLine) {
   formData.value = {
     ...item,
-    oqcCheckFlag: item.oqcCheckFlag ?? true,
+    oqcCheckFlag: item.oqcCheckFlag ?? false,
   }
   formVisible.value = true
 }

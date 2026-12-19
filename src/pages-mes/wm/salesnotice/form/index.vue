@@ -11,6 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createSalesNotice, getSalesNotice, submitSalesNotice, updateSalesNotice } from '@/api/mes/wm/sales-notice'
+import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -32,6 +33,7 @@ definePage({
   },
 })
 
+const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
 const routeId = computed(() => props.id ? parseId(props.id) : undefined)
@@ -64,6 +66,7 @@ const isEditable = computed(() => {
     && formData.value.status === MesWmSalesNoticeStatusEnum.PREPARE
 })
 const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmSalesNoticeStatusEnum.APPROVED)
+const canFinish = computed(() => isFinish.value && hasAccessByCodes(['mes:wm-product-sales:create']))
 const isHeaderReadonly = computed(() => isFinish.value || (Boolean(formData.value.id) && !isEditable.value))
 const canSubmit = computed(() => (
   isEditable.value
@@ -300,7 +303,7 @@ onMounted(async () => {
           提交
         </wd-button>
         <wd-button
-          v-if="isFinish"
+          v-if="canFinish"
           class="flex-1"
           type="success"
           @click="handleFinishSalesNotice"

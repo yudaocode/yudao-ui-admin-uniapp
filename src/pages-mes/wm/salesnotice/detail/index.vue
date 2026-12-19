@@ -47,7 +47,7 @@ const canSubmitPrepare = computed(() => (
   && detailData.value?.status === MesWmSalesNoticeStatusEnum.PREPARE
 ))
 const canFinishApproved = computed(() => (
-  hasAccessByCodes(['mes:wm-sales-notice:update'])
+  hasAccessByCodes(['mes:wm-product-sales:create'])
   && detailData.value?.status === MesWmSalesNoticeStatusEnum.APPROVED
 ))
 const hasFooter = computed(() => (

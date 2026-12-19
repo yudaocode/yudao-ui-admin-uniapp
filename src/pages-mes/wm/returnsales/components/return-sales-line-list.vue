@@ -97,7 +97,7 @@ const selectedBatchText = computed(() => formData.value.batchCode || selectedBat
 function getDefaultFormData(): MesWmReturnSalesLineFormData {
   return {
     returnId: props.returnId,
-    rqcCheckFlag: true,
+    rqcCheckFlag: false,
   }
 }
 
@@ -181,7 +181,7 @@ function openCreateForm() {
 function openUpdateForm(item: MesWmReturnSalesLineRespVO) {
   formData.value = {
     ...item,
-    rqcCheckFlag: item.rqcCheckFlag ?? true,
+    rqcCheckFlag: item.rqcCheckFlag ?? false,
   }
   selectedBatch.value = undefined
   formVisible.value = true
