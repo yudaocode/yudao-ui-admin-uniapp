@@ -73,6 +73,9 @@ const moreActions = computed(() => {
   if (isModbusProduct.value) {
     actions.push({ name: 'Modbus 配置', value: 'modbus' })
   }
+  if (productData.value?.protocolType === ProtocolTypeEnum.OPC_UA_CLIENT && hasAccessByCodes(['iot:device:query'])) {
+    actions.push({ name: 'OPC UA 配置', value: 'opcua' })
+  }
   return actions
 })
 
@@ -147,6 +150,11 @@ function handleModbus() {
   uni.navigateTo({ url: `/pages-iot/device/device/modbus/index?deviceId=${props.id}` })
 }
 
+/** 查看 OPC UA 配置 */
+function handleOpcUa() {
+  uni.navigateTo({ url: `/pages-iot/device/device/opcua/index?deviceId=${props.id}` })
+}
+
 /** 更多操作 */
 function handleMoreAction({ item }: { item: { value: string } }) {
   if (deleting.value || authLoading.value) {
@@ -176,6 +184,9 @@ function handleMoreAction({ item }: { item: { value: string } }) {
       break
     case 'modbus':
       handleModbus()
+      break
+    case 'opcua':
+      handleOpcUa()
       break
   }
 }

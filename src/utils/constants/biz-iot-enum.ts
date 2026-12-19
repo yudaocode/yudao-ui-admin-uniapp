@@ -358,6 +358,33 @@ export function getByteOrderOptions(rawDataType?: string) {
   return ModbusByteOrder16Options
 }
 
+/** OPC UA 安全模式：用户名认证只能使用 SignAndEncrypt */
+export const OpcUaSecurityModeEnum = {
+  SIGN_AND_ENCRYPT: 'SignAndEncrypt',
+} as const
+
+/** OPC UA 认证方式枚举 */
+export const OpcUaAuthTypeEnum = {
+  ANONYMOUS: 1, // 匿名：OPC UA Client 已不支持，只用于识别历史数据
+  USERNAME: 2, // 用户名（账号口令保存在网关本地，按凭据别名引用）
+} as const
+
+export const OpcUaAuthTypeOptions = [
+  { value: OpcUaAuthTypeEnum.ANONYMOUS, label: '匿名（不支持）' },
+  { value: OpcUaAuthTypeEnum.USERNAME, label: '用户名（网关本地凭据）' },
+] // OPC UA 认证方式选项
+
+/** OPC UA 采集方式枚举 */
+export const OpcUaCollectModeEnum = {
+  POLL: 1, // Read 轮询
+  SUBSCRIBE: 2, // MonitoredItem 订阅
+} as const
+
+export const OpcUaCollectModeOptions = [
+  { value: OpcUaCollectModeEnum.SUBSCRIBE, label: '订阅（MonitoredItem）' },
+  { value: OpcUaCollectModeEnum.POLL, label: '轮询（Read）' },
+] // OPC UA 采集方式选项
+
 /** 数据流转目的类型 */
 export const IotDataSinkTypeEnum = {
   HTTP: 1,
