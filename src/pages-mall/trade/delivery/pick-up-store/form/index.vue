@@ -69,11 +69,20 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getDeliveryPickUpStore(parseId(props.id) as number)
-  formData.value = { ...data }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getDeliveryPickUpStore(id)
+    formData.value = { ...data }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

@@ -90,10 +90,19 @@ function handleBack() {
 
 /** 加载采购入库详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getItemReceipt(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getItemReceipt(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 按到货通知预填新增表单 */

@@ -19,6 +19,7 @@ import {
   HrmSalaryTaxCycleTypeOptions,
   HrmSalaryTaxType,
 } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -79,10 +80,19 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getSalaryTaxRule(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getSalaryTaxRule(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 切换个税类型 */

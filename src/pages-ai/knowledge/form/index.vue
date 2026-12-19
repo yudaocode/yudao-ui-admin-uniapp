@@ -21,6 +21,7 @@ import {
   KnowledgeParseEngineEnum,
   KnowledgeRetrievalModeEnum,
 } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -84,16 +85,25 @@ function getFieldTab(field: string) {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getKnowledge(props.id)
-  // 历史数据的配置可能为空，整体回落到默认值，避免嵌套字段绑定报错
-  formData.value = {
-    ...data,
-    searchConfig: data.searchConfig || getDefaultSearchConfig(),
-    parseConfig: data.parseConfig || getDefaultParseConfig(),
-    dedupConfig: data.dedupConfig || getDefaultDedupConfig(),
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getKnowledge(id)
+    // 历史数据的配置可能为空，整体回落到默认值，避免嵌套字段绑定报错
+    formData.value = {
+      ...data,
+      searchConfig: data.searchConfig || getDefaultSearchConfig(),
+      parseConfig: data.parseConfig || getDefaultParseConfig(),
+      dedupConfig: data.dedupConfig || getDefaultDedupConfig(),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

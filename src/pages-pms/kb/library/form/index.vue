@@ -17,6 +17,7 @@ import { getSimpleKnowledgeLibraryTemplateList } from '@/api/pms/kb/library/temp
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 /** 知识库表单数据（编辑时带出创建人，用于限制可见范围调整） */
@@ -72,15 +73,24 @@ function handleBack() {
 
 /** 加载知识库详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const library = await getKnowledgeLibrary(props.id)
-  formData.value = {
-    ...library,
-    adminUserIds: [],
-    memberUserIds: [],
-    templateId: undefined,
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const library = await getKnowledgeLibrary(id)
+    formData.value = {
+      ...library,
+      adminUserIds: [],
+      memberUserIds: [],
+      templateId: undefined,
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

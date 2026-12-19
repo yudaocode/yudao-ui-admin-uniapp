@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createClient, getClient, updateClient } from '@/api/mes/md/client'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -67,10 +68,19 @@ function handleBack() {
 
 /** 加载客户详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getClient(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getClient(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成客户编码 */

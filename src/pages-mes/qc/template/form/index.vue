@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createTemplate, getTemplate, updateTemplate } from '@/api/mes/qc/template'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import TemplateIndicatorList from '../components/template-indicator-list.vue'
@@ -58,10 +59,19 @@ function handleTabChange({ index }: { index: number }) {
 
 /** 加载质检方案详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getTemplate(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getTemplate(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成方案编号 */

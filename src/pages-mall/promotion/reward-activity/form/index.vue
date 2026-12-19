@@ -145,28 +145,37 @@ async function ensureSelectedCouponTemplates() {
 
 /** 加载满减送活动详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getRewardActivity(props.id)
-  formData.value = {
-    ...data,
-    conditionType: data.conditionType ?? PromotionConditionTypeEnum.PRICE,
-    productScope: data.productScope ?? PromotionProductScopeEnum.ALL,
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  scopeValues.value = data.productScopeValues || []
-  if (data.rules?.length) {
-    // 满金额时 limit 为分，需转元；满件数时 limit 为整数。赠券 Map 转为本地数组结构
-    rules.value = data.rules.map(rule => ({
-      limit: data.conditionType === PromotionConditionTypeEnum.COUNT ? (rule.limit ?? 0) : fenToYuan(rule.limit),
-      discountPrice: fenToYuan(rule.discountPrice),
-      point: rule.point ?? 0,
-      freeDelivery: !!rule.freeDelivery,
-      coupons: Object.entries(rule.giveCouponTemplateCounts || {}).map(([templateId, count]) => ({
-        templateId: parseId(templateId) as number,
-        count: Number(count) || 1,
-      })),
-    }))
+  try {
+    const data = await getRewardActivity(id)
+    formData.value = {
+      ...data,
+      conditionType: data.conditionType ?? PromotionConditionTypeEnum.PRICE,
+      productScope: data.productScope ?? PromotionProductScopeEnum.ALL,
+    }
+    scopeValues.value = data.productScopeValues || []
+    if (data.rules?.length) {
+      // 满金额时 limit 为分，需转元；满件数时 limit 为整数。赠券 Map 转为本地数组结构
+      rules.value = data.rules.map(rule => ({
+        limit: data.conditionType === PromotionConditionTypeEnum.COUNT ? (rule.limit ?? 0) : fenToYuan(rule.limit),
+        discountPrice: fenToYuan(rule.discountPrice),
+        point: rule.point ?? 0,
+        freeDelivery: !!rule.freeDelivery,
+        coupons: Object.entries(rule.giveCouponTemplateCounts || {}).map(([templateId, count]) => ({
+          templateId: parseId(templateId) as number,
+          count: Number(count) || 1,
+        })),
+      }))
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

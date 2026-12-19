@@ -10,6 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createSupplier, getSupplier, updateSupplier } from '@/api/erp/purchase/supplier'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { toOptionalNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -57,12 +58,19 @@ function handleBack() {
 
 /** 加载供应商详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getSupplier(props.id)
+    formData.value = await getSupplier(id)
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }

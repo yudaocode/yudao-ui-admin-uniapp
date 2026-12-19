@@ -12,6 +12,7 @@ import { createDeliveryExpressTemplate, getDeliveryExpressTemplate, updateDelive
 import { getAreaTree } from '@/api/system/area'
 import RegionEditor from '@/pages-mall/trade/delivery/express-template/form/modules/region-editor.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
+import { parseId } from '@/utils/id'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DeliveryExpressChargeModeEnum, DICT_TYPE } from '@/utils/constants'
@@ -54,24 +55,33 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getDeliveryExpressTemplate(props.id)
-  formData.value = {
-    ...data,
-    chargeMode: data.chargeMode ?? DeliveryExpressChargeModeEnum.COUNT,
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  // 区域金额 分→元 回显
-  charges.value = (data.charges || []).map(item => ({
-    ...item,
-    startPrice: fenToYuan(item.startPrice),
-    extraPrice: fenToYuan(item.extraPrice),
-  }))
-  frees.value = (data.frees || []).map(item => ({
-    ...item,
-    freePrice: fenToYuan(item.freePrice),
-  }))
+  try {
+    const data = await getDeliveryExpressTemplate(id)
+    formData.value = {
+      ...data,
+      chargeMode: data.chargeMode ?? DeliveryExpressChargeModeEnum.COUNT,
+    }
+    // 区域金额 分→元 回显
+    charges.value = (data.charges || []).map(item => ({
+      ...item,
+      startPrice: fenToYuan(item.startPrice),
+      extraPrice: fenToYuan(item.extraPrice),
+    }))
+    frees.value = (data.frees || []).map(item => ({
+      ...item,
+      freePrice: fenToYuan(item.freePrice),
+    }))
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

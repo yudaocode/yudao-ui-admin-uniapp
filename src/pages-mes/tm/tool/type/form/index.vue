@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createToolType, getToolType, updateToolType } from '@/api/mes/tm/tool/type'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesMaintenTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -53,10 +54,19 @@ function handleBack() {
 
 /** 加载工具类型详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getToolType(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getToolType(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成工具类型编码 */

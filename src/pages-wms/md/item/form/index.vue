@@ -19,6 +19,7 @@ import {
   WEIGHT_PRECISION,
 } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { toOptionalNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -96,13 +97,22 @@ function handleBack() {
 
 /** 加载商品详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const item = await getItem(props.id)
-  formData.value = {
-    ...item,
-    skus: item.skus?.length ? item.skus.map(normalizeSkuForm) : [buildEmptySku()],
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const item = await getItem(id)
+    formData.value = {
+      ...item,
+      skus: item.skus?.length ? item.skus.map(normalizeSkuForm) : [buildEmptySku()],
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

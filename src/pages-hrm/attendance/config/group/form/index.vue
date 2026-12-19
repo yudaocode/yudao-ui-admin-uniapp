@@ -104,23 +104,32 @@ async function loadOptions() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getAttendanceGroup(props.id)
-  formData.value = {
-    ...createDefaultFormData(),
-    ...data,
-    deptIds: data.deptIds || [],
-    employeeIds: data.employeeIds || [],
-    shifts: data.shifts || [],
-    specialDates: data.specialDates || [],
-    points: data.points || [],
-    wifis: data.wifis || [],
-    deductRule: {
-      ...createDefaultDeductRule(),
-      ...(data.deductRule || {}),
-    },
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getAttendanceGroup(id)
+    formData.value = {
+      ...createDefaultFormData(),
+      ...data,
+      deptIds: data.deptIds || [],
+      employeeIds: data.employeeIds || [],
+      shifts: data.shifts || [],
+      specialDates: data.specialDates || [],
+      points: data.points || [],
+      wifis: data.wifis || [],
+      deductRule: {
+        ...createDefaultDeductRule(),
+        ...(data.deductRule || {}),
+      },
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

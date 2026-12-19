@@ -111,13 +111,22 @@ function handleBack() {
 
 /** 加载维修工单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getRepair(props.id as number)
-  formData.value = data
-  acceptedUserName.value = data.acceptedUserNickname || ''
-  confirmUserName.value = data.confirmUserNickname || ''
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getRepair(id)
+    formData.value = data
+    acceptedUserName.value = data.acceptedUserNickname || ''
+    confirmUserName.value = data.confirmUserNickname || ''
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 初始化页面数据 */

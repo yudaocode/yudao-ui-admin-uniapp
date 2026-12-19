@@ -226,10 +226,19 @@ function handleTaskChange(task?: MesProTaskRespVO) {
 
 /** 加载过程检验单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getIpqc(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getIpqc(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 是否有待检任务参数 */

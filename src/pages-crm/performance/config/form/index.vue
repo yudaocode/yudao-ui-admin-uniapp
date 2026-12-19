@@ -17,6 +17,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BizTypeEnum, PerformanceConfigObjectTypeEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatYuan } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -101,13 +102,22 @@ function handleBack() {
 
 /** 加载业绩目标详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getPerformanceConfig(props.id)
-  formData.value = {
-    ...formData.value,
-    ...data,
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getPerformanceConfig(id)
+    formData.value = {
+      ...formData.value,
+      ...data,
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

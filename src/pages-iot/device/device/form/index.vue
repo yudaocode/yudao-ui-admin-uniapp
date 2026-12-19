@@ -12,6 +12,7 @@ import { createDevice, getDevice, updateDevice } from '@/api/iot/device/device'
 import DeviceGroupFormPicker from '@/pages-iot/device/group/components/device-group-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
 import { createFormSchema } from '@/utils/wot'
@@ -120,10 +121,19 @@ function normalizeFormData(data: IotDeviceRespVO): DeviceFormData {
 
 /** 加载设备详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = normalizeFormData(await getDevice(props.id))
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = normalizeFormData(await getDevice(id))
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

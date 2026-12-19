@@ -12,6 +12,7 @@ import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/mes/wm/war
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { MesAutoCodeRuleCode } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -50,10 +51,19 @@ function handleBack() {
 
 /** 加载仓库详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getWarehouse(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getWarehouse(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成仓库编码 */

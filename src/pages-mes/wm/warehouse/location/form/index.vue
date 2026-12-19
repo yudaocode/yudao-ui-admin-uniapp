@@ -56,10 +56,19 @@ function handleBack() {
 
 /** 加载库区详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getWarehouseLocation(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getWarehouseLocation(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 应用路由上下文 */

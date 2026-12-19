@@ -80,10 +80,19 @@ function handleBack() {
 
 /** 加载保养记录详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getMaintenRecord(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getMaintenRecord(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 初始化页面数据 */

@@ -14,6 +14,7 @@ import { getItemTypeList } from '@/api/mes/md/item/type'
 import UnitMeasureFormPicker from '@/pages-mes/md/unitmeasure/components/unit-measure-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -103,10 +104,19 @@ async function loadOptions() {
 
 /** 加载物料产品详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getItem(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getItem(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 分类选择确认：从 selectedNode 同步 itemOrProduct */

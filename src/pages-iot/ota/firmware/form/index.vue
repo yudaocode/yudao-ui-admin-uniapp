@@ -9,6 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createOtaFirmware, getOtaFirmware, updateOtaFirmware } from '@/api/iot/ota/firmware'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 
@@ -50,10 +51,19 @@ function handleBack() {
 
 /** 加载固件详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getOtaFirmware(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getOtaFirmware(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

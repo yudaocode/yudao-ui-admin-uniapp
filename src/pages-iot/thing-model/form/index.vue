@@ -93,10 +93,19 @@ function assignPropertyTarget(target: Record<string, any>) {
 
 /** 加载物模型详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getThingModel(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getThingModel(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   const data = formData.value
   if (data.type === IoTThingModelTypeEnum.PROPERTY && data.property) {
     property.dataType = data.property.dataType || IoTDataSpecsDataTypeEnum.INT

@@ -11,6 +11,7 @@ import { createWalletRechargePackage, getWalletRechargePackage, updateWalletRech
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -55,14 +56,23 @@ function handleBack() {
 
 /** 加载充值套餐详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getWalletRechargePackage(props.id)
-  formData.value = {
-    ...data,
-    payPrice: fenToYuan(data.payPrice),
-    bonusPrice: fenToYuan(data.bonusPrice),
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getWalletRechargePackage(id)
+    formData.value = {
+      ...data,
+      payPrice: fenToYuan(data.payPrice),
+      bonusPrice: fenToYuan(data.bonusPrice),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

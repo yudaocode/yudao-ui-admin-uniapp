@@ -27,6 +27,7 @@ import {
   PmsWorkItemStatusType,
   PmsWorkItemType,
 } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -103,10 +104,19 @@ function handleBack() {
 
 /** 加载项目模板详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getProjectTemplate(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getProjectTemplate(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   previousProjectType.value = formData.value.projectType
 }
 

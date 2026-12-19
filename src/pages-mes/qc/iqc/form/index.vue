@@ -94,10 +94,19 @@ function handleBack() {
 
 /** 加载来料检验单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getIqc(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getIqc(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 是否有待检任务参数 */

@@ -31,6 +31,7 @@ import {
 import { delay, navigateBackPlus } from '@/utils'
 import { WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { formatYuan, toOptionalNumber } from '@/utils/number'
 
@@ -89,13 +90,22 @@ function handleBack() {
 
 /** 加载盘库单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const order = await getCheckOrder(props.id)
-  formData.value = {
-    ...order,
-    details: normalizeDetails(order.details || []),
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const order = await getCheckOrder(id)
+    formData.value = {
+      ...order,
+      details: normalizeDetails(order.details || []),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

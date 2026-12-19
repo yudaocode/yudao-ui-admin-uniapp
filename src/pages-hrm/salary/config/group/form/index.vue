@@ -87,10 +87,19 @@ async function loadOptions() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getSalaryGroup(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getSalaryGroup(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value.deptIds = formData.value.deptIds || []
   formData.value.employeeIds = formData.value.employeeIds || []
 }

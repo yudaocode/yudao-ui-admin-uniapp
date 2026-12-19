@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createProcess, getProcess, updateProcess } from '@/api/mes/pro/process'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import ProcessContentList from '../components/process-content-list.vue'
@@ -49,10 +50,19 @@ function handleBack() {
 
 /** 加载生产工序详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getProcess(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getProcess(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成工序编码 */

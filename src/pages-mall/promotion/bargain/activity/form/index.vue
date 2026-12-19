@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { BargainActivitySaveReqVO } from '@/api/mall/promotion/bargain'
+import type { BargainActivityRespVO, BargainActivitySaveReqVO } from '@/api/mall/promotion/bargain'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
 import { computed, onMounted, ref } from 'vue'
@@ -14,6 +14,7 @@ import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | any }>()
@@ -65,10 +66,20 @@ function handleBack() {
 
 /** 加载砍价活动详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getBargainActivity(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  let data: BargainActivityRespVO
+  try {
+    data = await getBargainActivity(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value = {
     ...data,
     bargainFirstPrice: fenToYuan(data.bargainFirstPrice),

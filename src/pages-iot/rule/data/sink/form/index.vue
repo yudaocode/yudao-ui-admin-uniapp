@@ -11,6 +11,7 @@ import { createDataSink, getDataSink, updateDataSink } from '@/api/iot/rule/data
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IOT_REDIS_DATA_STRUCTURE_OPTIONS, IotDataSinkTypeEnum, IotRedisDataStructureEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -125,10 +126,19 @@ function handleBack() {
 
 /** 加载数据目的详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getDataSink(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getDataSink(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value.type = formData.value.type || IotDataSinkTypeEnum.HTTP
   formData.value.config = normalizeConfig(formData.value.type, formData.value.config)
   syncHttpConfigRows()

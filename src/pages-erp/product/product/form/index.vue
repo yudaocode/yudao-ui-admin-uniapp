@@ -13,6 +13,7 @@ import { createProduct, getProduct, updateProduct } from '@/api/erp/product/prod
 import ProductUnitFormPicker from '@/pages-erp/product/unit/components/product-unit-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { toOptionalNumber } from '@/utils/number'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
@@ -69,12 +70,19 @@ async function loadOptions() {
 
 /** 加载产品详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProduct(props.id)
+    formData.value = await getProduct(id)
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }

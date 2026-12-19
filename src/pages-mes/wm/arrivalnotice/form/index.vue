@@ -15,6 +15,7 @@ import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picke
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import ArrivalNoticeLineList from '../components/arrival-notice-line-list.vue'
@@ -67,10 +68,19 @@ function handleBack() {
 
 /** 加载到货通知详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getArrivalNotice(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getArrivalNotice(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 供应商变更 */

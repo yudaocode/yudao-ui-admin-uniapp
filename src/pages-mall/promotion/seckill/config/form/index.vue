@@ -11,6 +11,7 @@ import { createSeckillConfig, getSeckillConfig, updateSeckillConfig } from '@/ap
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { padTimeSeconds, trimTimeSeconds } from '@/utils/date'
 
@@ -51,14 +52,23 @@ function handleBack() {
 
 /** 加载秒杀时段详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getSeckillConfig(props.id)
-  formData.value = {
-    ...data,
-    startTime: trimTimeSeconds(data.startTime),
-    endTime: trimTimeSeconds(data.endTime),
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getSeckillConfig(id)
+    formData.value = {
+      ...data,
+      startTime: trimTimeSeconds(data.startTime),
+      endTime: trimTimeSeconds(data.endTime),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

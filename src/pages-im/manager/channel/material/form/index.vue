@@ -56,10 +56,19 @@ function handleBack() {
 
 /** 加载频道素材详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getManagerChannelMaterial(parseId(props.id) as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getManagerChannelMaterial(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

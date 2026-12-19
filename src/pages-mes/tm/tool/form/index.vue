@@ -15,6 +15,7 @@ import ToolTypeFormPicker from '@/pages-mes/tm/tool/type/components/tool-type-fo
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesMaintenTypeEnum, MesToolStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -65,10 +66,19 @@ function handleBack() {
 
 /** 加载工具详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getTool(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getTool(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   if (formData.value.toolTypeId) {
     selectedToolType.value = await getToolType(formData.value.toolTypeId)
   }

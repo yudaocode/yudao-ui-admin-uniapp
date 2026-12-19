@@ -11,6 +11,7 @@ import { createSubject, getSubject, updateSubject } from '@/api/mes/dv/subject'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -52,10 +53,19 @@ function handleBack() {
 
 /** 加载点检项目详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getSubject(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getSubject(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成项目编码 */

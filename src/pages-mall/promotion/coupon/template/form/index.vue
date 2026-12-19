@@ -10,6 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createCouponTemplate, getCouponTemplate, updateCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
+import { parseId } from '@/utils/id'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, CouponTemplateTakeTypeEnum, CouponTemplateValidityTypeEnum, DICT_TYPE, PromotionDiscountTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
@@ -69,16 +70,25 @@ function handleBack() {
 
 /** 加载优惠券模板详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getCouponTemplate(props.id)
-  formData.value = {
-    ...data,
-    productScopeValues: data.productScopeValues || [],
-    usePrice: fenToYuan(data.usePrice),
-    discountPrice: fenToYuan(data.discountPrice),
-    discountLimitPrice: fenToYuan(data.discountLimitPrice),
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getCouponTemplate(id)
+    formData.value = {
+      ...data,
+      productScopeValues: data.productScopeValues || [],
+      usePrice: fenToYuan(data.usePrice),
+      discountPrice: fenToYuan(data.discountPrice),
+      discountLimitPrice: fenToYuan(data.discountLimitPrice),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

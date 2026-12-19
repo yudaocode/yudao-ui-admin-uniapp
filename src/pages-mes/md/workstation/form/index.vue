@@ -15,6 +15,7 @@ import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-f
 import WarehouseLocationFormPicker from '@/pages-mes/wm/warehouse/location/components/warehouse-location-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import WorkstationResourceList from '../components/workstation-resource-list.vue'
@@ -79,10 +80,19 @@ function handleLocationChange() {
 
 /** 加载工作站详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getWorkstation(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getWorkstation(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成工作站编码 */

@@ -74,18 +74,27 @@ function buildTreeNodes(nodes: MachineryTypeTreeNode[], parentDisabled = false):
 
 /** 加载设备类型详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getMachineryType(props.id as number)
-  formData.value = {
-    id: data.id,
-    parentId: data.parentId,
-    code: data.code,
-    name: data.name,
-    sort: data.sort,
-    status: data.status,
-    remark: data.remark || '',
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getMachineryType(id)
+    formData.value = {
+      id: data.id,
+      parentId: data.parentId,
+      code: data.code,
+      name: data.name,
+      sort: data.sort,
+      status: data.status,
+      remark: data.remark || '',
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

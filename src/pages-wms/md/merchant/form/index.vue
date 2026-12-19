@@ -11,6 +11,7 @@ import { createMerchant, getMerchant, updateMerchant } from '@/api/wms/md/mercha
 import { generateWmsCode } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -58,10 +59,19 @@ function handleBack() {
 
 /** 加载往来企业详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getMerchant(props.id) as typeof formData.value
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getMerchant(id) as typeof formData.value
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

@@ -19,6 +19,7 @@ import {
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmMiscIssueStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import MiscIssueLineList from '../components/misc-issue-line-list.vue'
@@ -82,10 +83,19 @@ function handleBack() {
 
 /** 加载其他出库详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getMiscIssue(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getMiscIssue(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 打开出库日期选择 */

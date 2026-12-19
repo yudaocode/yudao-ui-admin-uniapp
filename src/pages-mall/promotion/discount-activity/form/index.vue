@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { DiscountActivitySaveReqVO } from '@/api/mall/promotion/discount'
+import type { DiscountActivityRespVO, DiscountActivitySaveReqVO } from '@/api/mall/promotion/discount'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
 import { computed, onMounted, ref } from 'vue'
@@ -15,6 +15,7 @@ import { basisPointsToPercent, fenToYuan, percentToBasisPoints, yuanToFen } from
 import { delay, navigateBackPlus } from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | any }>()
@@ -68,10 +69,20 @@ function handleBack() {
 
 /** 加载限时折扣活动详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getDiscountActivity(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  let data: DiscountActivityRespVO
+  try {
+    data = await getDiscountActivity(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value = {
     ...data,
   }

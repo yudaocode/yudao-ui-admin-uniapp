@@ -23,6 +23,7 @@ import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductReceiptStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import ProductReceiptLineList from '../components/product-receipt-line-list.vue'
@@ -96,10 +97,19 @@ function handleBack() {
 
 /** 加载产品入库详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getProductReceipt(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getProductReceipt(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 打开入库日期选择 */

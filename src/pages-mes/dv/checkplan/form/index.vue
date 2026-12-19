@@ -64,10 +64,19 @@ function handleBack() {
 
 /** 加载点检方案详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getCheckPlan(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getCheckPlan(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 初始化页面数据 */

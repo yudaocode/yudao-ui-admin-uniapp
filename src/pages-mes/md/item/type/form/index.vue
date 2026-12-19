@@ -76,10 +76,19 @@ function buildTreeNodes(nodes: ItemTypeTreeNode[], parentDisabled = false): Item
 
 /** 加载物料产品分类详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getItemType(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getItemType(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 自动生成分类编码 */

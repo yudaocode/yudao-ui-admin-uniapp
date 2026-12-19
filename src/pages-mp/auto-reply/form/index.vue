@@ -18,6 +18,7 @@ import MaterialPicker from '@/pages-mp/material/components/material-picker.vue'
 import { useMaterialUpload } from '@/pages-mp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MpAutoReplyRequestMatchEnum, MpAutoReplyTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 type NewsArticle = MpMessageArticle & Pick<MpDraftArticle, 'digest' | 'thumbUrl' | 'contentSourceUrl'> & { thumbMediaUrl?: string } // 素材库图文（含草稿、已发布的扩展字段）
@@ -120,10 +121,19 @@ function handleBack() {
 
 /** 加载自动回复详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getAutoReply(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getAutoReply(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value.responseArticles = formData.value.responseArticles || []
 }
 

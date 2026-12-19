@@ -72,10 +72,19 @@ function handleBack() {
 
 /** 加载数据流转规则详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getDataRule(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getDataRule(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   sourceConfigs.value = [...(formData.value.sourceConfigs || [])]
   sourceConfigs.value.forEach((item) => {
     if (shouldShowIdentifierSelect(item) && item.productId) {

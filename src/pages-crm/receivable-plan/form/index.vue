@@ -79,7 +79,7 @@ function applyQueryDefaults() {
 
 /** 加载回款计划详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     // 新增时默认负责人为当前登录用户
     if (!formData.value.ownerUserId) {
       const userId = userStore.userInfo?.userId
@@ -89,7 +89,16 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getReceivablePlan(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getReceivablePlan(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

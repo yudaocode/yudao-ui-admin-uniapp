@@ -10,6 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createProductCategory, getProductCategory, getProductCategoryList, updateProductCategory } from '@/api/erp/product/category'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -86,12 +87,19 @@ function applyQueryDefaults() {
 
 /** 加载产品分类详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductCategory(props.id) as ErpProductCategorySaveReqVO
+    formData.value = await getProductCategory(id) as ErpProductCategorySaveReqVO
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }

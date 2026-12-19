@@ -74,11 +74,20 @@ function getDefaultFormData(): Partial<MesCalPlanSaveReqVO> {
 
 /** 加载排班计划详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     formData.value = getDefaultFormData()
     return
   }
-  formData.value = await getPlan(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getPlan(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成排班计划编码 */

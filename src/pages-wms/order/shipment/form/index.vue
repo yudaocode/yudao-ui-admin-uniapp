@@ -25,6 +25,7 @@ import {
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { toOptionalNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -82,13 +83,22 @@ function handleBack() {
 
 /** 加载出库单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const order = await getShipmentOrder(props.id)
-  formData.value = {
-    ...order,
-    details: normalizeDetails(order.details || []),
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const order = await getShipmentOrder(id)
+    formData.value = {
+      ...order,
+      details: normalizeDetails(order.details || []),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

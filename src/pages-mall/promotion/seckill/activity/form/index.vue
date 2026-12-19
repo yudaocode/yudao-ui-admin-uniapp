@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ProductSkuRespVO } from '@/api/mall/product/spu'
-import type { SeckillActivitySaveReqVO, SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
+import type { SeckillActivityDetailRespVO, SeckillActivitySaveReqVO, SeckillConfigRespVO } from '@/api/mall/promotion/seckill'
 import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 
 import { computed, onMounted, ref } from 'vue'
@@ -78,10 +78,20 @@ function handleBack() {
 
 /** 加载秒杀活动详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getSeckillActivity(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  let data: SeckillActivityDetailRespVO
+  try {
+    data = await getSeckillActivity(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value = {
     ...data,
   }

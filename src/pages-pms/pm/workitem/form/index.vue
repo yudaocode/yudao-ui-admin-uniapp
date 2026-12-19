@@ -83,16 +83,25 @@ function handleBack() {
 
 /** 加载工作项详情 */
 async function getDetail() {
-  if (props.id) {
-    // 修改场景通过工作项详情确定项目和事项类型
-    const workItem = await getWorkItem(props.id)
-    projectId.value = workItem.projectId
-    type.value = workItem.type
-    projectType.value = (await getProject(workItem.projectId)).type
-    formData.value = {
-      ...workItem,
-      fileUrls: workItem.fileUrls ?? [],
-      labelIds: workItem.labelIds ?? [],
+  if (props.id != null) {
+    const id = parseId(props.id)
+    if (!id) {
+      return handleBack()
+    }
+    try {
+      // 修改场景通过工作项详情确定项目和事项类型
+      const workItem = await getWorkItem(id)
+      projectId.value = workItem.projectId
+      type.value = workItem.type
+      projectType.value = (await getProject(workItem.projectId)).type
+      formData.value = {
+        ...workItem,
+        fileUrls: workItem.fileUrls ?? [],
+        labelIds: workItem.labelIds ?? [],
+      }
+    } catch (error) {
+      handleBack()
+      throw error
     }
     return
   }

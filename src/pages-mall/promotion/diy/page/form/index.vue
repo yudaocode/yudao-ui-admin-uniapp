@@ -71,18 +71,27 @@ function handleBack() {
 
 /** 加载装修页面详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const detail = await getDiyPage(props.id)
-  const property = await getDiyPageProperty(props.id)
-  formData.value = {
-    id: parseId(props.id) as number,
-    templateId: detail.templateId,
-    name: detail.name,
-    remark: detail.remark,
-    previewPicUrls: detail.previewPicUrls || [],
-    property: formatJson(property.property ?? (detail as Partial<DiyPagePropertyRespVO>).property, '{}'),
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const detail = await getDiyPage(id)
+    const property = await getDiyPageProperty(id)
+    formData.value = {
+      id: id as number,
+      templateId: detail.templateId,
+      name: detail.name,
+      remark: detail.remark,
+      previewPicUrls: detail.previewPicUrls || [],
+      property: formatJson(property.property ?? (detail as Partial<DiyPagePropertyRespVO>).property, '{}'),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

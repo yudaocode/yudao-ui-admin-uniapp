@@ -47,17 +47,26 @@ function handleBack() {
 
 /** 加载摘要详情（摘要库无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
     return
   }
-  const list = await getDigestList(accountSetId)
-  const digest = list.find(item => item.id === parseId(props.id))
-  if (digest) {
-    formData.value = digest
+  try {
+    const list = await getDigestList(accountSetId)
+    const digest = list.find(item => item.id === id)
+    if (digest) {
+      formData.value = digest
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

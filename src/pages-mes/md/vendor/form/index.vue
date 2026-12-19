@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createVendor, getVendor, updateVendor } from '@/api/mes/md/vendor'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -68,10 +69,19 @@ function handleBack() {
 
 /** 加载供应商详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getVendor(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getVendor(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成供应商编码 */

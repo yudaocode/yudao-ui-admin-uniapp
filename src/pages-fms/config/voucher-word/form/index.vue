@@ -50,17 +50,26 @@ function handleBack() {
 
 /** 加载凭证字详情（凭证字无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
     return
   }
-  const list = await getVoucherWordList(accountSetId)
-  const voucherWord = list.find(item => item.id === parseId(props.id))
-  if (voucherWord) {
-    formData.value = voucherWord
+  try {
+    const list = await getVoucherWordList(accountSetId)
+    const voucherWord = list.find(item => item.id === id)
+    if (voucherWord) {
+      formData.value = voucherWord
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

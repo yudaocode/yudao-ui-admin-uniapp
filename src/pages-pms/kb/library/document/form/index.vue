@@ -72,22 +72,31 @@ function handleBack() {
 
 /** 加载文档详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const document = await getKnowledgeDocument(props.id)
-  formData.value = {
-    ...formData.value,
-    id: document.id,
-    libraryId: document.libraryId,
-    folderId: document.folderId,
-    parentId: document.parentId,
-    title: document.title,
-    type: document.type,
-    content: document.content || '',
-    labelIds: document.labelIds ?? [],
-    fileType: document.fileType,
-    fileSize: document.fileSize,
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const document = await getKnowledgeDocument(id)
+    formData.value = {
+      ...formData.value,
+      id: document.id,
+      libraryId: document.libraryId,
+      folderId: document.folderId,
+      parentId: document.parentId,
+      title: document.title,
+      type: document.type,
+      content: document.content || '',
+      labelIds: document.labelIds ?? [],
+      fileType: document.fileType,
+      fileSize: document.fileSize,
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

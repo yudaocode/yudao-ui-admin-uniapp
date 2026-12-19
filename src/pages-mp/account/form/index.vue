@@ -9,6 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createAccount, getAccount, updateAccount } from '@/api/mp/account'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -50,13 +51,18 @@ function handleBack() {
 
 /** 加载公众号账号详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
   try {
-    formData.value = await getAccount(props.id)
-  } catch {
-    // 请求层已提示错误，保留默认表单
+    formData.value = await getAccount(id)
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

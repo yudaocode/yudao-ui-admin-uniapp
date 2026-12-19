@@ -32,6 +32,7 @@ import {
   SALARY_NEGOTIABLE_VALUE,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
@@ -133,27 +134,36 @@ function handleAgeUnlimitedChange() {
 
 /** 加载招聘职位详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getRecruitPost(props.id)
-  salaryNegotiable.value
-    = data.salaryUnit === SALARY_NEGOTIABLE_UNIT_VALUE
-      || (data.minSalary === SALARY_NEGOTIABLE_VALUE && data.maxSalary === SALARY_NEGOTIABLE_VALUE)
-  ageUnlimited.value
-    = data.minAge === AGE_UNLIMITED_VALUE && data.maxAge === AGE_UNLIMITED_VALUE
-  formData.value = {
-    ...data,
-    interviewEmployeeIds: data.interviewEmployeeIds ?? [],
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  if (salaryNegotiable.value) {
-    formData.value.minSalary = undefined
-    formData.value.maxSalary = undefined
-    formData.value.salaryUnit = HrmRecruitSalaryUnit.MONTH
-  }
-  if (ageUnlimited.value) {
-    formData.value.minAge = undefined
-    formData.value.maxAge = undefined
+  try {
+    const data = await getRecruitPost(id)
+    salaryNegotiable.value
+      = data.salaryUnit === SALARY_NEGOTIABLE_UNIT_VALUE
+        || (data.minSalary === SALARY_NEGOTIABLE_VALUE && data.maxSalary === SALARY_NEGOTIABLE_VALUE)
+    ageUnlimited.value
+      = data.minAge === AGE_UNLIMITED_VALUE && data.maxAge === AGE_UNLIMITED_VALUE
+    formData.value = {
+      ...data,
+      interviewEmployeeIds: data.interviewEmployeeIds ?? [],
+    }
+    if (salaryNegotiable.value) {
+      formData.value.minSalary = undefined
+      formData.value.maxSalary = undefined
+      formData.value.salaryUnit = HrmRecruitSalaryUnit.MONTH
+    }
+    if (ageUnlimited.value) {
+      formData.value.minAge = undefined
+      formData.value.maxAge = undefined
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

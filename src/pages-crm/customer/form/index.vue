@@ -14,6 +14,7 @@ import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -67,7 +68,7 @@ function handleBack() {
 
 /** 加载客户详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     // 新增时默认负责人为当前登录用户
     const userId = userStore.userInfo?.userId
     if (userId && userId !== -1) {
@@ -75,7 +76,16 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getCustomer(props.id) as typeof formData.value
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getCustomer(id) as typeof formData.value
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

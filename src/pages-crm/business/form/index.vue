@@ -86,7 +86,7 @@ function applyQueryDefaults() {
 
 /** 加载商机详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     // 新增时默认负责人为当前登录用户
     const userId = userStore.userInfo?.userId
     if (userId && userId !== -1) {
@@ -94,8 +94,17 @@ async function getDetail() {
     }
     return
   }
-  const data = await getBusiness(props.id)
-  formData.value = { ...data, products: Array.isArray(data.products) ? data.products : [] } as typeof formData.value
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getBusiness(id)
+    formData.value = { ...data, products: Array.isArray(data.products) ? data.products : [] } as typeof formData.value
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

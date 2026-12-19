@@ -60,17 +60,26 @@ function handleBack() {
 
 /** 加载币别详情（币别无 /get 接口，从账套级列表中查找） */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
     return
   }
-  const list = await getCurrencyList(accountSetId)
-  const currency = list.find(item => item.id === parseId(props.id))
-  if (currency) {
-    formData.value = currency
+  try {
+    const list = await getCurrencyList(accountSetId)
+    const currency = list.find(item => item.id === id)
+    if (currency) {
+      formData.value = currency
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

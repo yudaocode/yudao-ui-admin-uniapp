@@ -10,6 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createProductUnit, getProductUnit, updateProductUnit } from '@/api/erp/product/unit'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number }>()
@@ -42,12 +43,19 @@ function handleBack() {
 
 /** 加载产品单位详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductUnit(props.id)
+    formData.value = await getProductUnit(id)
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }

@@ -50,10 +50,19 @@ function handleBack() {
 
 /** 加载班组详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getTeam(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getTeam(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成班组编码 */

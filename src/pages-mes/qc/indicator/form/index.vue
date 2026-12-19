@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createIndicator, getIndicator, updateIndicator } from '@/api/mes/qc/indicator'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesQcResultValueTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -62,10 +63,19 @@ function handleBack() {
 
 /** 加载质检指标详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getIndicator(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getIndicator(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成检测项编码 */

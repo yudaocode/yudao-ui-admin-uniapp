@@ -89,10 +89,19 @@ async function handleGenerateCode() {
 
 /** 加载库位详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getWarehouseArea(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getWarehouseArea(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 应用路由上下文 */

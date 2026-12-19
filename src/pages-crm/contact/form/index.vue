@@ -76,7 +76,7 @@ function handleCustomerChange() {
 
 /** 加载联系人详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     // 新增时默认负责人为当前登录用户
     const userId = userStore.userInfo?.userId
     if (userId && userId !== -1) {
@@ -97,7 +97,16 @@ async function getDetail() {
     }
     return
   }
-  formData.value = await getContact(props.id) as typeof formData.value
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getContact(id) as typeof formData.value
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 直属上级候选排除自身（编辑态不能把自己设为上级） */

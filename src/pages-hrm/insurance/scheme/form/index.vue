@@ -24,6 +24,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { isHrmInsuranceCustomProject } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import ProjectList from '../components/project-list.vue'
@@ -100,10 +101,19 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getInsuranceScheme(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getInsuranceScheme(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   if (formData.value.areaId) {
     await getInsuranceTypeList(formData.value.areaId)
   }

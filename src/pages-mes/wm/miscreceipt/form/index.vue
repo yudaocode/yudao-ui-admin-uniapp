@@ -20,6 +20,7 @@ import MiscReceiptLineList from '@/pages-mes/wm/miscreceipt/components/misc-rece
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmMiscReceiptStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -81,10 +82,19 @@ function handleBack() {
 
 /** 加载其他入库详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getMiscReceipt(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getMiscReceipt(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 打开入库日期选择 */

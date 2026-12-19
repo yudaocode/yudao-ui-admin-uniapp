@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createRoute, getRoute, updateRoute } from '@/api/mes/pro/route'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, MesAutoCodeRuleCode } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import RouteProcessList from '../components/route-process-list.vue'
@@ -49,10 +50,19 @@ function handleBack() {
 
 /** 加载工艺路线详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getRoute(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getRoute(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成工艺路线编码 */

@@ -58,10 +58,19 @@ function handleBack() {
 
 /** 加载设备详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getMachinery(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getMachinery(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 生成设备编码 */

@@ -18,6 +18,7 @@ import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-pi
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmAttendanceClockType, HrmEmployeeEntryStatus } from '@/utils/constants'
 import { formatDate, padTimeSeconds } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -79,12 +80,16 @@ function handleBack() {
 
 /** 加载打卡记录详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   formLoading.value = true
   try {
-    const data = await getAttendanceClock(props.id)
+    const data = await getAttendanceClock(id)
     formData.value = {
       id: data.id,
       employeeId: data.employeeId,
@@ -94,6 +99,9 @@ async function getDetail() {
       remark: data.remark || '',
     }
     await loadShift()
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     formLoading.value = false
   }

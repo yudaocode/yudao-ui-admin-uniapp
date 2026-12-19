@@ -273,10 +273,19 @@ function fillFromCandidate(candidate: HrmRecruitCandidateRespVO) {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getEmployee(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getEmployee(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   if (formMode.value === 'confirm') {
     formData.value.entryStatus = HrmEmployeeEntryStatus.ACTIVE
     if (!formData.value.entryTime || Number(formData.value.entryTime) > Date.now()) {

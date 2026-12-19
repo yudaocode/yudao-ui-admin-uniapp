@@ -113,7 +113,7 @@ function applyQueryDefaults() {
 
 /** 加载合同详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     // 新增时默认负责人为当前登录用户
     const userId = userStore.userInfo?.userId
     if (userId && userId !== -1) {
@@ -121,10 +121,19 @@ async function getDetail() {
     }
     return
   }
-  const data = await getContract(props.id)
-  formData.value = { ...formData.value, ...data }
-  if (!Array.isArray(formData.value.products)) {
-    formData.value.products = []
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getContract(id)
+    formData.value = { ...formData.value, ...data }
+    if (!Array.isArray(formData.value.products)) {
+      formData.value.products = []
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

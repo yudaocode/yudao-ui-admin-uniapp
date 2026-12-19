@@ -10,6 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createCustomer, getCustomer, updateCustomer } from '@/api/erp/sale/customer'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { toOptionalNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -58,12 +59,19 @@ function handleBack() {
 
 /** 加载客户详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getCustomer(props.id)
+    formData.value = await getCustomer(id)
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }

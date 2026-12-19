@@ -15,6 +15,7 @@ import {
 } from '@/api/hrm/salary/config/change-template'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -83,17 +84,26 @@ async function loadOptions(selectAll: boolean) {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     // 新增时默认勾选全部可调薪项
     await loadOptions(true)
     return
   }
-  const [detail] = await Promise.all([
-    getSalaryChangeTemplate(props.id),
-    loadOptions(false),
-  ])
-  formData.value = detail
-  selectedCodes.value = (detail.options || []).map(item => item.code)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const [detail] = await Promise.all([
+      getSalaryChangeTemplate(id),
+      loadOptions(false),
+    ])
+    formData.value = detail
+    selectedCodes.value = (detail.options || []).map(item => item.code)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */

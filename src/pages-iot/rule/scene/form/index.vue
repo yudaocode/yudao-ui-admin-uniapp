@@ -16,6 +16,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { validateActionItem, validateTriggerItem } from '@/pages-iot/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IotRuleSceneActionTypeEnum, IotRuleSceneTriggerTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import ActionItem from './modules/action-item.vue'
@@ -115,14 +116,23 @@ function updateAction(index: number, action: IotSceneRuleAction) {
 
 /** 加载场景联动详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getSceneRule(props.id as number)
-  formData.value = {
-    ...data,
-    triggers: data.triggers?.length ? data.triggers : [createTrigger()],
-    actions: data.actions || [],
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getSceneRule(id)
+    formData.value = {
+      ...data,
+      triggers: data.triggers?.length ? data.triggers : [createTrigger()],
+      actions: data.actions || [],
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 
