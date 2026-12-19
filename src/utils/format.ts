@@ -47,6 +47,11 @@ export function isHtmlContent(content?: string) {
   return /<[a-z][\s\S]*>/i.test(content || '')
 }
 
+/** 判断是否为编辑器产出的富文本：要有闭合标签或 br、img 等空元素，比较符不算标签 */
+export function isRichTextContent(content?: string) {
+  return /<\/[a-z][\w-]*\s*>|<(?:br|hr|img|video|audio|iframe)\b[^<>]*>/i.test(content || '')
+}
+
 const UNSAFE_BLOCK_REGEX = /<(script|object|embed)\b[\s\S]*?<\/\1\s*>/gi // 连同内容一起剥离的可执行标签
 const UNSAFE_TAG_REGEX = /<\/?(?:script|object|embed)\b[^>]*>/gi // 未闭合的可执行标签
 /** 开始标签：标签名止于空白、/ 或 >，属性段从空白或 / 开始；属性值按引号整体匹配，值里的 > 不会截断标签 */

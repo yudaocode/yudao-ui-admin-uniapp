@@ -121,6 +121,16 @@ export function formatDateRange(dateRange?: [any, any]) {
   return [formatDateTime(startDate), formatDateTime(endDate)]
 }
 
+/**
+ * 获取最近 N 天的开始、截止时间（毫秒），截止昨天
+ *
+ * @param days 天数，1 即昨天
+ */
+export function getLastNDays(days: number): [number, number] {
+  const today = dayjs()
+  return [today.subtract(days, 'day').startOf('day').valueOf(), today.subtract(1, 'day').endOf('day').valueOf()]
+}
+
 /** 会话/消息列表时间：今天显示 HH:mm，今年显示 MM-DD，更早显示 YYYY-MM-DD */
 export function formatChatTime(time?: FormatDate): string {
   if (!time) {
