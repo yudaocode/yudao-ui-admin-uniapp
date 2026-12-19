@@ -9,6 +9,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getGanttTaskList, getTask, updateTask } from '@/api/mes/pro/task'
+import { getWorkOrder } from '@/api/mes/pro/work-order'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, MesProTaskStatusEnum, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
@@ -101,25 +102,28 @@ async function handleSave() {
   try {
     const changes = Array.from(pendingChanges.value.values())
 
-    // 保存前重新拉取任务状态，避免拖拽期间任务已完成或取消
-    const checkedChanges = await Promise.all(changes.map(async change => ({
-      change,
-      task: await getTask(parseId(change.id) as number),
-    })))
-    const updates = checkedChanges.filter(({ task }) => task?.id
+    // 保存前重新拉取任务和所属工单，避免拖拽期间任务已结束或工单不再可排产
+    const checkedChanges = await Promise.all(changes.map(async (change) => {
+      const task = await getTask(parseId(change.id) as number)
+      const workOrder = task?.workOrderId ? await getWorkOrder(task.workOrderId) : undefined
+      return { change, task, workOrder }
+    }))
+    const updates = checkedChanges.filter(({ task, workOrder }) => task?.id
       && task.status !== MesProTaskStatusEnum.FINISHED
-      && task.status !== MesProTaskStatusEnum.CANCELED)
+      && task.status !== MesProTaskStatusEnum.CANCELED
+      && workOrder?.status === MesProWorkOrderStatusEnum.CONFIRMED
+      && workOrder.type === MesProWorkOrderTypeEnum.SELF)
     if (updates.length === 0) {
-      toast.warning('任务不存在、已完成或已取消，不能调整')
+      toast.warning('任务已结束或所属工单不可排产，不能调整')
       pendingChanges.value = new Map()
       await getList()
       return
     }
 
-    // 只提交仍可调整的任务
+    // 只提交仍可排产的任务
     await Promise.all(updates.map(({ change }) => updateTask(change)))
     const skippedCount = changes.length - updates.length
-    toast.success(skippedCount ? `已保存 ${updates.length} 条，跳过 ${skippedCount} 条终态任务` : `已保存 ${updates.length} 条修改`)
+    toast.success(skippedCount ? `已保存 ${updates.length} 条，跳过 ${skippedCount} 条不可排产任务` : `已保存 ${updates.length} 条修改`)
 
     // 清空本地草稿并刷新甘特图
     pendingChanges.value = new Map()
