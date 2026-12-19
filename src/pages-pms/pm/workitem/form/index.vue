@@ -25,6 +25,7 @@ import {
   PmsWorkItemType,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { isRichTextContent, sanitizeRichText } from '@/utils/format'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -62,6 +63,7 @@ const labelPickerRef = ref<InstanceType<typeof WorkItemLabelFormPicker>>()
 const labelManageRef = ref<InstanceType<typeof WorkItemLabelManage>>()
 const formData = ref<PmsWorkItemSaveReqVO>(getDefaultFormData())
 const formRef = ref<FormInstance>()
+const descriptionReadonly = ref(false) // 已有富文本描述只读预览，保存时原样提交
 
 const formSchema = computed(() =>
   createFormSchema({
@@ -99,6 +101,7 @@ async function getDetail() {
         fileUrls: workItem.fileUrls ?? [],
         labelIds: workItem.labelIds ?? [],
       }
+      descriptionReadonly.value = isRichTextContent(workItem.description)
     } catch (error) {
       handleBack()
       throw error
@@ -185,7 +188,7 @@ onMounted(getDetail)
     />
 
     <!-- 表单 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
+    <scroll-view scroll-y class="min-h-0 flex-1 pb-160rpx">
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <wd-form-item
@@ -331,6 +334,21 @@ onMounted(getDetail)
             </wd-button>
           </wd-form-item>
           <wd-form-item
+            v-if="descriptionReadonly"
+            :title="`${workItemTypeName}描述`"
+            title-width="220rpx"
+            prop="description"
+            layout="vertical"
+          >
+            <view class="rich-text-preview w-full">
+              <rich-text :nodes="sanitizeRichText(formData.description || '')" />
+              <view class="mt-12rpx text-24rpx text-[#999]">
+                富文本描述请在电脑端编辑
+              </view>
+            </view>
+          </wd-form-item>
+          <wd-form-item
+            v-else
             :title="`${workItemTypeName}描述`"
             title-width="220rpx"
             prop="description"
@@ -439,3 +457,20 @@ onMounted(getDetail)
     />
   </view>
 </template>
+
+<style lang="scss" scoped>
+// 描述图片、表格不超出预览宽度
+.rich-text-preview {
+  overflow-x: hidden;
+  word-break: break-word;
+
+  :deep(img),
+  :deep(table) {
+    max-width: 100%;
+  }
+
+  :deep(img) {
+    height: auto;
+  }
+}
+</style>
