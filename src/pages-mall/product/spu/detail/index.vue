@@ -228,7 +228,7 @@ onUnload(() => {
                 <text>市场价：{{ formatDisplayMoney(sku.marketPrice) }}</text>
                 <text>成本价：{{ formatDisplayMoney(sku.costPrice) }}</text>
                 <text>库存：{{ sku.stock }}</text>
-                <!-- 后端 SKU VO 未声明 salesCount，沿用原展示逻辑 -->
+                <!-- 后端 SKU VO 未声明 salesCount，按可选字段读取 -->
                 <text>销量：{{ (sku as { salesCount?: number }).salesCount }}</text>
                 <text v-if="sku.barCode">条码：{{ sku.barCode }}</text>
               </view>
