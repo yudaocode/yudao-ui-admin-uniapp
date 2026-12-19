@@ -58,7 +58,7 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const beanNameColumns = ref<{ label: string, value: string }[]>([]) // 可选的内置工具 Bean 名称
 const scriptTip = computed(() => formData.value.type === AiScriptTypeEnum.GROOVY
-  ? 'Groovy 脚本与后端同进程执行、没有隔离：需要平台开启 yudao.ai1.custom-tool.groovy-enabled'
+  ? 'Groovy 脚本与后端同进程执行、没有隔离：需要平台开启 yudao.ai.custom-tool.groovy-enabled'
   : 'JavaScript 只做数据转换：定义 function main(input)，返回值作为工具结果')
 const scriptPlaceholder = computed(() => formData.value.type === AiScriptTypeEnum.GROOVY
   ? 'import java.util.Map;\n\npublic class MyTool {\n    public Object execute(Map<String, Object> arguments) {\n        return "结果";\n    }\n}'
@@ -120,7 +120,7 @@ async function getDetail() {
 
 /** 试运行：按已保存的配置执行 */
 async function handleTest() {
-  if (!formData.value.id || !hasAccessByCodes(['ai1:tool:update'])) {
+  if (!formData.value.id || !hasAccessByCodes(['ai:tool:update'])) {
     return
   }
   if (testArguments.value.trim() && !isJsonObjectText(testArguments.value)) {
@@ -289,7 +289,7 @@ onMounted(() => {
     </wd-form>
 
     <!-- 试运行：按已保存的配置执行 -->
-    <view v-if="props.id && hasAccessByCodes(['ai1:tool:update'])" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
+    <view v-if="props.id && hasAccessByCodes(['ai:tool:update'])" class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">
       <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
         试运行
       </view>

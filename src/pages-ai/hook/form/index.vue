@@ -27,8 +27,8 @@ definePage({
 })
 
 const SCRIPT_MAX_LENGTH = 20000 // 脚本代码的最大长度
-const SCRIPT_EXAMPLE = `import cn.iocoder.yudao.module.ai1.hook.AiAgentHook;
-import cn.iocoder.yudao.module.ai1.hook.AiHookContext;
+const SCRIPT_EXAMPLE = `import cn.iocoder.yudao.module.ai.hook.AiAgentHook;
+import cn.iocoder.yudao.module.ai.hook.AiHookContext;
 
 public class DemoHook implements AiAgentHook {
 
@@ -210,7 +210,7 @@ onMounted(getDetail)
           </wd-button>
         </view>
         <view class="mb-12rpx text-22rpx text-[#999] leading-34rpx">
-          一个实现 AiAgentHook 接口的 Groovy 类，按需重写 beforeModel、afterModel、beforeTool、afterTool。脚本与后端同进程执行、没有隔离，保存时预编译；需要平台开启 yudao.ai1.custom-tool.groovy-enabled。
+          一个实现 AiAgentHook 接口的 Groovy 类，按需重写 beforeModel、afterModel、beforeTool、afterTool。脚本与后端同进程执行、没有隔离，保存时预编译；需要平台开启 yudao.ai.custom-tool.groovy-enabled。
         </view>
         <wd-form-item prop="scriptCode" custom-class="!p-0">
           <wd-textarea
