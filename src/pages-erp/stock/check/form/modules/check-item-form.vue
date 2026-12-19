@@ -2,12 +2,12 @@
 import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
-import { onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { loadErpItemStockCount, roundCount, roundPrice } from '@/pages-erp/utils'
-import { formatCount, formatYuan, isFiniteNumberValue, toNumber } from '@/utils/number'
+import { formatCount, formatYuan, isFiniteNumberValue, toNumber, toOptionalNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -100,6 +100,16 @@ async function handleProductConfirm(index: number, productId?: number | string) 
   refreshItemAmount(item)
 }
 
+/** 实际库存只输入负号这类不完整内容时按空处理 */
+function handleActualCountBlur(item: Record<string, any>, value: number | string) {
+  if (!Number.isNaN(Number(value))) {
+    return
+  }
+  nextTick(() => {
+    item.actualCount = undefined
+  })
+}
+
 /** 刷新单条明细金额 */
 function refreshItemAmount(item: Record<string, any>) {
   if (isFiniteNumberValue(item.stockCount) && isFiniteNumberValue(item.actualCount)) {
@@ -109,6 +119,8 @@ function refreshItemAmount(item: Record<string, any>) {
   }
   if (isFiniteNumberValue(item.count) && isFiniteNumberValue(item.productPrice)) {
     item.totalPrice = roundPrice(toNumber(item.count) * toNumber(item.productPrice))
+  } else {
+    item.totalPrice = undefined
   }
 }
 
@@ -118,7 +130,7 @@ function validate() {
     toast.warning('请至少添加一个盘点产品')
     return false
   }
-  const invalidIndex = items.value.findIndex(item => !item.warehouseId || !item.productId || !isFiniteNumberValue(item.actualCount))
+  const invalidIndex = items.value.findIndex(item => !item.warehouseId || !item.productId || !isFiniteNumberValue(item.actualCount) || toNumber(item.actualCount) < 0)
   if (invalidIndex >= 0) {
     toast.warning(`请完善盘点明细 ${invalidIndex + 1}`)
     return false
@@ -196,7 +208,15 @@ defineExpose({ handleAdd, validate })
       </view>
 
       <wd-form-item title="实际库存" title-width="180rpx" center>
-        <wd-input-number v-model="item.actualCount" :precision="3" :disabled="disabled" />
+        <wd-input-number
+          :model-value="item.actualCount ?? ''"
+          allow-null
+          :min="-999999999"
+          :precision="3"
+          :disabled="disabled"
+          @update:model-value="value => item.actualCount = toOptionalNumber(value)"
+          @blur="({ value }) => handleActualCountBlur(item, value)"
+        />
       </wd-form-item>
       <view class="mb-20rpx rounded-8rpx bg-[#f8f8f8] p-16rpx">
         <text class="block text-24rpx text-[#999]">盈亏数量</text>
