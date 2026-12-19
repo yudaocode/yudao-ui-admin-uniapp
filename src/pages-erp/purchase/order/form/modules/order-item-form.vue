@@ -93,7 +93,7 @@ function validate() {
     return false
   }
   // 单价允许为 0，只拦截未填
-  const invalidIndex = items.value.findIndex(item => !item.productId || !item.count || item.productPrice == null)
+  const invalidIndex = items.value.findIndex(item => !item.productId || toNumber(item.count) <= 0 || item.productPrice == null)
   if (invalidIndex >= 0) {
     toast.warning(`请完善采购明细 ${invalidIndex + 1}`)
     return false

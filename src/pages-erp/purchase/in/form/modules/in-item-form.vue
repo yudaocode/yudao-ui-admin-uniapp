@@ -6,7 +6,7 @@ import { ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils'
-import { formatCount, formatYuan, toOptionalNumber } from '@/utils/number'
+import { formatCount, formatYuan, toNumber, toOptionalNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -55,7 +55,7 @@ function validate() {
     toast.warning('请先选择采购订单并生成入库明细')
     return false
   }
-  const invalidIndex = items.value.findIndex(item => !item.warehouseId || !item.productId || !item.count)
+  const invalidIndex = items.value.findIndex(item => !item.warehouseId || !item.productId || toNumber(item.count) <= 0)
   if (invalidIndex >= 0) {
     toast.warning(`请完善入库明细 ${invalidIndex + 1}`)
     return false

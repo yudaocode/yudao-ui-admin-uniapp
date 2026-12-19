@@ -91,7 +91,7 @@ function validate() {
     toast.warning('请至少添加一个销售产品')
     return false
   }
-  const invalidIndex = items.value.findIndex(item => !item.productId || !item.count)
+  const invalidIndex = items.value.findIndex(item => !item.productId || toNumber(item.count) <= 0)
   if (invalidIndex >= 0) {
     toast.warning(`请完善产品明细 ${invalidIndex + 1}`)
     return false

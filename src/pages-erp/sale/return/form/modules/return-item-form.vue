@@ -6,7 +6,7 @@ import { ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils'
-import { formatCount, formatYuan, toOptionalNumber } from '@/utils/number'
+import { formatCount, formatYuan, toNumber, toOptionalNumber } from '@/utils/number'
 
 const props = defineProps<{
   disabled?: boolean
@@ -56,7 +56,7 @@ function validate() {
     return false
   }
   // 单价允许为 0，只拦截未填
-  const invalidIndex = items.value.findIndex(item => !item.orderItemId || !item.warehouseId || !item.productId || !item.count || item.productPrice == null)
+  const invalidIndex = items.value.findIndex(item => !item.orderItemId || !item.warehouseId || !item.productId || toNumber(item.count) <= 0 || item.productPrice == null)
   if (invalidIndex >= 0) {
     toast.warning(`请完善退货明细 ${invalidIndex + 1}`)
     return false
