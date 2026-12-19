@@ -14,6 +14,7 @@ import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-fo
 import { roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -74,16 +75,23 @@ function refreshAmount() {
 
 /** 加载收款单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getFinanceReceipt(props.id)
+    formData.value = await getFinanceReceipt(id)
+    refreshAmount()
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }
-  refreshAmount()
 }
 
 /** 提交表单 */

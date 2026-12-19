@@ -16,6 +16,7 @@ import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-fo
 import { roundCount, roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatCount, formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -83,16 +84,23 @@ async function loadOptions() {
 
 /** 加载其它出库详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getStockOut(props.id)
+    formData.value = await getStockOut(id)
+    refreshAmount()
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     toast.close()
   }
-  refreshAmount()
 }
 
 /** 提交表单 */
