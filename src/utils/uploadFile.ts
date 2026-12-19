@@ -101,7 +101,7 @@ export async function uploadFileFromPath(
           // uni.request 对 HTTP 4xx/5xx 也会进 success，需显式判断状态码，否则会误判上传成功
           if (res.statusCode >= 200 && res.statusCode < 300) {
             // 1.4. 记录文件信息到后端（异步）
-            createFileRecord(presignedInfo, { name, type: contentType })
+            createFileRecord(presignedInfo, { name, type: contentType, size: buffer.byteLength })
             // 1.5 返回文件访问 URL
             resolve(presignedInfo.url)
           } else {

@@ -140,7 +140,9 @@ function handleOversize() {
 
 <template>
   <view class="w-full">
+    <!-- 透传自定义占位；不用条件插槽，微信小程序会把它静态声明给 wd-upload，未传插槽时也隐藏默认相机入口 -->
     <wd-upload
+      v-if="$slots.default"
       v-model:file-list="innerFileList"
       :upload-method="customUpload"
       :accept="mediaType"
@@ -157,10 +159,26 @@ function handleOversize() {
       @fail="handleFail"
       @remove="handleRemove"
     >
-      <!-- 透传自定义占位（如文件上传用文件图标替代默认相机图标） -->
-      <template v-if="$slots.default" #default>
-        <slot />
-      </template>
+      <slot />
     </wd-upload>
+    <!-- 默认相机入口与数量 -->
+    <wd-upload
+      v-else
+      v-model:file-list="innerFileList"
+      :upload-method="customUpload"
+      :accept="mediaType"
+      :extension="extension"
+      :multiple="multiple"
+      :limit="limit"
+      :disabled="disabled"
+      :max-size="maxSizeBytes"
+      :before-upload="beforeUpload"
+      :image-mode="imageMode"
+      @change="handleChange"
+      @oversize="handleOversize"
+      @success="handleSuccess"
+      @fail="handleFail"
+      @remove="handleRemove"
+    />
   </view>
 </template>
