@@ -158,6 +158,10 @@ async function handleBack() {
 async function getDetail() {
   const id = parseId(props.id)
   const copyId = parseId(props.copyId)
+  if ((props.id != null && !id) || (props.copyId != null && !copyId)) {
+    navigateBackPlus('/pages-ai/workflow/index')
+    return
+  }
   try {
     if (id) {
       const data = await getWorkflow(id)

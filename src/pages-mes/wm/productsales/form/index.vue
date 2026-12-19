@@ -371,6 +371,9 @@ async function handleCancelProductSales() {
 
 /** 初始化 */
 onMounted(async () => {
+  if (props.id != null && !routeId.value) {
+    return handleBack()
+  }
   formData.value.id = routeId.value
   currentNoticeId.value = routeNoticeId.value
   currentMode.value = routeMode.value
