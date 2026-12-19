@@ -3,7 +3,14 @@
 import type { AiAgentRespVO } from '@/api/ai/agent'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { AiSessionRespVO } from '@/api/ai/session'
-import type { AiSessionMessageAnswerReqVO, SessionMessageAsk, SessionMessagePart, SessionStreamHandlers } from '@/api/ai/session/message'
+import type {
+  AiSessionMessageAnswerReqVO,
+  AiSessionMessageRespVO,
+  SessionMessageAsk,
+  SessionMessagePart,
+  SessionStreamEvent,
+  SessionStreamHandlers,
+} from '@/api/ai/session/message'
 import type { AiSessionMessageItem, SessionSourceType } from '@/pages-ai/utils'
 
 import { onShow, onUnload } from '@dcloudio/uni-app'
@@ -30,7 +37,15 @@ import {
   stopSessionMessageMy,
 } from '@/api/ai/session/message'
 import { createSseController } from '@/http/sse'
-import { AI_SHOW_TOOL_PROCESS_KEY, getReasoningLevels, getSessionMessageText, resolveReasoningLevel } from '@/pages-ai/utils'
+import {
+  AI_SESSION_SUB_AGENT_KEY,
+  AI_SHOW_TOOL_PROCESS_KEY,
+  getReasoningLevels,
+  getSessionMessageText,
+  getSessionSubAgents,
+  isSessionSummaryMessage,
+  resolveReasoningLevel,
+} from '@/pages-ai/utils'
 import { navigateBackPlus } from '@/utils'
 import {
   AiAgentModeEnum,
@@ -53,6 +68,7 @@ import MessageInput from './modules/message-input.vue'
 import MessageItem from './modules/message-item.vue'
 import MessageSourcesPopup from './modules/message-sources-popup.vue'
 import SessionListPopup from './modules/session-list-popup.vue'
+import SubAgentPopup from './modules/sub-agent-popup.vue'
 import WorkspacePopup from './modules/workspace-popup.vue'
 
 const props = defineProps<{
@@ -71,7 +87,7 @@ definePage({
 const AGENT_ID_CACHE_KEY = 'AI_SESSION_AGENT_ID' // 缓存 Key：上次选择的 Agent 编号
 const DEFAULT_AGENT_CODE = 'default' // 内置默认 Agent（通用助手）的标识，新会话空白页默认使用
 const DEFAULT_WELCOME_MESSAGE = '你好，有什么可以帮你的？' // Agent 未配置欢迎语时的兜底文案
-const MAX_RESUME_ATTEMPTS = 3
+const MAX_RESUME_ATTEMPTS = 3 // 断线后连续没有收到新事件时，最多自动续传的次数
 const RESUME_DELAY_MS = 500 // 续传的等待基数，单位：毫秒
 const STOP_CONFIRM_DELAY_MS = 30_000 // 停止后等待终态的时长，超时回读确认，单位：毫秒
 
@@ -81,6 +97,7 @@ const activeSessionId = ref<number>() // 当前选中的会话编号，为空表
 const memoryRef = ref<InstanceType<typeof MemoryPopup>>() // 长期记忆弹窗
 const draftModelId = ref<number>() // 新会话（尚未创建）选择的模型
 const messageList = ref<AiSessionMessageItem[]>([]) // 消息列表，最新在前
+const latestMessage = computed(() => messageList.value.find(item => !isSessionSummaryMessage(item))) // 最新一条普通消息：上下文摘要排在本轮回复之后，不算最新一条
 const pagingRef = ref<ZPagingRef<AiSessionMessageItem>>()
 const cellStyle = ref<Record<string, string>>({ transform: 'scaleY(-1)' }) // 聊天记录模式单元格倒置样式
 const messageLoading = ref(false)
@@ -416,7 +433,7 @@ function isSourceReady(item: AiSessionMessageItem) {
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
     return false
   }
-  return !(streaming.value && messageList.value[0]?.id === item.id)
+  return !(streaming.value && latestMessage.value?.id === item.id)
 }
 
 /** 最新一条已结束（非生成中）的助手消息可重新生成 */
@@ -427,7 +444,7 @@ function canRegenerate(item: AiSessionMessageItem) {
   if (item.status === AiSessionMessageStatusEnum.GENERATING) {
     return false
   }
-  return messageList.value[0]?.id === item.id
+  return latestMessage.value?.id === item.id
 }
 
 /** 最新一条用户消息可编辑后重发 */
@@ -455,13 +472,13 @@ const submittingContinuation = computed(() => !!confirmingTool.value || answerin
 /** 提问、待确认的工具调用是否可以回答、允许、拒绝：只有会话里最新一条已结束的回复可以 */
 function canConfirmTool(item: AiSessionMessageItem) {
   return !streaming.value && item.id > 0 && item.status === AiSessionMessageStatusEnum.SUCCESS
-    && messageList.value[0]?.id === item.id
+    && latestMessage.value?.id === item.id
 }
 
 /** 提问、待确认的工具调用是否已失效：所在回复已停止、失败，或之后已有新消息；生成中的不算 */
 function isToolConfirmExpired(item: AiSessionMessageItem) {
   return item.status !== AiSessionMessageStatusEnum.GENERATING
-    && (item.status !== AiSessionMessageStatusEnum.SUCCESS || messageList.value[0]?.id !== item.id)
+    && (item.status !== AiSessionMessageStatusEnum.SUCCESS || latestMessage.value?.id !== item.id)
 }
 
 /** 回答提问的参数：逐题回答或跳过；续接的模型、联网、思考档位由服务端按本轮原提问的快照还原 */
@@ -628,6 +645,16 @@ watch(streaming, (value, oldValue) => {
   if (oldValue && !value) {
     refreshWorkspace()
   }
+})
+
+// ==================== 子 Agent ====================
+
+const subAgentRef = ref<InstanceType<typeof SubAgentPopup>>() // 子会话只读弹窗：放在列表外，不受聊天记录倒置影响
+const subAgentVersion = ref(0) // 收到子 Agent 结束、会话更新的次数：子会话弹窗按它回读
+
+// 子 Agent 卡片（含子会话弹窗里下一层的）按它打开只读子会话
+provide(AI_SESSION_SUB_AGENT_KEY, {
+  open: (sessionId, title) => subAgentRef.value?.open(sessionId, title),
 })
 
 // ==================== 发送与流式接收 ====================
@@ -850,7 +877,7 @@ async function runStream(
     endRound()
   }
   let opener = open
-  let attempts = 0
+  let attempts = 0 // 连续没有收到新事件的续传次数
   let confirmed = false // 数据库是否已确认终态
   try {
     while (true) {
@@ -860,6 +887,7 @@ async function runStream(
         connection = openConnection(controller, opener)
         connection.handlers = handlers
       }
+      const fromEventId = state.lastEventId // 本次连接开始时的续传位置
       // 异常已在 openConnection 中吞掉，交给下方续传判断
       await Promise.race([connection.closed, roundEnded])
       if (!state.finished) {
@@ -890,6 +918,11 @@ async function runStream(
           toast.warning('连接已中断，停止结果尚未确认，请稍后重新打开该会话查看')
         }
         break
+      }
+      // 本次连接收到了续传位置之后的事件：生成仍在前进（例如单次连接到期由服务端关闭），续传次数清零。
+      // stream、空闲 ping 不带事件编号，重复下发的旧编号不会推进续传位置，只收到它们的连接不算前进，建连即失败、读取连续失败仍按上限放弃
+      if (isStreamEventAfter(state.lastEventId, fromEventId)) {
+        attempts = 0
       }
       // 无法续传，或已达上限
       if (!state.messageId || attempts >= MAX_RESUME_ATTEMPTS) {
@@ -937,8 +970,11 @@ function createStreamHandlers(assistantMessage: AiSessionMessageItem, state: Str
       if (seq !== streamSeq || state.finished) {
         return
       }
-      // 记录事件编号，用于续传
+      // 带编号的事件：晚于本轮游标才处理并推进（续传用），旧号、同号是重放，丢弃；不带编号的照常处理
       if (event.id) {
+        if (!isStreamEventAfter(event.id, state.lastEventId)) {
+          return
+        }
         state.lastEventId = event.id
       }
       switch (event.event) {
@@ -992,10 +1028,16 @@ function createStreamHandlers(assistantMessage: AiSessionMessageItem, state: Str
         case AiSessionStreamEventEnum.USAGE:
           Object.assign(assistantMessage, event.data)
           break
-        // 上下文压缩：开始时显示整理进度，结束时清除；摘要消息移动端不展示
-        case AiSessionStreamEventEnum.COMPACTION:
-          compactingMessageId.value = event.data?.status === AiSessionCompactionStatusEnum.STARTED ? assistantMessage.id : undefined
+        // 上下文压缩：开始时显示整理进度，结束时清除；摘要成功落库时把摘要卡接到本轮回复之后
+        case AiSessionStreamEventEnum.COMPACTION: {
+          const started = event.data?.status === AiSessionCompactionStatusEnum.STARTED
+          compactingMessageId.value = started ? assistantMessage.id : undefined
+          const summaryMessageId = started ? undefined : parseId(event.data?.summaryMessageId)
+          if (summaryMessageId) {
+            appendSummaryMessage(assistantMessage, summaryMessageId)
+          }
           break
+        }
         // 终态：生成结束
         case AiSessionStreamEventEnum.DONE:
           state.finished = true
@@ -1023,7 +1065,10 @@ function createStreamHandlers(assistantMessage: AiSessionMessageItem, state: Str
           followSessionId = assistantMessage.sessionId
           followIdle = true
           break
-        // 子 Agent 结束：移动端不展示子 Agent 卡片，之后的新回复由跟随转发；不带事件编号，不影响续传位置
+        // 子 Agent 结束（例如本轮同步执行的）：不带事件编号，不影响续传位置；更新卡片，子会话弹窗随即回读
+        case AiSessionStreamEventEnum.SUBAGENT_DONE:
+          applySubAgent(event.data)
+          break
         // 其它事件：忽略
       }
     },
@@ -1033,9 +1078,95 @@ function createStreamHandlers(assistantMessage: AiSessionMessageItem, state: Str
   }
 }
 
+/** 事件编号（Redis 结果流条目编号「毫秒时间戳-序号」）是否晚于续传位置；续传位置为空时，合法编号即晚于；无法解析的不算晚于 */
+function isStreamEventAfter(eventId: string | undefined, fromEventId: string | undefined) {
+  const parse = (id?: string): number[] => (id && /^\d+-\d+$/.test(id) ? id.split('-').map(Number) : [])
+  const [time, sequence] = parse(eventId)
+  if (time === undefined || sequence === undefined) {
+    return false
+  }
+  if (!fromEventId) {
+    return true
+  }
+  const [fromTime, fromSequence] = parse(fromEventId)
+  if (fromTime === undefined || fromSequence === undefined) {
+    return false
+  }
+  return time > fromTime || (time === fromTime && sequence > fromSequence)
+}
+
+/** 读取摘要消息并接到本轮回复之后：摘要正文不走流，从消息列表读取；已在列表中时不重复读取 */
+async function appendSummaryMessage(assistantMessage: AiSessionMessageItem, summaryMessageId: number) {
+  if (messageList.value.some(item => item.id === summaryMessageId)) {
+    return
+  }
+  const list = await getSessionMessageMyList(assistantMessage.sessionId).catch(() => undefined)
+  mergeSummaryMessages(assistantMessage, list)
+}
+
+/**
+ * 把同一轮的摘要卡接到助手回复之后：按真实的消息顺序，紧跟在触发它的那一轮回复之后，按摘要编号去重。
+ * 列表最新在前，摘要插在该回复的前面（更新的一侧）；只作用于当前会话、且该回复仍在列表中，切换会话后的回读结果丢弃
+ */
+function mergeSummaryMessages(assistantMessage: AiSessionMessageItem, list?: AiSessionMessageRespVO[]) {
+  const start = list?.findIndex(item => item.id === assistantMessage.id) ?? -1
+  let index = messageList.value.findIndex(item => item.id === assistantMessage.id)
+  if (!list || start < 0 || index < 0 || !pageActive || assistantMessage.sessionId !== activeSessionId.value) {
+    return
+  }
+  const merged = [...messageList.value]
+  let changed = false
+  for (let i = start + 1; i < list.length && isSessionSummaryMessage(list[i]); i++) {
+    const summary = list[i]
+    const existIndex = merged.findIndex(item => item.id === summary.id)
+    if (existIndex >= 0) {
+      index = Math.min(index, existIndex)
+      continue
+    }
+    merged.splice(index, 0, reactive<AiSessionMessageItem>(summary))
+    changed = true
+  }
+  if (changed) {
+    pagingRef.value?.resetTotalData(merged)
+  }
+}
+
+/** 子 Agent 结束：更新卡片的状态与 Token，不回读消息列表；打开着的子会话弹窗随即回读 */
+function applySubAgent(data: SessionStreamEvent['data']) {
+  const sessionId = parseId(data?.sessionId)
+  messageList.value.forEach(item => getSessionSubAgents(item).forEach((subAgent) => {
+    if (subAgent.sessionId === sessionId) {
+      subAgent.status = data.status
+      subAgent.totalTokens = data.totalTokens
+    }
+  }))
+  subAgentVersion.value++
+}
+
+/**
+ * 回读到的消息保留本地已结束的子 Agent 卡片：子 Agent 结束后不会再回到生成中，
+ * 发出较早、返回较晚的回读不能把已收到 subagent_done 的卡片退回生成中
+ */
+function keepFinishedSubAgents<T extends Pick<AiSessionMessageRespVO, 'parts'>>(messages: T[]): T[] {
+  const finished = new Map(messageList.value
+    .flatMap(item => getSessionSubAgents(item))
+    .filter(subAgent => subAgent.status !== undefined && subAgent.status !== AiSessionMessageStatusEnum.GENERATING)
+    .map(subAgent => [subAgent.sessionId, subAgent]))
+  messages.forEach(message => getSessionSubAgents(message).forEach((subAgent) => {
+    const local = finished.get(subAgent.sessionId)
+    if (local && subAgent.status === AiSessionMessageStatusEnum.GENERATING) {
+      subAgent.status = local.status
+      subAgent.totalTokens = local.totalTokens
+    }
+  }))
+  return messages
+}
+
 /** 回读数据库中的助手消息：已终态时以数据库为准；仍在生成时只同步状态，保留已收到的内容 */
 async function reconcileMessage(assistantMessage: AiSessionMessageItem, seq: number) {
   const list = await getSessionMessageMyList(assistantMessage.sessionId).catch(() => undefined)
+  // 顺带补上本轮的摘要卡：压缩结束事件丢失时也能在终态回读时出现
+  mergeSummaryMessages(assistantMessage, list)
   const saved = list?.find(item => item.id === assistantMessage.id)
   if (seq !== streamSeq || !saved) {
     return false
@@ -1048,18 +1179,22 @@ async function reconcileMessage(assistantMessage: AiSessionMessageItem, seq: num
   }
   // 库中已失败：保留本轮 SSE 给出的失败提示，它不落库；已完成、已停止时清除
   const errorMessage = saved.status === AiSessionMessageStatusEnum.FAILED ? assistantMessage.errorMessage : undefined
-  Object.assign(assistantMessage, saved, { interrupted: false, errorMessage })
+  Object.assign(assistantMessage, keepFinishedSubAgents([saved])[0], { interrupted: false, errorMessage })
   return true
 }
 
 /**
- * 回复收到终态后回读数据库：以数据库为准替换这一条（最终的分块、用量），避免把传输层的 error 当作生成结束。
+ * 回复收到终态后回读数据库：以数据库为准替换这一条（最终的分块、用量），补上本轮的摘要卡，避免把传输层的 error 当作生成结束。
  * 只作用于这条消息，之后的回复由跟随连接转发；回读期间切换了会话、它又开始接收时丢弃，不覆盖新的一轮
  */
 async function finishMessage(assistantMessage: AiSessionMessageItem) {
   const list = await getSessionMessageMyList(assistantMessage.sessionId).catch(() => undefined)
-  const saved = list?.find(item => item.id === assistantMessage.id)
-  if (!saved || !pageActive || streamingMessage === assistantMessage || assistantMessage.sessionId !== activeSessionId.value) {
+  if (!list || !pageActive || streamingMessage === assistantMessage || assistantMessage.sessionId !== activeSessionId.value) {
+    return false
+  }
+  mergeSummaryMessages(assistantMessage, list)
+  const saved = list.find(item => item.id === assistantMessage.id)
+  if (!saved) {
     return false
   }
   // 服务端仍在生成（例如传输层 error）：标记中断，由重新打开会话时续传
@@ -1071,7 +1206,7 @@ async function finishMessage(assistantMessage: AiSessionMessageItem) {
     return false
   }
   const errorMessage = saved.status === AiSessionMessageStatusEnum.FAILED ? assistantMessage.errorMessage : undefined
-  Object.assign(assistantMessage, saved, { interrupted: false, errorMessage })
+  Object.assign(assistantMessage, keepFinishedSubAgents([saved])[0], { interrupted: false, errorMessage })
   return true
 }
 
@@ -1288,13 +1423,15 @@ function createFollowHandlers(connection: SessionConnection, sessionId: number):
           adoptStream(connection, sessionId, messageId)
           break
         }
-        // 子 Agent 结束：移动端不展示子 Agent 卡片，idle 时回读
+        // 子 Agent 结束：更新卡片，子会话弹窗随即回读；idle 时再回读一次，以数据库为准
         case AiSessionStreamEventEnum.SUBAGENT_DONE:
+          applySubAgent(event.data)
           followDirty = true
           break
-        // 没有后续：服务端随即关闭，不再重连；有没转发正文的更新时回读一次，以数据库为准
+        // 没有后续：服务端随即关闭，不再重连；有没转发正文的更新时回读一次，以数据库为准；打开着的子会话弹窗回读
         case AiSessionStreamEventEnum.IDLE:
           followIdle = true
+          subAgentVersion.value++
           if (followDirty) {
             followDirty = false
             refreshSessionMessages()
@@ -1364,6 +1501,22 @@ function stopFollow() {
   }
 }
 
+/** 回填发送时临时编号（负数）的用户消息：按位置取回读列表里紧挨在其回复之前的用户消息编号，避免回读时当作新消息重复追加 */
+function backfillUserMessageIds(list: AiSessionMessageRespVO[]) {
+  messageList.value.forEach((item, index) => {
+    // 列表最新在前，前一项是这条用户消息的回复
+    const reply = messageList.value[index - 1]
+    if (item.id > 0 || item.role !== AiSessionMessageRoleEnum.USER || !reply || reply.id < 0) {
+      return
+    }
+    const replyIndex = list.findIndex(saved => saved.id === reply.id)
+    const saved = replyIndex > 0 ? list[replyIndex - 1] : undefined
+    if (saved?.role === AiSessionMessageRoleEnum.USER) {
+      item.id = saved.id
+    }
+  })
+}
+
 /** 回读消息列表：已有消息原地更新，新的消息按时间追加；有生成中的回复时续传接收，否则按需跟随 */
 async function refreshSessionMessages() {
   const sessionId = activeSessionId.value
@@ -1381,14 +1534,19 @@ async function refreshSessionMessages() {
   if (!list || sessionId !== activeSessionId.value || !pageActive || streaming.value || messageLoading.value) {
     return
   }
+  backfillUserMessageIds(list)
   const locals = new Map(messageList.value.map(item => [item.id, item]))
   const added: AiSessionMessageItem[] = []
+  const ordered: AiSessionMessageItem[] = [] // 按数据库顺序（正序）的全部消息，沿用本地的响应式对象
   list.forEach((saved) => {
     const local = locals.get(saved.id)
     if (!local) {
-      added.push(reactive<AiSessionMessageItem>(saved))
+      const item = reactive<AiSessionMessageItem>(saved)
+      added.push(item)
+      ordered.push(item)
       return
     }
+    ordered.push(local)
     // 已中断接收、仍在生成的：保留已收到的内容与中断标记
     if (saved.status === AiSessionMessageStatusEnum.GENERATING && local.interrupted
       && local.status === AiSessionMessageStatusEnum.GENERATING) {
@@ -1396,9 +1554,13 @@ async function refreshSessionMessages() {
     }
     // 失败提示只在 SSE 中给出、不落库：保留本地的
     const errorMessage = saved.status === AiSessionMessageStatusEnum.FAILED ? local.errorMessage : undefined
-    Object.assign(local, saved, { interrupted: false, errorMessage })
+    Object.assign(local, keepFinishedSubAgents([saved])[0], { interrupted: false, errorMessage })
   })
-  if (added.length > 0) {
+  if (added.some(item => isSessionSummaryMessage(item))) {
+    // 新的摘要要接在触发它的回复之后，不一定是最新：按数据库顺序重排，最新在前
+    pagingRef.value?.resetTotalData(ordered.reverse())
+    await nextTick()
+  } else if (added.length > 0) {
     // 按时间正序传入，z-paging 会插入到列表最前（底部）
     pagingRef.value?.addChatRecordData(added)
     await nextTick()
@@ -1615,6 +1777,9 @@ onUnload(() => {
 
     <!-- 消息来源 -->
     <MessageSourcesPopup v-model:type="sourceType" :message="sourceMessage" @close="closeSource" />
+
+    <!-- 子 Agent 会话：只读查看 -->
+    <SubAgentPopup ref="subAgentRef" :version="subAgentVersion" />
 
     <!-- 工作空间：会话在沙箱里的工作目录 -->
     <WorkspacePopup ref="workspaceRef" v-model="workspaceVisible" :session-id="activeSessionId" />

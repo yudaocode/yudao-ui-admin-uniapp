@@ -1,11 +1,15 @@
 <script lang="ts" setup>
 import type { AiSessionMessageAnswerReqVO, SessionMessageAsk, SessionMessagePart } from '@/api/ai/session/message'
 
+import { computed } from 'vue'
+
 import YdMarkdown from '@/pages-ai/components/yd-markdown/yd-markdown.vue'
-import { AiSessionMessagePartTypeEnum } from '@/utils/constants'
+import { AI_SUB_AGENT_TOOL_NAME, AiSessionMessagePartTypeEnum } from '@/utils/constants'
 
 import MessageAsk from './message-ask.vue'
 import MessageReasoning from './message-reasoning.vue'
+import MessageSubAgent from './message-sub-agent.vue'
+import MessageTodo from './message-todo.vue'
 import MessageTool from './message-tool.vue'
 
 const props = defineProps<{
@@ -26,6 +30,8 @@ const emit = defineEmits<{
 function isLastPart(part: SessionMessagePart) {
   return props.parts[props.parts.length - 1] === part
 }
+
+const latestTodoPart = computed(() => [...props.parts].reverse().find(part => part.toolCall?.todos)) // 最新一份任务清单所在的片段
 </script>
 
 <template>
@@ -46,6 +52,19 @@ function isLastPart(part: SessionMessagePart) {
         :expired="toolConfirmExpired"
         :submitting="answering"
         @submit="answers => emit('answer', part.toolCall!.ask!, answers)"
+      />
+      <!-- 任务进度：只在最新一份清单的位置展示，之前的清单已被覆盖 -->
+      <template v-else-if="part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall?.todos">
+        <MessageTodo v-if="part.id === latestTodoPart?.id" :todos="part.toolCall.todos" />
+      </template>
+      <!-- 子 Agent：call_agent 的调用、后台子 Agent 的结束通知 -->
+      <MessageSubAgent
+        v-else-if="part.type === AiSessionMessagePartTypeEnum.TOOL && part.toolCall?.name === AI_SUB_AGENT_TOOL_NAME"
+        :tool-call="part.toolCall"
+      />
+      <MessageSubAgent
+        v-else-if="part.type === AiSessionMessagePartTypeEnum.NOTICE && part.notice"
+        :notice="part.notice"
       />
       <!-- 工具调用 -->
       <MessageTool

@@ -1,13 +1,18 @@
 import type { InjectionKey, Ref } from 'vue'
 import type { AiSessionRespVO } from '@/api/ai/session'
-import type { AiSessionMessageRespVO, SessionMessageWebPage } from '@/api/ai/session/message'
+import type { AiSessionMessageRespVO, SessionMessageSubAgent, SessionMessageWebPage } from '@/api/ai/session/message'
 import type { AiSessionSourceTypeEnum } from '@/utils/constants'
-import { AiSessionMessagePartTypeEnum } from '@/utils/constants'
+import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum } from '@/utils/constants'
 
 /** 来源类型：网页、知识引用 */
 export type SessionSourceType = (typeof AiSessionSourceTypeEnum)[keyof typeof AiSessionSourceTypeEnum]
 
 export const AI_SHOW_TOOL_PROCESS_KEY: InjectionKey<Readonly<Ref<boolean>>> = Symbol('aiShowToolProcess') // 会话页向工具片段注入「是否展示工具调用的入参与结果」（Agent 的 showToolProcess）；没有注入时按展示
+
+/** 根会话页面提供的子会话查看：子 Agent 卡片按它打开只读子会话；没有注入时（例如管理端）不提供查看 */
+export const AI_SESSION_SUB_AGENT_KEY: InjectionKey<{
+  open: (sessionId: number, title: string) => void // 打开子会话只读详情
+}> = Symbol('aiSessionSubAgent')
 
 /** AI 会话页的消息：在接口返回的消息上，补充页面接收流时的临时状态 */
 export interface AiSessionMessageItem extends AiSessionMessageRespVO {
@@ -27,6 +32,18 @@ export function getCurrentManagerSession(id?: number) {
   return id !== undefined && currentManagerSession && String(currentManagerSession.id) === String(id)
     ? currentManagerSession
     : undefined
+}
+
+/** 是否为上下文摘要消息 */
+export function isSessionSummaryMessage(message: Pick<AiSessionMessageRespVO, 'role'>) {
+  return message.role === AiSessionMessageRoleEnum.SUMMARY
+}
+
+/** 获得会话消息中 call_agent 的子会话 */
+export function getSessionSubAgents(message: Pick<AiSessionMessageRespVO, 'parts'>) {
+  return (message.parts || [])
+    .map(part => part.toolCall?.subAgent)
+    .filter((subAgent): subAgent is SessionMessageSubAgent => !!subAgent)
 }
 
 /** 获得会话消息的正文：只拼接正文片段，不含思考、工具 */

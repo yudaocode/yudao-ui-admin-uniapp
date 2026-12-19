@@ -9,12 +9,14 @@ import {
   getSessionKnowledgeLabel,
   getSessionMessageText,
   getSessionWebPages,
+  isSessionSummaryMessage,
 } from '@/pages-ai/utils'
 import { AiSessionMessagePartTypeEnum, AiSessionMessageRoleEnum, AiSessionMessageStatusEnum, AiSessionSourceTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 import MessageFiles from './message-files.vue'
 import MessageParts from './message-parts.vue'
+import MessageSummary from './message-summary.vue'
 
 const props = defineProps<{
   item: AiSessionMessageItem // 消息
@@ -38,14 +40,19 @@ const emit = defineEmits<{
 }>()
 
 const isUser = computed(() => props.item.role === AiSessionMessageRoleEnum.USER)
+const isSummary = computed(() => isSessionSummaryMessage(props.item))
 const webPageCount = computed(() => getSessionWebPages(props.item.webSearchPages).length) // 去重后的网页数量
 const knowledgeLabel = computed(() => getSessionKnowledgeLabel(props.item.chunks))
 const hasVisiblePart = computed(() => props.item.parts?.some(part => part.type === AiSessionMessagePartTypeEnum.TOOL || !!part.text)) // 是否已有可见内容
 </script>
 
 <template>
+  <!-- 上下文摘要：折叠卡，按真实的消息顺序排在触发它的那一轮回复之后；不带操作、时间与用量 -->
+  <view v-if="isSummary" class="mb-24rpx">
+    <MessageSummary :text="getSessionMessageText(item)" />
+  </view>
   <!-- 单条会话消息 -->
-  <view class="mb-24rpx flex flex-col" :class="isUser ? 'items-end' : 'items-start'">
+  <view v-else class="mb-24rpx flex flex-col" :class="isUser ? 'items-end' : 'items-start'">
     <!-- 用户消息：右侧气泡，附件在气泡下方 -->
     <template v-if="isUser">
       <view class="max-w-[85%] whitespace-pre-wrap break-all rounded-[32rpx_32rpx_8rpx_32rpx] bg-[#e6f4ff] px-26rpx py-18rpx text-28rpx text-[#333] leading-46rpx">
