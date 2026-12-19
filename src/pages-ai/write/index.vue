@@ -12,7 +12,6 @@ import { createSseController } from '@/http/sse'
 import { WRITE_EXAMPLE } from '@/pages-ai/utils'
 import { navigateBackPlus } from '@/utils'
 
-import WriteHistoryList from './modules/write-history-list.vue'
 import WriteInputPanel from './modules/write-input-panel.vue'
 import WriteResult from './modules/write-result.vue'
 
@@ -24,7 +23,6 @@ definePage({
 })
 
 const toast = useToast()
-const tabIndex = ref(0) // 当前 Tab：0 生成、1 历史
 const inputRef = ref<InstanceType<typeof WriteInputPanel>>() // 写作参数组件引用
 const writeResult = ref('')
 const isWriting = ref(false)
@@ -120,47 +118,34 @@ onUnmounted(stopStream)
       @click-left="handleBack"
     />
 
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="生成" />
-        <wd-tab title="历史" />
-      </wd-tabs>
-    </view>
-
-    <!-- 当前生成：切换 Tab 时保留表单和结果 -->
-    <view v-show="tabIndex === 0" class="min-h-0 flex flex-1 flex-col">
-      <scroll-view scroll-y class="min-h-0 flex-1" :scroll-top="scrollTop">
-        <view class="p-24rpx">
-          <WriteInputPanel
-            ref="inputRef"
-            :writing="isWriting"
-            @example="handleExample"
-            @reset="handleReset"
-          />
-          <view class="mt-24rpx">
-            <WriteResult v-model:content="writeResult" :writing="isWriting" :usage="writeResp" @stop="stopStream" />
-          </view>
-        </view>
-      </scroll-view>
-
-      <!-- 底部操作按钮 -->
-      <view class="yd-detail-footer">
-        <view class="yd-detail-footer-actions">
-          <wd-button class="flex-1" variant="plain" :disabled="isWriting" @click="inputRef?.reset()">
-            重置
-          </wd-button>
-          <wd-button v-if="isWriting" class="flex-1" type="danger" @click="stopStream">
-            终止生成
-          </wd-button>
-          <wd-button v-else class="flex-1" type="primary" @click="handleSubmit">
-            生成
-          </wd-button>
+    <!-- 写作参数与预览 -->
+    <scroll-view scroll-y class="min-h-0 flex-1" :scroll-top="scrollTop">
+      <view class="p-24rpx">
+        <WriteInputPanel
+          ref="inputRef"
+          :writing="isWriting"
+          @example="handleExample"
+          @reset="handleReset"
+        />
+        <view class="mt-24rpx">
+          <WriteResult v-model:content="writeResult" :writing="isWriting" :usage="writeResp" @stop="stopStream" />
         </view>
       </view>
-    </view>
+    </scroll-view>
 
-    <!-- 历史列表 -->
-    <WriteHistoryList v-if="tabIndex === 1" />
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer shrink-0" style="position: static">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" variant="plain" :disabled="isWriting" @click="inputRef?.reset()">
+          重置
+        </wd-button>
+        <wd-button v-if="isWriting" class="flex-1" type="danger" @click="stopStream">
+          终止生成
+        </wd-button>
+        <wd-button v-else class="flex-1" type="primary" @click="handleSubmit">
+          生成
+        </wd-button>
+      </view>
+    </view>
   </view>
 </template>

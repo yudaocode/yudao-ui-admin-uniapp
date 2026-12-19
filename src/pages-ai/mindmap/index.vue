@@ -12,7 +12,6 @@ import { createSseController } from '@/http/sse'
 import { navigateBackPlus } from '@/utils'
 import { MindMapContentExample } from '@/utils/constants'
 
-import MindmapHistoryList from './modules/mindmap-history-list.vue'
 import MindmapInputPanel from './modules/mindmap-input-panel.vue'
 import MindmapResult from './modules/mindmap-result.vue'
 
@@ -24,7 +23,6 @@ definePage({
 })
 
 const toast = useToast()
-const tabIndex = ref(0) // 当前 Tab：0 生成、1 历史
 const inputRef = ref<InstanceType<typeof MindmapInputPanel>>()
 // 以下状态只在当前页面内存，离开页面后不恢复
 const canvasContent = ref(MindMapContentExample) // 画布渲染的 Markdown；首次进入为内置示例
@@ -148,16 +146,8 @@ onUnmounted(stopStream)
       @click-left="handleBack"
     />
 
-    <!-- Tab 切换 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink>
-        <wd-tab title="生成" />
-        <wd-tab title="历史" />
-      </wd-tabs>
-    </view>
-
-    <!-- 当前生成：切换 Tab 时保留输入和画布 -->
-    <scroll-view v-show="tabIndex === 0" scroll-y class="min-h-0 flex-1">
+    <!-- 生成参数与预览 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
       <view class="p-24rpx">
         <MindmapInputPanel
           ref="inputRef"
@@ -178,8 +168,5 @@ onUnmounted(stopStream)
         </view>
       </view>
     </scroll-view>
-
-    <!-- 历史列表 -->
-    <MindmapHistoryList v-if="tabIndex === 1" />
   </view>
 </template>
