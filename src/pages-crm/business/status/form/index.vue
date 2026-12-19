@@ -77,9 +77,11 @@ function validateStatuses() {
     toast.show('请至少添加一个阶段')
     return false
   }
-  const invalid = statuses.some(item => !item.name || Number.isNaN(Number(item.percent)))
+  const invalid = statuses.some(item =>
+    !item.name?.trim() || !/^(?:100(?:\.0{1,2})?|\d{1,2}(?:\.\d{1,2})?)$/.test(String(item.percent ?? '')),
+  )
   if (invalid) {
-    toast.show('请完整填写阶段名称和赢单率')
+    toast.show('请完整填写阶段名称和赢单率（0-100，最多两位小数）')
     return false
   }
   return true
