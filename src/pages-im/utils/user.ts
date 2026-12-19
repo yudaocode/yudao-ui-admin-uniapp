@@ -1,7 +1,7 @@
 import type { MentionCandidate } from './message'
 import type { Conversation, Friend, Group } from '@/pages-im/home/types'
-import { useFriendStore } from '@/pages-im/home/store/friendStore'
-import { useGroupStore } from '@/pages-im/home/store/groupStore'
+import { useFriendStore } from '@/pages-im/home/store/friend-store'
+import { useGroupStore } from '@/pages-im/home/store/group-store'
 import { useUserStore } from '@/store/user'
 import {
   CommonStatusEnum,
@@ -9,7 +9,7 @@ import {
   IM_AT_ALL_USER_ID,
   ImConversationType,
   ImGroupMemberRole,
-} from './constants'
+} from '@/utils/constants'
 
 const EMPTY_MENTIONS: MentionCandidate[] = [] // 无 @ 场景复用稳定空数组
 const AVATAR_BG_COLORS = ['#07C160', '#1A95FF', '#FA9D3B', '#9163E0', '#F76760', '#1ABC9C'] // 头像色卡底色调色板（参考微信）

@@ -1,69 +1,14 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="计量单位详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="单位编码" :value="formData?.code || '-'" />
-        <wd-cell title="单位名称" :value="formData?.name || '-'" />
-        <wd-cell title="单位类型">
-          <dict-tag
-            v-if="formData?.primaryFlag !== undefined"
-            :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
-            :value="formData.primaryFlag"
-          />
-          <text v-else>-</text>
-        </wd-cell>
-        <template v-if="formData && !formData.primaryFlag">
-          <wd-cell title="所属主单位" :value="primaryUnitName" />
-          <wd-cell title="换算比例" :value="formatChangeRate(formData.changeRate)" />
-        </template>
-        <wd-cell title="状态">
-          <dict-tag
-            v-if="formData?.status !== undefined"
-            :type="DICT_TYPE.COMMON_STATUS"
-            :value="formData.status"
-          />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['mes:md-unit-measure:update']) || hasAccessByCodes(['mes:md-unit-measure:delete'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['mes:md-unit-measure:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['mes:md-unit-measure:delete'])"
-          class="flex-1"
-          type="danger"
-          :loading="deleting"
-          @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 计量单位详情页 -->
 <script lang="ts" setup>
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unit-measure'
+
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { deleteUnitMeasure, getUnitMeasure, getUnitMeasureSimpleList } from '@/api/mes/md/unitmeasure'
+
+import { deleteUnitMeasure, getSimpleUnitMeasureList, getUnitMeasure } from '@/api/mes/md/unit-measure'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -81,13 +26,13 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdUnitMeasure>() // 详情数据
-const unitOptions = ref<MdUnitMeasure[]>([]) // 单位选项
-const deleting = ref(false) // 删除状态
+const detailData = ref<MesMdUnitMeasureRespVO>()
+const unitOptions = ref<MesMdUnitMeasureRespVO[]>([])
+const deleting = ref(false)
 const primaryUnitName = computed(() => {
-  const primaryId = formData.value?.primaryId
+  const primaryId = detailData.value?.primaryId
   if (!primaryId) {
-    return '-'
+    return ''
   }
   return unitOptions.value.find(item => String(item.id) === String(primaryId))?.name || `#${primaryId}`
 })
@@ -99,7 +44,7 @@ function handleBack() {
 
 /** 格式化换算比例 */
 function formatChangeRate(value?: number) {
-  return value === undefined || value === null ? '-' : String(value)
+  return value === undefined || value === null ? '' : String(value)
 }
 
 /** 加载计量单位详情 */
@@ -111,9 +56,9 @@ async function getDetail() {
     toast.loading('加载中...')
     const [detail, units] = await Promise.all([
       getUnitMeasure(props.id as number),
-      getUnitMeasureSimpleList(),
+      getSimpleUnitMeasureList(),
     ])
-    formData.value = detail
+    detailData.value = detail
     unitOptions.value = units
   } finally {
     toast.close()
@@ -143,8 +88,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteUnitMeasure(props.id as number)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mes:md:unitmeasure:reload')
     delay(handleBack)
   } finally {
@@ -153,7 +100,60 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="计量单位详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="单位编码" :value="detailData?.code" />
+        <wd-cell title="单位名称" :value="detailData?.name" />
+        <wd-cell title="单位类型">
+          <dict-tag
+            :type="DICT_TYPE.INFRA_BOOLEAN_STRING"
+            :value="detailData?.primaryFlag"
+          />
+        </wd-cell>
+        <template v-if="detailData && !detailData.primaryFlag">
+          <wd-cell title="所属主单位" :value="primaryUnitName" />
+          <wd-cell title="换算比例" :value="formatChangeRate(detailData.changeRate)" />
+        </template>
+        <wd-cell title="状态">
+          <dict-tag
+            :type="DICT_TYPE.COMMON_STATUS"
+            :value="detailData?.status"
+          />
+        </wd-cell>
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作 -->
+    <view v-if="hasAccessByCodes(['mes:md-unit-measure:update']) || hasAccessByCodes(['mes:md-unit-measure:delete'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['mes:md-unit-measure:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['mes:md-unit-measure:delete'])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

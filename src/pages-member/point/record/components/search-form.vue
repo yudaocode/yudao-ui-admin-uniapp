@@ -1,3 +1,54 @@
+<script lang="ts" setup>
+import type { MemberPointRecordPageReqVO } from '@/api/member/point/record'
+
+import { computed, reactive, ref } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  search: [data: MemberPointRecordPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<MemberPointRecordPageReqVO>({
+  nickname: undefined,
+  bizType: undefined,
+  title: undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.nickname) {
+    conditions.push(`用户:${formData.nickname}`)
+  }
+  if (formData.bizType !== undefined) {
+    conditions.push(`业务类型:${getDictLabel(DICT_TYPE.MEMBER_POINT_BIZ_TYPE, formData.bizType)}`)
+  }
+  if (formData.title) {
+    conditions.push(`标题:${formData.title}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索积分记录'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', { ...formData })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.nickname = undefined
+  formData.bizType = undefined
+  formData.title = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -37,55 +88,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  nickname: undefined as string | undefined,
-  bizType: undefined as number | undefined,
-  title: undefined as string | undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.nickname) {
-    conditions.push(`用户:${formData.nickname}`)
-  }
-  if (formData.bizType !== undefined) {
-    conditions.push(`业务类型:${getDictLabel(DICT_TYPE.MEMBER_POINT_BIZ_TYPE, formData.bizType)}`)
-  }
-  if (formData.title) {
-    conditions.push(`标题:${formData.title}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索积分记录'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    bizType: formData.bizType,
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.nickname = undefined
-  formData.bizType = undefined
-  formData.title = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

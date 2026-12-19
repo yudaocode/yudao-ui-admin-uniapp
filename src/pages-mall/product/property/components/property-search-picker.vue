@@ -1,21 +1,10 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { ProductProperty } from '@/api/mall/product/property'
+import type { ProductPropertyRespVO } from '@/api/mall/product/property'
+
 import { onMounted, ref } from 'vue'
-import { getSimpleProductPropertyList } from '@/api/mall/product/property'
+
+import { getSimplePropertyList } from '@/api/mall/product/property'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -28,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProductProperty | undefined]
+  'change': [item: ProductPropertyRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ProductProperty[]>([]) // 属性选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ProductPropertyRespVO[]>([])
 
 /** 更新属性 */
 function handleUpdate(value?: number) {
@@ -45,10 +34,24 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleProductPropertyList()
+  options.value = await getSimplePropertyList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

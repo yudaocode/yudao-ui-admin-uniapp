@@ -1,40 +1,16 @@
-<template>
-  <ForwardPicker
-    v-model="visible"
-    :excluded-keys="excludedKeys"
-    allow-create-group
-    @confirm="handleConfirm"
-    @create-group="createGroupAndRecommend"
-  >
-    <template #footer>
-      <view class="shrink-0 border-t border-t-[#e5e7eb] bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
-        <view class="flex items-center gap-12rpx rounded-12rpx bg-[#f5f6f7] px-20rpx py-16rpx">
-          <wd-icon name="edit" size="30rpx" color="#9ca3af" />
-          <wd-input
-            v-model="leaveMessage"
-            custom-class="min-w-0 flex-1"
-            :maxlength="100"
-            placeholder="给朋友留言（选填）"
-            compact
-            clearable
-          />
-        </view>
-      </view>
-    </template>
-  </ForwardPicker>
-</template>
-
 <script lang="ts" setup>
-import type { ConversationDO } from '@/pages-im/utils/db'
-import type { CardMessage } from '@/pages-im/utils/message'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { CardMessage, ConversationDO } from '@/pages-im/utils'
+
 import { computed, ref, watch } from 'vue'
-import { serializeMessage } from '@/pages-im/utils/message'
-import { ImConversationType, ImMessageType } from '@/pages-im/utils/constants'
-import { getClientConversationId } from '@/pages-im/utils/db'
-import { useConversationStore } from '../../store/conversationStore'
-import { sendMessageToConversation } from '../../composables/useMessageSender'
-import ForwardPicker from '../../conversation/message/components/forward-picker.vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getClientConversationId, serializeMessage } from '@/pages-im/utils'
+import { ImContentType, ImConversationType } from '@/utils/constants'
+
+import { useConversationStore } from '../../store/conversation-store'
+import { sendMessageToConversation } from '../../composables/use-message-sender'
+import ForwardPicker from '../forward-picker.vue'
 
 const props = defineProps<{
   modelValue: boolean // 是否显示
@@ -54,7 +30,7 @@ const visible = computed({
 const excludedKeys = computed(() => [
   getClientConversationId(props.card.targetType, props.card.targetId),
 ]) // 名片所属对象的原会话不作为推荐目标
-const waitingCreatedGroup = ref(false) // 是否等待新群创建完成
+const waitingCreatedGroup = ref(false)
 const leaveMessage = ref('') // 推荐留言
 
 /** 发送名片到选中会话 */
@@ -67,7 +43,7 @@ async function handleConfirm(targets: ConversationDO[]) {
     try {
       const success = await sendMessageToConversation(
         target,
-        ImMessageType.CARD,
+        ImContentType.CARD,
         content,
       )
       if (!success) {
@@ -76,7 +52,7 @@ async function handleConfirm(targets: ConversationDO[]) {
       }
       if (leaveText && !await sendMessageToConversation(
         target,
-        ImMessageType.TEXT,
+        ImContentType.TEXT,
         leaveText,
       )) {
         failedNames.push(target.name || '未命名会话')
@@ -127,10 +103,35 @@ function handleGroupCreated(group: { id: number, name?: string, avatar?: string 
   }])
 }
 
-/** 每次打开时重置推荐留言 */
 watch(visible, (value) => {
   if (value) {
     leaveMessage.value = ''
   }
 })
 </script>
+
+<template>
+  <ForwardPicker
+    v-model="visible"
+    :excluded-keys="excludedKeys"
+    allow-create-group
+    @confirm="handleConfirm"
+    @create-group="createGroupAndRecommend"
+  >
+    <template #footer>
+      <view class="shrink-0 border-t border-t-[#e5e7eb] bg-white px-24rpx pb-[calc(16rpx+env(safe-area-inset-bottom))] pt-16rpx">
+        <view class="flex items-center gap-12rpx rounded-12rpx bg-[#f5f6f7] px-20rpx py-16rpx">
+          <wd-icon name="edit" size="30rpx" color="#9ca3af" />
+          <wd-input
+            v-model="leaveMessage"
+            custom-class="min-w-0 flex-1"
+            :maxlength="100"
+            placeholder="给朋友留言（选填）"
+            compact
+            clearable
+          />
+        </view>
+      </view>
+    </template>
+  </ForwardPicker>
+</template>

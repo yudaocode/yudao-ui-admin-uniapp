@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import dayjs from 'dayjs'
+
+import { createFirstInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
+import { createFormSchema } from '@/utils/wot'
+import { formatDate } from '@/utils/date'
+
+const emit = defineEmits<{
+  success: [year: number]
+}>()
+
+const toast = useToast()
+const visible = ref(false) // 弹窗显示状态
+const formLoading = ref(false) // 表单提交状态
+const monthVisible = ref(false) // 月份选择器显隐
+const formRef = ref<FormInstance>() // 表单引用
+const formData = ref({
+  yearMonth: '' as string | number,
+}) // 表单数据
+
+const formSchema = createFormSchema({
+  yearMonth: [{ required: true, message: '社保月份不能为空' }],
+})
+
+/** 打开弹窗 */
+function open() {
+  formData.value.yearMonth = ''
+  visible.value = true
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!formRef.value) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const monthDate = dayjs(formData.value.yearMonth)
+    const year = monthDate.year()
+    const month = monthDate.month() + 1
+    await createFirstInsuranceMonthRecord({ year, month })
+    toast.success('创建成功')
+    visible.value = false
+    emit('success', year)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -16,7 +78,7 @@
           title-width="180rpx"
           prop="yearMonth"
           is-link
-          :value="monthText"
+          :value="formatDate(formData.yearMonth, 'YYYY-MM')"
           placeholder="请选择社保月份"
           @click="monthVisible = true"
         />
@@ -38,63 +100,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
-import { createFirstInsuranceMonthRecord } from '@/api/hrm/insurance/month-record'
-import { createFormSchema } from '@/utils/wot'
-import { formatDate } from '@/utils/date'
-
-const emit = defineEmits<{
-  success: [year: number]
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const monthVisible = ref(false) // 月份选择器显隐
-const formRef = ref<any>() // 表单引用
-const formData = ref({
-  yearMonth: '' as string | number,
-}) // 表单数据
-
-const monthText = computed(() => {
-  if (!formData.value.yearMonth) {
-    return ''
-  }
-  return formatDate(formData.value.yearMonth, 'YYYY-MM') || ''
-})
-
-const formSchema = createFormSchema({
-  yearMonth: [{ required: true, message: '社保月份不能为空' }],
-})
-
-/** 打开弹窗 */
-function open() {
-  formData.value.yearMonth = ''
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const monthDate = dayjs(formData.value.yearMonth)
-    const year = monthDate.year()
-    const month = monthDate.month() + 1
-    await createFirstInsuranceMonthRecord({ year, month })
-    toast.success('创建成功')
-    visible.value = false
-    emit('success', year)
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

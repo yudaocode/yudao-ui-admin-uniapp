@@ -1,0 +1,81 @@
+/** AI 知识库相关的预设与工具；选项文案走字典 ai_knowledge_ */
+
+import {
+  KnowledgeDedupActionEnum,
+  KnowledgeDedupStrategyEnum,
+  KnowledgeDocumentProcessStatusEnum,
+  KnowledgeFusionStrategyEnum,
+  KnowledgeParseEngineEnum,
+} from '@/utils/constants'
+
+/** 文档是否处理中（解析中、处理中）：不能重新处理、重新分段、删除 */
+export function isKnowledgeDocumentProcessing(document: { processStatus?: number }) {
+  return document.processStatus === KnowledgeDocumentProcessStatusEnum.PARSING
+    || document.processStatus === KnowledgeDocumentProcessStatusEnum.PROCESSING
+}
+
+/** 文档是否未结束（待处理、解析中、处理中）：列表据此轮询状态 */
+export function isKnowledgeDocumentUnfinished(document: { processStatus?: number }) {
+  return document.processStatus === KnowledgeDocumentProcessStatusEnum.PENDING
+    || isKnowledgeDocumentProcessing(document)
+}
+
+export const KnowledgeImportResultOptions: Record<number, { label: string, type: 'success' | 'danger' | 'default' | 'warning' }> = { // 导入预览处理结果的展示
+  0: { label: '正常导入', type: 'success' },
+  1: { label: '拒绝（重复）', type: 'danger' },
+  2: { label: '跳过（重复）', type: 'default' },
+  3: { label: '覆盖旧文档', type: 'warning' },
+  4: { label: '不导入', type: 'danger' },
+}
+
+export const KnowledgeDelimiterPresets = [ // 分隔符预设
+  { label: '换行', value: '\n' },
+  { label: '双换行', value: '\n\n' },
+  { label: '句号', value: '。' },
+  { label: '分号', value: '；' },
+  { label: '英文句点', value: '. ' },
+  { label: '---', value: '---' },
+]
+
+export const KnowledgeRegexPresets = [ // 正则预设（RE2 语法，不含反向引用和前后断言）
+  { label: 'Markdown 标题', value: '(?m)^#{1,6} ' },
+  { label: '第 N 章节条', value: '(?m)^第[一二三四五六七八九十百0-9]+[章节条]' },
+  { label: '数字编号', value: '(?m)^\\d+\\.\\s' },
+]
+
+export const KnowledgeSupportedFileTypes = ['TXT', 'MARKDOWN', 'MDX', 'PDF', 'HTML', 'XLSX', 'XLS', 'DOC', 'DOCX', 'CSV', 'EML', 'MSG', 'PPTX', 'XML', 'EPUB', 'PPT', 'MD', 'HTM'] // 文档支持的文件类型
+
+export const KnowledgeMaxFileSize = 15 // 文档单文件大小上限（MB）
+
+/** 默认的检索配置（后端缺省值） */
+export function getDefaultSearchConfig() {
+  return {
+    topK: 5,
+    similarityThreshold: 0,
+    neighborChunkCount: 0,
+    recallCandidateCount: 50,
+    fusionStrategy: KnowledgeFusionStrategyEnum.RRF,
+    rrfK: 60,
+    denseWeight: 0.5,
+    rerankCandidateCount: 20,
+  }
+}
+
+/** 默认的解析配置（后端缺省值） */
+export function getDefaultParseConfig() {
+  return {
+    engine: KnowledgeParseEngineEnum.BUILTIN,
+    ocrEnabled: false,
+    tableStructureEnabled: false,
+    imageExtractEnabled: true,
+    imageOcrEnabled: false,
+  }
+}
+
+/** 默认的去重配置（后端缺省值） */
+export function getDefaultDedupConfig() {
+  return {
+    strategy: KnowledgeDedupStrategyEnum.CONTENT,
+    action: KnowledgeDedupActionEnum.REJECT,
+  }
+}

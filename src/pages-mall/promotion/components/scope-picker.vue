@@ -1,4 +1,80 @@
 <!-- 商品范围选择器：优惠券模板「指定商品/指定分类」复用，多选商品 SPU 或商品分类编号回写父组件 -->
+<script lang="ts" setup>
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { getCategoryList } from '@/api/mall/product/category'
+import { getSimpleSpuList } from '@/api/mall/product/spu'
+import { PromotionProductScopeEnum } from '@/utils/constants'
+
+const props = defineProps<{
+  modelValue?: number[] // 已选编号
+  scope: number // 商品范围：PromotionProductScopeEnum.SPU 指定商品、CATEGORY 指定分类
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [values: number[]]
+}>()
+
+const visible = ref(false)
+const keyword = ref('')
+const options = ref<{ id?: number, name?: string }[]>([]) // 全部可选项（商品或分类）
+const tempSelected = ref<number[]>([]) // 弹窗内临时选中
+
+const scopeLabel = computed(() => props.scope === PromotionProductScopeEnum.CATEGORY ? '分类' : '商品')
+const selectedOptions = computed(() => (props.modelValue || []).map(id => ({
+  id,
+  name: options.value.find(item => item.id === id)?.name || String(id),
+}))) // 已选项（用于标签展示）
+const filteredOptions = computed(() => {
+  const word = keyword.value.trim()
+  if (!word) {
+    return options.value
+  }
+  return options.value.filter(item => (item.name || '').includes(word))
+})
+
+/** 加载范围选项（商品或分类） */
+async function loadOptions() {
+  options.value = props.scope === PromotionProductScopeEnum.CATEGORY
+    ? await getCategoryList({})
+    : await getSimpleSpuList()
+}
+
+/** 打开弹窗 */
+async function handleOpen() {
+  if (!options.value.length) {
+    await loadOptions()
+  }
+  tempSelected.value = [...(props.modelValue || [])]
+  visible.value = true
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  emit('update:modelValue', [...tempSelected.value])
+  visible.value = false
+}
+
+/** 移除单个已选项 */
+function handleRemove(id?: number) {
+  emit('update:modelValue', (props.modelValue || []).filter(item => item !== id))
+}
+
+/** 范围切换时重置选项缓存与已选项（商品↔分类编号语义不同，避免旧 ID 当作新范围提交） */
+watch(() => props.scope, () => {
+  options.value = []
+  keyword.value = ''
+  emit('update:modelValue', [])
+})
+
+/** 进入即加载选项：存在回显值时，已选标签需显示具体名称而非编号 */
+onMounted(() => {
+  if (props.modelValue?.length) {
+    loadOptions()
+  }
+})
+</script>
+
 <template>
   <view>
     <!-- 已选项 + 打开按钮 -->
@@ -57,78 +133,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { computed, onMounted, ref, watch } from 'vue'
-import { getProductCategoryList } from '@/api/mall/product/category'
-import { getSimpleProductSpuList } from '@/api/mall/product/spu'
-import { PromotionProductScopeEnum } from '@/utils/constants'
-
-const props = defineProps<{
-  modelValue?: number[] // 已选编号
-  scope: number // 商品范围：PromotionProductScopeEnum.SPU 指定商品、CATEGORY 指定分类
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [values: number[]]
-}>()
-
-const visible = ref(false) // 弹窗显示状态
-const keyword = ref('') // 搜索关键字
-const options = ref<{ id?: number, name?: string }[]>([]) // 全部可选项（商品或分类）
-const tempSelected = ref<number[]>([]) // 弹窗内临时选中
-
-const scopeLabel = computed(() => props.scope === PromotionProductScopeEnum.CATEGORY ? '分类' : '商品') // 范围文案
-const selectedOptions = computed(() => (props.modelValue || []).map(id => ({
-  id,
-  name: options.value.find(item => item.id === id)?.name || String(id),
-}))) // 已选项（用于标签展示）
-const filteredOptions = computed(() => { // 按关键字过滤
-  const word = keyword.value.trim()
-  if (!word) {
-    return options.value
-  }
-  return options.value.filter(item => (item.name || '').includes(word))
-})
-
-/** 加载范围选项（商品或分类） */
-async function loadOptions() {
-  options.value = props.scope === PromotionProductScopeEnum.CATEGORY
-    ? await getProductCategoryList()
-    : await getSimpleProductSpuList()
-}
-
-/** 打开弹窗 */
-async function handleOpen() {
-  if (!options.value.length) {
-    await loadOptions()
-  }
-  tempSelected.value = [...(props.modelValue || [])]
-  visible.value = true
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  emit('update:modelValue', [...tempSelected.value])
-  visible.value = false
-}
-
-/** 移除单个已选项 */
-function handleRemove(id?: number) {
-  emit('update:modelValue', (props.modelValue || []).filter(item => item !== id))
-}
-
-/** 进入即加载选项：存在回显值时，已选标签需显示具体名称而非编号 */
-onMounted(() => {
-  if (props.modelValue?.length) {
-    loadOptions()
-  }
-})
-
-/** 范围切换时重置选项缓存与已选项（商品↔分类编号语义不同，避免旧 ID 当作新范围提交） */
-watch(() => props.scope, () => {
-  options.value = []
-  keyword.value = ''
-  emit('update:modelValue', [])
-})
-</script>

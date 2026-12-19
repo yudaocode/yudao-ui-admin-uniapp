@@ -1,3 +1,63 @@
+<script lang="ts" setup>
+import type { OaTaskRankingRespVO } from '@/api/oa/task'
+import { computed, onMounted, ref } from 'vue'
+
+import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
+import { DICT_TYPE, OA_TASK_STATUS } from '@/utils/constants'
+import { formatRatioAsPercent } from '@/utils/number'
+
+const loadError = ref(false) // 加载失败时显示重试入口
+const loading = ref(false) // 防止重复加载
+
+const statusCountMap = ref<Record<number, number>>({}) // 状态与任务数量
+const rankings = ref<OaTaskRankingRespVO[]>([]) // 任务完成排行
+const taskStatuses = computed(() => // 补齐没有任务的状态
+  Object.values(OA_TASK_STATUS).map(status => ({
+    status,
+    count: statusCountMap.value[status] || 0,
+  })))
+const taskTotal = computed(() => taskStatuses.value.reduce((total, item) => total + item.count, 0)) // 我的任务总数
+const rankingMax = computed(() => Math.max(...rankings.value.map(item => item.completedCount), 0)) // 排行最大值
+
+/** 获得任务状态占比 */
+function getStatusPercentage(count: number) {
+  return Number(formatRatioAsPercent(count, taskTotal.value, 0))
+}
+
+/** 获得完成排行占比 */
+function getRankingPercentage(count: number) {
+  return rankingMax.value === 0 ? 0 : Math.round((count / rankingMax.value) * 100)
+}
+
+/** 查看任务 */
+function handleMore() {
+  uni.navigateTo({
+    url: '/pages-oa/task/my/index',
+  })
+}
+
+/** 加载面板数据，失败不展示为零值或空列表 */
+async function loadData() {
+  if (loading.value) {
+    return
+  }
+  loading.value = true
+  try {
+    const [counts, rows] = await Promise.all([getTaskStatusCount(), getCompletedTaskRanking()])
+    statusCountMap.value = counts
+    rankings.value = rows
+    loadError.value = false
+  } catch {
+    loadError.value = true
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(loadData)
+</script>
+
 <template>
   <!-- 任务完成情况：状态占比 + 完成排行，纯样式条形图 -->
   <view class="rounded-12rpx bg-white p-24rpx">
@@ -57,62 +117,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { TaskRanking } from '@/api/oa/task'
-import { computed, onMounted, ref } from 'vue'
-import { getCompletedTaskRanking, getTaskStatusCount } from '@/api/oa/task'
-import { DICT_TYPE } from '@/utils/constants'
-import { OA_TASK_STATUS } from '../../utils/constants'
-
-const loadError = ref(false) // 加载失败时显示重试入口
-const loading = ref(false) // 防止重复加载
-
-const statusCountMap = ref<Record<number, number>>({}) // 状态与任务数量
-const rankings = ref<TaskRanking[]>([]) // 任务完成排行
-const taskStatuses = computed(() => // 补齐没有任务的状态
-  Object.values(OA_TASK_STATUS).map(status => ({
-    status,
-    count: statusCountMap.value[status] || 0,
-  })))
-const taskTotal = computed(() => taskStatuses.value.reduce((total, item) => total + item.count, 0)) // 我的任务总数
-const rankingMax = computed(() => Math.max(...rankings.value.map(item => item.completedCount), 0)) // 排行最大值
-
-/** 获得任务状态占比 */
-function getStatusPercentage(count: number) {
-  return taskTotal.value === 0 ? 0 : Math.round((count / taskTotal.value) * 100)
-}
-
-/** 获得完成排行占比 */
-function getRankingPercentage(count: number) {
-  return rankingMax.value === 0 ? 0 : Math.round((count / rankingMax.value) * 100)
-}
-
-/** 查看任务 */
-function handleMore() {
-  uni.navigateTo({
-    url: '/pages-oa/task/my/index',
-  })
-}
-
-/** 加载面板数据，失败不展示为零值或空列表 */
-async function loadData() {
-  if (loading.value) {
-    return
-  }
-  loading.value = true
-  try {
-    const [counts, rows] = await Promise.all([getTaskStatusCount(), getCompletedTaskRanking()])
-    statusCountMap.value = counts
-    rankings.value = rows
-    loadError.value = false
-  } catch {
-    loadError.value = true
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(loadData)
-</script>

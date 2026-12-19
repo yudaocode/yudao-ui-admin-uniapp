@@ -1,122 +1,17 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="明细账"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="hasAccessByCodes(['fms:ledger:detail:query'])">
-      <!-- 账套切换 -->
-      <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="handleAccountSetChange" />
-      </view>
-      <template v-if="fmsStore.accountSet">
-        <!-- 搜索组件 -->
-        <view class="px-24rpx">
-          <SearchForm
-            v-if="searchReady"
-            show-subject
-            :subject-options="subjectOptions"
-            :initial-subject-id="initials.subjectId"
-            :initial-start-month="initials.startMonth"
-            :initial-end-month="initials.endMonth"
-            search-placeholder="搜索明细账"
-            @search="handleQuery"
-            @reset="handleQuery"
-          />
-        </view>
-
-        <!-- 明细账列表 -->
-        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-          <view class="p-24rpx">
-            <!-- 加载状态 -->
-            <view
-              v-if="!subjectsLoadFailed && (loading || !searchReady)"
-              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
-            >
-              <wd-loading size="32rpx" />
-              <view class="mt-12rpx">
-                正在加载账簿数据
-              </view>
-            </view>
-
-            <!-- 候选科目加载失败 -->
-            <view
-              v-else-if="subjectsLoadFailed"
-              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
-            >
-              <view>候选科目加载失败</view>
-              <wd-button class="mt-16rpx" size="small" type="primary" plain @click="handleRetrySubjects">
-                重新加载
-              </wd-button>
-            </view>
-
-            <view v-else-if="list.length" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-              <!-- 科目标题 -->
-              <view class="border-0 border-b border-[#eee] border-b-solid px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-                {{ list[0].subjectCode }} {{ list[0].subjectName }}
-              </view>
-              <view v-for="(row, index) in list" :key="index">
-                <!-- 凭证分录行 -->
-                <view v-if="row.rowType === FmsLedgerRowType.VOUCHER" class="border-0 border-b border-[#f5f5f5] border-b-solid px-24rpx py-20rpx">
-                  <view class="mb-8rpx flex items-center justify-between gap-16rpx">
-                    <text class="text-26rpx text-[#999]">{{ row.accountDate || '-' }}</text>
-                    <text
-                      v-if="row.voucherId && hasAccessByCodes(['fms:voucher:query'])"
-                      class="text-26rpx text-[#1677ff]"
-                      @click="openVoucher(row)"
-                    >
-                      {{ row.voucherNumber }}
-                    </text>
-                    <text v-else class="text-26rpx text-[#999]">{{ row.voucherNumber || '' }}</text>
-                  </view>
-                  <view class="mb-8rpx text-28rpx text-[#333]">
-                    {{ row.digest || '-' }}
-                  </view>
-                  <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
-                    <text>借方 {{ formatFmsMoney(row.debitAmount) }}</text>
-                    <text>贷方 {{ formatFmsMoney(row.creditAmount) }}</text>
-                    <text>余额 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
-                  </view>
-                </view>
-                <!-- 汇总行（期初、本期合计、本年累计、期末余额） -->
-                <view
-                  v-else
-                  class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx border-0 border-b border-[#f5f5f5] border-b-solid bg-[#fafafa] px-24rpx py-16rpx text-26rpx text-[#333] font-semibold"
-                >
-                  <text class="min-w-140rpx">{{ row.digest }}</text>
-                  <text>借 {{ formatFmsMoney(row.debitAmount) }}</text>
-                  <text>贷 {{ formatFmsMoney(row.creditAmount) }}</text>
-                  <text>余 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
-                </view>
-              </view>
-            </view>
-
-            <!-- 空状态 -->
-            <view v-else class="rounded-12rpx bg-white py-96rpx shadow-sm">
-              <wd-empty icon="content" :tip="subjects.length ? '暂无明细账数据' : '当前期间暂无有发生额的科目'" />
-            </view>
-          </view>
-          <view class="h-40rpx" />
-        </scroll-view>
-      </template>
-    </template>
-  </view>
-</template>
-
+<!-- 明细账查询页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type { FmsLedgerDetailRespVO } from '@/api/fms/ledger'
 
-import type { LedgerDetail, LedgerDetailSubject } from '@/api/fms/ledger'
-import { FmsLedgerRowType, getLedgerDetailList, getLedgerDetailSubjectList } from '@/api/fms/ledger'
+import { getLedgerDetailList, getLedgerDetailSubjectList } from '@/api/fms/ledger'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { buildFmsSubjectOptions, formatFmsMoney, formatFmsSubjectBalance } from '@/pages-fms/utils/format'
+import { buildFmsSubjectOptions, formatFmsEntryAmount, formatFmsSubjectBalance } from '@/pages-fms/utils'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
+import { FMS_LEDGER_ROW_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   subjectId?: number // 下钻传入的科目编号
@@ -133,19 +28,19 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerDetail[]>([]) // 明细账行列表
-const subjects = ref<LedgerDetailSubject[]>([]) // 期间有发生额的候选科目（含父级节点）
+const loading = ref(false)
+const list = ref<FmsLedgerDetailRespVO[]>([])
+const subjects = ref<FmsSubjectRespVO[]>([]) // 期间有发生额的候选科目（含父级节点）
 const subjectsLoadFailed = ref(false) // 候选科目是否加载失败，失败时展示重试入口而非空态
 const searchReady = ref(false) // 搜索组件是否就绪，候选科目加载完成后渲染
 const initials = reactive<{ subjectId?: number, startMonth?: string, endMonth?: string }>({}) // 搜索组件初始值
-const queryParams = reactive({ // 查询参数
+const queryParams = reactive({
   startMonth: '',
   endMonth: '',
   subjectId: undefined as number | undefined,
 })
 
-const subjectOptions = computed(() => buildFmsSubjectOptions(subjects.value)) // 候选科目选项
+const subjectOptions = computed(() => buildFmsSubjectOptions(subjects.value))
 
 /** 返回上一页 */
 function handleBack() {
@@ -260,7 +155,7 @@ function handleAccountSetChange() {
 }
 
 /** 打开凭证详情 */
-function openVoucher(row: LedgerDetail) {
+function openVoucher(row: FmsLedgerDetailRespVO) {
   uni.navigateTo({ url: `/pages-fms/voucher/detail/index?id=${row.voucherId}` })
 }
 
@@ -270,3 +165,111 @@ onMounted(async () => {
   initialize()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="明细账"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="hasAccessByCodes(['fms:ledger:detail:query'])">
+      <!-- 账套切换 -->
+      <view class="p-24rpx pb-0">
+        <AccountSetSwitch @change="handleAccountSetChange" />
+      </view>
+      <template v-if="fmsStore.accountSet">
+        <!-- 搜索 -->
+        <view class="px-24rpx">
+          <SearchForm
+            v-if="searchReady"
+            show-subject
+            :subject-options="subjectOptions"
+            :initial-subject-id="initials.subjectId"
+            :initial-start-month="initials.startMonth"
+            :initial-end-month="initials.endMonth"
+            search-placeholder="搜索明细账"
+            @search="handleQuery"
+            @reset="handleQuery"
+          />
+        </view>
+
+        <!-- 明细账列表 -->
+        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+          <view class="p-24rpx">
+            <!-- 加载状态 -->
+            <view
+              v-if="!subjectsLoadFailed && (loading || !searchReady)"
+              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
+            >
+              <wd-loading size="32rpx" />
+              <view class="mt-12rpx">
+                正在加载账簿数据
+              </view>
+            </view>
+
+            <!-- 候选科目加载失败 -->
+            <view
+              v-else-if="subjectsLoadFailed"
+              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
+            >
+              <view>候选科目加载失败</view>
+              <wd-button class="mt-16rpx" size="small" type="primary" plain @click="handleRetrySubjects">
+                重新加载
+              </wd-button>
+            </view>
+
+            <view v-else-if="list.length" class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+              <!-- 科目标题 -->
+              <view class="border-0 border-b border-[#eee] border-b-solid px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+                {{ list[0].subjectCode }} {{ list[0].subjectName }}
+              </view>
+              <view v-for="(row, index) in list" :key="index">
+                <!-- 凭证分录行 -->
+                <view v-if="row.rowType === FMS_LEDGER_ROW_TYPE.VOUCHER" class="border-0 border-b border-[#f5f5f5] border-b-solid px-24rpx py-20rpx">
+                  <view class="mb-8rpx flex items-center justify-between gap-16rpx">
+                    <text class="text-26rpx text-[#999]">{{ row.accountDate }}</text>
+                    <text
+                      v-if="row.voucherId && hasAccessByCodes(['fms:voucher:query'])"
+                      class="text-26rpx text-[#1677ff]"
+                      @click="openVoucher(row)"
+                    >
+                      {{ row.voucherNumber }}
+                    </text>
+                    <text v-else class="text-26rpx text-[#999]">{{ row.voucherNumber || '' }}</text>
+                  </view>
+                  <view class="mb-8rpx text-28rpx text-[#333]">
+                    {{ row.digest }}
+                  </view>
+                  <view class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx text-26rpx text-[#666]">
+                    <text>借方 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                    <text>贷方 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
+                    <text>余额 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
+                  </view>
+                </view>
+                <!-- 汇总行（期初、本期合计、本年累计、期末余额） -->
+                <view
+                  v-else
+                  class="flex flex-wrap items-center gap-x-24rpx gap-y-4rpx border-0 border-b border-[#f5f5f5] border-b-solid bg-[#fafafa] px-24rpx py-16rpx text-26rpx text-[#333] font-semibold"
+                >
+                  <text class="min-w-140rpx">{{ row.digest }}</text>
+                  <text>借 {{ formatFmsEntryAmount(row.debitAmount) }}</text>
+                  <text>贷 {{ formatFmsEntryAmount(row.creditAmount) }}</text>
+                  <text>余 {{ formatFmsSubjectBalance(row.balance, row.balanceDirection) }}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 空状态 -->
+            <view v-else class="rounded-12rpx bg-white py-96rpx shadow-sm">
+              <wd-empty icon="content" :tip="subjects.length ? '暂无明细账数据' : '当前期间暂无有发生额的科目'" />
+            </view>
+          </view>
+          <view class="h-40rpx" />
+        </scroll-view>
+      </template>
+    </template>
+  </view>
+</template>

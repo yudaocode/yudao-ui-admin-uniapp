@@ -1,6 +1,110 @@
+<!-- 凭证模板列表页 -->
+<script lang="ts" setup>
+import type { FmsVoucherTemplateRespVO } from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+
+import { onUnload } from '@dcloudio/uni-app'
+
+import { getVoucherTemplateList } from '@/api/fms/config/voucher-template'
+import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+
+import CategoryManage from './modules/category-manage.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const loading = ref(false)
+const templates = ref<FmsVoucherTemplateRespVO[]>([])
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([])
+const currentCategory = ref<FmsVoucherTemplateCategoryRespVO>()
+const categoryManageRef = ref<InstanceType<typeof CategoryManage>>()
+
+const currentTemplates = computed(() =>
+  templates.value.filter(item => item.categoryId === currentCategory.value?.id),
+)
+
+const canManageCategory = computed(() =>
+  fmsStore.isAccountSetWritable
+  && hasAccessByCodes([
+    'fms:config:voucher-template-category:create',
+    'fms:config:voucher-template-category:update',
+    'fms:config:voucher-template-category:delete',
+  ]),
+) // 账套可写且有分类维护权限时才允许管理分类
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 刷新凭证模板和分类列表（账套级全量列表，不分页） */
+async function handleRefresh() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    templates.value = []
+    categories.value = []
+    currentCategory.value = undefined
+    return
+  }
+  loading.value = true
+  try {
+    ;[templates.value, categories.value] = await Promise.all([
+      getVoucherTemplateList(accountSetId),
+      getSimpleVoucherTemplateCategoryList(accountSetId),
+    ])
+    currentCategory.value
+      = categories.value.find(item => item.id === currentCategory.value?.id) || categories.value[0]
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 统计分类下的模板数 */
+function getCategoryTemplateCount(categoryId?: number) {
+  return templates.value.filter(item => item.categoryId === categoryId).length
+}
+
+/** 切换凭证模板分类 */
+function handleCategoryChange(item: FmsVoucherTemplateCategoryRespVO) {
+  currentCategory.value = item
+}
+
+/** 打开分类管理弹窗 */
+function openCategoryManage() {
+  categoryManageRef.value?.open()
+}
+
+/** 查看凭证模板详情 */
+function handleDetail(item: FmsVoucherTemplateRespVO) {
+  uni.navigateTo({ url: `/pages-fms/config/voucher-template/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await handleRefresh()
+  uni.$on('fms:config:voucher-template:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('fms:config:voucher-template:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="凭证模板"
       left-arrow placeholder safe-area-inset-top fixed
@@ -9,7 +113,7 @@
 
     <!-- 账套切换 -->
     <view class="p-24rpx pb-0">
-      <AccountSetSwitch @change="getList" />
+      <AccountSetSwitch @change="handleRefresh" />
     </view>
     <template v-if="fmsStore.accountSet">
       <!-- 模板分类 -->
@@ -52,7 +156,7 @@
             </wd-tag>
           </view>
           <view class="mt-12rpx text-24rpx text-[#999]">
-            模板分类：{{ item.categoryName || '-' }}
+            模板分类：{{ item.categoryName }}
           </view>
         </view>
 
@@ -64,124 +168,9 @@
           />
         </view>
       </view>
-
-      <!-- 新增按钮 -->
-      <wd-fab
-        v-if="canCreate"
-        position="right-bottom"
-        type="primary"
-        :expandable="false"
-        @click="handleAdd"
-      />
     </template>
 
     <!-- 分类管理弹窗 -->
-    <CategoryManage ref="categoryManageRef" :account-set-id="fmsStore.accountSet?.id" @change="getList" />
+    <CategoryManage ref="categoryManageRef" :account-set-id="fmsStore.accountSet?.id" @change="handleRefresh" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { VoucherTemplate } from '@/api/fms/config/voucher-template'
-import type { VoucherTemplateCategory } from '@/api/fms/config/voucher-template-category'
-import { onUnload } from '@dcloudio/uni-app'
-import { getVoucherTemplateList } from '@/api/fms/config/voucher-template'
-import { getVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { navigateBackPlus } from '@/utils'
-import CategoryManage from './components/category-manage.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const loading = ref(false) // 列表加载状态
-const templates = ref<VoucherTemplate[]>([]) // 凭证模板列表
-const categories = ref<VoucherTemplateCategory[]>([]) // 凭证模板分类列表
-const currentCategory = ref<VoucherTemplateCategory>() // 当前凭证模板分类
-const categoryManageRef = ref<InstanceType<typeof CategoryManage>>() // 分类管理弹窗
-
-const currentTemplates = computed(() =>
-  templates.value.filter(item => item.categoryId === currentCategory.value?.id),
-) // 当前分类的凭证模板列表
-
-const canManageCategory = computed(() => // 账套可写且有分类维护权限时才允许管理分类
-  fmsStore.isAccountSetWritable
-  && hasAccessByCodes([
-    'fms:config:voucher-template-category:create',
-    'fms:config:voucher-template-category:update',
-    'fms:config:voucher-template-category:delete',
-  ]),
-)
-const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template:create'])) // 当前账套可写且有新增权限时才允许新增模板
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询凭证模板和分类列表（账套级全量列表，不分页） */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    templates.value = []
-    categories.value = []
-    currentCategory.value = undefined
-    return
-  }
-  loading.value = true
-  try {
-    ;[templates.value, categories.value] = await Promise.all([
-      getVoucherTemplateList(accountSetId),
-      getVoucherTemplateCategoryList(accountSetId),
-    ])
-    currentCategory.value
-      = categories.value.find(item => item.id === currentCategory.value?.id) || categories.value[0]
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 统计分类下的模板数 */
-function getCategoryTemplateCount(categoryId?: number) {
-  return templates.value.filter(item => item.categoryId === categoryId).length
-}
-
-/** 切换凭证模板分类 */
-function handleCategoryChange(item: VoucherTemplateCategory) {
-  currentCategory.value = item
-}
-
-/** 打开分类管理弹窗 */
-function openCategoryManage() {
-  categoryManageRef.value?.open()
-}
-
-/** 新增凭证模板 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-fms/config/voucher-template/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: VoucherTemplate) {
-  uni.navigateTo({ url: `/pages-fms/config/voucher-template/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await getList()
-  uni.$on('fms:config:voucher-template:reload', getList)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('fms:config:voucher-template:reload', getList)
-})
-</script>

@@ -1,6 +1,73 @@
+<!-- 社保方案列表页 -->
+<script lang="ts" setup>
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatYuan } from '@/utils/number'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<HrmInsuranceSchemeRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmInsuranceSchemeRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList() {
+  try {
+    const data = await getInsuranceSchemeList()
+    pagingRef.value?.completeByTotal(data, data.length)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增社保方案 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-hrm/insurance/scheme/form/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmInsuranceSchemeRespVO) {
+  uni.navigateTo({
+    url: `/pages-hrm/insurance/scheme/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:insurance:scheme:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:insurance:scheme:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="社保方案管理"
       left-arrow placeholder safe-area-inset-top fixed
@@ -31,17 +98,17 @@
             {{ item.name }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">参保城市：</text>{{ item.areaName || '-' }}
+            <text class="mr-8rpx text-[#999]">参保城市：</text>{{ item.areaName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">个人社保：</text>{{ formatHrmMoney(item.personalInsuranceAmount) }}
+            <text class="mr-8rpx text-[#999]">个人社保：</text>{{ formatYuan(item.personalInsuranceAmount) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            <text class="mr-8rpx text-[#999]">公司社保：</text>{{ formatHrmMoney(item.corporateInsuranceAmount) }}
+            <text class="mr-8rpx text-[#999]">公司社保：</text>{{ formatYuan(item.corporateInsuranceAmount) }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">个人公积金：</text>{{ formatHrmMoney(item.personalProvidentFundAmount) }}
+            <text class="mr-8rpx text-[#999]">个人公积金：</text>{{ formatYuan(item.personalProvidentFundAmount) }}
             <text class="mx-8rpx text-[#ddd]">|</text>
-            <text class="mr-8rpx text-[#999]">公司公积金：</text>{{ formatHrmMoney(item.corporateProvidentFundAmount) }}
+            <text class="mr-8rpx text-[#999]">公司公积金：</text>{{ formatYuan(item.corporateProvidentFundAmount) }}
           </view>
           <view class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">使用人数：</text>{{ item.useCount ?? 0 }}
@@ -58,72 +125,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
-import { useAccess } from '@/hooks/useAccess'
-import { formatHrmMoney } from '@/pages-hrm/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<InsuranceScheme[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询社保方案列表 */
-async function queryList() {
-  try {
-    const data = await getInsuranceSchemeList()
-    pagingRef.value?.completeByTotal(data, data.length)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增社保方案 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-hrm/insurance/scheme/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: InsuranceScheme) {
-  uni.navigateTo({
-    url: `/pages-hrm/insurance/scheme/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:insurance:scheme:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:insurance:scheme:reload', reload)
-})
-</script>

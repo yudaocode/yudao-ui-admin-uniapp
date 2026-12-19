@@ -1,6 +1,137 @@
+<!-- 笔记列表页 -->
+<script lang="ts" setup>
+import type { OaNotePageReqVO, OaNoteRespVO } from '@/api/oa/note'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getMyNotePage, getReceivedNotePage } from '@/api/oa/note'
+import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const tabs = [
+  { value: 'mine', title: '我的笔记' },
+  { value: 'received', title: '共享与我' },
+] // 场景页签
+const tabIndex = ref(0) // 当前页签下标
+const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我
+const list = ref<OaNoteRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaNoteRespVO>>()
+const queryParams = ref<OaNotePageReqVO>({})
+const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
+const categoryId = ref<number | undefined>() // 当前选中的目录编号
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      categoryId: scene.value === 'mine' ? categoryId.value : undefined,
+      pageNo,
+      pageSize,
+    }
+    const data = scene.value === 'received'
+      ? await getReceivedNotePage(params)
+      : await getMyNotePage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 页签切换：共享与我场景没有目录和收藏概念，切换时清空对应筛选 */
+function handleTabChange({ index }: { index: number }) {
+  scene.value = tabs[index]!.value
+  if (scene.value === 'received') {
+    categoryId.value = undefined
+    delete queryParams.value.favorite
+  }
+  reload()
+}
+
+/** 目录切换 */
+function handleCategoryChange(id?: number) {
+  categoryId.value = id
+  reload()
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: OaNotePageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 加载目录选项 */
+async function loadCategories() {
+  categoryList.value = await getSimpleNoteCategoryList()
+}
+
+/** 新增笔记 */
+function handleForm() {
+  uni.navigateTo({
+    url: `/pages-oa/note/form/index${categoryId.value ? `?categoryId=${categoryId.value}` : ''}`,
+  })
+}
+
+/** 管理目录 */
+function handleCategoryManage() {
+  uni.navigateTo({
+    url: '/pages-oa/note/category/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: OaNoteRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/note/detail/index?id=${item.id}&scene=${scene.value}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadCategories()
+  uni.$on('oa:note:reload', reload)
+  uni.$on('oa:note-category:reload', loadCategories)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:note:reload', reload)
+  uni.$off('oa:note-category:reload', loadCategories)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="笔记管理"
       left-arrow placeholder safe-area-inset-top fixed
@@ -43,7 +174,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :show-favorite="scene === 'mine'" @search="handleQuery" @reset="handleReset" />
 
     <!-- 笔记列表 -->
@@ -81,7 +212,7 @@
             <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">{{ scene === 'received' ? '创建人：' : '目录：' }}</text>
               <text class="line-clamp-1">
-                {{ scene === 'received' ? (item.creatorUserName || '-') : (item.categoryName || '未分类') }}
+                {{ scene === 'received' ? item.creatorUserName : (item.categoryName || '未分类') }}
               </text>
             </view>
             <view v-if="scene === 'mine' && item.receiverUserNames?.length" class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -90,7 +221,7 @@
             </view>
             <view class="flex items-center text-28rpx text-[#666]">
               <text class="mr-8rpx text-[#999]">创建时间：</text>
-              <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
         </view>
@@ -103,135 +234,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Note } from '@/api/oa/note'
-import type { NoteCategory } from '@/api/oa/note/category'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getMyNotePage, getReceivedNotePage } from '@/api/oa/note'
-import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const tabs = [ // 场景页签，与 PC 笔记场景一致
-  { value: 'mine', title: '我的笔记' },
-  { value: 'received', title: '共享与我' },
-]
-const tabIndex = ref(0) // 当前页签下标
-const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我
-const list = ref<Note[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const categoryList = ref<NoteCategory[]>([]) // 目录选项
-const categoryId = ref<number | undefined>() // 当前选中的目录编号
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询笔记列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      categoryId: scene.value === 'mine' ? categoryId.value : undefined,
-      pageNo,
-      pageSize,
-    }
-    const data = scene.value === 'received'
-      ? await getReceivedNotePage(params)
-      : await getMyNotePage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 页签切换：共享与我场景没有目录和收藏概念，切换时清空对应筛选 */
-function handleTabChange({ index }: { index: number }) {
-  scene.value = tabs[index]!.value
-  if (scene.value === 'received') {
-    categoryId.value = undefined
-    delete queryParams.value.favorite
-  }
-  reload()
-}
-
-/** 目录切换 */
-function handleCategoryChange(id?: number) {
-  categoryId.value = id
-  reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 加载目录选项 */
-async function loadCategories() {
-  categoryList.value = await getSimpleNoteCategoryList()
-}
-
-/** 新增笔记 */
-function handleAdd() {
-  uni.navigateTo({
-    url: `/pages-oa/note/form/index${categoryId.value ? `?categoryId=${categoryId.value}` : ''}`,
-  })
-}
-
-/** 管理目录 */
-function handleCategoryManage() {
-  uni.navigateTo({
-    url: '/pages-oa/note/category/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: Note) {
-  uni.navigateTo({
-    url: `/pages-oa/note/detail/index?id=${item.id}&scene=${scene.value}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadCategories()
-  uni.$on('oa:note:reload', reload)
-  uni.$on('oa:note-category:reload', loadCategories)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:note:reload', reload)
-  uni.$off('oa:note-category:reload', loadCategories)
-})
-</script>

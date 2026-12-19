@@ -1,129 +1,19 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="数量金额总账"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="hasAccessByCodes(['fms:ledger:general:query'])">
-      <!-- 账套切换 -->
-      <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="handleAccountSetChange" />
-      </view>
-      <template v-if="fmsStore.accountSet">
-        <!-- 搜索组件 -->
-        <view class="px-24rpx">
-          <SearchForm
-            show-subject-range
-            :default-min-level="FMS_SUBJECT_LEVEL_MIN"
-            :default-max-level="FMS_SUBJECT_LEVEL_MAX"
-            search-placeholder="搜索数量金额总账"
-            @search="handleQuery"
-            @reset="handleQuery"
-          />
-        </view>
-
-        <!-- 数量金额总账列表 -->
-        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-          <view class="p-24rpx">
-            <!-- 加载状态 -->
-            <view
-              v-if="loading"
-              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
-            >
-              <wd-loading size="32rpx" />
-              <view class="mt-12rpx">
-                正在加载账簿数据
-              </view>
-            </view>
-
-            <template v-else-if="flatList.length">
-              <view
-                v-for="(item, index) in flatList"
-                :key="index"
-                class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-                :style="{ marginLeft: `${item.depth * 32}rpx` }"
-              >
-                <!-- 科目标题 -->
-                <view class="mb-16rpx truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.node.subjectCode }} {{ item.node.subjectName }}
-                  <text v-if="item.node.quantityUnit" class="text-24rpx text-[#999] font-normal">
-                    （{{ item.node.quantityUnit }}）
-                  </text>
-                </view>
-                <!-- 数量与金额 -->
-                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
-                  <text class="flex-shrink-0 text-[#999]">期初余额</text>
-                  <text class="text-[#333]">
-                    {{ item.node.openingBalanceDirection || '-' }}
-                    数量 {{ formatFmsQuantity(item.node.openingQuantity, item.node.quantityAccounting) }}
-                    单价 {{ formatFmsMoney(item.node.openingUnitPrice) }}
-                    金额 {{ formatFmsMoney(getOpeningAmount(item.node)) }}
-                  </text>
-                </view>
-                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
-                  <text class="flex-shrink-0 text-[#999]">本期借方</text>
-                  <text class="text-[#333]">
-                    数量 {{ formatFmsQuantity(item.node.periodDebitQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.periodDebitAmount) }}
-                  </text>
-                </view>
-                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
-                  <text class="flex-shrink-0 text-[#999]">本期贷方</text>
-                  <text class="text-[#333]">
-                    数量 {{ formatFmsQuantity(item.node.periodCreditQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.periodCreditAmount) }}
-                  </text>
-                </view>
-                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
-                  <text class="flex-shrink-0 text-[#999]">累计借方</text>
-                  <text class="text-[#333]">
-                    数量 {{ formatFmsQuantity(item.node.yearDebitQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.yearDebitAmount) }}
-                  </text>
-                </view>
-                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
-                  <text class="flex-shrink-0 text-[#999]">累计贷方</text>
-                  <text class="text-[#333]">
-                    数量 {{ formatFmsQuantity(item.node.yearCreditQuantity, item.node.quantityAccounting) }}
-                    金额 {{ formatFmsMoney(item.node.yearCreditAmount) }}
-                  </text>
-                </view>
-                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
-                  <text class="flex-shrink-0 text-[#999]">期末余额</text>
-                  <text class="text-[#333]">
-                    {{ item.node.endingBalanceDirection || '-' }}
-                    数量 {{ formatFmsQuantity(item.node.endingQuantity, item.node.quantityAccounting) }}
-                    单价 {{ formatFmsMoney(item.node.endingUnitPrice) }}
-                    金额 {{ formatFmsMoney(getEndingAmount(item.node)) }}
-                  </text>
-                </view>
-              </view>
-            </template>
-
-            <!-- 空状态 -->
-            <view v-else class="rounded-12rpx bg-white py-96rpx shadow-sm">
-              <wd-empty icon="content" tip="暂无数量金额总账数据" />
-            </view>
-          </view>
-          <view class="h-40rpx" />
-        </scroll-view>
-      </template>
-    </template>
-  </view>
-</template>
-
+<!-- 数量金额总账查询页 -->
 <script lang="ts" setup>
-import type { LedgerQuantityGeneral } from '@/api/fms/ledger'
+import type { FmsLedgerQuantityGeneralRespVO } from '@/api/fms/ledger'
+
 import { getLedgerQuantityGeneralList } from '@/api/fms/ledger'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
 import SearchForm from '@/pages-fms/ledger/components/search-form.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/pages-fms/utils/constants'
-import { formatFmsMoney, formatFmsQuantity } from '@/pages-fms/utils/format'
+import {
+  formatFmsAmount,
+  formatFmsEntryAmount,
+  formatFmsQuantity,
+  formatFmsUnitPrice,
+} from '@/pages-fms/utils'
+import { FMS_SUBJECT_LEVEL_MAX, FMS_SUBJECT_LEVEL_MIN } from '@/utils/constants'
+import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -135,9 +25,9 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const fmsStore = useFmsStore()
-const loading = ref(false) // 账簿加载状态
-const list = ref<LedgerQuantityGeneral[]>([]) // 数量金额总账树
-const queryParams = reactive({ // 查询参数
+const loading = ref(false)
+const list = ref<FmsLedgerQuantityGeneralRespVO[]>([])
+const queryParams = reactive({
   startMonth: '',
   endMonth: '',
   startSubjectId: undefined as number | undefined,
@@ -146,9 +36,9 @@ const queryParams = reactive({ // 查询参数
   maxLevel: undefined as number | undefined,
 })
 
-const flatList = computed(() => { // 平铺展示的科目列表（对齐 PC 全量展开，按层级缩进）
-  const result: { node: LedgerQuantityGeneral, depth: number }[] = []
-  const walk = (nodes: LedgerQuantityGeneral[], depth: number) => {
+const flatList = computed(() => {
+  const result: { node: FmsLedgerQuantityGeneralRespVO, depth: number }[] = []
+  const walk = (nodes: FmsLedgerQuantityGeneralRespVO[], depth: number) => {
     for (const node of nodes) {
       result.push({ node, depth })
       if (node.children?.length) {
@@ -158,7 +48,7 @@ const flatList = computed(() => { // 平铺展示的科目列表（对齐 PC 全
   }
   walk(list.value, 0)
   return result
-})
+}) // 平铺展示的科目列表（全量展开，按层级缩进）
 
 /** 返回上一页 */
 function handleBack() {
@@ -166,12 +56,12 @@ function handleBack() {
 }
 
 /** 获得期初余额金额 */
-function getOpeningAmount(node: LedgerQuantityGeneral) {
+function getOpeningAmount(node: FmsLedgerQuantityGeneralRespVO) {
   return node.openingDebitAmount || node.openingCreditAmount
 }
 
 /** 获得期末余额金额 */
-function getEndingAmount(node: LedgerQuantityGeneral) {
+function getEndingAmount(node: FmsLedgerQuantityGeneralRespVO) {
   return node.endingDebitAmount || node.endingCreditAmount
 }
 
@@ -219,3 +109,120 @@ onMounted(async () => {
   await fmsStore.loadAccountSetList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="数量金额总账"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="hasAccessByCodes(['fms:ledger:general:query'])">
+      <!-- 账套切换 -->
+      <view class="p-24rpx pb-0">
+        <AccountSetSwitch @change="handleAccountSetChange" />
+      </view>
+      <template v-if="fmsStore.accountSet">
+        <!-- 搜索 -->
+        <view class="px-24rpx">
+          <SearchForm
+            show-subject-range
+            :default-min-level="FMS_SUBJECT_LEVEL_MIN"
+            :default-max-level="FMS_SUBJECT_LEVEL_MAX"
+            search-placeholder="搜索数量金额总账"
+            @search="handleQuery"
+            @reset="handleQuery"
+          />
+        </view>
+
+        <!-- 数量金额总账列表 -->
+        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+          <view class="p-24rpx">
+            <!-- 加载状态 -->
+            <view
+              v-if="loading"
+              class="rounded-12rpx bg-white py-64rpx text-center text-26rpx text-[#999] shadow-sm"
+            >
+              <wd-loading size="32rpx" />
+              <view class="mt-12rpx">
+                正在加载账簿数据
+              </view>
+            </view>
+
+            <template v-else-if="flatList.length">
+              <view
+                v-for="(item, index) in flatList"
+                :key="index"
+                class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+                :style="{ marginLeft: `${item.depth * 32}rpx` }"
+              >
+                <!-- 科目标题 -->
+                <view class="mb-16rpx truncate text-30rpx text-[#333] font-semibold">
+                  {{ item.node.subjectCode }} {{ item.node.subjectName }}
+                  <text v-if="item.node.quantityUnit" class="text-24rpx text-[#999] font-normal">
+                    （{{ item.node.quantityUnit }}）
+                  </text>
+                </view>
+                <!-- 数量与金额 -->
+                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
+                  <text class="flex-shrink-0 text-[#999]">期初余额</text>
+                  <text class="text-[#333]">
+                    {{ item.node.openingBalanceDirection }}
+                    数量 {{ formatFmsQuantity(item.node.openingQuantity, item.node.quantityAccounting) }}
+                    单价 {{ formatFmsUnitPrice(item.node.openingUnitPrice) }}
+                    金额 {{ formatFmsAmount(getOpeningAmount(item.node)) }}
+                  </text>
+                </view>
+                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
+                  <text class="flex-shrink-0 text-[#999]">本期借方</text>
+                  <text class="text-[#333]">
+                    数量 {{ formatFmsQuantity(item.node.periodDebitQuantity, item.node.quantityAccounting) }}
+                    金额 {{ formatFmsEntryAmount(item.node.periodDebitAmount) }}
+                  </text>
+                </view>
+                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
+                  <text class="flex-shrink-0 text-[#999]">本期贷方</text>
+                  <text class="text-[#333]">
+                    数量 {{ formatFmsQuantity(item.node.periodCreditQuantity, item.node.quantityAccounting) }}
+                    金额 {{ formatFmsEntryAmount(item.node.periodCreditAmount) }}
+                  </text>
+                </view>
+                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
+                  <text class="flex-shrink-0 text-[#999]">累计借方</text>
+                  <text class="text-[#333]">
+                    数量 {{ formatFmsQuantity(item.node.yearDebitQuantity, item.node.quantityAccounting) }}
+                    金额 {{ formatFmsEntryAmount(item.node.yearDebitAmount) }}
+                  </text>
+                </view>
+                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
+                  <text class="flex-shrink-0 text-[#999]">累计贷方</text>
+                  <text class="text-[#333]">
+                    数量 {{ formatFmsQuantity(item.node.yearCreditQuantity, item.node.quantityAccounting) }}
+                    金额 {{ formatFmsEntryAmount(item.node.yearCreditAmount) }}
+                  </text>
+                </view>
+                <view class="flex items-center justify-between gap-12rpx py-6rpx text-26rpx">
+                  <text class="flex-shrink-0 text-[#999]">期末余额</text>
+                  <text class="text-[#333]">
+                    {{ item.node.endingBalanceDirection }}
+                    数量 {{ formatFmsQuantity(item.node.endingQuantity, item.node.quantityAccounting) }}
+                    单价 {{ formatFmsUnitPrice(item.node.endingUnitPrice) }}
+                    金额 {{ formatFmsAmount(getEndingAmount(item.node)) }}
+                  </text>
+                </view>
+              </view>
+            </template>
+
+            <!-- 空状态 -->
+            <view v-else class="rounded-12rpx bg-white py-96rpx shadow-sm">
+              <wd-empty icon="content" tip="暂无数量金额总账数据" />
+            </view>
+          </view>
+          <view class="h-40rpx" />
+        </scroll-view>
+      </template>
+    </template>
+  </view>
+</template>

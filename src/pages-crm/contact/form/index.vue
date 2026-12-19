@@ -1,8 +1,156 @@
+<!-- 联系人新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CrmContactSaveReqVO } from '@/api/crm/contact'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createContact, getContact, updateContact } from '@/api/crm/contact'
+import { getAreaTree } from '@/api/system/area'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useUserStore } from '@/store/user'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+import ContactFormPicker from '@/pages-crm/contact/components/contact-form-picker.vue'
+import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-picker.vue'
+
+const props = defineProps<{ id?: number | any, customerId?: number | any, ownerUserId?: number | any, parentId?: number | any, businessId?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const userStore = useUserStore()
+const title = computed(() => `${props.id ? '编辑' : '新增'}联系人`)
+const formLoading = ref(false)
+const customerLocked = computed(() => !props.id && !!props.customerId) // 带客户编号新增时，锁定客户选择
+const formData = ref<CrmContactSaveReqVO>({
+  id: undefined,
+  name: '',
+  customerId: undefined,
+  ownerUserId: undefined,
+  mobile: '',
+  telephone: '',
+  email: '',
+  wechat: '',
+  qq: undefined,
+  post: '',
+  master: false,
+  sex: undefined,
+  parentId: undefined,
+  areaId: undefined,
+  detailAddress: '',
+  contactNextTime: undefined,
+  remark: '',
+  businessId: undefined,
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const areaTree = ref<any[]>([])
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '联系人姓名不能为空' }],
+  customerId: [{ required: true, message: '客户名称不能为空' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空' }],
+  mobile: [{ type: 'mobile', message: '请输入正确的手机' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-crm/contact/index')
+}
+
+/** 客户变更后清空直属上级 */
+function handleCustomerChange() {
+  formData.value.parentId = undefined
+}
+
+/** 加载联系人详情 */
+async function getDetail() {
+  if (props.id == null) {
+    // 新增时默认负责人为当前登录用户
+    const userId = userStore.userInfo?.userId
+    if (userId && userId !== -1) {
+      formData.value.ownerUserId = userId
+    }
+    // 路由参数预填（客户、负责人、直属上级）
+    if (props.customerId) {
+      formData.value.customerId = parseId(props.customerId)
+    }
+    if (props.ownerUserId) {
+      formData.value.ownerUserId = parseId(props.ownerUserId)
+    }
+    if (props.parentId) {
+      formData.value.parentId = parseId(props.parentId)
+    }
+    if (props.businessId) {
+      formData.value.businessId = parseId(props.businessId)
+    }
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getContact(id) as typeof formData.value
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 直属上级候选排除自身（编辑态不能把自己设为上级） */
+function parentFilter(raw: Record<string, any>) {
+  return parseId(raw.id) !== parseId(formData.value.id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateContact(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createContact(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('crm:contact:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  areaTree.value = await getAreaTree()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -44,7 +192,7 @@
             <wd-input v-model="formData.detailAddress" placeholder="请输入详细地址" clearable />
           </wd-form-item>
           <wd-form-item title="下次联系时间" title-width="200rpx" prop="contactNextTime" is-link placeholder="请选择下次联系时间" :value="formatDateTime(formData.contactNextTime)" @click="pickerVisible.contactNextTime = true" />
-          <wd-datetime-picker v-model="formData.contactNextTime" v-model:visible="pickerVisible.contactNextTime" title="请选择下次联系时间" type="datetime" />
+          <wd-datetime-picker v-model:visible="pickerVisible.contactNextTime" :model-value="formData.contactNextTime ?? ''" title="请选择下次联系时间" type="datetime" @update:model-value="formData.contactNextTime = $event === '' ? undefined : $event" />
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
           </wd-form-item>
@@ -60,135 +208,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Contact } from '@/api/crm/contact'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createContact, getContact, updateContact } from '@/api/crm/contact'
-import { getAreaTree } from '@/api/system/area'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useUserStore } from '@/store/user'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import ContactFormPicker from '@/pages-crm/contact/components/contact-form-picker.vue'
-import CustomerFormPicker from '@/pages-crm/customer/components/customer-form-picker.vue'
-
-const props = defineProps<{ id?: number | any, customerId?: number | any, ownerUserId?: number | any, parentId?: number | any, businessId?: number | any }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const userStore = useUserStore()
-const getTitle = computed(() => props.id ? '编辑联系人' : '新增联系人')
-const formLoading = ref(false) // 表单提交状态
-const customerLocked = computed(() => !props.id && !!props.customerId) // 预填客户不可改
-const formData = ref<Contact>({
-  id: undefined,
-  name: '',
-  customerId: undefined,
-  ownerUserId: undefined,
-  mobile: '',
-  telephone: '',
-  email: '',
-  wechat: '',
-  qq: '',
-  post: '',
-  master: false,
-  sex: undefined,
-  parentId: undefined,
-  areaId: undefined,
-  detailAddress: '',
-  contactNextTime: undefined,
-  remark: '',
-  businessId: undefined,
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const areaTree = ref<any[]>([]) // 地区树数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '联系人姓名不能为空' }],
-  customerId: [{ required: true, message: '客户名称不能为空' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空' }],
-  mobile: [{ type: 'mobile', message: '请输入正确的手机' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-crm/contact/index')
-}
-
-/** 客户变更后清空直属上级 */
-function handleCustomerChange() {
-  formData.value.parentId = undefined
-}
-
-/** 加载联系人详情 */
-async function getDetail() {
-  if (!props.id) {
-    // 新增时默认负责人为当前登录用户
-    const userId = userStore.userInfo?.userId
-    if (userId && userId !== -1) {
-      formData.value.ownerUserId = userId
-    }
-    // 路由参数预填（客户、负责人、直属上级）
-    if (props.customerId) {
-      formData.value.customerId = parseId(props.customerId)
-    }
-    if (props.ownerUserId) {
-      formData.value.ownerUserId = parseId(props.ownerUserId)
-    }
-    if (props.parentId) {
-      formData.value.parentId = parseId(props.parentId)
-    }
-    if (props.businessId) {
-      formData.value.businessId = parseId(props.businessId)
-    }
-    return
-  }
-  formData.value = await getContact(props.id)
-}
-
-/** 直属上级候选排除自身（编辑态不能把自己设为上级） */
-function parentFilter(raw: Record<string, any>) {
-  return parseId(raw.id) !== parseId(formData.value.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateContact(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createContact(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('crm:contact:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  areaTree.value = await getAreaTree()
-  await getDetail()
-})
-</script>

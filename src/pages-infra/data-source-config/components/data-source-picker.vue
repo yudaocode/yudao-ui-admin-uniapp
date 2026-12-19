@@ -1,19 +1,8 @@
-<template>
-  <!-- 数据源选择器：自加载数据源列表，默认选中第一项 -->
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :prop="prop"
-    :columns="list"
-    label-key="name"
-    value-key="id"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { DataSourceConfig } from '@/api/infra/data-source-config'
+import type { DataSourceConfigRespVO } from '@/api/infra/data-source-config'
+
 import { onMounted, ref } from 'vue'
+
 import { getDataSourceConfigList } from '@/api/infra/data-source-config'
 
 const props = withDefaults(defineProps<{
@@ -30,7 +19,7 @@ const emit = defineEmits<{
   'change': [value: number]
 }>()
 
-const list = ref<DataSourceConfig[]>([]) // 数据源列表
+const list = ref<DataSourceConfigRespVO[]>([])
 
 /** 选中数据源（同步 v-model + 抛 change） */
 function handleConfirm(value: number) {
@@ -46,3 +35,16 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <!-- 数据源选择器：自加载数据源列表，默认选中第一项 -->
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :prop="prop"
+    :columns="list"
+    label-key="name"
+    value-key="id"
+    @confirm="handleConfirm"
+  />
+</template>

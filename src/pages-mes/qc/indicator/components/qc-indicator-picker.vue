@@ -1,3 +1,80 @@
+<script lang="ts" setup>
+import type { MesQcIndicatorPageReqVO, MesQcIndicatorRespVO } from '@/api/mes/qc/indicator'
+
+import { reactive, ref } from 'vue'
+
+import { getIndicatorPage } from '@/api/mes/qc/indicator'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  confirm: [item: MesQcIndicatorRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesQcIndicatorRespVO[]>([])
+const selected = ref<MesQcIndicatorRespVO>()
+const pagingRef = ref<ZPagingRef<MesQcIndicatorRespVO>>()
+const pendingSelectedId = ref<number>() // 待回显编号
+const queryParams = reactive<MesQcIndicatorPageReqVO>({
+  code: undefined,
+  name: undefined,
+})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getIndicatorPage({
+      ...queryParams,
+      pageNo,
+      pageSize,
+    })
+    if (pendingSelectedId.value != null && !selected.value) {
+      selected.value = data.list.find(item => item.id === pendingSelectedId.value)
+    }
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open(currentId?: number) {
+  visible.value = true
+  selected.value = undefined
+  pendingSelectedId.value = currentId
+  reload()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.name = undefined
+  reload()
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -19,7 +96,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="检测项编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="检测项名称" clearable class="mt-12rpx" />
@@ -57,22 +134,21 @@
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.type != null" :type="DICT_TYPE.MES_INDICATOR_TYPE" :value="item.type" />
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>检测工具：{{ item.tool || '-' }}</view>
+              <view>检测工具：{{ item.tool }}</view>
               <view>
                 结果值类型：
-                <dict-tag v-if="item.resultType != null" :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="item.resultType" />
-                <text v-else>-</text>
+                <dict-tag :type="DICT_TYPE.MES_QC_RESULT_TYPE" :value="item.resultType" />
               </view>
-              <view>结果值属性：{{ item.resultSpecification || '-' }}</view>
+              <view>结果值属性：{{ item.resultSpecification }}</view>
             </view>
           </view>
         </view>
@@ -80,77 +156,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { QcIndicator } from '@/api/mes/qc/indicator'
-import { reactive, ref } from 'vue'
-import { getIndicatorPage } from '@/api/mes/qc/indicator'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  confirm: [item: QcIndicator]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const list = ref<QcIndicator[]>([]) // 指标列表
-const selected = ref<QcIndicator>() // 当前选中
-const pagingRef = ref<ZPagingRef<QcIndicator>>() // 分页组件引用
-const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = reactive<Record<string, any>>({ // 查询参数
-  code: undefined,
-  name: undefined,
-})
-
-/** 查询质检指标列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getIndicatorPage({
-      ...queryParams,
-      pageNo,
-      pageSize,
-    })
-    if (pendingSelectedId.value != null && !selected.value) {
-      selected.value = data.list.find(item => item.id === pendingSelectedId.value)
-    }
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open(currentId?: number) {
-  visible.value = true
-  selected.value = undefined
-  pendingSelectedId.value = currentId
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.code = undefined
-  queryParams.name = undefined
-  reload()
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

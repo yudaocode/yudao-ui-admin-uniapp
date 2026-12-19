@@ -1,8 +1,114 @@
+<!-- 邮箱账号绑定和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaMailAccountSaveReqVO } from '@/api/oa/mail'
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createMailAccount,
+  getMailAccount,
+  getSimpleMailProviderList,
+  updateMailAccount,
+} from '@/api/oa/mail'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const isUpdate = computed(() => !!props.id) // 是否修改
+const title = computed(() => `${props.id ? '编辑' : '绑定'}邮箱账号`)
+const formLoading = ref(false) // 表单提交状态
+const providerColumns = ref<{ label: string, value: number }[]>([]) // 邮箱服务选项
+const formData = ref<Partial<OaMailAccountSaveReqVO>>({
+  providerId: undefined,
+  mail: '',
+  username: '',
+  password: '',
+  defaultStatus: false,
+  status: CommonStatusEnum.ENABLE,
+}) // 表单数据
+const formSchema = createFormSchema({
+  mail: [{ required: true, message: '邮箱地址不能为空' }, { type: 'email', message: '请输入正确邮箱地址' }],
+  providerId: [{ required: true, message: '邮箱服务不能为空' }],
+  username: [{ required: true, message: '登录名不能为空' }],
+  password: [{ required: () => !props.id, message: '授权码或密码不能为空' }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/mail/account/index')
+}
+
+/** 邮箱输入后补充默认登录名 */
+function handleMailBlur() {
+  if (!formData.value.username) {
+    formData.value.username = formData.value.mail
+  }
+}
+
+/** 加载账号详情，密码不回显 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  const data = await getMailAccount(id)
+  formData.value = { ...data, password: '' }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  const data = formData.value as OaMailAccountSaveReqVO
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateMailAccount(data)
+    } else {
+      await createMailAccount(data)
+    }
+    toast.success('保存成功')
+    navigateBackPlus('/pages-oa/mail/account/index')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  const providers = await getSimpleMailProviderList()
+  providerColumns.value = providers.map(item => ({ label: item.name, value: item.id! }))
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -79,100 +185,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MailAccount } from '@/api/oa/mail'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createMailAccount,
-  getMailAccount,
-  getSimpleMailProviderList,
-  updateMailAccount,
-} from '@/api/oa/mail'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const isUpdate = computed(() => !!props.id) // 是否修改
-const getTitle = computed(() => props.id ? '编辑邮箱账号' : '绑定邮箱账号')
-const formLoading = ref(false) // 表单提交状态
-const providerColumns = ref<{ label: string, value: number }[]>([]) // 邮箱服务选项
-const formData = ref<Partial<MailAccount>>({
-  providerId: undefined,
-  mail: '',
-  username: '',
-  password: '',
-  defaultStatus: false,
-  status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formSchema = createFormSchema({
-  mail: [{ required: true, message: '邮箱地址不能为空' }, { type: 'email', message: '请输入正确邮箱地址' }],
-  providerId: [{ required: true, message: '邮箱服务不能为空' }],
-  username: [{ required: true, message: '登录名不能为空' }],
-  password: [{ required: () => !props.id, message: '授权码或密码不能为空' }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/mail/account/index')
-}
-
-/** 邮箱输入后补充默认登录名 */
-function handleMailBlur() {
-  if (!formData.value.username) {
-    formData.value.username = formData.value.mail
-  }
-}
-
-/** 加载账号详情，密码不回显 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getMailAccount(props.id as unknown as number)
-  formData.value = { ...data, password: '' }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateMailAccount(formData.value)
-    } else {
-      await createMailAccount(formData.value)
-    }
-    toast.success('保存成功')
-    navigateBackPlus('/pages-oa/mail/account/index')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  const providers = await getSimpleMailProviderList()
-  providerColumns.value = providers.map(item => ({ label: item.name, value: item.id! }))
-  getDetail()
-})
-</script>

@@ -13,14 +13,12 @@ export const WmsOrderTypeEnum = {
   CHECK: 4, // 盘库
 } as const
 
-/** 可修改的 WMS 单据状态 */
-export const WmsOrderUpdateStatusList: number[] = [WmsOrderStatusEnum.PREPARE]
+export const WmsOrderUpdateStatusList: number[] = [WmsOrderStatusEnum.PREPARE] // 可修改的 WMS 单据状态
 
-/** 可删除的 WMS 单据状态 */
 export const WmsOrderDeleteStatusList: number[] = [
   WmsOrderStatusEnum.PREPARE,
   WmsOrderStatusEnum.CANCELED,
-]
+] // 可删除的 WMS 单据状态
 
 /** WMS 往来企业类型 */
 export const WmsMerchantTypeEnum = {
@@ -29,14 +27,12 @@ export const WmsMerchantTypeEnum = {
   CUSTOMER_SUPPLIER: 3, // 客户/供应商
 } as const
 
-/** 供应商类型的 WMS 往来企业 */
 export const WmsSupplierMerchantTypeList = [
   WmsMerchantTypeEnum.SUPPLIER,
   WmsMerchantTypeEnum.CUSTOMER_SUPPLIER,
-]
+] // 供应商类型的 WMS 往来企业
 
-/** 客户类型的 WMS 往来企业 */
 export const WmsCustomerMerchantTypeList = [
   WmsMerchantTypeEnum.CUSTOMER,
   WmsMerchantTypeEnum.CUSTOMER_SUPPLIER,
-]
+] // 客户类型的 WMS 往来企业

@@ -1,72 +1,75 @@
 import { http } from '@/http/http'
 
-/** PMS 知识库回收站记录 */
-export interface KnowledgeRecycle {
+/** 知识库回收站记录 Response VO */
+export interface PmsKnowledgeRecycleRespVO {
   id: number // 回收站记录编号
   libraryId: number // 知识库编号
-  type: number // 对象类型
+  type: number // 对象类型，参见 PmsKnowledgeObjectTypeEnum 枚举
   entityId: number // 对象编号
   name: string // 对象名称
   fileSize?: number // 文件大小，单位：字节
   deleteUserId: number // 删除人用户编号
   deleteUserName?: string // 删除人姓名
-  deleteTime: number // 删除时间
-  parentId?: number // 父对象编号（详情）
-  folderId?: number // 所属文件夹编号（详情）
+  deleteTime: Date // 删除时间
+  parentId?: number // 父对象编号，回收站详情中用于组装层级
+  folderId?: number // 所属文件夹编号，回收站详情中用于组装层级
 }
 
-/** PMS 知识库回收站详情项 */
-export interface KnowledgeRecycleDetailItem {
-  id: number
-  type: number
-  name: string
-  parentId?: number
-  folderId?: number
-  deleteTime?: number
+/** 知识库回收站详情级联内容项 Response VO */
+export interface PmsKnowledgeRecycleDetailItemRespVO {
+  id: number // 内容编号
+  type: number // 内容类型，参见 PmsKnowledgeObjectTypeEnum 枚举
+  name: string // 内容名称
+  parentId?: number // 父文档或父文件夹编号
+  folderId?: number // 所属文件夹编号
+  deleteTime?: Date // 删除时间
 }
 
-/** PMS 知识库回收站详情 */
-export interface KnowledgeRecycleDetail {
-  root: KnowledgeRecycle
-  children: KnowledgeRecycleDetailItem[]
+/** 知识库回收站详情 Response VO */
+export interface PmsKnowledgeRecycleDetailRespVO {
+  root: PmsKnowledgeRecycleRespVO // 根回收站记录
+  children: PmsKnowledgeRecycleDetailItemRespVO[] // 级联删除内容
 }
 
-/** PMS 知识库回收站预览 */
-export interface KnowledgeRecyclePreview {
-  id: number
-  type: number
-  name: string
-  content?: string
-  fileType?: string
-  fileSize?: number
+/** 知识库回收站内容预览 Response VO */
+export interface PmsKnowledgeRecyclePreviewRespVO {
+  id: number // 内容编号
+  type: number // 内容类型，参见 PmsKnowledgeDocumentTypeEnum 枚举
+  name: string // 内容名称
+  content?: string // 文档正文或文件地址
+  fileType?: string // 文件类型
+  fileSize?: number // 文件大小，单位：字节
 }
 
-/** 查询知识库回收站列表 */
+/** 查询已删除知识库列表 */
 export function getKnowledgeLibraryRecycleList() {
-  return http.get<KnowledgeRecycle[]>('/pms/kb/recycle/library-list')
+  return http.get<PmsKnowledgeRecycleRespVO[]>('/pms/kb/recycle/library-list')
 }
 
-/** 查询知识库内容回收站列表 */
+/** 查询知识库最近删除内容列表 */
 export function getKnowledgeContentRecycleList(libraryId: number) {
-  return http.get<KnowledgeRecycle[]>('/pms/kb/recycle/content-list', { libraryId })
+  return http.get<PmsKnowledgeRecycleRespVO[]>('/pms/kb/recycle/content-list', { libraryId })
 }
 
-/** 查询知识库回收站对象详情及级联内容 */
+/** 查询知识库最近删除内容详情 */
 export function getKnowledgeContentRecycleDetail(id: number) {
-  return http.get<KnowledgeRecycleDetail>('/pms/kb/recycle/content-detail', { id })
+  return http.get<PmsKnowledgeRecycleDetailRespVO>('/pms/kb/recycle/content-detail', { id })
 }
 
-/** 预览知识库回收站内容 */
+/** 预览知识库最近删除内容 */
 export function getKnowledgeContentRecyclePreview(id: number, entityId?: number) {
-  return http.get<KnowledgeRecyclePreview>('/pms/kb/recycle/content-preview', { id, entityId })
+  return http.get<PmsKnowledgeRecyclePreviewRespVO>('/pms/kb/recycle/content-preview', {
+    id,
+    entityId,
+  })
 }
 
-/** 恢复回收站记录 */
+/** 恢复回收站对象 */
 export function restoreKnowledgeRecycle(id: number) {
   return http.put<boolean>('/pms/kb/recycle/restore', undefined, { id })
 }
 
-/** 彻底删除回收站记录 */
+/** 彻底删除回收站对象 */
 export function permanentDeleteKnowledgeRecycle(id: number) {
   return http.delete<boolean>('/pms/kb/recycle/permanent-delete', undefined, { id })
 }

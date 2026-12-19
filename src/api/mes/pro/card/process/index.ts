@@ -1,16 +1,41 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 流转卡工序记录 */
-export interface ProCardProcess {
+/** MES 流转卡工序记录分页 Request VO */
+export interface MesProCardProcessPageReqVO extends PageParam {
+  cardId?: number // 流转卡编号
+  processId?: number // 工序编号
+  workstationId?: number // 工位编号
+  userId?: number // 操作人编号
+}
+
+/** MES 流转卡工序记录新增/修改 Request VO */
+export interface MesProCardProcessSaveReqVO {
   id?: number // 编号
   cardId: number // 流转卡编号
   sort?: number // 序号
   processId?: number // 工序编号
+  inputTime?: Date // 进入工序时间
+  outputTime?: Date // 出工序时间
+  inputQuantity?: number // 投入数量
+  outputQuantity?: number // 产出数量
+  unqualifiedQuantity?: number // 不合格品数量
+  workstationId?: number // 工位编号
+  userId?: number // 操作人编号
+  ipqcId?: number // 过程检验单编号
+  remark?: string // 备注
+}
+
+/** MES 流转卡工序记录 Response VO */
+export interface MesProCardProcessRespVO {
+  id: number // 编号
+  cardId?: number // 流转卡编号
+  sort?: number // 序号
+  processId?: number // 工序编号
   processCode?: string // 工序编码
   processName?: string // 工序名称
-  inputTime?: string | number | Date // 进入工序时间
-  outputTime?: string | number | Date // 出工序时间
+  inputTime?: Date // 进入工序时间
+  outputTime?: Date // 出工序时间
   inputQuantity?: number // 投入数量
   outputQuantity?: number // 产出数量
   unqualifiedQuantity?: number // 不合格品数量
@@ -21,26 +46,26 @@ export interface ProCardProcess {
   nickname?: string // 操作人名称
   ipqcId?: number // 过程检验单编号
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询流转卡工序记录分页 */
-export function getCardProcessPage(params: PageParam) {
-  return http.get<PageResult<ProCardProcess>>('/mes/pro/card-process/page', params)
+export function getCardProcessPage(params: MesProCardProcessPageReqVO) {
+  return http.get<PageResult<MesProCardProcessRespVO>>('/mes/pro/card-process/page', params)
 }
 
-/** 查询流转卡工序记录详情 */
+/** 查询流转卡工序记录 */
 export function getCardProcess(id: number) {
-  return http.get<ProCardProcess>(`/mes/pro/card-process/get?id=${id}`)
+  return http.get<MesProCardProcessRespVO>(`/mes/pro/card-process/get?id=${id}`)
 }
 
 /** 新增流转卡工序记录 */
-export function createCardProcess(data: ProCardProcess) {
+export function createCardProcess(data: MesProCardProcessSaveReqVO) {
   return http.post<number>('/mes/pro/card-process/create', data)
 }
 
-/** 修改流转卡工序记录 */
-export function updateCardProcess(data: ProCardProcess) {
+/** 更新流转卡工序记录 */
+export function updateCardProcess(data: MesProCardProcessSaveReqVO) {
   return http.put<boolean>('/mes/pro/card-process/update', data)
 }
 

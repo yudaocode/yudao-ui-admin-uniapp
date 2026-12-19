@@ -15,11 +15,11 @@ export interface SalaryOption {
   enabled: boolean // 是否启用
   templateId?: number // 标准薪资项目录编号
   children?: SalaryOption[] // 子薪资项
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 工资表薪资项新增 */
-export interface SalaryOptionReq {
+export interface HrmSalaryOptionSaveReqVO {
   parentCode?: number // 父薪资项编码
   name: string // 薪资项名称
   remark?: string // 备注
@@ -33,7 +33,7 @@ export interface SalaryOptionValue {
 }
 
 /** 新增工资表薪资项 */
-export function createSalaryOption(data: SalaryOptionReq) {
+export function createSalaryOption(data: HrmSalaryOptionSaveReqVO) {
   return http.post<number>('/hrm/salary/option/create', data)
 }
 

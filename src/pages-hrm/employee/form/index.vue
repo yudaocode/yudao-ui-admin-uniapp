@@ -1,8 +1,381 @@
+<!-- 员工新增和编辑表单 -->
+<script lang="ts" setup>
+import type { HrmEmployeeSaveReqVO } from '@/api/hrm/employee'
+import type { HrmRecruitCandidateRespVO } from '@/api/hrm/recruit/candidate'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
+import {
+  confirmEmployeeEntry,
+  createEmployee,
+  getEmployee,
+  rehireEmployee,
+  updateEmployee,
+} from '@/api/hrm/employee'
+import { getEmployeeCreateFieldConfigList } from '@/api/hrm/employee/config'
+import {
+  convertRecruitCandidateToEmployee,
+  getRecruitCandidate,
+} from '@/api/hrm/recruit/candidate'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { createFormSchema } from '@/utils/wot'
+import { navigateBackPlus } from '@/utils'
+import {
+  DICT_TYPE,
+  HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
+  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
+  HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
+  HrmEmployeeEntryStatus,
+  HrmEmployeeIdType,
+  HrmEmployeeIdTypeOptions,
+  HrmEmployeeStatus,
+  HrmEmployeeType,
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
+import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+
+const props = defineProps<{
+  id?: number | any
+  mode?: string
+  candidateId?: number | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formRef = ref<FormInstance>() // 表单引用
+const formLoading = ref(false) // 表单提交状态
+const birthdayVisible = ref(false) // 出生时间选择
+const entryTimeVisible = ref(false) // 入职时间选择
+const createFieldVisibleMap = ref<Record<number, Set<string>>>({}) // 新建字段可见配置
+
+const formMode = computed(() => {
+  if (props.mode === 'confirm' || props.mode === 'rehire' || props.mode === 'candidate') {
+    return props.mode
+  }
+  return props.id ? 'update' : 'create'
+}) // 表单模式
+
+const title = computed(() => {
+  if (formMode.value === 'confirm') {
+    return '确认入职'
+  }
+  if (formMode.value === 'rehire') {
+    return '办理再入职'
+  }
+  if (formMode.value === 'candidate') {
+    return '候选人转员工'
+  }
+  return props.id ? '编辑员工' : '新增员工'
+})
+
+const formData = ref<HrmEmployeeSaveReqVO>(createDefaultFormData())
+
+const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
+  label: item.label,
+  value: item.value,
+}))
+
+const entryStatusColumns = computed(() => {
+  const options = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS)
+  if (formMode.value === 'update') {
+    return options
+  }
+  return options.filter(item =>
+    (HRM_EMPLOYEE_CREATE_ENTRY_STATUSES as readonly number[]).includes(Number(item.value)))
+})
+
+const nonFormalStatusColumns = computed(() =>
+  getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS)
+    .filter(item => (HRM_EMPLOYEE_NON_FORMAL_STATUSES as readonly number[]).includes(Number(item.value))))
+
+const entryTimeMaxDate = computed(() =>
+  formMode.value === 'confirm' || formMode.value === 'rehire'
+    ? new Date().setHours(23, 59, 59, 999)
+    : undefined) // 确认入职和再入职只能选择今天及以前的时间
+
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '员工姓名不能为空' }],
+  jobNumber: [{
+    required: () => formData.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE,
+    message: '在职员工工号不能为空',
+  }],
+  mobile: [
+    { required: true, message: '手机号不能为空' },
+    { type: 'mobile', message: '请输入正确的手机号码' },
+  ],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
+  entryStatus: [{ required: true, message: '请选择入职状态' }],
+  type: [{ required: true, message: '请选择聘用形式' }],
+  entryTime: [
+    { required: true, message: '请选择入职时间' },
+    { validator: value => entryTimeMaxDate.value === undefined || Number(value) <= entryTimeMaxDate.value, message: '入职时间不能晚于今天' },
+  ],
+  probation: [{
+    required: () => formData.value.type === HrmEmployeeType.FORMAL,
+    message: '请输入试用期',
+  }],
+  status: [{
+    required: () => formData.value.type === HrmEmployeeType.INFORMAL,
+    message: '请选择员工状态',
+  }],
+})
+
+/** 创建默认表单数据 */
+function createDefaultFormData(): HrmEmployeeSaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    jobNumber: '',
+    mobile: '',
+    country: '中国',
+    nation: '',
+    idType: HrmEmployeeIdType.ID_CARD,
+    idNumber: '',
+    sex: undefined,
+    email: '',
+    nativePlace: '',
+    birthday: undefined,
+    address: '',
+    highestEducation: undefined,
+    deptId: undefined,
+    leaderEmployeeId: undefined,
+    entryStatus: HrmEmployeeEntryStatus.ACTIVE,
+    status: undefined,
+    type: HrmEmployeeType.FORMAL,
+    entryTime: undefined,
+    probation: HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+    postName: '',
+    postLevel: '',
+    workCity: '',
+    workAddress: '',
+    workDetailAddress: '',
+    channelId: undefined,
+    userId: undefined,
+    candidateId: undefined,
+    remark: '',
+  }
+}
+
+/** 判断字段是否显示 */
+function isFieldVisible(name: string) {
+  if (formMode.value === 'update') {
+    return true
+  }
+  const entryStatus = formData.value.entryStatus || HrmEmployeeEntryStatus.ACTIVE
+  const visibleFields = createFieldVisibleMap.value[entryStatus]
+  return !visibleFields || visibleFields.has(name)
+}
+
+/** 加载新建员工字段配置 */
+async function loadCreateFieldConfig() {
+  const [activeFields, pendingEntryFields] = await Promise.all([
+    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
+    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY),
+  ])
+  createFieldVisibleMap.value = {
+    [HrmEmployeeEntryStatus.ACTIVE]: new Set(
+      activeFields.filter(field => field.visible).map(field => field.name),
+    ),
+    [HrmEmployeeEntryStatus.PENDING_ENTRY]: new Set(
+      pendingEntryFields.filter(field => field.visible).map(field => field.name),
+    ),
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 切换聘用形式 */
+function handleTypeChange() {
+  if (formData.value.type === HrmEmployeeType.FORMAL) {
+    formData.value.probation ??= HRM_EMPLOYEE_NO_PROBATION_MONTHS
+    if (
+      formData.value.status !== HrmEmployeeStatus.REGULAR
+      && formData.value.status !== HrmEmployeeStatus.PROBATION
+    ) {
+      formData.value.status = undefined
+    }
+    return
+  }
+  formData.value.probation = undefined
+  formData.value.regularTime = undefined
+  if (!nonFormalStatusColumns.value.some(item => Number(item.value) === formData.value.status)) {
+    formData.value.status = HrmEmployeeStatus.INTERN
+  }
+}
+
+/** 按字段配置构造提交数据 */
+function buildSubmitData() {
+  if (formMode.value === 'update') {
+    return formData.value
+  }
+  const entryStatus = formData.value.entryStatus || HrmEmployeeEntryStatus.ACTIVE
+  const visibleFields = createFieldVisibleMap.value[entryStatus]
+  if (!visibleFields) {
+    return formData.value
+  }
+  const submitData: Partial<HrmEmployeeSaveReqVO> = {}
+  Object.entries(formData.value).forEach(([name, value]) => {
+    if (visibleFields.has(name)) {
+      ;(submitData as any)[name] = value
+    }
+  })
+  if (formMode.value === 'confirm' || formMode.value === 'rehire') {
+    submitData.id = formData.value.id
+  }
+  if (formMode.value === 'candidate' && formData.value.candidateId) {
+    ;(submitData as any).candidateId = formData.value.candidateId
+  }
+  return submitData as HrmEmployeeSaveReqVO
+}
+
+/** 按候选人预填转员工表单 */
+function fillFromCandidate(candidate: HrmRecruitCandidateRespVO) {
+  const entryTime = candidate.entryTime ?? Date.now()
+  formData.value = {
+    ...createDefaultFormData(),
+    candidateId: candidate.id,
+    name: candidate.name,
+    mobile: candidate.mobile,
+    sex: candidate.sex,
+    email: candidate.email || '',
+    highestEducation: candidate.education != null
+      ? HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP[candidate.education]
+      : undefined,
+    deptId: candidate.deptId,
+    postName: candidate.postName || '',
+    channelId: candidate.channelId,
+    remark: candidate.remark || '',
+    entryStatus: HrmEmployeeEntryStatus.PENDING_ENTRY,
+    status: HrmEmployeeStatus.PROBATION,
+    type: HrmEmployeeType.FORMAL,
+    entryTime,
+    companyAgeStartTime: entryTime,
+    probation: 3,
+  }
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getEmployee(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+  if (formMode.value === 'confirm') {
+    formData.value.entryStatus = HrmEmployeeEntryStatus.ACTIVE
+    if (!formData.value.entryTime || Number(formData.value.entryTime) > Date.now()) {
+      const entryTime = Date.now()
+      formData.value.entryTime = entryTime
+      formData.value.regularTime = undefined
+      if (
+        !formData.value.companyAgeStartTime
+        || Number(formData.value.companyAgeStartTime) > entryTime
+      ) {
+        formData.value.companyAgeStartTime = entryTime
+      }
+    }
+  } else if (formMode.value === 'rehire') {
+    const entryTime = Date.now()
+    formData.value = {
+      ...formData.value,
+      entryStatus: HrmEmployeeEntryStatus.ACTIVE,
+      entryTime,
+      companyAgeStartTime: entryTime,
+      regularTime: undefined,
+      leaveTime: undefined,
+      probation: HRM_EMPLOYEE_NO_PROBATION_MONTHS,
+    }
+    handleTypeChange()
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!formRef.value) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const submitData = buildSubmitData()
+    if (formMode.value === 'create') {
+      await createEmployee(submitData)
+      toast.success('新增成功')
+    } else if (formMode.value === 'candidate') {
+      await convertRecruitCandidateToEmployee({
+        ...submitData,
+        candidateId: parseId(formData.value.candidateId) as number,
+      })
+      toast.success('已转为员工')
+      uni.$emit('hrm:recruit:candidate:reload')
+    } else if (formMode.value === 'confirm') {
+      await confirmEmployeeEntry(submitData)
+      toast.success('已确认入职')
+    } else if (formMode.value === 'rehire') {
+      await rehireEmployee({
+        ...submitData,
+        employeeId: formData.value.id,
+      })
+      toast.success('再入职办理成功')
+    } else {
+      await updateEmployee(formData.value)
+      toast.success('修改成功')
+    }
+    handleBack()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (formMode.value !== 'update') {
+    await loadCreateFieldConfig()
+  }
+  if (formMode.value === 'candidate' && props.candidateId) {
+    const candidate = await getRecruitCandidate(props.candidateId as number)
+    fillFromCandidate(candidate)
+    return
+  }
+  if (props.id) {
+    await getDetail()
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -70,7 +443,7 @@
           >
             <view class="w-full" @click="birthdayVisible = true">
               <wd-input
-                :model-value="formatDateTime(birthdayPicker) || ''"
+                :model-value="formatDateTime(formData.birthday)"
                 readonly
                 align-right
                 placeholder="请选择出生时间"
@@ -78,10 +451,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="birthdayPicker"
             v-model:visible="birthdayVisible"
+            :model-value="formData.birthday ?? ''"
             type="datetime"
             title="出生时间"
+            @update:model-value="formData.birthday = $event === '' ? undefined : $event"
           />
           <yd-form-picker
             v-if="isFieldVisible('highestEducation')"
@@ -184,7 +558,7 @@
           >
             <view class="w-full" @click="entryTimeVisible = true">
               <wd-input
-                :model-value="formatDateTime(entryTimePicker) || ''"
+                :model-value="formatDateTime(formData.entryTime)"
                 readonly
                 align-right
                 placeholder="请选择入职时间"
@@ -192,11 +566,12 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="entryTimePicker"
             v-model:visible="entryTimeVisible"
+            :model-value="formData.entryTime ?? ''"
             type="datetime"
             title="入职时间"
             :max-date="entryTimeMaxDate"
+            @update:model-value="formData.entryTime = $event === '' ? undefined : $event"
           />
           <wd-form-item
             v-if="isFieldVisible('probation') && formData.type === HrmEmployeeType.FORMAL"
@@ -254,372 +629,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { Employee } from '@/api/hrm/employee'
-import type { RecruitCandidate } from '@/api/hrm/recruit/candidate'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  confirmEmployeeEntry,
-  createEmployee,
-  getEmployee,
-  rehireEmployee,
-  updateEmployee,
-} from '@/api/hrm/employee'
-import { getEmployeeCreateFieldConfigList } from '@/api/hrm/employee/config'
-import {
-  convertRecruitCandidateToEmployee,
-  getRecruitCandidate,
-} from '@/api/hrm/recruit/candidate'
-import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { createFormSchema } from '@/utils/wot'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
-import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
-import {
-  HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
-  HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-  HRM_EMPLOYEE_NON_FORMAL_STATUSES,
-  HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP,
-  HrmEmployeeEntryStatus,
-  HrmEmployeeIdType,
-  HrmEmployeeIdTypeOptions,
-  HrmEmployeeStatus,
-  HrmEmployeeType,
-} from '@/pages-hrm/utils/constants'
-
-const props = defineProps<{
-  id?: number | any
-  mode?: string
-  candidateId?: number | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formRef = ref<any>() // 表单引用
-const formLoading = ref(false) // 表单提交状态
-const birthdayVisible = ref(false) // 出生时间选择
-const entryTimeVisible = ref(false) // 入职时间选择
-const birthdayPicker = ref<number | string>('') // 出生时间本地值
-const entryTimePicker = ref<number | string>('') // 入职时间本地值
-const createFieldVisibleMap = ref<Record<number, Set<string>>>({}) // 新建字段可见配置
-
-const formMode = computed(() => { // 表单模式
-  if (props.mode === 'confirm' || props.mode === 'rehire' || props.mode === 'candidate') {
-    return props.mode
-  }
-  return props.id ? 'update' : 'create'
-})
-
-const getTitle = computed(() => {
-  if (formMode.value === 'confirm') {
-    return '确认入职'
-  }
-  if (formMode.value === 'rehire') {
-    return '办理再入职'
-  }
-  if (formMode.value === 'candidate') {
-    return '候选人转员工'
-  }
-  return props.id ? '编辑员工' : '新增员工'
-})
-
-const formData = ref<Employee & { candidateId?: number }>(createDefaultFormData()) // 表单数据
-
-const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
-  label: item.label,
-  value: item.value,
-}))
-
-const entryStatusColumns = computed(() => {
-  const options = getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS)
-  if (formMode.value === 'update') {
-    return options
-  }
-  return options.filter(item =>
-    (HRM_EMPLOYEE_CREATE_ENTRY_STATUSES as readonly number[]).includes(Number(item.value)))
-})
-
-const nonFormalStatusColumns = computed(() =>
-  getIntDictOptions(DICT_TYPE.HRM_EMPLOYEE_STATUS)
-    .filter(item => (HRM_EMPLOYEE_NON_FORMAL_STATUSES as readonly number[]).includes(Number(item.value))))
-
-/** 确认入职和再入职只能选择今天及以前的时间 */
-const entryTimeMaxDate = computed(() =>
-  formMode.value === 'confirm' || formMode.value === 'rehire'
-    ? new Date().setHours(23, 59, 59, 999)
-    : undefined)
-
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '员工姓名不能为空' }],
-  jobNumber: [{
-    required: () => formData.value.entryStatus === HrmEmployeeEntryStatus.ACTIVE,
-    message: '在职员工工号不能为空',
-  }],
-  mobile: [
-    { required: true, message: '手机号不能为空' },
-    { type: 'mobile', message: '请输入正确的手机号码' },
-  ],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
-  entryStatus: [{ required: true, message: '请选择入职状态' }],
-  type: [{ required: true, message: '请选择聘用形式' }],
-  entryTime: [
-    { required: true, message: '请选择入职时间' },
-    { validator: value => entryTimeMaxDate.value === undefined || Number(value) <= entryTimeMaxDate.value, message: '入职时间不能晚于今天' },
-  ],
-  probation: [{
-    required: () => formData.value.type === HrmEmployeeType.FORMAL,
-    message: '请输入试用期',
-  }],
-  status: [{
-    required: () => formData.value.type === HrmEmployeeType.INFORMAL,
-    message: '请选择员工状态',
-  }],
-})
-
-/** 创建默认表单数据 */
-function createDefaultFormData(): Employee & { candidateId?: number } {
-  return {
-    id: undefined,
-    name: '',
-    jobNumber: '',
-    mobile: '',
-    country: '中国',
-    nation: '',
-    idType: HrmEmployeeIdType.ID_CARD,
-    idNumber: '',
-    sex: undefined,
-    email: '',
-    nativePlace: '',
-    birthday: undefined,
-    address: '',
-    highestEducation: undefined,
-    deptId: undefined,
-    leaderEmployeeId: undefined,
-    entryStatus: HrmEmployeeEntryStatus.ACTIVE,
-    status: undefined,
-    type: HrmEmployeeType.FORMAL,
-    entryTime: undefined,
-    probation: HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-    postName: '',
-    postLevel: '',
-    workCity: '',
-    workAddress: '',
-    workDetailAddress: '',
-    channelId: undefined,
-    userId: undefined,
-    candidateId: undefined,
-    remark: '',
-  }
-}
-
-/** 判断字段是否显示 */
-function isFieldVisible(name: string) {
-  if (formMode.value === 'update') {
-    return true
-  }
-  const entryStatus = formData.value.entryStatus || HrmEmployeeEntryStatus.ACTIVE
-  const visibleFields = createFieldVisibleMap.value[entryStatus]
-  return !visibleFields || visibleFields.has(name)
-}
-
-/** 加载新建员工字段配置 */
-async function loadCreateFieldConfig() {
-  const [activeFields, pendingEntryFields] = await Promise.all([
-    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
-    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY),
-  ])
-  createFieldVisibleMap.value = {
-    [HrmEmployeeEntryStatus.ACTIVE]: new Set(
-      activeFields.filter(field => field.visible).map(field => field.name),
-    ),
-    [HrmEmployeeEntryStatus.PENDING_ENTRY]: new Set(
-      pendingEntryFields.filter(field => field.visible).map(field => field.name),
-    ),
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 切换聘用形式 */
-function handleTypeChange() {
-  if (formData.value.type === HrmEmployeeType.FORMAL) {
-    formData.value.probation ??= HRM_EMPLOYEE_NO_PROBATION_MONTHS
-    if (
-      formData.value.status !== HrmEmployeeStatus.REGULAR
-      && formData.value.status !== HrmEmployeeStatus.PROBATION
-    ) {
-      formData.value.status = undefined
-    }
-    return
-  }
-  formData.value.probation = undefined
-  formData.value.regularTime = undefined
-  if (!nonFormalStatusColumns.value.some(item => Number(item.value) === formData.value.status)) {
-    formData.value.status = HrmEmployeeStatus.INTERN
-  }
-}
-
-/** 按字段配置构造提交数据 */
-function buildSubmitData() {
-  if (formMode.value === 'update') {
-    return formData.value
-  }
-  const entryStatus = formData.value.entryStatus || HrmEmployeeEntryStatus.ACTIVE
-  const visibleFields = createFieldVisibleMap.value[entryStatus]
-  if (!visibleFields) {
-    return formData.value
-  }
-  const submitData: Partial<Employee> = {}
-  Object.entries(formData.value).forEach(([name, value]) => {
-    if (visibleFields.has(name)) {
-      ;(submitData as any)[name] = value
-    }
-  })
-  if (formMode.value === 'confirm' || formMode.value === 'rehire') {
-    submitData.id = formData.value.id
-  }
-  if (formMode.value === 'candidate' && formData.value.candidateId) {
-    ;(submitData as any).candidateId = formData.value.candidateId
-  }
-  return submitData as Employee
-}
-
-/** 按候选人预填转员工表单 */
-function fillFromCandidate(candidate: RecruitCandidate) {
-  const entryTime = candidate.entryTime ? Number(candidate.entryTime) : Date.now()
-  formData.value = {
-    ...createDefaultFormData(),
-    candidateId: candidate.id,
-    name: candidate.name,
-    mobile: candidate.mobile,
-    sex: candidate.sex,
-    email: candidate.email || '',
-    highestEducation: candidate.education != null
-      ? HRM_RECRUIT_CANDIDATE_EMPLOYEE_EDUCATION_MAP[candidate.education]
-      : undefined,
-    deptId: candidate.deptId,
-    postName: candidate.postName || '',
-    channelId: candidate.channelId,
-    remark: candidate.remark || '',
-    entryStatus: HrmEmployeeEntryStatus.PENDING_ENTRY,
-    status: HrmEmployeeStatus.PROBATION,
-    type: HrmEmployeeType.FORMAL,
-    entryTime,
-    companyAgeStartTime: entryTime,
-    probation: 3,
-  }
-  entryTimePicker.value = entryTime
-  birthdayPicker.value = ''
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const employee = await getEmployee(props.id)
-  formData.value = employee
-  birthdayPicker.value = employee.birthday ? Number(employee.birthday) : ''
-  entryTimePicker.value = employee.entryTime ? Number(employee.entryTime) : ''
-  if (formMode.value === 'confirm') {
-    formData.value.entryStatus = HrmEmployeeEntryStatus.ACTIVE
-    if (!formData.value.entryTime || Number(formData.value.entryTime) > Date.now()) {
-      const entryTime = Date.now()
-      formData.value.entryTime = entryTime
-      entryTimePicker.value = entryTime
-      formData.value.regularTime = undefined
-      if (
-        !formData.value.companyAgeStartTime
-        || Number(formData.value.companyAgeStartTime) > entryTime
-      ) {
-        formData.value.companyAgeStartTime = entryTime
-      }
-    }
-  } else if (formMode.value === 'rehire') {
-    const entryTime = Date.now()
-    formData.value = {
-      ...formData.value,
-      entryStatus: HrmEmployeeEntryStatus.ACTIVE,
-      entryTime,
-      companyAgeStartTime: entryTime,
-      regularTime: undefined,
-      leaveTime: undefined,
-      probation: HRM_EMPLOYEE_NO_PROBATION_MONTHS,
-    }
-    entryTimePicker.value = entryTime
-    handleTypeChange()
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  formData.value.birthday = birthdayPicker.value || undefined
-  formData.value.entryTime = entryTimePicker.value || undefined
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const submitData = buildSubmitData()
-    if (formMode.value === 'create') {
-      await createEmployee(submitData)
-      toast.success('新增成功')
-    } else if (formMode.value === 'candidate') {
-      await convertRecruitCandidateToEmployee({
-        ...submitData,
-        candidateId: parseId(formData.value.candidateId) as number,
-      })
-      toast.success('已转为员工')
-      uni.$emit('hrm:recruit:candidate:reload')
-    } else if (formMode.value === 'confirm') {
-      await confirmEmployeeEntry(submitData)
-      toast.success('已确认入职')
-    } else if (formMode.value === 'rehire') {
-      await rehireEmployee({
-        ...submitData,
-        employeeId: formData.value.id,
-      })
-      toast.success('再入职办理成功')
-    } else {
-      await updateEmployee(formData.value)
-      toast.success('修改成功')
-    }
-    handleBack()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (formMode.value !== 'update') {
-    await loadCreateFieldConfig()
-  }
-  if (formMode.value === 'candidate' && props.candidateId) {
-    const candidate = await getRecruitCandidate(props.candidateId as number)
-    fillFromCandidate(candidate)
-    return
-  }
-  if (props.id) {
-    await getDetail()
-  }
-})
-</script>

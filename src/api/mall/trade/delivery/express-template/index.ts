@@ -1,59 +1,108 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 运费模板计费区域 */
-export interface DeliveryExpressTemplateCharge {
-  areaIds?: number[]
-  startCount?: number
-  startPrice?: number
-  extraCount?: number
-  extraPrice?: number
+/** 快递运费模板分页 Request VO */
+export interface DeliveryExpressTemplatePageReqVO extends PageParam {
+  name?: string // 模板名称
+  chargeMode?: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  createTime?: string[] // 创建时间
 }
 
-/** 运费模板包邮区域 */
-export interface DeliveryExpressTemplateFree {
-  areaIds?: number[]
-  freeCount?: number
-  freePrice?: number
+/** 快递运费模板 Response VO */
+export interface DeliveryExpressTemplateRespVO {
+  name: string // 模板名称
+  chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number // 排序
+  id: number // 编号，自增
+  createTime: Date // 创建时间
 }
 
-/** 运费模板 */
-export interface DeliveryExpressTemplate {
-  id?: number
-  name?: string
-  chargeMode?: number
-  sort?: number
-  charges?: DeliveryExpressTemplateCharge[]
-  frees?: DeliveryExpressTemplateFree[]
-  createTime?: string
+/** 快递运费模板的详细 Response VO */
+export interface DeliveryExpressTemplateDetailRespVO {
+  name: string // 模板名称
+  chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number // 排序
+  id: number // 编号
+  charges: DeliveryExpressTemplateChargeRespVO[] // 运费模板运费设置
+  frees: DeliveryExpressTemplateFreeRespVO[] // 运费模板包邮区域
 }
 
-/** 获取运费模板分页列表 */
-export function getDeliveryExpressTemplatePage(params: PageParam) {
-  return http.get<PageResult<DeliveryExpressTemplate>>('/trade/delivery/express-template/page', params)
+/** 快递运费模板运费设置 Response VO */
+export interface DeliveryExpressTemplateChargeRespVO {
+  id: number // 编号
+  areaIds: number[] // 区域编号列表
+  startCount: number // 首件数量
+  startPrice: number // 起步价
+  extraCount: number // 续件数量
+  extraPrice: number // 额外价
 }
 
-/** 获取运费模板详情 */
+/** 快递运费模板包邮设置 Response VO */
+export interface DeliveryExpressTemplateFreeRespVO {
+  areaIds: number[] // 区域编号列表
+  freePrice: number // 包邮金额
+  freeCount: number // 包邮件数
+}
+
+/** 快递运费模板运费设置创建/修改 Request VO */
+export interface DeliveryExpressTemplateChargeSaveReqVO {
+  id?: number // 编号
+  areaIds: number[] // 区域编号列表
+  startCount: number // 首件数量
+  startPrice: number // 起步价
+  extraCount: number // 续件数量
+  extraPrice: number // 额外价
+}
+
+/** 快递运费模板包邮设置创建/修改 Request VO */
+export interface DeliveryExpressTemplateFreeSaveReqVO {
+  areaIds: number[] // 区域编号列表
+  freePrice: number // 包邮金额
+  freeCount: number // 包邮件数
+}
+
+/** 模版精简信息 Response VO */
+export interface DeliveryExpressTemplateSimpleRespVO {
+  id: number // 模版编号
+  name: string // 模板名称
+}
+
+/** 快递运费模板创建/修改 Request VO */
+export interface DeliveryExpressTemplateSaveReqVO {
+  id?: number // 编号
+  name: string // 模板名称
+  chargeMode: number // 配送计费方式 1:按件 2:按重量 3:按体积
+  sort: number // 排序
+  charges?: DeliveryExpressTemplateChargeSaveReqVO[] // 区域运费列表
+  frees?: DeliveryExpressTemplateFreeSaveReqVO[] // 包邮区域列表
+}
+
+/** 查询快递运费模板分页 */
+export function getDeliveryExpressTemplatePage(params: DeliveryExpressTemplatePageReqVO) {
+  return http.get<PageResult<DeliveryExpressTemplateRespVO>>('/trade/delivery/express-template/page', params)
+}
+
+/** 查询快递运费模板 */
 export function getDeliveryExpressTemplate(id: number) {
-  return http.get<DeliveryExpressTemplate>(`/trade/delivery/express-template/get?id=${id}`)
+  return http.get<DeliveryExpressTemplateDetailRespVO>(`/trade/delivery/express-template/get?id=${id}`)
 }
 
-/** 获取运费模板精简列表 */
+/** 查询快递运费模板精简列表 */
 export function getSimpleDeliveryExpressTemplateList() {
-  return http.get<DeliveryExpressTemplate[]>('/trade/delivery/express-template/list-all-simple')
+  return http.get<DeliveryExpressTemplateSimpleRespVO[]>('/trade/delivery/express-template/list-all-simple')
 }
 
-/** 创建运费模板 */
-export function createDeliveryExpressTemplate(data: DeliveryExpressTemplate) {
-  return http.post<number>('/trade/delivery/express-template/create', data as Record<string, any>)
+/** 新增快递运费模板 */
+export function createDeliveryExpressTemplate(data: DeliveryExpressTemplateSaveReqVO) {
+  return http.post<number>('/trade/delivery/express-template/create', data)
 }
 
-/** 更新运费模板 */
-export function updateDeliveryExpressTemplate(data: DeliveryExpressTemplate) {
-  return http.put<boolean>('/trade/delivery/express-template/update', data as Record<string, any>)
+/** 更新快递运费模板 */
+export function updateDeliveryExpressTemplate(data: DeliveryExpressTemplateSaveReqVO) {
+  return http.put<boolean>('/trade/delivery/express-template/update', data)
 }
 
-/** 删除运费模板 */
+/** 删除快递运费模板 */
 export function deleteDeliveryExpressTemplate(id: number) {
   return http.delete<boolean>(`/trade/delivery/express-template/delete?id=${id}`)
 }

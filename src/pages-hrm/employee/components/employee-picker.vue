@@ -1,85 +1,7 @@
-<template>
-  <view v-if="$slots.default" @click="open">
-    <slot :value="displayValue" :employees="selectedEmployees" />
-  </view>
-
-  <wd-popup
-    v-model="visible"
-    position="bottom"
-    safe-area-inset-bottom
-    custom-style="height: 86vh; border-radius: 24rpx 24rpx 0 0;"
-    @close="handleClose"
-  >
-    <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <!-- 顶部操作 -->
-      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-        <wd-button variant="plain" size="small" @click="handleCancel">
-          取消
-        </wd-button>
-        <view class="text-32rpx text-[#333] font-semibold">
-          {{ title }}
-        </view>
-        <wd-button size="small" type="primary" :disabled="!canConfirm" @click="handleConfirm">
-          确定
-        </wd-button>
-      </view>
-
-      <!-- 搜索区域 -->
-      <view class="bg-white px-24rpx pb-20rpx">
-        <wd-input v-model="queryParams.name" placeholder="员工姓名" clearable />
-        <wd-input v-model="queryParams.jobNumber" placeholder="工号" clearable class="mt-12rpx" />
-        <view class="mt-16rpx flex gap-16rpx">
-          <wd-button class="flex-1" variant="plain" @click="handleReset">
-            重置
-          </wd-button>
-          <wd-button class="flex-1" type="primary" @click="handleQuery">
-            搜索
-          </wd-button>
-        </view>
-      </view>
-
-      <!-- 员工列表 -->
-      <z-paging
-        ref="pagingRef"
-        v-model="list"
-        :fixed="false"
-        class="min-h-0 flex-1"
-        :default-page-size="20"
-        :refresher-enabled="true"
-        :inside-more="true"
-        :loading-more-default-as-loading="true"
-        empty-view-text="暂无可选员工"
-        @query="queryList"
-      >
-        <view class="p-24rpx">
-          <view
-            v-for="item in list"
-            :key="item.id"
-            class="mb-20rpx flex items-center gap-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-            :class="[
-              isTempSelected(item.id) ? 'ring-2 ring-[#1677ff]' : '',
-              isDisabled(item.id) ? 'opacity-50' : '',
-            ]"
-            @click="toggleItem(item)"
-          >
-            <view class="min-w-0 flex-1">
-              <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
-              </view>
-              <view class="mt-10rpx truncate text-24rpx text-[#999]">
-                {{ item.deptName || '-' }} · {{ item.jobNumber || '-' }} · {{ item.mobile || '-' }}
-              </view>
-            </view>
-          </view>
-        </view>
-      </z-paging>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeePageReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { computed, ref, watch } from 'vue'
+
 import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
 
 const props = withDefaults(defineProps<{
@@ -98,15 +20,15 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'confirm': [employees: Employee[]]
+  'confirm': [employees: HrmEmployeeRespVO[]]
 }>()
 
 const visible = ref(false) // 弹窗显示状态
-const list = ref<Employee[]>([]) // 员工列表
-const selectedEmployees = ref<Employee[]>([]) // 已确认选中
-const tempSelected = ref<Employee[]>([]) // 临时选中
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({
+const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
+const selectedEmployees = ref<HrmEmployeeRespVO[]>([]) // 已确认选中
+const tempSelected = ref<HrmEmployeeRespVO[]>([]) // 临时选中
+const pagingRef = ref<ZPagingRef<HrmEmployeeRespVO>>()
+const queryParams = ref<HrmEmployeePageReqVO>({
   name: '',
   jobNumber: '',
 }) // 查询参数
@@ -128,7 +50,7 @@ function isTempSelected(id?: number) {
 }
 
 /** 切换选中 */
-function toggleItem(item: Employee) {
+function toggleItem(item: HrmEmployeeRespVO) {
   if (item.id == null || isDisabled(item.id)) {
     return
   }
@@ -143,7 +65,7 @@ function toggleItem(item: Employee) {
   tempSelected.value = [item]
 }
 
-/** 查询员工列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getEmployeeSimplePage({
@@ -239,5 +161,85 @@ watch(() => props.modelValue, (value) => {
   resolveSelected(value)
 }, { immediate: true })
 
+/** format 供父组件获取选项的显示文本 */
 defineExpose({ open, format })
 </script>
+
+<template>
+  <view v-if="$slots.default" @click="open">
+    <slot :value="displayValue" :employees="selectedEmployees" />
+  </view>
+
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="height: 86vh; border-radius: 24rpx 24rpx 0 0;"
+    @close="handleClose"
+  >
+    <view class="h-full flex flex-col bg-[#f5f5f5]">
+      <!-- 顶部操作 -->
+      <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+        <wd-button variant="plain" size="small" @click="handleCancel">
+          取消
+        </wd-button>
+        <view class="text-32rpx text-[#333] font-semibold">
+          {{ title }}
+        </view>
+        <wd-button size="small" type="primary" :disabled="!canConfirm" @click="handleConfirm">
+          确定
+        </wd-button>
+      </view>
+
+      <!-- 搜索 -->
+      <view class="bg-white px-24rpx pb-20rpx">
+        <wd-input v-model="queryParams.name" placeholder="员工姓名" clearable />
+        <wd-input v-model="queryParams.jobNumber" placeholder="工号" clearable class="mt-12rpx" />
+        <view class="mt-16rpx flex gap-16rpx">
+          <wd-button class="flex-1" variant="plain" @click="handleReset">
+            重置
+          </wd-button>
+          <wd-button class="flex-1" type="primary" @click="handleQuery">
+            搜索
+          </wd-button>
+        </view>
+      </view>
+
+      <!-- 员工列表 -->
+      <z-paging
+        ref="pagingRef"
+        v-model="list"
+        :fixed="false"
+        class="min-h-0 flex-1"
+        :default-page-size="20"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        empty-view-text="暂无可选员工"
+        @query="queryList"
+      >
+        <view class="p-24rpx">
+          <view
+            v-for="item in list"
+            :key="item.id"
+            class="mb-20rpx flex items-center gap-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+            :class="[
+              isTempSelected(item.id) ? 'ring-2 ring-[#1677ff]' : '',
+              isDisabled(item.id) ? 'opacity-50' : '',
+            ]"
+            @click="toggleItem(item)"
+          >
+            <view class="min-w-0 flex-1">
+              <view class="truncate text-30rpx text-[#333] font-semibold">
+                {{ item.name }}
+              </view>
+              <view class="mt-10rpx truncate text-24rpx text-[#999]">
+                {{ item.deptName }} · {{ item.jobNumber }} · {{ item.mobile }}
+              </view>
+            </view>
+          </view>
+        </view>
+      </z-paging>
+    </view>
+  </wd-popup>
+</template>

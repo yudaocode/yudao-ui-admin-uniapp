@@ -1,13 +1,13 @@
 import { http } from '@/http/http'
 
 /** 标准参保类型 */
-export interface InsuranceStandardType {
+export interface HrmInsuranceStandardTypeRespVO {
   code: string // 参保方案编码
   name: string // 参保方案名称
 }
 
 /** 标准参保项目 */
-export interface InsuranceStandardProject {
+export interface HrmInsuranceStandardProjectRespVO {
   type: number // 项目类型
   name: string // 项目名称
   baseAmount?: number // 缴纳基数
@@ -19,7 +19,7 @@ export interface InsuranceStandardProject {
 
 /** 查询标准参保类型列表 */
 export function getInsuranceStandardTypeList(areaId: number) {
-  return http.get<InsuranceStandardType[]>('/hrm/insurance/standard/type-list', { areaId })
+  return http.get<HrmInsuranceStandardTypeRespVO[]>('/hrm/insurance/standard/type-list', { areaId })
 }
 
 /** 查询标准参保项目列表 */
@@ -27,5 +27,5 @@ export function getInsuranceStandardProjectList(params: {
   areaId: number
   typeCode: string
 }) {
-  return http.get<InsuranceStandardProject[]>('/hrm/insurance/standard/project-list', params)
+  return http.get<HrmInsuranceStandardProjectRespVO[]>('/hrm/insurance/standard/project-list', params)
 }

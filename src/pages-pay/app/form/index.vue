@@ -1,13 +1,114 @@
+<!-- 支付应用新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { PayAppSaveReqVO } from '@/api/pay/app'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createApp, getApp, updateApp } from '@/api/pay/app'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}支付应用`)
+const formData = ref<PayAppSaveReqVO>({
+  id: undefined,
+  name: '',
+  appKey: '',
+  status: CommonStatusEnum.ENABLE,
+  remark: '',
+  orderNotifyUrl: '',
+  refundNotifyUrl: '',
+  transferNotifyUrl: '',
+})
+const formLoading = ref(false)
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '应用名不能为空' }],
+  appKey: [{ required: true, message: '应用标识不能为空' }],
+  status: [{ required: true, message: '开启状态不能为空' }],
+  orderNotifyUrl: [{ required: true, message: '支付结果回调地址不能为空' }],
+  refundNotifyUrl: [{ required: true, message: '退款结果回调地址不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-pay/app/index')
+}
+
+/** 加载支付应用详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getApp(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = { ...formData.value }
+    if (props.id) {
+      await updateApp(data)
+      toast.success('修改成功')
+    } else {
+      await createApp(data)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('pay:app:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -72,7 +173,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -85,90 +186,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PayApp } from '@/api/pay/app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createPayApp, getPayApp, updatePayApp } from '@/api/pay/app'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑支付应用' : '新增支付应用')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<PayApp>({
-  id: undefined,
-  name: '',
-  appKey: '',
-  status: CommonStatusEnum.ENABLE,
-  remark: '',
-  orderNotifyUrl: '',
-  refundNotifyUrl: '',
-  transferNotifyUrl: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '应用名不能为空' }],
-  appKey: [{ required: true, message: '应用标识不能为空' }],
-  status: [{ required: true, message: '开启状态不能为空' }],
-  orderNotifyUrl: [{ required: true, message: '支付结果回调地址不能为空' }],
-  refundNotifyUrl: [{ required: true, message: '退款结果回调地址不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-pay/app/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getPayApp(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = { ...formData.value }
-    if (props.id) {
-      await updatePayApp(data)
-      toast.success('修改成功')
-    } else {
-      await createPayApp(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('pay:app:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

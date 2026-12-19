@@ -1,13 +1,137 @@
+<!-- 自提门店新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { DeliveryPickUpStoreSaveReqVO } from '@/api/mall/trade/delivery/pick-up-store'
+
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
+import { createDeliveryPickUpStore, getDeliveryPickUpStore, updateDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
+import { getAreaTree } from '@/api/system/area'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+import { isMobile } from '@/utils/validator'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}自提门店`)
+const formLoading = ref(false)
+const areaTree = ref<any[]>([])
+const formData = ref<Partial<DeliveryPickUpStoreSaveReqVO>>({
+  id: undefined,
+  name: '',
+  phone: '',
+  logo: '',
+  areaId: undefined,
+  detailAddress: '',
+  openingTime: '09:00',
+  closingTime: '18:00',
+  latitude: undefined,
+  longitude: undefined,
+  status: CommonStatusEnum.ENABLE,
+  introduction: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '门店名称不能为空' }],
+  phone: [
+    { required: true, message: '联系电话不能为空' },
+    { validator: value => !value || isMobile(String(value)) || '手机号格式不正确' },
+  ],
+  areaId: [{ required: true, message: '所在地区不能为空' }],
+  detailAddress: [{ required: true, message: '详细地址不能为空' }],
+  openingTime: [{ required: true, message: '营业开始时间不能为空' }],
+  closingTime: [{ required: true, message: '营业结束时间不能为空' }],
+  status: [{ required: true, message: '开启状态不能为空' }],
+  latitude: [{ required: true, message: '纬度不能为空' }],
+  longitude: [{ required: true, message: '经度不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const timePickerVisible = reactive({ opening: false, closing: false }) // 营业时间选择弹窗
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mall/trade/delivery/pick-up-store/index')
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getDeliveryPickUpStore(id)
+    formData.value = { ...data }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data: Partial<DeliveryPickUpStoreSaveReqVO> = { ...formData.value }
+    if (props.id) {
+      await updateDeliveryPickUpStore(data as DeliveryPickUpStoreSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createDeliveryPickUpStore(data as DeliveryPickUpStoreSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mall:delivery-pick-up-store:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await Promise.all([
+    getDetail(),
+    getAreaTree().then((list) => {
+      areaTree.value = list
+    }),
+  ])
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -52,7 +176,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -65,117 +189,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  createDeliveryPickUpStore,
-  getDeliveryPickUpStore,
-  updateDeliveryPickUpStore,
-} from '@/api/mall/trade/delivery/pick-up-store'
-import { getAreaTree } from '@/api/system/area'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import { isMobile } from '@/utils/validator'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑自提门店' : '新增自提门店')
-const formLoading = ref(false) // 表单提交状态
-const areaTree = ref<any[]>([]) // 地区树数据
-const formData = ref<DeliveryPickUpStore>({
-  id: undefined,
-  name: '',
-  phone: '',
-  logo: '',
-  areaId: undefined,
-  detailAddress: '',
-  openingTime: '09:00',
-  closingTime: '18:00',
-  latitude: undefined,
-  longitude: undefined,
-  status: CommonStatusEnum.ENABLE,
-  introduction: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '门店名称不能为空' }],
-  phone: [
-    { required: true, message: '联系电话不能为空' },
-    { validator: value => !value || isMobile(String(value)) || '手机号格式不正确' },
-  ],
-  areaId: [{ required: true, message: '所在地区不能为空' }],
-  detailAddress: [{ required: true, message: '详细地址不能为空' }],
-  openingTime: [{ required: true, message: '营业开始时间不能为空' }],
-  closingTime: [{ required: true, message: '营业结束时间不能为空' }],
-  status: [{ required: true, message: '开启状态不能为空' }],
-  latitude: [{ required: true, message: '纬度不能为空' }],
-  longitude: [{ required: true, message: '经度不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const timePickerVisible = reactive({ opening: false, closing: false }) // 营业时间选择弹窗
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mall/trade/delivery/pick-up-store/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getDeliveryPickUpStore(parseId(props.id) as number)
-  formData.value = { ...data }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data: DeliveryPickUpStore = { ...formData.value }
-    if (props.id) {
-      await updateDeliveryPickUpStore(data)
-      toast.success('修改成功')
-    } else {
-      await createDeliveryPickUpStore(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('mall:delivery-pick-up-store:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await Promise.all([
-    getDetail(),
-    getAreaTree().then((list) => {
-      areaTree.value = list
-    }),
-  ])
-})
-</script>

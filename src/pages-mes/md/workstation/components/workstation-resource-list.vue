@@ -1,234 +1,16 @@
-<template>
-  <view class="min-h-0 flex flex-1 flex-col">
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <!-- 设备资源 -->
-      <view v-if="shouldShow('machine')" class="mx-24rpx mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-        <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
-          <view class="text-30rpx text-[#333] font-semibold">
-            设备资源
-          </view>
-          <view class="flex items-center gap-12rpx">
-            <wd-tag type="primary" plain>
-              {{ machineList.length }} 项
-            </wd-tag>
-            <wd-button v-if="showHeaderAdd" size="small" type="primary" variant="plain" @click="openCreateForm('machine')">
-              添加设备
-            </wd-button>
-          </view>
-        </view>
-        <view v-if="loading" class="py-40rpx text-center">
-          <wd-loading />
-        </view>
-        <template v-else>
-          <view v-for="item in machineList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
-            <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-              {{ item.machineryName || '-' }}
-            </view>
-            <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>设备编码：{{ item.machineryCode || '-' }}</view>
-              <view>数量：{{ item.quantity ?? '-' }}</view>
-              <view v-if="item.remark">
-                备注：{{ item.remark }}
-              </view>
-            </view>
-            <view v-if="editable" class="mt-16rpx flex justify-end">
-              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete('machine', item)">
-                {{ deletingKey === `machine:${item.id}` ? '删除中...' : '删除' }}
-              </wd-button>
-            </view>
-          </view>
-          <view v-if="machineList.length === 0" class="py-48rpx text-center">
-            <wd-empty icon="content" tip="暂无设备资源" />
-          </view>
-        </template>
-      </view>
-
-      <!-- 工装夹具 -->
-      <view v-if="shouldShow('tool')" class="mx-24rpx mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-        <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
-          <view class="text-30rpx text-[#333] font-semibold">
-            工装夹具
-          </view>
-          <view class="flex items-center gap-12rpx">
-            <wd-tag type="primary" plain>
-              {{ toolList.length }} 项
-            </wd-tag>
-            <wd-button v-if="showHeaderAdd" size="small" type="primary" variant="plain" @click="openCreateForm('tool')">
-              添加工具
-            </wd-button>
-          </view>
-        </view>
-        <view v-if="loading" class="py-40rpx text-center">
-          <wd-loading />
-        </view>
-        <template v-else>
-          <view v-for="item in toolList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
-            <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-              {{ item.toolTypeName || '-' }}
-            </view>
-            <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>工具类型编号：{{ item.toolTypeId || '-' }}</view>
-              <view>数量：{{ item.quantity ?? '-' }}</view>
-              <view v-if="item.remark">
-                备注：{{ item.remark }}
-              </view>
-            </view>
-            <view v-if="editable" class="mt-16rpx flex justify-end gap-32rpx">
-              <wd-button size="small" type="warning" variant="plain" @click.stop="openToolEditForm(item)">
-                编辑
-              </wd-button>
-              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete('tool', item)">
-                {{ deletingKey === `tool:${item.id}` ? '删除中...' : '删除' }}
-              </wd-button>
-            </view>
-          </view>
-          <view v-if="toolList.length === 0" class="py-48rpx text-center">
-            <wd-empty icon="content" tip="暂无工装夹具" />
-          </view>
-        </template>
-      </view>
-
-      <!-- 人力资源 -->
-      <view v-if="shouldShow('worker')" class="mx-24rpx mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-        <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
-          <view class="text-30rpx text-[#333] font-semibold">
-            人力资源
-          </view>
-          <view class="flex items-center gap-12rpx">
-            <wd-tag type="primary" plain>
-              {{ workerList.length }} 项
-            </wd-tag>
-            <wd-button v-if="showHeaderAdd" size="small" type="primary" variant="plain" @click="openCreateForm('worker')">
-              添加人员
-            </wd-button>
-          </view>
-        </view>
-        <view v-if="loading" class="py-40rpx text-center">
-          <wd-loading />
-        </view>
-        <template v-else>
-          <view v-for="item in workerList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
-            <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-              {{ item.postName || '-' }}
-            </view>
-            <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>岗位编号：{{ item.postId || '-' }}</view>
-              <view>数量：{{ item.quantity ?? '-' }}</view>
-              <view v-if="item.remark">
-                备注：{{ item.remark }}
-              </view>
-            </view>
-            <view v-if="editable" class="mt-16rpx flex justify-end gap-32rpx">
-              <wd-button size="small" type="warning" variant="plain" @click.stop="openWorkerEditForm(item)">
-                编辑
-              </wd-button>
-              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete('worker', item)">
-                {{ deletingKey === `worker:${item.id}` ? '删除中...' : '删除' }}
-              </wd-button>
-            </view>
-          </view>
-          <view v-if="workerList.length === 0" class="py-48rpx text-center">
-            <wd-empty icon="content" tip="暂无人力资源" />
-          </view>
-        </template>
-      </view>
-
-      <!-- 底部安全区域 -->
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 添加按钮 -->
-    <view v-if="showFooterAdd" class="yd-detail-footer">
-      <wd-button type="primary" block @click="openCreateForm(currentAddType)">
-        {{ currentAddLabel }}
-      </wd-button>
-    </view>
-
-    <!-- 资源表单 -->
-    <wd-popup
-      v-model="formVisible"
-      position="bottom"
-      safe-area-inset-bottom
-      custom-style="height: 68vh; border-radius: 24rpx 24rpx 0 0;"
-    >
-      <view class="h-full flex flex-col bg-[#f5f5f5]">
-        <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
-          <wd-button variant="plain" size="small" @click="formVisible = false">
-            取消
-          </wd-button>
-          <view class="text-32rpx text-[#333] font-semibold">
-            {{ formTitle }}
-          </view>
-          <wd-button size="small" type="primary" :loading="saving" @click="handleSubmit">
-            保存
-          </wd-button>
-        </view>
-
-        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-          <wd-form ref="formRef" :model="formData" :schema="formSchema">
-            <wd-cell-group border>
-              <wd-form-item
-                v-if="resourceType === 'machine'"
-                title="设备"
-                title-width="220rpx"
-                prop="machineryId"
-                is-link
-                :value="selectedMachineryText"
-                placeholder="请选择设备"
-                @click="openMachineryPicker"
-              />
-              <ToolTypeFormPicker
-                v-if="resourceType === 'tool'"
-                v-model="formData.toolTypeId"
-                label="工具类型"
-                label-width="220rpx"
-                prop="toolTypeId"
-                placeholder="请选择工具类型"
-                :disabled="resourceAction === 'update'"
-                @change="handleToolTypeChange"
-              />
-              <yd-form-picker
-                v-if="resourceType === 'worker'"
-                v-model="formData.postId"
-                label="岗位"
-                label-width="220rpx"
-                prop="postId"
-                :columns="postOptions"
-                label-key="name"
-                value-key="id"
-                placeholder="请选择岗位"
-                @confirm="handlePostConfirm"
-              />
-              <wd-form-item title="数量" title-width="220rpx" prop="quantity" center>
-                <wd-input-number v-model="formData.quantity" :min="1" :precision="0" />
-              </wd-form-item>
-              <wd-form-item title="备注" title-width="220rpx" prop="remark">
-                <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-              </wd-form-item>
-            </wd-cell-group>
-          </wd-form>
-          <view class="h-48rpx" />
-        </scroll-view>
-      </view>
-    </wd-popup>
-
-    <MachineryPicker ref="machineryPickerRef" :existing-ids="existingMachineryIds" @confirm="handleMachineryConfirm" />
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Post } from '@/api/system/post'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import type { MdWorkstationMachine } from '@/api/mes/md/workstation/machine'
-import type { MdWorkstationTool } from '@/api/mes/md/workstation/tool'
-import type { MdWorkstationWorker } from '@/api/mes/md/workstation/worker'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesMdWorkstationMachineRespVO, MesMdWorkstationMachineSaveReqVO } from '@/api/mes/md/workstation/machine'
+import type { MesMdWorkstationToolRespVO, MesMdWorkstationToolSaveReqVO } from '@/api/mes/md/workstation/tool'
+import type { MesMdWorkstationWorkerRespVO, MesMdWorkstationWorkerSaveReqVO } from '@/api/mes/md/workstation/worker'
+import type { PostSimpleRespVO } from '@/api/system/post'
+
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getSimplePostList } from '@/api/system/post'
+
 import {
   createWorkstationMachine,
   deleteWorkstationMachine,
@@ -246,15 +28,18 @@ import {
   getWorkstationWorkerList,
   updateWorkstationWorker,
 } from '@/api/mes/md/workstation/worker'
-import ToolTypeFormPicker from '@/pages-mes/tm/tool/type/components/tool-type-form-picker.vue'
+import { getSimplePostList } from '@/api/system/post'
 import { useAccess } from '@/hooks/useAccess'
+import ToolTypeFormPicker from '@/pages-mes/tm/tool/type/components/tool-type-form-picker.vue'
+import { isPositiveId, parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import MachineryPicker from '../../../dv/machinery/components/machinery-picker.vue'
 
 type ResourceType = 'machine' | 'tool' | 'worker'
 type ResourceFilter = ResourceType | 'all'
 type ResourceAction = 'create' | 'update'
-type ResourceRow = MdWorkstationMachine | MdWorkstationTool | MdWorkstationWorker
+type ResourceRow = MesMdWorkstationMachineRespVO | MesMdWorkstationToolRespVO | MesMdWorkstationWorkerRespVO
 
 interface WorkstationResourceFormData {
   id?: number
@@ -283,30 +68,28 @@ const props = withDefaults(defineProps<{
 const dialog = useDialog()
 const toast = useToast()
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 资源加载状态
-const machineList = ref<MdWorkstationMachine[]>([]) // 设备资源
-const toolList = ref<MdWorkstationTool[]>([]) // 工装夹具
-const workerList = ref<MdWorkstationWorker[]>([]) // 人力资源
-const formVisible = ref(false) // 表单弹层状态
-const saving = ref(false) // 保存状态
-const deletingKey = ref('') // 删除中资源标识
-const resourceType = ref<ResourceType>('machine') // 当前资源类型
+const loading = ref(false)
+const machineList = ref<MesMdWorkstationMachineRespVO[]>([]) // 设备资源
+const toolList = ref<MesMdWorkstationToolRespVO[]>([]) // 工装夹具
+const workerList = ref<MesMdWorkstationWorkerRespVO[]>([]) // 人力资源
+const formVisible = ref(false)
+const saving = ref(false)
+const deletingKey = ref('')
+const resourceType = ref<ResourceType>('machine')
 const resourceAction = ref<ResourceAction>('create') // 当前表单动作
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<WorkstationResourceFormData>(getDefaultFormData()) // 表单数据
-const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器
-const postOptions = ref<Post[]>([]) // 岗位选项
+const formRef = ref<FormInstance>()
+const formData = ref<WorkstationResourceFormData>(getDefaultFormData())
+const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
+const postOptions = ref<PostSimpleRespVO[]>([])
 const formSchema = createFormSchema({
   machineryId: [{ required: () => resourceType.value === 'machine', message: '设备不能为空' }],
   toolTypeId: [{ required: () => resourceType.value === 'tool', message: '工具类型不能为空' }],
   postId: [{ required: () => resourceType.value === 'worker', message: '岗位不能为空' }],
   quantity: [{ required: true, message: '数量不能为空' }],
 })
-const editable = computed(() => {
-  return props.mode === 'edit'
-    && getWorkstationId() !== undefined
-    && hasAccessByCodes(['mes:md-workstation:update'])
-})
+const editable = computed(() => props.mode === 'edit'
+  && getWorkstationId() !== undefined
+  && hasAccessByCodes(['mes:md-workstation:update']))
 const showHeaderAdd = computed(() => editable.value && props.resourceType === 'all') // 多资源表单页使用分组添加
 const showFooterAdd = computed(() => editable.value && props.resourceType !== 'all') // 单资源 tab 使用底部添加
 const currentAddType = computed<ResourceType>(() => props.resourceType === 'all' ? 'machine' : props.resourceType)
@@ -324,7 +107,7 @@ const selectedMachineryText = computed(() => {
   if (!formData.value.machineryId) {
     return ''
   }
-  return `${formData.value.machineryCode || '-'} / ${formData.value.machineryName || ''}`.trim()
+  return `${formData.value.machineryCode || ''} / ${formData.value.machineryName || ''}`.trim()
 })
 const formTitle = computed(() => {
   const actionText = resourceAction.value === 'update' ? '编辑' : '添加'
@@ -407,7 +190,7 @@ async function openCreateForm(type: ResourceType) {
 }
 
 /** 打开工具编辑 */
-async function openToolEditForm(tool: MdWorkstationTool) {
+async function openToolEditForm(tool: MesMdWorkstationToolRespVO) {
   resourceType.value = 'tool'
   resourceAction.value = 'update'
   await loadResourceOptions('tool')
@@ -423,7 +206,7 @@ async function openToolEditForm(tool: MdWorkstationTool) {
 }
 
 /** 打开人员编辑 */
-async function openWorkerEditForm(worker: MdWorkstationWorker) {
+async function openWorkerEditForm(worker: MesMdWorkstationWorkerRespVO) {
   resourceType.value = 'worker'
   resourceAction.value = 'update'
   await loadResourceOptions('worker')
@@ -444,7 +227,7 @@ function openMachineryPicker() {
 }
 
 /** 确认设备选择 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   formData.value.machineryId = item.id
   formData.value.machineryCode = item.code
   formData.value.machineryName = item.name
@@ -468,7 +251,7 @@ function handlePostConfirm(value?: number | string) {
 }
 
 /** 构造设备提交数据 */
-function buildMachineData(): MdWorkstationMachine | undefined {
+function buildMachineData(): MesMdWorkstationMachineSaveReqVO | undefined {
   const workstationId = getWorkstationId()
   if (!workstationId || !formData.value.machineryId) {
     return undefined
@@ -482,12 +265,12 @@ function buildMachineData(): MdWorkstationMachine | undefined {
 }
 
 /** 构造工具提交数据 */
-function buildToolData(): MdWorkstationTool | undefined {
+function buildToolData(): MesMdWorkstationToolSaveReqVO | undefined {
   const workstationId = getWorkstationId()
   if (!workstationId || !formData.value.toolTypeId) {
     return undefined
   }
-  const data: MdWorkstationTool = {
+  const data: MesMdWorkstationToolSaveReqVO = {
     id: formData.value.id,
     workstationId,
     toolTypeId: formData.value.toolTypeId,
@@ -498,12 +281,12 @@ function buildToolData(): MdWorkstationTool | undefined {
 }
 
 /** 构造人员提交数据 */
-function buildWorkerData(): MdWorkstationWorker | undefined {
+function buildWorkerData(): MesMdWorkstationWorkerSaveReqVO | undefined {
   const workstationId = getWorkstationId()
   if (!workstationId || !formData.value.postId) {
     return undefined
   }
-  const data: MdWorkstationWorker = {
+  const data: MesMdWorkstationWorkerSaveReqVO = {
     id: formData.value.id,
     workstationId,
     postId: formData.value.postId,
@@ -515,6 +298,7 @@ function buildWorkerData(): MdWorkstationWorker | undefined {
 
 /** 提交资源表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -606,7 +390,6 @@ function getResourceLabel(type: ResourceType, row: ResourceRow) {
   return ''
 }
 
-/** 监听工作站编号变化 */
 watch(() => [props.workstationId, props.resourceType], loadList, { immediate: true })
 
 /** 监听刷新事件 */
@@ -619,3 +402,221 @@ onUnmounted(() => {
   uni.$off('mes:md:workstation:reload', loadList)
 })
 </script>
+
+<template>
+  <view class="min-h-0 flex flex-1 flex-col">
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <!-- 设备资源 -->
+      <view v-if="shouldShow('machine')" class="mx-24rpx mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+        <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
+          <view class="text-30rpx text-[#333] font-semibold">
+            设备资源
+          </view>
+          <view class="flex items-center gap-12rpx">
+            <wd-tag type="primary" plain>
+              {{ machineList.length }} 项
+            </wd-tag>
+            <wd-button v-if="showHeaderAdd" size="small" type="primary" variant="plain" @click="openCreateForm('machine')">
+              添加设备
+            </wd-button>
+          </view>
+        </view>
+        <view v-if="loading" class="py-40rpx text-center">
+          <wd-loading />
+        </view>
+        <template v-else>
+          <view v-for="item in machineList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
+            <view class="mb-8rpx text-28rpx text-[#333] font-medium">
+              {{ item.machineryName }}
+            </view>
+            <view class="text-26rpx text-[#666] space-y-6rpx">
+              <view>设备编码：{{ item.machineryCode }}</view>
+              <view>数量：{{ item.quantity }}</view>
+              <view v-if="item.remark">
+                备注：{{ item.remark }}
+              </view>
+            </view>
+            <view v-if="editable" class="mt-16rpx flex justify-end">
+              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete('machine', item)">
+                {{ deletingKey === `machine:${item.id}` ? '删除中...' : '删除' }}
+              </wd-button>
+            </view>
+          </view>
+          <view v-if="machineList.length === 0" class="py-48rpx text-center">
+            <wd-empty icon="content" tip="暂无设备资源" />
+          </view>
+        </template>
+      </view>
+
+      <!-- 工装夹具 -->
+      <view v-if="shouldShow('tool')" class="mx-24rpx mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+        <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
+          <view class="text-30rpx text-[#333] font-semibold">
+            工装夹具
+          </view>
+          <view class="flex items-center gap-12rpx">
+            <wd-tag type="primary" plain>
+              {{ toolList.length }} 项
+            </wd-tag>
+            <wd-button v-if="showHeaderAdd" size="small" type="primary" variant="plain" @click="openCreateForm('tool')">
+              添加工具
+            </wd-button>
+          </view>
+        </view>
+        <view v-if="loading" class="py-40rpx text-center">
+          <wd-loading />
+        </view>
+        <template v-else>
+          <view v-for="item in toolList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
+            <view class="mb-8rpx text-28rpx text-[#333] font-medium">
+              {{ item.toolTypeName }}
+            </view>
+            <view class="text-26rpx text-[#666] space-y-6rpx">
+              <view>工具类型编号：{{ item.toolTypeId }}</view>
+              <view>数量：{{ item.quantity }}</view>
+              <view v-if="item.remark">
+                备注：{{ item.remark }}
+              </view>
+            </view>
+            <view v-if="editable" class="mt-16rpx flex justify-end gap-32rpx">
+              <wd-button size="small" type="warning" variant="plain" @click.stop="openToolEditForm(item)">
+                编辑
+              </wd-button>
+              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete('tool', item)">
+                {{ deletingKey === `tool:${item.id}` ? '删除中...' : '删除' }}
+              </wd-button>
+            </view>
+          </view>
+          <view v-if="toolList.length === 0" class="py-48rpx text-center">
+            <wd-empty icon="content" tip="暂无工装夹具" />
+          </view>
+        </template>
+      </view>
+
+      <!-- 人力资源 -->
+      <view v-if="shouldShow('worker')" class="mx-24rpx mt-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
+        <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
+          <view class="text-30rpx text-[#333] font-semibold">
+            人力资源
+          </view>
+          <view class="flex items-center gap-12rpx">
+            <wd-tag type="primary" plain>
+              {{ workerList.length }} 项
+            </wd-tag>
+            <wd-button v-if="showHeaderAdd" size="small" type="primary" variant="plain" @click="openCreateForm('worker')">
+              添加人员
+            </wd-button>
+          </view>
+        </view>
+        <view v-if="loading" class="py-40rpx text-center">
+          <wd-loading />
+        </view>
+        <template v-else>
+          <view v-for="item in workerList" :key="item.id" class="border-b border-[#f7f7f7] px-24rpx py-20rpx last:border-b-0">
+            <view class="mb-8rpx text-28rpx text-[#333] font-medium">
+              {{ item.postName }}
+            </view>
+            <view class="text-26rpx text-[#666] space-y-6rpx">
+              <view>岗位编号：{{ item.postId }}</view>
+              <view>数量：{{ item.quantity }}</view>
+              <view v-if="item.remark">
+                备注：{{ item.remark }}
+              </view>
+            </view>
+            <view v-if="editable" class="mt-16rpx flex justify-end gap-32rpx">
+              <wd-button size="small" type="warning" variant="plain" @click.stop="openWorkerEditForm(item)">
+                编辑
+              </wd-button>
+              <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete('worker', item)">
+                {{ deletingKey === `worker:${item.id}` ? '删除中...' : '删除' }}
+              </wd-button>
+            </view>
+          </view>
+          <view v-if="workerList.length === 0" class="py-48rpx text-center">
+            <wd-empty icon="content" tip="暂无人力资源" />
+          </view>
+        </template>
+      </view>
+
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 添加按钮 -->
+    <view v-if="showFooterAdd" class="yd-detail-footer">
+      <wd-button type="primary" block @click="openCreateForm(currentAddType)">
+        {{ currentAddLabel }}
+      </wd-button>
+    </view>
+
+    <!-- 资源表单 -->
+    <wd-popup
+      v-model="formVisible"
+      position="bottom"
+      safe-area-inset-bottom
+      custom-style="height: 68vh; border-radius: 24rpx 24rpx 0 0;"
+    >
+      <view class="h-full flex flex-col bg-[#f5f5f5]">
+        <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
+          <wd-button variant="plain" size="small" @click="formVisible = false">
+            取消
+          </wd-button>
+          <view class="text-32rpx text-[#333] font-semibold">
+            {{ formTitle }}
+          </view>
+          <wd-button size="small" type="primary" :loading="saving" @click="handleSubmit">
+            保存
+          </wd-button>
+        </view>
+
+        <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+          <wd-form ref="formRef" :model="formData" :schema="formSchema">
+            <wd-cell-group border>
+              <wd-form-item
+                v-if="resourceType === 'machine'"
+                title="设备"
+                title-width="220rpx"
+                prop="machineryId"
+                is-link
+                :value="selectedMachineryText"
+                placeholder="请选择设备"
+                @click="openMachineryPicker"
+              />
+              <ToolTypeFormPicker
+                v-if="resourceType === 'tool'"
+                v-model="formData.toolTypeId"
+                label="工具类型"
+                label-width="220rpx"
+                prop="toolTypeId"
+                placeholder="请选择工具类型"
+                :disabled="resourceAction === 'update'"
+                @change="handleToolTypeChange"
+              />
+              <yd-form-picker
+                v-if="resourceType === 'worker'"
+                v-model="formData.postId"
+                label="岗位"
+                label-width="220rpx"
+                prop="postId"
+                :columns="postOptions"
+                label-key="name"
+                value-key="id"
+                placeholder="请选择岗位"
+                @confirm="handlePostConfirm"
+              />
+              <wd-form-item title="数量" title-width="220rpx" prop="quantity" center>
+                <wd-input-number v-model="formData.quantity" :min="1" :precision="0" />
+              </wd-form-item>
+              <wd-form-item title="备注" title-width="220rpx" prop="remark">
+                <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+              </wd-form-item>
+            </wd-cell-group>
+          </wd-form>
+          <view class="h-48rpx" />
+        </scroll-view>
+      </view>
+    </wd-popup>
+
+    <MachineryPicker ref="machineryPickerRef" :existing-ids="existingMachineryIds" @confirm="handleMachineryConfirm" />
+  </view>
+</template>

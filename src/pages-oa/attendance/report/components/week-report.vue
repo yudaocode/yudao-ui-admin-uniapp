@@ -1,3 +1,70 @@
+<script lang="ts" setup>
+import type { OaAttendanceWeekReportRespVO } from '@/api/oa/attendance'
+
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import dayjs from 'dayjs'
+
+import { getAttendanceWeekReport } from '@/api/oa/attendance'
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+
+const { hasAccessByCodes } = useAccess()
+const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
+const periodPickerVisible = ref(false) // 周期选择器显示状态
+const queryUserId = ref<number>() // 成员筛选，空为管理范围
+const list = ref<OaAttendanceWeekReportRespVO[]>([]) // 周报数据
+const WEEK_DAY_TEXTS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 星期文案，下标对齐 dayjs day()
+
+const periodText = computed(() => {
+  const begin = getWeekBegin(dayjs(periodDate.value))
+  return `${formatDate(begin.toDate())} 至 ${formatDate(begin.add(6, 'day').toDate())}`
+}) // 周报显示周一起止日期
+
+/** 周报固定从周一开始，周日归入当前周 */
+function getWeekBegin(date: dayjs.Dayjs) {
+  const dayOfWeek = date.day()
+  return date.subtract(dayOfWeek === 0 ? 6 : dayOfWeek - 1, 'day')
+}
+
+/** 取日期的星期文案 */
+function getWeekDayText(date: string) {
+  return WEEK_DAY_TEXTS[dayjs(date).day()]
+}
+
+/** 查询考勤周报 */
+async function getList() {
+  list.value = await getAttendanceWeekReport({
+    startDate: formatDate(periodDate.value),
+    userId: queryUserId.value,
+  })
+}
+
+/** 切换上一个或下一个统计周期 */
+function handlePeriodChange(step: number) {
+  periodDate.value = dayjs(periodDate.value).add(step, 'week').valueOf()
+  getList()
+}
+
+/** 查看打卡记录，在详情页修改状态 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-oa/attendance/detail/index?id=${id}` })
+}
+
+/** 初始化并监听考勤修改 */
+onMounted(() => {
+  uni.$on('oa:attendance:reload', getList)
+  getList()
+})
+
+/** 卸载 */
+onBeforeUnmount(() => {
+  uni.$off('oa:attendance:reload', getList)
+})
+</script>
+
 <template>
   <view>
     <!-- 统计周期 -->
@@ -51,9 +118,9 @@
               class="text-[#1677ff]"
               @click="handleDetail(day.clockInId)"
             >
-              {{ formatClockTime(day.clockInTime) }}
+              {{ formatDate(day.clockInTime, 'HH:mm', '未打卡') }}
             </text>
-            <text v-else :class="day.clockInTime ? 'text-[#333]' : 'text-[#999]'">{{ formatClockTime(day.clockInTime) }}</text>
+            <text v-else :class="day.clockInTime ? 'text-[#333]' : 'text-[#999]'">{{ formatDate(day.clockInTime, 'HH:mm', '未打卡') }}</text>
             <dict-tag v-if="day.clockInStatus != null" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="day.clockInStatus" />
           </view>
           <view class="flex flex-1 items-center gap-8rpx">
@@ -63,9 +130,9 @@
               class="text-[#1677ff]"
               @click="handleDetail(day.clockOutId)"
             >
-              {{ formatClockTime(day.clockOutTime) }}
+              {{ formatDate(day.clockOutTime, 'HH:mm', '未打卡') }}
             </text>
-            <text v-else :class="day.clockOutTime ? 'text-[#333]' : 'text-[#999]'">{{ formatClockTime(day.clockOutTime) }}</text>
+            <text v-else :class="day.clockOutTime ? 'text-[#333]' : 'text-[#999]'">{{ formatDate(day.clockOutTime, 'HH:mm', '未打卡') }}</text>
             <dict-tag v-if="day.clockOutStatus != null" :type="DICT_TYPE.OA_ATTENDANCE_STATUS" :value="day.clockOutStatus" />
           </view>
         </view>
@@ -76,71 +143,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AttendanceWeekReport } from '@/api/oa/attendance'
-import dayjs from 'dayjs'
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { getAttendanceWeekReport } from '@/api/oa/attendance'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { useAccess } from '@/hooks/useAccess'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-
-const { hasAccessByCodes } = useAccess()
-const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
-const periodPickerVisible = ref(false) // 周期选择器显示状态
-const queryUserId = ref<number>() // 成员筛选，空为管理范围
-const list = ref<AttendanceWeekReport[]>([]) // 周报数据
-const WEEK_DAY_TEXTS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] // 星期文案，下标对齐 dayjs day()
-
-const periodText = computed(() => { // 周报显示周一起止日期
-  const begin = getWeekBegin(dayjs(periodDate.value))
-  return `${formatDate(begin.toDate())} ~ ${formatDate(begin.add(6, 'day').toDate())}`
-})
-
-/** 周报固定从周一开始，周日归入当前周 */
-function getWeekBegin(date: dayjs.Dayjs) {
-  const dayOfWeek = date.day()
-  return date.subtract(dayOfWeek === 0 ? 6 : dayOfWeek - 1, 'day')
-}
-
-/** 取日期的星期文案 */
-function getWeekDayText(date: string) {
-  return WEEK_DAY_TEXTS[dayjs(date).day()]
-}
-
-/** 取打卡时间的时分 */
-function formatClockTime(time?: string) {
-  return time ? formatDateTime(time)?.slice(11, 16) : '未打卡'
-}
-
-/** 查询考勤周报 */
-async function getList() {
-  list.value = await getAttendanceWeekReport({
-    startDate: formatDate(periodDate.value),
-    userId: queryUserId.value,
-  })
-}
-
-/** 切换上一个或下一个统计周期 */
-function handlePeriodChange(step: number) {
-  periodDate.value = dayjs(periodDate.value).add(step, 'week').valueOf()
-  getList()
-}
-
-/** 查看打卡记录，在详情页修改状态 */
-function handleDetail(id: number) {
-  uni.navigateTo({ url: `/pages-oa/attendance/detail/index?id=${id}` })
-}
-
-/** 初始化并监听考勤修改 */
-onMounted(() => {
-  uni.$on('oa:attendance:reload', getList)
-  getList()
-})
-/** 卸载时移除刷新监听 */
-onBeforeUnmount(() => {
-  uni.$off('oa:attendance:reload', getList)
-})
-</script>

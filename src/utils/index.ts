@@ -1,10 +1,12 @@
 import type { PageMetaDatum, SubPackages } from '@uni-helper/vite-plugin-uni-pages'
 import { isMpWeixin } from '@uni-helper/uni-env'
+
 import { pages, subPackages } from '@/pages.json'
 import { isPageTabbar } from '@/tabbar/store'
 
 export type PageInstance = Page.PageInstance<AnyObject, object> & { $page: Page.PageInstance<AnyObject, object> & { fullPath: string } }
 
+/** 获取当前页面实例（页面栈顶） */
 export function getLastPage() {
   // getCurrentPages() 至少有1个元素，所以不再额外判断
   // const lastPage = getCurrentPages().at(-1)
@@ -39,6 +41,7 @@ export function currRoute() {
   return parseUrlToObj(fullPath)
 }
 
+/** 解码多次编码的 URL，解码失败时返回原值 */
 export function ensureDecodeURIComponent(url?: string) {
   if (!url) {
     return ''
@@ -100,6 +103,7 @@ export function parseUrlToObj(url: string) {
   })
   return { path, query }
 }
+
 /**
  * 得到所有的需要登录的 pages，包括主包和分包的
  * 这里设计得通用一点，可以传递 key 作为判断依据，默认是 excludeLoginPath, 与 route-block 配对使用
@@ -134,6 +138,7 @@ export function getAllPages(key?: string) {
   return result
 }
 
+/** 获取当前页面的导航栏标题 */
 export function getCurrentPageI18nKey() {
   const routeObj = currRoute()
   const currPage = (pages as PageMetaDatum[]).find(page => `/${page.path}` === routeObj.path)
@@ -184,16 +189,9 @@ export function getEnvBaseUrlRoot() {
   return urlObj.origin
 }
 
-/**
- * 是否是双token模式
- */
-export const isDoubleTokenMode = import.meta.env.VITE_AUTH_MODE === 'double'
+export const isDoubleTokenMode = import.meta.env.VITE_AUTH_MODE === 'double' // 是否是双token模式
 
-/**
- * 首页路径，通过 page.json 里面的 type 为 home 的页面获取，如果没有，则默认是第一个页面
- * 通常为 /pages/index/index
- */
-export const HOME_PAGE = `/${(pages as PageMetaDatum[]).find(page => page.type === 'home')?.path || (pages as PageMetaDatum[])[0].path}`
+export const HOME_PAGE = `/${(pages as PageMetaDatum[]).find(page => page.type === 'home')?.path || (pages as PageMetaDatum[])[0].path}` // 首页路径，通过 page.json 里面的 type 为 home 的页面获取，如果没有，则默认是第一个页面 通常为 /pages/index/index
 
 /**
  * 登录成功后跳转

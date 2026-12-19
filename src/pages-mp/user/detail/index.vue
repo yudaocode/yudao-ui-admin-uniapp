@@ -1,59 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="公众号粉丝详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="头像">
-          <wd-img v-if="formData?.headImageUrl" :src="formData.headImageUrl" width="96rpx" height="96rpx" mode="aspectFill" round enable-preview />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="昵称" :value="formData?.nickname || '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="用户标识">
-          <view class="break-all text-right text-26rpx text-[#666]">
-            {{ formData?.openid || '-' }}
-          </view>
-        </wd-cell>
-        <wd-cell title="标签">
-          <view class="flex flex-wrap justify-end gap-8rpx">
-            <wd-tag v-for="tagId in formData?.tagIds || []" :key="tagId" plain>
-              {{ getTagName(tagId) }}
-            </wd-tag>
-            <text v-if="!formData?.tagIds?.length">-</text>
-          </view>
-        </wd-cell>
-        <wd-cell title="订阅状态" :value="formData?.subscribeStatus === 0 ? '已订阅' : '未订阅'" />
-        <wd-cell title="订阅时间" :value="formatDateTime(formData?.subscribeTime) || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button
-        v-if="hasAccessByCodes(['mp:user:update'])"
-        type="warning"
-        block
-        @click="handleEdit"
-      >
-        编辑
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 公众号粉丝详情页 -->
 <script lang="ts" setup>
-import type { Tag } from '@/api/mp/tag'
-import type { MpUser } from '@/api/mp/user'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+import type { MpUserRespVO } from '@/api/mp/user'
+
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUser } from '@/api/mp/user'
 import { useAccess } from '@/hooks/useAccess'
@@ -73,8 +26,8 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const formData = ref<MpUser>() // 详情数据
-const tagList = ref<Tag[]>([]) // 标签列表
+const detailData = ref<MpUserRespVO>()
+const tagList = ref<MpTagSimpleRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {
@@ -87,16 +40,16 @@ function getTagName(tagId: number) {
   return tag?.name || tagId
 }
 
-/** 加载详情 */
+/** 加载公众号粉丝详情 */
 async function getDetail() {
   if (!props.id) {
     return
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getUser(props.id)
+    detailData.value = await getUser(props.id)
   } catch {
-    formData.value = undefined
+    detailData.value = undefined
   } finally {
     toast.close()
   }
@@ -112,7 +65,7 @@ async function loadTagList() {
   }
 }
 
-/** 编辑粉丝 */
+/** 编辑公众号粉丝 */
 function handleEdit() {
   if (!props.id) {
     return
@@ -126,3 +79,52 @@ onMounted(() => {
   getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="公众号粉丝详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="头像">
+          <wd-img v-if="detailData?.headImageUrl" :src="detailData.headImageUrl" width="96rpx" height="96rpx" mode="aspectFill" round enable-preview />
+        </wd-cell>
+        <wd-cell title="昵称" :value="detailData?.nickname" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="用户标识">
+          <view class="break-all text-right text-26rpx text-[#666]">
+            {{ detailData?.openid }}
+          </view>
+        </wd-cell>
+        <wd-cell title="标签">
+          <view class="flex flex-wrap justify-end gap-8rpx">
+            <wd-tag v-for="tagId in detailData?.tagIds || []" :key="tagId" plain>
+              {{ getTagName(tagId) }}
+            </wd-tag>
+          </view>
+        </wd-cell>
+        <wd-cell title="订阅状态" :value="detailData?.subscribeStatus === 0 ? '已订阅' : '未订阅'" />
+        <wd-cell title="订阅时间" :value="formatDateTime(detailData?.subscribeTime)" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button
+        v-if="hasAccessByCodes(['mp:user:update'])"
+        type="warning"
+        block
+        @click="handleEdit"
+      >
+        编辑
+      </wd-button>
+    </view>
+  </view>
+</template>

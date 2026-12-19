@@ -1,13 +1,134 @@
+<!-- 文件配置新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FileConfigSaveReqVO } from '@/api/infra/file-config'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createFileConfig, getFileConfig, updateFileConfig } from '@/api/infra/file-config'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, InfraFileStorageEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}文件配置`)
+const formData = ref<Partial<FileConfigSaveReqVO>>({
+  id: undefined,
+  name: '',
+  storage: undefined,
+  remark: '',
+  config: {}, // 配置随 storage 按需填充
+})
+const formLoading = ref(false)
+const formSchema = createFormSchema({
+  'name': [{ required: true, message: '配置名不能为空' }],
+  'storage': [{ required: true, message: '存储器不能为空' }],
+  // 存储配置按 storage 动态必填（嵌套 prop 由 createFormSchema 的 getValueByPath 解析）
+  'config.basePath': [{ required: m => [InfraFileStorageEnum.LOCAL, InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '基础路径不能为空' }],
+  'config.host': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '主机地址不能为空' }],
+  'config.port': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '主机端口不能为空' }],
+  'config.username': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '用户名不能为空' }],
+  'config.password': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '密码不能为空' }],
+  'config.mode': [{ required: m => m?.storage === InfraFileStorageEnum.FTP, message: '连接模式不能为空' }],
+  'config.endpoint': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: '节点地址不能为空' }],
+  'config.bucket': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: 'bucket 不能为空' }],
+  'config.accessKey': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: 'accessKey 不能为空' }],
+  'config.accessSecret': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: 'accessSecret 不能为空' }],
+  // Path Style / 公开访问后端 @NotNull（false 非空、可通过；undefined 拦截）
+  'config.enablePathStyleAccess': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: '请选择是否 Path Style' }],
+  'config.enablePublicAccess': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: '请选择是否公开访问' }],
+  // 自定义域名：非 S3 必填；S3 仅七牛（endpoint 含 qiniucs.com）必填
+  'config.domain': [{ required: m => m?.storage != null && (m.storage !== InfraFileStorageEnum.S3 || !!m.config?.endpoint?.includes('qiniucs.com')), message: '自定义域名不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const isLocalLike = computed(() => [InfraFileStorageEnum.LOCAL, InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value.storage as number)) // 本地/FTP/SFTP：有基础路径
+const isFtpLike = computed(() => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value.storage as number)) // FTP/SFTP：有主机/凭证
+const isFtp = computed(() => formData.value.storage === InfraFileStorageEnum.FTP) // FTP：有连接模式
+const isS3 = computed(() => formData.value.storage === InfraFileStorageEnum.S3) // S3：对象存储
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-infra/file/index')
+}
+
+/** 加载文件配置详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    const data = await getFileConfig(id)
+    formData.value = {
+      ...data,
+      config: data.config || {},
+    }
+  } catch (error) {
+    handleBack()
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateFileConfig(formData.value as FileConfigSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createFileConfig(formData.value as FileConfigSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('infra:file-config:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -161,7 +282,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -174,106 +295,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FileConfig } from '@/api/infra/file/config'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createFileConfig, getFileConfig, updateFileConfig } from '@/api/infra/file/config'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, InfraFileStorageEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑文件配置' : '新增文件配置')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<FileConfig>({
-  id: undefined,
-  name: '',
-  storage: undefined,
-  remark: '',
-  config: {}, // 配置随 storage 按需填充
-}) // 表单数据
-const formSchema = createFormSchema({
-  'name': [{ required: true, message: '配置名不能为空' }],
-  'storage': [{ required: true, message: '存储器不能为空' }],
-  // 存储配置按 storage 动态必填（嵌套 prop 由 createFormSchema 的 getValueByPath 解析）
-  'config.basePath': [{ required: m => [InfraFileStorageEnum.LOCAL, InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '基础路径不能为空' }],
-  'config.host': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '主机地址不能为空' }],
-  'config.port': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '主机端口不能为空' }],
-  'config.username': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '用户名不能为空' }],
-  'config.password': [{ required: m => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(m?.storage), message: '密码不能为空' }],
-  'config.mode': [{ required: m => m?.storage === InfraFileStorageEnum.FTP, message: '连接模式不能为空' }],
-  'config.endpoint': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: '节点地址不能为空' }],
-  'config.bucket': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: 'bucket 不能为空' }],
-  'config.accessKey': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: 'accessKey 不能为空' }],
-  'config.accessSecret': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: 'accessSecret 不能为空' }],
-  // Path Style / 公开访问后端 @NotNull（false 非空、可通过；undefined 拦截）
-  'config.enablePathStyleAccess': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: '请选择是否 Path Style' }],
-  'config.enablePublicAccess': [{ required: m => m?.storage === InfraFileStorageEnum.S3, message: '请选择是否公开访问' }],
-  // 自定义域名：非 S3 必填；S3 仅七牛（endpoint 含 qiniucs.com）必填
-  'config.domain': [{ required: m => m?.storage != null && (m.storage !== InfraFileStorageEnum.S3 || !!m.config?.endpoint?.includes('qiniucs.com')), message: '自定义域名不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const isLocalLike = computed(() => [InfraFileStorageEnum.LOCAL, InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value.storage as number)) // 本地/FTP/SFTP：有基础路径
-const isFtpLike = computed(() => [InfraFileStorageEnum.FTP, InfraFileStorageEnum.SFTP].includes(formData.value.storage as number)) // FTP/SFTP：有主机/凭证
-const isFtp = computed(() => formData.value.storage === InfraFileStorageEnum.FTP) // FTP：有连接模式
-const isS3 = computed(() => formData.value.storage === InfraFileStorageEnum.S3) // S3：对象存储
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-infra/file/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getFileConfig(props.id)
-  formData.value = {
-    ...data,
-    config: data.config || {},
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateFileConfig(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createFileConfig(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('infra:file-config:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

@@ -1,6 +1,76 @@
+<!-- 结账方案列表页 -->
+<script lang="ts" setup>
+import type { FmsClosingSchemeRespVO } from '@/api/fms/closing/scheme'
+
+import { getClosingSchemeList } from '@/api/fms/closing/scheme'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { formatFmsAmount } from '@/pages-fms/utils'
+import { FMS_CLOSING_TYPE } from '@/utils/constants'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsClosingSchemeRespVO[]>([])
+const pagingRef = ref<ZPagingRef<FmsClosingSchemeRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载结账方案列表（账套当前期间的全量列表，不分页，一次完成） */
+async function queryList() {
+  const accountSetId = fmsStore.accountSet?.id
+  const month = fmsStore.currentMonth
+  if (!accountSetId || !month) {
+    pagingRef.value?.completeByNoMore([], true)
+    return
+  }
+  try {
+    const data = await getClosingSchemeList({ accountSetId, month })
+    pagingRef.value?.completeByNoMore(data, true) // 接口返回全量数组，直接标记没有更多
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+async function handleRefresh() {
+  await fmsStore.loadCurrentMonth()
+  pagingRef.value?.reload()
+}
+
+/** 查看结账模板列表 */
+function handleTemplateList() {
+  uni.navigateTo({ url: '/pages-fms/closing/template/index' })
+}
+
+/** 查看结账方案详情 */
+function handleDetail(item: FmsClosingSchemeRespVO) {
+  uni.navigateTo({
+    url: `/pages-fms/closing/scheme/detail/index?id=${item.id}&month=${fmsStore.currentMonth}`,
+  })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await fmsStore.loadCurrentMonth()
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="结账方案"
       left-arrow placeholder safe-area-inset-top fixed
@@ -10,7 +80,7 @@
     <template v-if="hasAccessByCodes(['fms:closing:query'])">
       <!-- 账套切换 -->
       <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="reload" />
+        <AccountSetSwitch @change="handleRefresh" />
       </view>
       <template v-if="fmsStore.accountSet">
         <!-- 结账模板入口 -->
@@ -46,7 +116,7 @@
                 <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
                   {{ item.name }}
                 </view>
-                <wd-tag v-if="item.type === FmsClosingType.PROFIT_LOSS" type="primary" plain>
+                <wd-tag v-if="item.type === FMS_CLOSING_TYPE.PROFIT_LOSS" type="primary" plain>
                   结转损益
                 </wd-tag>
                 <wd-tag v-else-if="item.periodEnd" type="warning" plain>
@@ -66,71 +136,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ClosingScheme } from '@/api/fms/closing/scheme'
-import { getClosingSchemeList } from '@/api/fms/closing/scheme'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { FmsClosingType } from '@/pages-fms/utils/constants'
-import { formatFmsAmount } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<ClosingScheme[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询结账方案列表（账套当前期间的全量列表，不分页，一次完成） */
-async function queryList() {
-  const accountSetId = fmsStore.accountSet?.id
-  const month = fmsStore.currentMonth
-  if (!accountSetId || !month) {
-    pagingRef.value?.completeByNoMore([], true)
-    return
-  }
-  try {
-    const data = await getClosingSchemeList({ accountSetId, month })
-    pagingRef.value?.completeByNoMore(data, true) // 接口返回全量数组，直接标记没有更多
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-async function reload() {
-  await fmsStore.loadCurrentMonth()
-  pagingRef.value?.reload()
-}
-
-/** 查看结账模板列表 */
-function handleTemplateList() {
-  uni.navigateTo({ url: '/pages-fms/closing/template/index' })
-}
-
-/** 查看方案详情 */
-function handleDetail(item: ClosingScheme) {
-  uni.navigateTo({
-    url: `/pages-fms/closing/scheme/detail/index?id=${item.id}&month=${fmsStore.currentMonth}`,
-  })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await fmsStore.loadCurrentMonth()
-})
-</script>

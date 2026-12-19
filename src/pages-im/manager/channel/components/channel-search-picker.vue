@@ -1,21 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { ImChannelRespVO } from '@/api/im/manager/channel'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { ImManagerChannelVO } from '@/api/im/manager/channel'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 
 withDefaults(defineProps<{
@@ -29,11 +17,11 @@ withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value?: number]
-  'change': [item: ImManagerChannelVO | undefined]
+  'change': [item: ImChannelRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<ImManagerChannelVO[]>([]) // 频道选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ImChannelRespVO[]>([])
 
 /** 加载频道选项 */
 async function loadOptions() {
@@ -55,10 +43,23 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value === undefined ? '' : String(value))
 }
 
-defineExpose({ format })
+/** 初始化 */
+onMounted(loadOptions)
 
-/** 初始化频道选项 */
-onMounted(() => {
-  loadOptions()
-})
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

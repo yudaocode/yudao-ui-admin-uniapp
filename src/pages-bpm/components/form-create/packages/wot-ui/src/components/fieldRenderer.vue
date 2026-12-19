@@ -1,3 +1,123 @@
+<script lang="ts" setup>
+import type { NormalizedFormCreateRule } from '../../../../types/typing'
+import { computed } from 'vue'
+
+import {
+  getInputType,
+  getPlaceholder,
+  getRuleProps,
+  isAlertType,
+  isApiSelectType,
+  isAreaSelectType,
+  isButtonType,
+  isCalendarType,
+  isCascaderType,
+  isColorPickerType,
+  isDatePickerType,
+  isDeptSelectType,
+  isDictSelectType,
+  isDividerType,
+  isHiddenFieldType,
+  isHtmlType,
+  isIframeType,
+  isImageType,
+  isInputNumberType,
+  isInputType,
+  isLayoutGapType,
+  isLayoutTitleType,
+  isRichTextType,
+  isSelectType,
+  isSignatureType,
+  isSliderRangeType,
+  isSliderType,
+  isTagType,
+  isTextareaType,
+  isTimePickerType,
+  isTitleType,
+  isTransferType,
+  isTreeSelectType,
+  isUploadType,
+  isUserSelectType,
+} from '../core/utils'
+import FcButton from './button.vue'
+import FcCalendar from './calendar.vue'
+import FcCascader from './cascader.vue'
+import FcCheckbox from './checkbox.vue'
+import FcColorPicker from './colorPicker.vue'
+import FcApiSelect from './custom/apiSelect.vue'
+import FcAreaSelect from './custom/areaSelect.vue'
+import FcDeptSelect from './custom/deptSelect.vue'
+import FcDictSelect from './custom/dictSelect.vue'
+import FcUserSelect from './custom/userSelect.vue'
+import FcDatePicker from './datePicker.vue'
+import FcAlert from './display/alert.vue'
+import FcDivider from './display/divider.vue'
+import FcHtml from './display/html.vue'
+import FcImage from './display/image.vue'
+import FcTag from './display/tag.vue'
+import FcTitle from './display/title.vue'
+import FcIframe from './iframe.vue'
+import FcRadio from './radio.vue'
+import FcRichText from './richText.vue'
+import FcSelect from './select.vue'
+import FcSignature from './signature.vue'
+import FcTimePicker from './timePicker.vue'
+import FcTransfer from './transfer.vue'
+import FcTreeSelect from './treeSelect.vue'
+import FcUploader from './uploader.vue'
+
+const props = withDefaults(defineProps<{
+  disabled?: boolean
+  modelValue?: any
+  rule: NormalizedFormCreateRule
+  titleWidth?: string | number
+  unsupportedSuffix?: string
+}>(), {
+  disabled: false,
+  unsupportedSuffix: '组件',
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: any]
+  'rule-event': [eventName: string, ...args: any[]]
+}>()
+
+const inputNumberValue = computed(() => props.modelValue === undefined || props.modelValue === null ? '' : props.modelValue)
+
+/** 回写字段值 */
+function emitUpdate(value: any) {
+  emit('update:modelValue', value)
+}
+
+/** 抛出规则事件 */
+function emitRuleEvent(eventName: string, ...args: any[]) {
+  emit('rule-event', eventName, ...args)
+}
+
+/** 格式化只读显示文本，数组用逗号连接 */
+function formatDisplayValue(value: any) {
+  if (Array.isArray(value)) {
+    return value.join('，')
+  }
+  if (value === undefined || value === null || value === '') {
+    return ''
+  }
+  return String(value)
+}
+
+/** 获得间距高度，数值按 px，默认 24rpx */
+function getLayoutGapHeight(rule: NormalizedFormCreateRule) {
+  const height = rule.props?.height
+  if (typeof height === 'number') {
+    return `${height}px`
+  }
+  if (typeof height === 'string' && height.trim()) {
+    return height
+  }
+  return '24rpx'
+}
+</script>
+
 <template>
   <view class="fc-field-renderer">
     <view v-if="isHiddenFieldType(rule)" style="display: none" />
@@ -181,123 +301,6 @@
     </wd-form-item>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { NormalizedFormCreateRule } from '../../../../types/typing'
-import { computed } from 'vue'
-import {
-  getInputType,
-  getPlaceholder,
-  getRuleProps,
-  isAlertType,
-  isApiSelectType,
-  isAreaSelectType,
-  isButtonType,
-  isCalendarType,
-  isCascaderType,
-  isColorPickerType,
-  isDatePickerType,
-  isDeptSelectType,
-  isDictSelectType,
-  isDividerType,
-  isHiddenFieldType,
-  isHtmlType,
-  isIframeType,
-  isImageType,
-  isInputNumberType,
-  isInputType,
-  isLayoutGapType,
-  isLayoutTitleType,
-  isRichTextType,
-  isSelectType,
-  isSignatureType,
-  isSliderRangeType,
-  isSliderType,
-  isTagType,
-  isTextareaType,
-  isTimePickerType,
-  isTitleType,
-  isTransferType,
-  isTreeSelectType,
-  isUploadType,
-  isUserSelectType,
-} from '../core/utils'
-import FcButton from './button.vue'
-import FcCalendar from './calendar.vue'
-import FcCascader from './cascader.vue'
-import FcCheckbox from './checkbox.vue'
-import FcColorPicker from './colorPicker.vue'
-import FcApiSelect from './custom/apiSelect.vue'
-import FcAreaSelect from './custom/areaSelect.vue'
-import FcDeptSelect from './custom/deptSelect.vue'
-import FcDictSelect from './custom/dictSelect.vue'
-import FcUserSelect from './custom/userSelect.vue'
-import FcDatePicker from './datePicker.vue'
-import FcAlert from './display/alert.vue'
-import FcDivider from './display/divider.vue'
-import FcHtml from './display/html.vue'
-import FcImage from './display/image.vue'
-import FcTag from './display/tag.vue'
-import FcTitle from './display/title.vue'
-import FcIframe from './iframe.vue'
-import FcRadio from './radio.vue'
-import FcRichText from './richText.vue'
-import FcSelect from './select.vue'
-import FcSignature from './signature.vue'
-import FcTimePicker from './timePicker.vue'
-import FcTransfer from './transfer.vue'
-import FcTreeSelect from './treeSelect.vue'
-import FcUploader from './uploader.vue'
-
-const props = withDefaults(defineProps<{
-  disabled?: boolean
-  modelValue?: any
-  rule: NormalizedFormCreateRule
-  titleWidth?: string | number
-  unsupportedSuffix?: string
-}>(), {
-  disabled: false,
-  unsupportedSuffix: '组件',
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: any]
-  'rule-event': [eventName: string, ...args: any[]]
-}>()
-
-const inputNumberValue = computed(() => {
-  return props.modelValue === undefined || props.modelValue === null ? '' : props.modelValue
-})
-
-function emitUpdate(value: any) {
-  emit('update:modelValue', value)
-}
-
-function emitRuleEvent(eventName: string, ...args: any[]) {
-  emit('rule-event', eventName, ...args)
-}
-
-function formatDisplayValue(value: any) {
-  if (Array.isArray(value)) {
-    return value.join('，')
-  }
-  if (value === undefined || value === null || value === '') {
-    return '-'
-  }
-  return String(value)
-}
-
-function getLayoutGapHeight(rule: NormalizedFormCreateRule) {
-  const height = rule.props?.height
-  if (typeof height === 'number') {
-    return `${height}px`
-  }
-  if (typeof height === 'string' && height.trim()) {
-    return height
-  }
-  return '24rpx'
-}
-</script>
 
 <style lang="scss" scoped>
 .fc-field-renderer {

@@ -1,13 +1,73 @@
+<!-- 砍价助力列表页 -->
+<script lang="ts" setup>
+import type { BargainHelpRespVO } from '@/api/mall/promotion/bargain'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getBargainHelpPage } from '@/api/mall/promotion/bargain'
+import { formatDisplayMoney } from '@/utils/number'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{ recordId?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<BargainHelpRespVO[]>([])
+const pagingRef = ref<ZPagingRef<BargainHelpRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据（按砍价记录过滤） */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const query: Record<string, any> = {}
+    if (props.recordId != null && props.recordId !== '') {
+      query.recordId = parseId(props.recordId) as number
+    }
+    const data = await getBargainHelpPage({ ...query, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mall:promotion-bargain-help:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mall:promotion-bargain-help:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="砍价助力"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 分页列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -31,75 +91,17 @@
             <text class="text-30rpx text-[#fa8c16] font-semibold">{{ formatDisplayMoney(item.reducePrice) }}</text>
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text>砍价记录：{{ item.recordId ?? '-' }}</text>
+            <text>砍价记录：{{ item.recordId }}</text>
             <view class="flex items-center gap-8rpx">
               <wd-img v-if="item.avatar" :src="item.avatar" width="40rpx" height="40rpx" radius="50%" mode="aspectFill" />
               <text>{{ item.nickname || `用户 #${item.userId}` }}</text>
             </view>
           </view>
           <view class="mt-8rpx text-24rpx text-[#999]">
-            助力时间：{{ formatDateTime(item.createTime) || '-' }}
+            助力时间：{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { PromotionBargainHelp } from '@/api/mall/promotion/bargain'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getPromotionBargainHelpPage } from '@/api/mall/promotion/bargain'
-import { formatDisplayMoney } from '@/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{ recordId?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<PromotionBargainHelp[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询砍价助力列表（按砍价记录过滤） */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const query: Record<string, any> = {}
-    if (props.recordId != null && props.recordId !== '') {
-      query.recordId = parseId(props.recordId) as number
-    }
-    const data = await getPromotionBargainHelpPage({ ...query, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mall:promotion-bargain-help:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mall:promotion-bargain-help:reload', reload)
-})
-</script>

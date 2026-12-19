@@ -1,21 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <VendorPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
-import type { MdVendor } from '@/api/mes/md/vendor'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+
 import { computed, ref, watch } from 'vue'
+
 import { getVendor } from '@/api/mes/md/vendor'
+
 import VendorPicker from './vendor-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -37,14 +26,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdVendor | undefined]
+  'change': [item: MesMdVendorRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof VendorPicker>>() // 供应商选择器
-const selectedVendor = ref<MdVendor>() // 当前供应商
+const pickerRef = ref<InstanceType<typeof VendorPicker>>()
+const selectedVendor = ref<MesMdVendorRespVO>()
 const displayValue = computed(() => {
   if (selectedVendor.value) {
-    return `${selectedVendor.value.code || '-'} / ${selectedVendor.value.name || '-'}`
+    return `${selectedVendor.value.code || ''} / ${selectedVendor.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })
@@ -58,7 +47,7 @@ function handleOpen() {
 }
 
 /** 选择供应商 */
-function handleConfirm(items: MdVendor[]) {
+function handleConfirm(items: MesMdVendorRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return
@@ -84,10 +73,23 @@ async function resolveVendor(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveVendor(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <VendorPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
+</template>

@@ -1,8 +1,114 @@
+<!-- 笔记新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaNoteSaveReqVO } from '@/api/oa/note'
+import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
+import { createNote, getNote, updateNote } from '@/api/oa/note'
+import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+  categoryId?: string // 新增时默认归入当前目录
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}笔记`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaNoteSaveReqVO>>({
+  id: undefined,
+  type: OA_NOTE_TYPE.MINE,
+  priority: OA_PRIORITY.NORMAL,
+  categoryId: props.categoryId ? parseId(props.categoryId) : undefined,
+  title: '',
+  content: '',
+  fileUrls: [],
+}) // 表单数据；笔记内容为纯文本编辑
+const formSchema = createFormSchema({
+  type: [{ required: true, message: '笔记类型不能为空' }],
+  priority: [{ required: true, message: '优先级不能为空' }],
+  title: [{ required: true, message: '笔记标题不能为空' }],
+  content: [
+    { required: true, message: '笔记内容不能为空' },
+    { validator: value => String(value ?? '').trim().length >= 10 || '笔记内容不能少于 10 个字' },
+  ],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
+const categoryOptions = computed(() => // 目录选择器选项
+  categoryList.value.map(item => ({ label: item.name, value: item.id })))
+const priorityOptions = computed(() => // 笔记优先级只允许一般/重要
+  getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(item => Number(item.value) <= OA_PRIORITY.IMPORTANT))
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/note/index')
+}
+
+/** 加载笔记详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getNote(id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  const data = formData.value as OaNoteSaveReqVO
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateNote(data)
+      toast.success('修改成功')
+    } else {
+      await createNote(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('oa:note:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  categoryList.value = await getSimpleNoteCategoryList()
+  getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -52,7 +158,7 @@
             />
           </wd-form-item>
           <wd-form-item title="附件" title-width="180rpx" prop="fileUrls">
-            <yd-upload-file v-model="formData.fileUrls" :limit="5" directory="oa/note" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="5" directory="oa/note" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
@@ -71,103 +177,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Note } from '@/api/oa/note'
-import type { NoteCategory } from '@/api/oa/note/category'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createNote, getNote, updateNote } from '@/api/oa/note'
-import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import { OA_NOTE_TYPE, OA_PRIORITY } from '../../utils/constants'
-
-const props = defineProps<{
-  id?: string
-  categoryId?: string // 新增时默认归入当前目录
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑笔记' : '新增笔记')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<Note>>({
-  id: undefined,
-  type: OA_NOTE_TYPE.PRIVATE,
-  priority: OA_PRIORITY.NORMAL,
-  categoryId: props.categoryId ? parseId(props.categoryId) : undefined,
-  title: '',
-  content: '',
-  fileUrls: [],
-}) // 表单数据；笔记内容为纯文本编辑
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '笔记类型不能为空' }],
-  priority: [{ required: true, message: '优先级不能为空' }],
-  title: [{ required: true, message: '笔记标题不能为空' }],
-  content: [
-    { required: true, message: '笔记内容不能为空' },
-    { validator: value => String(value ?? '').trim().length >= 10 || '笔记内容不能少于 10 个字' },
-  ],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-const categoryList = ref<NoteCategory[]>([]) // 目录选项
-const categoryOptions = computed(() => // 目录选择器选项
-  categoryList.value.map(item => ({ label: item.name, value: item.id })))
-const priorityOptions = computed(() => // 笔记优先级只允许一般/重要，对齐后端 @Max(2)
-  getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(item => Number(item.value) <= OA_PRIORITY.IMPORTANT))
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/note/index')
-}
-
-/** 加载笔记详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getNote(props.id as unknown as number)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = formData.value as Note
-    if (props.id) {
-      await updateNote(data)
-      toast.success('修改成功')
-    } else {
-      await createNote(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('oa:note:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  categoryList.value = await getSimpleNoteCategoryList()
-  getDetail()
-})
-</script>

@@ -1,104 +1,11 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="收件箱"
-      placeholder safe-area-inset-top fixed
-    >
-      <template #left>
-        <view class="flex items-center gap-24rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <wd-icon name="sync" size="40rpx" color="#333" @click="handleSync" />
-          <wd-icon name="settings" size="40rpx" color="#333" @click="handleAccountManage" />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 无可用账号引导 -->
-    <view v-if="accountLoaded && !accounts.length" class="m-24rpx rounded-20rpx bg-white px-32rpx py-64rpx text-center">
-      <view class="mx-auto mb-24rpx h-104rpx w-104rpx flex items-center justify-center rounded-full bg-[#edf4ff]">
-        <wd-icon name="email" size="52rpx" color="#4380d9" />
-      </view>
-      <view class="mb-12rpx text-32rpx text-[#1f2937] font-medium">
-        还没有可用的邮箱账号
-      </view>
-      <view class="mb-32rpx text-26rpx text-[#94a3b8]">
-        添加并启用账号后，即可收发邮件
-      </view>
-      <wd-button type="primary" @click="handleAccountManage">
-        前往账号管理
-      </wd-button>
-    </view>
-
-    <template v-else>
-      <!-- 当前账号 -->
-      <view class="shrink-0 bg-white px-24rpx pb-20rpx pt-12rpx">
-        <view class="flex items-center gap-16rpx rounded-16rpx bg-[#f7f8fa] p-20rpx" @click="accountVisible = true">
-          <view class="h-72rpx w-72rpx flex shrink-0 items-center justify-center rounded-16rpx bg-[#edf4ff]">
-            <wd-icon name="email" size="36rpx" color="#4380d9" />
-          </view>
-          <view class="min-w-0 flex-1">
-            <view class="mb-6rpx flex items-center gap-12rpx text-22rpx text-[#94a3b8]">
-              <text>当前邮箱</text>
-              <text v-if="currentAccount?.defaultStatus" class="text-[#4380d9]">默认账号</text>
-            </view>
-            <view class="truncate text-28rpx text-[#334155] font-medium">
-              {{ currentAccount?.mail || '请选择邮箱账号' }}
-            </view>
-          </view>
-          <wd-icon name="arrow-down" size="28rpx" color="#94a3b8" />
-        </view>
-      </view>
-
-      <!-- 文件夹页签 -->
-      <FolderList :folders="folders" :active-key="folderKey" @select="handleFolderChange" />
-
-      <!-- 搜索组件 -->
-      <SearchForm :key="`${currentAccount?.id}-${folderKey}`" @search="handleQuery" @reset="handleReset" />
-
-      <!-- 邮件列表 -->
-      <z-paging
-        ref="pagingRef"
-        v-model="list"
-        :fixed="false"
-        class="min-h-0 flex-1"
-        :default-page-size="20"
-        :refresher-enabled="true"
-        :inside-more="true"
-        :loading-more-default-as-loading="true"
-        :empty-view-text="emptyText"
-        @query="queryList"
-      >
-        <MessageList :list="list" :folder-key="folderKey" @open="handleOpen" />
-      </z-paging>
-
-      <!-- 写信按钮 -->
-      <wd-fab
-        v-if="currentAccount"
-        position="right-bottom"
-        type="primary"
-        inactive-icon="edit"
-        :expandable="false"
-        @click="handleCompose(OA_MAIL_COMPOSE_MODE.NEW)"
-      />
-    </template>
-
-    <!-- 账号切换 -->
-    <wd-action-sheet
-      v-model="accountVisible"
-      :actions="accountActions"
-      title="切换邮箱账号"
-      cancel-text="取消"
-      @select="handleAccountSelect"
-    />
-  </view>
-</template>
-
+<!-- 邮件列表页 -->
 <script lang="ts" setup>
-import type { MailAccount, MailFolder, MailMessage } from '@/api/oa/mail'
+import type { OaMailAccountRespVO, OaMailFolderRespVO, OaMailMessagePageReqVO, OaMailMessageRespVO } from '@/api/oa/mail'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   getMailAccountList,
   getMailFolderList,
@@ -106,11 +13,11 @@ import {
   syncMailMessageList,
 } from '@/api/oa/mail'
 import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum } from '@/utils/constants'
-import { OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '../utils/constants'
+import { CommonStatusEnum, OA_MAIL_COMPOSE_MODE, OA_MAIL_FOLDER_KEY } from '@/utils/constants'
+
 import FolderList from './components/folder-list.vue'
 import MessageList from './components/message-list.vue'
-import SearchForm from './components/search-form.vue'
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -120,15 +27,15 @@ definePage({
 })
 
 const toast = useToast()
-const accounts = ref<MailAccount[]>([]) // 本人启用的邮箱账号
+const accounts = ref<OaMailAccountRespVO[]>([]) // 本人启用的邮箱账号
 const accountLoaded = ref(false) // 账号列表是否已加载
 const accountVisible = ref(false) // 账号切换弹窗显示状态
-const currentAccount = ref<MailAccount>() // 当前邮箱账号
-const folders = ref<MailFolder[]>([]) // 已同步的文件夹
+const currentAccount = ref<OaMailAccountRespVO>() // 当前邮箱账号
+const folders = ref<OaMailFolderRespVO[]>([]) // 已同步的文件夹
 const folderKey = ref<string>(OA_MAIL_FOLDER_KEY.INBOX) // 当前文件夹标识
-const list = ref<MailMessage[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<OaMailMessageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaMailMessageRespVO>>()
+const queryParams = ref<Omit<OaMailMessagePageReqVO, 'accountId' | 'folderKey'>>({})
 const syncing = ref(false) // 全量同步进行中，防连点重入
 const accountActions = computed(() => // 账号切换操作项
   accounts.value.map(item => ({ name: item.mail })))
@@ -140,7 +47,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询邮件列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!currentAccount.value?.id) {
     pagingRef.value?.completeByTotal([], 0)
@@ -161,7 +68,7 @@ async function queryList(pageNo: number, pageSize: number) {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: Omit<OaMailMessagePageReqVO, 'accountId' | 'folderKey'>) {
   queryParams.value = { ...data }
   pagingRef.value?.reload()
 }
@@ -239,7 +146,7 @@ async function handleSync() {
 }
 
 /** 打开邮件：草稿进入写信编辑，其他进入详情 */
-function handleOpen(row: MailMessage) {
+function handleOpen(row: OaMailMessageRespVO) {
   if (folderKey.value === OA_MAIL_FOLDER_KEY.DRAFTS) {
     uni.navigateTo({
       url: `/pages-oa/mail/form/index?accountId=${row.accountId}&mode=${OA_MAIL_COMPOSE_MODE.DRAFT}&id=${row.id}`,
@@ -286,3 +193,99 @@ onUnload(() => {
   uni.$off('oa:mail:read-message', handleReadMessage)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="收件箱"
+      placeholder safe-area-inset-top fixed
+    >
+      <template #left>
+        <view class="flex items-center gap-24rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon name="sync" size="40rpx" color="#333" @click="handleSync" />
+          <wd-icon name="settings" size="40rpx" color="#333" @click="handleAccountManage" />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 无可用账号引导 -->
+    <view v-if="accountLoaded && !accounts.length" class="m-24rpx rounded-20rpx bg-white px-32rpx py-64rpx text-center">
+      <view class="mx-auto mb-24rpx h-104rpx w-104rpx flex items-center justify-center rounded-full bg-[#edf4ff]">
+        <wd-icon name="email" size="52rpx" color="#4380d9" />
+      </view>
+      <view class="mb-12rpx text-32rpx text-[#1f2937] font-medium">
+        还没有可用的邮箱账号
+      </view>
+      <view class="mb-32rpx text-26rpx text-[#94a3b8]">
+        添加并启用账号后，即可收发邮件
+      </view>
+      <wd-button type="primary" @click="handleAccountManage">
+        前往账号管理
+      </wd-button>
+    </view>
+
+    <template v-else>
+      <!-- 当前账号 -->
+      <view class="shrink-0 bg-white px-24rpx pb-20rpx pt-12rpx">
+        <view class="flex items-center gap-16rpx rounded-16rpx bg-[#f7f8fa] p-20rpx" @click="accountVisible = true">
+          <view class="h-72rpx w-72rpx flex shrink-0 items-center justify-center rounded-16rpx bg-[#edf4ff]">
+            <wd-icon name="email" size="36rpx" color="#4380d9" />
+          </view>
+          <view class="min-w-0 flex-1">
+            <view class="mb-6rpx flex items-center gap-12rpx text-22rpx text-[#94a3b8]">
+              <text>当前邮箱</text>
+              <text v-if="currentAccount?.defaultStatus" class="text-[#4380d9]">默认账号</text>
+            </view>
+            <view class="truncate text-28rpx text-[#334155] font-medium">
+              {{ currentAccount?.mail || '请选择邮箱账号' }}
+            </view>
+          </view>
+          <wd-icon name="arrow-down" size="28rpx" color="#94a3b8" />
+        </view>
+      </view>
+
+      <!-- 文件夹页签 -->
+      <FolderList :folders="folders" :active-key="folderKey" @select="handleFolderChange" />
+
+      <!-- 搜索 -->
+      <SearchForm :key="`${currentAccount?.id}-${folderKey}`" @search="handleQuery" @reset="handleReset" />
+
+      <!-- 邮件列表 -->
+      <z-paging
+        ref="pagingRef"
+        v-model="list"
+        :fixed="false"
+        class="min-h-0 flex-1"
+        :default-page-size="20"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        :empty-view-text="emptyText"
+        @query="queryList"
+      >
+        <MessageList :list="list" :folder-key="folderKey" @open="handleOpen" />
+      </z-paging>
+
+      <!-- 写信按钮 -->
+      <wd-fab
+        v-if="currentAccount"
+        position="right-bottom"
+        type="primary"
+        inactive-icon="edit"
+        :expandable="false"
+        @click="handleCompose(OA_MAIL_COMPOSE_MODE.NEW)"
+      />
+    </template>
+
+    <!-- 账号切换 -->
+    <wd-action-sheet
+      v-model="accountVisible"
+      :actions="accountActions"
+      title="切换邮箱账号"
+      cancel-text="取消"
+      @select="handleAccountSelect"
+    />
+  </view>
+</template>

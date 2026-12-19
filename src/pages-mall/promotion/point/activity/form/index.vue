@@ -1,13 +1,144 @@
+<!-- 积分商城活动新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ProductSkuRespVO } from '@/api/mall/product/spu'
+import type { PointActivityRespVO, PointActivitySaveReqVO, PointProductSaveReqVO } from '@/api/mall/promotion/point'
+import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createPointActivity, getPointActivity, updatePointActivity } from '@/api/mall/promotion/point'
+import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
+import { fenToYuan, yuanToFen } from '@/utils/number'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}积分商城`)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const editorRef = ref<InstanceType<typeof SpuSkuEditor>>()
+const spuId = ref<number>()
+const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的兑换配置（金额为元）
+const formData = ref<Partial<PointActivitySaveReqVO>>({
+  id: undefined,
+  sort: 0,
+  remark: '',
+})
+const formSchema = createFormSchema({})
+
+/** 创建单个 SKU 的兑换配置默认值 */
+function createConfig(_sku: ProductSkuRespVO) {
+  return { point: 0, price: 0, stock: 0, count: 0 }
+}
+
+/** 编辑回显：后端 product（分）→ 配置（元） */
+function mergeConfig(_config: Record<string, any>, product: Record<string, any>) {
+  return {
+    point: product.point ?? 0,
+    price: fenToYuan(product.price),
+    stock: product.stock ?? 0,
+    count: product.count ?? 0,
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mall/promotion/point/activity/index')
+}
+
+/** 加载积分商城活动详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  let data: PointActivityRespVO
+  try {
+    data = await getPointActivity(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+  formData.value = { ...data }
+  if (data.products?.length) {
+    spuId.value = data.products[0].spuId
+    await editorRef.value?.setFromDetail(data.products[0].spuId!, data.products)
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const result = await formRef.value?.validate()
+  if (!result?.valid) {
+    return
+  }
+  if (!spuId.value || !products.value.length) {
+    toast.warning('请选择活动商品')
+    return
+  }
+  // activityId、activityStatus 由后端按活动回填，前端提交时不带
+  const submitProducts: Omit<PointProductSaveReqVO, 'activityId' | 'activityStatus'>[] = products.value.map(row => ({
+    spuId: spuId.value,
+    skuId: row.skuId,
+    point: Number(row.point) || 0,
+    price: yuanToFen(row.price),
+    stock: Number(row.stock) || 0,
+    count: Number(row.count) || 0,
+  }))
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data: Omit<Partial<PointActivitySaveReqVO>, 'products'> & { products: typeof submitProducts } = {
+      ...formData.value,
+      spuId: spuId.value,
+      products: submitProducts,
+    }
+    if (props.id) {
+      await updatePointActivity(data as PointActivitySaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createPointActivity(data as PointActivitySaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mall:promotion-point-activity:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <view class="p-24rpx">
@@ -63,7 +194,7 @@
       </wd-form>
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -71,121 +202,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku } from '@/api/mall/product/spu'
-import type { PromotionPointActivity } from '@/api/mall/promotion/point'
-import type { SpuSkuRow } from '@/pages-mall/promotion/components/spu-sku-editor.vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionPointActivity,
-  getPromotionPointActivity,
-  updatePromotionPointActivity,
-} from '@/api/mall/promotion/point'
-import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
-import { fenToYuan, yuanToFen } from '@/utils/format'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑积分商城' : '新增积分商城')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const editorRef = ref<InstanceType<typeof SpuSkuEditor>>() // 商品编辑器引用
-const spuId = ref<number>() // 选中的 SPU 编号
-const products = ref<SpuSkuRow[]>([]) // 每个 SKU 的兑换配置（金额为元）
-const formData = ref<PromotionPointActivity>({
-  id: undefined,
-  sort: 0,
-  remark: '',
-}) // 表单数据
-const formSchema = createFormSchema({})
-
-/** 创建单个 SKU 的兑换配置默认值 */
-function createConfig(_sku: ProductSku) {
-  return { point: 0, price: 0, stock: 0, count: 0 }
-}
-
-/** 编辑回显：后端 product（分）→ 配置（元） */
-function mergeConfig(_config: Record<string, any>, product: Record<string, any>) {
-  return {
-    point: product.point ?? 0,
-    price: fenToYuan(product.price),
-    stock: product.stock ?? 0,
-    count: product.count ?? 0,
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mall/promotion/point/activity/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getPromotionPointActivity(props.id)
-  formData.value = { ...data }
-  if (data.products?.length) {
-    spuId.value = data.products[0].spuId
-    await editorRef.value?.setFromDetail(data.products[0].spuId!, data.products)
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const result = await formRef.value?.validate()
-  if (!result?.valid) {
-    return
-  }
-  if (!spuId.value || !products.value.length) {
-    toast.warning('请选择活动商品')
-    return
-  }
-  const submitProducts = products.value.map(row => ({
-    spuId: spuId.value,
-    skuId: row.skuId,
-    point: Number(row.point) || 0,
-    price: yuanToFen(row.price),
-    stock: Number(row.stock) || 0,
-    count: Number(row.count) || 0,
-  }))
-  formLoading.value = true
-  try {
-    const data: PromotionPointActivity = {
-      ...formData.value,
-      spuId: spuId.value,
-      products: submitProducts,
-    }
-    if (props.id) {
-      await updatePromotionPointActivity(data)
-      toast.success('修改成功')
-    } else {
-      await createPromotionPointActivity(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('mall:promotion-point-activity:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

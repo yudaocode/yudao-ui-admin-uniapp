@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="signature"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/channel'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { SmsChannel } from '@/api/system/sms/channel'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
 
 const props = withDefaults(defineProps<{
@@ -28,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: SmsChannel | undefined]
+  'change': [item: SmsChannelSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<SmsChannel[]>([]) // 短信渠道选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 更新短信渠道 */
 function handleUpdate(value?: number) {
@@ -45,10 +34,24 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleSmsChannelList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="signature"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

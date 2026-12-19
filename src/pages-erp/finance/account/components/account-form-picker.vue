@@ -1,35 +1,11 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :disabled="disabled"
-    is-link
-    :value="selectedLabel"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <wd-select-picker
-    ref="pickerRef"
-    v-model="selectedId"
-    :title="label"
-    :columns="accountList"
-    value-key="id"
-    label-key="name"
-    type="radio"
-    filterable
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Account } from '@/api/erp/finance/account'
+import type { ErpAccountRespVO } from '@/api/erp/finance/account'
+
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   autoDefault?: boolean
@@ -50,13 +26,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [account: Account | undefined]
-  'change': [account: Account | undefined]
+  'confirm': [account: ErpAccountRespVO | undefined]
+  'change': [account: ErpAccountRespVO | undefined]
 }>()
 
-const accountList = ref<Account[]>([]) // 结算账户选项
+const accountList = ref<ErpAccountRespVO[]>([])
 const selectedId = ref<number | string>('') // 当前选中账户编号
-const pickerRef = ref<SelectPickerInstance>() // 结算账户选择器
+const pickerRef = ref<SelectPickerInstance>()
 const selectedLabel = computed(() => format())
 
 /** 打开选择器 */
@@ -115,10 +91,34 @@ watch(
   },
 )
 
-defineExpose({ format, loadAccountList })
-
 /** 初始化 */
-onMounted(() => {
-  loadAccountList()
-})
+onMounted(loadAccountList)
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, loadAccountList })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :disabled="disabled"
+    is-link
+    :value="selectedLabel"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <wd-select-picker
+    ref="pickerRef"
+    v-model="selectedId"
+    :title="label"
+    :columns="accountList"
+    value-key="id"
+    label-key="name"
+    type="radio"
+    filterable
+    @confirm="handleConfirm"
+  />
+</template>

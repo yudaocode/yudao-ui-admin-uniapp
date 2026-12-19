@@ -21,7 +21,7 @@ declare global {
   const getDictObj: typeof import('../hooks/useDict')['getDictObj']
   const getDictOptions: typeof import('../hooks/useDict')['getDictOptions']
   const getIntDictOptions: typeof import('../hooks/useDict')['getIntDictOptions']
-  const getStrDictOptions: typeof import('../hooks/useDict')['getStrDictOptions']
+  const getStringDictOptions: typeof import('../hooks/useDict')['getStringDictOptions']
   const h: typeof import('vue')['h']
   const inject: typeof import('vue')['inject']
   const isProxy: typeof import('vue')['isProxy']
@@ -94,7 +94,6 @@ declare global {
   const useScroll: typeof import('../hooks/useScroll')['useScroll']
   const useSlots: typeof import('vue')['useSlots']
   const useTemplateRef: typeof import('vue')['useTemplateRef']
-  const useUpload: typeof import('../hooks/useUpload')['default']
   const watch: typeof import('vue')['watch']
   const watchEffect: typeof import('vue')['watchEffect']
   const watchPostEffect: typeof import('vue')['watchPostEffect']
@@ -130,7 +129,7 @@ declare module 'vue' {
     readonly getDictObj: UnwrapRef<typeof import('../hooks/useDict')['getDictObj']>
     readonly getDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getDictOptions']>
     readonly getIntDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getIntDictOptions']>
-    readonly getStrDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getStrDictOptions']>
+    readonly getStringDictOptions: UnwrapRef<typeof import('../hooks/useDict')['getStringDictOptions']>
     readonly h: UnwrapRef<typeof import('vue')['h']>
     readonly inject: UnwrapRef<typeof import('vue')['inject']>
     readonly isProxy: UnwrapRef<typeof import('vue')['isProxy']>
@@ -203,7 +202,6 @@ declare module 'vue' {
     readonly useScroll: UnwrapRef<typeof import('../hooks/useScroll')['useScroll']>
     readonly useSlots: UnwrapRef<typeof import('vue')['useSlots']>
     readonly useTemplateRef: UnwrapRef<typeof import('vue')['useTemplateRef']>
-    readonly useUpload: UnwrapRef<typeof import('../hooks/useUpload')['default']>
     readonly watch: UnwrapRef<typeof import('vue')['watch']>
     readonly watchEffect: UnwrapRef<typeof import('vue')['watchEffect']>
     readonly watchPostEffect: UnwrapRef<typeof import('vue')['watchPostEffect']>

@@ -1,42 +1,9 @@
-<template>
-  <yd-tree-select
-    :model-value="modelValue"
-    :data="deptOptions"
-    :props="treeProps"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    :use-default-slot="true"
-    check-strictly
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  >
-    <template #default="{ label: displayValue }">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          {{ label }}
-        </view>
-        <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx">
-          <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
-            {{ displayValue || placeholder }}
-          </text>
-          <wd-icon
-            v-if="clearable && displayValue"
-            name="close-circle"
-            size="30rpx"
-            custom-style="color: #c0c4cc;"
-            @click.stop="handleClear"
-          />
-        </view>
-      </view>
-    </template>
-  </yd-tree-select>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 
-import type { Dept } from '@/api/system/dept'
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { handleTree } from '@/utils/tree'
 
@@ -67,13 +34,13 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const deptList = ref<Dept[]>([]) // 部门选项
+const deptList = ref<DeptSimpleRespVO[]>([])
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const deptOptions = computed<DeptOption[]>(() => { // 部门树形选项
+}
+const deptOptions = computed<DeptOption[]>(() => {
   const departments = handleTree<DeptOption>(deptList.value)
   if (props.showRoot && (deptList.value.length === 0 || deptList.value.some(dept => dept.parentId === 0))) {
     return [{ id: 0, name: '顶级部门' }, ...departments]
@@ -156,10 +123,43 @@ function findFirstDeptId(departments: DeptOption[]): number | undefined {
   return undefined
 }
 
-defineExpose({ format, getFirstDeptId })
-
 /** 初始化 */
-onMounted(() => {
-  loadDeptList()
-})
+onMounted(loadDeptList)
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, getFirstDeptId })
 </script>
+
+<template>
+  <yd-tree-select
+    :model-value="modelValue"
+    :data="deptOptions"
+    :props="treeProps"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    :use-default-slot="true"
+    check-strictly
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  >
+    <template #default="{ label: displayValue }">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          {{ label }}
+        </view>
+        <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx">
+          <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
+            {{ displayValue || placeholder }}
+          </text>
+          <wd-icon
+            v-if="clearable && displayValue"
+            name="close-circle"
+            size="30rpx"
+            custom-style="color: #c0c4cc;"
+            @click.stop="handleClear"
+          />
+        </view>
+      </view>
+    </template>
+  </yd-tree-select>
+</template>

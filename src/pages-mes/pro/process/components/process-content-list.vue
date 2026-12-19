@@ -1,10 +1,138 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesProProcessContentRespVO, MesProProcessContentSaveReqVO } from '@/api/mes/pro/process/content'
+
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createProcessContent,
+  deleteProcessContent,
+  getProcessContentListByProcessId,
+  updateProcessContent,
+} from '@/api/mes/pro/process/content'
+import { useAccess } from '@/hooks/useAccess'
+import { createFormSchema } from '@/utils/wot'
+
+const props = withDefaults(defineProps<{
+  processId: number
+  readonly?: boolean
+}>(), {
+  readonly: false,
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesProProcessContentRespVO[]>([])
+const loading = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<Partial<MesProProcessContentSaveReqVO>>(createDefaultFormData(props.processId, 1))
+const formRef = ref<FormInstance>()
+const formTitle = computed(() => formData.value.id ? '编辑操作步骤' : '添加操作步骤')
+const formSchema = createFormSchema({
+  sort: [
+    { required: true, message: '序号不能为空' },
+    { validator: value => Number(value) >= 1 || '序号必须大于 0' },
+  ],
+})
+
+/** 创建默认表单数据 */
+function createDefaultFormData(processId: number, sort: number): Partial<MesProProcessContentSaveReqVO> {
+  return {
+    processId,
+    sort,
+  }
+}
+
+/** 查询工序内容列表 */
+async function getList() {
+  if (!props.processId) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    const data = await getProcessContentListByProcessId(props.processId)
+    list.value = [...(data || [])].sort((a, b) => (a.sort || 0) - (b.sort || 0))
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开新增或编辑弹层 */
+function openForm(row?: MesProProcessContentRespVO) {
+  const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
+  formData.value = row ? { ...row } : createDefaultFormData(props.processId, maxSort + 1)
+  formVisible.value = true
+}
+
+/** 提交操作步骤 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const data: Partial<MesProProcessContentSaveReqVO> = { ...formData.value, processId: props.processId }
+    if (formData.value.id) {
+      await updateProcessContent(data as MesProProcessContentSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createProcessContent(data as MesProProcessContentSaveReqVO)
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    await getList()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除操作步骤 */
+async function handleDelete(item: MesProProcessContentRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: `确定要删除步骤 ${item.sort} 吗？` })
+  } catch {
+    return
+  }
+  await deleteProcessContent(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(() => props.processId, () => {
+  getList()
+})
+
+/** 初始化 */
+onMounted(getList)
+
+/** 监听刷新事件 */
+onMounted(() => {
+  uni.$on('mes:pro:process:reload', getList)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:pro:process:reload', getList)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <view class="flex items-center justify-between px-24rpx py-20rpx">
       <view class="text-30rpx text-[#333] font-semibold">
         操作步骤
       </view>
-      <wd-button v-if="!props.readonly && hasAccessByCodes(['mes:pro-process:create'])" size="small" type="primary" variant="plain" @click="openForm('create')">
+      <wd-button v-if="!props.readonly && hasAccessByCodes(['mes:pro-process:create'])" size="small" type="primary" variant="plain" @click="openForm()">
         添加步骤
       </wd-button>
     </view>
@@ -21,7 +149,7 @@
             步骤 {{ item.sort }}
           </view>
           <view v-if="!props.readonly" class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="hasAccessByCodes(['mes:pro-process:update'])" size="small" type="warning" variant="plain" @click="openForm('update', item)">
+            <wd-button v-if="hasAccessByCodes(['mes:pro-process:update'])" size="small" type="warning" variant="plain" @click="openForm(item)">
               编辑
             </wd-button>
             <wd-button v-if="hasAccessByCodes(['mes:pro-process:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">
@@ -30,10 +158,10 @@
           </view>
         </view>
         <view class="text-26rpx text-[#666] space-y-8rpx">
-          <view>步骤说明：{{ item.content || '-' }}</view>
-          <view>辅助设备：{{ item.device || '-' }}</view>
-          <view>辅助材料：{{ item.material || '-' }}</view>
-          <view>材料文档：{{ item.docUrl || '-' }}</view>
+          <view>步骤说明：{{ item.content }}</view>
+          <view>辅助设备：{{ item.device }}</view>
+          <view>辅助材料：{{ item.material }}</view>
+          <view>材料文档：{{ item.docUrl }}</view>
           <view v-if="item.remark">
             备注：{{ item.remark }}
           </view>
@@ -81,138 +209,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProProcessContent } from '@/api/mes/pro/process/content'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import {
-  createProcessContent,
-  deleteProcessContent,
-  getProcessContentListByProcessId,
-  updateProcessContent,
-} from '@/api/mes/pro/process/content'
-import { useAccess } from '@/hooks/useAccess'
-import { createFormSchema } from '@/utils/wot'
-
-const props = withDefaults(defineProps<{
-  processId: number
-  readonly?: boolean
-}>(), {
-  readonly: false,
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<ProProcessContent[]>([]) // 内容列表
-const loading = ref(false) // 列表加载状态
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formType = ref<'create' | 'update'>('create') // 表单类型
-const formData = ref<ProProcessContent>(createDefaultFormData(props.processId, 1)) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const formTitle = computed(() => formType.value === 'create' ? '添加操作步骤' : '编辑操作步骤')
-const formSchema = createFormSchema({
-  sort: [
-    { required: true, message: '序号不能为空' },
-    { validator: value => Number(value) >= 1 || '序号必须大于 0' },
-  ],
-})
-
-/** 创建默认表单数据 */
-function createDefaultFormData(processId: number, sort: number): ProProcessContent {
-  return {
-    processId,
-    sort,
-  }
-}
-
-/** 查询工序内容列表 */
-async function getList() {
-  if (!props.processId) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    const data = await getProcessContentListByProcessId(props.processId)
-    list.value = [...(data || [])].sort((a, b) => (a.sort || 0) - (b.sort || 0))
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开新增或编辑弹层 */
-function openForm(type: 'create' | 'update', row?: ProProcessContent) {
-  formType.value = type
-  const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
-  formData.value = row ? { ...row } : createDefaultFormData(props.processId, maxSort + 1)
-  formVisible.value = true
-}
-
-/** 提交操作步骤 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (formType.value === 'update' && !formData.value.id) {
-    toast.error('缺少操作步骤编号')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data: ProProcessContent = { ...formData.value, processId: props.processId }
-    if (formType.value === 'create') {
-      await createProcessContent(data)
-      toast.success('新增成功')
-    } else {
-      await updateProcessContent(data)
-      toast.success('修改成功')
-    }
-    formVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除操作步骤 */
-async function handleDelete(item: ProProcessContent) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: `确定要删除步骤 ${item.sort} 吗？` })
-  } catch {
-    return
-  }
-  await deleteProcessContent(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-/** 监听工序编号变化 */
-watch(() => props.processId, () => {
-  getList()
-})
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-
-/** 监听刷新事件 */
-onMounted(() => {
-  uni.$on('mes:pro:process:reload', getList)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:pro:process:reload', getList)
-})
-</script>

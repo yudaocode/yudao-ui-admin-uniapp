@@ -1,6 +1,124 @@
+<!-- 设备新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesDvMachinerySaveReqVO } from '@/api/mes/dv/machinery'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createMachinery, getMachinery, updateMachinery } from '@/api/mes/dv/machinery'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import MachineryTypeFormPicker from '@/pages-mes/dv/machinery/type/components/machinery-type-form-picker.vue'
+import WorkshopFormPicker from '@/pages-mes/md/workstation/workshop/components/workshop-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesDvMachineryStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import MachineryRecordList from './modules/machinery-record-list.vue'
+
+const props = defineProps<{ id?: number | string }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}设备`)
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesDvMachinerySaveReqVO>>({
+  id: undefined,
+  code: '',
+  name: '',
+  brand: '',
+  specification: '',
+  machineryTypeId: undefined,
+  workshopId: undefined,
+  status: MesDvMachineryStatusEnum.STOP,
+  remark: '',
+})
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '设备编码不能为空' }],
+  name: [{ required: true, message: '设备名称不能为空' }],
+  machineryTypeId: [{ required: true, message: '设备类型不能为空' }],
+  workshopId: [{ required: true, message: '所属车间不能为空' }],
+  status: [{ required: true, message: '设备状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/dv/machinery/index')
+}
+
+/** 加载设备详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getMachinery(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 生成设备编码 */
+async function handleGenerateCode() {
+  if (codeLoading.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_MACHINERY_CODE)
+    toast.success('生成成功')
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateMachinery(formData.value as MesDvMachinerySaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createMachinery(formData.value as MesDvMachinerySaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mes:dv:machinery:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -42,107 +160,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createMachinery, getMachinery, updateMachinery } from '@/api/mes/dv/machinery'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import MachineryTypeFormPicker from '@/pages-mes/dv/machinery/type/components/machinery-type-form-picker.vue'
-import WorkshopFormPicker from '@/pages-mes/md/workstation/workshop/components/workshop-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesDvMachineryStatusEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import MachineryRecordList from '../components/machinery-record-list.vue'
-
-const props = defineProps<{ id?: number | string }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑设备' : '新增设备')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<DvMachinery>({
-  id: undefined,
-  code: '',
-  name: '',
-  brand: '',
-  specification: '',
-  machineryTypeId: undefined,
-  workshopId: undefined,
-  status: MesDvMachineryStatusEnum.STOP,
-  remark: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '设备编码不能为空' }],
-  name: [{ required: true, message: '设备名称不能为空' }],
-  machineryTypeId: [{ required: true, message: '设备类型不能为空' }],
-  workshopId: [{ required: true, message: '所属车间不能为空' }],
-  status: [{ required: true, message: '设备状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/dv/machinery/index')
-}
-
-/** 加载设备详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getMachinery(props.id as number)
-}
-
-/** 生成设备编码 */
-async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.DV_MACHINERY_CODE)
-    toast.success('生成成功')
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateMachinery(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createMachinery(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:dv:machinery:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

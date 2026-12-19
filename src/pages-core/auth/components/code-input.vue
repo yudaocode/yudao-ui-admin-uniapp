@@ -1,29 +1,8 @@
-<template>
-  <view class="input-item">
-    <wd-icon name="lock" size="20px" color="#1890ff" />
-    <wd-input
-      :model-value="modelValue"
-      placeholder="请输入验证码"
-      clearable
-      clear-trigger="focus"
-      type="number"
-      :maxlength="6"
-      @update:model-value="$emit('update:modelValue', $event)"
-    />
-    <view
-      class="whitespace-nowrap border-l-1rpx border-l-[#e5e5e5] border-l-solid px-20rpx text-28rpx text-[#1890ff]"
-      @click="handleSendCode"
-    >
-      <text :class="{ 'text-gray-400': countdown > 0 }">
-        {{ countdown > 0 ? `${countdown} 秒后重发` : "获取验证码" }}
-      </text>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { sendSmsCode } from '@/api/login'
 import { isMobile } from '@/utils/validator'
 
@@ -45,14 +24,6 @@ defineEmits<{
 const toast = useToast()
 const countdown = ref(0) // 验证码倒计时，单位秒
 let countdownTimer: ReturnType<typeof setInterval> | null = null // 倒计时定时器
-
-/** 页面卸载时清除倒计时定时器 */
-onUnmounted(() => {
-  if (countdownTimer) {
-    clearInterval(countdownTimer)
-    countdownTimer = null
-  }
-})
 
 /** 发送验证码 */
 async function handleSendCode() {
@@ -86,4 +57,35 @@ async function handleSendCode() {
     }
   }, 1000)
 }
+
+/** 页面卸载时清除倒计时定时器 */
+onUnmounted(() => {
+  if (countdownTimer) {
+    clearInterval(countdownTimer)
+    countdownTimer = null
+  }
+})
 </script>
+
+<template>
+  <view class="input-item">
+    <wd-icon name="lock" size="20px" color="#1890ff" />
+    <wd-input
+      :model-value="modelValue"
+      placeholder="请输入验证码"
+      clearable
+      clear-trigger="focus"
+      type="number"
+      :maxlength="6"
+      @update:model-value="$emit('update:modelValue', $event)"
+    />
+    <view
+      class="whitespace-nowrap border-l-1rpx border-l-[#e5e5e5] border-l-solid px-20rpx text-28rpx text-[#1890ff]"
+      @click="handleSendCode"
+    >
+      <text :class="{ 'text-gray-400': countdown > 0 }">
+        {{ countdown > 0 ? `${countdown} 秒后重发` : "获取验证码" }}
+      </text>
+    </view>
+  </view>
+</template>

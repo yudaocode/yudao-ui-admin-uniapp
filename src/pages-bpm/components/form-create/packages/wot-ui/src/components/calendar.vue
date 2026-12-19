@@ -1,34 +1,11 @@
-<template>
-  <view class="fc-calendar">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-calendar
-      v-model:visible="visible"
-      :model-value="calendarValue"
-      :type="calendarType"
-      :title="rule.title || placeholder"
-      :min-date="minDate"
-      :max-date="maxDate"
-      v-bind="componentProps"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { CalendarType } from '@wot-ui/ui/components/wd-calendar-view/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
-import dayjs from 'dayjs'
+
 import { computed, ref, watch } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { getPlaceholder } from '../core/utils'
 
 const props = defineProps<{
@@ -66,6 +43,7 @@ watch(visible, (value) => {
   }
 })
 
+/** 打开日历 */
 function open() {
   if (props.disabled) {
     return
@@ -73,6 +51,7 @@ function open() {
   visible.value = true
 }
 
+/** 确认选择日期 */
 function handleConfirm({ value }: { value: number | number[] | null }) {
   const nextValue = formatSubmitValue(value)
   emit('update:modelValue', nextValue)
@@ -80,6 +59,7 @@ function handleConfirm({ value }: { value: number | number[] | null }) {
   emit('confirm', nextValue)
 }
 
+/** 把字段类型转换为日历类型 */
 function normalizeCalendarType(type: any): CalendarType {
   const typeMap: Record<string, CalendarType> = {
     date: 'date',
@@ -101,6 +81,7 @@ function normalizeCalendarType(type: any): CalendarType {
   return typeMap[String(type || 'date')] || 'date'
 }
 
+/** 把字段值转换为日历使用的毫秒时间戳 */
 function normalizeCalendarValue(value: any): number | number[] | null {
   if (Array.isArray(value)) {
     const values = value.map(item => normalizeTimestamp(item, valueFormat.value)).filter((item): item is number => item !== undefined)
@@ -109,6 +90,7 @@ function normalizeCalendarValue(value: any): number | number[] | null {
   return normalizeTimestamp(value, valueFormat.value) ?? null
 }
 
+/** 把单个值转换为毫秒时间戳 */
 function normalizeTimestamp(value: any, format?: string): number | undefined {
   if (value === undefined || value === null || value === '') {
     return undefined
@@ -127,6 +109,7 @@ function normalizeTimestamp(value: any, format?: string): number | undefined {
   return parsedDate.isValid() ? parsedDate.valueOf() : undefined
 }
 
+/** 按值格式把数值转换为毫秒时间戳，未指定时按大小区分秒和毫秒 */
 function normalizeNumericTimestamp(value: number, format?: string) {
   if (format === 'X') {
     return value * 1000
@@ -137,6 +120,7 @@ function normalizeNumericTimestamp(value: number, format?: string) {
   return value < 10000000000 ? value * 1000 : value
 }
 
+/** 按值格式转换提交值 */
 function formatSubmitValue(value: number | number[] | null) {
   if (Array.isArray(value)) {
     return value.map(formatTimestampValue)
@@ -147,6 +131,7 @@ function formatSubmitValue(value: number | number[] | null) {
   return formatTimestampValue(value)
 }
 
+/** 按值格式转换单个时间戳 */
 function formatTimestampValue(value: number) {
   if (valueFormat.value === 'timestamp' || valueFormat.value === 'number' || valueFormat.value === 'x') {
     return value
@@ -160,6 +145,7 @@ function formatTimestampValue(value: number) {
   return dayjs(value).format(getDefaultFormat())
 }
 
+/** 格式化日期的显示文本 */
 function formatDisplayValue(value: any) {
   const normalizedValue = normalizeCalendarValue(value)
   if (Array.isArray(normalizedValue)) {
@@ -177,6 +163,7 @@ function formatDisplayValue(value: any) {
   return dayjs(normalizedValue).format(getDefaultFormat())
 }
 
+/** 获得日历类型对应的显示格式 */
 function getDefaultFormat() {
   switch (calendarType.value) {
     case 'datetime':
@@ -192,6 +179,7 @@ function getDefaultFormat() {
   }
 }
 
+/** 获得透传给日历的属性，排除单独处理的属性 */
 function getComponentProps() {
   const {
     format: _format,
@@ -209,7 +197,34 @@ function getComponentProps() {
   return restProps
 }
 
+/** 判断是否为范围类型 */
 function isRangeType(type: CalendarType) {
   return type.endsWith('range')
 }
 </script>
+
+<template>
+  <view class="fc-calendar">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-calendar
+      v-model:visible="visible"
+      :model-value="calendarValue"
+      :type="calendarType"
+      :title="rule.title || placeholder"
+      :min-date="minDate"
+      :max-date="maxDate"
+      v-bind="componentProps"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

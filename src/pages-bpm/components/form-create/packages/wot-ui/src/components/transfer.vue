@@ -1,38 +1,8 @@
-<template>
-  <view class="fc-transfer">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-select-picker
-      ref="pickerRef"
-      v-model="pickerValue"
-      :title="rule.title || '请选择'"
-      :columns="columns"
-      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
-      custom-content-class="fc-transfer__content"
-      filterable
-      label-key="label"
-      type="checkbox"
-      value-key="value"
-      @open="emit('open')"
-      @close="emit('close')"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, nextTick, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 type TransferValue = string | number
@@ -86,6 +56,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 打开穿梭选择器 */
 async function open() {
   if (props.disabled) {
     return
@@ -95,6 +66,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = Array.isArray(value) ? value : []
   emit('update:modelValue', nextValue)
@@ -102,6 +74,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 整理选项列表 */
 function normalizeOptions(list: unknown): TransferOption[] {
   if (!Array.isArray(list)) {
     return []
@@ -125,6 +98,7 @@ function normalizeOptions(list: unknown): TransferOption[] {
     .filter(Boolean) as TransferOption[]
 }
 
+/** 整理选中值，去掉空值 */
 function normalizeValue(value: any): TransferValue[] {
   if (!Array.isArray(value)) {
     return []
@@ -132,8 +106,40 @@ function normalizeValue(value: any): TransferValue[] {
   return value.filter(item => item !== undefined && item !== null && item !== '')
 }
 
+/** 获得选中值的显示文本 */
 function getOptionLabel(value: TransferValue) {
   const option = columns.value.find(item => String(item.value) === String(value))
   return option?.label || String(value)
 }
 </script>
+
+<template>
+  <view class="fc-transfer">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-select-picker
+      ref="pickerRef"
+      v-model="pickerValue"
+      :title="rule.title || '请选择'"
+      :columns="columns"
+      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
+      custom-content-class="fc-transfer__content"
+      filterable
+      label-key="label"
+      type="checkbox"
+      value-key="value"
+      @open="emit('open')"
+      @close="emit('close')"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

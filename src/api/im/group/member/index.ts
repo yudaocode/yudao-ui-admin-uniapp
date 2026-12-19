@@ -1,45 +1,45 @@
 import { http } from '@/http/http'
 
-/** IM 群成员 */
+/** 群成员 Response VO */
 export interface ImGroupMemberRespVO {
-  id: number
-  groupId: number
-  userId: number
-  displayUserName?: string
-  groupRemark?: string
-  silent?: boolean
-  status?: number
-  role?: number
-  joinTime?: string
-  quitTime?: string
-  muteEndTime?: string
-  createTime?: string
-  nickname?: string
-  avatar?: string
+  id: number // 编号
+  groupId: number // 群编号
+  userId: number // 用户编号
+  displayUserName?: string // 组内显示名
+  groupRemark?: string // 群备注
+  silent?: boolean // 是否免打扰
+  status?: number // 成员状态，参见 CommonStatusEnum 枚举
+  role?: number // 成员角色，参见 ImGroupMemberRoleEnum 枚举
+  joinTime?: Date // 入群时间
+  quitTime?: Date // 退群时间
+  muteEndTime?: Date // 禁言到期时间
+  createTime?: Date // 创建时间
+  nickname?: string // 用户昵称
+  avatar?: string // 用户头像
 }
 
-/** IM 群成员邀请 */
-export interface ImGroupMemberInviteReq {
-  groupId: number
-  memberUserIds: number[]
+/** 群成员邀请 Request VO */
+export interface ImGroupMemberInviteReqVO {
+  groupId: number // 群编号
+  memberUserIds: number[] // 被邀请的用户编号列表
 }
 
-/** IM 群成员移除 */
-export interface ImGroupMemberRemoveReq {
-  groupId: number
-  memberUserIds: number[]
+/** 群成员移除 Request VO */
+export interface ImGroupMemberRemoveReqVO {
+  groupId: number // 群编号
+  memberUserIds: number[] // 被移除的用户编号列表
 }
 
-/** IM 群成员更新 */
-export interface ImGroupMemberUpdateReq {
-  groupId: number
-  displayUserName?: string
-  groupRemark?: string
-  silent?: boolean
+/** 群成员更新 Request VO */
+export interface ImGroupMemberUpdateReqVO {
+  groupId: number // 群编号
+  displayUserName?: string // 群内昵称
+  groupRemark?: string // 群备注
+  silent?: boolean // 是否免打扰
 }
 
 /** 邀请用户加入群 */
-export function inviteGroupMember(data: ImGroupMemberInviteReq) {
+export function inviteGroupMember(data: ImGroupMemberInviteReqVO) {
   return http.post<boolean>('/im/group/invite', data)
 }
 
@@ -49,21 +49,21 @@ export function quitGroup(groupId: number | string) {
 }
 
 /** 移除群成员 */
-export function removeGroupMember(data: ImGroupMemberRemoveReq) {
+export function removeGroupMember(data: ImGroupMemberRemoveReqVO) {
   return http.delete<boolean>('/im/group/kicking', data)
 }
 
-/** 获得群成员详情 */
+/** 查询群成员 */
 export function getGroupMember(groupId: number, userId: number) {
   return http.get<ImGroupMemberRespVO>('/im/group-member/get', { groupId, userId })
 }
 
-/** 获得指定群的成员列表 */
+/** 查询群成员列表（含已退群成员） */
 export function getGroupMemberList(groupId: number | string) {
   return http.get<ImGroupMemberRespVO[]>('/im/group-member/list', { groupId })
 }
 
 /** 更新群成员 */
-export function updateGroupMember(data: ImGroupMemberUpdateReq) {
+export function updateGroupMember(data: ImGroupMemberUpdateReqVO) {
   return http.put<boolean>('/im/group-member/update', data)
 }

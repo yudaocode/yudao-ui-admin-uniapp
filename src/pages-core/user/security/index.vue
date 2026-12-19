@@ -1,51 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="账号安全"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 安全设置区域 -->
-    <wd-cell-group custom-class="cell-group" border>
-      <wd-cell title="修改密码" is-link @click="handleChangePassword">
-        <template #icon>
-          <wd-icon name="lock" size="20px" color="#1890ff" class="mr-16rpx" />
-        </template>
-      </wd-cell>
-    </wd-cell-group>
-
-    <!-- 第三方绑定区域 -->
-    <wd-cell-group custom-class="cell-group mt-24rpx" border>
-      <wd-cell
-        v-for="item in socialPlatforms"
-        :key="item.type"
-        :title="item.title"
-        is-link
-        @click="handleSocialUser(item)"
-      >
-        <template #icon>
-          <wd-icon :name="item.icon" size="20px" :color="item.color" class="mr-16rpx" />
-        </template>
-        <view :class="getBindSocialUser(item.type) ? 'text-[#07c160]' : 'text-[#999]'">
-          {{ getSocialStatus(item.type) }}
-        </view>
-      </wd-cell>
-    </wd-cell-group>
-
-    <!-- 修改密码弹窗 -->
-    <PasswordForm v-model="showPasswordPopup" />
-  </view>
-</template>
-
+<!-- 账号安全页 -->
 <script lang="ts" setup>
-import type { SocialUserBind } from '@/api/system/social/user'
 import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
 import { isH5, isMpWeixin } from '@uni-helper/uni-env'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
+
 import {
   bindSocialUser,
   getBindSocialUserList,
@@ -54,8 +15,12 @@ import {
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { SystemUserSocialTypeEnum } from '@/utils/constants/biz-system-enum'
-import { startH5SocialAuth } from '@/utils/social-login'
+import { startH5SocialAuth } from '@/utils/social'
+
 import PasswordForm from './components/password-form.vue'
+
+/** 已绑定的社交用户，接口只返回精简字段 */
+type BindSocialUser = Awaited<ReturnType<typeof getBindSocialUserList>>[number]
 
 definePage({
   style: {
@@ -66,12 +31,12 @@ definePage({
 
 const toast = useToast()
 const dialog = useDialog()
-const showPasswordPopup = ref(false) // 密码弹窗相关
-const socialUserList = ref<SocialUserBind[]>([]) // 当前用户的三方绑定列表
+const showPasswordPopup = ref(false)
+const socialUserList = ref<BindSocialUser[]>([]) // 当前用户的三方绑定列表
 const socialLoading = ref(false) // 三方绑定列表加载状态
-const bindingType = ref<number>() // 正在绑定的三方类型
-const unbindingType = ref<number>() // 正在解绑的三方类型
-const isWechatBrowser = isH5 && typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent) // 微信内置浏览器
+const bindingType = ref<number>()
+const unbindingType = ref<number>()
+const isWechatBrowser = isH5 && typeof navigator !== 'undefined' && /MicroMessenger/i.test(navigator.userAgent)
 
 interface SocialPlatform {
   type: number
@@ -80,7 +45,7 @@ interface SocialPlatform {
   color: string
 }
 
-const socialPlatforms: SocialPlatform[] = [ // 三方绑定渠道
+const socialPlatforms: SocialPlatform[] = [
   {
     type: SystemUserSocialTypeEnum.DINGTALK.type,
     title: '钉钉',
@@ -219,7 +184,7 @@ async function handleBindWechatMiniProgram(type: number) {
 }
 
 /** 解除三方绑定 */
-async function handleUnbind(item: SocialPlatform, socialUser: SocialUserBind) {
+async function handleUnbind(item: SocialPlatform, socialUser: BindSocialUser) {
   try {
     await dialog.confirm({
       title: '解除绑定',
@@ -244,6 +209,47 @@ onShow(() => {
   void loadSocialUsers()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="账号安全"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 安全设置区域 -->
+    <wd-cell-group custom-class="cell-group" border>
+      <wd-cell title="修改密码" is-link @click="handleChangePassword">
+        <template #icon>
+          <wd-icon name="lock" size="20px" color="#1890ff" class="mr-16rpx" />
+        </template>
+      </wd-cell>
+    </wd-cell-group>
+
+    <!-- 第三方绑定区域 -->
+    <wd-cell-group custom-class="cell-group mt-24rpx" border>
+      <wd-cell
+        v-for="item in socialPlatforms"
+        :key="item.type"
+        :title="item.title"
+        is-link
+        @click="handleSocialUser(item)"
+      >
+        <template #icon>
+          <wd-icon :name="item.icon" size="20px" :color="item.color" class="mr-16rpx" />
+        </template>
+        <view :class="getBindSocialUser(item.type) ? 'text-[#07c160]' : 'text-[#999]'">
+          {{ getSocialStatus(item.type) }}
+        </view>
+      </wd-cell>
+    </wd-cell-group>
+
+    <!-- 修改密码弹窗 -->
+    <PasswordForm v-model="showPasswordPopup" />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 :deep(.cell-group) {

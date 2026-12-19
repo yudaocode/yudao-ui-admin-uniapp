@@ -1,5 +1,5 @@
 import { KeFuMessageContentTypeEnum, UserTypeEnum } from '@/utils/constants'
-import { fenToYuan } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
 
 /** 渲染用消息结构（统一形状，避免联合类型在模板取值报错） */
 export interface KefuParsedMessage {
@@ -12,9 +12,9 @@ export interface KefuParsedMessage {
   text: string
   picUrl?: string
   title?: string
-  price?: number
+  price?: string // 带 ￥ 的展示金额
   orderNo?: string
-  payPrice?: number
+  payPrice?: string // 带 ￥ 的展示金额
   productCount?: number
 }
 
@@ -50,11 +50,11 @@ export function parseKefuMessage(item: Record<string, any>): KefuParsedMessage {
   }
   // 商品消息：spuName/picUrl/price(分)
   if (item.contentType === KeFuMessageContentTypeEnum.PRODUCT) {
-    return { ...base, kind: 'product', title: payload.spuName, price: fenToYuan(payload.price) }
+    return { ...base, kind: 'product', title: payload.spuName, price: formatDisplayMoney(payload.price) }
   }
   // 订单消息：no/payPrice(分)/productCount
   if (item.contentType === KeFuMessageContentTypeEnum.ORDER) {
-    return { ...base, kind: 'order', orderNo: payload.no, payPrice: fenToYuan(payload.payPrice), productCount: payload.productCount }
+    return { ...base, kind: 'order', orderNo: payload.no, payPrice: formatDisplayMoney(payload.payPrice), productCount: payload.productCount }
   }
   return {
     ...base,

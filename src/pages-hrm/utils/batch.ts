@@ -1,8 +1,7 @@
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { Toast } from '@wot-ui/ui/components/wd-toast/types'
 
-/** 执行前端批量操作，并提示成功和失败数量 */
-export async function executeBatch(requests: Promise<unknown>[]) {
-  const toast = useToast()
+/** 执行前端批量操作，并提示成功和失败数量；toast 由调用方在 setup 中通过 useToast() 获得 */
+export async function executeBatch(requests: Promise<unknown>[], toast: Toast) {
   const results = await Promise.allSettled(requests)
   const successCount = results.filter(result => result.status === 'fulfilled').length
   const failureCount = results.length - successCount

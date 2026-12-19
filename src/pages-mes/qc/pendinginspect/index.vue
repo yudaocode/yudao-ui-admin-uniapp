@@ -1,105 +1,21 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="MES 待检任务管理"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索组件 -->
-    <SearchForm :initial-query="queryParams" @search="handleQuery" @reset="handleReset" />
-
-    <!-- 列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无待检任务数据"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="getItemKey(item)"
-          class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-        >
-          <view class="p-24rpx">
-            <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.sourceDocCode || '-' }}
-              </view>
-              <dict-tag :type="DICT_TYPE.MES_QC_TYPE" :value="item.qcType" />
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">来源单据类型：</text>
-              <dict-tag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="item.sourceDocType" />
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">检验类型：</text>
-              <dict-tag :type="DICT_TYPE.MES_QC_TYPE" :value="item.qcType" />
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">物料编码：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.itemCode || '-' }}</text>
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">物料名称：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.itemName || '-' }}</text>
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
-            </view>
-            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">待检数量：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }} {{ item.unitName || '' }}</text>
-            </view>
-            <view v-if="item.vendorName" class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">供应商：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.vendorName }}</text>
-            </view>
-            <view v-if="item.clientName" class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">客户：</text>
-              <text class="min-w-0 flex-1 truncate">{{ item.clientName }}</text>
-            </view>
-            <view v-if="item.workstationName || item.taskCode" class="mb-12rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">生产信息：</text>
-              <text class="min-w-0 flex-1 truncate">{{ getProductionText(item) }}</text>
-            </view>
-            <view v-if="item.recordTime" class="mb-16rpx flex items-center text-28rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">业务时间：</text>
-              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.recordTime) || '-' }}</text>
-            </view>
-            <view v-if="getCreateAction(item)" class="flex justify-end border-t border-t-[#f0f0f0] pt-20rpx">
-              <wd-button size="small" type="primary" @click="handleCreateInspect(item)">
-                {{ getCreateAction(item)?.label }}
-              </wd-button>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-</template>
-
+<!-- 待检任务列表页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { MesQcPendingInspectPageReqVO, MesQcPendingInspectRespVO } from '@/api/mes/qc/pending-inspect'
 
-import type { QcPendingInspect } from '@/api/mes/qc/pendinginspect'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
-import { getPendingInspectPage } from '@/api/mes/qc/pendinginspect'
+
+import { getPendingInspectPage } from '@/api/mes/qc/pending-inspect'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
 import { DICT_TYPE, MesQcTypeEnum } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+import SearchForm from './modules/search-form.vue'
+
+/** 待检任务（以下字段为页面带入检验单使用，后端 VO 未返回） */
+type PendingInspect = MesQcPendingInspectRespVO & { workOrderCode?: string, workOrderName?: string, workstationCode?: string, processId?: number, processName?: string, batchCode?: string }
 
 const props = defineProps<{
   sourceDocCode?: string
@@ -115,9 +31,9 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<QcPendingInspect[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<QcPendingInspect>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>(getInitialQuery()) // 查询参数
+const list = ref<PendingInspect[]>([])
+const pagingRef = ref<ZPagingRef<PendingInspect>>()
+const queryParams = ref<MesQcPendingInspectPageReqVO>(getInitialQuery())
 
 interface CreateAction {
   label: string
@@ -149,7 +65,7 @@ const createActions: Record<number, CreateAction> = {
 }
 
 /** 初始查询参数 */
-function getInitialQuery(): Record<string, any> {
+function getInitialQuery(): MesQcPendingInspectPageReqVO {
   return {
     sourceDocCode: props.sourceDocCode,
     qcType: (props.qcType === undefined || props.qcType === '' ? undefined : Number(props.qcType)),
@@ -162,7 +78,7 @@ function handleBack() {
   navigateBackPlus('/pages-statistics/mes/home/index')
 }
 
-/** 查询列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const params = {
@@ -177,37 +93,37 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
 }
 
-/** 重置按钮操作 */
+/** 搜索列表 */
+function handleQuery(data?: MesQcPendingInspectPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
 function handleReset() {
   handleQuery()
 }
 
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
 /** 生产信息展示 */
-function getProductionText(item: QcPendingInspect) {
+function getProductionText(item: PendingInspect) {
   return [
     item.taskCode ? `任务 ${item.taskCode}` : '',
     item.workstationName ? `工位 ${item.workstationName}` : '',
-  ].filter(Boolean).join(' / ') || '-'
+  ].filter(Boolean).join(' / ')
 }
 
 /** 列表唯一标识 */
-function getItemKey(item: QcPendingInspect) {
+function getItemKey(item: PendingInspect) {
   return `${item.sourceDocType}-${item.sourceDocId}-${item.sourceLineId}-${item.qcType}`
 }
 
 /** 获取创建动作 */
-function getCreateAction(item: QcPendingInspect): CreateAction | undefined {
+function getCreateAction(item: PendingInspect): CreateAction | undefined {
   const action = createActions[item.qcType]
   if (!action || !hasAccessByCodes([action.permission])) {
     return undefined
@@ -224,7 +140,7 @@ function addQueryParam(params: string[], key: string, value: unknown) {
 }
 
 /** 构造发起检验单参数 */
-function buildCreateQuery(item: QcPendingInspect) {
+function buildCreateQuery(item: PendingInspect) {
   const params: string[] = []
   // 通用参数
   addQueryParam(params, 'sourceDocType', item.sourceDocType)
@@ -268,7 +184,7 @@ function buildCreateQuery(item: QcPendingInspect) {
 }
 
 /** 创建检验单 */
-function handleCreateInspect(item: QcPendingInspect) {
+function handleCreateInspect(item: PendingInspect) {
   const action = getCreateAction(item)
   if (!action) {
     return
@@ -281,11 +197,101 @@ function handleCreateInspect(item: QcPendingInspect) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('mes:qc:pendinginspect:reload', reload)
+  uni.$on('mes:qc:pendinginspect:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('mes:qc:pendinginspect:reload', reload)
+  uni.$off('mes:qc:pendinginspect:reload', handleRefresh)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="MES 待检任务管理"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm :initial-query="queryParams" @search="handleQuery" @reset="handleReset" />
+
+    <!-- 列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无待检任务数据"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="getItemKey(item)"
+          class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+        >
+          <view class="p-24rpx">
+            <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+                {{ item.sourceDocCode }}
+              </view>
+              <dict-tag :type="DICT_TYPE.MES_QC_TYPE" :value="item.qcType" />
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">来源单据类型：</text>
+              <dict-tag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="item.sourceDocType" />
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">检验类型：</text>
+              <dict-tag :type="DICT_TYPE.MES_QC_TYPE" :value="item.qcType" />
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">物料编码：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.itemCode }}</text>
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">物料名称：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.itemName }}</text>
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">待检数量：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.quantity }} {{ item.unitName || '' }}</text>
+            </view>
+            <view v-if="item.vendorName" class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">供应商：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.vendorName }}</text>
+            </view>
+            <view v-if="item.clientName" class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">客户：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.clientName }}</text>
+            </view>
+            <view v-if="item.workstationName || item.taskCode" class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">生产信息：</text>
+              <text class="min-w-0 flex-1 truncate">{{ getProductionText(item) }}</text>
+            </view>
+            <view v-if="item.recordTime" class="mb-16rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">业务时间：</text>
+              <text class="min-w-0 flex-1 truncate">{{ formatDateTime(item.recordTime) }}</text>
+            </view>
+            <view v-if="getCreateAction(item)" class="flex justify-end border-t border-t-[#f0f0f0] pt-20rpx">
+              <wd-button size="small" type="primary" @click="handleCreateInspect(item)">
+                {{ getCreateAction(item)?.label }}
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+</template>

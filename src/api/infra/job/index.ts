@@ -1,38 +1,56 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 定时任务信息 */
-export interface Job {
-  id?: number
-  name: string
-  status: number
-  handlerName: string
-  handlerParam: string
-  cronExpression: string
-  retryCount: number
-  retryInterval: number
-  monitorTimeout: number
-  createTime?: Date
-  nextTimes?: Date[]
+/** 定时任务分页 Request VO */
+export interface JobPageReqVO extends PageParam {
+  name?: string // 任务名称，模糊匹配
+  status?: number // 任务状态，参见 JobStatusEnum 枚举
+  handlerName?: string // 处理器的名字，模糊匹配
 }
 
-/** 获取定时任务分页列表 */
-export function getJobPage(params: PageParam) {
-  return http.get<PageResult<Job>>('/infra/job/page', params)
+/** 定时任务创建/修改 Request VO */
+export interface JobSaveReqVO {
+  id?: number // 任务编号
+  name: string // 任务名称
+  handlerName: string // 处理器的名字
+  handlerParam?: string // 处理器的参数
+  cronExpression: string // CRON 表达式
+  retryCount: number // 重试次数
+  retryInterval: number // 重试间隔
+  monitorTimeout?: number // 监控超时时间
 }
 
-/** 获取定时任务详情 */
+/** 定时任务 Response VO */
+export interface JobRespVO {
+  id: number // 任务编号
+  name: string // 任务名称
+  status: number // 任务状态
+  handlerName: string // 处理器的名字
+  handlerParam?: string // 处理器的参数
+  cronExpression: string // CRON 表达式
+  retryCount: number // 重试次数
+  retryInterval: number // 重试间隔
+  monitorTimeout?: number // 监控超时时间
+  createTime: Date // 创建时间
+}
+
+/** 查询定时任务分页 */
+export function getJobPage(params: JobPageReqVO) {
+  return http.get<PageResult<JobRespVO>>('/infra/job/page', params)
+}
+
+/** 查询定时任务 */
 export function getJob(id: number) {
-  return http.get<Job>(`/infra/job/get?id=${id}`)
+  return http.get<JobRespVO>(`/infra/job/get?id=${id}`)
 }
 
-/** 创建定时任务 */
-export function createJob(data: Job) {
+/** 新增定时任务 */
+export function createJob(data: JobSaveReqVO) {
   return http.post<number>('/infra/job/create', data)
 }
 
 /** 更新定时任务 */
-export function updateJob(data: Job) {
+export function updateJob(data: JobSaveReqVO) {
   return http.put<boolean>('/infra/job/update', data)
 }
 
@@ -41,22 +59,22 @@ export function deleteJob(id: number) {
   return http.delete<boolean>(`/infra/job/delete?id=${id}`)
 }
 
-/** 更新定时任务状态 */
+/** 更新定时任务的状态 */
 export function updateJobStatus(id: number, status: number) {
   return http.put<boolean>('/infra/job/update-status', undefined, { id, status })
 }
 
-/** 同步定时任务 */
+/** 同步定时任务到 Quartz */
 export function syncJob() {
   return http.post<boolean>('/infra/job/sync')
 }
 
-/** 立即执行一次定时任务 */
-export function runJob(id: number) {
+/** 触发定时任务（立即执行一次） */
+export function triggerJob(id: number) {
   return http.put<boolean>(`/infra/job/trigger?id=${id}`)
 }
 
-/** 获取定时任务的下 n 次执行时间 */
+/** 查询定时任务的下 n 次执行时间 */
 export function getJobNextTimes(id: number) {
   return http.get<Date[]>(`/infra/job/get_next_times?id=${id}`)
 }

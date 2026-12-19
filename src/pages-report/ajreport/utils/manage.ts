@@ -1,28 +1,31 @@
-import type { AjReport } from '@/api/report/ajreport/report'
+import type { AjReportRespVO } from '@/api/report/ajreport/report'
 import type { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { deleteDashboard } from '@/api/report/ajreport/dashboard'
 import { deleteDocument } from '@/api/report/ajreport/document'
 import { deletePrint } from '@/api/report/ajreport/print'
 import { useAccess } from '@/hooks/useAccess'
-import { AJ_MANAGE_PERMISSIONS } from './constants'
+import { AJ_PERMISSION } from '@/utils/constants'
 
 /** 管理域：数据报表、大屏、打印模板，各有一组权限和接口 */
 export type AjDomain = 'document' | 'dashboard' | 'print'
 
-/** 各管理域的名称、权限、接口；删除提示同 Vue3 列表 */
+/** 各管理域的名称、权限、接口和删除提示 */
 export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
   name: string // 对象名称
   permissions: { create: string, update: string, delete: string, share: string }
   formUrl: string // 基本信息表单页
   reloadEvent: string // 列表刷新事件
   remove: (id: number) => Promise<any>
-  deleteMessage: (item: AjReport) => string
+  deleteMessage: (item: AjReportRespVO) => string
 }> = {
   document: {
     name: '报表',
-    permissions: AJ_MANAGE_PERMISSIONS.DOCUMENT,
+    permissions: AJ_PERMISSION.DOCUMENT,
     formUrl: '/pages-report/ajreport/form/index?domain=document',
     reloadEvent: 'report:aj:document:reload',
     remove: deleteDocument,
@@ -30,7 +33,7 @@ export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
   },
   dashboard: {
     name: '大屏',
-    permissions: AJ_MANAGE_PERMISSIONS.DASHBOARD,
+    permissions: AJ_PERMISSION.DASHBOARD,
     formUrl: '/pages-report/ajreport/form/index?domain=dashboard',
     reloadEvent: 'report:aj:dashboard:reload',
     remove: deleteDashboard,
@@ -38,7 +41,7 @@ export const AJ_DOMAIN_CONFIG: Record<AjDomain, {
   },
   print: {
     name: '打印模板',
-    permissions: AJ_MANAGE_PERMISSIONS.PRINT,
+    permissions: AJ_PERMISSION.PRINT,
     formUrl: '/pages-report/ajreport/print/form/index',
     reloadEvent: 'report:aj:print:reload',
     remove: deletePrint,
@@ -61,11 +64,11 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
   const { hasAccessByCodes } = useAccess()
   const toast = useToast()
 
-  const actionVisible = ref(false) // 操作菜单
-  const actionItem = ref<AjReport>() // 当前操作的卡片
-  const copyVisible = ref(false) // 复制弹窗
-  const shareVisible = ref(false) // 分享弹窗
-  let deleting = false // 删除处理中
+  const actionVisible = ref(false)
+  const actionItem = ref<AjReportRespVO>()
+  const copyVisible = ref(false)
+  const shareVisible = ref(false)
+  let deleting = false
 
   /** 新增入口 */
   const canCreate = () => hasAccessByCodes([config.permissions.create])
@@ -89,7 +92,7 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
   }
 
   /** 打开操作菜单 */
-  function openActions(item: AjReport) {
+  function openActions(item: AjReportRespVO) {
     actionItem.value = item
     actionVisible.value = true
   }
@@ -118,7 +121,7 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
   }
 
   /** 删除：后端同时撤销分享；处理中忽略重复触发，避免重复弹确认框 */
-  async function handleDelete(row: AjReport) {
+  async function handleDelete(row: AjReportRespVO) {
     if (deleting) {
       return
     }

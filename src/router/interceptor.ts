@@ -1,5 +1,6 @@
 /* eslint-disable brace-style */ // 原因：unibest 官方维护的代码，尽量不要大概，避免难以合并
 import { isMp } from '@uni-helper/uni-env'
+
 /**
  * by 菲鸽 on 2025-08-19
  * 路由拦截，通常也是登录拦截
@@ -9,11 +10,13 @@ import { useTokenStore } from '@/store/token'
 import { isPageTabbar, tabbarStore } from '@/tabbar/store'
 import { getAllPages, getLastPage, HOME_PAGE, parseUrlToObj } from '@/utils/index'
 import { toLoginPage } from '@/utils/toLoginPage'
+
 import { EXCLUDE_LOGIN_PATH_LIST, isNeedLoginMode, LOGIN_PAGE, LOGIN_PAGE_ENABLE_IN_MP, NOT_FOUND_PAGE } from './config'
 
 export const FG_LOG_ENABLE = false
 
 let excludeListInited = false // 标记 EXCLUDE_LOGIN_PATH_LIST 是否已经根据 getAllPages('excludeLoginPath') 做过一次性补充（仅非开发环境）
+/** 判断路径是否在 EXCLUDE_LOGIN_PATH_LIST 或页面的 excludeLoginPath 配置中 */
 export function judgeIsExcludePath(path: string) {
   const isDev = import.meta.env.DEV
   if (!isDev) {
@@ -33,6 +36,7 @@ export function judgeIsExcludePath(path: string) {
   return EXCLUDE_LOGIN_PATH_LIST.includes(path) || (isDev && allExcludeLoginPages.some(page => page.path === path))
 }
 
+/** 放行路由，并同步 tabbar 高亮 */
 function allowRoute(path: string) {
   tabbarStore.setAutoCurIdx(path)
   return true

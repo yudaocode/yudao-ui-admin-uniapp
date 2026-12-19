@@ -1,8 +1,136 @@
+<!-- 打印模板新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AjPrintSaveReqVO } from '@/api/report/ajreport/print'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { AJ_PERMISSION } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+import { AJ_DOMAIN_CONFIG, AJ_PRINT_CODE_PATTERN } from '@/pages-report/ajreport/utils'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const MM_TO_PT = 72 / 25.4
+
+/** A4 空白版式：210 × 297 mm */
+function createBlankContent() {
+  const width = 210
+  const height = 297
+  return JSON.stringify({
+    paper: { width, height },
+    template: {
+      panels: [{
+        index: 0,
+        name: 1,
+        width,
+        height,
+        paperHeader: 0,
+        paperFooter: Math.round(height * MM_TO_PT),
+        paperNumberDisabled: height <= 150,
+        printElements: [],
+      }],
+    },
+  })
+}
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const permission = computed(() => props.id ? AJ_PERMISSION.PRINT.update : AJ_PERMISSION.PRINT.create)
+const title = computed(() => `${props.id ? '编辑' : '新增'}打印模板`)
+const formLoading = ref(false)
+const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
+const formData = ref<AjPrintSaveReqVO>({ code: '', name: '', remark: '' })
+const formSchema = createFormSchema({
+  code: [
+    { required: true, message: '模板编码不能为空' },
+    { max: 50, message: '长度不能超过 50' },
+    { pattern: AJ_PRINT_CODE_PATTERN, message: '只能包含字母、数字、下划线、点、短横线' },
+  ],
+  name: [{ required: true, message: '模板名称不能为空' }, { max: 100, message: '长度不能超过 100' }],
+  remark: [{ max: 255, message: '长度不能超过 255' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-report/ajreport/print/index')
+}
+
+/** 加载详情：带回版本号 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  detailLoading.value = true
+  try {
+    const detail = await getPrint(id)
+    if (!detail) {
+      toast.show('打印模板不存在')
+      delay(handleBack)
+      return
+    }
+    formData.value = detail
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 提交表单：新增带空白版式；修改只提交基本信息和 version，版本冲突由后端拒绝 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const { id, code, name, remark, version } = formData.value
+    if (props.id) {
+      await updatePrint({ id, code, name, remark, version })
+      toast.success('修改成功')
+    } else {
+      await createPrint({ code, name, remark, content: createBlankContent() })
+      toast.success('新增成功')
+    }
+    uni.$emit(AJ_DOMAIN_CONFIG.print.reloadEvent)
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (hasAccessByCodes([permission.value])) {
+    getDetail()
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="props.id ? '编辑打印模板' : '新增打印模板'"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -45,121 +173,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjPrint } from '@/api/report/ajreport/print'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createPrint, getPrint, updatePrint } from '@/api/report/ajreport/print'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-import { AJ_MANAGE_PERMISSIONS, AJ_PRINT_CODE_PATTERN } from '../../utils/constants'
-import { AJ_DOMAIN_CONFIG } from '../../utils/manage'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const MM_TO_PT = 72 / 25.4
-
-/** A4 空白版式：同 Vue3 starterTemplates.createBlankContent(210, 297) */
-function createBlankContent() {
-  const width = 210
-  const height = 297
-  return JSON.stringify({
-    paper: { width, height },
-    template: {
-      panels: [{
-        index: 0,
-        name: 1,
-        width,
-        height,
-        paperHeader: 0,
-        paperFooter: Math.round(height * MM_TO_PT),
-        paperNumberDisabled: height <= 150,
-        printElements: [],
-      }],
-    },
-  })
-}
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const permission = computed(() => props.id ? AJ_MANAGE_PERMISSIONS.PRINT.update : AJ_MANAGE_PERMISSIONS.PRINT.create)
-const formLoading = ref(false) // 表单提交状态
-const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
-const formData = ref<AjPrint>({ code: '', name: '', remark: '' }) // 表单数据
-const formSchema = createFormSchema({
-  code: [
-    { required: true, message: '模板编码不能为空' },
-    { max: 50, message: '长度不能超过 50' },
-    { pattern: AJ_PRINT_CODE_PATTERN, message: '只能包含字母、数字、下划线、点、短横线' },
-  ],
-  name: [{ required: true, message: '模板名称不能为空' }, { max: 100, message: '长度不能超过 100' }],
-  remark: [{ max: 255, message: '长度不能超过 255' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-report/ajreport/print/index')
-}
-
-/** 加载详情：带回版本号 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  detailLoading.value = true
-  try {
-    const detail = await getPrint(Number(props.id))
-    if (!detail) {
-      toast.show('打印模板不存在')
-      delay(handleBack)
-      return
-    }
-    formData.value = detail
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 提交表单：新增带空白版式；修改只提交基本信息和 version，版本冲突由后端拒绝 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const { id, code, name, remark, version } = formData.value
-    if (props.id) {
-      await updatePrint({ id, code, name, remark, version })
-      toast.success('修改成功')
-    } else {
-      await createPrint({ code, name, remark, content: createBlankContent() })
-      toast.success('新增成功')
-    }
-    uni.$emit(AJ_DOMAIN_CONFIG.print.reloadEvent)
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  if (hasAccessByCodes([permission.value])) {
-    getDetail()
-  }
-})
-</script>

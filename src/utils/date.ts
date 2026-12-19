@@ -14,21 +14,19 @@ type Format
     | 'YYYY-MM-DD HH:mm:ss'
     | (string & {})
 
-/** 格式化日期 */
-export function formatDate(time?: FormatDate, format: Format = 'YYYY-MM-DD') {
-  if (!time) {
-    return ''
+/**
+ * 格式化日期，默认只展示日期
+ *
+ * @param time 时间；数字 0 是合法时间戳
+ * @param format 格式
+ * @param emptyText 空值、空串和无法解析的输入返回的文案
+ */
+export function formatDate(time?: FormatDate | null, format: Format = 'YYYY-MM-DD', emptyText = '') {
+  if (time === undefined || time === null || time === '') {
+    return emptyText
   }
-  try {
-    const date = dayjs.isDayjs(time) ? time : dayjs(time)
-    if (!date.isValid()) {
-      throw new Error('Invalid date')
-    }
-    return date.format(format)
-  } catch (error) {
-    console.error(`Error formatting date: ${error}`)
-    return String(time ?? '')
-  }
+  const date = dayjs.isDayjs(time) ? time : dayjs(time)
+  return date.isValid() ? date.format(format) : emptyText
 }
 
 /** 格式化可选日期 */
@@ -36,9 +34,9 @@ export function formatOptionalDate(time?: FormatDate, format: Format = 'YYYY-MM-
   return formatDate(time, format) || undefined
 }
 
-/** 格式化日期时间 */
-export function formatDateTime(time?: FormatDate) {
-  return formatDate(time, 'YYYY-MM-DD HH:mm:ss')
+/** 格式化日期时间，展示到秒；规则同 formatDate */
+export function formatDateTime(time?: FormatDate | null, emptyText = '') {
+  return formatDate(time, 'YYYY-MM-DD HH:mm:ss', emptyText)
 }
 
 /** 格式化可选日期时间 */
@@ -75,7 +73,7 @@ export function formatDateEndTime(time?: FormatDate) {
 /** 格式化趋势日期 */
 export function formatTrendDate(time?: FormatDate) {
   if (!time) {
-    return '-'
+    return ''
   }
   if (typeof time === 'string') {
     const matched = time.match(/(\d{1,2})-(\d{1,2})$/)
@@ -86,7 +84,7 @@ export function formatTrendDate(time?: FormatDate) {
   return formatDate(time, 'MM-DD') || String(time)
 }
 
-/** HH:mm 补秒为 HH:mm:ss（对齐后端 LocalTime；time 选择器只产出 HH:mm） */
+/** HH:mm 补秒为 HH:mm:ss（后端为 LocalTime；time 选择器只产出 HH:mm） */
 export function padTimeSeconds(time?: string) {
   return time && time.length === 5 ? `${time}:00` : time
 }
@@ -121,6 +119,16 @@ export function formatDateRange(dateRange?: [any, any]) {
   const endDate = new Date(dateRange[1])
   endDate.setHours(23, 59, 59, 999)
   return [formatDateTime(startDate), formatDateTime(endDate)]
+}
+
+/**
+ * 获取最近 N 天的开始、截止时间（毫秒），截止昨天
+ *
+ * @param days 天数，1 即昨天
+ */
+export function getLastNDays(days: number): [number, number] {
+  const today = dayjs()
+  return [today.subtract(days, 'day').startOf('day').valueOf(), today.subtract(1, 'day').endOf('day').valueOf()]
 }
 
 /** 会话/消息列表时间：今天显示 HH:mm，今年显示 MM-DD，更早显示 YYYY-MM-DD */
@@ -176,4 +184,24 @@ export function formatPast(time?: FormatDate): string {
     return `${minutes}分钟前`
   }
   return '刚刚'
+}
+
+/** 格式化毫秒耗时：不足 1 秒显示整数毫秒（如 120 ms），否则按秒保留 2 位小数（如 1.00 s）；空值和非有限值返回空串，0 显示 0 ms */
+export function formatMsDuration(ms?: number | null): string {
+  if (ms === undefined || ms === null || !Number.isFinite(ms)) {
+    return ''
+  }
+  const rounded = Math.round(ms)
+  return rounded < 1000 ? `${rounded} ms` : `${(ms / 1000).toFixed(2)} s`
+}
+
+/** 格式化秒数为 mm:ss，分钟累计不进位到小时，适用于音视频播放时长；空值返回空串，0 显示 00:00 */
+export function formatSeconds(seconds?: number | null): string {
+  if (seconds === undefined || seconds === null || Number.isNaN(seconds)) {
+    return ''
+  }
+  const total = Math.max(0, Math.floor(seconds))
+  const minute = String(Math.floor(total / 60)).padStart(2, '0')
+  const second = String(total % 60).padStart(2, '0')
+  return `${minute}:${second}`
 }

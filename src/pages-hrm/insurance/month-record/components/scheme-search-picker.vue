@@ -1,22 +1,8 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 import { onMounted, ref } from 'vue'
+
 import { getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'
 
 const props = withDefaults(defineProps<{
@@ -30,11 +16,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: InsuranceScheme | undefined]
+  'change': [item: HrmInsuranceSchemeRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<InsuranceScheme[]>([]) // 方案选项
+const options = ref<HrmInsuranceSchemeRespVO[]>([]) // 方案选项
 
 /** 加载社保方案选项 */
 async function loadOptions() {
@@ -52,10 +38,24 @@ function format(value?: number | null) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

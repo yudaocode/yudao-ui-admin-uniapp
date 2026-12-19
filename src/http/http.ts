@@ -1,10 +1,12 @@
 import type { IDoubleTokenRes } from '@/api/types/login'
 import type { CustomRequestOptions, IResponse } from '@/http/types'
 import { nextTick } from 'vue'
+
 import { useTokenStore } from '@/store/token'
 import { getLastPage, isDoubleTokenMode } from '@/utils'
 import { ApiEncrypt } from '@/utils/encrypt'
 import { toLoginPage } from '@/utils/toLoginPage'
+
 import { ResultEnum, ShowMessage } from './tools/enum'
 
 // 刷新 token 状态管理
@@ -68,6 +70,7 @@ async function handleLoginExpired(tokenStore: ReturnType<typeof useTokenStore>) 
   }, 2000)
 }
 
+/** 发起请求，处理响应解密、登录过期和无感刷新 token */
 export function http<T>(options: CustomRequestOptions) {
   // 1. 返回 Promise 对象
   return new Promise<T>((resolve, reject) => {
@@ -258,6 +261,7 @@ export function httpPost<T>(url: string, data?: Record<string, any>, query?: Rec
     ...options,
   })
 }
+
 /**
  * PUT 请求
  */

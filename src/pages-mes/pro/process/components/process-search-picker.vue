@@ -1,37 +1,11 @@
-<template>
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
-      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
-        {{ displayValue || placeholder }}
-      </text>
-      <wd-icon
-        v-if="clearable && displayValue"
-        name="close-circle"
-        size="30rpx"
-        custom-style="color: #c0c4cc;"
-        @click.stop="handleClear"
-      />
-    </view>
-  </view>
-
-  <ProcessPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :clearable="clearable"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { MesProProcessRespVO } from '@/api/mes/pro/process'
+
+import { computed, ref, watch } from 'vue'
+
+import { getProcess } from '@/api/mes/pro/process'
 import { parseId } from '@/utils/id'
 
-import type { ProProcess } from '@/api/mes/pro/process'
-import { computed, ref, watch } from 'vue'
-import { getProcess } from '@/api/mes/pro/process'
 import ProcessPicker from './process-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -49,12 +23,12 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProProcess | undefined]
+  'change': [item: MesProProcessRespVO | undefined]
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof ProcessPicker>>() // 工序选择器
-const selectedItem = ref<ProProcess>() // 当前工序
+const pickerRef = ref<InstanceType<typeof ProcessPicker>>()
+const selectedItem = ref<MesProProcessRespVO>() // 当前工序
 const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
@@ -66,7 +40,7 @@ function handleOpen() {
 }
 
 /** 确认工序 */
-function handleConfirm(item: ProProcess) {
+function handleConfirm(item: MesProProcessRespVO) {
   selectedItem.value = item
   emit('update:modelValue', item.id)
   emit('change', item)
@@ -112,12 +86,40 @@ async function resolveItem(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveItem(value),
   { immediate: true },
 )
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
+      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
+        {{ displayValue || placeholder }}
+      </text>
+      <wd-icon
+        v-if="clearable && displayValue"
+        name="close-circle"
+        size="30rpx"
+        custom-style="color: #c0c4cc;"
+        @click.stop="handleClear"
+      />
+    </view>
+  </view>
+
+  <ProcessPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :clearable="clearable"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

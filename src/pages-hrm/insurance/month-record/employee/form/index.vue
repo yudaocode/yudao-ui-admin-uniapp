@@ -1,6 +1,143 @@
+<!-- 员工月度社保的参保方案调整表单 -->
+<script lang="ts" setup>
+import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
+import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  getInsuranceMonthEmployeeRecord,
+  updateInsuranceMonthEmployeeRecord,
+} from '@/api/hrm/insurance/month-record/employee'
+import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { formatDisplayPercent } from '@/utils/number'
+
+import SchemeFormPicker from '../../components/scheme-form-picker.vue'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>() // 表单引用
+const projectList = ref<InsuranceMonthEmployeeProject[]>([]) // 参保项目列表
+const formData = ref({
+  id: undefined as number | undefined,
+  employeeName: undefined as string | undefined,
+  jobNumber: undefined as string | undefined,
+  schemeId: undefined as number | undefined,
+  schemeType: undefined as number | undefined,
+  status: undefined as number | undefined,
+}) // 表单数据
+
+const formSchema = createFormSchema({
+  schemeId: [{ required: true, message: '请选择社保方案' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const detail = await getInsuranceMonthEmployeeRecord(id)
+    formData.value = {
+      id: detail.id,
+      employeeName: detail.employeeName,
+      jobNumber: detail.jobNumber,
+      schemeId: detail.schemeId,
+      schemeType: detail.schemeType,
+      status: detail.status,
+    }
+    projectList.value = [
+      ...(detail.socialSecurityProjectList || []),
+      ...(detail.providentFundProjectList || []),
+    ].map(project => ({ ...project }))
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 切换参保方案 */
+async function handleSchemeChange(scheme?: HrmInsuranceSchemeRespVO) {
+  if (!scheme?.id) {
+    projectList.value = []
+    return
+  }
+  const detail = await getInsuranceScheme(scheme.id)
+  formData.value.schemeType = detail.type
+  projectList.value = (detail.projectList || []).map(project => ({
+    ...project,
+    schemeProjectId: project.id,
+  }))
+}
+
+/** 构建参保项目修改参数 */
+function buildProjectUpdateList() {
+  return projectList.value.map(project => ({
+    schemeProjectId: project.schemeProjectId!,
+    ...(formData.value.schemeType === HrmInsuranceSchemeType.PROPORTION
+      ? { baseAmount: project.baseAmount }
+      : {
+          corporateAmount: project.corporateAmount,
+          personalAmount: project.personalAmount,
+        }),
+  }))
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!formRef.value) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid || !formData.value.id || !formData.value.schemeId) {
+    return
+  }
+  formLoading.value = true
+  try {
+    await updateInsuranceMonthEmployeeRecord({
+      id: formData.value.id,
+      schemeId: formData.value.schemeId,
+      projects: buildProjectUpdateList(),
+    })
+    toast.success('更新成功')
+    uni.$emit('hrm:insurance:month-employee:reload')
+    navigateBackPlus()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="调整参保方案"
       left-arrow placeholder safe-area-inset-top fixed
@@ -13,7 +150,7 @@
         <wd-cell-group border>
           <wd-cell
             title="员工"
-            :value="`${formData.employeeName || ''}${formData.jobNumber ? ` / ${formData.jobNumber}` : ''}` || '-'"
+            :value="`${formData.employeeName || ''}${formData.jobNumber ? ` / ${formData.jobNumber}` : ''}`"
           />
           <SchemeFormPicker
             v-model="formData.schemeId"
@@ -24,11 +161,9 @@
           />
           <wd-cell title="状态">
             <dict-tag
-              v-if="formData.status != null"
               :type="DICT_TYPE.HRM_INSURANCE_EMP_STATUS"
               :value="formData.status"
             />
-            <text v-else>-</text>
           </wd-cell>
         </wd-cell-group>
       </wd-form>
@@ -47,7 +182,7 @@
         >
           <view class="mb-16rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
+              {{ item.name }}
             </view>
             <dict-tag
               v-if="item.type != null"
@@ -66,9 +201,9 @@
               />
             </wd-cell>
             <view class="text-26rpx text-[#666]">
-              公司比例：{{ formatHrmRate(item.corporateRate) }}
+              公司比例：{{ formatDisplayPercent(item.corporateRate) }}
               <text class="mx-8rpx text-[#ddd]">|</text>
-              个人比例：{{ formatHrmRate(item.personalRate) }}
+              个人比例：{{ formatDisplayPercent(item.personalRate) }}
             </view>
           </view>
           <view v-else class="flex flex-col gap-12rpx">
@@ -103,127 +238,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { InsuranceMonthEmployeeProject } from '@/api/hrm/insurance/month-record/employee'
-import type { InsuranceScheme } from '@/api/hrm/insurance/scheme'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import {
-  getInsuranceMonthEmployeeRecord,
-  updateInsuranceMonthEmployeeRecord,
-} from '@/api/hrm/insurance/month-record/employee'
-import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
-import { createFormSchema } from '@/utils/wot'
-import { HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
-import { formatHrmRate } from '@/pages-hrm/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SchemeFormPicker from '../../components/scheme-form-picker.vue'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<any>() // 表单引用
-const projectList = ref<InsuranceMonthEmployeeProject[]>([]) // 参保项目列表
-const formData = ref({
-  id: undefined as number | undefined,
-  employeeName: undefined as string | undefined,
-  jobNumber: undefined as string | undefined,
-  schemeId: undefined as number | undefined,
-  schemeType: undefined as number | undefined,
-  status: undefined as number | undefined,
-}) // 表单数据
-
-const formSchema = createFormSchema({
-  schemeId: [{ required: true, message: '请选择社保方案' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const detail = await getInsuranceMonthEmployeeRecord(props.id)
-  formData.value = {
-    id: detail.id,
-    employeeName: detail.employeeName,
-    jobNumber: detail.jobNumber,
-    schemeId: detail.schemeId,
-    schemeType: detail.schemeType,
-    status: detail.status,
-  }
-  projectList.value = [
-    ...(detail.socialSecurityProjectList || []),
-    ...(detail.providentFundProjectList || []),
-  ].map(project => ({ ...project }))
-}
-
-/** 切换参保方案 */
-async function handleSchemeChange(scheme?: InsuranceScheme) {
-  if (!scheme?.id) {
-    projectList.value = []
-    return
-  }
-  const detail = await getInsuranceScheme(scheme.id)
-  formData.value.schemeType = detail.type
-  projectList.value = (detail.projectList || []).map(project => ({
-    ...project,
-    schemeProjectId: project.id,
-  }))
-}
-
-/** 构建参保项目修改参数 */
-function buildProjectUpdateList() {
-  return projectList.value.map(project => ({
-    schemeProjectId: project.schemeProjectId!,
-    ...(formData.value.schemeType === HrmInsuranceSchemeType.PROPORTION
-      ? { baseAmount: project.baseAmount }
-      : {
-          corporateAmount: project.corporateAmount,
-          personalAmount: project.personalAmount,
-        }),
-  }))
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !formData.value.id || !formData.value.schemeId) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await updateInsuranceMonthEmployeeRecord({
-      id: formData.value.id,
-      schemeId: formData.value.schemeId,
-      projects: buildProjectUpdateList(),
-    })
-    toast.success('更新成功')
-    uni.$emit('hrm:insurance:month-employee:reload')
-    navigateBackPlus()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

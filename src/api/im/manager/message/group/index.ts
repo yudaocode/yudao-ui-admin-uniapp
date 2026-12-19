@@ -1,30 +1,40 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** IM 管理端群聊消息 */
-export interface ImManagerGroupMessageVO {
-  id: number
-  clientMessageId?: string
-  groupId: number
-  groupName?: string
-  senderId: number
-  senderNickname?: string
-  type: number
-  content: string
-  status: number
-  atUserIds?: number[]
-  atUserNicknames?: (null | string)[]
-  receiptStatus?: number
-  sendTime: string
-  createTime: string
+/** 管理后台 - IM 群聊消息分页 Request VO */
+export interface ImGroupMessageManagerPageReqVO extends PageParam {
+  groupId?: number // 群编号
+  senderId?: number // 发送人编号
+  type?: number // 消息类型，参见 ImContentTypeEnum 枚举
+  content?: string // 消息内容
+  status?: number // 消息状态，参见 ImMessageStatusEnum 枚举
+  sendTime?: string[] // 发送时间
 }
 
-/** 获取群聊消息分页 */
-export function getManagerGroupMessagePage(params: PageParam) {
-  return http.get<PageResult<ImManagerGroupMessageVO>>('/im/manager/message/group/page', params)
+/** 管理后台 - IM 群聊消息 Response VO */
+export interface ImGroupMessageManagerRespVO {
+  id: number // 消息编号
+  clientMessageId?: string // 客户端消息编号
+  groupId: number // 群编号
+  groupName?: string // 群名称
+  senderId: number // 发送人编号
+  senderNickname?: string // 发送人昵称
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
+  content: string // 消息内容（JSON 格式）
+  status: number // 消息状态，参见 ImMessageStatusEnum 枚举
+  atUserIds?: number[] // @ 目标用户编号列表（-1 表示 @所有人）
+  atUserNicknames?: (string | null)[] // @ 目标用户昵称列表（-1 位置为 null，前端根据 atUserIds 自行展示「@所有人」）
+  receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举
+  sendTime: Date // 发送时间
+  createTime: Date // 创建时间
 }
 
-/** 获取群聊消息详情 */
+/** 查询群聊消息分页 */
+export function getManagerGroupMessagePage(params: ImGroupMessageManagerPageReqVO) {
+  return http.get<PageResult<ImGroupMessageManagerRespVO>>('/im/manager/message/group/page', params)
+}
+
+/** 查询群聊消息 */
 export function getManagerGroupMessage(id: number) {
-  return http.get<ImManagerGroupMessageVO>('/im/manager/message/group/get', { id })
+  return http.get<ImGroupMessageManagerRespVO>('/im/manager/message/group/get', { id })
 }

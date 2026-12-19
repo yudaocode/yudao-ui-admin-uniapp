@@ -1,13 +1,100 @@
+<!-- 领用发放列表页 -->
+<script lang="ts" setup>
+import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getSupplyIssuePage } from '@/api/oa/supply/issue'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import IssueForm from './components/issue-form.vue'
+import ReturnForm from './components/return-form.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const // 发放明细状态
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<OaSupplyIssueRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaSupplyIssueRespVO>>()
+const queryParams = ref<OaSupplyIssuePageReqVO>({})
+const issueFormRef = ref<InstanceType<typeof IssueForm>>() // 发放弹窗引用
+const returnFormRef = ref<InstanceType<typeof ReturnForm>>() // 归还弹窗引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSupplyIssuePage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: OaSupplyIssuePageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 打开发放弹窗 */
+function handleIssue(item: OaSupplyIssueRespVO) {
+  issueFormRef.value?.open(item)
+}
+
+/** 打开归还弹窗 */
+function handleReturn(item: OaSupplyIssueRespVO) {
+  returnFormRef.value?.open(item)
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:supply-issue:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:supply-issue:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="领用发放"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 发放明细列表 -->
@@ -30,16 +117,16 @@
           class="mb-24rpx rounded-12rpx bg-white p-24rpx"
         >
           <view class="mb-16rpx flex items-center justify-between gap-12rpx">
-            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.itemName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1 text-32rpx text-[#333] font-semibold">{{ item.itemName }}</text>
             <dict-tag :type="DICT_TYPE.OA_SUPPLY_ITEM_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">申请单号：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.no || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.no }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">申请人：</text>
-            <text>{{ item.creatorName || '-' }}</text>
+            <text>{{ item.creatorName }}</text>
             <text v-if="item.deptName" class="ml-16rpx text-[#999]">{{ item.deptName }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
@@ -76,88 +163,3 @@
     <ReturnForm ref="returnFormRef" @success="reload" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { SupplyIssue } from '@/api/oa/supply/issue'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getSupplyIssuePage } from '@/api/oa/supply/issue'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import IssueForm from './components/issue-form.vue'
-import ReturnForm from './components/return-form.vue'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-/** 发放明细状态：与字典 oa_supply_item_status 一致 */
-const OA_SUPPLY_ISSUE_STATUS = { PENDING_ISSUE: 0, PENDING_RETURN: 2 } as const
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<SupplyIssue[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const issueFormRef = ref() // 发放弹窗引用
-const returnFormRef = ref() // 归还弹窗引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询发放明细列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSupplyIssuePage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 打开发放弹窗 */
-function handleIssue(item: SupplyIssue) {
-  issueFormRef.value?.open(item)
-}
-
-/** 打开归还弹窗 */
-function handleReturn(item: SupplyIssue) {
-  returnFormRef.value?.open(item)
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:supply-issue:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:supply-issue:reload', reload)
-})
-</script>

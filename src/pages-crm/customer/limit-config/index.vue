@@ -1,6 +1,136 @@
+<!-- 客户限制配置列表页 -->
+<script lang="ts" setup>
+import type { CrmCustomerLimitConfigRespVO } from '@/api/crm/customer/limit-config'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, nextTick, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  deleteCustomerLimitConfig,
+  getCustomerLimitConfigPage,
+} from '@/api/crm/customer/limit-config'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { LimitConfType } from '@/utils/constants'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const { hasAccessByCodes } = useAccess()
+const tabIndex = ref(0) // 当前配置类型
+const list = ref<CrmCustomerLimitConfigRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CrmCustomerLimitConfigRespVO>>()
+const deletingId = ref<number>()
+const activeType = computed(() => tabIndex.value === 0 ? LimitConfType.CUSTOMER_QUANTITY_LIMIT : LimitConfType.CUSTOMER_LOCK_LIMIT)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getCustomerLimitConfigPage({
+      pageNo,
+      pageSize,
+      type: activeType.value,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 切换配置类型 */
+function handleTabChange() {
+  nextTick(() => {
+    handleRefresh()
+  })
+}
+
+/** 新增客户限制配置 */
+function handleForm() {
+  uni.navigateTo({ url: `/pages-crm/customer/limit-config/form/index?type=${activeType.value}` })
+}
+
+/** 编辑客户限制配置 */
+function handleEdit(item: CrmCustomerLimitConfigRespVO) {
+  if (!item.id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-crm/customer/limit-config/form/index?id=${item.id}` })
+}
+
+/** 删除客户限制配置 */
+async function handleDelete(item: CrmCustomerLimitConfigRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该客户限制配置吗？',
+    })
+  } catch {
+    return
+  }
+  deletingId.value = item.id
+  try {
+    // 发起删除
+    await deleteCustomerLimitConfig(item.id)
+    toast.success('删除成功')
+    handleRefresh()
+  } finally {
+    deletingId.value = undefined
+  }
+}
+
+/** 格式化配置标题 */
+function formatConfigTitle(item: CrmCustomerLimitConfigRespVO) {
+  return item.type === LimitConfType.CUSTOMER_QUANTITY_LIMIT ? '拥有客户数限制' : '锁定客户数限制'
+}
+
+/** 格式化适用人群（昵称，回退「全部」） */
+function formatUserNames(item: CrmCustomerLimitConfigRespVO) {
+  const names = (item.users || []).map(user => user.nickname).filter(Boolean)
+  return names.length > 0 ? names.join('、') : '全部'
+}
+
+/** 格式化适用部门（名称，回退「全部」） */
+function formatDeptNames(item: CrmCustomerLimitConfigRespVO) {
+  const names = (item.depts || []).map(dept => dept.name).filter(Boolean)
+  return names.length > 0 ? names.join('、') : '全部'
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('crm:customer-limit-config:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('crm:customer-limit-config:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="客户限制配置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -15,7 +145,7 @@
       </wd-tabs>
     </view>
 
-    <!-- 配置列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -72,134 +202,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CustomerLimitConfig } from '@/api/crm/customer/limitConfig'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, ref } from 'vue'
-import {
-  deleteCustomerLimitConfig,
-  getCustomerLimitConfigPage,
-  LimitConfType,
-} from '@/api/crm/customer/limitConfig'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const { hasAccessByCodes } = useAccess()
-const tabIndex = ref(0) // 当前配置类型
-const list = ref<CustomerLimitConfig[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const deletingId = ref<number>() // 删除状态
-const activeType = computed(() => {
-  return tabIndex.value === 0 ? LimitConfType.CUSTOMER_QUANTITY_LIMIT : LimitConfType.CUSTOMER_LOCK_LIMIT
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询配置列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getCustomerLimitConfigPage({
-      pageNo,
-      pageSize,
-      type: activeType.value,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 切换配置类型 */
-function handleTabChange() {
-  nextTick(() => {
-    reload()
-  })
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增配置 */
-function handleAdd() {
-  uni.navigateTo({ url: `/pages-crm/customer/limit-config/form/index?type=${activeType.value}` })
-}
-
-/** 编辑配置 */
-function handleEdit(item: CustomerLimitConfig) {
-  if (!item.id) {
-    return
-  }
-  uni.navigateTo({ url: `/pages-crm/customer/limit-config/form/index?id=${item.id}` })
-}
-
-/** 删除配置 */
-async function handleDelete(item: CustomerLimitConfig) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该客户限制配置吗？',
-    })
-  } catch {
-    return
-  }
-  deletingId.value = item.id
-  try {
-    await deleteCustomerLimitConfig(item.id)
-    toast.success('删除成功')
-    reload()
-  } finally {
-    deletingId.value = undefined
-  }
-}
-
-/** 格式化配置标题 */
-function formatConfigTitle(item: CustomerLimitConfig) {
-  return item.type === LimitConfType.CUSTOMER_QUANTITY_LIMIT ? '拥有客户数限制' : '锁定客户数限制'
-}
-
-/** 格式化适用人群（昵称，回退「全部」） */
-function formatUserNames(item: CustomerLimitConfig) {
-  const names = (item.users || []).map(user => user.nickname).filter(Boolean)
-  return names.length > 0 ? names.join('、') : '全部'
-}
-
-/** 格式化适用部门（名称，回退「全部」） */
-function formatDeptNames(item: CustomerLimitConfig) {
-  const names = (item.depts || []).map(dept => dept.name).filter(Boolean)
-  return names.length > 0 ? names.join('、') : '全部'
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('crm:customer-limit-config:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('crm:customer-limit-config:reload', reload)
-})
-</script>

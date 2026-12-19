@@ -1,0 +1,142 @@
+<script lang="ts" setup>
+import type { DictTypePageReqVO, DictTypeRespVO } from '@/api/system/dict/type'
+
+import { onMounted, onUnmounted, ref } from 'vue'
+
+import { getDictTypePage } from '@/api/system/dict/type'
+import { useAccess } from '@/hooks/useAccess'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import TypeSearchForm from './type-search-form.vue'
+
+const emit = defineEmits<{
+  select: [dictType: string]
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<DictTypeRespVO[]>([])
+const pagingRef = ref<ZPagingRef<DictTypeRespVO>>()
+const queryParams = ref<DictTypePageReqVO>({})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDictTypePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: DictTypePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增字典类型 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-system/dict/type/form/index',
+  })
+}
+
+/** 查看字典类型详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-system/dict/type/detail/index?id=${id}`,
+  })
+}
+
+/** 选择字典类型，查看字典数据 */
+function handleSelectType(item: DictTypeRespVO) {
+  emit('select', item.type)
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('system:dict-type:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('system:dict-type:reload', handleRefresh)
+})
+</script>
+
+<template>
+  <view class="h-full min-h-0 flex flex-col">
+    <!-- 搜索 -->
+    <TypeSearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无字典类型数据"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+          @click="handleDetail(item.id)"
+        >
+          <view class="p-24rpx">
+            <view class="mb-16rpx flex items-center justify-between">
+              <view class="text-32rpx text-[#333] font-semibold">
+                {{ item.name }}
+              </view>
+              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">字典类型：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.type }}</text>
+            </view>
+            <view v-if="item.remark" class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">备注：</text>
+              <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
+            </view>
+            <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
+              <text class="mr-8rpx text-[#999]">创建时间：</text>
+              <text>{{ formatDateTime(item.createTime) }}</text>
+            </view>
+            <!-- 查看数据按钮 -->
+            <view class="flex justify-end -mt-8">
+              <wd-button size="small" type="info" @click.stop="handleSelectType(item)">
+                字典数据
+              </wd-button>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['system:dict:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+  </view>
+</template>

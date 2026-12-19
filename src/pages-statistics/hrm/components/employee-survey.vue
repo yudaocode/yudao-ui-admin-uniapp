@@ -1,41 +1,21 @@
-<template>
-  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-      人事概况（{{ currentMonthRange }}）
-    </view>
-    <view class="grid grid-cols-3 gap-16rpx p-24rpx">
-      <view
-        v-for="item in surveyItems"
-        :key="item.label"
-        class="rounded-12rpx bg-[#f7f8fa] px-12rpx py-24rpx text-center"
-        :class="hasAccessByCodes(['hrm:employee:query']) ? 'active:opacity-80' : 'opacity-80'"
-        @click="goEmployeeSurvey(item.surveyType)"
-      >
-        <view class="text-36rpx text-[#333] font-semibold">
-          {{ item.value }}
-        </view>
-        <view class="mt-8rpx text-24rpx text-[#999]">
-          {{ item.label }}
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrHomeEmployeeSurvey } from '@/api/hrm/home'
-import type { HrmEmployeeSurveyTypeValue } from '@/pages-hrm/utils/constants'
-import dayjs from 'dayjs'
+import type { HrmEmployeeSurveyTypeValue } from '@/utils/constants'
+
 import { computed } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { useAccess } from '@/hooks/useAccess'
-import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeStatusTab, HrmEmployeeSurveyType } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 
 const props = defineProps<{
   survey?: HrHomeEmployeeSurvey
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const currentMonthRange = `${dayjs().startOf('month').format('YYYY.MM.DD')}-${dayjs().endOf('month').format('YYYY.MM.DD')}`
+const currentMonthRange = `${formatDate(dayjs().startOf('month'), 'YYYY.MM.DD')} 至 ${formatDate(dayjs().endOf('month'), 'YYYY.MM.DD')}`
 
 const surveyItems = computed(() => [
   { label: '在职', value: props.survey?.activeCount || 0, surveyType: undefined },
@@ -63,3 +43,27 @@ function goEmployeeSurvey(surveyType?: HrmEmployeeSurveyTypeValue) {
   })
 }
 </script>
+
+<template>
+  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+      人事概况（{{ currentMonthRange }}）
+    </view>
+    <view class="grid grid-cols-3 gap-16rpx p-24rpx">
+      <view
+        v-for="item in surveyItems"
+        :key="item.label"
+        class="rounded-12rpx bg-[#f7f8fa] px-12rpx py-24rpx text-center"
+        :class="hasAccessByCodes(['hrm:employee:query']) ? 'active:opacity-80' : 'opacity-80'"
+        @click="goEmployeeSurvey(item.surveyType)"
+      >
+        <view class="text-36rpx text-[#333] font-semibold">
+          {{ item.value }}
+        </view>
+        <view class="mt-8rpx text-24rpx text-[#999]">
+          {{ item.label }}
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

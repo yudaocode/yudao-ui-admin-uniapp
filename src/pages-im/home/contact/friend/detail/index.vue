@@ -1,65 +1,24 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-26rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <wd-icon v-if="relation === 'friend'" name="more" size="42rpx" color="#333" @click="goSetting" />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 用户资料 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y>
-      <UserInfo
-        v-if="user && relation"
-        :user="user"
-        :relation="relation"
-        :display-name="displayName"
-        :add-source="addSource"
-        :add-source-extra="addSourceExtra"
-        @chat="sendMessage"
-        @deleted="handleDeleted"
-        @add-friend="openFriendApply"
-      />
-      <view v-else-if="loading" class="py-80rpx">
-        <wd-loading />
-      </view>
-      <view v-else class="py-80rpx">
-        <wd-empty tip="用户资料加载失败">
-          <wd-button size="small" @click="loadUserInfo">
-            重新加载
-          </wd-button>
-        </wd-empty>
-      </view>
-      <view v-if="relation === 'friend'" class="mt-20rpx bg-white">
-        <view class="flex items-center justify-center gap-12rpx py-30rpx text-32rpx text-[#576b95]" @click="callActionVisible = true">
-          <wd-icon name="phone" size="40rpx" />音视频通话
-        </view>
-      </view>
-    </scroll-view>
-    <wd-action-sheet v-model="callActionVisible" :actions="callActions" @select="handleCallAction" />
-  </view>
-</template>
-
+<!-- IM 用户资料详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { User } from '@/api/system/user'
-import type { UserInfoRelation } from '../../../components/user/user-info.vue'
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { UserInfoRelation } from './modules/user-info.vue'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
 import { getSimpleUser } from '@/api/system/user'
-import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
-import { getFriendDisplayName } from '@/pages-im/utils/user'
-import { ImConversationType, ImFriendAddSource, ImRtcCallMediaType } from '@/pages-im/utils/constants'
+import {
+  buildConversationMessageUrl,
+  getFriendDisplayName,
+} from '@/pages-im/utils'
+import { ImConversationType, ImFriendAddSource, ImRtcCallMediaType } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
-import { useImRtc } from '../../../composables/useImRtc'
-import { useFriendStore } from '../../../store/friendStore'
-import { useImRuntimeStore } from '../../../store/runtimeStore'
-import UserInfo from '../../../components/user/user-info.vue'
+import { parseId } from '@/utils/id'
+
+import { useImRtc } from '../../../composables/use-im-rtc'
+import { useFriendStore } from '../../../store/friend-store'
+import { useImRuntimeStore } from '../../../store/runtime-store'
+import UserInfo from './modules/user-info.vue'
 
 const props = defineProps<{
   friendUserId?: number | string
@@ -70,18 +29,18 @@ const props = defineProps<{
 definePage({ style: { navigationBarTitleText: '', navigationStyle: 'custom' } })
 
 const friendStore = useFriendStore()
-const user = ref<User | null>(null) // 用户精简资料
-const relation = ref<UserInfoRelation | null>(null) // 当前用户关系
-const loading = ref(false) // 资料加载状态
-const callActionVisible = ref(false) // 通话方式菜单显示状态
-const callActions = [ // 通话方式菜单项
+const user = ref<UserSimpleRespVO | null>(null)
+const relation = ref<UserInfoRelation | null>(null)
+const loading = ref(false)
+const callActionVisible = ref(false)
+const callActions = [
   { name: '语音通话', value: ImRtcCallMediaType.VOICE },
   { name: '视频通话', value: ImRtcCallMediaType.VIDEO },
 ]
 const { start: startRtcCall } = useImRtc()
 const friendUserId = computed(() => parseId(props.friendUserId) as number) // 目标用户编号
-const addSource = computed(() => Number(props.source || ImFriendAddSource.SEARCH)) // 添加来源
-const addSourceExtra = computed(() => { // 已解码的添加来源扩展信息
+const addSource = computed(() => Number(props.source || ImFriendAddSource.SEARCH))
+const addSourceExtra = computed(() => {
   if (!props.sourceExtra) {
     return undefined
   }
@@ -90,11 +49,11 @@ const addSourceExtra = computed(() => { // 已解码的添加来源扩展信息
   } catch {
     return props.sourceExtra
   }
-})
+}) // 已解码的添加来源扩展信息
 const friend = computed(() => friendStore.isActiveFriend(friendUserId.value)
   ? friendStore.getFriend(friendUserId.value)
-  : undefined) // 当前好友资料
-const displayName = computed(() => friend.value ? getFriendDisplayName(friend.value) : user.value?.nickname || '') // 展示名称
+  : undefined)
+const displayName = computed(() => friend.value ? getFriendDisplayName(friend.value) : user.value?.nickname || '')
 
 /** 加载用户关系和资料 */
 async function loadUserInfo() {
@@ -139,7 +98,7 @@ function sendMessage() {
 }
 
 /** 打开好友申请 */
-function openFriendApply(target: User, source: number, sourceExtra?: string) {
+function openFriendApply(target: UserSimpleRespVO, source: number, sourceExtra?: string) {
   const extra = sourceExtra ? `&sourceExtra=${encodeURIComponent(sourceExtra)}` : ''
   uni.navigateTo({ url: `/pages-im/home/contact/friend/apply/index?toUserId=${target.id}&source=${source}${extra}` })
 }
@@ -154,7 +113,53 @@ function handleCallAction({ item }: { item: { value: number } }) {
   startRtcCall({ conversationType: ImConversationType.PRIVATE, mediaType: item.value, inviteeIds: [friendUserId.value] })
 }
 
+/** 初始化 */
 onShow(() => {
   void loadUserInfo().catch(error => console.warn('[IM friend detail] 加载失败', error))
 })
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon v-if="relation === 'friend'" name="more" size="42rpx" color="#333" @click="goSetting" />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 用户资料 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y>
+      <UserInfo
+        v-if="user && relation"
+        :user="user"
+        :relation="relation"
+        :display-name="displayName"
+        :add-source="addSource"
+        :add-source-extra="addSourceExtra"
+        @chat="sendMessage"
+        @deleted="handleDeleted"
+        @add-friend="openFriendApply"
+      />
+      <view v-else-if="loading" class="py-80rpx">
+        <wd-loading />
+      </view>
+      <view v-else class="py-80rpx">
+        <wd-empty tip="用户资料加载失败">
+          <wd-button size="small" @click="loadUserInfo">
+            重新加载
+          </wd-button>
+        </wd-empty>
+      </view>
+      <view v-if="relation === 'friend'" class="mt-20rpx bg-white">
+        <view class="flex items-center justify-center gap-12rpx py-30rpx text-32rpx text-[#576b95]" @click="callActionVisible = true">
+          <wd-icon name="phone" size="40rpx" />音视频通话
+        </view>
+      </view>
+    </scroll-view>
+    <wd-action-sheet v-model="callActionVisible" :actions="callActions" @select="handleCallAction" />
+  </view>
+</template>

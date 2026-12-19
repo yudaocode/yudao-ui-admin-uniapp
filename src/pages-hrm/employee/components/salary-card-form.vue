@@ -1,3 +1,72 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmEmployeeSalaryCardSaveReqVO } from '@/api/hrm/employee/salary-card'
+
+import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  getEmployeeSalaryCard,
+  saveEmployeeSalaryCard,
+} from '@/api/hrm/employee/salary-card'
+import { getAreaTree } from '@/api/system/area'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{ success: [] }>()
+const toast = useToast()
+const visible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const areaTree = ref<any[]>([])
+const formData = ref<HrmEmployeeSalaryCardSaveReqVO>({ bankCardNumber: '' })
+const formSchema = createFormSchema({
+  bankCardNumber: [{ required: true, message: '银行卡号不能为空' }],
+})
+
+/** 打开弹窗 */
+async function open(employeeId: number) {
+  visible.value = true
+  formLoading.value = true
+  try {
+    if (!areaTree.value.length) {
+      areaTree.value = await getAreaTree()
+    }
+    const data = await getEmployeeSalaryCard(employeeId)
+    formData.value = {
+      bankCardNumber: '',
+      bankAreaId: undefined,
+      bankName: '',
+      bankBranchName: '',
+      ...(data || {}),
+      employeeId,
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    await saveEmployeeSalaryCard(formData.value)
+    toast.success('保存成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
     <view class="px-32rpx pb-32rpx pt-24rpx">
@@ -48,68 +117,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeSalaryCard } from '@/api/hrm/employee/salary-card'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import {
-  getEmployeeSalaryCard,
-  saveEmployeeSalaryCard,
-} from '@/api/hrm/employee/salary-card'
-import { getAreaTree } from '@/api/system/area'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{ success: [] }>()
-const toast = useToast()
-const visible = ref(false)
-const formLoading = ref(false)
-const formRef = ref<FormInstance>()
-const areaTree = ref<any[]>([])
-const formData = ref<EmployeeSalaryCard>({ bankCardNumber: '' })
-const formSchema = createFormSchema({
-  bankCardNumber: [{ required: true, message: '银行卡号不能为空' }],
-})
-
-/** 打开弹窗 */
-async function open(employeeId: number) {
-  visible.value = true
-  formLoading.value = true
-  try {
-    if (!areaTree.value.length) {
-      areaTree.value = await getAreaTree()
-    }
-    const data = await getEmployeeSalaryCard(employeeId)
-    formData.value = {
-      bankCardNumber: '',
-      bankAreaId: undefined,
-      bankName: '',
-      bankBranchName: '',
-      ...(data || {}),
-      employeeId,
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await saveEmployeeSalaryCard(formData.value)
-    toast.success('保存成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-defineExpose({ open })
-</script>

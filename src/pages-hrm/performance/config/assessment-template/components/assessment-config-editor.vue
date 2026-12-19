@@ -1,3 +1,137 @@
+<script lang="ts" setup>
+import type { AssessmentConfig, AssessmentDimension, AssessmentQuota } from '@/api/hrm/performance/assessment'
+
+import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getIntDictOptions } from '@/hooks/useDict'
+import {
+  formatHrmPerformanceQuotaType,
+  getDimensionWeightTotal,
+  getQuotaWeightTotal,
+  isHundred,
+  validateAssessmentConfig,
+} from '@/pages-hrm/utils'
+import {
+  DICT_TYPE,
+  HrmPerformanceQuotaScoreType,
+  HrmPerformanceUpperLimitType,
+} from '@/utils/constants'
+
+import DimensionForm from './dimension-form.vue'
+import QuotaForm from './quota-form.vue'
+
+const props = withDefaults(defineProps<{
+  disabled?: boolean
+  propPrefix?: string
+  showDimensions?: boolean
+  targetValueReadonly?: boolean // 默认目标值是否只读：计划中以考核模板为准
+}>(), {
+  disabled: false,
+  propPrefix: '',
+  showDimensions: true,
+  targetValueReadonly: false,
+})
+
+const toast = useToast()
+const model = defineModel<AssessmentConfig>({ required: true }) // 考核配置
+const dimensionFormRef = ref<InstanceType<typeof DimensionForm>>() // 维度表单
+const quotaFormRef = ref<InstanceType<typeof QuotaForm>>() // 指标表单
+const currentDimensionIndex = ref<number>() // 当前维度下标
+const currentQuotaIndex = ref<number>() // 当前指标下标
+
+const scoreCalculationColumns = computed(() => // 总分计算选项
+  getIntDictOptions(DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION),
+)
+const upperLimitTypeColumns = [
+  { label: '统一上限', value: HrmPerformanceUpperLimitType.UNIFIED },
+] // 评分上限类型选项
+const dimensionWeightTotal = computed(() => getDimensionWeightTotal(model.value.dimensions))
+const dimensionWeightClass = computed(() => {
+  if (!model.value.dimensions?.length) {
+    return 'text-[#999]'
+  }
+  return isHundred(dimensionWeightTotal.value) ? 'text-[#52c41a]' : 'text-[#ff4d4f]'
+})
+
+/** 校验考核配置 */
+function validate() {
+  const errorMessage = validateAssessmentConfig(model.value)
+  if (errorMessage) {
+    toast.warning(errorMessage)
+    return false
+  }
+  return true
+}
+
+/** 格式化评分方式 */
+function formatScoreType(scoreType?: number) {
+  if (scoreType === HrmPerformanceQuotaScoreType.COMPLETION_RATE) {
+    return '完成率'
+  }
+  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : ''
+}
+
+/** 打开维度表单 */
+function openDimensionForm(index?: number) {
+  currentDimensionIndex.value = index
+  dimensionFormRef.value?.open(
+    index === undefined ? undefined : model.value.dimensions?.[index],
+  )
+}
+
+/** 保存维度 */
+function handleDimensionConfirm(dimension: AssessmentDimension) {
+  model.value.dimensions ||= []
+  if (currentDimensionIndex.value === undefined) {
+    model.value.dimensions.push(dimension)
+    return
+  }
+  model.value.dimensions.splice(currentDimensionIndex.value, 1, dimension)
+}
+
+/** 删除维度 */
+function removeDimension(index: number) {
+  model.value.dimensions?.splice(index, 1)
+}
+
+/** 打开指标表单 */
+function openQuotaForm(dimensionIndex: number, quotaIndex?: number) {
+  currentDimensionIndex.value = dimensionIndex
+  currentQuotaIndex.value = quotaIndex
+  const quota = quotaIndex === undefined
+    ? undefined
+    : model.value.dimensions?.[dimensionIndex]?.quotas?.[quotaIndex]
+  quotaFormRef.value?.open(quota)
+}
+
+/** 保存指标 */
+function handleQuotaConfirm(quota: AssessmentQuota) {
+  const dimensionIndex = currentDimensionIndex.value
+  if (dimensionIndex === undefined) {
+    return
+  }
+  const dimension = model.value.dimensions?.[dimensionIndex]
+  if (!dimension) {
+    return
+  }
+  dimension.quotas ||= []
+  if (currentQuotaIndex.value === undefined) {
+    dimension.quotas.push(quota)
+    return
+  }
+  dimension.quotas.splice(currentQuotaIndex.value, 1, quota)
+}
+
+/** 删除指标 */
+function removeQuota(dimensionIndex: number, quotaIndex: number) {
+  model.value.dimensions?.[dimensionIndex]?.quotas?.splice(quotaIndex, 1)
+}
+
+defineExpose({ validate })
+</script>
+
 <template>
   <view>
     <!-- 评分配置 -->
@@ -47,7 +181,7 @@
           <text class="ml-16rpx text-24rpx text-[#999]">
             权重合计：
             <text :class="dimensionWeightClass">
-              {{ model.dimensions?.length ? `${dimensionWeightTotal}%` : '--' }}
+              {{ dimensionWeightTotal }}%
             </text>
           </text>
         </view>
@@ -128,9 +262,7 @@
             class="mb-16rpx rounded-8rpx bg-[#f8f8f8] p-20rpx"
           >
             <view class="mb-8rpx flex items-start justify-between gap-12rpx">
-              <text class="min-w-0 flex-1 text-28rpx text-[#333] font-medium">
-                {{ quota.name || '未命名指标' }}
-              </text>
+              <text class="min-w-0 flex-1 text-28rpx text-[#333] font-medium">{{ quota.name || '未命名指标' }}</text>
               <view v-if="!disabled" class="flex shrink-0 gap-8rpx">
                 <wd-button
                   size="small"
@@ -175,132 +307,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AssessmentConfig, AssessmentDimension, AssessmentQuota } from '@/api/hrm/performance/assessment'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import {
-  HrmPerformanceQuotaScoreType,
-  HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmPerformanceQuotaType } from '@/pages-hrm/utils/format'
-import {
-  getDimensionWeightTotal,
-  getQuotaWeightTotal,
-  isHundred,
-  validateAssessmentConfig,
-} from '@/pages-hrm/utils/performance'
-import { DICT_TYPE } from '@/utils/constants'
-import DimensionForm from './dimension-form.vue'
-import QuotaForm from './quota-form.vue'
-
-const props = withDefaults(defineProps<{
-  disabled?: boolean
-  propPrefix?: string
-  showDimensions?: boolean
-  targetValueReadonly?: boolean // 默认目标值是否只读：计划中以考核模板为准
-}>(), {
-  disabled: false,
-  propPrefix: '',
-  showDimensions: true,
-  targetValueReadonly: false,
-})
-
-const toast = useToast()
-const model = defineModel<AssessmentConfig>({ required: true }) // 考核配置
-const dimensionFormRef = ref<InstanceType<typeof DimensionForm>>() // 维度表单
-const quotaFormRef = ref<InstanceType<typeof QuotaForm>>() // 指标表单
-const currentDimensionIndex = ref<number>() // 当前维度下标
-const currentQuotaIndex = ref<number>() // 当前指标下标
-
-const scoreCalculationColumns = computed(() => // 总分计算选项
-  getIntDictOptions(DICT_TYPE.HRM_PERFORMANCE_SCORE_CALCULATION),
-)
-const upperLimitTypeColumns = [ // 评分上限类型选项
-  { label: '统一上限', value: HrmPerformanceUpperLimitType.UNIFIED },
-]
-const dimensionWeightTotal = computed(() => getDimensionWeightTotal(model.value.dimensions))
-const dimensionWeightClass = computed(() => {
-  if (!model.value.dimensions?.length) {
-    return 'text-[#999]'
-  }
-  return isHundred(dimensionWeightTotal.value) ? 'text-[#52c41a]' : 'text-[#ff4d4f]'
-})
-
-/** 校验考核配置 */
-function validate() {
-  const errorMessage = validateAssessmentConfig(model.value)
-  if (errorMessage) {
-    toast.warning(errorMessage)
-    return false
-  }
-  return true
-}
-defineExpose({ validate })
-
-/** 格式化评分方式 */
-function formatScoreType(scoreType?: number) {
-  if (scoreType === HrmPerformanceQuotaScoreType.COMPLETION_RATE) {
-    return '完成率'
-  }
-  return scoreType === HrmPerformanceQuotaScoreType.DIRECT_INPUT ? '直接输入' : '-'
-}
-
-/** 打开维度表单 */
-function openDimensionForm(index?: number) {
-  currentDimensionIndex.value = index
-  dimensionFormRef.value?.open(
-    index === undefined ? undefined : model.value.dimensions?.[index],
-  )
-}
-
-/** 保存维度 */
-function handleDimensionConfirm(dimension: AssessmentDimension) {
-  model.value.dimensions ||= []
-  if (currentDimensionIndex.value === undefined) {
-    model.value.dimensions.push(dimension)
-    return
-  }
-  model.value.dimensions.splice(currentDimensionIndex.value, 1, dimension)
-}
-
-/** 删除维度 */
-function removeDimension(index: number) {
-  model.value.dimensions?.splice(index, 1)
-}
-
-/** 打开指标表单 */
-function openQuotaForm(dimensionIndex: number, quotaIndex?: number) {
-  currentDimensionIndex.value = dimensionIndex
-  currentQuotaIndex.value = quotaIndex
-  const quota = quotaIndex === undefined
-    ? undefined
-    : model.value.dimensions?.[dimensionIndex]?.quotas?.[quotaIndex]
-  quotaFormRef.value?.open(quota)
-}
-
-/** 保存指标 */
-function handleQuotaConfirm(quota: AssessmentQuota) {
-  const dimensionIndex = currentDimensionIndex.value
-  if (dimensionIndex === undefined) {
-    return
-  }
-  const dimension = model.value.dimensions?.[dimensionIndex]
-  if (!dimension) {
-    return
-  }
-  dimension.quotas ||= []
-  if (currentQuotaIndex.value === undefined) {
-    dimension.quotas.push(quota)
-    return
-  }
-  dimension.quotas.splice(currentQuotaIndex.value, 1, quota)
-}
-
-/** 删除指标 */
-function removeQuota(dimensionIndex: number, quotaIndex: number) {
-  model.value.dimensions?.[dimensionIndex]?.quotas?.splice(quotaIndex, 1)
-}
-</script>

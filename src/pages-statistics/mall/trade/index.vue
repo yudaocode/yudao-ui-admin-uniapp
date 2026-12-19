@@ -1,67 +1,19 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="交易统计"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 交易概览 -->
-        <SummaryGrid class="mb-24rpx" :items="summaryItems" reference-label="较前一周期" />
-
-        <!-- 搜索组件 -->
-        <SearchForm
-          class="mb-24rpx"
-          :initial-start-time="defaultStartTime"
-          :initial-end-time="defaultEndTime"
-          @search="handleQuery"
-          @reset="handleReset"
-        />
-
-        <view class="mb-24rpx flex justify-end">
-          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-
-        <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab title="交易状况" />
-          <wd-tab title="交易趋势" />
-        </wd-tabs>
-        <!-- 交易状况 -->
-        <view v-if="activeTab === 0" class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">交易状况</text>
-          <SummaryGrid :items="trendItems" reference-label="较前一周期" />
-        </view>
-        <!-- 交易趋势折线图 -->
-        <view v-if="activeTab === 1" class="pt-24rpx">
-          <StatisticsCard :section="trendSection" :rows="trendRows" />
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 商城交易统计页 -->
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  getTradeStatisticsAnalyse,
-  getTradeStatisticsList,
-  getTradeStatisticsSummary,
-} from '@/api/mall/statistics'
+
+import { getTradeStatisticsAnalyse, getTradeStatisticsList, getTradeSummaryComparison } from '@/api/mall/statistics'
 import { navigateBackPlus } from '@/utils'
 import { formatDateRange } from '@/utils/date'
-import SearchForm from '../components/search-form.vue'
-import { fenToYuan } from '@/utils/format'
-import { normalizeRows } from '@/pages-statistics/utils/statistics'
+import { fenToYuan } from '@/utils/number'
+import { normalizeRows } from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
+
+import SearchForm from '../components/search-form.vue'
 
 definePage({
   style: {
@@ -71,18 +23,19 @@ definePage({
 })
 
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
-}) // 筛选条件
-const loading = ref(false) // 统计加载状态
+})
+const loading = ref(false)
 const activeTab = ref(0) // 当前分组：0 交易状况 / 1 交易趋势
 const summary = ref<Record<string, any>>({ value: {}, reference: {} }) // 交易概览（昨日/本月）
 const cache = reactive<Record<string, any>>({}) // 分组数据缓存：key=`分组@时间区间`
 
 const times = computed(() => formatDateRange([filters.startTime, filters.endTime])) // 查询时间区间
+/** 获得分组数据的缓存键 */
 function tabCacheKey(tab: number) {
   return `${tab}@${times.value}`
 }
@@ -94,7 +47,7 @@ const summaryItems = computed<SummaryItem[]>(() => [
   { label: '本月订单数', value: summary.value.value?.monthOrderCount || 0, reference: summary.value.reference?.monthOrderCount },
   { label: '昨日支付金额', value: fenToYuan(summary.value.value?.yesterdayPayPrice), reference: fenToYuan(summary.value.reference?.yesterdayPayPrice), prefix: '￥' },
   { label: '本月支付金额', value: fenToYuan(summary.value.value?.monthPayPrice), reference: fenToYuan(summary.value.reference?.monthPayPrice), prefix: '￥' },
-]) // 交易概览卡片
+])
 const trendItems = computed<SummaryItem[]>(() => {
   const value = trend.value.value || {}
   const reference = trend.value.reference || {}
@@ -107,7 +60,7 @@ const trendItems = computed<SummaryItem[]>(() => {
     reference: fenToYuan(reference[prop]),
     prefix: '￥',
   }))
-}) // 交易状况卡片
+})
 
 const trendSection: StatisticsSection = {
   title: '交易趋势',
@@ -138,7 +91,7 @@ function handleBack() {
 
 /** 加载交易概览 */
 async function loadSummary() {
-  const data = await getTradeStatisticsSummary().catch(() => ({ value: {}, reference: {} }))
+  const data = await getTradeSummaryComparison().catch(() => ({ value: {}, reference: {} }))
   summary.value = data || { value: {}, reference: {} }
 }
 
@@ -201,7 +154,53 @@ function handleReset() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="交易统计"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 交易概览 -->
+        <SummaryGrid class="mb-24rpx" :items="summaryItems" reference-label="较前一周期" />
+
+        <!-- 搜索 -->
+        <SearchForm
+          class="mb-24rpx"
+          :initial-start-time="defaultStartTime"
+          :initial-end-time="defaultEndTime"
+          @search="handleQuery"
+          @reset="handleReset"
+        />
+
+        <view class="mb-24rpx flex justify-end">
+          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+
+        <!-- 分组切换 -->
+        <wd-tabs v-model="activeTab" @change="handleTabChange">
+          <wd-tab title="交易状况" />
+          <wd-tab title="交易趋势" />
+        </wd-tabs>
+        <!-- 交易状况 -->
+        <view v-if="activeTab === 0" class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">交易状况</text>
+          <SummaryGrid :items="trendItems" reference-label="较前一周期" />
+        </view>
+        <!-- 交易趋势折线图 -->
+        <view v-if="activeTab === 1" class="pt-24rpx">
+          <StatisticsCard :section="trendSection" :rows="trendRows" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>

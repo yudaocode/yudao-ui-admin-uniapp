@@ -1,36 +1,45 @@
 import { http } from '@/http/http'
 
-/** 会员签到规则 */
-export interface MemberSignInConfig {
-  id?: number
-  day?: number
-  point?: number
-  experience?: number
-  status?: number
-  createTime?: string
+/** 签到规则创建/修改 Request VO */
+export interface MemberSignInConfigSaveReqVO {
+  id?: number // 规则自增主键
+  day: number // 签到第 x 天
+  point: number // 奖励积分
+  experience: number // 奖励经验
+  status: number // 状态，参见 CommonStatusEnum 枚举
 }
 
-/** 获取会员签到规则列表 */
-export function getMemberSignInConfigList() {
-  return http.get<MemberSignInConfig[]>('/member/sign-in/config/list')
+/** 签到规则 Response VO */
+export interface MemberSignInConfigRespVO {
+  id: number // 自增主键
+  day: number // 签到第 x 天
+  point: number // 奖励积分
+  experience: number // 奖励经验
+  status: number // 状态，参见 CommonStatusEnum 枚举
+  createTime?: Date // 创建时间
 }
 
-/** 获取会员签到规则详情 */
-export function getMemberSignInConfig(id: number) {
-  return http.get<MemberSignInConfig>(`/member/sign-in/config/get?id=${id}`)
-}
-
-/** 创建会员签到规则 */
-export function createMemberSignInConfig(data: MemberSignInConfig) {
+/** 新增签到规则 */
+export function createSignInConfig(data: MemberSignInConfigSaveReqVO) {
   return http.post<number>('/member/sign-in/config/create', data)
 }
 
-/** 更新会员签到规则 */
-export function updateMemberSignInConfig(data: MemberSignInConfig) {
+/** 更新签到规则 */
+export function updateSignInConfig(data: MemberSignInConfigSaveReqVO) {
   return http.put<boolean>('/member/sign-in/config/update', data)
 }
 
-/** 删除会员签到规则 */
-export function deleteMemberSignInConfig(id: number) {
+/** 删除签到规则 */
+export function deleteSignInConfig(id: number) {
   return http.delete<boolean>(`/member/sign-in/config/delete?id=${id}`)
+}
+
+/** 查询签到规则 */
+export function getSignInConfig(id: number) {
+  return http.get<MemberSignInConfigRespVO>(`/member/sign-in/config/get?id=${id}`)
+}
+
+/** 查询签到规则列表 */
+export function getSignInConfigList() {
+  return http.get<MemberSignInConfigRespVO[]>('/member/sign-in/config/list')
 }

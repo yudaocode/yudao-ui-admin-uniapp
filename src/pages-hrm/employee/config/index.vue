@@ -1,6 +1,167 @@
+<!-- 员工字段配置页 -->
+<script lang="ts" setup>
+import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  getEmployeeArchiveFieldConfigList,
+  getEmployeeCreateFieldConfigList,
+  saveEmployeeArchiveFieldConfig,
+  saveEmployeeCreateFieldConfig,
+} from '@/api/hrm/employee/config'
+import { useAccess } from '@/hooks/useAccess'
+import { HrmEmployeeEntryStatus } from '@/utils/constants'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+/** 新建员工字段配置行 */
+interface EmployeeCreateFieldConfig extends HrmEmployeeFieldConfigRespVO {
+  activeVisible: boolean
+  activeVisibleLocked: boolean
+  pendingEntryVisible: boolean
+  pendingEntryVisibleLocked: boolean
+}
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const loading = ref(true) // 列表加载中
+const saving = ref(false) // 保存中
+const tabIndex = ref(0) // 当前页签
+const createList = ref<EmployeeCreateFieldConfig[]>([]) // 新建员工字段
+const archiveList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段
+const tabs = [
+  { key: 'create', title: '新建员工字段' },
+  { key: 'archive', title: '员工档案设置' },
+] // 页签配置：新建字段 / 档案设置
+
+const activeTab = computed(() => tabs[tabIndex.value]?.key || 'create') // 当前页签 key
+
+const createGroups = computed(() => groupFields(createList.value)) // 新建字段按分组展示
+const archiveGroups = computed(() => groupFields(archiveList.value)) // 档案字段按分组展示
+
+/** 按字段分组 */
+function groupFields<T extends { groupName: string }>(list: T[]) {
+  const groupMap = new Map<string, T[]>()
+  list.forEach((item) => {
+    const groupName = item.groupName || '其他'
+    const items = groupMap.get(groupName) || []
+    items.push(item)
+    groupMap.set(groupName, items)
+  })
+  return Array.from(groupMap.entries()).map(([name, items]) => ({ name, items }))
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 切换页签 */
+function handleTabChange({ index }: { index: number }) {
+  tabIndex.value = index
+}
+
+/** 查询新建员工字段配置 */
+async function getCreateList() {
+  const [activeFields, pendingEntryFields] = await Promise.all([
+    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
+    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY),
+  ])
+  const pendingEntryFieldMap = new Map(pendingEntryFields.map(field => [field.name, field]))
+  createList.value = activeFields.map((field) => {
+    const pendingEntryField = pendingEntryFieldMap.get(field.name)
+    return {
+      ...field,
+      activeVisible: field.visible,
+      activeVisibleLocked: field.visibleLocked,
+      pendingEntryVisible: pendingEntryField?.visible ?? false,
+      pendingEntryVisibleLocked: pendingEntryField?.visibleLocked ?? false,
+    }
+  })
+}
+
+/** 查询员工档案字段配置 */
+async function getArchiveList() {
+  archiveList.value = await getEmployeeArchiveFieldConfigList()
+}
+
+/** 切换档案字段可见 */
+function handleVisibleChange(field: HrmEmployeeFieldConfigRespVO, visible: boolean) {
+  field.visible = visible
+  if (!visible) {
+    field.editable = false
+  }
+}
+
+/** 切换档案字段可编辑 */
+function handleEditableChange(field: HrmEmployeeFieldConfigRespVO, editable: boolean) {
+  field.editable = editable
+  if (editable) {
+    field.visible = true
+  }
+}
+
+/** 保存字段配置 */
+async function handleSubmit() {
+  saving.value = true
+  try {
+    if (activeTab.value === 'create') {
+      // 两组配置写同一张表，依次保存避免并发替换互相加锁；前一组失败时不再保存后一组
+      await saveEmployeeCreateFieldConfig({
+        entryStatus: HrmEmployeeEntryStatus.ACTIVE,
+        fields: createList.value.map(item => ({
+          name: item.name,
+          visible: item.activeVisible,
+        })),
+      })
+      await saveEmployeeCreateFieldConfig({
+        entryStatus: HrmEmployeeEntryStatus.PENDING_ENTRY,
+        fields: createList.value.map(item => ({
+          name: item.name,
+          visible: item.pendingEntryVisible,
+        })),
+      })
+      toast.success('保存成功')
+      await getCreateList()
+      return
+    }
+    await saveEmployeeArchiveFieldConfig({
+      fields: archiveList.value.map(item => ({
+        name: item.name,
+        visible: item.visible,
+        editable: item.editable,
+      })),
+    })
+    toast.success('保存成功')
+    await getArchiveList()
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true
+  try {
+    await Promise.all([getCreateList(), getArchiveList()])
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="员工管理设置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -132,164 +293,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { EmployeeFieldConfig } from '@/api/hrm/employee/config'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  getEmployeeArchiveFieldConfigList,
-  getEmployeeCreateFieldConfigList,
-  saveEmployeeArchiveFieldConfig,
-  saveEmployeeCreateFieldConfig,
-} from '@/api/hrm/employee/config'
-import { useAccess } from '@/hooks/useAccess'
-import { HrmEmployeeEntryStatus } from '@/pages-hrm/utils/constants'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-/** 新建员工字段配置行 */
-interface EmployeeCreateFieldConfig extends EmployeeFieldConfig {
-  activeVisible: boolean
-  activeVisibleLocked: boolean
-  pendingEntryVisible: boolean
-  pendingEntryVisibleLocked: boolean
-}
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const loading = ref(true) // 列表加载中
-const saving = ref(false) // 保存中
-const tabIndex = ref(0) // 当前页签
-const createList = ref<EmployeeCreateFieldConfig[]>([]) // 新建员工字段
-const archiveList = ref<EmployeeFieldConfig[]>([]) // 员工档案字段
-const tabs = [ // 页签配置；对齐 PC 新建字段 / 档案设置
-  { key: 'create', title: '新建员工字段' },
-  { key: 'archive', title: '员工档案设置' },
-]
-
-const activeTab = computed(() => tabs[tabIndex.value]?.key || 'create') // 当前页签 key
-
-const createGroups = computed(() => { // 新建字段按分组展示
-  return groupFields(createList.value)
-})
-const archiveGroups = computed(() => { // 档案字段按分组展示
-  return groupFields(archiveList.value)
-})
-
-/** 按字段分组 */
-function groupFields<T extends { groupName: string }>(list: T[]) {
-  const groupMap = new Map<string, T[]>()
-  list.forEach((item) => {
-    const groupName = item.groupName || '其他'
-    const items = groupMap.get(groupName) || []
-    items.push(item)
-    groupMap.set(groupName, items)
-  })
-  return Array.from(groupMap.entries()).map(([name, items]) => ({ name, items }))
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 切换页签 */
-function handleTabChange({ index }: { index: number }) {
-  tabIndex.value = index
-}
-
-/** 查询新建员工字段配置 */
-async function getCreateList() {
-  const [activeFields, pendingEntryFields] = await Promise.all([
-    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.ACTIVE),
-    getEmployeeCreateFieldConfigList(HrmEmployeeEntryStatus.PENDING_ENTRY),
-  ])
-  const pendingEntryFieldMap = new Map(pendingEntryFields.map(field => [field.name, field]))
-  createList.value = activeFields.map((field) => {
-    const pendingEntryField = pendingEntryFieldMap.get(field.name)
-    return {
-      ...field,
-      activeVisible: field.visible,
-      activeVisibleLocked: field.visibleLocked,
-      pendingEntryVisible: pendingEntryField?.visible ?? false,
-      pendingEntryVisibleLocked: pendingEntryField?.visibleLocked ?? false,
-    }
-  })
-}
-
-/** 查询员工档案字段配置 */
-async function getArchiveList() {
-  archiveList.value = await getEmployeeArchiveFieldConfigList()
-}
-
-/** 切换档案字段可见 */
-function handleVisibleChange(field: EmployeeFieldConfig, visible: boolean) {
-  field.visible = visible
-  if (!visible) {
-    field.editable = false
-  }
-}
-
-/** 切换档案字段可编辑 */
-function handleEditableChange(field: EmployeeFieldConfig, editable: boolean) {
-  field.editable = editable
-  if (editable) {
-    field.visible = true
-  }
-}
-
-/** 保存字段配置 */
-async function handleSubmit() {
-  saving.value = true
-  try {
-    if (activeTab.value === 'create') {
-      // 两组配置写同一张表，依次保存避免并发替换互相加锁；前一组失败时不再保存后一组
-      await saveEmployeeCreateFieldConfig(
-        HrmEmployeeEntryStatus.ACTIVE,
-        createList.value.map(item => ({
-          name: item.name,
-          visible: item.activeVisible,
-        })),
-      )
-      await saveEmployeeCreateFieldConfig(
-        HrmEmployeeEntryStatus.PENDING_ENTRY,
-        createList.value.map(item => ({
-          name: item.name,
-          visible: item.pendingEntryVisible,
-        })),
-      )
-      toast.success('保存成功')
-      await getCreateList()
-      return
-    }
-    await saveEmployeeArchiveFieldConfig(
-      archiveList.value.map(item => ({
-        name: item.name,
-        visible: item.visible,
-        editable: item.editable,
-      })),
-    )
-    toast.success('保存成功')
-    await getArchiveList()
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  loading.value = true
-  try {
-    await Promise.all([getCreateList(), getArchiveList()])
-  } finally {
-    loading.value = false
-  }
-})
-</script>

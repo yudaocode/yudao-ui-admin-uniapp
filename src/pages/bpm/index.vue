@@ -1,39 +1,15 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="审批"
-      placeholder safe-area-inset-top fixed
-    />
-
-    <!-- Tabs 区域 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink @change="handleTabChange">
-        <wd-tab title="待办任务" />
-        <wd-tab title="待我修改" />
-        <wd-tab title="已办任务" />
-        <wd-tab title="我的流程" />
-        <wd-tab title="抄送我的" />
-      </wd-tabs>
-    </view>
-    <!-- 列表内容 -->
-    <TodoList v-if="loadedTabs.has('todo')" v-show="tabType === 'todo'" class="min-h-0 flex-1" />
-    <RevisionList v-if="loadedTabs.has('revision')" v-show="tabType === 'revision'" class="min-h-0 flex-1" />
-    <DoneList v-if="loadedTabs.has('done')" v-show="tabType === 'done'" class="min-h-0 flex-1" />
-    <MyList v-if="loadedTabs.has('my')" v-show="tabType === 'my'" class="min-h-0 flex-1" />
-    <CopyList v-if="loadedTabs.has('copy')" v-show="tabType === 'copy'" class="min-h-0 flex-1" />
-  </view>
-</template>
-
+<!-- 审批工作台页 -->
 <script lang="ts" setup>
 import { onShow } from '@dcloudio/uni-app'
 import { computed, reactive, ref, watch } from 'vue'
+
 import { getAndClearTabParams } from '@/utils/url'
-import CopyList from './components/copy-list.vue'
-import DoneList from './components/done-list.vue'
-import MyList from './components/my-list.vue'
-import RevisionList from './components/revision-list.vue'
-import TodoList from './components/todo-list.vue'
+
+import CopyList from './modules/copy-list.vue'
+import DoneList from './modules/done-list.vue'
+import MyList from './modules/my-list.vue'
+import RevisionList from './modules/revision-list.vue'
+import TodoList from './modules/todo-list.vue'
 
 definePage({
   style: {
@@ -52,7 +28,7 @@ watch(tabType, (type) => {
   loadedTabs.add(type)
 }, { immediate: true })
 
-/** Tab 切换 */
+/** 切换页签 */
 function handleTabChange({ index }: { index: number }) {
   tabIndex.value = index
 }
@@ -69,3 +45,30 @@ onShow(() => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="审批"
+      placeholder safe-area-inset-top fixed
+    />
+
+    <!-- 页签 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink @change="handleTabChange">
+        <wd-tab title="待办任务" />
+        <wd-tab title="待我修改" />
+        <wd-tab title="已办任务" />
+        <wd-tab title="我的流程" />
+        <wd-tab title="抄送我的" />
+      </wd-tabs>
+    </view>
+    <!-- 列表 -->
+    <TodoList v-if="loadedTabs.has('todo')" v-show="tabType === 'todo'" class="min-h-0 flex-1" />
+    <RevisionList v-if="loadedTabs.has('revision')" v-show="tabType === 'revision'" class="min-h-0 flex-1" />
+    <DoneList v-if="loadedTabs.has('done')" v-show="tabType === 'done'" class="min-h-0 flex-1" />
+    <MyList v-if="loadedTabs.has('my')" v-show="tabType === 'my'" class="min-h-0 flex-1" />
+    <CopyList v-if="loadedTabs.has('copy')" v-show="tabType === 'copy'" class="min-h-0 flex-1" />
+  </view>
+</template>

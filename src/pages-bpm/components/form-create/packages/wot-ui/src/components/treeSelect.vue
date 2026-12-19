@@ -1,32 +1,7 @@
-<template>
-  <view class="fc-tree-select">
-    <yd-tree-select
-      :model-value="modelValue"
-      :data="treeOptions"
-      :props="treeProps"
-      :label="rule.title"
-      :label-width="treeLabelWidth"
-      :prop="rule.field"
-      :placeholder="placeholder"
-      :title="rule.title || '请选择'"
-      :disabled="disabled"
-      :check-strictly="checkStrictly"
-      :show-checkbox="isMultiple"
-      :multiple="isMultiple"
-      :filterable="isMultiple"
-      @update:model-value="handleUpdate"
-      @change="handleChange"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-      @open="emit('open')"
-      @close="emit('close')"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 const props = defineProps<{
@@ -46,12 +21,10 @@ const emit = defineEmits<{
 }>()
 
 const placeholder = computed(() => getPlaceholder(props.rule, '请选择')) // 占位文案
-const isMultiple = computed(() => { // 是否多选
-  return props.rule.type === 'treeSelectMultiple'
-    || !!props.rule.props?.multiple
-    || !!props.rule.props?.showCheckbox
-    || props.rule.props?.mode === 'multiple'
-})
+const isMultiple = computed(() => props.rule.type === 'treeSelectMultiple'
+  || !!props.rule.props?.multiple
+  || !!props.rule.props?.showCheckbox
+  || props.rule.props?.mode === 'multiple') // 是否多选
 const checkStrictly = computed(() => props.rule.props?.checkStrictly !== false) // 是否父子不联动
 const treeOptions = computed(() => getTreeData()) // 树形选项
 const treeProps = computed(() => getFieldNames()) // 树字段映射
@@ -95,3 +68,29 @@ function getFieldNames() {
   }
 }
 </script>
+
+<template>
+  <view class="fc-tree-select">
+    <yd-tree-select
+      :model-value="modelValue"
+      :data="treeOptions"
+      :props="treeProps"
+      :label="rule.title"
+      :label-width="treeLabelWidth"
+      :prop="rule.field"
+      :placeholder="placeholder"
+      :title="rule.title || '请选择'"
+      :disabled="disabled"
+      :check-strictly="checkStrictly"
+      :show-checkbox="isMultiple"
+      :multiple="isMultiple"
+      :filterable="isMultiple"
+      @update:model-value="handleUpdate"
+      @change="handleChange"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+      @open="emit('open')"
+      @close="emit('close')"
+    />
+  </view>
+</template>

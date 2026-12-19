@@ -22,6 +22,7 @@ interface DynamicInsertion {
 
 const MAX_CONTROL_DEPTH = 5
 
+/** 按联动规则计算展示的规则和字段状态 */
 export function applyControlRules(
   rules: NormalizedFormCreateRule[],
   formData: Record<string, any>,
@@ -33,6 +34,7 @@ export function applyControlRules(
   }
 }
 
+/** 插入联动命中的动态规则，递归处理嵌套联动 */
 function createControlledRules(
   rules: NormalizedFormCreateRule[],
   formData: Record<string, any>,
@@ -66,6 +68,7 @@ function createControlledRules(
   return output
 }
 
+/** 收集联动命中后待插入的动态规则 */
 function collectDynamicInsertions(
   rules: NormalizedFormCreateRule[],
   formData: Record<string, any>,
@@ -92,6 +95,7 @@ function collectDynamicInsertions(
   return insertions
 }
 
+/** 计算联动控制的字段隐藏、禁用、必填状态 */
 function createControlFieldStates(
   rules: NormalizedFormCreateRule[],
   formData: Record<string, any>,
@@ -115,6 +119,7 @@ function createControlFieldStates(
   return states
 }
 
+/** 获得规则的联动配置列表 */
 function getControlList(rule: NormalizedFormCreateRule) {
   if (!rule.control) {
     return []
@@ -122,6 +127,7 @@ function getControlList(rule: NormalizedFormCreateRule) {
   return Array.isArray(rule.control) ? rule.control : [rule.control]
 }
 
+/** 获得联动配置中的动态规则，并生成稳定编号 */
 function getDynamicControlRules(
   control: FormCreateControl,
   sourceRule: NormalizedFormCreateRule,
@@ -135,10 +141,12 @@ function getDynamicControlRules(
   })))
 }
 
+/** 获得联动配置中按字段名控制的字段 */
 function getFieldControlRules(control: FormCreateControl) {
   return control.rule?.filter((rule): rule is string => typeof rule === 'string' && !!rule) || []
 }
 
+/** 判断联动条件是否命中 */
 function isControlMatched(control: FormCreateControl, value: any) {
   if (typeof control.handle === 'function') {
     try {
@@ -151,6 +159,7 @@ function isControlMatched(control: FormCreateControl, value: any) {
   return compareValue(value, control.value, control.condition || '==')
 }
 
+/** 按条件比较字段值 */
 function compareValue(value: any, compare: any, condition: string) {
   switch (condition) {
     case '!=':
@@ -188,6 +197,7 @@ function compareValue(value: any, compare: any, condition: string) {
   }
 }
 
+/** 判断值是否匹配正则 */
 function testPattern(value: any, compare: any) {
   if (compare === undefined || compare === null || value === undefined || value === null) {
     return false
@@ -204,10 +214,12 @@ function testPattern(value: any, compare: any) {
   }
 }
 
+/** 判断值是否相等，比较前按值的类型转换 */
 function isEqual(value: any, compare: any) {
   return JSON.stringify(value) === JSON.stringify(changeType(value, compare))
 }
 
+/** 把比较值转换为字段值的类型 */
 function changeType(value: any, compare: any) {
   if (Array.isArray(value)) {
     return Array.isArray(compare) ? compare.map(item => changeType(value[0], item)) : changeType(value[0], compare)
@@ -225,6 +237,7 @@ function changeType(value: any, compare: any) {
   return compare
 }
 
+/** 按联动方式生成字段状态 */
 function createControlState(method = 'hidden', matched: boolean): ControlFieldState {
   if (method === 'disabled' || method === 'enabled') {
     return { controlDisabled: !matched }
@@ -235,14 +248,17 @@ function createControlState(method = 'hidden', matched: boolean): ControlFieldSt
   return { controlHidden: !matched }
 }
 
+/** 获得规则的当前值 */
 function getRuleValue(rule: NormalizedFormCreateRule, formData: Record<string, any>) {
   return rule.field ? formData[rule.field] : rule.value
 }
 
+/** 获得非空字符串属性 */
 function getStringProp(value: unknown) {
   return typeof value === 'string' && value ? value : undefined
 }
 
+/** 把指定位置的动态规则追加到输出 */
 function appendFieldInsertions(
   output: NormalizedFormCreateRule[],
   insertions: DynamicInsertion[],

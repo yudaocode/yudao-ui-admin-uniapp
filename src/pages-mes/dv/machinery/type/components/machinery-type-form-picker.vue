@@ -1,25 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { DvMachineryType } from '@/api/mes/dv/machinery/type'
+import type { MesDvMachineryTypeRespVO } from '@/api/mes/dv/machinery/type'
+
 import { onMounted, ref } from 'vue'
-import { getMachineryTypeSimpleList } from '@/api/mes/dv/machinery/type'
+
+import { getSimpleMachineryTypeList } from '@/api/mes/dv/machinery/type'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -40,17 +24,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: DvMachineryType | undefined]
+  'change': [item: MesDvMachineryTypeRespVO | undefined]
 }>()
 
-const options = ref<DvMachineryType[]>([]) // 设备类型选项
+const options = ref<MesDvMachineryTypeRespVO[]>([])
 
 /** 加载设备类型选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getMachineryTypeSimpleList() || []
+  options.value = await getSimpleMachineryTypeList() || []
 }
 
 /** 更新设备类型编号 */
@@ -69,7 +53,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

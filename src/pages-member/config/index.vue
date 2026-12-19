@@ -1,6 +1,85 @@
+<!-- 会员配置页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MemberConfigSaveReqVO } from '@/api/member/config'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getConfig, saveConfig } from '@/api/member/config'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { fenToYuan, yuanToFen } from '@/utils/number'
+import { createFormSchema } from '@/utils/wot'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const formLoading = ref(false)
+const formData = ref<MemberConfigSaveReqVO>({
+  pointTradeDeductEnable: true,
+  pointTradeDeductUnitPrice: 0,
+  pointTradeDeductMaxPrice: 0,
+  pointTradeGivePoint: 0,
+})
+const deductUnitPriceYuan = computed({
+  get: () => fenToYuan(formData.value.pointTradeDeductUnitPrice),
+  set: (value: number) => {
+    formData.value.pointTradeDeductUnitPrice = yuanToFen(value)
+  },
+}) // 抵扣金额元
+const formSchema = createFormSchema({
+  pointTradeDeductEnable: [{ required: true, message: '积分抵扣开关不能为空' }],
+  pointTradeDeductUnitPrice: [{ required: true, message: '积分抵扣金额不能为空' }],
+  pointTradeDeductMaxPrice: [{ required: true, message: '积分抵扣上限不能为空' }],
+  pointTradeGivePoint: [{ required: true, message: '赠送积分不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载会员配置 */
+async function getDetail() {
+  const data = await getConfig()
+  if (data) {
+    formData.value = data
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    await saveConfig(formData.value)
+    toast.success('保存成功')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员配置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -44,78 +123,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MemberConfig } from '@/api/member/config'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { getMemberConfig, saveMemberConfig } from '@/api/member/config'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<MemberConfig>({
-  id: undefined,
-  pointTradeDeductEnable: true,
-  pointTradeDeductUnitPrice: 0,
-  pointTradeDeductMaxPrice: 0,
-  pointTradeGivePoint: 0,
-}) // 表单数据
-const deductUnitPriceYuan = computed({
-  get: () => Number((formData.value.pointTradeDeductUnitPrice / 100).toFixed(2)),
-  set: (value: number) => {
-    formData.value.pointTradeDeductUnitPrice = Math.round(Number(value || 0) * 100)
-  },
-}) // 抵扣金额元
-const formSchema = createFormSchema({
-  pointTradeDeductEnable: [{ required: true, message: '积分抵扣开关不能为空' }],
-  pointTradeDeductUnitPrice: [{ required: true, message: '积分抵扣金额不能为空' }],
-  pointTradeDeductMaxPrice: [{ required: true, message: '积分抵扣上限不能为空' }],
-  pointTradeGivePoint: [{ required: true, message: '赠送积分不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载会员配置 */
-async function getDetail() {
-  const data = await getMemberConfig()
-  if (data) {
-    formData.value = data
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await saveMemberConfig(formData.value)
-    toast.success('保存成功')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

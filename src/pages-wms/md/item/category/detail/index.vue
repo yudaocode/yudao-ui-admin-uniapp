@@ -1,51 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="商品分类详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="分类编号" :value="formData?.code || '-'" />
-        <wd-cell title="分类名称" :value="formData?.name || '-'" />
-        <wd-cell title="上级分类" :value="parentName" />
-        <wd-cell title="显示排序" :value="formData?.sort ?? '-'" />
-        <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['wms:item-category:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['wms:item-category:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 商品分类详情页 -->
 <script lang="ts" setup>
-import type { ItemCategory } from '@/api/wms/md/item/category'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { deleteItemCategory, getItemCategory, getSimpleItemCategoryList } from '@/api/wms/md/item/category'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -66,15 +27,15 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ItemCategory>() // 详情数据
-const categoryList = ref<ItemCategory[]>([]) // 分类列表
-const deleting = ref(false) // 删除状态
+const detailData = ref<WmsItemCategoryRespVO>()
+const categoryList = ref<WmsItemCategoryRespVO[]>([])
+const deleting = ref(false)
 
 const parentName = computed(() => {
-  if (!formData.value?.parentId) {
+  if (!detailData.value?.parentId) {
     return '顶级分类'
   }
-  return categoryList.value.find(item => item.id === formData.value?.parentId)?.name || '-'
+  return categoryList.value.find(item => item.id === detailData.value?.parentId)?.name
 })
 
 /** 返回上一页 */
@@ -91,7 +52,7 @@ async function getDetail() {
     getItemCategory(props.id),
     getSimpleItemCategoryList(),
   ])
-  formData.value = detail
+  detailData.value = detail
   categoryList.value = categories
 }
 
@@ -115,11 +76,12 @@ async function handleDelete() {
   } catch {
     return
   }
-  // 执行删除
   deleting.value = true
   try {
+    // 发起删除
     await deleteItemCategory(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('wms:item-category:reload')
     delay(handleBack)
   } finally {
@@ -128,7 +90,48 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="商品分类详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="分类编号" :value="detailData?.code" />
+        <wd-cell title="分类名称" :value="detailData?.name" />
+        <wd-cell title="上级分类" :value="parentName" />
+        <wd-cell title="显示排序" :value="detailData?.sort" />
+        <wd-cell title="状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['wms:item-category:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['wms:item-category:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

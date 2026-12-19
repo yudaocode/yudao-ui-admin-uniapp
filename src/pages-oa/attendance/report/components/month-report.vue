@@ -1,3 +1,39 @@
+<script lang="ts" setup>
+import type { OaAttendanceMonthReportRespVO } from '@/api/oa/attendance'
+
+import { onMounted, ref } from 'vue'
+
+import dayjs from 'dayjs'
+
+import { getAttendanceMonthReport } from '@/api/oa/attendance'
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { formatDate } from '@/utils/date'
+
+const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
+const periodPickerVisible = ref(false) // 周期选择器显示状态
+const queryUserId = ref<number>() // 成员筛选，空为管理范围
+const list = ref<OaAttendanceMonthReportRespVO[]>([]) // 月报数据
+
+/** 查询考勤月报 */
+async function getList() {
+  const date = dayjs(periodDate.value)
+  list.value = await getAttendanceMonthReport({
+    year: date.year(),
+    month: date.month() + 1,
+    userId: queryUserId.value,
+  })
+}
+
+/** 切换上一个或下一个统计周期 */
+function handlePeriodChange(step: number) {
+  periodDate.value = dayjs(periodDate.value).add(step, 'month').valueOf()
+  getList()
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <view>
     <!-- 统计周期 -->
@@ -7,7 +43,7 @@
         <text>上一月</text>
       </view>
       <view class="flex items-center gap-8rpx text-28rpx text-[#333] font-semibold" @click="periodPickerVisible = true">
-        <text>{{ periodText }}</text>
+        <text>{{ formatDate(periodDate, 'YYYY-MM') }}</text>
         <wd-icon name="arrow-down" size="28rpx" color="#999" />
       </view>
       <view class="flex items-center gap-8rpx text-28rpx text-[#1677ff]" @click="handlePeriodChange(1)">
@@ -111,39 +147,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AttendanceMonthReport } from '@/api/oa/attendance'
-import dayjs from 'dayjs'
-import { computed, onMounted, ref } from 'vue'
-import { getAttendanceMonthReport } from '@/api/oa/attendance'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-
-const periodDate = ref<number>(Date.now()) // 统计周期内任意日期
-const periodPickerVisible = ref(false) // 周期选择器显示状态
-const queryUserId = ref<number>() // 成员筛选，空为管理范围
-const list = ref<AttendanceMonthReport[]>([]) // 月报数据
-
-const periodText = computed(() => dayjs(periodDate.value).format('YYYY-MM')) // 月报显示年月
-
-/** 查询考勤月报 */
-async function getList() {
-  const date = dayjs(periodDate.value)
-  list.value = await getAttendanceMonthReport({
-    year: date.year(),
-    month: date.month() + 1,
-    userId: queryUserId.value,
-  })
-}
-
-/** 切换上一个或下一个统计周期 */
-function handlePeriodChange(step: number) {
-  periodDate.value = dayjs(periodDate.value).add(step, 'month').valueOf()
-  getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

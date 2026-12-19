@@ -1,8 +1,152 @@
+<!-- 薪资组新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { isIdType, parseId } from '@/utils/id'
+import {
+  createSalaryGroup,
+  getSalaryGroup,
+  updateSalaryGroup,
+} from '@/api/hrm/salary/config/group'
+import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
+import { getSimpleDeptList } from '@/api/system/dept'
+import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+import {
+  HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL,
+  HRM_SALARY_GROUP_DEFAULT_STANDARD,
+} from '@/pages-hrm/utils'
+import { delay, navigateBackPlus } from '@/utils'
+import { handleTree } from '@/utils/tree'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}薪资组`)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const deptList = ref<DeptSimpleRespVO[]>([])
+const taxRuleColumns = ref<{ label: string, value: number }[]>([])
+const formData = ref<HrmSalaryGroupSaveReqVO>(createDefaultFormData())
+const treeProps = {
+  children: 'children',
+  label: 'name',
+  value: 'id',
+}
+const deptOptions = computed(() => handleTree(deptList.value))
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '薪资组名称不能为空' }],
+  taxRuleId: [{ required: true, message: '计税规则不能为空' }],
+})
+
+/** 创建默认表单数据 */
+function createDefaultFormData(): HrmSalaryGroupSaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    taxRuleId: undefined,
+    deptIds: [],
+    employeeIds: [],
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/salary/config/group/index')
+}
+
+/** 加载基础选项 */
+async function loadOptions() {
+  const [departments, taxRules] = await Promise.all([
+    getSimpleDeptList(),
+    getSalaryTaxRuleList(),
+  ])
+  deptList.value = departments
+  taxRuleColumns.value = taxRules
+    .filter(item => item.id != null)
+    .map(item => ({
+      label: item.name,
+      value: item.id!,
+    }))
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getSalaryGroup(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+  formData.value.deptIds = formData.value.deptIds || []
+  formData.value.employeeIds = formData.value.employeeIds || []
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  formData.value.deptIds = (formData.value.deptIds || []).map(parseId).filter(isIdType)
+  formData.value.employeeIds = (formData.value.employeeIds || []).map(parseId).filter(isIdType)
+
+  if (!formData.value.deptIds.length && !formData.value.employeeIds.length) {
+    toast.error('适用部门和适用员工不能同时为空')
+    return
+  }
+
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateSalaryGroup(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createSalaryGroup(formData.value)
+      toast.success('新增成功')
+    }
+    uni.$emit('hrm:salary:group:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await loadOptions()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -63,135 +207,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Dept } from '@/api/system/dept'
-import type { SalaryGroup } from '@/api/hrm/salary/config/group'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createSalaryGroup,
-  getSalaryGroup,
-  updateSalaryGroup,
-} from '@/api/hrm/salary/config/group'
-import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
-import { getSimpleDeptList } from '@/api/system/dept'
-import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
-import {
-  HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL,
-  HRM_SALARY_GROUP_DEFAULT_STANDARD,
-} from '@/pages-hrm/utils/constants'
-import { delay, navigateBackPlus } from '@/utils'
-import { handleTree } from '@/utils/tree'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑薪资组' : '新增薪资组')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const deptList = ref<Dept[]>([]) // 部门列表
-const taxRuleColumns = ref<{ label: string, value: number }[]>([]) // 计税规则选项
-const formData = ref<SalaryGroup>(createDefaultFormData()) // 表单数据
-const treeProps = {
-  children: 'children',
-  label: 'name',
-  value: 'id',
-} // 树字段映射
-const deptOptions = computed(() => handleTree(deptList.value)) // 部门树形选项
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '薪资组名称不能为空' }],
-  taxRuleId: [{ required: true, message: '计税规则不能为空' }],
-})
-
-/** 创建默认表单数据 */
-function createDefaultFormData(): SalaryGroup {
-  return {
-    id: undefined,
-    name: '',
-    taxRuleId: undefined,
-    deptIds: [],
-    employeeIds: [],
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/salary/config/group/index')
-}
-
-/** 加载基础选项 */
-async function loadOptions() {
-  const [departments, taxRules] = await Promise.all([
-    getSimpleDeptList(),
-    getSalaryTaxRuleList(),
-  ])
-  deptList.value = departments
-  taxRuleColumns.value = taxRules
-    .filter(item => item.id != null)
-    .map(item => ({
-      label: item.name,
-      value: item.id!,
-    }))
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getSalaryGroup(props.id)
-  formData.value.deptIds = formData.value.deptIds || []
-  formData.value.employeeIds = formData.value.employeeIds || []
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  formData.value.deptIds = (formData.value.deptIds || []).map(parseId).filter(isIdType)
-  formData.value.employeeIds = (formData.value.employeeIds || []).map(parseId).filter(isIdType)
-
-  if (!formData.value.deptIds.length && !formData.value.employeeIds.length) {
-    toast.error('适用部门和适用员工不能同时为空')
-    return
-  }
-
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateSalaryGroup(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createSalaryGroup(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('hrm:salary:group:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await loadOptions()
-  await getDetail()
-})
-</script>

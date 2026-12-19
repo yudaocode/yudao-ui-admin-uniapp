@@ -1,62 +1,96 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** ERP 付款单明细 */
-export interface FinancePaymentItem {
-  id?: number
-  bizType?: number
-  bizId?: number
-  bizNo?: string
-  totalPrice?: number
-  paidPrice?: number
-  paymentPrice?: number
-  remark?: string
+/** ERP 付款单分页 Request VO */
+export interface ErpFinancePaymentPageReqVO extends PageParam {
+  no?: string // 付款单编号
+  paymentTime?: string[] // 付款时间
+  supplierId?: number // 供应商编号
+  creator?: string // 创建者
+  financeUserId?: string // 财务人员编号
+  accountId?: number // 结算账户编号
+  status?: number // 付款状态，参见 ErpAuditStatus 枚举
+  remark?: string // 备注
+  bizNo?: string // 业务编号
 }
 
-/** ERP 付款单 */
-export interface FinancePayment {
-  id?: number // 付款单编号
-  no?: string // 付款单号
-  supplierId?: number // 供应商编号
-  supplierName?: string // 供应商名称
-  accountId?: number // 结算账户编号
-  accountName?: string // 结算账户名称
+/** ERP 付款单新增/修改 Request VO */
+export interface ErpFinancePaymentSaveReqVO {
+  id?: number // 编号
+  paymentTime: Date | number // 付款时间
+  financeUserId?: number // 财务人员编号
+  supplierId: number // 供应商编号
+  accountId: number // 付款账户编号
+  discountPrice: number // 优惠金额，单位：元
+  remark?: string // 备注
+  items: ErpFinancePaymentItemSaveReqVO[] // 付款项列表
+}
+
+/** ERP 付款项新增/修改 Request VO */
+export interface ErpFinancePaymentItemSaveReqVO {
+  id?: number // 付款项编号
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
+  bizId: number // 业务编号
+  paidPrice: number // 已付金额，单位：分
+  paymentPrice: number // 本次付款，单位：分
+  remark?: string // 备注
+}
+
+/** ERP 付款单 Response VO */
+export interface ErpFinancePaymentRespVO {
+  id: number // 编号
+  no: string // 付款单号
+  status: number // 付款状态，参见 ErpAuditStatus 枚举
+  paymentTime: Date // 付款时间
   financeUserId?: number // 财务人员编号
   financeUserName?: string // 财务人员名称
-  paymentTime?: Date | string | number // 付款时间
-  totalPrice?: number // 合计金额，单位：元
-  discountPrice?: number // 优惠金额，单位：元
-  paymentPrice?: number // 实际付款，单位：元
-  status?: number // 状态
+  supplierId: number // 供应商编号
+  supplierName: string // 供应商名称
+  accountId: number // 付款账户编号
+  accountName: string // 付款账户名称
+  totalPrice: number // 合计价格，单位：元
+  discountPrice: number // 优惠金额，单位：元
+  paymentPrice: number // 实际价格，单位：元
+  remark?: string // 备注
   creator?: string // 创建人
   creatorName?: string // 创建人名称
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
+  items: ErpFinancePaymentItemRespVO[] // 付款项列表
+}
+
+/** ERP 付款项 Response VO */
+export interface ErpFinancePaymentItemRespVO {
+  id: number // 付款项编号
+  bizType: number // 业务类型，参见 ErpBizTypeEnum 枚举
+  bizId: number // 业务编号
+  bizNo: string // 业务单号
+  totalPrice: number // 应付金额，单位：分
+  paidPrice: number // 已付金额，单位：分
+  paymentPrice: number // 本次付款，单位：分
   remark?: string // 备注
-  fileUrl?: string // 附件地址
-  items?: FinancePaymentItem[] // 付款明细
 }
 
-/** 获取付款单分页列表 */
-export function getFinancePaymentPage(params: PageParam) {
-  return http.get<PageResult<FinancePayment>>('/erp/finance-payment/page', params)
+/** 查询付款单分页 */
+export function getFinancePaymentPage(params: ErpFinancePaymentPageReqVO) {
+  return http.get<PageResult<ErpFinancePaymentRespVO>>('/erp/finance-payment/page', params)
 }
 
-/** 获取付款单详情 */
+/** 查询付款单 */
 export function getFinancePayment(id: number) {
-  return http.get<FinancePayment>(`/erp/finance-payment/get?id=${id}`)
+  return http.get<ErpFinancePaymentRespVO>(`/erp/finance-payment/get?id=${id}`)
 }
 
-/** 创建付款单 */
-export function createFinancePayment(data: FinancePayment) {
+/** 新增付款单 */
+export function createFinancePayment(data: ErpFinancePaymentSaveReqVO) {
   return http.post<number>('/erp/finance-payment/create', data)
 }
 
 /** 更新付款单 */
-export function updateFinancePayment(data: FinancePayment) {
+export function updateFinancePayment(data: ErpFinancePaymentSaveReqVO) {
   return http.put<boolean>('/erp/finance-payment/update', data)
 }
 
-/** 更新付款单状态 */
+/** 更新付款单的状态 */
 export function updateFinancePaymentStatus(id: number, status: number) {
   return http.put<boolean>('/erp/finance-payment/update-status', undefined, { id, status })
 }

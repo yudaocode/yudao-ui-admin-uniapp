@@ -1,25 +1,32 @@
 import { http } from '@/http/http'
 
-/** PMS 工作项标签 */
-export interface WorkItemLabel {
+/** 工作项标签新增/修改 Request VO */
+export interface PmsWorkItemLabelSaveReqVO {
   id?: number // 标签编号
   name: string // 标签名称
   color: string // 标签颜色
-  createTime?: number // 创建时间
+}
+
+/** 工作项标签 Response VO */
+export interface PmsWorkItemLabelRespVO {
+  id: number // 标签编号
+  name: string // 标签名称
+  color: string // 标签颜色
+  createTime: Date // 创建时间
 }
 
 /** 查询工作项标签列表 */
 export function getWorkItemLabelList(name?: string) {
-  return http.get<WorkItemLabel[]>('/pms/pm/work-item-label/list', { name })
+  return http.get<PmsWorkItemLabelRespVO[]>('/pms/pm/work-item-label/list', { name })
 }
 
 /** 新增工作项标签 */
-export function createWorkItemLabel(data: WorkItemLabel) {
+export function createWorkItemLabel(data: PmsWorkItemLabelSaveReqVO) {
   return http.post<number>('/pms/pm/work-item-label/create', data)
 }
 
-/** 修改工作项标签 */
-export function updateWorkItemLabel(data: WorkItemLabel) {
+/** 更新工作项标签 */
+export function updateWorkItemLabel(data: PmsWorkItemLabelSaveReqVO) {
   return http.put<boolean>('/pms/pm/work-item-label/update', data)
 }
 

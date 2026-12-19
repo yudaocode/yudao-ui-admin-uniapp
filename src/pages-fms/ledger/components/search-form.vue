@@ -1,3 +1,269 @@
+<script lang="ts" setup>
+import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+
+import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
+import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import { buildFmsSubjectOptions, formatFmsMonth, formatFmsPeriodLabel, formatFmsStartTime, parseFmsMonth } from '@/pages-fms/utils'
+import { useFmsStore } from '@/store/fms'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+
+/** 科目选项 */
+export interface LedgerSubjectOption {
+  label: string
+  value: number
+}
+
+const props = withDefaults(defineProps<{
+  showSubject?: boolean // 是否展示单科目筛选
+  subjectOptions?: LedgerSubjectOption[] // 单科目候选，由父页面按账簿类型加载；传入后账套切换由父页面重建组件
+  subjectAllOption?: boolean // 单科目是否允许「全部科目」
+  showSubjectRange?: boolean // 是否展示起止科目与科目级次
+  showAuxiliary?: boolean // 是否展示辅助核算类别与项目
+  auxiliaryItemAll?: boolean // 辅助项目是否允许「全部项目」
+  defaultMinLevel?: number // 默认最小科目级次
+  defaultMaxLevel?: number // 默认最大科目级次
+  initialSubjectId?: number // 初始科目编号（下钻进入时传入）
+  initialStartMonth?: string // 初始开始期间（下钻进入时传入）
+  initialEndMonth?: string // 初始结束期间（下钻进入时传入）
+  searchPlaceholder?: string // 搜索框默认占位
+}>(), {
+  showSubject: false,
+  subjectOptions: undefined,
+  subjectAllOption: false,
+  showSubjectRange: false,
+  showAuxiliary: false,
+  auxiliaryItemAll: false,
+  defaultMinLevel: 1,
+  defaultMaxLevel: 1,
+  initialSubjectId: undefined,
+  initialStartMonth: undefined,
+  initialEndMonth: undefined,
+  searchPlaceholder: '搜索账簿',
+})
+
+const emit = defineEmits<{
+  search: [data: Record<string, any>]
+  reset: [data: Record<string, any>]
+}>()
+
+const fmsStore = useFmsStore()
+const visible = ref(false)
+const initializing = ref(true) // 是否正在初始化，期间不响应辅助类别联动
+const subjects = ref<FmsSubjectRespVO[]>([]) // 自行加载的科目列表（未传入 subjectOptions 时用于起止科目与可选科目）
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别选项来源
+const auxiliaryItems = ref<FmsAuxiliaryItemRespVO[]>([]) // 辅助核算项目选项来源
+const monthPickerVisible = ref<[boolean, boolean]>([false, false]) // 期间选择器状态
+const monthPickerValue = ref<[number, number]>([Date.now(), Date.now()]) // 期间选择器临时值
+const formData = reactive({
+  startMonth: '',
+  endMonth: '',
+  subjectId: undefined as number | undefined,
+  startSubjectId: undefined as number | undefined,
+  endSubjectId: undefined as number | undefined,
+  minLevel: 1,
+  maxLevel: 1,
+  auxiliaryTypeId: undefined as number | undefined,
+  auxiliaryItemId: undefined as number | undefined,
+})
+
+const accountSetId = computed(() => fmsStore.accountSet?.id)
+const minMonth = computed(() => {
+  const accountSet = fmsStore.accountSetList.find(item => item.id === accountSetId.value)
+  return formatFmsStartTime(accountSet?.startTime)
+}) // 账套启用月份，可选期间的最早月份
+const maxMonth = computed(() => fmsStore.currentMonth || '') // 账套当前月份，可选期间的最晚月份
+const minDate = computed(() => parseFmsMonth(minMonth.value) || undefined) // 期间选择器最早日期
+const maxDate = computed(() => parseFmsMonth(maxMonth.value) || undefined) // 期间选择器最晚日期
+
+const subjectColumns = computed(() => {
+  if (props.subjectOptions) {
+    return props.subjectOptions
+  }
+  return buildFmsSubjectOptions(subjects.value, true)
+}) // 单科目选项：优先外部候选，否则取自行加载的全部科目（辅助核算账簿支持选父级汇总）
+const rangeSubjectColumns = computed(() =>
+  buildFmsSubjectOptions(subjects.value, true),
+) // 起止科目选项：不限级次，按编码排序
+const auxiliaryTypeColumns = computed(() =>
+  auxiliaryTypes.value.map(item => ({ label: item.name, value: item.id! })),
+)
+const auxiliaryItemColumns = computed(() =>
+  auxiliaryItems.value.map(item => ({ label: `${item.code} ${item.name}`, value: item.id! })),
+)
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.startMonth && formData.endMonth) {
+    conditions.push(formatFmsPeriodLabel(formData.startMonth, formData.endMonth))
+  }
+  if (props.showSubject && formData.subjectId !== undefined) {
+    const label = subjectColumns.value.find(item => item.value === formData.subjectId)?.label
+    if (label) {
+      conditions.push(label)
+    }
+  }
+  if (props.showAuxiliary && formData.auxiliaryTypeId !== undefined) {
+    conditions.push(auxiliaryTypes.value.find(item => item.id === formData.auxiliaryTypeId)?.name || '辅助类别已选')
+  }
+  if (props.showAuxiliary && formData.auxiliaryItemId !== undefined) {
+    const label = auxiliaryItemColumns.value.find(item => item.value === formData.auxiliaryItemId)?.label
+    if (label) {
+      conditions.push(label)
+    }
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : props.searchPlaceholder
+})
+
+/** 打开期间选择器：临时值定位到当前已选月份 */
+function openMonthPicker(index: 0 | 1) {
+  const month = index === 0 ? formData.startMonth : formData.endMonth
+  monthPickerValue.value[index] = parseFmsMonth(month) || Date.now()
+  monthPickerVisible.value[index] = true
+}
+
+/** 期间选择确认：保持开始期间不晚于结束期间 */
+function handleMonthConfirm(index: 0 | 1) {
+  const month = formatFmsMonth(monthPickerValue.value[index])
+  monthPickerVisible.value[index] = false
+  if (!month) {
+    return
+  }
+  if (index === 0) {
+    formData.startMonth = month
+    if (formData.endMonth && formData.endMonth < month) {
+      formData.endMonth = month
+    }
+  } else {
+    formData.endMonth = month
+    if (formData.startMonth && formData.startMonth > month) {
+      formData.startMonth = month
+    }
+  }
+}
+
+/** 加载科目列表 */
+async function loadSubjects() {
+  if (props.subjectOptions || !accountSetId.value) {
+    return
+  }
+  subjects.value = await getSimpleSubjectList(accountSetId.value)
+}
+
+/** 加载辅助核算项目，并按账簿类型恢复默认选中 */
+async function loadAuxiliaryItems() {
+  if (!accountSetId.value || !formData.auxiliaryTypeId) {
+    auxiliaryItems.value = []
+    formData.auxiliaryItemId = undefined
+    return
+  }
+  auxiliaryItems.value = await getSimpleAuxiliaryItemList(accountSetId.value, formData.auxiliaryTypeId)
+  formData.auxiliaryItemId = props.auxiliaryItemAll ? undefined : auxiliaryItems.value[0]?.id
+}
+
+/** 构造查询载荷，辅助类别与项目附带展示名称供页面标题使用 */
+function buildData() {
+  const auxiliaryType = auxiliaryTypes.value.find(item => item.id === formData.auxiliaryTypeId)
+  const auxiliaryItem = auxiliaryItems.value.find(item => item.id === formData.auxiliaryItemId)
+  return {
+    startMonth: formData.startMonth || undefined,
+    endMonth: formData.endMonth || undefined,
+    subjectId: formData.subjectId,
+    startSubjectId: formData.startSubjectId,
+    endSubjectId: formData.endSubjectId,
+    minLevel: formData.minLevel,
+    maxLevel: formData.maxLevel,
+    auxiliaryTypeId: formData.auxiliaryTypeId,
+    auxiliaryTypeName: auxiliaryType?.name,
+    auxiliaryItemId: formData.auxiliaryItemId,
+    auxiliaryItemCode: auxiliaryItem?.code,
+    auxiliaryItemName: auxiliaryItem?.name,
+  }
+}
+
+/** 恢复默认查询条件 */
+async function resetFormData() {
+  formData.startMonth = props.initialStartMonth || fmsStore.currentMonth || ''
+  formData.endMonth = props.initialEndMonth || fmsStore.currentMonth || ''
+  formData.subjectId = props.initialSubjectId
+  formData.startSubjectId = undefined
+  formData.endSubjectId = undefined
+  formData.minLevel = props.defaultMinLevel
+  formData.maxLevel = props.defaultMaxLevel
+  if (props.showAuxiliary) {
+    formData.auxiliaryTypeId = auxiliaryTypes.value[0]?.id
+    await loadAuxiliaryItems()
+  }
+}
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  // 级次范围输入颠倒时自动交换，避免后端收到非法区间
+  if (formData.minLevel !== undefined && formData.maxLevel !== undefined && formData.minLevel > formData.maxLevel) {
+    [formData.minLevel, formData.maxLevel] = [formData.maxLevel, formData.minLevel]
+  }
+  visible.value = false
+  emit('search', buildData())
+}
+
+/** 重置按钮操作 */
+async function handleReset() {
+  await resetFormData()
+  visible.value = false
+  emit('reset', buildData())
+}
+
+/** 初始化：加载选项并恢复默认期间；自管理候选的账簿在此触发首次查询 */
+async function initialize() {
+  const initializingAccountSetId = accountSetId.value
+  if (!initializingAccountSetId) {
+    return
+  }
+  initializing.value = true
+  try {
+    if (!fmsStore.currentMonth) {
+      await fmsStore.loadCurrentMonth()
+    }
+    if (props.showAuxiliary) {
+      auxiliaryTypes.value = await getSimpleAuxiliaryTypeList(initializingAccountSetId)
+    }
+    await Promise.all([loadSubjects(), resetFormData()])
+  } finally {
+    initializing.value = false
+  }
+  if (accountSetId.value !== initializingAccountSetId) {
+    return // 初始化期间账套已切换，丢弃本次结果，由账套监听重新初始化
+  }
+  // 外部传入候选科目的页面由父页面触发首查，组件只在上报条件时 emit
+  if (!props.subjectOptions) {
+    emit('search', buildData())
+  }
+}
+
+watch(() => formData.auxiliaryTypeId, () => {
+  if (initializing.value || !props.showAuxiliary) {
+    return
+  }
+  loadAuxiliaryItems()
+})
+
+/** 账套变化时重新初始化并触发查询；外部管理科目候选的页面由父页面重建组件 */
+watch(() => fmsStore.accountSet?.id, (value, oldValue) => {
+  if (!value || value === oldValue || props.subjectOptions) {
+    return
+  }
+  subjects.value = []
+  auxiliaryTypes.value = []
+  auxiliaryItems.value = []
+  initialize()
+})
+
+/** 初始化 */
+onMounted(initialize)
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -149,271 +415,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { AuxiliaryItem } from '@/api/fms/config/auxiliary/item'
-import type { AuxiliaryType } from '@/api/fms/config/auxiliary/type'
-import type { Subject } from '@/api/fms/config/subject'
-import { getAuxiliaryItemSimpleList } from '@/api/fms/config/auxiliary/item'
-import { getAuxiliaryTypeSimpleList } from '@/api/fms/config/auxiliary/type'
-import { getSubjectList } from '@/api/fms/config/subject'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { buildFmsSubjectOptions, formatFmsMonth, formatFmsPeriodLabel, formatFmsStartTime, parseFmsMonth } from '@/pages-fms/utils/format'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-
-/** 科目选项 */
-export interface LedgerSubjectOption {
-  label: string
-  value: number
-}
-
-const props = withDefaults(defineProps<{
-  showSubject?: boolean // 是否展示单科目筛选
-  subjectOptions?: LedgerSubjectOption[] // 单科目候选，由父页面按账簿类型加载；传入后账套切换由父页面重建组件
-  subjectAllOption?: boolean // 单科目是否允许「全部科目」
-  showSubjectRange?: boolean // 是否展示起止科目与科目级次
-  showAuxiliary?: boolean // 是否展示辅助核算类别与项目
-  auxiliaryItemAll?: boolean // 辅助项目是否允许「全部项目」
-  defaultMinLevel?: number // 默认最小科目级次
-  defaultMaxLevel?: number // 默认最大科目级次
-  initialSubjectId?: number // 初始科目编号（下钻进入时传入）
-  initialStartMonth?: string // 初始开始期间（下钻进入时传入）
-  initialEndMonth?: string // 初始结束期间（下钻进入时传入）
-  searchPlaceholder?: string // 搜索框默认占位
-}>(), {
-  showSubject: false,
-  subjectOptions: undefined,
-  subjectAllOption: false,
-  showSubjectRange: false,
-  showAuxiliary: false,
-  auxiliaryItemAll: false,
-  defaultMinLevel: 1,
-  defaultMaxLevel: 1,
-  initialSubjectId: undefined,
-  initialStartMonth: undefined,
-  initialEndMonth: undefined,
-  searchPlaceholder: '搜索账簿',
-})
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: [data: Record<string, any>]
-}>()
-
-const fmsStore = useFmsStore()
-const visible = ref(false) // 搜索弹窗显示状态
-const initializing = ref(true) // 是否正在初始化，期间不响应辅助类别联动
-const subjects = ref<Subject[]>([]) // 自行加载的科目列表（未传入 subjectOptions 时用于起止科目与可选科目）
-const auxiliaryTypes = ref<AuxiliaryType[]>([]) // 辅助核算类别选项来源
-const auxiliaryItems = ref<AuxiliaryItem[]>([]) // 辅助核算项目选项来源
-const monthPickerVisible = ref<[boolean, boolean]>([false, false]) // 期间选择器状态
-const monthPickerValue = ref<[number, number]>([Date.now(), Date.now()]) // 期间选择器临时值
-const formData = reactive({
-  startMonth: '',
-  endMonth: '',
-  subjectId: undefined as number | undefined,
-  startSubjectId: undefined as number | undefined,
-  endSubjectId: undefined as number | undefined,
-  minLevel: 1,
-  maxLevel: 1,
-  auxiliaryTypeId: undefined as number | undefined,
-  auxiliaryItemId: undefined as number | undefined,
-}) // 搜索表单数据
-
-const accountSetId = computed(() => fmsStore.accountSet?.id) // 当前账套编号
-const minMonth = computed(() => { // 账套启用月份，可选期间的最早月份
-  const accountSet = fmsStore.accountSetList.find(item => item.id === accountSetId.value)
-  return formatFmsStartTime(accountSet?.startTime)
-})
-const maxMonth = computed(() => fmsStore.currentMonth || '') // 账套当前月份，可选期间的最晚月份
-const minDate = computed(() => parseFmsMonth(minMonth.value) || undefined) // 期间选择器最早日期
-const maxDate = computed(() => parseFmsMonth(maxMonth.value) || undefined) // 期间选择器最晚日期
-
-const subjectColumns = computed(() => { // 单科目选项：优先外部候选，否则取自行加载的全部科目（辅助核算账簿支持选父级汇总）
-  if (props.subjectOptions) {
-    return props.subjectOptions
-  }
-  return buildFmsSubjectOptions(subjects.value, true)
-})
-const rangeSubjectColumns = computed(() => // 起止科目选项：不限级次，按编码排序
-  buildFmsSubjectOptions(subjects.value, true),
-)
-const auxiliaryTypeColumns = computed(() =>
-  auxiliaryTypes.value.map(item => ({ label: item.name, value: item.id! })),
-) // 辅助类别选项
-const auxiliaryItemColumns = computed(() =>
-  auxiliaryItems.value.map(item => ({ label: `${item.code} ${item.name}`, value: item.id! })),
-) // 辅助项目选项
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.startMonth && formData.endMonth) {
-    conditions.push(formatFmsPeriodLabel(formData.startMonth, formData.endMonth))
-  }
-  if (props.showSubject && formData.subjectId !== undefined) {
-    const label = subjectColumns.value.find(item => item.value === formData.subjectId)?.label
-    if (label) {
-      conditions.push(label)
-    }
-  }
-  if (props.showAuxiliary && formData.auxiliaryTypeId !== undefined) {
-    conditions.push(auxiliaryTypes.value.find(item => item.id === formData.auxiliaryTypeId)?.name || '辅助类别已选')
-  }
-  if (props.showAuxiliary && formData.auxiliaryItemId !== undefined) {
-    const label = auxiliaryItemColumns.value.find(item => item.value === formData.auxiliaryItemId)?.label
-    if (label) {
-      conditions.push(label)
-    }
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : props.searchPlaceholder
-})
-
-/** 打开期间选择器：临时值定位到当前已选月份 */
-function openMonthPicker(index: 0 | 1) {
-  const month = index === 0 ? formData.startMonth : formData.endMonth
-  monthPickerValue.value[index] = parseFmsMonth(month) || Date.now()
-  monthPickerVisible.value[index] = true
-}
-
-/** 期间选择确认：保持开始期间不晚于结束期间 */
-function handleMonthConfirm(index: 0 | 1) {
-  const month = formatFmsMonth(monthPickerValue.value[index])
-  monthPickerVisible.value[index] = false
-  if (!month) {
-    return
-  }
-  if (index === 0) {
-    formData.startMonth = month
-    if (formData.endMonth && formData.endMonth < month) {
-      formData.endMonth = month
-    }
-  } else {
-    formData.endMonth = month
-    if (formData.startMonth && formData.startMonth > month) {
-      formData.startMonth = month
-    }
-  }
-}
-
-/** 加载科目列表 */
-async function loadSubjects() {
-  if (props.subjectOptions || !accountSetId.value) {
-    return
-  }
-  subjects.value = await getSubjectList(accountSetId.value)
-}
-
-/** 加载辅助核算项目，并按账簿类型恢复默认选中 */
-async function loadAuxiliaryItems() {
-  if (!accountSetId.value || !formData.auxiliaryTypeId) {
-    auxiliaryItems.value = []
-    formData.auxiliaryItemId = undefined
-    return
-  }
-  auxiliaryItems.value = await getAuxiliaryItemSimpleList(accountSetId.value, formData.auxiliaryTypeId)
-  formData.auxiliaryItemId = props.auxiliaryItemAll ? undefined : auxiliaryItems.value[0]?.id
-}
-
-/** 构造查询载荷，辅助类别与项目附带展示名称供页面标题使用 */
-function buildData() {
-  const auxiliaryType = auxiliaryTypes.value.find(item => item.id === formData.auxiliaryTypeId)
-  const auxiliaryItem = auxiliaryItems.value.find(item => item.id === formData.auxiliaryItemId)
-  return {
-    startMonth: formData.startMonth || undefined,
-    endMonth: formData.endMonth || undefined,
-    subjectId: formData.subjectId,
-    startSubjectId: formData.startSubjectId,
-    endSubjectId: formData.endSubjectId,
-    minLevel: formData.minLevel,
-    maxLevel: formData.maxLevel,
-    auxiliaryTypeId: formData.auxiliaryTypeId,
-    auxiliaryTypeName: auxiliaryType?.name,
-    auxiliaryItemId: formData.auxiliaryItemId,
-    auxiliaryItemCode: auxiliaryItem?.code,
-    auxiliaryItemName: auxiliaryItem?.name,
-  }
-}
-
-/** 恢复默认查询条件 */
-async function resetFormData() {
-  formData.startMonth = props.initialStartMonth || fmsStore.currentMonth || ''
-  formData.endMonth = props.initialEndMonth || fmsStore.currentMonth || ''
-  formData.subjectId = props.initialSubjectId
-  formData.startSubjectId = undefined
-  formData.endSubjectId = undefined
-  formData.minLevel = props.defaultMinLevel
-  formData.maxLevel = props.defaultMaxLevel
-  if (props.showAuxiliary) {
-    formData.auxiliaryTypeId = auxiliaryTypes.value[0]?.id
-    await loadAuxiliaryItems()
-  }
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  // 级次范围输入颠倒时自动交换，避免后端收到非法区间
-  if (formData.minLevel !== undefined && formData.maxLevel !== undefined && formData.minLevel > formData.maxLevel) {
-    [formData.minLevel, formData.maxLevel] = [formData.maxLevel, formData.minLevel]
-  }
-  visible.value = false
-  emit('search', buildData())
-}
-
-/** 重置按钮操作 */
-async function handleReset() {
-  await resetFormData()
-  visible.value = false
-  emit('reset', buildData())
-}
-
-/** 初始化：加载选项并恢复默认期间；自管理候选的账簿在此触发首次查询 */
-async function initialize() {
-  const initializingAccountSetId = accountSetId.value
-  if (!initializingAccountSetId) {
-    return
-  }
-  initializing.value = true
-  try {
-    if (!fmsStore.currentMonth) {
-      await fmsStore.loadCurrentMonth()
-    }
-    if (props.showAuxiliary) {
-      auxiliaryTypes.value = await getAuxiliaryTypeSimpleList(initializingAccountSetId)
-    }
-    await Promise.all([loadSubjects(), resetFormData()])
-  } finally {
-    initializing.value = false
-  }
-  if (accountSetId.value !== initializingAccountSetId) {
-    return // 初始化期间账套已切换，丢弃本次结果，由账套监听重新初始化
-  }
-  // 外部传入候选科目的页面由父页面触发首查，组件只在上报条件时 emit
-  if (!props.subjectOptions) {
-    emit('search', buildData())
-  }
-}
-
-/** 辅助类别变化后重新加载项目 */
-watch(() => formData.auxiliaryTypeId, () => {
-  if (initializing.value || !props.showAuxiliary) {
-    return
-  }
-  loadAuxiliaryItems()
-})
-
-/** 账套变化时重新初始化并触发查询；外部管理科目候选的页面由父页面重建组件 */
-watch(() => fmsStore.accountSet?.id, (value, oldValue) => {
-  if (!value || value === oldValue || props.subjectOptions) {
-    return
-  }
-  subjects.value = []
-  auxiliaryTypes.value = []
-  auxiliaryItems.value = []
-  initialize()
-})
-
-/** 初始化 */
-onMounted(() => {
-  initialize()
-})
-</script>

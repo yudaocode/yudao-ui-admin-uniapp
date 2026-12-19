@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { AlertConfig } from '@/api/iot/alert/config'
+import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
 
 const props = withDefaults(defineProps<{
@@ -28,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: AlertConfig | undefined]
+  'change': [item: IotAlertConfigRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<AlertConfig[]>([]) // 告警配置选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<IotAlertConfigRespVO[]>([])
 
 /** 更新告警配置 */
 function handleUpdate(value?: number) {
@@ -45,10 +34,24 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleAlertConfigList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

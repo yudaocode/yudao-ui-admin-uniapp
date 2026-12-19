@@ -1,61 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="告警记录详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="记录编号" :value="String(formData?.id || '-')" />
-        <wd-cell title="告警名称" :value="formData?.configName || '-'" />
-        <wd-cell title="告警级别">
-          <dict-tag :type="DICT_TYPE.IOT_ALERT_LEVEL" :value="formData?.configLevel" />
-        </wd-cell>
-        <wd-cell title="产品" :value="productName || (formData?.productId != null ? String(formData.productId) : '-')" />
-        <wd-cell title="设备" :value="deviceName || (formData?.deviceId != null ? String(formData.deviceId) : '-')" />
-        <wd-cell title="是否处理">
-          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="formData?.processStatus" />
-        </wd-cell>
-        <wd-cell title="处理结果" :value="formData?.processRemark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-      <view class="m-24rpx rounded-12rpx bg-white p-24rpx">
-        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-          设备消息
-        </view>
-        <text class="break-all text-24rpx text-[#666]">
-          {{ formatJson(formData?.deviceMessage, '{}') }}
-        </text>
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="!formData?.processStatus && hasAccessByCodes(['iot:alert-record:process'])" class="yd-detail-footer">
-      <wd-button type="primary" block @click="processVisible = true">
-        处理告警
-      </wd-button>
-    </view>
-
-    <!-- 处理弹窗 -->
-    <wd-popup v-model="processVisible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
-      <view class="p-24rpx">
-        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          处理告警
-        </view>
-        <wd-textarea v-model="processRemark" placeholder="请输入处理结果" :maxlength="300" show-word-limit />
-        <wd-button class="mt-24rpx" type="primary" block :loading="processing" @click="handleProcess">
-          确认处理
-        </wd-button>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 告警记录详情页 -->
 <script lang="ts" setup>
-import type { AlertRecord } from '@/api/iot/alert/record'
+import type { IotAlertRecordRespVO } from '@/api/iot/alert/record'
+
 import { onShow } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getAlertRecord, processAlertRecord } from '@/api/iot/alert/record'
 import { getDevice } from '@/api/iot/device/device'
 import { getProduct } from '@/api/iot/product/product'
@@ -74,9 +25,9 @@ definePage({
 })
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const formData = ref<AlertRecord>() // 详情数据
-const processVisible = ref(false) // 处理弹窗
-const processing = ref(false) // 处理状态
+const detailData = ref<IotAlertRecordRespVO>()
+const processVisible = ref(false)
+const processing = ref(false)
 const processRemark = ref('') // 处理结果
 const productName = ref('') // 产品名称（本地解析）
 const deviceName = ref('') // 设备名称（本地解析）
@@ -91,15 +42,15 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getAlertRecord(props.id)
-  productName.value = formData.value.productName || ''
-  deviceName.value = formData.value.deviceName || ''
+  detailData.value = await getAlertRecord(props.id)
+  productName.value = ''
+  deviceName.value = ''
   // 记录仅返回产品/设备 ID，单独解析名称
-  if (!productName.value && formData.value.productId) {
-    productName.value = (await getProduct(formData.value.productId))?.name || ''
+  if (detailData.value.productId) {
+    productName.value = (await getProduct(detailData.value.productId))?.name || ''
   }
-  if (!deviceName.value && formData.value.deviceId) {
-    deviceName.value = (await getDevice(formData.value.deviceId))?.deviceName || ''
+  if (detailData.value.deviceId) {
+    deviceName.value = (await getDevice(detailData.value.deviceId))?.deviceName || ''
   }
 }
 
@@ -122,7 +73,58 @@ async function handleProcess() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar title="告警记录详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="记录编号" :value="detailData?.id" />
+        <wd-cell title="告警名称" :value="detailData?.configName" />
+        <wd-cell title="告警级别">
+          <dict-tag :type="DICT_TYPE.IOT_ALERT_LEVEL" :value="detailData?.configLevel" />
+        </wd-cell>
+        <wd-cell title="产品" :value="productName || detailData?.productId" />
+        <wd-cell title="设备" :value="deviceName || detailData?.deviceId" />
+        <wd-cell title="是否处理">
+          <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="detailData?.processStatus" />
+        </wd-cell>
+        <wd-cell title="处理结果" :value="detailData?.processRemark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+      <view class="m-24rpx rounded-12rpx bg-white p-24rpx">
+        <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+          设备消息
+        </view>
+        <text class="break-all text-24rpx text-[#666]">
+          {{ formatJson(detailData?.deviceMessage, '{}') }}
+        </text>
+      </view>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="!detailData?.processStatus && hasAccessByCodes(['iot:alert-record:process'])" class="yd-detail-footer">
+      <wd-button type="primary" block @click="processVisible = true">
+        处理告警
+      </wd-button>
+    </view>
+
+    <!-- 处理弹窗 -->
+    <wd-popup v-model="processVisible" position="bottom" custom-style="border-radius: 24rpx 24rpx 0 0;">
+      <view class="p-24rpx">
+        <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+          处理告警
+        </view>
+        <wd-textarea v-model="processRemark" placeholder="请输入处理结果" :maxlength="300" show-word-limit />
+        <wd-button class="mt-24rpx" type="primary" block :loading="processing" @click="handleProcess">
+          确认处理
+        </wd-button>
+      </view>
+    </wd-popup>
+  </view>
+</template>

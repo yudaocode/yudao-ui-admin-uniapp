@@ -1,8 +1,177 @@
+<!-- 草稿新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MpDraftArticle } from '@/api/mp/draft'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createDraft, createEmptyNewsItem, updateDraft } from '@/api/mp/draft'
+import MaterialPicker from '@/pages-mp/material/components/material-picker.vue'
+import { useMaterialUpload } from '@/pages-mp/utils'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  accountId?: number | any
+  mediaId?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const accountId = computed(() => props.accountId ? parseId(props.accountId) : undefined)
+const mediaId = computed(() => props.mediaId || '')
+const title = computed(() => `${mediaId.value ? '编辑' : '新增'}公众号草稿`)
+const isCreating = computed(() => !mediaId.value) // 仅新建态可增删图文（编辑走 updateDraft 按 index 改写，增删会保存失败/微信端残留）
+const formLoading = ref(false)
+const formData = ref<MpDraftArticle>(createEmptyNewsItem())
+const articles = ref<MpDraftArticle[]>([formData.value])
+const activeIndex = ref(0) // 当前图文索引
+const formSchema = createFormSchema({
+  title: [{ required: true, message: '标题不能为空' }],
+  content: [{ required: true, message: '正文不能为空' }],
+  // 注：封面 thumbMediaId 渲染为 wd-cell（无 wd-form-item），不入 schema；缺封面由 handleSubmit 的「第 N 篇未填写完整」守卫提示
+})
+const formRef = ref<FormInstance>()
+const materialPickerVisible = ref(false) // 封面素材选择弹窗
+const { chooseAndUpload } = useMaterialUpload()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mp/draft/index')
+}
+
+/** 选择封面图片 */
+function handleCoverSelect(item: any) {
+  formData.value.thumbMediaId = item.mediaId || ''
+  formData.value.thumbUrl = item.url || ''
+}
+
+/** 本地上传封面图片 */
+async function handleUploadCover() {
+  if (!accountId.value) {
+    toast.show('缺少公众号编号')
+    return
+  }
+  const material = await chooseAndUpload('image', { accountId: accountId.value, permanent: true })
+  if (!material) {
+    return
+  }
+  formData.value.thumbMediaId = material.mediaId || ''
+  formData.value.thumbUrl = material.url || ''
+}
+
+/** 加载编辑数据 */
+function getDetail() {
+  if (!mediaId.value) {
+    return
+  }
+  const draft = uni.getStorageSync('mp:draft:edit')
+  // 校验缓存与当前 mediaId 一致，避免编辑到上一条残留草稿
+  if (!draft || draft.mediaId !== mediaId.value) {
+    return
+  }
+  const articles = draft?.content?.newsItem || []
+  setArticles(articles.length > 0 ? articles : [createEmptyNewsItem()])
+  uni.removeStorageSync('mp:draft:edit')
+}
+
+/** 设置图文列表 */
+function setArticles(value: MpDraftArticle[]) {
+  articles.value = value.map(item => ({
+    ...createEmptyNewsItem(),
+    ...item,
+  }))
+  activeIndex.value = 0
+  formData.value = articles.value[0]
+}
+
+/** 切换图文 */
+function handleSwitchArticle(index: number) {
+  activeIndex.value = index
+  formData.value = articles.value[index]
+}
+
+/** 添加图文 */
+function handleAddArticle() {
+  const article = createEmptyNewsItem()
+  articles.value.push(article)
+  handleSwitchArticle(articles.value.length - 1)
+}
+
+/** 移动图文 */
+function handleMoveArticle(index: number, offset: number) {
+  const targetIndex = index + offset
+  if (targetIndex < 0 || targetIndex >= articles.value.length) {
+    return
+  }
+  const current = articles.value[index]
+  articles.value[index] = articles.value[targetIndex]
+  articles.value[targetIndex] = current
+  handleSwitchArticle(targetIndex)
+}
+
+/** 移除图文 */
+function handleRemoveArticle(index = activeIndex.value) {
+  if (!isCreating.value || articles.value.length <= 1) {
+    return
+  }
+  articles.value.splice(index, 1)
+  handleSwitchArticle(Math.min(index, articles.value.length - 1))
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!accountId.value) {
+    toast.show('缺少公众号编号')
+    return
+  }
+  const invalidIndex = articles.value.findIndex(item => !item.title || !item.thumbMediaId || !item.content)
+  if (invalidIndex >= 0) {
+    handleSwitchArticle(invalidIndex)
+    toast.show(`第 ${invalidIndex + 1} 篇图文未填写完整`)
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (mediaId.value) {
+      await updateDraft(accountId.value, mediaId.value, articles.value)
+      toast.success('修改成功')
+    } else {
+      await createDraft(accountId.value, articles.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mp:draft:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -114,169 +283,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { NewsItem } from '@/api/mp/draft'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createDraft, createEmptyNewsItem, updateDraft } from '@/api/mp/draft'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-import MaterialPicker from '@/pages-mp/material/components/material-picker.vue'
-import { useMaterialUpload } from '@/pages-mp/utils/upload'
-
-const props = defineProps<{
-  accountId?: number | any
-  mediaId?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const accountId = computed(() => props.accountId ? parseId(props.accountId) : undefined)
-const mediaId = computed(() => props.mediaId || '')
-const getTitle = computed(() => mediaId.value ? '编辑公众号草稿' : '新增公众号草稿')
-const isCreating = computed(() => !mediaId.value) // 仅新建态可增删图文（编辑走 updateDraft 按 index 改写，增删会保存失败/微信端残留）
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<NewsItem>(createEmptyNewsItem()) // 表单数据
-const articles = ref<NewsItem[]>([formData.value]) // 图文列表
-const activeIndex = ref(0) // 当前图文索引
-const formSchema = createFormSchema({
-  title: [{ required: true, message: '标题不能为空' }],
-  content: [{ required: true, message: '正文不能为空' }],
-  // 注：封面 thumbMediaId 渲染为 wd-cell（无 wd-form-item），不入 schema；缺封面由 handleSubmit 的「第 N 篇未填写完整」守卫提示
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const materialPickerVisible = ref(false) // 封面素材选择弹窗
-const { chooseAndUpload } = useMaterialUpload()
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mp/draft/index')
-}
-
-/** 选择封面图片 */
-function handleCoverSelect(item: any) {
-  formData.value.thumbMediaId = item.mediaId || ''
-  formData.value.thumbUrl = item.url || ''
-}
-
-/** 本地上传封面图片 */
-async function handleUploadCover() {
-  if (!accountId.value) {
-    toast.show('缺少公众号编号')
-    return
-  }
-  const material = await chooseAndUpload('image', { accountId: accountId.value, permanent: true })
-  if (!material) {
-    return
-  }
-  formData.value.thumbMediaId = material.mediaId || ''
-  formData.value.thumbUrl = material.url || ''
-}
-
-/** 加载编辑数据 */
-function getDetail() {
-  if (!mediaId.value) {
-    return
-  }
-  const draft = uni.getStorageSync('mp:draft:edit')
-  // 校验缓存与当前 mediaId 一致，避免编辑到上一条残留草稿
-  if (!draft || draft.mediaId !== mediaId.value) {
-    return
-  }
-  const articles = draft?.content?.newsItem || []
-  setArticles(articles.length > 0 ? articles : [createEmptyNewsItem()])
-  uni.removeStorageSync('mp:draft:edit')
-}
-
-/** 设置图文列表 */
-function setArticles(value: NewsItem[]) {
-  articles.value = value.map(item => ({
-    ...createEmptyNewsItem(),
-    ...item,
-  }))
-  activeIndex.value = 0
-  formData.value = articles.value[0]
-}
-
-/** 切换图文 */
-function handleSwitchArticle(index: number) {
-  activeIndex.value = index
-  formData.value = articles.value[index]
-}
-
-/** 新增图文 */
-function handleAddArticle() {
-  const article = createEmptyNewsItem()
-  articles.value.push(article)
-  handleSwitchArticle(articles.value.length - 1)
-}
-
-/** 移动图文 */
-function handleMoveArticle(index: number, offset: number) {
-  const targetIndex = index + offset
-  if (targetIndex < 0 || targetIndex >= articles.value.length) {
-    return
-  }
-  const current = articles.value[index]
-  articles.value[index] = articles.value[targetIndex]
-  articles.value[targetIndex] = current
-  handleSwitchArticle(targetIndex)
-}
-
-/** 删除图文 */
-function handleRemoveArticle(index = activeIndex.value) {
-  if (!isCreating.value || articles.value.length <= 1) {
-    return
-  }
-  articles.value.splice(index, 1)
-  handleSwitchArticle(Math.min(index, articles.value.length - 1))
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!accountId.value) {
-    toast.show('缺少公众号编号')
-    return
-  }
-  const invalidIndex = articles.value.findIndex(item => !item.title || !item.thumbMediaId || !item.content)
-  if (invalidIndex >= 0) {
-    handleSwitchArticle(invalidIndex)
-    toast.show(`第 ${invalidIndex + 1} 篇图文未填写完整`)
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (mediaId.value) {
-      await updateDraft(accountId.value, mediaId.value, articles.value)
-      toast.success('修改成功')
-    } else {
-      await createDraft(accountId.value, articles.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('mp:draft:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

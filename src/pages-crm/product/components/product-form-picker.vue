@@ -1,26 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Product } from '@/api/crm/product'
+import type { CrmProductRespVO } from '@/api/crm/product'
+
 import { onMounted, ref } from 'vue'
-import { getProductSimpleList } from '@/api/crm/product'
+
+import { getSimpleProductList } from '@/api/crm/product'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -41,14 +24,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Product | undefined]
+  'change': [item: CrmProductRespVO | undefined]
 }>()
 
-const options = ref<Product[]>([]) // 产品选项
+const options = ref<CrmProductRespVO[]>([])
 
 /** 加载产品选项 */
 async function loadOptions() {
-  options.value = (await getProductSimpleList()).filter(item => item.id != null)
+  options.value = (await getSimpleProductList()).filter(item => item.id != null)
 }
 
 /** 更新产品编号 */
@@ -67,7 +50,24 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

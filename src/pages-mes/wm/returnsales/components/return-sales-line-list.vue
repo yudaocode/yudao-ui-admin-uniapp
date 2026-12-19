@@ -1,3 +1,408 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmBatchPageReqVO, MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import type { MesWmReturnSalesDetailRespVO, MesWmReturnSalesDetailSaveReqVO } from '@/api/mes/wm/return-sales/detail'
+import type { MesWmReturnSalesLineRespVO, MesWmReturnSalesLineSaveReqVO } from '@/api/mes/wm/return-sales/line'
+
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getBatchPage } from '@/api/mes/wm/batch'
+import {
+  createReturnSalesDetail,
+  deleteReturnSalesDetail,
+  getReturnSalesDetailListByLineId,
+  updateReturnSalesDetail,
+} from '@/api/mes/wm/return-sales/detail'
+import {
+  createReturnSalesLine,
+  deleteReturnSalesLine,
+  getReturnSalesLinePage,
+  updateReturnSalesLine,
+} from '@/api/mes/wm/return-sales/line'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+import ItemPicker from '../../../md/item/components/item-picker.vue'
+import WarehouseAreaFormPicker from '../../warehouse/area/components/warehouse-area-form-picker.vue'
+import WarehouseFormPicker from '../../warehouse/components/warehouse-form-picker.vue'
+import WarehouseLocationFormPicker from '../../warehouse/location/components/warehouse-location-form-picker.vue'
+
+const props = defineProps<{
+  returnId?: number
+  clientId?: number
+  salesOrderCode?: string
+  readonly?: boolean
+  stockMode?: boolean
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesWmReturnSalesLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmReturnSalesLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+type MesWmReturnSalesLineFormData = Partial<MesWmReturnSalesLineSaveReqVO & Pick<MesWmReturnSalesLineRespVO, 'itemCode' | 'itemName' | 'itemSpecification' | 'itemUnit'>>
+const formData = ref<MesWmReturnSalesLineFormData>(getDefaultFormData())
+const detailFormVisible = ref(false)
+const detailFormLoading = ref(false)
+const detailFormRef = ref<FormInstance>()
+type MesWmReturnSalesDetailFormData = Partial<MesWmReturnSalesDetailSaveReqVO & Pick<MesWmReturnSalesDetailRespVO, 'itemCode' | 'itemName'>>
+const detailFormData = ref<MesWmReturnSalesDetailFormData>(getDefaultDetailFormData())
+const currentDetailLine = ref<MesWmReturnSalesLineRespVO>() // 当前上架明细所属行
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const batchPickerVisible = ref(false)
+const batchList = ref<MesWmBatchRespVO[]>([])
+const batchPagingRef = ref<ZPagingRef<MesWmBatchRespVO>>()
+const selectedBatch = ref<MesWmBatchRespVO>() // 当前临时选择批次
+const batchQueryParams = ref<MesWmBatchPageReqVO>({ code: '' })
+const detailListMap = ref<Record<number, MesWmReturnSalesDetailRespVO[]>>({})
+const detailLoadingMap = ref<Record<number, boolean>>({})
+const formSchema = createFormSchema({
+  itemId: [{ required: true, message: '物料不能为空' }],
+  quantity: [
+    { required: true, message: '退货数量不能为空' },
+    { validator: value => Number(value) > 0 || '退货数量必须大于 0' },
+  ],
+})
+const detailFormSchema = createFormSchema({
+  itemId: [{ required: true, message: '物料不能为空' }],
+  warehouseId: [{ required: true, message: '入库仓库不能为空' }],
+  locationId: [{ required: true, message: '库区不能为空' }],
+  areaId: [{ required: true, message: '库位不能为空' }],
+  quantity: [
+    { required: true, message: '上架数量不能为空' },
+    { validator: value => Number(value) > 0 || '上架数量必须大于 0' },
+  ],
+})
+const formTitle = computed(() => formData.value.id ? '修改销售退货单行' : '添加销售退货单行')
+const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细')
+const selectedItemText = computed(() => formData.value.itemId ? `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim() : '')
+const detailSelectedItemText = computed(() => {
+  if (currentDetailLine.value) {
+    return `${currentDetailLine.value.itemCode || ''} ${currentDetailLine.value.itemName || ''}`.trim()
+  }
+  if (detailFormData.value.itemCode || detailFormData.value.itemName) {
+    return `${detailFormData.value.itemCode || ''} ${detailFormData.value.itemName || ''}`.trim()
+  }
+  return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
+})
+const selectedBatchText = computed(() => formData.value.batchCode || selectedBatch.value?.code || '')
+/** 默认表单数据 */
+function getDefaultFormData(): MesWmReturnSalesLineFormData {
+  return {
+    returnId: props.returnId,
+    rqcCheckFlag: false,
+  }
+}
+
+/** 默认上架明细表单数据 */
+function getDefaultDetailFormData(): MesWmReturnSalesDetailFormData {
+  return {
+    returnId: props.returnId,
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.returnId) {
+    detailListMap.value = {}
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getReturnSalesLinePage({
+      pageNo,
+      pageSize,
+      returnId: props.returnId,
+    })
+    if (pageNo === 1) {
+      detailListMap.value = {}
+    }
+    if (props.stockMode) {
+      await Promise.all(data.list.map(item => loadDetailList(item.id)))
+    } else {
+      detailListMap.value = {}
+    }
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 获取单行上架明细 */
+function getDetailList(lineId?: number) {
+  if (!lineId) {
+    return []
+  }
+  return detailListMap.value[lineId] || []
+}
+
+/** 判断单行上架明细是否加载中 */
+function isDetailLoading(lineId?: number) {
+  if (!lineId) {
+    return false
+  }
+  return !!detailLoadingMap.value[lineId]
+}
+
+/** 加载单行上架明细 */
+async function loadDetailList(lineId?: number) {
+  if (!lineId) {
+    return
+  }
+  detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
+  try {
+    const data = await getReturnSalesDetailListByLineId(lineId)
+    detailListMap.value = { ...detailListMap.value, [lineId]: data }
+  } finally {
+    detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: false }
+  }
+}
+
+/** 打开新增表单 */
+function openCreateForm() {
+  formData.value = getDefaultFormData()
+  selectedBatch.value = undefined
+  formVisible.value = true
+}
+
+/** 打开编辑表单 */
+function openUpdateForm(item: MesWmReturnSalesLineRespVO) {
+  formData.value = {
+    ...item,
+    rqcCheckFlag: item.rqcCheckFlag ?? false,
+  }
+  selectedBatch.value = undefined
+  formVisible.value = true
+}
+
+/** 打开物料选择器 */
+function openItemPicker() {
+  itemPickerRef.value?.open()
+}
+
+/** 确认选择物料 */
+function handleItemConfirm(items: MesMdItemRespVO[]) {
+  const item = items[0]
+  if (!item) {
+    return
+  }
+  formData.value.itemId = item.id
+  formData.value.itemCode = item.code
+  formData.value.itemName = item.name
+  formData.value.itemSpecification = item.specification
+  formData.value.itemUnit = item.unitMeasureName
+  formData.value.batchId = undefined
+  formData.value.batchCode = undefined
+  selectedBatch.value = undefined
+}
+
+/** 打开批次选择器 */
+async function openBatchPicker() {
+  if (!formData.value.itemId) {
+    toast.warning('请先选择产品物料')
+    return
+  }
+  batchPickerVisible.value = true
+  selectedBatch.value = undefined
+  batchQueryParams.value = { code: '' }
+  await nextTick()
+  reloadBatchList()
+}
+
+/** 搜索批次 */
+function handleBatchSearch() {
+  reloadBatchList()
+}
+
+/** 重置批次搜索 */
+function handleBatchReset() {
+  batchQueryParams.value = { code: '' }
+  reloadBatchList()
+}
+
+/** 刷新批次列表 */
+function reloadBatchList() {
+  batchPagingRef.value?.reload()
+}
+
+/** 查询批次列表 */
+async function queryBatchList(pageNo: number, pageSize: number) {
+  if (!formData.value.itemId) {
+    batchPagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getBatchPage({
+      pageNo,
+      pageSize,
+      code: batchQueryParams.value.code || undefined,
+      itemId: formData.value.itemId,
+      clientId: props.clientId,
+      salesOrderCode: props.salesOrderCode || undefined,
+    })
+    batchPagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    batchPagingRef.value?.complete(false)
+  }
+}
+
+/** 确认选择批次 */
+function handleBatchConfirm() {
+  if (!selectedBatch.value) {
+    return
+  }
+  formData.value.batchId = selectedBatch.value.id
+  formData.value.batchCode = selectedBatch.value.code
+  batchPickerVisible.value = false
+}
+
+/** 删除退货行 */
+async function handleDelete(item: MesWmReturnSalesLineRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除「${item.itemCode || item.itemName || item.id}」吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteReturnSalesLine(item.id)
+  toast.success('删除成功')
+  reload()
+}
+
+/** 打开新增上架明细表单 */
+function openCreateDetailForm(item: MesWmReturnSalesLineRespVO) {
+  currentDetailLine.value = item
+  detailFormData.value = {
+    ...getDefaultDetailFormData(),
+    lineId: item.id,
+    itemId: item.itemId,
+    quantity: item.quantity,
+    batchId: item.batchId,
+    batchCode: item.batchCode,
+  }
+  detailFormVisible.value = true
+}
+
+/** 打开编辑上架明细表单 */
+function openUpdateDetailForm(item: MesWmReturnSalesLineRespVO, detail: MesWmReturnSalesDetailRespVO) {
+  currentDetailLine.value = item
+  detailFormData.value = { ...detail }
+  detailFormVisible.value = true
+}
+
+/** 选择仓库 */
+function handleWarehouseChange() {
+  detailFormData.value.locationId = undefined
+  detailFormData.value.areaId = undefined
+}
+
+/** 选择库区 */
+function handleLocationChange() {
+  detailFormData.value.areaId = undefined
+}
+
+/** 删除上架明细 */
+async function handleDeleteDetail(detail: MesWmReturnSalesDetailRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除上架明细「${detail.warehouseName || ''} / ${detail.locationName || ''} / ${detail.areaName || ''}」吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteReturnSalesDetail(detail.id)
+  toast.success('删除成功')
+  await loadDetailList(detail.lineId)
+  reload()
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.returnId) {
+    return
+  }
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateReturnSalesLine(formData.value as MesWmReturnSalesLineSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createReturnSalesLine(formData.value as MesWmReturnSalesLineSaveReqVO)
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    reload()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交上架明细 */
+async function handleSubmitDetail() {
+  const { valid } = await detailFormRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.returnId || !detailFormData.value.lineId) {
+    return
+  }
+  detailFormLoading.value = true
+  try {
+    if (detailFormData.value.id) {
+      await updateReturnSalesDetail(detailFormData.value as MesWmReturnSalesDetailSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createReturnSalesDetail(detailFormData.value as MesWmReturnSalesDetailSaveReqVO)
+      toast.success('添加成功')
+    }
+    detailFormVisible.value = false
+    await loadDetailList(detailFormData.value.lineId)
+    reload()
+  } finally {
+    detailFormLoading.value = false
+  }
+}
+
+watch(
+  () => props.returnId,
+  () => {
+    formVisible.value = false
+    detailFormVisible.value = false
+    batchPickerVisible.value = false
+    reload()
+  },
+)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:returnsales:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:wm:returnsales:reload', reload)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <!-- 顶部操作 -->
@@ -36,7 +441,7 @@
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
@@ -45,15 +450,15 @@
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.itemSpecification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.itemSpecification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.itemUnit || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.itemUnit }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">退货数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">需要质检：</text>
@@ -61,12 +466,11 @@
           </view>
           <view class="mb-8rpx flex items-center text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">质量状态：</text>
-            <dict-tag v-if="item.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
-            <text v-else>-</text>
+            <dict-tag :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
@@ -98,13 +502,13 @@
                 class="mb-12rpx rounded-8rpx bg-white p-16rpx last:mb-0"
               >
                 <view class="mb-8rpx text-26rpx text-[#333]">
-                  {{ detail.warehouseName || '-' }} / {{ detail.locationName || '-' }} / {{ detail.areaName || '-' }}
+                  {{ detail.warehouseName }} / {{ detail.locationName }} / {{ detail.areaName }}
                 </view>
                 <view class="mb-8rpx text-24rpx text-[#666]">
-                  批次号：{{ detail.batchCode || '-' }}
+                  批次号：{{ detail.batchCode }}
                 </view>
                 <view class="mb-8rpx text-24rpx text-[#666]">
-                  上架数量：{{ detail.quantity ?? '-' }}
+                  上架数量：{{ detail.quantity }}
                 </view>
                 <view v-if="detail.remark" class="text-24rpx text-[#666]">
                   备注：{{ detail.remark }}
@@ -204,7 +608,7 @@
         <wd-form ref="detailFormRef" :model="detailFormData" :schema="detailFormSchema">
           <wd-cell-group border>
             <wd-form-item title="物料" title-width="220rpx" prop="itemId">
-              <text>{{ detailSelectedItemText || '-' }}</text>
+              <text>{{ detailSelectedItemText }}</text>
             </wd-form-item>
             <WarehouseFormPicker v-model="detailFormData.warehouseId" label="入库仓库" prop="warehouseId" @change="handleWarehouseChange" />
             <WarehouseLocationFormPicker v-model="detailFormData.locationId" prop="locationId" :warehouse-id="detailFormData.warehouseId" @change="handleLocationChange" />
@@ -246,7 +650,7 @@
           确定
         </wd-button>
       </view>
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="batchQueryParams.code" placeholder="批次号" clearable />
         <view class="mt-16rpx flex gap-16rpx">
@@ -281,21 +685,21 @@
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ batch.code || '-' }}
+                {{ batch.code }}
               </view>
               <dict-tag v-if="batch.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="batch.qualityStatus" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">物料：</text>{{ batch.itemCode || '-' }} {{ batch.itemName || '' }}
+              <text class="text-[#999]">物料：</text>{{ batch.itemCode }} {{ batch.itemName || '' }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">客户：</text>{{ batch.clientName || '-' }}
+              <text class="text-[#999]">客户：</text>{{ batch.clientName }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">销售订单：</text>{{ batch.salesOrderCode || '-' }}
+              <text class="text-[#999]">销售订单：</text>{{ batch.salesOrderCode }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">入库日期：</text>{{ formatDate(batch.receiptDate) || '-' }}
+              <text class="text-[#999]">入库日期：</text>{{ formatDate(batch.receiptDate) }}
             </view>
           </view>
         </view>
@@ -303,407 +707,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { Batch } from '@/api/mes/wm/batch'
-import type { WmReturnSalesDetail } from '@/api/mes/wm/returnsales/detail'
-import type { WmReturnSalesLine } from '@/api/mes/wm/returnsales/line'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getBatchPage } from '@/api/mes/wm/batch'
-import {
-  createReturnSalesDetail,
-  deleteReturnSalesDetail,
-  getReturnSalesDetailListByLineId,
-  updateReturnSalesDetail,
-} from '@/api/mes/wm/returnsales/detail'
-import {
-  createReturnSalesLine,
-  deleteReturnSalesLine,
-  getReturnSalesLinePage,
-  updateReturnSalesLine,
-} from '@/api/mes/wm/returnsales/line'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import ItemPicker from '../../../md/item/components/item-picker.vue'
-import WarehouseAreaFormPicker from '../../warehouse/area/components/warehouse-area-form-picker.vue'
-import WarehouseFormPicker from '../../warehouse/components/warehouse-form-picker.vue'
-import WarehouseLocationFormPicker from '../../warehouse/location/components/warehouse-location-form-picker.vue'
-
-const props = defineProps<{
-  returnId?: number
-  clientId?: number
-  salesOrderCode?: string
-  readonly?: boolean
-  stockMode?: boolean
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<WmReturnSalesLine[]>([]) // 退货行列表
-const pagingRef = ref<ZPagingRef<WmReturnSalesLine>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmReturnSalesLine>(getDefaultFormData()) // 表单数据
-const detailFormVisible = ref(false) // 上架明细表单显示状态
-const detailFormLoading = ref(false) // 上架明细表单提交状态
-const detailFormRef = ref<FormInstance>() // 上架明细表单引用
-const detailFormData = ref<WmReturnSalesDetail>(getDefaultDetailFormData()) // 上架明细表单数据
-const currentDetailLine = ref<WmReturnSalesLine>() // 当前上架明细所属行
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const batchPickerVisible = ref(false) // 批次选择器显示状态
-const batchList = ref<Batch[]>([]) // 批次列表
-const batchPagingRef = ref<ZPagingRef<Batch>>() // 批次分页组件引用
-const selectedBatch = ref<Batch>() // 当前临时选择批次
-const batchQueryParams = ref<Record<string, any>>({ code: '' }) // 批次查询参数
-const detailListMap = ref<Record<number, WmReturnSalesDetail[]>>({}) // 上架明细列表
-const detailLoadingMap = ref<Record<number, boolean>>({}) // 上架明细加载状态
-const formSchema = createFormSchema({
-  itemId: [{ required: true, message: '物料不能为空' }],
-  quantity: [
-    { required: true, message: '退货数量不能为空' },
-    { validator: value => Number(value) > 0 || '退货数量必须大于 0' },
-  ],
-})
-const detailFormSchema = createFormSchema({
-  itemId: [{ required: true, message: '物料不能为空' }],
-  warehouseId: [{ required: true, message: '入库仓库不能为空' }],
-  locationId: [{ required: true, message: '库区不能为空' }],
-  areaId: [{ required: true, message: '库位不能为空' }],
-  quantity: [
-    { required: true, message: '上架数量不能为空' },
-    { validator: value => Number(value) > 0 || '上架数量必须大于 0' },
-  ],
-})
-const formTitle = computed(() => formData.value.id ? '修改销售退货单行' : '添加销售退货单行') // 表单标题
-const detailFormTitle = computed(() => detailFormData.value.id ? '编辑上架明细' : '添加上架明细') // 上架明细表单标题
-const selectedItemText = computed(() => { // 物料回显文本
-  return formData.value.itemId ? `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim() : ''
-})
-const detailSelectedItemText = computed(() => { // 上架物料回显文本
-  if (currentDetailLine.value) {
-    return `${currentDetailLine.value.itemCode || '-'} ${currentDetailLine.value.itemName || ''}`.trim()
-  }
-  if (detailFormData.value.itemCode || detailFormData.value.itemName) {
-    return `${detailFormData.value.itemCode || '-'} ${detailFormData.value.itemName || ''}`.trim()
-  }
-  return detailFormData.value.itemId ? `物料 #${detailFormData.value.itemId}` : ''
-})
-const selectedBatchText = computed(() => { // 批次回显文本
-  return formData.value.batchCode || selectedBatch.value?.code || ''
-})
-/** 默认表单数据 */
-function getDefaultFormData(): WmReturnSalesLine {
-  return {
-    returnId: props.returnId,
-    rqcCheckFlag: true,
-  }
-}
-
-/** 默认上架明细表单数据 */
-function getDefaultDetailFormData(): WmReturnSalesDetail {
-  return {
-    returnId: props.returnId,
-  }
-}
-
-/** 加载退货行列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.returnId) {
-    detailListMap.value = {}
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getReturnSalesLinePage({
-      pageNo,
-      pageSize,
-      returnId: props.returnId,
-    })
-    if (pageNo === 1) {
-      detailListMap.value = {}
-    }
-    if (props.stockMode) {
-      await Promise.all(data.list.map(item => loadDetailList(item.id)))
-    } else {
-      detailListMap.value = {}
-    }
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 获取单行上架明细 */
-function getDetailList(lineId?: number) {
-  if (!lineId) {
-    return []
-  }
-  return detailListMap.value[lineId] || []
-}
-
-/** 判断单行上架明细是否加载中 */
-function isDetailLoading(lineId?: number) {
-  if (!lineId) {
-    return false
-  }
-  return !!detailLoadingMap.value[lineId]
-}
-
-/** 加载单行上架明细 */
-async function loadDetailList(lineId?: number) {
-  if (!lineId) {
-    return
-  }
-  detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: true }
-  try {
-    const data = await getReturnSalesDetailListByLineId(lineId)
-    detailListMap.value = { ...detailListMap.value, [lineId]: data }
-  } finally {
-    detailLoadingMap.value = { ...detailLoadingMap.value, [lineId]: false }
-  }
-}
-
-/** 打开新增表单 */
-function openCreateForm() {
-  formData.value = getDefaultFormData()
-  selectedBatch.value = undefined
-  formVisible.value = true
-}
-
-/** 打开编辑表单 */
-function openUpdateForm(item: WmReturnSalesLine) {
-  formData.value = {
-    ...item,
-    rqcCheckFlag: item.rqcCheckFlag ?? true,
-  }
-  selectedBatch.value = undefined
-  formVisible.value = true
-}
-
-/** 打开物料选择器 */
-function openItemPicker() {
-  itemPickerRef.value?.open()
-}
-
-/** 确认选择物料 */
-function handleItemConfirm(items: MdItem[]) {
-  const item = items[0]
-  if (!item) {
-    return
-  }
-  formData.value.itemId = item.id
-  formData.value.itemCode = item.code
-  formData.value.itemName = item.name
-  formData.value.itemSpecification = item.specification
-  formData.value.itemUnit = item.unitMeasureName
-  formData.value.batchId = undefined
-  formData.value.batchCode = undefined
-  selectedBatch.value = undefined
-}
-
-/** 打开批次选择器 */
-async function openBatchPicker() {
-  if (!formData.value.itemId) {
-    toast.warning('请先选择产品物料')
-    return
-  }
-  batchPickerVisible.value = true
-  selectedBatch.value = undefined
-  batchQueryParams.value = { code: '' }
-  await nextTick()
-  reloadBatchList()
-}
-
-/** 搜索批次 */
-function handleBatchSearch() {
-  reloadBatchList()
-}
-
-/** 重置批次搜索 */
-function handleBatchReset() {
-  batchQueryParams.value = { code: '' }
-  reloadBatchList()
-}
-
-/** 刷新批次列表 */
-function reloadBatchList() {
-  batchPagingRef.value?.reload()
-}
-
-/** 查询批次列表 */
-async function queryBatchList(pageNo: number, pageSize: number) {
-  if (!formData.value.itemId) {
-    batchPagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getBatchPage({
-      pageNo,
-      pageSize,
-      code: batchQueryParams.value.code || undefined,
-      itemId: formData.value.itemId,
-      clientId: props.clientId,
-      salesOrderCode: props.salesOrderCode || undefined,
-    })
-    batchPagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    batchPagingRef.value?.complete(false)
-  }
-}
-
-/** 确认选择批次 */
-function handleBatchConfirm() {
-  if (!selectedBatch.value) {
-    return
-  }
-  formData.value.batchId = selectedBatch.value.id
-  formData.value.batchCode = selectedBatch.value.code
-  batchPickerVisible.value = false
-}
-
-/** 删除退货行 */
-async function handleDelete(item: WmReturnSalesLine) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除「${item.itemCode || item.itemName || item.id}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteReturnSalesLine(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 打开新增上架明细表单 */
-function openCreateDetailForm(item: WmReturnSalesLine) {
-  currentDetailLine.value = item
-  detailFormData.value = {
-    ...getDefaultDetailFormData(),
-    lineId: item.id,
-    itemId: item.itemId,
-    quantity: item.quantity,
-    batchId: item.batchId,
-    batchCode: item.batchCode,
-  }
-  detailFormVisible.value = true
-}
-
-/** 打开编辑上架明细表单 */
-function openUpdateDetailForm(item: WmReturnSalesLine, detail: WmReturnSalesDetail) {
-  currentDetailLine.value = item
-  detailFormData.value = { ...detail }
-  detailFormVisible.value = true
-}
-
-/** 选择仓库 */
-function handleWarehouseChange() {
-  detailFormData.value.locationId = undefined
-  detailFormData.value.areaId = undefined
-}
-
-/** 选择库区 */
-function handleLocationChange() {
-  detailFormData.value.areaId = undefined
-}
-
-/** 删除上架明细 */
-async function handleDeleteDetail(detail: WmReturnSalesDetail) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除上架明细「${detail.warehouseName || '-'} / ${detail.locationName || '-'} / ${detail.areaName || '-'}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteReturnSalesDetail(detail.id)
-  toast.success('删除成功')
-  await loadDetailList(detail.lineId)
-  reload()
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.returnId) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateReturnSalesLine(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createReturnSalesLine(formData.value)
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    reload()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交上架明细 */
-async function handleSubmitDetail() {
-  const { valid } = await detailFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.returnId || !detailFormData.value.lineId) {
-    return
-  }
-  detailFormLoading.value = true
-  try {
-    if (detailFormData.value.id) {
-      await updateReturnSalesDetail(detailFormData.value)
-      toast.success('修改成功')
-    } else {
-      await createReturnSalesDetail(detailFormData.value)
-      toast.success('添加成功')
-    }
-    detailFormVisible.value = false
-    await loadDetailList(detailFormData.value.lineId)
-    reload()
-  } finally {
-    detailFormLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:returnsales:reload', reload)
-})
-
-/** 监听销售退货编号变化 */
-watch(
-  () => props.returnId,
-  () => {
-    formVisible.value = false
-    detailFormVisible.value = false
-    batchPickerVisible.value = false
-    reload()
-  },
-)
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:wm:returnsales:reload', reload)
-})
-</script>

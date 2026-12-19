@@ -1,11 +1,9 @@
-<template>
-  <RtcCallContainer ref="containerRef" @ended="handleEnded" />
-</template>
-
+<!-- IM 音视频通话页 -->
 <script lang="ts" setup>
 import { onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import RtcCallContainer from './components/rtc-call-container.vue'
+
+import RtcCallContainer from './modules/rtc-call-container.vue'
 
 definePage({
   style: {
@@ -14,7 +12,7 @@ definePage({
   },
 })
 
-const containerRef = ref<InstanceType<typeof RtcCallContainer>>() // 通话容器引用
+const containerRef = ref<InstanceType<typeof RtcCallContainer>>()
 let leaving = false
 const RTC_CALL_ROUTE = 'pages-im/home/conversation/rtc/call/index' // 通话页路由
 const RTC_FALLBACK_URL = '/pages-im/home/conversation/index' // 通话页兜底返回地址
@@ -40,3 +38,7 @@ onUnload(() => {
   void containerRef.value?.teardown()
 })
 </script>
+
+<template>
+  <RtcCallContainer ref="containerRef" @ended="handleEnded" />
+</template>

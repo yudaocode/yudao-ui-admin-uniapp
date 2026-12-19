@@ -1,146 +1,16 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <EmployeeFormPicker
-            v-model="formData.employeeId"
-            label="员工"
-            prop="employeeId"
-            placeholder="请选择员工"
-            :disabled="!!formData.id || !!props.employeeId"
-            @confirm="handleEmployeeConfirm"
-          />
-          <wd-cell title="记录类型">
-            <text>{{ formData.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪' }}</text>
-          </wd-cell>
-          <yd-form-picker
-            v-model="selectedTemplateId"
-            label="调薪模板"
-            label-width="180rpx"
-            :columns="templateColumns"
-            placeholder="请选择调薪模板"
-            @confirm="handleTemplateConfirm"
-          />
-          <template v-if="formData.recordType === HrmSalaryRecordType.CHANGE">
-            <wd-form-item title="生效日期" title-width="180rpx" prop="effectTime" center>
-              <view class="w-full" @click="effectTimeVisible = true">
-                <wd-input
-                  :model-value="formatDate(formData.effectTime) || ''"
-                  readonly
-                  align-right
-                  placeholder="请选择生效日期"
-                />
-              </view>
-            </wd-form-item>
-            <wd-datetime-picker
-              v-if="effectTimeVisible"
-              v-model="formData.effectTime"
-              v-model:visible="effectTimeVisible"
-              type="date"
-              title="生效日期"
-            />
-            <yd-form-picker
-              v-model="formData.changeReason"
-              label="调整原因"
-              label-width="180rpx"
-              prop="changeReason"
-              :dict-type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
-              placeholder="请选择调整原因"
-            />
-            <wd-cell title="调整前正式" :value="formatHrmMoney(beforeTotal)" />
-            <wd-cell title="调整前试用" :value="formatHrmMoney(probationBeforeTotal)" />
-          </template>
-          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="500"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <view
-        v-if="isPendingChange"
-        class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] px-24rpx py-20rpx text-26rpx text-[#d48806]"
-      >
-        该调整将在生效日期前保持待生效，当前薪资档案不会提前变化
-      </view>
-
-      <view class="mx-24rpx mt-24rpx">
-        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          薪资明细
-        </view>
-        <view
-          v-for="row in salaryOptionRows"
-          :key="row.code"
-          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-        >
-          <view class="mb-8rpx text-28rpx text-[#333] font-medium">
-            {{ row.name || '-' }}
-          </view>
-          <view class="mb-16rpx text-24rpx text-[#999]">
-            编码：{{ row.code ?? '-' }}
-          </view>
-          <view class="mb-8rpx text-26rpx text-[#666]">
-            试用期工资
-          </view>
-          <wd-input-number
-            v-model="row.probationOption.value"
-            allow-null
-            :precision="2"
-            :min="0"
-            :max="100000000"
-          />
-          <view class="mb-8rpx mt-16rpx text-26rpx text-[#666]">
-            转正后工资
-          </view>
-          <wd-input-number
-            v-model="row.regularOption.value"
-            allow-null
-            :precision="2"
-            :min="0"
-            :max="100000000"
-          />
-        </view>
-        <view v-if="!salaryOptionRows.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
-          暂无薪资项，请先选择调薪模板
-        </view>
-      </view>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 员工定薪和调薪表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SalaryOption, SalaryOptionValue } from '@/api/hrm/salary/config/option'
-import type { SalaryChangeTemplate } from '@/api/hrm/salary/config/change-template'
-import type { SalaryEmployeeInfoUpdateReq } from '@/api/hrm/salary/employee-info'
+import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+import type { HrmSalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
+
+import { computed, onMounted, ref } from 'vue'
+
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getSalaryChangeRecord } from '@/api/hrm/salary/change-record'
 import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
 import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
@@ -150,16 +20,16 @@ import {
   updateSalaryEmployeeInfo,
 } from '@/api/hrm/salary/employee-info'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+import { navigateBackPlus } from '@/utils'
 import {
+  DICT_TYPE,
   HrmSalaryChangeReason,
   HrmSalaryOptionCategoryCode,
   HrmSalaryRecordType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmMoney } from '@/pages-hrm/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+} from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   employeeId?: number | any
@@ -177,7 +47,7 @@ const toast = useToast()
 const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const salaryOptionList = ref<SalaryOption[]>([]) // 薪资项列表
-const salaryTemplateList = ref<SalaryChangeTemplate[]>([]) // 调薪模板列表
+const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 调薪模板列表
 const selectedTemplateId = ref<number>() // 已选调薪模板
 const minEffectDate = ref<string>() // 最早调薪生效日期
 const beforeTotal = ref(0) // 调整前正式工资
@@ -186,7 +56,7 @@ const effectTimeVisible = ref(false) // 生效日期选择器显隐
 let salaryDraftMap = new Map<number, SalaryOptionValue>() // 正式工资草稿
 let probationDraftMap = new Map<number, SalaryOptionValue>() // 试用期工资草稿
 
-const formData = ref<SalaryEmployeeInfoUpdateReq>(createDefaultFormData()) // 表单数据
+const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>(createDefaultFormData())
 const formSchema = createFormSchema({
   employeeId: [{ required: true, message: '员工不能为空' }],
   changeReason: [{
@@ -199,12 +69,12 @@ const formSchema = createFormSchema({
   }],
 })
 
-const getTitle = computed(() => { // 页面标题
+const title = computed(() => {
   if (props.recordId) {
     return '编辑定薪调薪记录'
   }
   return formData.value.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪'
-})
+}) // 页面标题
 
 const templateColumns = computed(() => // 调薪模板选项
   salaryTemplateList.value.map(item => ({
@@ -213,7 +83,7 @@ const templateColumns = computed(() => // 调薪模板选项
   })),
 )
 
-const salaryOptionRows = computed(() => { // 薪资项表格行
+const salaryOptionRows = computed(() => {
   const regularOptions = formData.value.salaryOptions || []
   const probationOptions = formData.value.probationSalaryOptions || []
   const regularOptionMap = new Map(regularOptions.map(option => [option.code, option]))
@@ -228,16 +98,14 @@ const salaryOptionRows = computed(() => { // 薪资项表格行
     regularOption: regularOptionMap.get(code) || { code, value: 0 },
     probationOption: probationOptionMap.get(code) || { code, value: 0 },
   }))
-})
+}) // 薪资项表格行
 
-const isPendingChange = computed(() => { // 是否为待生效调薪
-  return formData.value.recordType === HrmSalaryRecordType.CHANGE
-    && !!formData.value.effectTime
-    && dayjs(formData.value.effectTime).isAfter(dayjs(), 'day')
-})
+const isPendingChange = computed(() => formData.value.recordType === HrmSalaryRecordType.CHANGE
+  && !!formData.value.effectTime
+  && dayjs(formData.value.effectTime).isAfter(dayjs(), 'day')) // 是否为待生效调薪
 
 /** 创建表单默认值 */
-function createDefaultFormData(): SalaryEmployeeInfoUpdateReq {
+function createDefaultFormData(): HrmSalaryEmployeeInfoUpdateReqVO {
   return {
     employeeId: undefined,
     recordType: HrmSalaryRecordType.FIXED,
@@ -469,7 +337,139 @@ async function init() {
   applySelectedTemplate(false)
 }
 
-onMounted(() => {
-  init()
-})
+/** 初始化 */
+onMounted(init)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <EmployeeFormPicker
+            v-model="formData.employeeId"
+            label="员工"
+            prop="employeeId"
+            placeholder="请选择员工"
+            :disabled="!!formData.id || !!props.employeeId"
+            @confirm="handleEmployeeConfirm"
+          />
+          <wd-cell title="记录类型">
+            <text>{{ formData.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪' }}</text>
+          </wd-cell>
+          <yd-form-picker
+            v-model="selectedTemplateId"
+            label="调薪模板"
+            label-width="180rpx"
+            :columns="templateColumns"
+            placeholder="请选择调薪模板"
+            @confirm="handleTemplateConfirm"
+          />
+          <template v-if="formData.recordType === HrmSalaryRecordType.CHANGE">
+            <wd-form-item title="生效日期" title-width="180rpx" prop="effectTime" center>
+              <view class="w-full" @click="effectTimeVisible = true">
+                <wd-input
+                  :model-value="formatDate(formData.effectTime)"
+                  readonly
+                  align-right
+                  placeholder="请选择生效日期"
+                />
+              </view>
+            </wd-form-item>
+            <wd-datetime-picker
+              v-if="effectTimeVisible"
+              v-model="formData.effectTime"
+              v-model:visible="effectTimeVisible"
+              type="date"
+              title="生效日期"
+            />
+            <yd-form-picker
+              v-model="formData.changeReason"
+              label="调整原因"
+              label-width="180rpx"
+              prop="changeReason"
+              :dict-type="DICT_TYPE.HRM_SALARY_CHANGE_REASON"
+              placeholder="请选择调整原因"
+            />
+            <wd-cell title="调整前正式" :value="formatYuan(beforeTotal)" />
+            <wd-cell title="调整前试用" :value="formatYuan(probationBeforeTotal)" />
+          </template>
+          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="500"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <view
+        v-if="isPendingChange"
+        class="mx-24rpx mt-24rpx rounded-12rpx bg-[#fff7e6] px-24rpx py-20rpx text-26rpx text-[#d48806]"
+      >
+        该调整将在生效日期前保持待生效，当前薪资档案不会提前变化
+      </view>
+
+      <view class="mx-24rpx mt-24rpx">
+        <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+          薪资明细
+        </view>
+        <view
+          v-for="row in salaryOptionRows"
+          :key="row.code"
+          class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+        >
+          <view class="mb-8rpx text-28rpx text-[#333] font-medium">
+            {{ row.name }}
+          </view>
+          <view class="mb-16rpx text-24rpx text-[#999]">
+            编码：{{ row.code }}
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            试用期工资
+          </view>
+          <wd-input-number
+            v-model="row.probationOption.value"
+            allow-null
+            :precision="2"
+            :min="0"
+            :max="100000000"
+          />
+          <view class="mb-8rpx mt-16rpx text-26rpx text-[#666]">
+            转正后工资
+          </view>
+          <wd-input-number
+            v-model="row.regularOption.value"
+            allow-null
+            :precision="2"
+            :min="0"
+            :max="100000000"
+          />
+        </view>
+        <view v-if="!salaryOptionRows.length" class="rounded-12rpx bg-white p-48rpx text-center text-28rpx text-[#999]">
+          暂无薪资项，请先选择调薪模板
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

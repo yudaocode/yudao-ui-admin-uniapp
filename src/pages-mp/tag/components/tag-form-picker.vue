@@ -1,35 +1,12 @@
 <!-- 公众号粉丝标签选择：自拉标签列表 + 多选回填 -->
-<template>
-  <view>
-    <wd-form-item
-      :title="label"
-      :title-width="titleWidth"
-      is-link
-      :value="selectedLabel"
-      :placeholder="placeholder"
-      @click="handleOpen"
-    />
-    <wd-select-picker
-      ref="pickerRef"
-      :model-value="modelValue || []"
-      :title="placeholder"
-      :columns="tagList"
-      value-key="tagId"
-      label-key="name"
-      type="checkbox"
-      filterable
-      @update:model-value="handleChange"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { Tag } from '@/api/mp/tag'
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleTagList } from '@/api/mp/tag'
+import { isIdType, parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   modelValue?: number[] // 选中的标签编号
@@ -42,12 +19,11 @@ const props = withDefaults(defineProps<{
   placeholder: '请选择标签',
 })
 
-const emit = defineEmits<{ (e: 'update:modelValue', value: number[]): void }>()
+const emit = defineEmits<{ 'update:modelValue': [value: number[]] }>()
 
-const pickerRef = ref<SelectPickerInstance>() // 标签选择器
-const tagList = ref<Tag[]>([]) // 标签列表
+const pickerRef = ref<SelectPickerInstance>()
+const tagList = ref<MpTagSimpleRespVO[]>([])
 
-/** 选中标签名拼接展示 */
 const selectedLabel = computed(() =>
   (props.modelValue || [])
     .map(id => tagList.value.find(tag => tag.tagId === id)?.name)
@@ -74,3 +50,27 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view>
+    <wd-form-item
+      :title="label"
+      :title-width="titleWidth"
+      is-link
+      :value="selectedLabel"
+      :placeholder="placeholder"
+      @click="handleOpen"
+    />
+    <wd-select-picker
+      ref="pickerRef"
+      :model-value="modelValue || []"
+      :title="placeholder"
+      :columns="tagList"
+      value-key="tagId"
+      label-key="name"
+      type="checkbox"
+      filterable
+      @update:model-value="handleChange"
+    />
+  </view>
+</template>

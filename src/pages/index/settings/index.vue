@@ -1,6 +1,123 @@
+<!-- 工作台常用服务编辑页 -->
+<script lang="ts" setup>
+import type { MenuGroup, MenuItem, MenuLayout } from '../index'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { useUserStore } from '@/store/user'
+import { navigateBackPlus } from '@/utils'
+
+import { getMenuGroups, getMenuItemByKey, menuLayout, setMenuLayout } from '../index'
+
+defineOptions({
+  name: 'FavoriteSettings',
+})
+
+definePage({
+  style: {
+    navigationStyle: 'custom',
+  },
+})
+
+const userStore = useUserStore()
+const toast = useToast()
+
+const layoutOptions: { value: MenuLayout, label: string }[] = [
+  { value: 'section', label: '小标题' },
+  { value: 'accordion', label: '折叠' },
+  { value: 'sidebar', label: '纵向分类' },
+  { value: 'tabs', label: '横向分类' },
+] // 工作台布局选项
+
+const searchKeyword = ref('') // 搜索关键词
+const menuGroups = ref<MenuGroup[]>([]) // 菜单分组列表
+const favoriteMenus = computed<MenuItem[]>(() => {
+  const keys = userStore.favoriteMenus
+  if (!keys || keys.length === 0) {
+    return []
+  }
+  return keys.map(key => getMenuItemByKey(key)).filter(Boolean) as MenuItem[]
+}) // 常用服务菜单
+
+const filteredMenuGroups = computed(() => {
+  if (!searchKeyword.value) {
+    return menuGroups.value
+  }
+  const keyword = searchKeyword.value.toLowerCase()
+  return menuGroups.value
+    .map(group => ({
+      ...group,
+      menus: group.menus.filter(menu => menu.name.toLowerCase().includes(keyword)),
+    }))
+    .filter(group => group.menus.length > 0)
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 初始化 */
+function initData() {
+  menuGroups.value = getMenuGroups()
+}
+
+/** 处理添加常用服务 */
+function handleAddFavorite(menu: MenuItem) {
+  const keys = [...userStore.favoriteMenus]
+  if (!keys.includes(menu.key)) {
+    keys.push(menu.key)
+    userStore.setFavoriteMenus(keys)
+  }
+  toast.success('已添加')
+}
+
+/** 处理移除常用服务 */
+function handleRemoveFavorite(menu: MenuItem) {
+  const keys = [...userStore.favoriteMenus]
+  const index = keys.indexOf(menu.key)
+  if (index > -1) {
+    keys.splice(index, 1)
+    userStore.setFavoriteMenus(keys)
+  }
+  toast.success('已移除')
+}
+
+/** 上下移动常用菜单 */
+function moveFavorite(menu: MenuItem, dir: number) {
+  const keys = [...userStore.favoriteMenus]
+  const i = keys.indexOf(menu.key)
+  const j = i + dir
+  if (i < 0 || j < 0 || j >= keys.length) {
+    return
+  }
+  const tmp = keys[i]
+  keys[i] = keys[j]
+  keys[j] = tmp
+  userStore.setFavoriteMenus(keys)
+}
+
+/** 检查菜单是否已添加到常用服务 */
+function isInFavorites(menu: MenuItem): boolean {
+  return favoriteMenus.value.some(m => m.key === menu.key)
+}
+
+/** 滚动到菜单分组区域 */
+function scrollToGroups() {
+  uni.pageScrollTo({
+    selector: '#menuGroups',
+    duration: 300,
+  })
+}
+
+/** 初始化 */
+onLoad(() => {
+  initData()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="编辑工作台"
       left-arrow placeholder safe-area-inset-top fixed
@@ -93,125 +210,10 @@
       </view>
     </view>
 
-    <!-- 底部安全区域 -->
+    <!-- 底部留白 -->
     <view class="h-40rpx" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MenuGroup, MenuItem, MenuLayout } from '../index'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { useUserStore } from '@/store/user'
-import { navigateBackPlus } from '@/utils'
-import { getMenuGroups, getMenuItemByKey, menuLayout, setMenuLayout } from '../index'
-
-defineOptions({
-  name: 'FavoriteSettings',
-})
-
-definePage({
-  style: {
-    navigationStyle: 'custom',
-  },
-})
-
-const userStore = useUserStore()
-const toast = useToast()
-
-const layoutOptions: { value: MenuLayout, label: string }[] = [ // 工作台布局选项
-  { value: 'section', label: '小标题' },
-  { value: 'accordion', label: '折叠' },
-  { value: 'sidebar', label: '纵向分类' },
-  { value: 'tabs', label: '横向分类' },
-]
-
-const searchKeyword = ref('') // 搜索关键词
-const menuGroups = ref<MenuGroup[]>([]) // 菜单分组列表
-/** 常用服务菜单（从 store 中计算得出） */
-const favoriteMenus = computed<MenuItem[]>(() => {
-  const keys = userStore.favoriteMenus
-  if (!keys || keys.length === 0) {
-    return []
-  }
-  return keys.map(key => getMenuItemByKey(key)).filter(Boolean) as MenuItem[]
-})
-
-/** 过滤后的菜单分组 */
-const filteredMenuGroups = computed(() => {
-  if (!searchKeyword.value) {
-    return menuGroups.value
-  }
-  const keyword = searchKeyword.value.toLowerCase()
-  return menuGroups.value
-    .map(group => ({
-      ...group,
-      menus: group.menus.filter(menu => menu.name.toLowerCase().includes(keyword)),
-    }))
-    .filter(group => group.menus.length > 0)
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 初始化 */
-function initData() {
-  menuGroups.value = getMenuGroups()
-}
-
-/** 处理添加常用服务 */
-function handleAddFavorite(menu: MenuItem) {
-  const keys = [...userStore.favoriteMenus]
-  if (!keys.includes(menu.key)) {
-    keys.push(menu.key)
-    userStore.setFavoriteMenus(keys)
-  }
-  toast.success('已添加')
-}
-
-/** 处理移除常用服务 */
-function handleRemoveFavorite(menu: MenuItem) {
-  const keys = [...userStore.favoriteMenus]
-  const index = keys.indexOf(menu.key)
-  if (index > -1) {
-    keys.splice(index, 1)
-    userStore.setFavoriteMenus(keys)
-  }
-  toast.success('已移除')
-}
-
-/** 上下移动常用菜单 */
-function moveFavorite(menu: MenuItem, dir: number) {
-  const keys = [...userStore.favoriteMenus]
-  const i = keys.indexOf(menu.key)
-  const j = i + dir
-  if (i < 0 || j < 0 || j >= keys.length) {
-    return
-  }
-  const tmp = keys[i]
-  keys[i] = keys[j]
-  keys[j] = tmp
-  userStore.setFavoriteMenus(keys)
-}
-
-/** 检查菜单是否已添加到常用服务 */
-function isInFavorites(menu: MenuItem): boolean {
-  return favoriteMenus.value.some(m => m.key === menu.key)
-}
-
-/** 滚动到菜单分组区域 */
-function scrollToGroups() {
-  uni.pageScrollTo({
-    selector: '#menuGroups',
-    duration: 300,
-  })
-}
-
-onLoad(() => {
-  initData()
-})
-</script>
 
 <style lang="scss" scoped>
 .section-header {

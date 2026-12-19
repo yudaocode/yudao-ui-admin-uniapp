@@ -1,22 +1,8 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onMounted, ref } from 'vue'
+
 import { getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'
 
 const props = withDefaults(defineProps<{
@@ -30,11 +16,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: RecruitChannel | undefined]
+  'change': [item: HrmRecruitChannelRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<RecruitChannel[]>([]) // 渠道选项
+const options = ref<HrmRecruitChannelRespVO[]>([]) // 渠道选项
 
 /** 加载招聘渠道选项 */
 async function loadOptions() {
@@ -52,10 +38,24 @@ function format(value?: number | null) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

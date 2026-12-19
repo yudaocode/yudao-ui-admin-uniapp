@@ -1,3 +1,69 @@
+<script lang="ts" setup>
+import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
+
+import { onMounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  deleteEmployeeContact,
+  getEmployeeContactList,
+} from '@/api/hrm/employee/contact'
+import { useAccess } from '@/hooks/useAccess'
+
+import ContactForm from './contact-form.vue'
+
+const props = defineProps<{
+  employeeId: number
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
+const formRef = ref<InstanceType<typeof ContactForm>>()
+
+/** 加载联系人 */
+async function getList() {
+  if (!props.employeeId) {
+    list.value = []
+    return
+  }
+  list.value = await getEmployeeContactList(props.employeeId)
+}
+
+/** 打开表单 */
+function openForm(row?: HrmEmployeeContactRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+/** 删除联系人 */
+async function handleDelete(item: HrmEmployeeContactRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除联系人“${item.name || ''}”吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteEmployeeContact(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList, openAdd: () => openForm() })
+</script>
+
 <template>
   <view class="p-24rpx pb-32rpx">
     <view class="mb-16rpx flex items-center justify-between">
@@ -21,22 +87,22 @@
       class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
     >
       <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-        {{ item.name || '-' }}
+        {{ item.name }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        关系：{{ item.relation || '-' }}
+        关系：{{ item.relation }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        电话：{{ item.phone || '-' }}
+        电话：{{ item.phone }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        工作单位：{{ item.workUnit || '-' }}
+        工作单位：{{ item.workUnit }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        职务：{{ item.postName || '-' }}
+        职务：{{ item.postName }}
       </view>
       <view class="mb-16rpx text-26rpx text-[#666]">
-        地址：{{ item.address || '-' }}
+        地址：{{ item.address }}
       </view>
       <view
         v-if="hasAccessByCodes(['hrm:employee:update']) || hasAccessByCodes(['hrm:employee:delete'])"
@@ -61,66 +127,3 @@
     <ContactForm ref="formRef" @success="getList" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { EmployeeContact } from '@/api/hrm/employee/contact'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import {
-  deleteEmployeeContact,
-  getEmployeeContactList,
-} from '@/api/hrm/employee/contact'
-import { useAccess } from '@/hooks/useAccess'
-import ContactForm from './contact-form.vue'
-
-const props = defineProps<{
-  employeeId: number
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<EmployeeContact[]>([]) // 联系人列表
-const formRef = ref<InstanceType<typeof ContactForm>>() // 表单
-
-/** 加载联系人 */
-async function getList() {
-  if (!props.employeeId) {
-    list.value = []
-    return
-  }
-  list.value = await getEmployeeContactList(props.employeeId)
-}
-
-/** 打开表单 */
-function openForm(row?: EmployeeContact) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-/** 删除联系人 */
-async function handleDelete(item: EmployeeContact) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除联系人“${item.name || ''}”吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteEmployeeContact(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-watch(() => props.employeeId, () => getList())
-
-onMounted(() => {
-  getList()
-})
-
-defineExpose({ getList, openAdd: () => openForm() })
-</script>

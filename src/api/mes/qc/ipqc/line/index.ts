@@ -1,8 +1,13 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 过程检验单行 */
-export interface QcIpqcLine {
+/** MES 过程检验单行分页 Request VO */
+export interface MesQcIpqcLinePageReqVO extends PageParam {
+  ipqcId: number // 过程检验单 ID
+}
+
+/** MES 过程检验单行 Response VO */
+export interface MesQcIpqcLineRespVO {
   id: number // 编号
   ipqcId: number // 过程检验单 ID
   indicatorId: number // 检测指标 ID
@@ -20,15 +25,15 @@ export interface QcIpqcLine {
   majorQuantity?: number // 严重缺陷数量
   minorQuantity?: number // 轻微缺陷数量
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询过程检验单行分页 */
-export function getIpqcLinePage(params: PageParam) {
-  return http.get<PageResult<QcIpqcLine>>('/mes/qc/ipqc/line/page', params)
+export function getIpqcLinePage(params: MesQcIpqcLinePageReqVO) {
+  return http.get<PageResult<MesQcIpqcLineRespVO>>('/mes/qc/ipqc/line/page', params)
 }
 
-/** 查询过程检验单行详情 */
+/** 查询过程检验单行 */
 export function getIpqcLine(id: number) {
-  return http.get<QcIpqcLine>(`/mes/qc/ipqc/line/get?id=${id}`)
+  return http.get<MesQcIpqcLineRespVO>(`/mes/qc/ipqc/line/get?id=${id}`)
 }

@@ -1,100 +1,20 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="方案编码" title-width="200rpx" prop="code">
-            <wd-input
-              v-model="formData.code"
-              clearable
-              placeholder="请输入或点击生成"
-            >
-              <template #suffix>
-                <wd-button size="small" type="primary" variant="plain" :loading="codeLoading" @click="handleGenerateCode">
-                  生成
-                </wd-button>
-              </template>
-            </wd-input>
-          </wd-form-item>
-          <wd-form-item title="方案名称" title-width="200rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入方案名称"
-            />
-          </wd-form-item>
-          <yd-form-picker v-model="formData.type" label="方案类型" label-width="200rpx" prop="type" :dict-type="DICT_TYPE.MES_DV_SUBJECT_TYPE" placeholder="请选择方案类型" />
-          <wd-datetime-picker
-            v-model="formData.startDate"
-            type="date"
-            label="开始日期"
-            label-width="200rpx"
-            prop="startDate"
-          />
-          <wd-datetime-picker
-            v-model="formData.endDate"
-            type="date"
-            label="结束日期"
-            label-width="200rpx"
-            prop="endDate"
-          />
-          <yd-form-picker v-model="formData.cycleType" label="周期类型" label-width="200rpx" prop="cycleType" :dict-type="DICT_TYPE.MES_DV_CYCLE_TYPE" placeholder="请选择周期类型" />
-          <wd-form-item title="周期数量" title-width="200rpx" prop="cycleCount" center>
-            <wd-input-number v-model="formData.cycleCount" :min="1" :precision="0" />
-          </wd-form-item>
-          <wd-form-item title="状态" title-width="200rpx" prop="status">
-            <dict-tag :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="formData.status" />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="200rpx" prop="remark">
-            <wd-textarea
-              v-model="formData.remark"
-              placeholder="请输入备注"
-              :maxlength="200"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view v-if="props.id" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-18rpx text-26rpx text-[#0958d9]">
-        草稿方案可维护关联设备和保养项目；保存关联会立即写入，请谨慎操作。
-      </view>
-      <MachineryList v-if="props.id" :plan-id="parseId(props.id) as number" />
-      <SubjectList v-if="props.id" :plan-id="parseId(props.id) as number" :type="formData.type" />
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 点检方案新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvCheckPlan } from '@/api/mes/dv/checkplan'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { MesDvCheckPlanSaveReqVO } from '@/api/mes/dv/check-plan'
+
 import { computed, onMounted, ref } from 'vue'
-import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/checkplan'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createCheckPlan, getCheckPlan, updateCheckPlan } from '@/api/mes/dv/check-plan'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesDvCheckPlanStatusEnum } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
 import MachineryList from '../components/machinery-list.vue'
 import SubjectList from '../components/subject-list.vue'
 
@@ -110,10 +30,10 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑点检方案' : '新增点检方案')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<DvCheckPlan>(getDefaultFormData()) // 表单数据
+const title = computed(() => `${props.id ? '编辑' : '新增'}点检方案`)
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<MesDvCheckPlanSaveReqVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '方案编码不能为空' }],
   name: [{ required: true, message: '方案名称不能为空' }],
@@ -121,16 +41,17 @@ const formSchema = createFormSchema({
   cycleType: [{ required: true, message: '周期类型不能为空' }],
   cycleCount: [{ required: true, message: '周期数量不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
 
 /** 默认表单数据 */
-function getDefaultFormData(): DvCheckPlan {
+function getDefaultFormData(): Partial<MesDvCheckPlanSaveReqVO> {
   return {
     code: '',
     name: '',
     type: undefined,
-    startDate: '',
-    endDate: '',
+    startDate: undefined,
+    endDate: undefined,
     cycleType: undefined,
     cycleCount: 1,
     status: MesDvCheckPlanStatusEnum.PREPARE,
@@ -143,12 +64,21 @@ function handleBack() {
   navigateBackPlus('/pages-mes/dv/checkplan/index')
 }
 
-/** 加载详情 */
+/** 加载点检方案详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getCheckPlan(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getCheckPlan(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 初始化页面数据 */
@@ -179,6 +109,7 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -186,13 +117,15 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
-      await updateCheckPlan(formData.value)
+      await updateCheckPlan(formData.value as MesDvCheckPlanSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createCheckPlan(formData.value)
+      await createCheckPlan(formData.value as MesDvCheckPlanSaveReqVO)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('mes:dv:checkplan:reload')
     delay(handleBack)
   } finally {
@@ -201,7 +134,110 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  initPage()
-})
+onMounted(initPage)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="方案编码" title-width="200rpx" prop="code">
+            <wd-input
+              v-model="formData.code"
+              clearable
+              placeholder="请输入或点击生成"
+            >
+              <template #suffix>
+                <wd-button size="small" type="primary" variant="plain" :loading="codeLoading" @click="handleGenerateCode">
+                  生成
+                </wd-button>
+              </template>
+            </wd-input>
+          </wd-form-item>
+          <wd-form-item title="方案名称" title-width="200rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入方案名称"
+            />
+          </wd-form-item>
+          <yd-form-picker v-model="formData.type" label="方案类型" label-width="200rpx" prop="type" :dict-type="DICT_TYPE.MES_DV_SUBJECT_TYPE" placeholder="请选择方案类型" />
+          <wd-form-item title="开始日期" title-width="200rpx" prop="startDate" is-link @click="pickerVisible.startDate = true">
+            <view class="flex items-center justify-end gap-12rpx">
+              <text class="text-28rpx" :class="formData.startDate == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startDate == null ? '请选择开始日期' : formatDate(formData.startDate) }}
+              </text>
+              <text v-if="formData.startDate != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.startDate = undefined">
+                清除
+              </text>
+            </view>
+          </wd-form-item>
+          <wd-datetime-picker
+            v-model:visible="pickerVisible.startDate"
+            :model-value="formData.startDate ?? ''"
+            title="请选择开始日期"
+            type="date"
+            @update:model-value="formData.startDate = $event === '' ? undefined : $event"
+          />
+          <wd-form-item title="结束日期" title-width="200rpx" prop="endDate" is-link @click="pickerVisible.endDate = true">
+            <view class="flex items-center justify-end gap-12rpx">
+              <text class="text-28rpx" :class="formData.endDate == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endDate == null ? '请选择结束日期' : formatDate(formData.endDate) }}
+              </text>
+              <text v-if="formData.endDate != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.endDate = undefined">
+                清除
+              </text>
+            </view>
+          </wd-form-item>
+          <wd-datetime-picker
+            v-model:visible="pickerVisible.endDate"
+            :model-value="formData.endDate ?? ''"
+            title="请选择结束日期"
+            type="date"
+            @update:model-value="formData.endDate = $event === '' ? undefined : $event"
+          />
+          <yd-form-picker v-model="formData.cycleType" label="周期类型" label-width="200rpx" prop="cycleType" :dict-type="DICT_TYPE.MES_DV_CYCLE_TYPE" placeholder="请选择周期类型" />
+          <wd-form-item title="周期数量" title-width="200rpx" prop="cycleCount" center>
+            <wd-input-number v-model="formData.cycleCount" :min="1" :precision="0" />
+          </wd-form-item>
+          <wd-form-item title="状态" title-width="200rpx" prop="status">
+            <dict-tag :type="DICT_TYPE.MES_DV_CHECK_PLAN_STATUS" :value="formData.status" />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="200rpx" prop="remark">
+            <wd-textarea
+              v-model="formData.remark"
+              placeholder="请输入备注"
+              :maxlength="200"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view v-if="props.id" class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-18rpx text-26rpx text-[#0958d9]">
+        草稿方案可维护关联设备和保养项目；保存关联会立即写入，请谨慎操作。
+      </view>
+      <MachineryList v-if="props.id" :plan-id="parseId(props.id) as number" />
+      <SubjectList v-if="props.id" :plan-id="parseId(props.id) as number" :type="formData.type" />
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

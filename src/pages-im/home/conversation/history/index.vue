@@ -1,28 +1,14 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="查找聊天内容" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-    <!-- 历史消息 -->
-    <MessageHistory
-      :key="`${conversationType}:${targetId}`"
-      :type="conversationType"
-      :target-id="targetId"
-      :title="title"
-      :active="active"
-      @locate="locateMessage"
-    />
-  </view>
-</template>
-
+<!-- IM 查找聊天内容页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
-import { ImConversationType } from '@/pages-im/utils/constants'
-import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
+
+import { buildConversationMessageUrl } from '@/pages-im/utils'
+import { ImConversationType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
-import MessageHistory from '../message/components/message-history.vue'
+import { parseId } from '@/utils/id'
+
+import MessageHistory from './modules/message-history.vue'
 
 const props = defineProps<{
   targetId?: number | string
@@ -38,7 +24,7 @@ definePage({
 })
 
 const active = ref(true) // 页面是否显示
-const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE)) // 会话类型
+const conversationType = computed(() => Number(props.type || ImConversationType.PRIVATE))
 const targetId = computed(() => parseId(props.targetId) as number) // 会话目标编号
 
 /** 返回上一页 */
@@ -57,11 +43,29 @@ function locateMessage(messageId: number) {
   })
 }
 
+/** 初始化 */
 onShow(() => {
   active.value = true
 })
 
+/** 页面隐藏 */
 onHide(() => {
   active.value = false
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="查找聊天内容" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 历史消息 -->
+    <MessageHistory
+      :key="`${conversationType}:${targetId}`"
+      :type="conversationType"
+      :target-id="targetId"
+      :title="title"
+      :active="active"
+      @locate="locateMessage"
+    />
+  </view>
+</template>

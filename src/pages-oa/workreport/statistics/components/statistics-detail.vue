@@ -1,3 +1,67 @@
+<script lang="ts" setup>
+import type { OaWorkReportRespVO, WorkReportUserStatistics } from '@/api/oa/workreport'
+
+import { computed, ref } from 'vue'
+
+import dayjs from 'dayjs'
+
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+
+interface StatisticsParams {
+  type: number // 汇报类型
+  startTime: string // 统计开始时间
+  endTime: string // 统计结束时间
+}
+
+const visible = ref(false) // 弹窗显示状态
+const tabIndex = ref(0) // 当前明细页签下标
+const user = ref<WorkReportUserStatistics>() // 当前查看的成员
+const params = ref<StatisticsParams>() // 当前统计条件
+
+const missingRows = computed(() => // 未填明细，逾期从统计范围内的周期起始日期计算
+  (user.value?.missingPeriodKeys || []).map((periodKey) => {
+    const periodStartTime = getPeriodStart(periodKey)
+    const startTime = params.value && periodStartTime.isBefore(dayjs(params.value.startTime), 'day')
+      ? dayjs(params.value.startTime)
+      : periodStartTime
+    return {
+      periodKey,
+      startDate: startTime.format('YYYY-MM-DD'),
+      weekDay: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][startTime.day()],
+      overdueDays: Math.max(0, dayjs().startOf('day').diff(startTime.startOf('day'), 'day')),
+    }
+  }))
+
+/** 获得周期起始日期：周报按周次推算，月报取月初，日报取当天 */
+function getPeriodStart(periodKey: string) {
+  if (params.value?.type === OA_WORK_REPORT_TYPE.WEEKLY) {
+    const [year, weekNumber] = periodKey.split('-').map(Number)
+    const yearStartTime = dayjs(`${year}-01-01`)
+    return yearStartTime.subtract((yearStartTime.day() + 6) % 7, 'day').add((weekNumber || 1) - 1, 'week')
+  }
+  return dayjs(params.value?.type === OA_WORK_REPORT_TYPE.MONTHLY ? `${periodKey}-01` : periodKey)
+}
+
+/** 打开弹窗 */
+function open(data: WorkReportUserStatistics, tab: number, statisticsParams: StatisticsParams) {
+  user.value = data
+  tabIndex.value = tab
+  params.value = { ...statisticsParams }
+  visible.value = true
+}
+
+/** 查看汇报详情 */
+function handleReportDetail(report: OaWorkReportRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/workreport/detail/index?id=${report.id}`,
+  })
+}
+
+/** 供父组件打开详情弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 汇报明细弹窗 -->
   <wd-popup
@@ -16,7 +80,7 @@
 
       <!-- 统计条件 -->
       <view class="px-24rpx pb-16rpx text-24rpx text-[#999]">
-        {{ user?.deptName || '-' }} · 统计周期 {{ formatDate(params?.startTime) }} ~ {{ formatDate(params?.endTime) }}
+        {{ user?.deptName }} · 统计周期 {{ formatDate(params?.startTime) }} 至 {{ formatDate(params?.endTime) }}
       </view>
 
       <!-- 明细页签 -->
@@ -76,62 +140,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { WorkReport, WorkReportUserStatistics } from '@/api/oa/workreport'
-import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { OA_WORK_REPORT_TYPE } from '../../../utils/constants'
-
-interface StatisticsParams {
-  type: number // 汇报类型
-  startTime: string // 统计开始时间
-  endTime: string // 统计结束时间
-}
-
-const visible = ref(false) // 弹窗显示状态
-const tabIndex = ref(0) // 当前明细页签下标
-const user = ref<WorkReportUserStatistics>() // 当前查看的成员
-const params = ref<StatisticsParams>() // 当前统计条件
-
-const missingRows = computed(() => // 未填明细，逾期从统计范围内的周期起始日期计算
-  (user.value?.missingPeriodKeys || []).map((periodKey) => {
-    const periodStartTime = getPeriodStart(periodKey)
-    const startTime = params.value && periodStartTime.isBefore(dayjs(params.value.startTime), 'day')
-      ? dayjs(params.value.startTime)
-      : periodStartTime
-    return {
-      periodKey,
-      startDate: startTime.format('YYYY-MM-DD'),
-      weekDay: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][startTime.day()],
-      overdueDays: Math.max(0, dayjs().startOf('day').diff(startTime.startOf('day'), 'day')),
-    }
-  }))
-
-/** 获得周期起始日期：周报按周次推算，月报取月初，日报取当天 */
-function getPeriodStart(periodKey: string) {
-  if (params.value?.type === OA_WORK_REPORT_TYPE.WEEKLY) {
-    const [year, weekNumber] = periodKey.split('-').map(Number)
-    const yearStartTime = dayjs(`${year}-01-01`)
-    return yearStartTime.subtract((yearStartTime.day() + 6) % 7, 'day').add((weekNumber || 1) - 1, 'week')
-  }
-  return dayjs(params.value?.type === OA_WORK_REPORT_TYPE.MONTHLY ? `${periodKey}-01` : periodKey)
-}
-
-/** 打开弹窗 */
-function open(data: WorkReportUserStatistics, tab: number, statisticsParams: StatisticsParams) {
-  user.value = data
-  tabIndex.value = tab
-  params.value = { ...statisticsParams }
-  visible.value = true
-}
-defineExpose({ open })
-/** 查看汇报详情 */
-function handleReportDetail(report: WorkReport) {
-  uni.navigateTo({
-    url: `/pages-oa/workreport/detail/index?id=${report.id}`,
-  })
-}
-</script>

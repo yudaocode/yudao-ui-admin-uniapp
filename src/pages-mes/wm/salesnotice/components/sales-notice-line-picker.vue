@@ -1,3 +1,77 @@
+<script lang="ts" setup>
+import type { MesWmSalesNoticeLineRespVO } from '@/api/mes/wm/sales-notice/line'
+
+import { ref } from 'vue'
+
+import { getSalesNoticeLinePage } from '@/api/mes/wm/sales-notice/line'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = defineProps<{
+  noticeId?: number
+}>()
+
+const emit = defineEmits<{
+  confirm: [line: MesWmSalesNoticeLineRespVO]
+}>()
+
+const visible = ref(false)
+const lineList = ref<MesWmSalesNoticeLineRespVO[]>([])
+const selectedLine = ref<MesWmSalesNoticeLineRespVO>()
+const pagingRef = ref<ZPagingRef<MesWmSalesNoticeLineRespVO>>()
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.noticeId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getSalesNoticeLinePage({
+      pageNo,
+      pageSize,
+      noticeId: props.noticeId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  selectedLine.value = undefined
+  reload()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  selectedLine.value = undefined
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selectedLine.value) {
+    return
+  }
+  emit('confirm', selectedLine.value)
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -47,25 +121,25 @@
                   {{ item.itemCode || `物料 #${item.itemId}` }}
                 </view>
                 <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                  {{ item.itemName || '-' }}
+                  {{ item.itemName }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(item.oqcCheckFlag))" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">规格：</text>{{ item.specification || '-' }}
+              <text class="text-[#999]">规格：</text>{{ item.specification }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName || '-' }}
+              <text class="text-[#999]">单位：</text>{{ item.unitMeasureName }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">发货数量：</text>{{ item.quantity ?? '-' }}
+              <text class="text-[#999]">发货数量：</text>{{ item.quantity }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">批次号：</text>{{ item.batchCode || '-' }}
+              <text class="text-[#999]">批次号：</text>{{ item.batchCode }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">备注：</text>{{ item.remark || '-' }}
+              <text class="text-[#999]">备注：</text>{{ item.remark }}
             </view>
           </view>
         </view>
@@ -73,74 +147,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { WmSalesNoticeLine } from '@/api/mes/wm/salesnotice/line'
-import { ref } from 'vue'
-import { getSalesNoticeLinePage } from '@/api/mes/wm/salesnotice/line'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = defineProps<{
-  noticeId?: number
-}>()
-
-const emit = defineEmits<{
-  confirm: [line: WmSalesNoticeLine]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const lineList = ref<WmSalesNoticeLine[]>([]) // 发货通知单行列表
-const selectedLine = ref<WmSalesNoticeLine>() // 当前选中行
-const pagingRef = ref<ZPagingRef<WmSalesNoticeLine>>() // 分页组件引用
-
-/** 查询发货通知单行 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.noticeId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getSalesNoticeLinePage({
-      pageNo,
-      pageSize,
-      noticeId: props.noticeId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  selectedLine.value = undefined
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  selectedLine.value = undefined
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selectedLine.value) {
-    return
-  }
-  emit('confirm', selectedLine.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

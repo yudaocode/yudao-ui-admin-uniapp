@@ -1,21 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    :before-open="ensureOptions"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { ErpProductRespVO } from '@/api/erp/product/product'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Product } from '@/api/erp/product/product'
+
 import { onMounted, ref } from 'vue'
+
 import { getProductSimpleList } from '@/api/erp/product/product'
 
 const props = withDefaults(defineProps<{
@@ -29,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Product | undefined]
+  'change': [item: ErpProductRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<Product[]>([]) // 产品选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<ErpProductRespVO[]>([])
 let loadingPromise: Promise<void> | undefined // 加载中的产品请求
 
 /** 加载产品选项 */
@@ -73,10 +61,23 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    :before-open="ensureOptions"
+    @update:model-value="handleUpdate"
+  />
+</template>

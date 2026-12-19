@@ -1,13 +1,224 @@
+<!-- 盘点任务新增和编辑表单 -->
+<script lang="ts" setup>
+import type { UserSimpleRespVO } from '@/api/system/user'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesWmStockTakingTaskRespVO, MesWmStockTakingTaskSaveReqVO } from '@/api/mes/wm/stocktaking/task'
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking } from '@/api/mes/wm/stocktaking/task'
+import { parseId } from '@/utils/id'
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmStockTakingTaskStatusEnum } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+import { useAccess } from '@/hooks/useAccess'
+
+import PlanFormPicker from '../../plan/components/plan-form-picker.vue'
+import TaskLineMaintain from './modules/task-line-maintain.vue'
+import TaskResultMaintain from './modules/task-result-maintain.vue'
+
+const props = defineProps<{
+  id?: number | string
+  mode?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const { hasAccessByCodes } = useAccess()
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
+const currentMode = ref('')
+const isExecuteMode = computed(() => currentMode.value === 'execute')
+const title = computed(() => {
+  if (isExecuteMode.value) {
+    return '执行盘点'
+  }
+  return `${formData.value.id ? '编辑' : '新增'}盘点任务`
+})
+const formLoading = ref(false)
+const codeLoading = ref(false)
+type MesWmStockTakingTaskFormData = Partial<MesWmStockTakingTaskSaveReqVO & Pick<MesWmStockTakingTaskRespVO, 'status' | 'planCode' | 'planName' | 'userNickname'>>
+const formData = ref<MesWmStockTakingTaskFormData>(getDefaultFormData())
+const canExecuteTask = computed(() => isExecuteMode.value
+  && formData.value.status === MesWmStockTakingTaskStatusEnum.APPROVING
+  && hasAccessByCodes(['mes:wm-stock-taking-task:finish'])) // 审批中任务可执行盘点
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const canMaintainLines = computed(() => formData.value.id !== undefined
+  && !isExecuteMode.value
+  && formData.value.status === MesWmStockTakingTaskStatusEnum.PREPARE)
+const isHeaderReadonly = computed(() => {
+  if (isExecuteMode.value) {
+    return true
+  }
+  return formData.value.id !== undefined && formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE
+})
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '任务编码不能为空' }],
+  name: [{ required: true, message: '任务名称不能为空' }],
+  planId: [{ required: true, message: '盘点方案不能为空' }],
+  type: [{ required: true, message: '盘点类型不能为空' }],
+  takingDate: [{ required: true, message: '盘点日期不能为空' }],
+  userId: [{ required: true, message: '盘点人不能为空' }],
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): MesWmStockTakingTaskFormData {
+  return {
+    blindFlag: false,
+    frozen: false,
+    status: MesWmStockTakingTaskStatusEnum.PREPARE,
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/stocktaking/task/index')
+}
+
+/** 加载盘点任务详情 */
+async function getDetail() {
+  if (!formData.value.id) {
+    return
+  }
+  const data: MesWmStockTakingTaskRespVO = await getStockTaking(formData.value.id)
+  formData.value = {
+    ...data,
+    blindFlag: Boolean(data.blindFlag),
+    frozen: Boolean(data.frozen),
+  }
+}
+
+/** 打开日期选择器 */
+function openDatePicker(key: string) {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value[key] = true
+}
+
+/** 选择盘点方案 */
+function handlePlanChange(plan?: MesWmStockTakingPlanRespVO) {
+  if (!plan) {
+    return
+  }
+  formData.value.planId = plan.id
+  formData.value.planCode = plan.code
+  formData.value.planName = plan.name
+  formData.value.type = plan.type
+  formData.value.startTime = plan.startTime
+  formData.value.endTime = plan.endTime
+  formData.value.blindFlag = Boolean(plan.blindFlag)
+  formData.value.frozen = Boolean(plan.frozen)
+  if (!formData.value.name) {
+    formData.value.name = plan.name
+  }
+}
+
+/** 确认盘点人 */
+function handleUserConfirm(users: UserSimpleRespVO[]) {
+  formData.value.userNickname = users[0]?.nickname
+}
+
+/** 生成任务编码 */
+async function handleGenerateCode() {
+  if (codeLoading.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_STOCK_TAKING_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateStockTaking(formData.value as MesWmStockTakingTaskSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      formData.value.id = await createStockTaking(formData.value as MesWmStockTakingTaskSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:stocktaking:task:reload')
+    await getDetail()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 执行盘点 */
+async function handleExecute() {
+  if (!formData.value.id || !canExecuteTask.value) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行盘点操作？',
+      confirmButtonText: '执行',
+    })
+  } catch {
+    return
+  }
+  formLoading.value = true
+  try {
+    await finishStockTaking(formData.value.id)
+    toast.success('执行盘点成功')
+    uni.$emit('mes:wm:stocktaking:task:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (props.id != null && !routeId.value) {
+    return handleBack()
+  }
+  formData.value.id = routeId.value
+  currentMode.value = routeMode.value
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -49,20 +260,21 @@
             prop="takingDate"
             :is-link="!isHeaderReadonly"
             placeholder="请选择盘点日期"
-            :value="formatDateTime(formData.takingDate) || ''"
+            :value="formatDate(formData.takingDate)"
             @click="openDatePicker('takingDate')"
           />
           <wd-datetime-picker
-            v-model="formData.takingDate"
             v-model:visible="pickerVisible.takingDate"
+            :model-value="formData.takingDate ?? ''"
             title="请选择盘点日期"
             type="date"
+            @update:model-value="formData.takingDate = $event === '' ? undefined : $event"
           />
           <wd-form-item title="动态开始时间" title-width="220rpx">
-            <text>{{ formatDateTime(formData.startTime) || '-' }}</text>
+            <text>{{ formatDateTime(formData.startTime) }}</text>
           </wd-form-item>
           <wd-form-item title="动态结束时间" title-width="220rpx">
-            <text>{{ formatDateTime(formData.endTime) || '-' }}</text>
+            <text>{{ formatDateTime(formData.endTime) }}</text>
           </wd-form-item>
           <UserFormPicker
             v-model="formData.userId"
@@ -79,9 +291,8 @@
           <wd-form-item title="冻结库存" title-width="220rpx" prop="frozen" center>
             <wd-switch v-model="formData.frozen" :disabled="isHeaderReadonly" />
           </wd-form-item>
-          <wd-form-item v-if="currentId" title="单据状态" title-width="220rpx">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="220rpx">
+            <dict-tag :type="DICT_TYPE.MES_WM_STOCK_TAKING_TASK_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
             <wd-textarea
@@ -96,13 +307,13 @@
         </wd-cell-group>
       </wd-form>
 
-      <view v-if="currentId" class="px-24rpx">
-        <TaskLineMaintain :task-id="currentId" :editable="canMaintainLines" />
-        <TaskResultMaintain :task-id="currentId" :editable="canExecuteTask" />
+      <view v-if="formData.id" class="px-24rpx">
+        <TaskLineMaintain :task-id="formData.id" :editable="canMaintainLines" />
+        <TaskResultMaintain :task-id="formData.id" :editable="canExecuteTask" />
       </view>
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view v-if="!isHeaderReadonly" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
@@ -119,214 +330,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { User } from '@/api/system/user'
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { StockTakingTask } from '@/api/mes/wm/stocktaking/task'
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking } from '@/api/mes/wm/stocktaking/task'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import {
-  DICT_TYPE,
-  MesAutoCodeRuleCode,
-  MesWmStockTakingTaskStatusEnum,
-} from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import { useAccess } from '@/hooks/useAccess'
-import PlanFormPicker from '../../plan/components/plan-form-picker.vue'
-import TaskLineMaintain from '../components/task-line-maintain.vue'
-import TaskResultMaintain from '../components/task-result-maintain.vue'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const { hasAccessByCodes } = useAccess()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref('') // 当前页面模式
-const isExecuteMode = computed(() => currentMode.value === 'execute')
-const getTitle = computed(() => {
-  if (isExecuteMode.value) {
-    return '执行盘点'
-  }
-  return currentId.value ? '编辑盘点任务' : '新增盘点任务'
-})
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<StockTakingTask>(getDefaultFormData()) // 表单数据
-const canExecuteTask = computed(() => { // 审批中任务可执行盘点
-  return isExecuteMode.value
-    && formData.value.status === MesWmStockTakingTaskStatusEnum.APPROVING
-    && hasAccessByCodes(['mes:wm-stock-taking-task:finish'])
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const canMaintainLines = computed(() => {
-  return currentId.value !== undefined
-    && !isExecuteMode.value
-    && formData.value.status === MesWmStockTakingTaskStatusEnum.PREPARE
-})
-const isHeaderReadonly = computed(() => {
-  if (isExecuteMode.value) {
-    return true
-  }
-  return currentId.value !== undefined && formData.value.status !== MesWmStockTakingTaskStatusEnum.PREPARE
-})
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '任务编码不能为空' }],
-  name: [{ required: true, message: '任务名称不能为空' }],
-  planId: [{ required: true, message: '盘点方案不能为空' }],
-  type: [{ required: true, message: '盘点类型不能为空' }],
-  takingDate: [{ required: true, message: '盘点日期不能为空' }],
-  userId: [{ required: true, message: '盘点人不能为空' }],
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): StockTakingTask {
-  return {
-    blindFlag: false,
-    frozen: false,
-    status: MesWmStockTakingTaskStatusEnum.PREPARE,
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/stocktaking/task/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
-  const data: StockTakingTask = await getStockTaking(currentId.value)
-  formData.value = {
-    ...data,
-    blindFlag: Boolean(data.blindFlag),
-    frozen: Boolean(data.frozen),
-  }
-}
-
-/** 打开日期选择器 */
-function openDatePicker(key: string) {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value[key] = true
-}
-
-/** 选择盘点方案 */
-function handlePlanChange(plan?: StockTakingPlan) {
-  if (!plan) {
-    return
-  }
-  formData.value.planId = plan.id
-  formData.value.planCode = plan.code
-  formData.value.planName = plan.name
-  formData.value.type = plan.type
-  formData.value.startTime = plan.startTime
-  formData.value.endTime = plan.endTime
-  formData.value.blindFlag = Boolean(plan.blindFlag)
-  formData.value.frozen = Boolean(plan.frozen)
-  if (!formData.value.name) {
-    formData.value.name = plan.name
-  }
-}
-
-/** 确认盘点人 */
-function handleUserConfirm(users: User[]) {
-  formData.value.userNickname = users[0]?.nickname
-}
-
-/** 生成任务编码 */
-async function handleGenerateCode() {
-  if (codeLoading.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_STOCK_TAKING_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (currentId.value) {
-      await updateStockTaking(formData.value)
-      toast.success('修改成功')
-    } else {
-      const id = await createStockTaking(formData.value)
-      currentId.value = id
-      formData.value.id = id
-      toast.success('新增成功')
-    }
-    uni.$emit('mes:wm:stocktaking:task:reload')
-    await getDetail()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 执行盘点 */
-async function handleExecute() {
-  if (!currentId.value || !canExecuteTask.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行盘点操作？',
-      confirmButtonText: '执行',
-    })
-  } catch {
-    return
-  }
-  formLoading.value = true
-  try {
-    await finishStockTaking(currentId.value)
-    toast.success('执行盘点成功')
-    uni.$emit('mes:wm:stocktaking:task:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  currentId.value = routeId.value
-  currentMode.value = routeMode.value
-  await getDetail()
-})
-</script>

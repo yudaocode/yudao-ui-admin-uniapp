@@ -1,24 +1,9 @@
-<template>
-  <yd-tree-select
-    :model-value="modelValue"
-    :data="deptOptions"
-    :props="treeProps"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop || undefined"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    check-strictly
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 
-import type { Dept } from '@/api/system/dept'
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { handleTree } from '@/utils/tree'
 
@@ -50,13 +35,13 @@ const emit = defineEmits<{
   'change': [value: number | undefined]
 }>()
 
-const deptList = ref<Dept[]>([]) // 部门选项
+const deptList = ref<DeptSimpleRespVO[]>([])
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
-const deptOptions = computed<DeptOption[]>(() => { // 部门树形选项
+}
+const deptOptions = computed<DeptOption[]>(() => {
   const departments = handleTree<DeptOption>(deptList.value)
   if (props.showRoot && (deptList.value.length === 0 || deptList.value.some(dept => dept.parentId === 0))) {
     return [{ id: 0, name: '顶级部门' }, ...departments]
@@ -114,10 +99,24 @@ function findFirstDeptId(departments: DeptOption[]): number | undefined {
   return undefined
 }
 
-defineExpose({ getFirstDeptId })
-
 /** 初始化 */
-onMounted(() => {
-  loadDeptList()
-})
+onMounted(loadDeptList)
+
+defineExpose({ getFirstDeptId })
 </script>
+
+<template>
+  <yd-tree-select
+    :model-value="modelValue"
+    :data="deptOptions"
+    :props="treeProps"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop || undefined"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    check-strictly
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

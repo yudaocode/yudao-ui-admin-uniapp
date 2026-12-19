@@ -1,22 +1,6 @@
-<template>
-  <view class="relative w-full" :style="containerStyle">
-    <!-- 图表画布 -->
-    <LEchart v-show="!loading && !empty" ref="chartRef" />
-
-    <!-- 加载状态 -->
-    <view v-if="loading" class="absolute inset-0 flex items-center justify-center">
-      <text class="text-26rpx text-[#999]">加载中...</text>
-    </view>
-
-    <!-- 空状态 -->
-    <view v-else-if="empty" class="absolute inset-0 flex items-center justify-center">
-      <text class="text-26rpx text-[#999]">暂无统计数据</text>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import LEchart from '../lime-echart/l-echart.vue'
 
 // #ifdef MP-WEIXIN
@@ -79,17 +63,17 @@ echarts.use([
 ])
 // #endif
 
-const chartRef = ref<any>() // lime-echart 组件引用
+const chartRef = ref<InstanceType<typeof LEchart>>() // lime-echart 组件引用
 let chartInstance: any // ECharts 实例
 let renderTimer: ReturnType<typeof setTimeout> | undefined // 延迟渲染定时器
 let unmounted = false // 是否已卸载
 let initing = false // 图表初始化状态
 let renderPending = false // 初始化期间是否有新的渲染请求
 
-const containerStyle = computed(() => { // 容器尺寸
+const containerStyle = computed(() => {
   const height = typeof props.height === 'number' ? `${props.height}rpx` : props.height
   return { height }
-})
+}) // 容器尺寸
 
 /** 图表实例是否可操作 */
 function canUseChart() {
@@ -189,6 +173,7 @@ watch(
   { deep: true },
 )
 
+/** 初始化 */
 onMounted(() => {
   unmounted = false
   initing = false
@@ -196,6 +181,7 @@ onMounted(() => {
   scheduleRender()
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   unmounted = true
   renderPending = false
@@ -215,3 +201,20 @@ defineExpose({
   getChart: () => chartInstance,
 })
 </script>
+
+<template>
+  <view class="relative w-full" :style="containerStyle">
+    <!-- 图表画布 -->
+    <LEchart v-show="!loading && !empty" ref="chartRef" />
+
+    <!-- 加载状态 -->
+    <view v-if="loading" class="absolute inset-0 flex items-center justify-center">
+      <text class="text-26rpx text-[#999]">加载中...</text>
+    </view>
+
+    <!-- 空状态 -->
+    <view v-else-if="empty" class="absolute inset-0 flex items-center justify-center">
+      <text class="text-26rpx text-[#999]">暂无统计数据</text>
+    </view>
+  </view>
+</template>

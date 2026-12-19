@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
+
+import { onMounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  deleteEmployeeWorkExperience,
+  getEmployeeWorkExperienceList,
+} from '@/api/hrm/employee/work-experience'
+import { useAccess } from '@/hooks/useAccess'
+import { formatHrmDateRange } from '@/pages-hrm/utils'
+
+import WorkExperienceForm from './work-experience-form.vue'
+
+const props = defineProps<{ employeeId: number }>()
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<HrmEmployeeWorkExperienceRespVO[]>([])
+const formRef = ref<InstanceType<typeof WorkExperienceForm>>()
+
+/** 加载工作经历列表 */
+async function getList() {
+  if (!props.employeeId) {
+    list.value = []
+    return
+  }
+  list.value = await getEmployeeWorkExperienceList(props.employeeId)
+}
+
+/** 新增或编辑工作经历 */
+function openForm(row?: HrmEmployeeWorkExperienceRespVO) {
+  formRef.value?.open(props.employeeId, row)
+}
+
+/** 删除工作经历 */
+async function handleDelete(item: HrmEmployeeWorkExperienceRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认删除工作经历“${item.workUnit || ''}”吗？` })
+  } catch {
+    return
+  }
+  await deleteEmployeeWorkExperience(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(() => props.employeeId, () => getList())
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({ getList })
+</script>
+
 <template>
   <view class="p-24rpx pb-8rpx">
     <view class="mb-16rpx flex items-center justify-between">
@@ -21,19 +82,19 @@
       class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
     >
       <view class="mb-12rpx text-30rpx text-[#333] font-semibold">
-        {{ item.workUnit || '-' }}
+        {{ item.workUnit }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        职务：{{ item.postName || '-' }}
+        职务：{{ item.postName }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        起止：{{ formatDate(item.startTime) || '-' }} ~ {{ formatDate(item.endTime) || '-' }}
+        起止：{{ formatHrmDateRange(item.startTime, item.endTime) }}
       </view>
       <view class="mb-8rpx text-26rpx text-[#666]">
-        离职原因：{{ item.reason || '-' }}
+        离职原因：{{ item.reason }}
       </view>
       <view class="mb-16rpx text-26rpx text-[#666]">
-        证明人：{{ item.witnessName || '-' }} {{ item.witnessPhone || '' }}
+        证明人：{{ item.witnessName }} {{ item.witnessPhone || '' }}
       </view>
       <view
         v-if="hasAccessByCodes(['hrm:employee:update']) || hasAccessByCodes(['hrm:employee:delete'])"
@@ -58,54 +119,3 @@
     <WorkExperienceForm ref="formRef" @success="getList" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { EmployeeWorkExperience } from '@/api/hrm/employee/work-experience'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref, watch } from 'vue'
-import {
-  deleteEmployeeWorkExperience,
-  getEmployeeWorkExperienceList,
-} from '@/api/hrm/employee/work-experience'
-import { useAccess } from '@/hooks/useAccess'
-import { formatDate } from '@/utils/date'
-import WorkExperienceForm from './work-experience-form.vue'
-
-const props = defineProps<{ employeeId: number }>()
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<EmployeeWorkExperience[]>([])
-const formRef = ref<InstanceType<typeof WorkExperienceForm>>()
-
-async function getList() {
-  if (!props.employeeId) {
-    list.value = []
-    return
-  }
-  list.value = await getEmployeeWorkExperienceList(props.employeeId)
-}
-
-function openForm(row?: EmployeeWorkExperience) {
-  formRef.value?.open(props.employeeId, row)
-}
-
-async function handleDelete(item: EmployeeWorkExperience) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认删除工作经历“${item.workUnit || ''}”吗？` })
-  } catch {
-    return
-  }
-  await deleteEmployeeWorkExperience(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-watch(() => props.employeeId, () => getList())
-onMounted(() => getList())
-defineExpose({ getList })
-</script>

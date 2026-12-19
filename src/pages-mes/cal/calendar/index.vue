@@ -1,6 +1,252 @@
+<!-- 排班日历页 -->
+<script lang="ts" setup>
+import type { MesCalCalendarRespVO, MesCalCalendarTeamShiftItemRespVO } from '@/api/mes/cal/calendar'
+import type { MesCalHolidayRespVO } from '@/api/mes/cal/holiday'
+
+import { computed, nextTick, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import dayjs from 'dayjs'
+
+import { getCalendarList } from '@/api/mes/cal/calendar'
+import { getHolidayList } from '@/api/mes/cal/holiday'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesCalHolidayTypeEnum, MesCalShiftTypeEnum } from '@/utils/constants'
+import { formatDate, formatDateEndTime, formatDateOnly, formatDateStartTime } from '@/utils/date'
+
+import TeamFormPicker from '../team/components/team-form-picker.vue'
+
+interface CalendarDay {
+  date: string
+  dayOfMonth: string
+  isCurrentMonth: boolean
+  isToday: boolean
+  isWeekend: boolean
+}
+
+type CalendarTab = 'type' | 'team' | 'user'
+const tabs: Array<{ key: CalendarTab, title: string }> = [
+  { key: 'type', title: '按分类' },
+  { key: 'team', title: '按班组' },
+  { key: 'user', title: '按个人' },
+] // 视图切换
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const activeTab = ref<CalendarTab>('type') // 当前视图
+const currentMonth = ref(dayjs().startOf('month'))
+const calendarDayMap = ref<Record<string, MesCalCalendarRespVO>>({}) // 日期维度排班
+const holidayMap = ref<Record<string, MesCalHolidayRespVO>>({}) // 日期维度假期
+const loading = ref(false)
+const selectedCalendarType = ref<number>() // 当前班组类型
+const selectedTeamId = ref<number>()
+const selectedUserId = ref<number>()
+const teamPickerRef = ref<InstanceType<typeof TeamFormPicker>>()
+
+const weekLabels = ['一', '二', '三', '四', '五', '六', '日']
+const calendarTypeOptions = computed(() => getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE))
+const calendarDays = computed<CalendarDay[]>(() => {
+  const startOfMonth = currentMonth.value.startOf('month')
+  const endOfMonth = currentMonth.value.endOf('month')
+  const mondayOffset = (startOfMonth.day() + 6) % 7
+  const start = startOfMonth.subtract(mondayOffset, 'day')
+  const totalDays = Math.ceil((mondayOffset + endOfMonth.date()) / 7) * 7
+  return Array.from({ length: totalDays }, (_, index) => {
+    const day = start.add(index, 'day')
+    return {
+      date: day.format('YYYY-MM-DD'),
+      dayOfMonth: day.format('D'),
+      isCurrentMonth: day.month() === currentMonth.value.month(),
+      isToday: day.isSame(dayjs(), 'day'),
+      isWeekend: day.day() === 0 || day.day() === 6,
+    }
+  })
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-statistics/mes/home/index')
+}
+
+/** 判断是否节假日 */
+function isHoliday(day: string) {
+  return holidayMap.value[day]?.type === MesCalHolidayTypeEnum.HOLIDAY
+}
+
+/** 获取当天排班 */
+function getTeamShifts(day: string) {
+  return calendarDayMap.value[day]?.teamShifts || []
+}
+
+/** 获取当天主班次 */
+function getPrimaryShift(day: string) {
+  return getTeamShifts(day)[0]
+}
+
+/** 获取当天班次摘要 */
+function getShiftSummary(day: string) {
+  const shifts = getTeamShifts(day)
+  const first = shifts[0]
+  if (!first) {
+    return ''
+  }
+  const label = `${first.shiftName || ''} · ${first.teamName || ''}`
+  return shifts.length > 1 ? `${label} +${shifts.length - 1}` : label
+}
+
+/** 班次配色 */
+function getShiftClass(day: string, sort: number) {
+  const shiftType = calendarDayMap.value[day]?.shiftType
+  if (sort === 1) {
+    return 'bg-[#95d475]'
+  }
+  if (sort === 2 && shiftType === MesCalShiftTypeEnum.THREE) {
+    return 'bg-[#f0a020]'
+  }
+  return 'bg-[#909399]'
+}
+
+/** 当前月范围 */
+function getMonthRange() {
+  return {
+    startDay: formatDateStartTime(currentMonth.value.startOf('month')),
+    endDay: formatDateEndTime(currentMonth.value.endOf('month')),
+  }
+}
+
+/** 加载假期 */
+async function loadHolidays() {
+  const { startDay, endDay } = getMonthRange()
+  const list = await getHolidayList({ startDay, endDay })
+  holidayMap.value = list.reduce<Record<string, MesCalHolidayRespVO>>((map, item) => {
+    const day = formatDateOnly(item.day)
+    if (day) {
+      map[day] = item
+    }
+    return map
+  }, {})
+}
+
+/** 查询排班日历 */
+async function fetchCalendar() {
+  const params = buildCalendarParams()
+  if (!params) {
+    calendarDayMap.value = {}
+    return
+  }
+  loading.value = true
+  try {
+    const list = await getCalendarList(params)
+    calendarDayMap.value = list.reduce<Record<string, MesCalCalendarRespVO>>((map, item) => {
+      const day = formatDateOnly(item.day)
+      if (day) {
+        map[day] = {
+          ...item,
+          teamShifts: sortTeamShifts(item.teamShifts || []),
+        }
+      }
+      return map
+    }, {})
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 构造排班查询参数 */
+function buildCalendarParams(): Record<string, any> | undefined {
+  const { startDay, endDay } = getMonthRange()
+  if (activeTab.value === 'type') {
+    if (!selectedCalendarType.value) {
+      return undefined
+    }
+    return { queryType: 'TYPE', calendarType: selectedCalendarType.value, startDay, endDay }
+  }
+  if (activeTab.value === 'team') {
+    if (!selectedTeamId.value) {
+      return undefined
+    }
+    return { queryType: 'TEAM', teamId: selectedTeamId.value, startDay, endDay }
+  }
+  if (!selectedUserId.value) {
+    return undefined
+  }
+  return { queryType: 'USER', userId: selectedUserId.value, startDay, endDay }
+}
+
+/** 班次按顺序排列 */
+function sortTeamShifts(list: MesCalCalendarTeamShiftItemRespVO[]) {
+  return [...list].sort((a, b) => a.sort - b.sort)
+}
+
+/** 切换月份 */
+async function changeMonth(step: number) {
+  currentMonth.value = currentMonth.value.add(step, 'month').startOf('month')
+  await refreshCalendar()
+}
+
+/** 切换视图 */
+async function handleTabChange(key: 'type' | 'team' | 'user') {
+  activeTab.value = key
+  await nextTick()
+  await ensureDefaultSelection()
+  await refreshCalendar()
+}
+
+/** 选择班组类型 */
+async function selectCalendarType(value: number) {
+  selectedCalendarType.value = value
+  await refreshCalendar()
+}
+
+/** 班组变更 */
+async function handleTeamChange() {
+  await refreshCalendar()
+}
+
+/** 选择人员 */
+async function handleUserConfirm() {
+  await refreshCalendar()
+}
+
+/** 刷新假期和排班 */
+async function refreshCalendar() {
+  await loadHolidays()
+  await fetchCalendar()
+}
+
+/** 补齐默认筛选 */
+async function ensureDefaultSelection() {
+  if (activeTab.value === 'type' && !selectedCalendarType.value) {
+    selectedCalendarType.value = calendarTypeOptions.value[0]?.value
+  }
+  if (activeTab.value === 'team') {
+    if (!selectedTeamId.value) {
+      selectedTeamId.value = await teamPickerRef.value?.getFirstId()
+    }
+  }
+  if (activeTab.value === 'user' && !selectedUserId.value) {
+    toast.warning('请选择人员后查看排班日历')
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await ensureDefaultSelection()
+  await refreshCalendar()
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="排班日历" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 视图筛选 -->
@@ -61,7 +307,7 @@
           上月
         </wd-button>
         <view class="text-34rpx text-[#333] font-semibold">
-          {{ currentMonthText }}
+          {{ formatDate(currentMonth, 'YYYY年MM月') }}
         </view>
         <wd-button size="small" variant="plain" @click="changeMonth(1)">
           下月
@@ -150,246 +396,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CalCalendarDay, CalCalendarTeamShiftItem } from '@/api/mes/cal/calendar'
-import type { CalHoliday } from '@/api/mes/cal/holiday'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import dayjs from 'dayjs'
-import { computed, nextTick, onMounted, ref } from 'vue'
-import { getCalendarList } from '@/api/mes/cal/calendar'
-import { getHolidayList } from '@/api/mes/cal/holiday'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesCalHolidayTypeEnum, MesCalShiftTypeEnum } from '@/utils/constants'
-import { formatDateEndTime, formatDateOnly, formatDateStartTime } from '@/utils/date'
-import TeamFormPicker from '../team/components/team-form-picker.vue'
-
-interface CalendarDay {
-  date: string
-  dayOfMonth: string
-  isCurrentMonth: boolean
-  isToday: boolean
-  isWeekend: boolean
-}
-
-type CalendarTab = 'type' | 'team' | 'user'
-const tabs: Array<{ key: CalendarTab, title: string }> = [ // 视图切换
-  { key: 'type', title: '按分类' },
-  { key: 'team', title: '按班组' },
-  { key: 'user', title: '按个人' },
-]
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const activeTab = ref<CalendarTab>('type') // 当前视图
-const currentMonth = ref(dayjs().startOf('month')) // 当前查看月份
-const calendarDayMap = ref<Record<string, CalCalendarDay>>({}) // 日期维度排班
-const holidayMap = ref<Record<string, CalHoliday>>({}) // 日期维度假期
-const loading = ref(false) // 排班加载状态
-const selectedCalendarType = ref<number>() // 当前班组类型
-const selectedTeamId = ref<number>() // 当前班组
-const selectedUserId = ref<number>() // 当前人员
-const teamPickerRef = ref<InstanceType<typeof TeamFormPicker>>() // 班组选择器
-
-const weekLabels = ['一', '二', '三', '四', '五', '六', '日'] // 周标题
-const currentMonthText = computed(() => currentMonth.value.format('YYYY年MM月'))
-const calendarTypeOptions = computed(() => getIntDictOptions(DICT_TYPE.MES_CAL_CALENDAR_TYPE))
-const calendarDays = computed<CalendarDay[]>(() => {
-  const startOfMonth = currentMonth.value.startOf('month')
-  const endOfMonth = currentMonth.value.endOf('month')
-  const mondayOffset = (startOfMonth.day() + 6) % 7
-  const start = startOfMonth.subtract(mondayOffset, 'day')
-  const totalDays = Math.ceil((mondayOffset + endOfMonth.date()) / 7) * 7
-  return Array.from({ length: totalDays }, (_, index) => {
-    const day = start.add(index, 'day')
-    return {
-      date: day.format('YYYY-MM-DD'),
-      dayOfMonth: day.format('D'),
-      isCurrentMonth: day.month() === currentMonth.value.month(),
-      isToday: day.isSame(dayjs(), 'day'),
-      isWeekend: day.day() === 0 || day.day() === 6,
-    }
-  })
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-statistics/mes/home/index')
-}
-
-/** 判断是否节假日 */
-function isHoliday(day: string) {
-  return holidayMap.value[day]?.type === MesCalHolidayTypeEnum.HOLIDAY
-}
-
-/** 获取当天排班 */
-function getTeamShifts(day: string) {
-  return calendarDayMap.value[day]?.teamShifts || []
-}
-
-/** 获取当天主班次 */
-function getPrimaryShift(day: string) {
-  return getTeamShifts(day)[0]
-}
-
-/** 获取当天班次摘要 */
-function getShiftSummary(day: string) {
-  const shifts = getTeamShifts(day)
-  const first = shifts[0]
-  if (!first) {
-    return ''
-  }
-  const label = `${first.shiftName || '-'} · ${first.teamName || '-'}`
-  return shifts.length > 1 ? `${label} +${shifts.length - 1}` : label
-}
-
-/** 班次配色 */
-function getShiftClass(day: string, sort: number) {
-  const shiftType = calendarDayMap.value[day]?.shiftType
-  if (sort === 1) {
-    return 'bg-[#95d475]'
-  }
-  if (sort === 2 && shiftType === MesCalShiftTypeEnum.THREE) {
-    return 'bg-[#f0a020]'
-  }
-  return 'bg-[#909399]'
-}
-
-/** 当前月范围 */
-function getMonthRange() {
-  return {
-    startDay: formatDateStartTime(currentMonth.value.startOf('month')),
-    endDay: formatDateEndTime(currentMonth.value.endOf('month')),
-  }
-}
-
-/** 加载假期 */
-async function loadHolidays() {
-  const { startDay, endDay } = getMonthRange()
-  const list = await getHolidayList({ startDay, endDay })
-  holidayMap.value = list.reduce<Record<string, CalHoliday>>((map, item) => {
-    const day = formatDateOnly(item.day)
-    if (day) {
-      map[day] = item
-    }
-    return map
-  }, {})
-}
-
-/** 查询排班日历 */
-async function fetchCalendar() {
-  const params = buildCalendarParams()
-  if (!params) {
-    calendarDayMap.value = {}
-    return
-  }
-  loading.value = true
-  try {
-    const list = await getCalendarList(params)
-    calendarDayMap.value = list.reduce<Record<string, CalCalendarDay>>((map, item) => {
-      const day = formatDateOnly(item.day)
-      if (day) {
-        map[day] = {
-          ...item,
-          day,
-          teamShifts: sortTeamShifts(item.teamShifts || []),
-        }
-      }
-      return map
-    }, {})
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 构造排班查询参数 */
-function buildCalendarParams(): Record<string, any> | undefined {
-  const { startDay, endDay } = getMonthRange()
-  if (activeTab.value === 'type') {
-    if (!selectedCalendarType.value) {
-      return undefined
-    }
-    return { queryType: 'TYPE', calendarType: selectedCalendarType.value, startDay, endDay }
-  }
-  if (activeTab.value === 'team') {
-    if (!selectedTeamId.value) {
-      return undefined
-    }
-    return { queryType: 'TEAM', teamId: selectedTeamId.value, startDay, endDay }
-  }
-  if (!selectedUserId.value) {
-    return undefined
-  }
-  return { queryType: 'USER', userId: selectedUserId.value, startDay, endDay }
-}
-
-/** 班次按顺序排列 */
-function sortTeamShifts(list: CalCalendarTeamShiftItem[]) {
-  return [...list].sort((a, b) => a.sort - b.sort)
-}
-
-/** 切换月份 */
-async function changeMonth(step: number) {
-  currentMonth.value = currentMonth.value.add(step, 'month').startOf('month')
-  await refreshCalendar()
-}
-
-/** 切换视图 */
-async function handleTabChange(key: 'type' | 'team' | 'user') {
-  activeTab.value = key
-  await nextTick()
-  await ensureDefaultSelection()
-  await refreshCalendar()
-}
-
-/** 选择班组类型 */
-async function selectCalendarType(value: number) {
-  selectedCalendarType.value = value
-  await refreshCalendar()
-}
-
-/** 班组变更 */
-async function handleTeamChange() {
-  await refreshCalendar()
-}
-
-/** 选择人员 */
-async function handleUserConfirm() {
-  await refreshCalendar()
-}
-
-/** 刷新假期和排班 */
-async function refreshCalendar() {
-  await loadHolidays()
-  await fetchCalendar()
-}
-
-/** 补齐默认筛选 */
-async function ensureDefaultSelection() {
-  if (activeTab.value === 'type' && !selectedCalendarType.value) {
-    selectedCalendarType.value = calendarTypeOptions.value[0]?.value
-  }
-  if (activeTab.value === 'team') {
-    if (!selectedTeamId.value) {
-      selectedTeamId.value = await teamPickerRef.value?.getFirstId()
-    }
-  }
-  if (activeTab.value === 'user' && !selectedUserId.value) {
-    toast.warning('请选择人员后查看排班日历')
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await ensureDefaultSelection()
-  await refreshCalendar()
-})
-</script>

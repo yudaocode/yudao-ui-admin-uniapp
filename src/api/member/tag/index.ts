@@ -1,39 +1,51 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 会员标签 */
-export interface MemberTag {
-  id?: number
-  name?: string
-  createTime?: string
+/** 会员标签分页 Request VO */
+export interface MemberTagPageReqVO extends PageParam {
+  name?: string // 标签名称
+  createTime?: string[] // 创建时间
 }
 
-/** 获取会员标签分页列表 */
-export function getMemberTagPage(params: PageParam) {
-  return http.get<PageResult<MemberTag>>('/member/tag/page', params)
+/** 会员标签创建/修改 Request VO */
+export interface MemberTagSaveReqVO {
+  id?: number // 编号
+  name: string // 标签名称
 }
 
-/** 获取会员标签详情 */
-export function getMemberTag(id: number) {
-  return http.get<MemberTag>(`/member/tag/get?id=${id}`)
+/** 会员标签 Response VO */
+export interface MemberTagRespVO {
+  id: number // 编号
+  name: string // 标签名称
+  createTime: Date // 创建时间
 }
 
-/** 获取会员标签精简列表 */
-export function getSimpleMemberTagList() {
-  return http.get<MemberTag[]>('/member/tag/list-all-simple')
-}
-
-/** 创建会员标签 */
-export function createMemberTag(data: MemberTag) {
+/** 新增会员标签 */
+export function createTag(data: MemberTagSaveReqVO) {
   return http.post<number>('/member/tag/create', data)
 }
 
 /** 更新会员标签 */
-export function updateMemberTag(data: MemberTag) {
+export function updateTag(data: MemberTagSaveReqVO) {
   return http.put<boolean>('/member/tag/update', data)
 }
 
 /** 删除会员标签 */
-export function deleteMemberTag(id: number) {
+export function deleteTag(id: number) {
   return http.delete<boolean>(`/member/tag/delete?id=${id}`)
+}
+
+/** 查询会员标签 */
+export function getMemberTag(id: number) {
+  return http.get<MemberTagRespVO>(`/member/tag/get?id=${id}`)
+}
+
+/** 查询会员标签精简列表 */
+export function getSimpleTagList() {
+  return http.get<MemberTagRespVO[]>('/member/tag/list-all-simple')
+}
+
+/** 查询会员标签分页 */
+export function getTagPage(params: MemberTagPageReqVO) {
+  return http.get<PageResult<MemberTagRespVO>>('/member/tag/page', params)
 }

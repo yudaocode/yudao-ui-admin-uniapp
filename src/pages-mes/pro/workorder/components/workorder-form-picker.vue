@@ -1,32 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <WorkOrderPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :disabled="disabled"
-    :clearable="clearable"
-    :confirmed-only="confirmedOnly"
-    :type="type"
-    :title="title"
-    :empty-tip="emptyTip"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+
 import { computed, ref, watch } from 'vue'
-import { getWorkOrder } from '@/api/mes/pro/workorder'
+
+import { getWorkOrder } from '@/api/mes/pro/work-order'
+
 import WorkOrderPicker from './workorder-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -55,14 +33,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProWorkOrder | undefined]
+  'change': [item: MesProWorkOrderRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
-const selectedItem = ref<ProWorkOrder>() // 当前工单
+const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
+const selectedItem = ref<MesProWorkOrderRespVO>() // 当前工单
 const displayValue = computed(() => {
   if (selectedItem.value) {
-    return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
+    return `${selectedItem.value.code || ''} / ${selectedItem.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })
@@ -81,7 +59,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择工单 */
-function handleChange(item?: ProWorkOrder) {
+function handleChange(item?: MesProWorkOrderRespVO) {
   selectedItem.value = item
   emit('change', item)
 }
@@ -107,10 +85,34 @@ async function resolveItem(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveItem(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <WorkOrderPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    :confirmed-only="confirmedOnly"
+    :type="type"
+    :title="title"
+    :empty-tip="emptyTip"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

@@ -1,14 +1,3 @@
-<template>
-  <view class="fc-display-alert" :class="[`fc-display-alert--${alertType}`]">
-    <view v-if="title" class="fc-display-alert__title">
-      {{ title }}
-    </view>
-    <view v-if="content" class="fc-display-alert__content">
-      {{ content }}
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import { computed } from 'vue'
@@ -24,6 +13,17 @@ const alertType = computed(() => {
   return ['success', 'warning', 'error', 'danger'].includes(type) ? type : 'info'
 })
 </script>
+
+<template>
+  <view class="fc-display-alert" :class="[`fc-display-alert--${alertType}`]">
+    <view v-if="title" class="fc-display-alert__title">
+      {{ title }}
+    </view>
+    <view v-if="content" class="fc-display-alert__content">
+      {{ content }}
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .fc-display-alert {

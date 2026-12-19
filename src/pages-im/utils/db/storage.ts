@@ -1,9 +1,12 @@
-import { compareId } from '@/utils/id'
 // IM 本地数据库：微信小程序 storage 适配层
 // messages 按「会话 + 分页」分片，限制单 Key 体积并按页淘汰历史消息
 
 import type { ImDbClient, MessageDOPageResult } from './client'
 import type { DbStoreName, MessageDO, SettingDO } from './types'
+
+import { compareId } from '@/utils/id'
+
+import { MESSAGE_LOCAL_MAX_COUNT } from '../config'
 import { STORE_SCHEMA } from './types'
 
 type AnyRecord = Record<string, any>
@@ -16,8 +19,16 @@ interface MessagePartitionMeta {
 }
 
 const MESSAGE_PAGE_SIZE = 100
-const MAX_PAGES_PER_CONVERSATION = 12
+const MAX_PAGES_PER_CONVERSATION = Math.ceil(MESSAGE_LOCAL_MAX_COUNT / MESSAGE_PAGE_SIZE)
 const MAX_TOTAL_MESSAGE_PAGES = 80
+
+/** 按码元比较消息主键，与分页游标的 `<` 判断保持同一顺序 */
+function compareMessageKey(left: string, right: string): number {
+  if (left === right) {
+    return 0
+  }
+  return left < right ? -1 : 1
+}
 
 export class StorageDbClient implements ImDbClient {
   userId = 0
@@ -339,7 +350,7 @@ export class StorageDbClient implements ImDbClient {
         || message.sendTime < before.sendTime
         || (message.sendTime === before.sendTime && message.messageKey < before.messageKey))
       .sort((left, right) => right.sendTime - left.sendTime
-        || right.messageKey.localeCompare(left.messageKey))
+        || compareMessageKey(right.messageKey, left.messageKey))
       .slice(0, limit + 1)
     return {
       list: matched.slice(0, limit).reverse(),

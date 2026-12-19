@@ -1,8 +1,8 @@
 import { http } from '@/http/http'
 
-/** MES 计划班次 */
-export interface CalPlanShift {
-  id?: number
+/** MES 计划班次新增/修改 Request VO */
+export interface MesCalPlanShiftSaveReqVO {
+  id?: number // 班次编号
   planId: number // 排班计划编号
   sort: number // 显示顺序
   name: string // 班次名称
@@ -11,18 +11,30 @@ export interface CalPlanShift {
   remark?: string // 备注
 }
 
+/** MES 计划班次 Response VO */
+export interface MesCalPlanShiftRespVO {
+  id: number // 班次编号
+  planId: number // 排班计划编号
+  sort: number // 显示顺序
+  name: string // 班次名称
+  startTime: string // 开始时间
+  endTime: string // 结束时间
+  remark?: string // 备注
+  createTime: Date // 创建时间
+}
+
 /** 查询指定排班计划的班次列表 */
 export function getPlanShiftListByPlan(planId: number) {
-  return http.get<CalPlanShift[]>(`/mes/cal/plan-shift/list-by-plan?planId=${planId}`)
+  return http.get<MesCalPlanShiftRespVO[]>(`/mes/cal/plan-shift/list-by-plan?planId=${planId}`)
 }
 
 /** 新增计划班次 */
-export function createPlanShift(data: CalPlanShift) {
+export function createPlanShift(data: MesCalPlanShiftSaveReqVO) {
   return http.post<number>(`/mes/cal/plan-shift/create`, data)
 }
 
-/** 修改计划班次 */
-export function updatePlanShift(data: CalPlanShift) {
+/** 更新计划班次 */
+export function updatePlanShift(data: MesCalPlanShiftSaveReqVO) {
   return http.put<boolean>(`/mes/cal/plan-shift/update`, data)
 }
 

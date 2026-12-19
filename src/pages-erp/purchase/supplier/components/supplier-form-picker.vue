@@ -1,24 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Supplier } from '@/api/erp/purchase/supplier'
+import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
+
 import { onMounted, ref } from 'vue'
+
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 
 const props = withDefaults(defineProps<{
@@ -40,10 +24,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Supplier | undefined]
+  'change': [item: ErpSupplierRespVO | undefined]
 }>()
 
-const options = ref<Supplier[]>([]) // 供应商选项
+const options = ref<ErpSupplierRespVO[]>([])
 
 /** 加载供应商选项 */
 async function loadOptions() {
@@ -69,7 +53,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

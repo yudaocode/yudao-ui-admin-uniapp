@@ -1,8 +1,145 @@
+<!-- 线索新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CrmClueRespVO, CrmClueSaveReqVO } from '@/api/crm/clue'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createClue, getClue, updateClue } from '@/api/crm/clue'
+import { getAreaTree } from '@/api/system/area'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useUserStore } from '@/store/user'
+import { currRoute, delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const userStore = useUserStore()
+const title = computed(() => `${props.id ? '编辑' : '新增'}线索`)
+const formLoading = ref(false)
+const formData = ref<CrmClueSaveReqVO & Partial<Pick<CrmClueRespVO, 'transformStatus'>>>({
+  id: undefined,
+  name: '',
+  source: undefined,
+  mobile: '',
+  ownerUserId: undefined,
+  telephone: '',
+  email: '',
+  wechat: '',
+  qq: '',
+  industryId: undefined,
+  level: undefined,
+  areaId: undefined,
+  detailAddress: '',
+  contactNextTime: undefined,
+  remark: '',
+  transformStatus: false,
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const areaTree = ref<any[]>([])
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '线索名称不能为空' }],
+  ownerUserId: [{ required: true, message: '负责人不能为空' }],
+  mobile: [{ type: 'mobile', message: '请输入正确的手机' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-crm/clue/index')
+}
+
+/** 应用页面预填参数 */
+function applyQueryDefaults() {
+  if (props.id) {
+    return
+  }
+  const query = currRoute().query
+  const numericProps = ['source', 'industryId', 'level', 'ownerUserId', 'areaId']
+  Object.entries(query).forEach(([key, value]) => {
+    if (value === undefined || value === '') {
+      return
+    }
+    ;(formData.value as Record<string, any>)[key] = ['industryId', 'ownerUserId'].includes(key) ? parseId(value) : numericProps.includes(key) ? Number(value) : value
+  })
+}
+
+/** 加载线索详情 */
+async function getDetail() {
+  if (props.id == null) {
+    // 新增时默认负责人为当前登录用户
+    const userId = userStore.userInfo?.userId
+    if (userId && userId !== -1 && !formData.value.ownerUserId) {
+      formData.value.ownerUserId = userId
+    }
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getClue(id) as typeof formData.value
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateClue(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createClue(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('crm:clue:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  applyQueryDefaults()
+  areaTree.value = await getAreaTree()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -38,7 +175,7 @@
             <wd-input v-model="formData.detailAddress" placeholder="请输入详细地址" clearable />
           </wd-form-item>
           <wd-form-item title="下次联系时间" title-width="200rpx" prop="contactNextTime" is-link placeholder="请选择下次联系时间" :value="formatDateTime(formData.contactNextTime)" @click="pickerVisible.contactNextTime = true" />
-          <wd-datetime-picker v-model="formData.contactNextTime" v-model:visible="pickerVisible.contactNextTime" title="请选择下次联系时间" type="datetime" />
+          <wd-datetime-picker v-model:visible="pickerVisible.contactNextTime" :model-value="formData.contactNextTime ?? ''" title="请选择下次联系时间" type="datetime" @update:model-value="formData.contactNextTime = $event === '' ? undefined : $event" />
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
           </wd-form-item>
@@ -54,121 +191,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Clue } from '@/api/crm/clue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createClue, getClue, updateClue } from '@/api/crm/clue'
-import { getAreaTree } from '@/api/system/area'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useUserStore } from '@/store/user'
-import { currRoute, delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | any }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const userStore = useUserStore()
-const getTitle = computed(() => props.id ? '编辑线索' : '新增线索')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Clue>({
-  id: undefined,
-  name: '',
-  source: undefined,
-  mobile: '',
-  ownerUserId: undefined,
-  telephone: '',
-  email: '',
-  wechat: '',
-  qq: '',
-  industryId: undefined,
-  level: undefined,
-  areaId: undefined,
-  detailAddress: '',
-  contactNextTime: undefined,
-  remark: '',
-  transformStatus: false,
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const areaTree = ref<any[]>([]) // 地区树数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '线索名称不能为空' }],
-  ownerUserId: [{ required: true, message: '负责人不能为空' }],
-  mobile: [{ type: 'mobile', message: '请输入正确的手机' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-crm/clue/index')
-}
-
-/** 应用页面预填参数 */
-function applyQueryDefaults() {
-  if (props.id) {
-    return
-  }
-  const query = currRoute().query
-  const numericProps = ['source', 'industryId', 'level', 'ownerUserId', 'areaId']
-  Object.entries(query).forEach(([key, value]) => {
-    if (value === undefined || value === '') {
-      return
-    }
-    ;(formData.value as Record<string, any>)[key] = ['industryId', 'ownerUserId'].includes(key) ? parseId(value) : numericProps.includes(key) ? Number(value) : value
-  })
-}
-
-/** 加载线索详情 */
-async function getDetail() {
-  if (!props.id) {
-    // 新增时默认负责人为当前登录用户
-    const userId = userStore.userInfo?.userId
-    if (userId && userId !== -1 && !formData.value.ownerUserId) {
-      formData.value.ownerUserId = userId
-    }
-    return
-  }
-  formData.value = await getClue(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateClue(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createClue(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('crm:clue:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  applyQueryDefaults()
-  areaTree.value = await getAreaTree()
-  await getDetail()
-})
-</script>

@@ -1,7 +1,9 @@
-import type { DictData } from '@/api/system/dict/data'
-import { defineStore } from 'pinia'
+import type { DictDataSimpleRespVO } from '@/api/system/dict/data'
 
 import { computed, ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { getSimpleDictDataList } from '@/api/system/dict/data'
 import { sleep } from '@/utils/promise'
 
@@ -17,7 +19,6 @@ export interface DictItem {
 export type DictCache = Record<string, DictItem[]>
 
 let loadingPromise: Promise<void> | null = null
-let loadSeq = 0 // 加载序号：强制刷新、清空缓存后，较早发起的加载结果作废，避免旧数据覆盖新数据
 
 export const useDictStore = defineStore(
   'dict',
@@ -31,7 +32,7 @@ export const useDictStore = defineStore(
     }
 
     /** 通过 API 加载字典数据 */
-    const loadDictCache = async (force = false) => {
+    const loadDictCache = async (force = false, hideErrorToast = false) => {
       if (!force && isLoaded.value) {
         return
       }
@@ -39,17 +40,16 @@ export const useDictStore = defineStore(
         return loadingPromise
       }
 
-      const seq = ++loadSeq
-      const promise = (async () => {
-        const dicts = (await getSimpleDictDataList()) || []
-        if (seq !== loadSeq) {
-          // 已被更新的加载取代：等待其结果，让等待方拿到最新数据
+      const promise: Promise<void> = (async () => {
+        const dicts = (await getSimpleDictDataList(hideErrorToast)) || []
+        if (loadingPromise !== promise) {
+          // 已被清空或被更新的加载取代：不回写旧数据，等待新加载的结果
           await loadingPromise
           return
         }
         // 返回空列表时同样覆盖，清除旧的字典数据
         const dictCacheData: DictCache = {}
-        dicts.forEach((dict: DictData) => {
+        dicts.forEach((dict: DictDataSimpleRespVO) => {
           if (!dictCacheData[dict.dictType]) {
             dictCacheData[dict.dictType] = []
           }
@@ -77,7 +77,7 @@ export const useDictStore = defineStore(
     const loadDictCacheWithRetry = async (maxRetry = 3) => {
       for (let i = 0; i <= maxRetry; i++) {
         try {
-          await loadDictCache()
+          await loadDictCache(false, i < maxRetry)
           return
         } catch (error) {
           console.error(`加载字典数据失败，第 ${i + 1} 次`, error)
@@ -99,9 +99,7 @@ export const useDictStore = defineStore(
     }
 
     /** 获取字典选项列表 */
-    const getDictOptions = (dictType: string): DictItem[] => {
-      return dictCache.value[dictType] || []
-    }
+    const getDictOptions = (dictType: string): DictItem[] => dictCache.value[dictType] || []
 
     /** 获取字典数据对象 */
     const getDictData = (dictType: string, value: any): DictItem | undefined => {
@@ -114,8 +112,6 @@ export const useDictStore = defineStore(
 
     /** 清空字典缓存 */
     const clearDictCache = () => {
-      // 作废进行中的加载（如登出、切换租户前发起的刷新），避免其结果回写
-      loadSeq++
       loadingPromise = null
       dictCache.value = {}
     }

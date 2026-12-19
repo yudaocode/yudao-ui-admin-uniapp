@@ -1,3 +1,66 @@
+<script lang="ts" setup>
+import type { OaDiscussionPageReqVO } from '@/api/oa/discussion'
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateRange } from '@/utils/date'
+
+defineProps<{
+  showUser?: boolean // 是否显示发布人筛选
+}>()
+
+const emit = defineEmits<{
+  search: [data: OaDiscussionPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive({
+  title: undefined as string | undefined,
+  type: undefined as number | undefined,
+  userId: undefined as number | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.title) {
+    conditions.push(`标题:${formData.title}`)
+  }
+  if (formData.type !== undefined) {
+    conditions.push(`类型:${getDictLabel(DICT_TYPE.OA_DISCUSSION_TYPE, formData.type)}`)
+  }
+  if (formData.userId) {
+    conditions.push('已选发布人')
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索讨论'
+})
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    title: formData.title || undefined,
+    type: formData.type,
+    userId: formData.userId,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.title = undefined
+  formData.type = undefined
+  formData.userId = undefined
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -53,64 +116,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import { UserSearchPicker } from '@/components/system-select'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateRange } from '@/utils/date'
-
-defineProps<{
-  showUser?: boolean // 是否显示发布人筛选
-}>()
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const formData = reactive({
-  title: undefined as string | undefined,
-  type: undefined as number | undefined,
-  userId: undefined as number | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
-
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.title) {
-    conditions.push(`标题:${formData.title}`)
-  }
-  if (formData.type !== undefined) {
-    conditions.push(`类型:${getDictLabel(DICT_TYPE.OA_DISCUSSION_TYPE, formData.type)}`)
-  }
-  if (formData.userId) {
-    conditions.push('已选发布人')
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索讨论'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    title: formData.title || undefined,
-    type: formData.type,
-    userId: formData.userId,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.title = undefined
-  formData.type = undefined
-  formData.userId = undefined
-  formData.createTime = [undefined, undefined]
-  visible.value = false
-  emit('reset')
-}
-</script>

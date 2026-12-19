@@ -1,3 +1,67 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaSupplyIssueReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
+import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { issueSupplyItem } from '@/api/oa/supply/issue'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const toast = useToast()
+const visible = ref(false) // 弹窗显示状态
+const formLoading = ref(false) // 表单提交状态
+const item = ref<OaSupplyIssueRespVO>() // 当前发放明细
+const formData = ref<Partial<OaSupplyIssueReqVO>>({ issueRemark: '' })
+const formSchema = createFormSchema({
+  issuedQuantity: [{ required: true, message: '实发数量不能为空' }],
+  issueRemark: [{ max: 500 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 打开弹窗，默认按申请数量发放 */
+function open(row: OaSupplyIssueRespVO) {
+  item.value = row
+  formData.value = { issuedQuantity: row.applyQuantity, issueRemark: '' }
+  visible.value = true
+}
+
+/** 提交发放 */
+async function handleSubmit() {
+  if (!item.value?.id) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  const { issuedQuantity, issueRemark } = formData.value
+  if (issuedQuantity === undefined) {
+    return
+  }
+  formLoading.value = true
+  try {
+    await issueSupplyItem({
+      id: item.value.id,
+      issuedQuantity,
+      issueRemark: issueRemark || undefined,
+    })
+    toast.success('发放成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <!-- 发放弹窗 -->
   <wd-popup
@@ -47,59 +111,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SupplyIssue } from '@/api/oa/supply/issue'
-import { ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { issueSupplyItem } from '@/api/oa/supply/issue'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{
-  success: []
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const item = ref<SupplyIssue>() // 当前发放明细
-const formData = ref({ issuedQuantity: undefined as number | undefined, issueRemark: '' }) // 表单数据
-const formSchema = createFormSchema({
-  issuedQuantity: [{ required: true, message: '实发数量不能为空' }],
-  issueRemark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 打开弹窗，默认按申请数量发放 */
-function open(row: SupplyIssue) {
-  item.value = row
-  formData.value = { issuedQuantity: row.applyQuantity, issueRemark: '' }
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 提交发放 */
-async function handleSubmit() {
-  if (!item.value?.id) {
-    return
-  }
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await issueSupplyItem({
-      id: item.value.id,
-      issuedQuantity: Number(formData.value.issuedQuantity),
-      issueRemark: formData.value.issueRemark || undefined,
-    })
-    toast.success('发放成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

@@ -1,50 +1,83 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 分销用户 */
-export interface TradeBrokerageUser {
-  id?: number
-  bindUserId?: number
-  bindUserTime?: string
-  brokerageEnabled?: boolean
-  brokerageTime?: string
-  price?: number
-  frozenPrice?: number
-  nickname?: string
-  avatar?: string
-  brokerageUserCount?: number // 推广用户数量
-  brokerageOrderCount?: number // 推广订单数量
-  brokerageOrderPrice?: number // 推广订单金额（分）
-  withdrawPrice?: number // 已提现金额（分）
-  withdrawCount?: number // 已提现次数
+/** 分销用户分页 Request VO */
+export interface BrokerageUserPageReqVO extends PageParam {
+  bindUserId?: number // 推广员编号
+  brokerageEnabled?: boolean // 推广资格
+  createTime?: string[] // 创建时间
+  level?: number // 用户等级
+  bindUserTime?: string[] // 绑定时间
 }
 
-/** 获取分销用户分页列表 */
-export function getTradeBrokerageUserPage(params: PageParam) {
-  return http.get<PageResult<TradeBrokerageUser>>('/trade/brokerage-user/page', params)
+/** 分销用户 Response VO */
+export interface BrokerageUserRespVO {
+  bindUserId: number // 推广员编号
+  bindUserTime?: Date // 推广员绑定时间
+  brokerageEnabled: boolean // 推广资格
+  brokerageTime?: Date // 成为分销员时间
+  price: number // 可用佣金
+  frozenPrice: number // 冻结佣金
+  id: number // 用户编号
+  createTime: Date // 创建时间
+  avatar: string // 用户头像
+  nickname: string // 用户昵称
+  brokerageUserCount: number // 推广用户数量
+  brokerageOrderCount: number // 推广订单数量
+  brokerageOrderPrice: number // 推广订单金额
+  withdrawPrice: number // 已提现金额
+  withdrawCount: number // 已提现次数
 }
 
-/** 获取分销用户详情 */
-export function getTradeBrokerageUser(id: number) {
-  return http.get<TradeBrokerageUser>(`/trade/brokerage-user/get?id=${id}`)
+/** 分销用户创建 Request VO */
+export interface BrokerageUserCreateReqVO {
+  userId: number // 分销用户编号
+  bindUserId: number // 推广员编号
 }
 
-/** 创建分销用户 */
-export function createTradeBrokerageUser(data: { userId: number, bindUserId: number }) {
+/** 分销用户 - 修改推广员 Request VO */
+export interface BrokerageUserUpdateBrokerageUserReqVO {
+  id: number // 用户编号
+  bindUserId: number // 推广员编号
+}
+
+/** 分销用户 - 清除推广员 Request VO */
+export interface BrokerageUserClearBrokerageUserReqVO {
+  id: number // 用户编号
+}
+
+/** 分销用户 - 修改推广员 Request VO */
+export interface BrokerageUserUpdateBrokerageEnabledReqVO {
+  id: number // 用户编号
+  enabled: boolean // 推广资格
+}
+
+/** 查询分销用户分页 */
+export function getBrokerageUserPage(params: BrokerageUserPageReqVO) {
+  return http.get<PageResult<BrokerageUserRespVO>>('/trade/brokerage-user/page', params)
+}
+
+/** 查询分销用户 */
+export function getBrokerageUser(id: number) {
+  return http.get<BrokerageUserRespVO>(`/trade/brokerage-user/get?id=${id}`)
+}
+
+/** 新增分销用户 */
+export function createBrokerageUser(data: BrokerageUserCreateReqVO) {
   return http.post<number>('/trade/brokerage-user/create', data)
 }
 
-/** 修改推广员 */
-export function updateTradeBrokerageUser(data: Record<string, any>) {
+/** 更新推广员 */
+export function updateBindUser(data: BrokerageUserUpdateBrokerageUserReqVO) {
   return http.put<boolean>('/trade/brokerage-user/update-bind-user', data)
 }
 
 /** 清除推广员 */
-export function clearTradeBrokerageUserBind(id: number) {
+export function clearBindUser(id: number) {
   return http.put<boolean>('/trade/brokerage-user/clear-bind-user', { id })
 }
 
-/** 修改推广资格 */
-export function updateTradeBrokerageUserEnabled(data: { id: number, enabled: boolean }) {
+/** 更新推广资格 */
+export function updateBrokerageEnabled(data: BrokerageUserUpdateBrokerageEnabledReqVO) {
   return http.put<boolean>('/trade/brokerage-user/update-brokerage-enable', data)
 }

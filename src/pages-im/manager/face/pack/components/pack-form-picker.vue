@@ -1,23 +1,10 @@
-<template>
-  <!-- 表情包表单选择入口 -->
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <!-- 表情包选择弹窗 -->
-  <PackPicker ref="pickerRef" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
-import type { ImManagerFacePackVO } from '@/api/im/manager/face/pack'
+import type { ImFacePackRespVO } from '@/api/im/manager/face/pack'
+
 import { computed, ref, watch } from 'vue'
+
 import { getManagerFacePack } from '@/api/im/manager/face/pack'
+
 import PackPicker from './pack-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -37,12 +24,12 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [pack: ImManagerFacePackVO | undefined]
+  'change': [pack: ImFacePackRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof PackPicker>>() // 表情包选择器
-const selectedPack = ref<ImManagerFacePackVO>() // 当前表情包
-const displayValue = computed(() => selectedPack.value?.name || (props.modelValue ? String(props.modelValue) : '')) // 表情包展示文案
+const pickerRef = ref<InstanceType<typeof PackPicker>>()
+const selectedPack = ref<ImFacePackRespVO>()
+const displayValue = computed(() => selectedPack.value?.name || (props.modelValue ? String(props.modelValue) : ''))
 
 /** 打开选择器 */
 function handleOpen() {
@@ -53,7 +40,7 @@ function handleOpen() {
 }
 
 /** 选择表情包 */
-function handleConfirm(pack: ImManagerFacePackVO) {
+function handleConfirm(pack: ImFacePackRespVO) {
   if (pack.id == null) {
     return
   }
@@ -83,10 +70,25 @@ async function resolvePack(id?: number) {
   }
 }
 
-/** 监听表情包编号变化 */
 watch(
   () => props.modelValue,
   value => resolvePack(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <!-- 表情包表单选择入口 -->
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <!-- 表情包选择弹窗 -->
+  <PackPicker ref="pickerRef" @confirm="handleConfirm" />
+</template>

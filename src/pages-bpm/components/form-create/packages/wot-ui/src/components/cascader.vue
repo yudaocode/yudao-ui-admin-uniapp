@@ -1,34 +1,8 @@
-<template>
-  <view class="fc-cascader">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-cascader
-      v-model:visible="visible"
-      :model-value="cascaderValue"
-      :options="options"
-      :title="rule.title || '请选择'"
-      :check-strictly="checkStrictly"
-      text-key="text"
-      value-key="value"
-      children-key="children"
-      v-bind="componentProps"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { CascaderOption } from '@wot-ui/ui/components/wd-cascader/types'
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 type CascaderValue = string | number
@@ -72,6 +46,7 @@ watch(visible, (value) => {
   }
 })
 
+/** 打开级联选择器 */
 function open() {
   if (props.disabled) {
     return
@@ -79,6 +54,7 @@ function open() {
   visible.value = true
 }
 
+/** 确认选择，按 emitPath 回写完整路径或末级值 */
 function handleConfirm({ value, selectedOptions }: { value: any, selectedOptions?: CascaderOption[] }) {
   closingByConfirm.value = true
   const values = getSelectedValues(value, selectedOptions)
@@ -92,6 +68,7 @@ function handleConfirm({ value, selectedOptions }: { value: any, selectedOptions
   emit('confirm', nextValue)
 }
 
+/** 获得规则配置的原始选项 */
 function getSourceOptions() {
   const ruleProps = props.rule.props || {}
   const candidates = [
@@ -103,6 +80,7 @@ function getSourceOptions() {
   return candidates.find(item => Array.isArray(item)) || []
 }
 
+/** 把原始选项转换为级联选项，丢弃值无效的节点 */
 function normalizeOptions(list: Record<string, any>[]): CascaderOption[] {
   const fields = fieldNames.value
   return list
@@ -127,6 +105,7 @@ function normalizeOptions(list: Record<string, any>[]): CascaderOption[] {
     .filter(Boolean) as CascaderOption[]
 }
 
+/** 获得选项的字段名配置 */
 function getFieldNames() {
   const ruleProps = props.rule.props || {}
   const fieldProps = ruleProps.fieldNames || ruleProps.props || {}
@@ -137,6 +116,7 @@ function getFieldNames() {
   }
 }
 
+/** 获得节点的值 */
 function getNodeValue(item: Record<string, any>, configuredValueKey?: string): any {
   if (configuredValueKey && item[configuredValueKey] !== undefined) {
     return item[configuredValueKey]
@@ -144,6 +124,7 @@ function getNodeValue(item: Record<string, any>, configuredValueKey?: string): a
   return item.value ?? item.key ?? item.id
 }
 
+/** 获得节点的显示文本 */
 function getNodeText(item: Record<string, any>, configuredLabelKey: string | undefined, value: CascaderValue) {
   if (configuredLabelKey && item[configuredLabelKey] !== undefined) {
     return String(item[configuredLabelKey])
@@ -151,6 +132,7 @@ function getNodeText(item: Record<string, any>, configuredLabelKey: string | und
   return String(item.label ?? item.text ?? item.name ?? item.title ?? value)
 }
 
+/** 规范化绑定值，过滤无效值 */
 function normalizeCascaderValue(value: any): CascaderValue | CascaderValue[] | '' {
   if (Array.isArray(value)) {
     return value.filter(isValidValue)
@@ -158,6 +140,7 @@ function normalizeCascaderValue(value: any): CascaderValue | CascaderValue[] | '
   return isValidValue(value) ? value : ''
 }
 
+/** 格式化显示文本，按选项路径拼接 */
 function formatDisplayValue(value: any) {
   const values = Array.isArray(value) ? value.filter(isValidValue) : []
   const leafValue = values.length ? values[values.length - 1] : value
@@ -174,6 +157,7 @@ function formatDisplayValue(value: any) {
   return values.length ? values.join(' / ') : String(leafValue)
 }
 
+/** 按值查找选项路径 */
 function findPathByValue(list: CascaderOption[], value: CascaderValue): CascaderOption[] | undefined {
   for (const item of list) {
     if (isSameValue(item.value, value)) {
@@ -190,6 +174,7 @@ function findPathByValue(list: CascaderOption[], value: CascaderValue): Cascader
   return undefined
 }
 
+/** 获得选中路径上的值 */
 function getSelectedValues(value: any, selectedOptions?: CascaderOption[]) {
   if (selectedOptions?.length) {
     return selectedOptions.map(item => item.value).filter(isValidValue)
@@ -200,12 +185,14 @@ function getSelectedValues(value: any, selectedOptions?: CascaderOption[]) {
   return isValidValue(value) ? [value] : []
 }
 
+/** 判断是否回写完整路径 */
 function shouldEmitPath() {
   const ruleProps = props.rule.props || {}
   const emitPath = ruleProps.emitPath ?? ruleProps.props?.emitPath
   return emitPath !== false
 }
 
+/** 获得透传给级联组件的属性，移除由本组件处理的配置 */
 function getComponentProps() {
   const {
     checkStrictly: _checkStrictly,
@@ -226,11 +213,40 @@ function getComponentProps() {
   return restProps
 }
 
+/** 判断是否为有效的选项值 */
 function isValidValue(value: any): value is CascaderValue {
   return (typeof value === 'string' || typeof value === 'number') && value !== ''
 }
 
+/** 判断两个值是否相同，字符串和数字按文本比较 */
 function isSameValue(left: any, right: CascaderValue) {
   return left === right || String(left) === String(right)
 }
 </script>
+
+<template>
+  <view class="fc-cascader">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-cascader
+      v-model:visible="visible"
+      :model-value="cascaderValue"
+      :options="options"
+      :title="rule.title || '请选择'"
+      :check-strictly="checkStrictly"
+      text-key="text"
+      value-key="value"
+      children-key="children"
+      v-bind="componentProps"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

@@ -1,13 +1,187 @@
+<!-- 安灯呼叫设置列表页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesProAndonConfigRespVO, MesProAndonConfigSaveReqVO } from '@/api/mes/pro/andon/config'
+import type { RoleRespVO } from '@/api/system/role'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createAndonConfig, deleteAndonConfig, getAndonConfigPage, updateAndonConfig } from '@/api/mes/pro/andon/config'
+import RoleFormPicker from '@/components/system-select/role-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { MesProAndonLevelEnum } from '@/utils/constants/biz-mes-enum'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+interface ZPagingRef<T> {
+  reload: () => void
+  completeByTotal: (data: T[], total: number) => void
+  complete: (success: boolean) => void
+}
+
+type AndonConfigFormData = Partial<MesProAndonConfigSaveReqVO & Pick<MesProAndonConfigRespVO, 'handlerRoleName' | 'handlerUserNickname'>>
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesProAndonConfigRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesProAndonConfigRespVO>>()
+const formRef = ref<FormInstance>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const selectedUser = ref<UserSimpleRespVO>()
+const formData = ref<AndonConfigFormData>(getDefaultFormData())
+const formSchema = createFormSchema({
+  reason: [{ required: true, message: '呼叫原因不能为空' }],
+  level: [{ required: true, message: '级别不能为空' }],
+  handlerRoleId: [{
+    validator: () => Boolean(formData.value.handlerRoleId || formData.value.handlerUserId),
+    message: '处置角色和处置人至少选择一个',
+  }],
+  handlerUserId: [{
+    validator: () => Boolean(formData.value.handlerRoleId || formData.value.handlerUserId),
+    message: '处置角色和处置人至少选择一个',
+  }],
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): AndonConfigFormData {
+  return {
+    reason: '',
+    level: MesProAndonLevelEnum.LEVEL3,
+    handlerRoleId: null,
+    handlerUserId: null,
+    remark: null,
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/pro/andon/record/index')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  const params = {
+    pageNo,
+    pageSize,
+  }
+  try {
+    const data = await getAndonConfigPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增安灯配置 */
+function handleForm() {
+  formData.value = getDefaultFormData()
+  selectedUser.value = undefined
+  formVisible.value = true
+}
+
+/** 编辑安灯配置 */
+function handleEdit(item: MesProAndonConfigRespVO) {
+  formData.value = { ...item }
+  selectedUser.value = undefined
+  formVisible.value = true
+}
+
+/** 取消表单 */
+function handleCancelForm() {
+  formVisible.value = false
+}
+
+/** 选择处置角色 */
+function handleRoleChange(role?: RoleRespVO) {
+  formData.value.handlerRoleName = role?.name
+}
+
+/** 选择处置人 */
+function handleUserConfirm(users: UserSimpleRespVO[]) {
+  selectedUser.value = users[0]
+  formData.value.handlerUserNickname = users[0]?.nickname
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: formData.value.id ? '确定要保存该安灯配置吗？' : '确定要新增该安灯配置吗？',
+    })
+  } catch {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateAndonConfig(formData.value as MesProAndonConfigSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createAndonConfig(formData.value as MesProAndonConfigSaveReqVO)
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    // 刷新列表
+    handleRefresh()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除安灯配置 */
+async function handleDelete(item: MesProAndonConfigRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确定要删除「${item.reason || item.id}」安灯配置吗？` })
+  } catch {
+    return
+  }
+  // 发起删除
+  await deleteAndonConfig(item.id)
+  toast.success('删除成功')
+  // 刷新列表
+  handleRefresh()
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="MES 安灯呼叫设置"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 分页列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -29,15 +203,15 @@
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1 text-32rpx text-[#333] font-semibold">
-                {{ item.reason || '-' }}
+                {{ item.reason }}
               </view>
               <dict-tag v-if="item.level != null" :type="DICT_TYPE.MES_PRO_ANDON_LEVEL" :value="item.level" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>处置角色：{{ item.handlerRoleName || '-' }}</view>
-              <view>处置人：{{ item.handlerUserNickname || '-' }}</view>
-              <view>备注：{{ item.remark || '-' }}</view>
-              <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
+              <view>处置角色：{{ item.handlerRoleName }}</view>
+              <view>处置人：{{ item.handlerUserNickname }}</view>
+              <view>备注：{{ item.remark }}</view>
+              <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
             </view>
           </view>
           <view
@@ -57,7 +231,7 @@
     </z-paging>
 
     <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['mes:pro-andon-config:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
+    <wd-fab v-if="hasAccessByCodes(['mes:pro-andon-config:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
 
     <!-- 新增编辑弹层 -->
     <wd-popup
@@ -131,163 +305,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProAndonConfig } from '@/api/mes/pro/andon/config'
-import type { Role } from '@/api/system/role'
-import type { User } from '@/api/system/user'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import { createAndonConfig, deleteAndonConfig, getAndonConfigPage, updateAndonConfig } from '@/api/mes/pro/andon/config'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { MesProAndonLevelEnum } from '@/utils/constants/biz-mes-enum'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import RoleFormPicker from '@/pages-system/role/components/role-form-picker.vue'
-
-interface ZPagingRef<T> {
-  reload: () => void
-  completeByTotal: (data: T[], total: number) => void
-  complete: (success: boolean) => void
-}
-
-type AndonConfigFormData = ProAndonConfig
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<ProAndonConfig[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProAndonConfig>>() // 分页组件引用
-const formRef = ref<FormInstance>() // 表单组件引用
-const formVisible = ref(false) // 表单弹层
-const formLoading = ref(false) // 表单提交状态
-const selectedUser = ref<User>() // 当前选择用户
-const formData = ref<AndonConfigFormData>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  reason: [{ required: true, message: '呼叫原因不能为空' }],
-  level: [{ required: true, message: '级别不能为空' }],
-  handlerRoleId: [{
-    validator: () => Boolean(formData.value.handlerRoleId || formData.value.handlerUserId),
-    message: '处置角色和处置人至少选择一个',
-  }],
-  handlerUserId: [{
-    validator: () => Boolean(formData.value.handlerRoleId || formData.value.handlerUserId),
-    message: '处置角色和处置人至少选择一个',
-  }],
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): AndonConfigFormData {
-  return {
-    reason: '',
-    level: MesProAndonLevelEnum.LEVEL3,
-    handlerRoleId: null,
-    handlerUserId: null,
-    remark: null,
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/pro/andon/record/index')
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  const params = {
-    pageNo,
-    pageSize,
-  }
-  try {
-    const data = await getAndonConfigPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 新增配置 */
-function handleAdd() {
-  formData.value = getDefaultFormData()
-  selectedUser.value = undefined
-  formVisible.value = true
-}
-
-/** 编辑配置 */
-function handleEdit(item: ProAndonConfig) {
-  formData.value = { ...item }
-  selectedUser.value = undefined
-  formVisible.value = true
-}
-
-/** 取消表单 */
-function handleCancelForm() {
-  formVisible.value = false
-}
-
-/** 选择处置角色 */
-function handleRoleChange(role?: Role) {
-  formData.value.handlerRoleName = role?.name
-}
-
-/** 选择处置人 */
-function handleUserConfirm(users: User[]) {
-  selectedUser.value = users[0]
-  formData.value.handlerUserNickname = users[0]?.nickname
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: formData.value.id ? '确定要保存该安灯配置吗？' : '确定要新增该安灯配置吗？',
-    })
-  } catch {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateAndonConfig(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createAndonConfig(formData.value)
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    pagingRef.value?.reload()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除配置 */
-async function handleDelete(item: ProAndonConfig) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确定要删除「${item.reason || item.id}」安灯配置吗？` })
-  } catch {
-    return
-  }
-  await deleteAndonConfig(item.id)
-  toast.success('删除成功')
-  pagingRef.value?.reload()
-}
-</script>

@@ -1,47 +1,62 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 佣金提现 */
-export interface TradeBrokerageWithdraw {
-  id?: number
-  userId?: number
-  price?: number
-  feePrice?: number
-  totalPrice?: number
-  type?: number
-  userNickname?: string
-  userName?: string
-  userAccount?: string
-  bankName?: string
-  bankAddress?: string
-  qrCodeUrl?: string
-  status?: number
-  auditReason?: string
-  auditTime?: string
-  remark?: string
-  payTransferId?: number
-  transferChannelCode?: string
-  transferTime?: string
-  transferErrorMsg?: string
-  createTime?: string
+/** 佣金提现分页 Request VO */
+export interface BrokerageWithdrawPageReqVO extends PageParam {
+  userId?: number // 用户编号
+  type?: number // 提现类型
+  userName?: string // 真实姓名
+  userAccount?: string // 账号
+  bankName?: string // 银行名称
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-/** 获取佣金提现分页列表 */
-export function getTradeBrokerageWithdrawPage(params: PageParam) {
-  return http.get<PageResult<TradeBrokerageWithdraw>>('/trade/brokerage-withdraw/page', params)
+/** 佣金提现 Response VO */
+export interface BrokerageWithdrawRespVO {
+  id: number // 编号
+  userId: number // 用户编号
+  userNickname: string // 用户昵称
+  price: number // 提现金额
+  feePrice: number // 提现手续费
+  totalPrice: number // 当前总佣金
+  type: number // 提现类型
+  userName?: string // 真实姓名
+  userAccount?: string // 收款账号
+  bankName?: string // 银行名称
+  bankAddress?: string // 开户地址
+  qrCodeUrl?: string // 收款码
+  status: number // 状态
+  auditReason?: string // 审核驳回原因
+  auditTime?: Date // 审核时间
+  remark?: string // 备注
+  payTransferId?: number // 转账单编号
+  transferErrorMsg?: string // 转账错误提示
+  createTime: Date // 创建时间
 }
 
-/** 获取佣金提现详情 */
-export function getTradeBrokerageWithdraw(id: number) {
-  return http.get<TradeBrokerageWithdraw>(`/trade/brokerage-withdraw/get?id=${id}`)
+/** 驳回申请 Request VO */
+export interface BrokerageWithdrawRejectReqVO {
+  id: number // 编号
+  auditReason: string // 审核驳回原因
 }
 
-/** 通过佣金提现 */
-export function approveTradeBrokerageWithdraw(id: number) {
+/** 查询佣金提现分页 */
+export function getBrokerageWithdrawPage(params: BrokerageWithdrawPageReqVO) {
+  return http.get<PageResult<BrokerageWithdrawRespVO>>('/trade/brokerage-withdraw/page', params)
+}
+
+/** 查询佣金提现 */
+export function getBrokerageWithdraw(id: number) {
+  return http.get<BrokerageWithdrawRespVO>(`/trade/brokerage-withdraw/get?id=${id}`)
+}
+
+/** 通过佣金提现申请 */
+export function approveBrokerageWithdraw(id: number) {
   return http.put<boolean>(`/trade/brokerage-withdraw/approve?id=${id}`)
 }
 
-/** 驳回佣金提现 */
-export function rejectTradeBrokerageWithdraw(data: TradeBrokerageWithdraw) {
-  return http.put<boolean>('/trade/brokerage-withdraw/reject', data as Record<string, any>)
+/** 驳回佣金提现申请 */
+export function rejectBrokerageWithdraw(data: BrokerageWithdrawRejectReqVO) {
+  return http.put<boolean>('/trade/brokerage-withdraw/reject', data)
 }

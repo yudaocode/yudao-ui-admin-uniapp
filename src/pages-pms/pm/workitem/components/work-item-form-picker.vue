@@ -1,21 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    :clearable="clearable"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { WorkItem } from '@/api/pms/pm/workitem'
+import type { PmsWorkItemRespVO } from '@/api/pms/pm/workitem'
+
+import { computed, watch } from 'vue'
+
 import { getWorkItemPage } from '@/api/pms/pm/workitem'
 import { getAllPageItems } from '@/utils/page'
 
@@ -44,10 +31,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WorkItem | undefined]
+  'change': [item: PmsWorkItemRespVO | undefined]
 }>()
 
-const workItems = ref<WorkItem[]>([]) // 工作项选项来源
+const workItems = ref<PmsWorkItemRespVO[]>([]) // 工作项选项来源
 
 const columns = computed(() => workItems.value.map(item => ({
   label: `#${item.serialNumber} ${item.name}`,
@@ -64,7 +51,6 @@ function handleConfirm(value: any) {
   emit('change', workItems.value.find(item => item.id === value))
 }
 
-/** 查询条件变化时刷新工作项选项 */
 watch(
   () => [props.projectId, props.type, props.excludeId],
   async () => {
@@ -79,3 +65,19 @@ watch(
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    :clearable="clearable"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

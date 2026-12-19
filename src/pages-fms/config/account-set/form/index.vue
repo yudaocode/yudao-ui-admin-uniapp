@@ -1,8 +1,115 @@
+<!-- 账套新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsAccountSetSaveReqVO } from '@/api/fms/config/account-set'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createAccountSet,
+  getAccountSet,
+  updateAccountSet,
+} from '@/api/fms/config/account-set'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}账套`)
+const formLoading = ref(false)
+const formData = ref<FmsAccountSetSaveReqVO>({
+  id: undefined,
+  companyCode: '',
+  companyName: '',
+  companyProfile: '',
+  industry: '',
+  location: '',
+  legalRepresentative: '',
+  legalRepresentativeIdNumber: '',
+  businessLicenseNumber: '',
+  organizationCode: '',
+  remark: '',
+  contactName: '',
+  officeTelephone: '',
+  mobile: '',
+  faxNumber: '',
+  qqNumber: '',
+  email: '',
+  otherContact: '',
+  address: '',
+})
+const formSchema = createFormSchema({
+  companyCode: [{ required: true, message: '公司编码不能为空' }],
+  companyName: [{ required: true, message: '公司名称不能为空' }],
+  email: [{ type: 'email', message: '邮箱格式不正确' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-fms/config/account-set/index')
+}
+
+/** 加载账套详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getAccountSet(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateAccountSet(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createAccountSet(formData.value)
+      toast.success('新增成功')
+    }
+    uni.$emit('fms:config:account-set:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -112,99 +219,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AccountSet } from '@/api/fms/config/account-set'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createAccountSet,
-  getAccountSet,
-  updateAccountSet,
-} from '@/api/fms/config/account-set'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑账套' : '新增账套')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<AccountSet>({ // 表单数据
-  id: undefined,
-  companyCode: '',
-  companyName: '',
-  companyProfile: '',
-  industry: '',
-  location: '',
-  legalRepresentative: '',
-  legalRepresentativeIdNumber: '',
-  businessLicenseNumber: '',
-  organizationCode: '',
-  remark: '',
-  contactName: '',
-  officeTelephone: '',
-  mobile: '',
-  faxNumber: '',
-  qqNumber: '',
-  email: '',
-  otherContact: '',
-  address: '',
-})
-const formSchema = createFormSchema({
-  companyCode: [{ required: true, message: '公司编码不能为空' }],
-  companyName: [{ required: true, message: '公司名称不能为空' }],
-  email: [{ type: 'email', message: '邮箱格式不正确' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-fms/config/account-set/index')
-}
-
-/** 加载账套详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getAccountSet(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateAccountSet(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createAccountSet(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('fms:config:account-set:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

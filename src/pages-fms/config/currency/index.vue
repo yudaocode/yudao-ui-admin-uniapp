@@ -1,6 +1,81 @@
+<!-- 币别列表页 -->
+<script lang="ts" setup>
+import type { FmsCurrencyRespVO } from '@/api/fms/config/currency'
+
+import { onUnload } from '@dcloudio/uni-app'
+
+import { getCurrencyList } from '@/api/fms/config/currency'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { formatFmsExchangeRate } from '@/pages-fms/utils'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsCurrencyRespVO[]>([])
+const pagingRef = ref<ZPagingRef<FmsCurrencyRespVO>>()
+
+const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:currency:create'])) // 当前账套可写且有新增权限时才允许新增
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载币别列表（账套级全量列表，不分页） */
+async function queryList() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getCurrencyList(accountSetId)
+    pagingRef.value?.complete(data)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增币别 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-fms/config/currency/form/index' })
+}
+
+/** 查看币别详情 */
+function handleDetail(item: FmsCurrencyRespVO) {
+  uni.navigateTo({ url: `/pages-fms/config/currency/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  uni.$on('fms:config:currency:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('fms:config:currency:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="币别"
       left-arrow placeholder safe-area-inset-top fixed
@@ -9,7 +84,7 @@
 
     <!-- 账套切换 -->
     <view class="p-24rpx pb-0">
-      <AccountSetSwitch @change="reload" />
+      <AccountSetSwitch @change="handleRefresh" />
     </view>
     <template v-if="fmsStore.accountSet">
       <!-- 币别列表 -->
@@ -44,7 +119,7 @@
               <text class="mr-8rpx text-[#999]">汇率：</text>{{ formatFmsExchangeRate(item.exchangeRate) }}
             </view>
             <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>
@@ -56,80 +131,8 @@
         position="right-bottom"
         type="primary"
         :expandable="false"
-        @click="handleAdd"
+        @click="handleForm"
       />
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Currency } from '@/api/fms/config/currency'
-import { onUnload } from '@dcloudio/uni-app'
-import { getCurrencyList } from '@/api/fms/config/currency'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { formatFmsExchangeRate } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<Currency[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:currency:create'])) // 当前账套可写且有新增权限时才允许新增
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询币别列表（账套级全量列表，不分页） */
-async function queryList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getCurrencyList(accountSetId)
-    pagingRef.value?.complete(data)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增币别 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-fms/config/currency/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: Currency) {
-  uni.navigateTo({ url: `/pages-fms/config/currency/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  uni.$on('fms:config:currency:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('fms:config:currency:reload', reload)
-})
-</script>

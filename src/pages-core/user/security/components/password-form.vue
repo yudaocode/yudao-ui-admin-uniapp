@@ -1,3 +1,82 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { computed, reactive, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { updateUserPassword } from '@/api/system/user/profile'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  modelValue: boolean
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'success': []
+}>()
+
+const toast = useToast()
+const visible = computed({
+  get: () => props.modelValue,
+  set: val => emit('update:modelValue', val),
+}) // 修改密码弹窗显示状态
+
+const formData = reactive({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+}) // 表单数据
+const formSchema = createFormSchema({
+  oldPassword: [{ required: true, message: '请输入旧密码' }, { min: 4, max: 16, message: '密码长度为 4-16 位' }],
+  newPassword: [{ required: true, message: '请输入新密码' }, { min: 4, max: 16, message: '密码长度为 4-16 位' }],
+  confirmPassword: [
+    { min: 4, max: 16, message: '密码长度为 4-16 位' },
+    { required: true, message: '请确认新密码' },
+    { validator: (value, model) => value === model.newPassword || '两次输入的密码不一致' },
+  ],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+const submitting = ref(false) // 表单提交状态
+
+watch(
+  () => props.modelValue,
+  (val) => {
+    if (val) {
+      formData.oldPassword = ''
+      formData.newPassword = ''
+      formData.confirmPassword = ''
+    }
+  },
+)
+
+/** 处理关闭 */
+function handleClose() {
+  visible.value = false
+}
+
+/** 处理确认 */
+async function handleConfirm() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  submitting.value = true
+  try {
+    await updateUserPassword({
+      oldPassword: formData.oldPassword,
+      newPassword: formData.newPassword,
+    })
+    toast.success('密码修改成功')
+    handleClose()
+    emit('success')
+  } finally {
+    submitting.value = false
+  }
+}
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -46,80 +125,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref, watch } from 'vue'
-import { updateUserPassword } from '@/api/system/user/profile'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  modelValue: boolean
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: boolean]
-  'success': []
-}>()
-
-const toast = useToast()
-const visible = computed({
-  get: () => props.modelValue,
-  set: val => emit('update:modelValue', val),
-}) // 修改密码弹窗显示状态
-
-const formData = reactive({
-  oldPassword: '',
-  newPassword: '',
-  confirmPassword: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  oldPassword: [{ required: true, message: '请输入旧密码' }, { min: 4, max: 16, message: '密码长度为 4-16 位' }],
-  newPassword: [{ required: true, message: '请输入新密码' }, { min: 4, max: 16, message: '密码长度为 4-16 位' }],
-  confirmPassword: [
-    { min: 4, max: 16, message: '密码长度为 4-16 位' },
-    { required: true, message: '请确认新密码' },
-    { validator: (value, model) => value === model.newPassword || '两次输入的密码不一致' },
-  ],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const submitting = ref(false) // 表单提交状态
-
-/** 监听弹窗打开，重置表单 */
-watch(
-  () => props.modelValue,
-  (val) => {
-    if (val) {
-      formData.oldPassword = ''
-      formData.newPassword = ''
-      formData.confirmPassword = ''
-    }
-  },
-)
-
-/** 处理关闭 */
-function handleClose() {
-  visible.value = false
-}
-
-/** 处理确认 */
-async function handleConfirm() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  submitting.value = true
-  try {
-    await updateUserPassword({
-      oldPassword: formData.oldPassword,
-      newPassword: formData.newPassword,
-    })
-    toast.success('密码修改成功')
-    handleClose()
-    emit('success')
-  } finally {
-    submitting.value = false
-  }
-}
-</script>

@@ -1,139 +1,33 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="检验单编号" title-width="220rpx" prop="code">
-            <wd-input v-model="formData.code" placeholder="请输入或点击生成" clearable>
-              <template #suffix>
-                <wd-button size="small" type="primary" variant="plain" :loading="codeLoading" @click="handleGenerateCode">
-                  生成
-                </wd-button>
-              </template>
-            </wd-input>
-          </wd-form-item>
-          <wd-form-item title="检验单名称" title-width="220rpx" prop="name">
-            <wd-input v-model="formData.name" placeholder="请输入检验单名称" clearable />
-          </wd-form-item>
-          <yd-form-picker v-model="formData.type" label="检验类型" label-width="220rpx" prop="type" :dict-type="DICT_TYPE.MES_IPQC_TYPE" placeholder="请选择检验类型" />
-
-          <template v-if="isFromPendingTask">
-            <wd-cell title="来源单据类型">
-              <dict-tag v-if="formData.sourceDocType != null" :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="formData.sourceDocType" />
-              <text v-else>-</text>
-            </wd-cell>
-            <wd-cell title="来源单据编号" :value="formData.sourceDocCode || '-'" />
-          </template>
-
-          <WorkOrderFormPicker
-            v-model="formData.workOrderId"
-            label="生产工单"
-            label-width="220rpx"
-            prop="workOrderId"
-            :placeholder="isFromPendingTask ? '由待检任务带入' : '请选择生产工单'"
-            :disabled="isFromPendingTask"
-            @change="handleWorkOrderChange"
-          />
-          <WorkstationFormPicker
-            v-model="formData.workstationId"
-            label="工位"
-            label-width="220rpx"
-            prop="workstationId"
-            :placeholder="isFromPendingTask ? '由待检任务带入' : '请选择工位'"
-            :disabled="isFromPendingTask"
-            @change="handleWorkstationChange"
-          />
-          <TaskFormPicker
-            v-model="formData.taskId"
-            label="生产任务"
-            label-width="220rpx"
-            prop="taskId"
-            :placeholder="isFromPendingTask ? '由待检任务带入' : formData.workOrderId ? '请选择生产任务' : '请先选择生产工单'"
-            :work-order-id="formData.workOrderId"
-            :workstation-id="formData.workstationId"
-            :statuses="[MesProTaskStatusEnum.PREPARE]"
-            :disabled="isFromPendingTask || !formData.workOrderId"
-            @change="handleTaskChange"
-          />
-          <wd-cell title="工序" :value="formData.processName || '-'" />
-          <wd-cell title="产品物料" :value="selectedItemText || '-'" />
-          <wd-cell v-if="formData.itemSpecification || formData.unitName" title="规格单位" :value="`${formData.itemSpecification || '-'} / ${formData.unitName || '-'}`" />
-
-          <wd-form-item title="检测数量" title-width="220rpx" prop="checkQuantity" center>
-            <wd-input-number v-model="formData.checkQuantity" :min="0" :precision="2" :disabled="isFromPendingTask" />
-          </wd-form-item>
-          <wd-form-item title="合格数量" title-width="220rpx" prop="qualifiedQuantity" center>
-            <wd-input-number v-model="formData.qualifiedQuantity" :min="0" :precision="2" />
-          </wd-form-item>
-          <wd-form-item title="不合格数量" title-width="220rpx" prop="unqualifiedQuantity" center>
-            <wd-input-number :model-value="formData.unqualifiedQuantity" :min="0" :precision="2" @update:model-value="handleUnqualifiedQuantityChange" />
-          </wd-form-item>
-          <template v-if="Number(formData.unqualifiedQuantity || 0) > 0">
-            <wd-form-item title="工废数量" title-width="220rpx" prop="laborScrapQuantity" center>
-              <wd-input-number v-model="formData.laborScrapQuantity" :min="0" :precision="2" />
-            </wd-form-item>
-            <wd-form-item title="料废数量" title-width="220rpx" prop="materialScrapQuantity" center>
-              <wd-input-number v-model="formData.materialScrapQuantity" :min="0" :precision="2" />
-            </wd-form-item>
-            <wd-form-item title="其他废品" title-width="220rpx" prop="otherScrapQuantity" center>
-              <wd-input-number v-model="formData.otherScrapQuantity" :min="0" :precision="2" />
-            </wd-form-item>
-          </template>
-          <UserFormPicker v-model="formData.inspectorUserId" label="检测人员" label-width="220rpx" prop="inspectorUserId" placeholder="请选择检测人员" />
-          <wd-form-item title="检测日期" title-width="220rpx" prop="inspectDate" is-link :value="formatDateTime(formData.inspectDate) || ''" placeholder="请选择检测日期" @click="dateVisible.inspectDate = true" />
-          <wd-datetime-picker v-model="formData.inspectDate" v-model:visible="dateVisible.inspectDate" title="请选择检测日期" type="date" />
-          <yd-form-picker v-model="formData.checkResult" label="检测结果" label-width="220rpx" prop="checkResult" :dict-type="DICT_TYPE.MES_QC_CHECK_RESULT" placeholder="请选择检测结果" />
-          <wd-form-item title="备注" title-width="220rpx" prop="remark">
-            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="300" show-word-limit clearable />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-
-      <template v-if="formData.id">
-        <QcLineList :order-id="formData.id" :qc-type="MesQcTypeEnum.IPQC" :readonly="!isDraft" />
-        <IndicatorResultList :qc-id="formData.id" :qc-type="MesQcTypeEnum.IPQC" :readonly="!isDraft" />
-      </template>
-      <view class="h-180rpx" />
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view v-if="isDraft" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 过程检验单新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { ProTask } from '@/api/mes/pro/task'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { QcIpqc } from '@/api/mes/qc/ipqc'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+import type { MesQcIpqcRespVO, MesQcIpqcSaveReqVO } from '@/api/mes/qc/ipqc'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import { createIpqc, getIpqc, updateIpqc } from '@/api/mes/qc/ipqc'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
 import TaskFormPicker from '@/pages-mes/pro/task/components/task-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import { createIpqc, getIpqc, updateIpqc } from '@/api/mes/qc/ipqc'
 import { decodeUrlText, delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProTaskStatusEnum, MesQcStatusEnum, MesQcTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import IndicatorResultList from '../../indicatorresult/components/indicator-result-list.vue'
+
 import QcLineList from '../../components/qc-line-list.vue'
+import IndicatorResultList from '../../indicator-result/components/indicator-result-list.vue'
+
+/** 过程检验单（taskCode、workstationCode 为前端带入或展示字段，后端 VO 未返回） */
+type QcIpqc = MesQcIpqcSaveReqVO & Pick<MesQcIpqcRespVO, 'status' | 'itemCode' | 'itemName' | 'workOrderCode' | 'workOrderName' | 'itemSpecification' | 'unitName' | 'workstationName' | 'processName' | 'sourceDocCode'> & { taskCode?: string, workstationCode?: string }
 
 const props = defineProps<{
   id?: number | string
@@ -168,11 +62,11 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑过程检验单（IPQC）' : '新增过程检验单（IPQC）')
-const formLoading = ref(false) // 表单提交状态
-const codeLoading = ref(false) // 编码生成状态
-const dateVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<QcIpqc>({
+const title = computed(() => `${props.id ? '编辑' : '新增'}过程检验单（IPQC）`)
+const formLoading = ref(false)
+const codeLoading = ref(false)
+const dateVisible = ref<Record<string, boolean>>({})
+const formData = ref<Partial<QcIpqc>>({
   code: '',
   name: '',
   checkQuantity: 0,
@@ -181,14 +75,14 @@ const formData = ref<QcIpqc>({
   laborScrapQuantity: 0,
   materialScrapQuantity: 0,
   otherScrapQuantity: 0,
-}) // 表单数据
+})
 const isDraft = computed(() => !props.id || formData.value.status === MesQcStatusEnum.DRAFT)
 const isFromPendingTask = computed(() => !props.id && formData.value.sourceDocId != null)
 const selectedItemText = computed(() => {
   if (!formData.value.itemId) {
     return ''
   }
-  return `${formData.value.itemCode || '-'} / ${formData.value.itemName || '-'}`
+  return `${formData.value.itemCode || ''} / ${formData.value.itemName || ''}`
 })
 const formSchema = createFormSchema({
   code: [{ required: true, message: '检验单编号不能为空' }],
@@ -230,7 +124,7 @@ const formSchema = createFormSchema({
   inspectorUserId: [{ required: true, message: '检测人员不能为空' }],
   inspectDate: [{ required: true, message: '检测日期不能为空' }],
 })
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 校验数量合计 */
 function validateQuantitySum() {
@@ -279,7 +173,7 @@ async function handleGenerateCode() {
 }
 
 /** 工单变更 */
-function handleWorkOrderChange(workOrder?: ProWorkOrder) {
+function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
   if (!workOrder) {
     return
   }
@@ -296,7 +190,7 @@ function handleWorkOrderChange(workOrder?: ProWorkOrder) {
 }
 
 /** 工位变更 */
-function handleWorkstationChange(workstation?: MdWorkstation) {
+function handleWorkstationChange(workstation?: MesMdWorkstationRespVO) {
   formData.value.workstationId = workstation?.id
   formData.value.workstationCode = workstation?.code || ''
   formData.value.workstationName = workstation?.name || ''
@@ -307,7 +201,7 @@ function handleWorkstationChange(workstation?: MdWorkstation) {
 }
 
 /** 生产任务变更 */
-function handleTaskChange(task?: ProTask) {
+function handleTaskChange(task?: MesProTaskRespVO) {
   if (!task) {
     formData.value.taskId = undefined
     formData.value.taskCode = ''
@@ -330,12 +224,21 @@ function handleTaskChange(task?: ProTask) {
   formData.value.unitName = task.unitMeasureName || ''
 }
 
-/** 加载详情 */
+/** 加载过程检验单详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getIpqc(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getIpqc(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 是否有待检任务参数 */
@@ -374,7 +277,7 @@ function applyPendingInspectPreset() {
   formData.value.taskId = parseId(props.taskId)
   formData.value.taskCode = decodeUrlText(props.taskCode)
   formData.value.checkQuantity = toFiniteNumber(props.quantity) ?? 0
-  formData.value.inspectDate = toFiniteNumber(props.recordTime) ?? decodeUrlText(props.recordTime)
+  formData.value.inspectDate = toFiniteNumber(props.recordTime)
 }
 
 /** 提交表单 */
@@ -383,6 +286,7 @@ async function handleSubmit() {
     toast.warning('已完成检验单不能修改')
     return
   }
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -390,13 +294,15 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
+    // 提交请求
     if (props.id) {
-      await updateIpqc(formData.value)
+      await updateIpqc(formData.value as MesQcIpqcSaveReqVO)
       toast.success('修改成功')
     } else {
-      await createIpqc(formData.value)
+      await createIpqc(formData.value as MesQcIpqcSaveReqVO)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('mes:qc:ipqc:reload')
     delay(handleBack)
   } finally {
@@ -410,3 +316,115 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 表单 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="检验单编号" title-width="220rpx" prop="code">
+            <wd-input v-model="formData.code" placeholder="请输入或点击生成" clearable>
+              <template #suffix>
+                <wd-button size="small" type="primary" variant="plain" :loading="codeLoading" @click="handleGenerateCode">
+                  生成
+                </wd-button>
+              </template>
+            </wd-input>
+          </wd-form-item>
+          <wd-form-item title="检验单名称" title-width="220rpx" prop="name">
+            <wd-input v-model="formData.name" placeholder="请输入检验单名称" clearable />
+          </wd-form-item>
+          <yd-form-picker v-model="formData.type" label="检验类型" label-width="220rpx" prop="type" :dict-type="DICT_TYPE.MES_IPQC_TYPE" placeholder="请选择检验类型" />
+
+          <template v-if="isFromPendingTask">
+            <wd-cell title="来源单据类型">
+              <dict-tag :type="DICT_TYPE.MES_QC_SOURCE_DOC_TYPE" :value="formData.sourceDocType" />
+            </wd-cell>
+            <wd-cell title="来源单据编号" :value="formData.sourceDocCode" />
+          </template>
+
+          <WorkOrderFormPicker
+            v-model="formData.workOrderId"
+            label="生产工单"
+            label-width="220rpx"
+            prop="workOrderId"
+            :placeholder="isFromPendingTask ? '由待检任务带入' : '请选择生产工单'"
+            :disabled="isFromPendingTask"
+            @change="handleWorkOrderChange"
+          />
+          <WorkstationFormPicker
+            v-model="formData.workstationId"
+            label="工位"
+            label-width="220rpx"
+            prop="workstationId"
+            :placeholder="isFromPendingTask ? '由待检任务带入' : '请选择工位'"
+            :disabled="isFromPendingTask"
+            @change="handleWorkstationChange"
+          />
+          <TaskFormPicker
+            v-model="formData.taskId"
+            label="生产任务"
+            label-width="220rpx"
+            prop="taskId"
+            :placeholder="isFromPendingTask ? '由待检任务带入' : formData.workOrderId ? '请选择生产任务' : '请先选择生产工单'"
+            :work-order-id="formData.workOrderId"
+            :workstation-id="formData.workstationId"
+            :statuses="[MesProTaskStatusEnum.PREPARE]"
+            :disabled="isFromPendingTask || !formData.workOrderId"
+            @change="handleTaskChange"
+          />
+          <wd-cell title="工序" :value="formData.processName" />
+          <wd-cell title="产品物料" :value="selectedItemText" />
+          <wd-cell v-if="formData.itemSpecification || formData.unitName" title="规格单位" :value="`${formData.itemSpecification || ''} / ${formData.unitName || ''}`" />
+
+          <wd-form-item title="检测数量" title-width="220rpx" prop="checkQuantity" center>
+            <wd-input-number v-model="formData.checkQuantity" :min="0" :precision="2" :disabled="isFromPendingTask" />
+          </wd-form-item>
+          <wd-form-item title="合格数量" title-width="220rpx" prop="qualifiedQuantity" center>
+            <wd-input-number v-model="formData.qualifiedQuantity" :min="0" :precision="2" />
+          </wd-form-item>
+          <wd-form-item title="不合格数量" title-width="220rpx" prop="unqualifiedQuantity" center>
+            <wd-input-number :model-value="formData.unqualifiedQuantity" :min="0" :precision="2" @update:model-value="handleUnqualifiedQuantityChange" />
+          </wd-form-item>
+          <template v-if="Number(formData.unqualifiedQuantity || 0) > 0">
+            <wd-form-item title="工废数量" title-width="220rpx" prop="laborScrapQuantity" center>
+              <wd-input-number v-model="formData.laborScrapQuantity" :min="0" :precision="2" />
+            </wd-form-item>
+            <wd-form-item title="料废数量" title-width="220rpx" prop="materialScrapQuantity" center>
+              <wd-input-number v-model="formData.materialScrapQuantity" :min="0" :precision="2" />
+            </wd-form-item>
+            <wd-form-item title="其他废品" title-width="220rpx" prop="otherScrapQuantity" center>
+              <wd-input-number v-model="formData.otherScrapQuantity" :min="0" :precision="2" />
+            </wd-form-item>
+          </template>
+          <UserFormPicker v-model="formData.inspectorUserId" label="检测人员" label-width="220rpx" prop="inspectorUserId" placeholder="请选择检测人员" />
+          <wd-form-item title="检测日期" title-width="220rpx" prop="inspectDate" is-link :value="formatDateTime(formData.inspectDate)" placeholder="请选择检测日期" @click="dateVisible.inspectDate = true" />
+          <wd-datetime-picker v-model:visible="dateVisible.inspectDate" :model-value="formData.inspectDate ?? ''" title="请选择检测日期" type="date" @update:model-value="formData.inspectDate = $event === '' ? undefined : $event" />
+          <yd-form-picker v-model="formData.checkResult" label="检测结果" label-width="220rpx" prop="checkResult" :dict-type="DICT_TYPE.MES_QC_CHECK_RESULT" placeholder="请选择检测结果" />
+          <wd-form-item title="备注" title-width="220rpx" prop="remark">
+            <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="300" show-word-limit clearable />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+
+      <template v-if="formData.id">
+        <QcLineList :order-id="formData.id" :qc-type="MesQcTypeEnum.IPQC" :readonly="!isDraft" />
+        <IndicatorResultList :qc-id="formData.id" :qc-type="MesQcTypeEnum.IPQC" :readonly="!isDraft" />
+      </template>
+      <view class="h-180rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view v-if="isDraft" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

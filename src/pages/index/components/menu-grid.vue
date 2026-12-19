@@ -1,25 +1,3 @@
-<template>
-  <view style="--wot-grid-item-padding: 12rpx 8rpx; --wot-grid-item-bg: transparent">
-    <wd-grid :column="column" clickable :border="false">
-      <wd-grid-item
-        v-for="menu in menus"
-        :key="menu.key"
-        :text="menu.name"
-        @click="navigateToMenu(menu)"
-      >
-        <template #icon>
-          <view
-            class="h-80rpx w-80rpx flex items-center justify-center rounded-16rpx"
-            :style="getIconStyle(menu)"
-          >
-            <wd-icon :name="menu.icon" size="50rpx" :color="menu.iconColor" />
-          </view>
-        </template>
-      </wd-grid-item>
-    </wd-grid>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { MenuItem } from '../index'
 import { useMenuNavigate } from '../index'
@@ -45,6 +23,28 @@ function getIconStyle(menu: MenuItem) {
   }
 }
 </script>
+
+<template>
+  <view style="--wot-grid-item-padding: 12rpx 8rpx; --wot-grid-item-bg: transparent">
+    <wd-grid :column="column" clickable :border="false">
+      <wd-grid-item
+        v-for="menu in menus"
+        :key="menu.key"
+        :text="menu.name"
+        @click="navigateToMenu(menu)"
+      >
+        <template #icon>
+          <view
+            class="h-80rpx w-80rpx flex items-center justify-center rounded-16rpx"
+            :style="getIconStyle(menu)"
+          >
+            <wd-icon :name="menu.icon" size="50rpx" :color="menu.iconColor" />
+          </view>
+        </template>
+      </wd-grid-item>
+    </wd-grid>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 :deep(.wd-grid-item__text) {

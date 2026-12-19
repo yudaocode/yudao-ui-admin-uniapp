@@ -1,3 +1,68 @@
+<script lang="ts" setup>
+import type { MesMdUnitMeasureRespVO } from '@/api/mes/md/unit-measure'
+
+import { computed, ref } from 'vue'
+
+import { getSimpleUnitMeasureList } from '@/api/mes/md/unit-measure'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  confirm: [item: MesMdUnitMeasureRespVO]
+}>()
+
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<MesMdUnitMeasureRespVO[]>([])
+const selected = ref<MesMdUnitMeasureRespVO>()
+const keyword = ref('')
+
+const filteredList = computed(() => {
+  const value = keyword.value.trim().toLowerCase()
+  if (!value) {
+    return list.value
+  }
+  return list.value.filter(item =>
+    item.name.toLowerCase().includes(value) || item.code.toLowerCase().includes(value),
+  )
+})
+const canConfirm = computed(() => selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)) // 当前选中项是否仍在搜索结果中
+
+/** 打开选择器 */
+function open(currentId?: number) {
+  visible.value = true
+  keyword.value = ''
+  selected.value = undefined
+  loadList().then(() => {
+    selected.value = list.value.find(item => item.id === currentId)
+  })
+}
+
+/** 加载计量单位列表 */
+async function loadList() {
+  if (list.value.length > 0) {
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getSimpleUnitMeasureList()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!canConfirm.value || !selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -37,10 +102,10 @@
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
@@ -60,67 +125,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MdUnitMeasure } from '@/api/mes/md/unitmeasure'
-import { computed, ref } from 'vue'
-import { getUnitMeasureSimpleList } from '@/api/mes/md/unitmeasure'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  confirm: [item: MdUnitMeasure]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const loading = ref(false) // 列表加载状态
-const list = ref<MdUnitMeasure[]>([]) // 计量单位列表
-const selected = ref<MdUnitMeasure>() // 当前选中
-const keyword = ref('') // 搜索关键词
-
-const filteredList = computed(() => { // 搜索后的计量单位
-  const value = keyword.value.trim().toLowerCase()
-  if (!value) {
-    return list.value
-  }
-  return list.value.filter(item =>
-    item.name.toLowerCase().includes(value) || item.code.toLowerCase().includes(value),
-  )
-})
-const canConfirm = computed(() => { // 当前选中项是否仍在搜索结果中
-  return selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)
-})
-
-/** 打开选择器 */
-function open(currentId?: number) {
-  visible.value = true
-  keyword.value = ''
-  selected.value = undefined
-  loadList().then(() => {
-    selected.value = list.value.find(item => item.id === currentId)
-  })
-}
-
-/** 加载计量单位列表 */
-async function loadList() {
-  if (list.value.length > 0) {
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getUnitMeasureSimpleList()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!canConfirm.value || !selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

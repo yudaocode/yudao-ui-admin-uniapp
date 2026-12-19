@@ -2,10 +2,8 @@ import type { Ref } from 'vue'
 import { ref } from 'vue'
 
 interface IUseRequestOptions<T> {
-  /** 是否立即执行 */
-  immediate?: boolean
-  /** 初始化数据 */
-  initialData?: T
+  immediate?: boolean // 是否立即执行
+  initialData?: T // 请求完成前的初始数据
 }
 
 interface IUseRequestReturn<T, P = undefined> {

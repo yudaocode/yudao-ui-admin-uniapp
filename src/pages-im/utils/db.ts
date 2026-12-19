@@ -1,4 +1,3 @@
-import { isPositiveId } from '@/utils/id'
 // IM 本地数据库：统一入口 + 按平台分发
 // - H5：IndexedDB
 // - 微信小程序：uni storage 分页分片
@@ -7,6 +6,8 @@ import { isPositiveId } from '@/utils/id'
 // noinspection JSUnusedAssignment
 
 import type { ImDbClient } from './db/client'
+
+import { isPositiveId } from '@/utils/id'
 import { useUserStore } from '@/store/user'
 // #ifdef H5
 import { IndexedDbClient } from './db/indexeddb'

@@ -1,25 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
+
 import { onMounted, ref } from 'vue'
-import { getWarehouseSimpleList } from '@/api/mes/wm/warehouse'
+
+import { getSimpleWarehouseList } from '@/api/mes/wm/warehouse'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -40,17 +24,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WmWarehouse | undefined]
+  'change': [item: MesWmWarehouseRespVO | undefined]
 }>()
 
-const options = ref<WmWarehouse[]>([]) // 仓库选项
+const options = ref<MesWmWarehouseRespVO[]>([])
 
 /** 加载仓库选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getWarehouseSimpleList() || []
+  options.value = await getSimpleWarehouseList() || []
 }
 
 /** 更新仓库编号 */
@@ -69,7 +53,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

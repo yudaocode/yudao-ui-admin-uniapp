@@ -1,59 +1,17 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="仓库" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 搜索组件 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 仓库列表 -->
-    <z-paging ref="pagingRef" v-model="list" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无仓库数据" @query="queryList">
-      <view class="p-24rpx">
-        <view v-for="item in list" :key="item.id" class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm" @click="handleDetail(item)">
-          <view class="p-24rpx">
-            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
-              </view>
-              <view v-if="item.frozen" class="text-24rpx text-[#f56c6c]">
-                已冻结
-              </view>
-            </view>
-            <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>编码：{{ item.code || '-' }}</view>
-              <view>面积：{{ item.area ?? '-' }} ㎡</view>
-              <view>负责人：{{ item.chargeUserName || '-' }}</view>
-              <view class="flex items-center">
-                <text class="mr-8rpx">是否冻结：</text>
-                <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(item.frozen)" />
-              </view>
-              <view v-if="item.address">
-                地址：{{ item.address }}
-              </view>
-              <view v-if="item.remark">
-                备注：{{ item.remark }}
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['mes:wm-warehouse:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
-  </view>
-</template>
-
+<!-- 仓库列表页 -->
 <script lang="ts" setup>
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehousePageReqVO, MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getWarehousePage } from '@/api/mes/wm/warehouse'
 import { getSimpleUserList } from '@/api/system/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -62,10 +20,13 @@ definePage({
   },
 })
 
+/** 仓库列表行（chargeUserName 为前端按用户列表回填） */
+type WarehouseRow = MesWmWarehouseRespVO & { chargeUserName?: string | null }
+
 const { hasAccessByCodes } = useAccess()
-const list = ref<WmWarehouse[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<WmWarehouse>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<WarehouseRow[]>([])
+const pagingRef = ref<ZPagingRef<WarehouseRow>>()
+const queryParams = ref<MesWmWarehousePageReqVO>({})
 let userMapPromise: Promise<Map<number, string>> | undefined // 用户名称映射缓存
 
 /** 返回上一页 */
@@ -73,7 +34,7 @@ function handleBack() {
   navigateBackPlus('/pages-statistics/mes/home/index')
 }
 
-/** 查询仓库列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const [data, userMap] = await Promise.all([
@@ -97,39 +58,85 @@ async function getUserMap() {
   })
 }
 
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
 }
 
-/** 重置按钮操作 */
+/** 搜索列表 */
+function handleQuery(data?: MesWmWarehousePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
 function handleReset() {
   handleQuery()
 }
 
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
 /** 新增仓库 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({ url: `/pages-mes/wm/warehouse/form/index` })
 }
 
-/** 查看详情 */
-function handleDetail(item: WmWarehouse) {
-  uni.navigateTo({ url: `/pages-mes/wm/warehouse/detail/index?id=${item.id}` })
+/** 查看仓库详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-mes/wm/warehouse/detail/index?id=${id}` })
 }
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('mes:wm:warehouse:reload', reload)
+  uni.$on('mes:wm:warehouse:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('mes:wm:warehouse:reload', reload)
+  uni.$off('mes:wm:warehouse:reload', handleRefresh)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="仓库" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 列表 -->
+    <z-paging ref="pagingRef" v-model="list" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无仓库数据" @query="queryList">
+      <view class="p-24rpx">
+        <view v-for="item in list" :key="item.id" class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm" @click="handleDetail(item.id)">
+          <view class="p-24rpx">
+            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+                {{ item.name }}
+              </view>
+              <view v-if="item.frozen" class="text-24rpx text-[#f56c6c]">
+                已冻结
+              </view>
+            </view>
+            <view class="text-26rpx text-[#666] space-y-8rpx">
+              <view>编码：{{ item.code }}</view>
+              <view>面积：{{ item.area }} ㎡</view>
+              <view>负责人：{{ item.chargeUserName }}</view>
+              <view class="flex items-center">
+                <text class="mr-8rpx">是否冻结：</text>
+                <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(item.frozen)" />
+              </view>
+              <view v-if="item.address">
+                地址：{{ item.address }}
+              </view>
+              <view v-if="item.remark">
+                备注：{{ item.remark }}
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab v-if="hasAccessByCodes(['mes:wm-warehouse:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
+  </view>
+</template>

@@ -1,6 +1,83 @@
+<!-- 结账模板列表页 -->
+<script lang="ts" setup>
+import type { FmsClosingTemplateRespVO } from '@/api/fms/closing/template'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+
+import { getClosingTemplateList } from '@/api/fms/closing/template'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { formatFmsSubjectDisplay } from '@/pages-fms/utils'
+import { FMS_BALANCE_FORMULA_RULE_OPTIONS, FMS_CLOSING_TEMPLATE_CATEGORY, FMS_CLOSING_TEMPLATE_CATEGORY_OPTIONS, FMS_CLOSING_TIME_TYPE_OPTIONS, FMS_DEBIT_CREDIT_DIRECTION } from '@/utils/constants'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsClosingTemplateRespVO[]>([])
+const subjects = ref<FmsSubjectRespVO[]>([]) // 科目列表，用于分录规则展示科目名称
+const category = ref<number>(FMS_CLOSING_TEMPLATE_CATEGORY.DAILY_EXPENSE)
+
+const filteredList = computed(() =>
+  list.value.filter(item => item.category === category.value),
+) // 当前分类的模板列表
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 格式化取数规则 */
+function formatFormulaRule(value?: number): string {
+  return FMS_BALANCE_FORMULA_RULE_OPTIONS.find(item => item.value === value)?.label ?? ''
+}
+
+/** 格式化取数时间类型 */
+function formatTimeType(value?: number): string {
+  return FMS_CLOSING_TIME_TYPE_OPTIONS.find(item => item.value === value)?.label ?? ''
+}
+
+/** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
+function formatSubject(subjectId?: number, subjectCode?: string): string {
+  const subject = subjects.value.find(item => item.id === subjectId)
+  if (subject) {
+    return formatFmsSubjectDisplay(subject.code, subject.name)
+  }
+  return subjectCode || ''
+}
+
+/** 刷新结账模板列表 */
+async function handleRefresh() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    list.value = []
+    return
+  }
+  const [templateList, subjectList] = await Promise.all([
+    getClosingTemplateList(accountSetId),
+    getSimpleSubjectList(accountSetId),
+  ])
+  list.value = templateList
+  subjects.value = subjectList
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  await handleRefresh()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="结账模板"
       left-arrow placeholder safe-area-inset-top fixed
@@ -10,14 +87,14 @@
     <template v-if="hasAccessByCodes(['fms:closing:query'])">
       <!-- 账套切换 -->
       <view class="p-24rpx pb-0">
-        <AccountSetSwitch @change="getList" />
+        <AccountSetSwitch @change="handleRefresh" />
       </view>
       <template v-if="fmsStore.accountSet">
         <!-- 模板分类 -->
         <view class="mb-24rpx bg-white">
           <wd-tabs v-model="category">
             <wd-tab
-              v-for="item in FmsClosingTemplateCategoryOptions"
+              v-for="item in FMS_CLOSING_TEMPLATE_CATEGORY_OPTIONS"
               :key="item.value"
               :title="item.label"
               :name="item.value"
@@ -57,10 +134,10 @@
                 class="mb-8rpx flex items-center justify-between text-26rpx text-[#666]"
               >
                 <view class="min-w-0 flex-1 truncate">
-                  {{ rule.digest || '-' }}（{{ formatSubject(rule.subjectId, rule.subjectCode) || '-' }}）
+                  {{ rule.digest }}（{{ formatSubject(rule.subjectId, rule.subjectCode) }}）
                 </view>
                 <view class="flex-shrink-0 text-[#999]">
-                  {{ rule.direction === FmsDebitCreditDirection.DEBIT ? '借' : '贷' }} {{ rule.amountRatio }}%
+                  {{ rule.direction === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }} {{ rule.amountRatio }}%
                 </view>
               </view>
             </view>
@@ -73,84 +150,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ClosingTemplate } from '@/api/fms/closing/template'
-import type { Subject } from '@/api/fms/config/subject'
-import { getClosingTemplateList } from '@/api/fms/closing/template'
-import { getSubjectList } from '@/api/fms/config/subject'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import {
-  FmsBalanceFormulaRuleOptions,
-  FmsClosingTemplateCategory,
-  FmsClosingTemplateCategoryOptions,
-  FmsClosingTimeTypeOptions,
-  FmsDebitCreditDirection,
-} from '@/pages-fms/utils/constants'
-import { formatFmsSubjectDisplay } from '@/pages-fms/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<ClosingTemplate[]>([]) // 列表数据
-const subjects = ref<Subject[]>([]) // 科目列表，用于分录规则展示科目名称
-const category = ref<number>(FmsClosingTemplateCategory.DAILY_EXPENSE) // 当前模板分类
-
-const filteredList = computed(() => // 当前分类的模板列表
-  list.value.filter(item => item.category === category.value),
-)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 格式化取数规则 */
-function formatFormulaRule(value?: number): string {
-  return FmsBalanceFormulaRuleOptions.find(item => item.value === value)?.label || '-'
-}
-
-/** 格式化取数时间类型 */
-function formatTimeType(value?: number): string {
-  return FmsClosingTimeTypeOptions.find(item => item.value === value)?.label || '-'
-}
-
-/** 格式化科目展示（编码 + 名称，未匹配时回退编码快照） */
-function formatSubject(subjectId?: number, subjectCode?: string): string {
-  const subject = subjects.value.find(item => item.id === subjectId)
-  if (subject) {
-    return formatFmsSubjectDisplay(subject.code, subject.name)
-  }
-  return subjectCode || ''
-}
-
-/** 查询结账模板列表 */
-async function getList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    list.value = []
-    return
-  }
-  const [templateList, subjectList] = await Promise.all([
-    getClosingTemplateList(accountSetId),
-    getSubjectList(accountSetId),
-  ])
-  list.value = templateList
-  subjects.value = subjectList
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  await getList()
-})
-</script>

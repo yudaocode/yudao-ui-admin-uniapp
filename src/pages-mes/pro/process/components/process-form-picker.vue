@@ -1,28 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <ProcessPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :disabled="disabled"
-    :clearable="clearable"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { ProProcess } from '@/api/mes/pro/process'
+import type { MesProProcessRespVO } from '@/api/mes/pro/process'
+
 import { computed, ref, watch } from 'vue'
+
 import { getProcess } from '@/api/mes/pro/process'
+
 import ProcessPicker from './process-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -44,14 +26,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProProcess | undefined]
+  'change': [item: MesProProcessRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof ProcessPicker>>() // 工序选择器
-const selectedItem = ref<ProProcess>() // 当前工序
+const pickerRef = ref<InstanceType<typeof ProcessPicker>>()
+const selectedItem = ref<MesProProcessRespVO>() // 当前工序
 const displayValue = computed(() => {
   if (selectedItem.value) {
-    return `${selectedItem.value.code || '-'} / ${selectedItem.value.name || '-'}`
+    return `${selectedItem.value.code || ''} / ${selectedItem.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })
@@ -70,7 +52,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择工序 */
-function handleChange(item?: ProProcess) {
+function handleChange(item?: MesProProcessRespVO) {
   selectedItem.value = item
   emit('change', item)
 }
@@ -96,10 +78,30 @@ async function resolveItem(id?: number | null) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveItem(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <ProcessPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :disabled="disabled"
+    :clearable="clearable"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

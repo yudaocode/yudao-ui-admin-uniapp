@@ -11,6 +11,7 @@ import { fetchProviderData, getProviderData, translate } from './provider'
 import { isSubFormRule, normalizeSubFormRules } from './subForm'
 import { getDefaultValue, isRuleDisabled, isRuleHidden } from './utils'
 
+/** 创建表单操作 API */
 export function createApi(ctx: FormCreateApiContext): FormCreateApi {
   const normalizeFields = (fields?: string | string[]) => {
     if (fields === undefined) {

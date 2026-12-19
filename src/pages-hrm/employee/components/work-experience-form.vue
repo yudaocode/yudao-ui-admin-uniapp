@@ -1,6 +1,70 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmEmployeeWorkExperienceRespVO, HrmEmployeeWorkExperienceSaveReqVO } from '@/api/hrm/employee/work-experience'
+
+import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createEmployeeWorkExperience,
+  updateEmployeeWorkExperience,
+} from '@/api/hrm/employee/work-experience'
+import { formatDate } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{ success: [] }>()
+const toast = useToast()
+const visible = ref(false)
+const formLoading = ref(false)
+const startVisible = ref(false)
+const endVisible = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<HrmEmployeeWorkExperienceSaveReqVO>({ sort: 1 })
+const formSchema = createFormSchema({
+  workUnit: [{ required: true, message: '工作单位不能为空' }],
+  postName: [{ required: true, message: '职务不能为空' }],
+})
+const title = computed(() => formData.value.id ? '修改工作经历' : '新增工作经历')
+
+/** 打开弹窗 */
+function open(employeeId: number, row?: HrmEmployeeWorkExperienceRespVO) {
+  visible.value = true
+  formData.value = {
+    sort: 1,
+    employeeId,
+    ...row,
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateEmployeeWorkExperience(formData.value)
+    } else {
+      await createEmployeeWorkExperience(formData.value)
+    }
+    toast.success('保存成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
-  <wd-popup v-model="visible" position="bottom" closable safe-area-inset-bottom @close="visible = false">
-    <scroll-view scroll-y class="max-h-80vh px-32rpx pb-32rpx pt-24rpx">
+  <wd-popup v-model="visible" position="bottom" :z-index="11" root-portal closable safe-area-inset-bottom @close="visible = false">
+    <scroll-view scroll-y class="box-border max-h-80vh w-full px-32rpx pb-32rpx pt-24rpx">
       <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
         {{ title }}
       </view>
@@ -15,7 +79,7 @@
           <wd-form-item title="开始日期" title-width="200rpx" prop="startTime" center>
             <view class="w-full" @click="startVisible = true">
               <wd-input
-                :model-value="formatDate(startPicker) || ''"
+                :model-value="formatDate(formData.startTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -23,15 +87,17 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="startPicker"
             v-model:visible="startVisible"
+            root-portal
+            :model-value="formData.startTime ?? ''"
             type="date"
             title="开始日期"
+            @update:model-value="formData.startTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="结束日期" title-width="200rpx" prop="endTime" center>
             <view class="w-full" @click="endVisible = true">
               <wd-input
-                :model-value="formatDate(endPicker) || ''"
+                :model-value="formatDate(formData.endTime)"
                 readonly
                 align-right
                 placeholder="请选择"
@@ -39,10 +105,12 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="endPicker"
             v-model:visible="endVisible"
+            root-portal
+            :model-value="formData.endTime ?? ''"
             type="date"
             title="结束日期"
+            @update:model-value="formData.endTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="离职原因" title-width="200rpx" prop="reason">
             <wd-input v-model="formData.reason" clearable placeholder="请输入离职原因" :maxlength="255" />
@@ -69,69 +137,3 @@
     </scroll-view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { EmployeeWorkExperience } from '@/api/hrm/employee/work-experience'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import {
-  createEmployeeWorkExperience,
-  updateEmployeeWorkExperience,
-} from '@/api/hrm/employee/work-experience'
-import { formatDate, toTimestamp } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{ success: [] }>()
-const toast = useToast()
-const visible = ref(false)
-const formLoading = ref(false)
-const startVisible = ref(false)
-const endVisible = ref(false)
-const startPicker = ref<number | string>('') // 开始日期本地值
-const endPicker = ref<number | string>('') // 结束日期本地值
-const formRef = ref<FormInstance>()
-const formData = ref<EmployeeWorkExperience>({ sort: 1 })
-const formSchema = createFormSchema({
-  workUnit: [{ required: true, message: '工作单位不能为空' }],
-  postName: [{ required: true, message: '职务不能为空' }],
-})
-const title = computed(() => formData.value.id ? '修改工作经历' : '新增工作经历')
-
-/** 打开弹窗 */
-function open(employeeId: number, row?: EmployeeWorkExperience) {
-  visible.value = true
-  formData.value = {
-    sort: 1,
-    employeeId,
-    ...row,
-  }
-  startPicker.value = toTimestamp(row?.startTime) || ''
-  endPicker.value = toTimestamp(row?.endTime) || ''
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  formData.value.startTime = startPicker.value || undefined
-  formData.value.endTime = endPicker.value || undefined
-  const { valid } = await formRef.value!.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateEmployeeWorkExperience(formData.value)
-    } else {
-      await createEmployeeWorkExperience(formData.value)
-    }
-    toast.success('保存成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-defineExpose({ open })
-</script>

@@ -1,6 +1,357 @@
+<!-- 设备 Modbus 配置页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotDeviceModbusConfigRespVO, IotDeviceModbusConfigSaveReqVO } from '@/api/iot/device/modbus/config'
+import type { IotDeviceModbusPointPageReqVO, IotDeviceModbusPointRespVO, IotDeviceModbusPointSaveReqVO } from '@/api/iot/device/modbus/point'
+import type { IotProductRespVO } from '@/api/iot/product/product'
+import type { IotThingModelRespVO } from '@/api/iot/thing-model'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getDevice } from '@/api/iot/device/device'
+import { getDeviceModbusConfig, saveDeviceModbusConfig } from '@/api/iot/device/modbus/config'
+import { createDeviceModbusPoint, deleteDeviceModbusPoint, getDeviceModbusPoint, getDeviceModbusPointPage, updateDeviceModbusPoint } from '@/api/iot/device/modbus/point'
+import { getProduct } from '@/api/iot/product/product'
+import { getThingModelList } from '@/api/iot/thing-model'
+import { useAccess } from '@/hooks/useAccess'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE, getByteOrderOptions, getModbusFunctionCodeLabel, IoTThingModelTypeEnum, ModbusFunctionCodeEnum, ModbusFunctionCodeOptions, ModbusRawDataTypeEnum, ModbusRawDataTypeOptions, ProtocolTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ deviceId?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const { hasAccessByCodes } = useAccess()
+
+const deviceData = ref<IotDeviceRespVO>()
+const productData = ref<IotProductRespVO>()
+const modbusConfig = ref<IotDeviceModbusConfigRespVO>() // 连接配置
+const thingModelList = ref<IotThingModelRespVO[]>([])
+const pointList = ref<IotDeviceModbusPointRespVO[]>([])
+const pagingRef = ref<ZPagingRef<IotDeviceModbusPointRespVO>>()
+const visible = ref(false)
+const functionCodeSearchPickerRef = ref<YdSearchPickerExpose>()
+const statusSearchPickerRef = ref<YdSearchPickerExpose>()
+const queryParams = ref<IotDeviceModbusPointPageReqVO>({})
+const formData = reactive({
+  name: undefined as string | undefined,
+  identifier: undefined as string | undefined,
+  functionCode: undefined as number | undefined,
+  status: undefined as number | undefined,
+})
+const isClient = computed(() => productData.value?.protocolType === ProtocolTypeEnum.MODBUS_TCP_CLIENT) // Client 模式
+const isServer = computed(() => productData.value?.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER) // Server 模式
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.name) {
+    conditions.push(`属性:${formData.name}`)
+  }
+  if (formData.identifier) {
+    conditions.push(`标识符:${formData.identifier}`)
+  }
+  if (formData.functionCode !== undefined) {
+    conditions.push(`功能码:${functionCodeSearchPickerRef.value?.format(formData.functionCode) || formData.functionCode}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
+  }
+  return conditions.length ? conditions.join(' | ') : '搜索 Modbus 点位'
+})
+
+// ========== 连接配置表单 ==========
+
+const configVisible = ref(false) // 连接配置弹窗显示状态
+const configLoading = ref(false) // 连接配置提交状态
+const configFormRef = ref<FormInstance>() // 连接配置表单引用
+const configFormData = ref<IotDeviceModbusConfigSaveReqVO>(buildDefaultConfig()) // 连接配置表单数据
+const configFormSchema = createFormSchema(() => {
+  const rules: Record<string, any[]> = {
+    slaveId: [{ required: true, message: '请输入从站地址' }],
+    status: [{ required: true, message: '请选择状态' }],
+  }
+  if (isClient.value) {
+    rules.ip = [{ required: true, message: '请输入 IP 地址' }]
+    rules.port = [{ required: true, message: '请输入端口' }]
+    rules.timeout = [{ required: true, message: '请输入连接超时时间' }]
+    rules.retryInterval = [{ required: true, message: '请输入重试间隔' }]
+  }
+  if (isServer.value) {
+    rules.mode = [{ required: true, message: '请选择工作模式' }]
+    rules.frameFormat = [{ required: true, message: '请选择帧格式' }]
+  }
+  return rules
+}) // 连接配置校验：Client/Server 字段差异
+
+// ========== 点位表单 ==========
+
+const pointVisible = ref(false)
+const pointLoading = ref(false)
+const pointTitle = ref('')
+const pointFormRef = ref<FormInstance>()
+type ModbusPointFormData = IotDeviceModbusPointSaveReqVO & Pick<IotDeviceModbusPointRespVO, 'identifier' | 'name'>
+const pointFormData = ref<ModbusPointFormData>(buildDefaultPoint())
+const pointFormSchema = createFormSchema({
+  thingModelId: [{ required: true, message: '请选择物模型属性' }],
+  functionCode: [{ required: true, message: '请选择功能码' }],
+  registerAddress: [{ required: true, message: '请输入寄存器地址' }, { type: 'number', min: 0, max: 65535 }],
+  registerCount: [{ required: true, message: '请输入寄存器数量' }],
+  rawDataType: [{ required: true, message: '请选择数据类型' }],
+  byteOrder: [{ required: true, message: '请选择字节序' }],
+  pollInterval: [{ required: true, message: '请输入轮询间隔' }],
+  status: [{ required: true, message: '请选择状态' }],
+})
+
+const propertyOptions = computed(() => thingModelList.value
+  .filter(item => item.type === IoTThingModelTypeEnum.PROPERTY)
+  .map(item => ({ id: item.id!, label: `${item.name} (${item.identifier})` }))) // 属性类型物模型选项（下拉用）
+const rawDataTypeColumns = computed(() => ModbusRawDataTypeOptions.map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 数据类型下拉项
+const byteOrderColumns = computed(() => getByteOrderOptions(pointFormData.value.rawDataType).map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 字节序下拉项（随数据类型变化）
+const registerAddressHex = computed(() => {
+  const address = pointFormData.value.registerAddress
+  if (address === undefined || address === null) {
+    return ''
+  }
+  return `0x${address.toString(16).toUpperCase().padStart(4, '0')}`
+})
+const showBitIndex = computed(() => {
+  const functionCode = pointFormData.value.functionCode
+  return (functionCode === ModbusFunctionCodeEnum.READ_HOLDING_REGISTERS || functionCode === ModbusFunctionCodeEnum.READ_INPUT_REGISTERS)
+    && pointFormData.value.rawDataType === ModbusRawDataTypeEnum.BOOLEAN
+    && pointFormData.value.registerCount === 1
+}) // 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP）
+
+/** 构造连接配置默认值 */
+function buildDefaultConfig(): IotDeviceModbusConfigSaveReqVO {
+  return {
+    deviceId: parseId(props.deviceId) as number,
+    ip: '',
+    port: 502,
+    slaveId: 1,
+    timeout: 3000,
+    retryInterval: 10000,
+    mode: 1,
+    frameFormat: 1,
+    status: CommonStatusEnum.ENABLE,
+  }
+}
+
+/** 构造点位默认值 */
+function buildDefaultPoint(): ModbusPointFormData {
+  return {
+    deviceId: parseId(props.deviceId) as number,
+    thingModelId: undefined,
+    identifier: '',
+    name: '',
+    functionCode: undefined,
+    registerAddress: undefined,
+    registerCount: undefined,
+    bitIndex: undefined,
+    byteOrder: undefined,
+    rawDataType: undefined,
+    scale: 1,
+    pollInterval: 5000,
+    status: CommonStatusEnum.ENABLE,
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus(`/pages-iot/device/device/detail/index?id=${props.deviceId}`)
+}
+
+/** 初始化详情 */
+async function getDetail() {
+  if (!props.deviceId) {
+    return
+  }
+  deviceData.value = await getDevice(props.deviceId)
+  if (deviceData.value.productId) {
+    productData.value = await getProduct(parseId(deviceData.value.productId) as number)
+    thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
+  }
+  modbusConfig.value = await getDeviceModbusConfig(props.deviceId)
+}
+
+/** 查询点位列表 */
+async function queryPointList(pageNo: number, pageSize: number) {
+  if (!props.deviceId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getDeviceModbusPointPage({
+      ...queryParams.value,
+      deviceId: props.deviceId,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 格式化寄存器地址：位点位追加位索引，例如 0x0010.8 */
+function formatRegisterAddress(address?: number, bitIndex?: number) {
+  if (address === undefined || address === null) {
+    return ''
+  }
+  const hex = `0x${address.toString(16).toUpperCase().padStart(4, '0')}`
+  return bitIndex != null ? `${hex}.${bitIndex}` : hex
+}
+
+/** 搜索按钮操作 */
+function handleSearch() {
+  visible.value = false
+  queryParams.value = {
+    name: formData.name || undefined,
+    identifier: formData.identifier || undefined,
+    functionCode: formData.functionCode,
+    status: formData.status,
+  }
+  pagingRef.value?.reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  formData.name = undefined
+  formData.identifier = undefined
+  formData.functionCode = undefined
+  formData.status = undefined
+  visible.value = false
+  queryParams.value = {}
+  pagingRef.value?.reload()
+}
+
+/** 编辑连接配置 */
+function handleEditConfig() {
+  configFormData.value = modbusConfig.value?.id
+    ? { ...buildDefaultConfig(), ...modbusConfig.value }
+    : buildDefaultConfig()
+  configVisible.value = true
+}
+
+/** 提交连接配置 */
+async function handleConfigSubmit() {
+  const { valid } = await configFormRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  configLoading.value = true
+  try {
+    const data = { ...configFormData.value, deviceId: parseId(props.deviceId) as number }
+    await saveDeviceModbusConfig(data)
+    toast.success('保存成功')
+    configVisible.value = false
+    modbusConfig.value = await getDeviceModbusConfig(props.deviceId)
+  } finally {
+    configLoading.value = false
+  }
+}
+
+/** 新增点位 */
+function handleCreatePoint() {
+  pointTitle.value = '新增点位'
+  pointFormData.value = buildDefaultPoint()
+  pointVisible.value = true
+}
+
+/** 编辑点位 */
+async function handleEditPoint(item: IotDeviceModbusPointRespVO) {
+  pointTitle.value = '编辑点位'
+  pointVisible.value = true
+  pointLoading.value = true
+  try {
+    pointFormData.value = await getDeviceModbusPoint(item.id!)
+  } finally {
+    pointLoading.value = false
+  }
+}
+
+/** 删除点位 */
+async function handleDeletePoint(item: IotDeviceModbusPointRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要删除该点位吗？' })
+  } catch {
+    return
+  }
+  await deleteDeviceModbusPoint(item.id!)
+  toast.success('删除成功')
+  pagingRef.value?.reload()
+}
+
+/** 提交点位 */
+async function handlePointSubmit() {
+  const { valid } = await pointFormRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  pointLoading.value = true
+  try {
+    // 位索引隐藏（例如改了功能码、数据类型）或留空（allow-null 清空时为 ''）时不提交，后端会清空
+    const bitIndex = pointFormData.value.bitIndex
+    const data = {
+      ...pointFormData.value,
+      deviceId: parseId(props.deviceId) as number,
+      bitIndex: showBitIndex.value && Number.isInteger(bitIndex) ? bitIndex : undefined,
+    }
+    if (data.id) {
+      await updateDeviceModbusPoint(data)
+      toast.success('更新成功')
+    } else {
+      await createDeviceModbusPoint(data)
+      toast.success('创建成功')
+    }
+    pointVisible.value = false
+    pagingRef.value?.reload()
+  } finally {
+    pointLoading.value = false
+  }
+}
+
+/** 物模型属性选择确认：同步标识符、名称 */
+function handleThingModelConfirm(value?: number) {
+  const thingModel = thingModelList.value.find(item => item.id === value)
+  if (thingModel) {
+    pointFormData.value.identifier = thingModel.identifier!
+    pointFormData.value.name = thingModel.name!
+  }
+}
+
+/** 数据类型选择确认：自动算寄存器数量、重置字节序 */
+function handleRawDataTypeConfirm(value?: string) {
+  const option = ModbusRawDataTypeOptions.find(item => item.value === value)
+  if (option && option.registerCount > 0) {
+    pointFormData.value.registerCount = option.registerCount
+  }
+  const byteOrderOptions = getByteOrderOptions(value)
+  pointFormData.value.byteOrder = byteOrderOptions[0]?.value
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="Modbus 配置" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 连接配置 -->
@@ -14,14 +365,14 @@
         </wd-button>
       </view>
       <wd-cell-group border>
-        <wd-cell title="协议类型" :value="productData?.protocolType || '-'" />
+        <wd-cell title="协议类型" :value="productData?.protocolType" />
         <template v-if="isClient">
-          <wd-cell title="IP 地址" :value="modbusConfig?.ip || '-'" />
-          <wd-cell title="端口" :value="String(modbusConfig?.port || '-')" />
-          <wd-cell title="连接超时" :value="modbusConfig?.timeout ? `${modbusConfig.timeout} ms` : '-'" />
-          <wd-cell title="重试间隔" :value="modbusConfig?.retryInterval ? `${modbusConfig.retryInterval} ms` : '-'" />
+          <wd-cell title="IP 地址" :value="modbusConfig?.ip" />
+          <wd-cell title="端口" :value="modbusConfig?.port" />
+          <wd-cell title="连接超时" :value="modbusConfig?.timeout ? `${modbusConfig.timeout} ms` : ''" />
+          <wd-cell title="重试间隔" :value="modbusConfig?.retryInterval ? `${modbusConfig.retryInterval} ms` : ''" />
         </template>
-        <wd-cell title="从站地址" :value="String(modbusConfig?.slaveId || '-')" />
+        <wd-cell title="从站地址" :value="modbusConfig?.slaveId" />
         <template v-if="isServer">
           <wd-cell title="工作模式">
             <dict-tag :type="DICT_TYPE.IOT_MODBUS_MODE" :value="modbusConfig?.mode" />
@@ -97,7 +448,7 @@
             <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier || '-' }}
+            <text class="mr-8rpx text-[#999]">标识符：</text>{{ item.identifier }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">功能码：</text>{{ getModbusFunctionCodeLabel(item.functionCode) }}
@@ -106,10 +457,10 @@
             <text class="mr-8rpx text-[#999]">寄存器地址：</text>{{ formatRegisterAddress(item.registerAddress, item.bitIndex) }}
           </view>
           <view class="mb-12rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">数据类型：</text>{{ item.rawDataType || '-' }} / {{ item.byteOrder || '-' }}
+            <text class="mr-8rpx text-[#999]">数据类型：</text>{{ item.rawDataType }} / {{ item.byteOrder }}
           </view>
           <view class="mb-16rpx text-24rpx text-[#999]">
-            轮询间隔：{{ item.pollInterval ? `${item.pollInterval} ms` : '-' }}
+            轮询间隔：{{ item.pollInterval ? `${item.pollInterval} ms` : '' }}
           </view>
           <view v-if="hasAccessByCodes(['iot:device:update'])" class="flex justify-end gap-16rpx">
             <wd-button size="small" type="primary" variant="plain" @click="handleEditPoint(item)">
@@ -264,352 +615,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Device } from '@/api/iot/device/device'
-import type { DeviceModbusConfig } from '@/api/iot/device/modbus/config'
-import type { DeviceModbusPoint } from '@/api/iot/device/modbus/point'
-import type { Product } from '@/api/iot/product/product'
-import type { ThingModelData } from '@/api/iot/thingmodel'
-import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, reactive, ref } from 'vue'
-import { getDevice } from '@/api/iot/device/device'
-import { getModbusConfig, saveModbusConfig } from '@/api/iot/device/modbus/config'
-import { createModbusPoint, deleteModbusPoint, getModbusPoint, getModbusPointPage, updateModbusPoint } from '@/api/iot/device/modbus/point'
-import { getProduct, ProtocolTypeEnum } from '@/api/iot/product/product'
-import { getThingModelList } from '@/api/iot/thingmodel'
-import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE, getByteOrderOptions, getModbusFunctionCodeLabel, IoTThingModelTypeEnum, ModbusFunctionCodeEnum, ModbusFunctionCodeOptions, ModbusRawDataTypeEnum, ModbusRawDataTypeOptions } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ deviceId?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const { hasAccessByCodes } = useAccess()
-
-const deviceData = ref<Device>() // 设备数据
-const productData = ref<Product>() // 产品数据
-const modbusConfig = ref<DeviceModbusConfig>() // 连接配置
-const thingModelList = ref<ThingModelData[]>([]) // 物模型列表
-const pointList = ref<DeviceModbusPoint[]>([]) // 点位列表
-const pagingRef = ref<any>() // 分页组件引用
-const visible = ref(false) // 搜索弹窗显示状态
-const functionCodeSearchPickerRef = ref<YdSearchPickerExpose>() // 功能码搜索选择器
-const statusSearchPickerRef = ref<YdSearchPickerExpose>() // 状态搜索选择器
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const formData = reactive({
-  name: undefined as string | undefined,
-  identifier: undefined as string | undefined,
-  functionCode: undefined as number | undefined,
-  status: undefined as number | undefined,
-}) // 搜索表单数据
-const isClient = computed(() => productData.value?.protocolType === ProtocolTypeEnum.MODBUS_TCP_CLIENT) // Client 模式
-const isServer = computed(() => productData.value?.protocolType === ProtocolTypeEnum.MODBUS_TCP_SERVER) // Server 模式
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.name) {
-    conditions.push(`属性:${formData.name}`)
-  }
-  if (formData.identifier) {
-    conditions.push(`标识符:${formData.identifier}`)
-  }
-  if (formData.functionCode !== undefined) {
-    conditions.push(`功能码:${functionCodeSearchPickerRef.value?.format(formData.functionCode) || formData.functionCode}`)
-  }
-  if (formData.status !== undefined) {
-    conditions.push(`状态:${statusSearchPickerRef.value?.format(formData.status) || formData.status}`)
-  }
-  return conditions.length ? conditions.join(' | ') : '搜索 Modbus 点位'
-})
-
-// ========== 连接配置表单 ==========
-const configVisible = ref(false) // 连接配置弹窗显示状态
-const configLoading = ref(false) // 连接配置提交状态
-const configFormRef = ref<FormInstance>() // 连接配置表单引用
-const configFormData = ref<DeviceModbusConfig>(buildDefaultConfig()) // 连接配置表单数据
-const configFormSchema = createFormSchema(() => { // 连接配置校验：Client/Server 字段差异
-  const rules: Record<string, any[]> = {
-    slaveId: [{ required: true, message: '请输入从站地址' }],
-    status: [{ required: true, message: '请选择状态' }],
-  }
-  if (isClient.value) {
-    rules.ip = [{ required: true, message: '请输入 IP 地址' }]
-    rules.port = [{ required: true, message: '请输入端口' }]
-    rules.timeout = [{ required: true, message: '请输入连接超时时间' }]
-    rules.retryInterval = [{ required: true, message: '请输入重试间隔' }]
-  }
-  if (isServer.value) {
-    rules.mode = [{ required: true, message: '请选择工作模式' }]
-    rules.frameFormat = [{ required: true, message: '请选择帧格式' }]
-  }
-  return rules
-})
-
-// ========== 点位表单 ==========
-const pointVisible = ref(false) // 点位弹窗显示状态
-const pointLoading = ref(false) // 点位提交状态
-const pointTitle = ref('') // 点位弹窗标题
-const pointFormRef = ref<FormInstance>() // 点位表单引用
-const pointFormData = ref<DeviceModbusPoint>(buildDefaultPoint()) // 点位表单数据
-const pointFormSchema = createFormSchema({
-  thingModelId: [{ required: true, message: '请选择物模型属性' }],
-  functionCode: [{ required: true, message: '请选择功能码' }],
-  registerAddress: [{ required: true, message: '请输入寄存器地址' }, { type: 'number', min: 0, max: 65535 }],
-  registerCount: [{ required: true, message: '请输入寄存器数量' }],
-  rawDataType: [{ required: true, message: '请选择数据类型' }],
-  byteOrder: [{ required: true, message: '请选择字节序' }],
-  pollInterval: [{ required: true, message: '请输入轮询间隔' }],
-  status: [{ required: true, message: '请选择状态' }],
-})
-
-const propertyOptions = computed(() => { // 属性类型物模型选项（下拉用）
-  return thingModelList.value
-    .filter(item => item.type === IoTThingModelTypeEnum.PROPERTY)
-    .map(item => ({ id: item.id!, label: `${item.name} (${item.identifier})` }))
-})
-const rawDataTypeColumns = computed(() => ModbusRawDataTypeOptions.map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 数据类型下拉项
-const byteOrderColumns = computed(() => getByteOrderOptions(pointFormData.value.rawDataType).map(item => ({ value: item.value, label: `${item.label} - ${item.description}` }))) // 字节序下拉项（随数据类型变化）
-const registerAddressHex = computed(() => { // 寄存器地址十六进制显示
-  const address = pointFormData.value.registerAddress
-  if (address === undefined || address === null) {
-    return ''
-  }
-  return `0x${address.toString(16).toUpperCase().padStart(4, '0')}`
-})
-const showBitIndex = computed(() => { // 是否显示位索引：仅 FC03/FC04、BOOLEAN、1 个寄存器的点位，可以取寄存器中的某一位（需求来源：https://t.zsxq.com/Qg5LP）
-  const functionCode = pointFormData.value.functionCode
-  return (functionCode === ModbusFunctionCodeEnum.READ_HOLDING_REGISTERS || functionCode === ModbusFunctionCodeEnum.READ_INPUT_REGISTERS)
-    && pointFormData.value.rawDataType === ModbusRawDataTypeEnum.BOOLEAN
-    && pointFormData.value.registerCount === 1
-})
-
-/** 构造连接配置默认值 */
-function buildDefaultConfig(): DeviceModbusConfig {
-  return {
-    deviceId: parseId(props.deviceId) as number,
-    ip: '',
-    port: 502,
-    slaveId: 1,
-    timeout: 3000,
-    retryInterval: 10000,
-    mode: 1,
-    frameFormat: 1,
-    status: CommonStatusEnum.ENABLE,
-  }
-}
-
-/** 构造点位默认值 */
-function buildDefaultPoint(): DeviceModbusPoint {
-  return {
-    deviceId: parseId(props.deviceId) as number,
-    thingModelId: undefined,
-    identifier: '',
-    name: '',
-    functionCode: undefined,
-    registerAddress: undefined,
-    registerCount: undefined,
-    bitIndex: undefined,
-    byteOrder: undefined,
-    rawDataType: undefined,
-    scale: 1,
-    pollInterval: 5000,
-    status: CommonStatusEnum.ENABLE,
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus(`/pages-iot/device/device/detail/index?id=${props.deviceId}`)
-}
-
-/** 初始化详情 */
-async function getDetail() {
-  if (!props.deviceId) {
-    return
-  }
-  deviceData.value = await getDevice(props.deviceId)
-  if (deviceData.value.productId) {
-    productData.value = await getProduct(parseId(deviceData.value.productId) as number)
-    thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
-  }
-  modbusConfig.value = await getModbusConfig(props.deviceId)
-}
-
-/** 查询点位列表 */
-async function queryPointList(pageNo: number, pageSize: number) {
-  if (!props.deviceId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getModbusPointPage({
-      ...queryParams.value,
-      deviceId: props.deviceId,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 格式化寄存器地址：位点位追加位索引，例如 0x0010.8 */
-function formatRegisterAddress(address?: number, bitIndex?: number) {
-  if (address === undefined || address === null) {
-    return '-'
-  }
-  const hex = `0x${address.toString(16).toUpperCase().padStart(4, '0')}`
-  return bitIndex != null ? `${hex}.${bitIndex}` : hex
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  queryParams.value = {
-    name: formData.name || undefined,
-    identifier: formData.identifier || undefined,
-    functionCode: formData.functionCode,
-    status: formData.status,
-  }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.name = undefined
-  formData.identifier = undefined
-  formData.functionCode = undefined
-  formData.status = undefined
-  visible.value = false
-  queryParams.value = {}
-  pagingRef.value?.reload()
-}
-
-/** 编辑连接配置 */
-function handleEditConfig() {
-  configFormData.value = modbusConfig.value?.id
-    ? { ...buildDefaultConfig(), ...modbusConfig.value }
-    : buildDefaultConfig()
-  configVisible.value = true
-}
-
-/** 提交连接配置 */
-async function handleConfigSubmit() {
-  const { valid } = await configFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  configLoading.value = true
-  try {
-    const data = { ...configFormData.value, deviceId: parseId(props.deviceId) as number }
-    await saveModbusConfig(data)
-    toast.success('保存成功')
-    configVisible.value = false
-    modbusConfig.value = await getModbusConfig(props.deviceId)
-  } finally {
-    configLoading.value = false
-  }
-}
-
-/** 新增点位 */
-function handleCreatePoint() {
-  pointTitle.value = '新增点位'
-  pointFormData.value = buildDefaultPoint()
-  pointVisible.value = true
-}
-
-/** 编辑点位 */
-async function handleEditPoint(item: DeviceModbusPoint) {
-  pointTitle.value = '编辑点位'
-  pointVisible.value = true
-  pointLoading.value = true
-  try {
-    pointFormData.value = await getModbusPoint(item.id!)
-  } finally {
-    pointLoading.value = false
-  }
-}
-
-/** 删除点位 */
-async function handleDeletePoint(item: DeviceModbusPoint) {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该点位吗？' })
-  } catch {
-    return
-  }
-  await deleteModbusPoint(item.id!)
-  toast.success('删除成功')
-  pagingRef.value?.reload()
-}
-
-/** 提交点位 */
-async function handlePointSubmit() {
-  const { valid } = await pointFormRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  pointLoading.value = true
-  try {
-    // 位索引隐藏（例如改了功能码、数据类型）或留空（allow-null 清空时为 ''）时不提交，后端会清空
-    const bitIndex = pointFormData.value.bitIndex
-    const data = {
-      ...pointFormData.value,
-      deviceId: parseId(props.deviceId) as number,
-      bitIndex: showBitIndex.value && Number.isInteger(bitIndex) ? bitIndex : undefined,
-    }
-    if (data.id) {
-      await updateModbusPoint(data)
-      toast.success('更新成功')
-    } else {
-      await createModbusPoint(data)
-      toast.success('创建成功')
-    }
-    pointVisible.value = false
-    pagingRef.value?.reload()
-  } finally {
-    pointLoading.value = false
-  }
-}
-
-/** 物模型属性选择确认：同步标识符、名称 */
-function handleThingModelConfirm(value?: number) {
-  const thingModel = thingModelList.value.find(item => item.id === value)
-  if (thingModel) {
-    pointFormData.value.identifier = thingModel.identifier!
-    pointFormData.value.name = thingModel.name!
-  }
-}
-
-/** 数据类型选择确认：自动算寄存器数量、重置字节序 */
-function handleRawDataTypeConfirm(value?: string) {
-  const option = ModbusRawDataTypeOptions.find(item => item.value === value)
-  if (option && option.registerCount > 0) {
-    pointFormData.value.registerCount = option.registerCount
-  }
-  const byteOrderOptions = getByteOrderOptions(value)
-  pointFormData.value.byteOrder = byteOrderOptions[0]?.value
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

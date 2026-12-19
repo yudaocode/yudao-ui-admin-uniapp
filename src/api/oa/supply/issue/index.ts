@@ -1,8 +1,8 @@
+import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
-import type { PageResult } from '@/http/types'
 
-/** OA 用品领用发放明细 */
-export interface SupplyIssue {
+/** OA 用品领用发放明细 Response VO */
+export interface OaSupplyIssueRespVO {
   id: number // 明细编号
   applyId?: number // 申请编号
   itemId?: number // 用品编号
@@ -16,27 +16,51 @@ export interface SupplyIssue {
   status?: number // 明细状态，字典 oa_supply_item_status
   issueUserId?: number // 发放人编号
   issueUserName?: string // 发放人
-  issueTime?: number // 发放时间
+  issueTime?: Date // 发放时间
   issueRemark?: string // 发放备注
   returnRemark?: string // 归还备注
   no?: string // 申请单号
   creatorName?: string // 申请人
   deptName?: string // 申请部门
   useType?: number // 使用类型，字典 oa_supply_use_type
-  createTime?: number // 申请时间
+  createTime?: Date // 申请时间
+}
+
+/** OA 用品发放 Request VO */
+export interface OaSupplyIssueReqVO {
+  id: number // 明细编号
+  issuedQuantity: number // 实发数量
+  issueRemark?: string // 发放备注
+}
+
+/** OA 用品归还 Request VO */
+export interface OaSupplyReturnReqVO {
+  id: number // 明细编号
+  quantity: number // 本次归还数量
+  returnRemark?: string // 归还备注
+}
+
+/** OA 办公用品发放分页 Request VO */
+export interface OaSupplyIssuePageReqVO extends PageParam {
+  itemName?: string // 物品名称
+  creatorName?: string // 申请人
+  manageType?: number // 管理类型
+  useType?: number // 使用类型
+  status?: number // 明细状态
+  createTime?: string[] // 申请时间范围
 }
 
 /** 获得用品领用发放分页 */
-export function getSupplyIssuePage(params: Record<string, any>) {
-  return http.get<PageResult<SupplyIssue>>('/oa/supply-issue/page', params)
+export function getSupplyIssuePage(params: OaSupplyIssuePageReqVO) {
+  return http.get<PageResult<OaSupplyIssueRespVO>>('/oa/supply-issue/page', params)
 }
 
 /** 用品发放 */
-export function issueSupplyItem(data: { id: number, issuedQuantity: number, issueRemark?: string }) {
+export function issueSupplyItem(data: OaSupplyIssueReqVO) {
   return http.put<boolean>('/oa/supply-issue/issue', data)
 }
 
 /** 用品归还 */
-export function returnSupplyItem(data: { id: number, quantity: number, returnRemark?: string }) {
+export function returnSupplyItem(data: OaSupplyReturnReqVO) {
   return http.put<boolean>('/oa/supply-issue/return', data)
 }

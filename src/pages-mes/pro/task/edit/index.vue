@@ -1,49 +1,21 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="甘特图编辑" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 甘特图 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <view v-if="loading" class="py-100rpx text-center text-26rpx text-[#999]">
-        加载中...
-      </view>
-      <TaskGanttPreview
-        v-else
-        title="排产甘特图"
-        :tasks="ganttTasks"
-        :editable="hasAccessByCodes(['mes:pro-task:update'])"
-        @task-click="handleEdit"
-        @task-update="handleTaskUpdate"
-      >
-        <template #actions>
-          <view class="flex items-center gap-12rpx">
-            <wd-button size="small" variant="plain" @click="handleRefresh">
-              刷新
-            </wd-button>
-            <wd-button v-if="hasAccessByCodes(['mes:pro-task:update'])" size="small" type="primary" :loading="formLoading" :disabled="pendingCount === 0" @click="handleSave">
-              保存{{ pendingCount ? `(${pendingCount})` : '' }}
-            </wd-button>
-          </view>
-        </template>
-      </TaskGanttPreview>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 生产排产甘特图编辑页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { GanttDataRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 
-import type { ProTask, ProTaskGantt } from '@/api/mes/pro/task'
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
+
 import { getGanttTaskList, getTask, updateTask } from '@/api/mes/pro/task'
+import { getWorkOrder } from '@/api/mes/pro/work-order'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, MesProTaskStatusEnum, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
-import TaskGanttPreview from '../components/task-gantt-preview.vue'
+import { parseId } from '@/utils/id'
+
+import TaskGanttPreview from './modules/task-gantt-preview.vue'
 
 definePage({
   style: {
@@ -55,10 +27,10 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 页面加载状态
-const formLoading = ref(false) // 保存状态
-const ganttTasks = ref<ProTaskGantt[]>([]) // 甘特任务数据
-const pendingChanges = ref(new Map<number, ProTask>()) // 待保存修改
+const loading = ref(false)
+const formLoading = ref(false)
+const ganttTasks = ref<GanttDataRespVO[]>([])
+const pendingChanges = ref(new Map<number, MesProTaskSaveReqVO>())
 const needReloadOnShow = ref(false) // 从任务表单返回后刷新
 const pendingCount = computed(() => pendingChanges.value.size)
 
@@ -100,7 +72,7 @@ async function confirmDiscardChanges() {
 }
 
 /** 记录拖拽修改 */
-function handleTaskUpdate(change: ProTask) {
+function handleTaskUpdate(change: MesProTaskSaveReqVO) {
   if (!change.id) {
     return
   }
@@ -130,29 +102,28 @@ async function handleSave() {
   try {
     const changes = Array.from(pendingChanges.value.values())
 
-    // 保存前重新拉取任务状态，避免拖拽期间任务已完成或取消
-    const checkedChanges = await Promise.all(changes.map(async change => ({
-      change,
-      task: await getTask(parseId(change.id) as number),
-    })))
-    const updates = checkedChanges.filter(({ task }) => {
-      return task?.id
-        && task.status !== MesProTaskStatusEnum.FINISHED
-        && task.status !== MesProTaskStatusEnum.CANCELED
-    })
+    // 保存前重新拉取任务和所属工单，避免拖拽期间任务已结束或工单不再可排产
+    const checkedChanges = await Promise.all(changes.map(async (change) => {
+      const task = await getTask(parseId(change.id) as number)
+      const workOrder = task?.workOrderId ? await getWorkOrder(task.workOrderId) : undefined
+      return { change, task, workOrder }
+    }))
+    const updates = checkedChanges.filter(({ task, workOrder }) => task?.id
+      && task.status !== MesProTaskStatusEnum.FINISHED
+      && task.status !== MesProTaskStatusEnum.CANCELED
+      && workOrder?.status === MesProWorkOrderStatusEnum.CONFIRMED
+      && workOrder.type === MesProWorkOrderTypeEnum.SELF)
     if (updates.length === 0) {
-      toast.warning('任务不存在、已完成或已取消，不能调整')
+      toast.warning('任务已结束或所属工单不可排产，不能调整')
       pendingChanges.value = new Map()
       await getList()
       return
     }
 
-    // 只提交仍可调整的任务
-    await Promise.all(updates.map(({ change }) =>
-      updateTask(change),
-    ))
+    // 只提交仍可排产的任务
+    await Promise.all(updates.map(({ change }) => updateTask(change)))
     const skippedCount = changes.length - updates.length
-    toast.success(skippedCount ? `已保存 ${updates.length} 条，跳过 ${skippedCount} 条终态任务` : `已保存 ${updates.length} 条修改`)
+    toast.success(skippedCount ? `已保存 ${updates.length} 条，跳过 ${skippedCount} 条不可排产任务` : `已保存 ${updates.length} 条修改`)
 
     // 清空本地草稿并刷新甘特图
     pendingChanges.value = new Map()
@@ -173,7 +144,7 @@ async function handleRefresh() {
 }
 
 /** 编辑任务 */
-async function handleEdit(item: ProTaskGantt) {
+async function handleEdit(item: GanttDataRespVO) {
   if (item.type !== BarcodeBizTypeEnum.TASK || !item.originalId) {
     return
   }
@@ -195,3 +166,36 @@ onShow(() => {
   getList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar title="甘特图编辑" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 甘特图 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <view v-if="loading" class="py-100rpx text-center text-26rpx text-[#999]">
+        加载中...
+      </view>
+      <TaskGanttPreview
+        v-else
+        title="排产甘特图"
+        :tasks="ganttTasks"
+        :editable="hasAccessByCodes(['mes:pro-task:update'])"
+        @task-click="handleEdit"
+        @task-update="handleTaskUpdate"
+      >
+        <template #actions>
+          <view class="flex items-center gap-12rpx">
+            <wd-button size="small" variant="plain" @click="handleRefresh">
+              刷新
+            </wd-button>
+            <wd-button v-if="hasAccessByCodes(['mes:pro-task:update'])" size="small" type="primary" :loading="formLoading" :disabled="pendingCount === 0" @click="handleSave">
+              保存{{ pendingCount ? `(${pendingCount})` : '' }}
+            </wd-button>
+          </view>
+        </template>
+      </TaskGanttPreview>
+    </scroll-view>
+  </view>
+</template>

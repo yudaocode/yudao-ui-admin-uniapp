@@ -1,6 +1,114 @@
+<!-- 会员资料页 -->
+<script lang="ts" setup>
+import type { MemberUserRespVO } from '@/api/member/user'
+import type { PayWalletRespVO } from '@/api/pay/wallet/balance'
+import type { TradeOrderPageItemRespVO } from '@/api/mall/trade/order'
+
+import { computed, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getUser } from '@/api/member/user'
+import { getWallet } from '@/api/pay/wallet/balance'
+import { getBrowseHistoryPage } from '@/api/mall/product/browse-history'
+import { getSpuList } from '@/api/mall/product/spu'
+import { getOrderPage } from '@/api/mall/trade/order'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDisplayMoney } from '@/utils/number'
+import { formatDate } from '@/utils/date'
+
+const props = defineProps<{ userId?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const userId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 会员编号
+const activeTab = ref(0)
+
+const member = ref<Partial<MemberUserRespVO>>({})
+const wallet = ref<Partial<PayWalletRespVO>>({})
+
+interface BrowseRow { id?: number, spuId?: number, spuName?: string, picUrl?: string, price: string, createTime?: string }
+const browseList = ref<BrowseRow[]>([]) // 最近浏览
+const browsePaging = ref<ZPagingRef<BrowseRow>>() // 最近浏览分页引用
+const orderList = ref<TradeOrderPageItemRespVO[]>([])
+const orderPaging = ref<ZPagingRef<TradeOrderPageItemRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载会员信息 + 钱包 */
+async function loadMember() {
+  if (!userId.value) {
+    return
+  }
+  const [memberRes, walletRes] = await Promise.allSettled([
+    getUser(userId.value),
+    getWallet({ userId: userId.value }),
+  ])
+  if (memberRes.status === 'fulfilled') {
+    member.value = memberRes.value || {}
+  }
+  if (walletRes.status === 'fulfilled') {
+    wallet.value = walletRes.value || {}
+  }
+}
+
+/** 最近浏览分页查询（浏览记录仅含 spuId，按 ids 批量取商品详情补全图/名/价） */
+async function queryBrowse(pageNo: number, pageSize: number) {
+  if (!userId.value) {
+    browsePaging.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getBrowseHistoryPage({ pageNo, pageSize, userId: userId.value, userDeleted: false })
+    const records = data.list || []
+    const spuIds = Array.from(new Set(records.map(item => item.spuId).filter(Boolean))) as number[]
+    const spus = spuIds.length ? await getSpuList(spuIds) : []
+    const spuMap = new Map(spus.map(spu => [spu.id, spu]))
+    const rows: BrowseRow[] = records.map((record) => {
+      const spu = spuMap.get(record.spuId)
+      return {
+        id: record.id,
+        spuId: record.spuId,
+        spuName: spu?.name,
+        picUrl: spu?.picUrl,
+        price: formatDisplayMoney(spu?.price),
+        createTime: (record as { createTime?: string }).createTime, // 后端浏览记录 VO 未声明 createTime，沿用原展示逻辑
+      }
+    })
+    browsePaging.value?.completeByTotal(rows, data.total)
+  } catch {
+    browsePaging.value?.complete(false)
+  }
+}
+
+/** 交易订单分页查询 */
+async function queryOrder(pageNo: number, pageSize: number) {
+  if (!userId.value) {
+    orderPaging.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getOrderPage({ userId: userId.value, pageNo, pageSize })
+    orderPaging.value?.completeByTotal(data.list, data.total)
+  } catch {
+    orderPaging.value?.complete(false)
+  }
+}
+
+loadMember()
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员资料"
       left-arrow placeholder safe-area-inset-top fixed
@@ -26,30 +134,29 @@
           </view>
           <view class="min-w-0 flex-1">
             <view class="truncate text-32rpx text-[#333] font-semibold">
-              {{ member.nickname || '-' }}
+              {{ member.nickname }}
             </view>
             <view class="mt-8rpx text-24rpx text-[#999]">
-              编号：{{ member.id ?? '-' }}
+              编号：{{ member.id }}
             </view>
           </view>
         </view>
 
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
           <wd-cell-group border>
-            <wd-cell title="用户名" :value="member.name || '-'" />
-            <wd-cell title="手机号" :value="member.mobile || '-'" />
-            <wd-cell title="邮箱" :value="member.email || '-'" />
+            <wd-cell title="用户名" :value="member.name" />
+            <wd-cell title="手机号" :value="member.mobile" />
+            <wd-cell title="邮箱" :value="member.email" />
             <wd-cell title="性别">
-              <dict-tag v-if="member.sex != null" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="member.sex" />
-              <text v-else>-</text>
+              <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="member.sex" />
             </wd-cell>
-            <wd-cell title="所在地" :value="member.areaName || '-'" />
-            <wd-cell title="注册 IP" :value="member.registerIp || '-'" />
-            <wd-cell title="生日" :value="formatDate(member.birthday, 'YYYY-MM-DD HH:mm') || '-'" />
-            <wd-cell title="注册时间" :value="formatDate(member.createTime, 'YYYY-MM-DD HH:mm') || '-'" />
-            <wd-cell title="最后登录" :value="formatDate(member.loginDate, 'YYYY-MM-DD HH:mm') || '-'" />
-            <wd-cell title="等级" :value="member.levelName || '-'" />
-            <wd-cell title="成长值" :value="member.experience != null ? String(member.experience) : '-'" />
+            <wd-cell title="所在地" :value="member.areaName" />
+            <wd-cell title="注册 IP" :value="member.registerIp" />
+            <wd-cell title="生日" :value="formatDate(member.birthday, 'YYYY-MM-DD HH:mm')" />
+            <wd-cell title="注册时间" :value="formatDate(member.createTime, 'YYYY-MM-DD HH:mm')" />
+            <wd-cell title="最后登录" :value="formatDate(member.loginDate, 'YYYY-MM-DD HH:mm')" />
+            <wd-cell title="等级" :value="member.levelName" />
+            <wd-cell title="成长值" :value="member.experience" />
           </wd-cell-group>
         </view>
 
@@ -58,11 +165,11 @@
             账户信息
           </view>
           <wd-cell-group border>
-            <wd-cell title="当前余额" :value="`￥${fenToYuan(wallet.balance).toFixed(2)}`" />
-            <wd-cell title="充值金额" :value="`￥${fenToYuan(wallet.totalRecharge).toFixed(2)}`" />
-            <wd-cell title="支出金额" :value="`￥${fenToYuan(wallet.totalExpense).toFixed(2)}`" />
-            <wd-cell title="当前积分" :value="member.point != null ? String(member.point) : '-'" />
-            <wd-cell title="总积分" :value="member.totalPoint != null ? String(member.totalPoint) : '-'" />
+            <wd-cell title="当前余额" :value="formatDisplayMoney(wallet.balance)" />
+            <wd-cell title="充值金额" :value="formatDisplayMoney(wallet.totalRecharge)" />
+            <wd-cell title="支出金额" :value="formatDisplayMoney(wallet.totalExpense)" />
+            <wd-cell title="当前积分" :value="member.point" />
+            <wd-cell title="总积分" :value="member.totalPoint" />
           </wd-cell-group>
         </view>
       </view>
@@ -92,7 +199,7 @@
               {{ row.spuName || `商品 #${row.spuId}` }}
             </view>
             <view class="mt-8rpx text-26rpx text-[#ff3000]">
-              ￥{{ row.price }}
+              {{ row.price }}
             </view>
             <view class="mt-8rpx text-22rpx text-[#999]">
               浏览时间：{{ formatDate(row.createTime, 'YYYY-MM-DD HH:mm') }}
@@ -120,9 +227,7 @@
           class="mb-20rpx overflow-hidden rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">
-              {{ order.no || '-' }}
-            </text>
+            <text class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-semibold">{{ order.no }}</text>
             <dict-tag v-if="order.status != null" :type="DICT_TYPE.TRADE_ORDER_STATUS" :value="order.status" />
           </view>
           <view
@@ -133,7 +238,7 @@
             <wd-img v-if="orderItem.picUrl" :src="orderItem.picUrl" width="88rpx" height="88rpx" radius="8rpx" mode="aspectFill" />
             <view class="min-w-0 flex-1">
               <view class="line-clamp-1 text-26rpx text-[#333]">
-                {{ orderItem.spuName || '-' }}
+                {{ orderItem.spuName }}
               </view>
               <view class="mt-4rpx text-22rpx text-[#999]">
                 x{{ orderItem.count || 0 }}
@@ -142,118 +247,10 @@
           </view>
           <view class="mt-12rpx flex items-center justify-between border-t border-[#f5f5f5] pt-12rpx text-24rpx text-[#999]">
             <text>{{ formatDate(order.createTime, 'YYYY-MM-DD HH:mm') }}</text>
-            <text>共 {{ order.productCount || 0 }} 件 实付 <text class="text-[#ff3000]">￥{{ fenToYuan(order.payPrice).toFixed(2) }}</text></text>
+            <text>共 {{ order.productCount || 0 }} 件 实付 <text class="text-[#ff3000]">{{ formatDisplayMoney(order.payPrice) }}</text></text>
           </view>
         </view>
       </view>
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { PageParam } from '@/http/types'
-import type { MemberUser } from '@/api/member/user'
-import type { PayWallet } from '@/api/pay/wallet/balance'
-import type { TradeOrder } from '@/api/mall/trade/order'
-import { computed, ref } from 'vue'
-import { getMemberUser } from '@/api/member/user'
-import { getPayWallet } from '@/api/pay/wallet/balance'
-import { getProductBrowseHistoryPage } from '@/api/mall/product/browse-history'
-import { getProductSpuDetailList } from '@/api/mall/product/spu'
-import { getTradeOrderPage } from '@/api/mall/trade/order'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { fenToYuan } from '@/utils/format'
-import { formatDate } from '@/utils/date'
-
-const props = defineProps<{ userId?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const userId = computed(() => props.userId != null && props.userId !== '' ? parseId(props.userId) : undefined) // 会员编号
-const activeTab = ref(0) // 当前 tab
-
-const member = ref<MemberUser>({}) // 会员信息
-const wallet = ref<PayWallet>({}) // 钱包信息
-
-interface BrowseRow { id?: number, spuId?: number, spuName?: string, picUrl?: string, price: string, createTime?: string }
-const browseList = ref<BrowseRow[]>([]) // 最近浏览
-const browsePaging = ref<any>() // 最近浏览分页引用
-const orderList = ref<TradeOrder[]>([]) // 交易订单
-const orderPaging = ref<any>() // 交易订单分页引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载会员信息 + 钱包 */
-async function loadMember() {
-  if (!userId.value) {
-    return
-  }
-  const [memberRes, walletRes] = await Promise.allSettled([
-    getMemberUser(userId.value),
-    getPayWallet({ userId: userId.value }),
-  ])
-  if (memberRes.status === 'fulfilled') {
-    member.value = memberRes.value || {}
-  }
-  if (walletRes.status === 'fulfilled') {
-    wallet.value = walletRes.value || {}
-  }
-}
-
-/** 最近浏览分页查询（浏览记录仅含 spuId，按 ids 批量取商品详情补全图/名/价） */
-async function queryBrowse(pageNo: number, pageSize: number) {
-  if (!userId.value) {
-    browsePaging.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getProductBrowseHistoryPage({ pageNo, pageSize, userId: userId.value, userDeleted: false })
-    const records = data.list || []
-    const spuIds = Array.from(new Set(records.map(item => item.spuId).filter(Boolean))) as number[]
-    const spus = spuIds.length ? await getProductSpuDetailList(spuIds) : []
-    const spuMap = new Map(spus.map(spu => [spu.id, spu]))
-    const rows: BrowseRow[] = records.map((record) => {
-      const spu = spuMap.get(record.spuId)
-      return {
-        id: record.id,
-        spuId: record.spuId,
-        spuName: spu?.name,
-        picUrl: spu?.picUrl,
-        price: fenToYuan(spu?.price).toFixed(2),
-        createTime: record.createTime,
-      }
-    })
-    browsePaging.value?.completeByTotal(rows, data.total)
-  } catch {
-    browsePaging.value?.complete(false)
-  }
-}
-
-/** 交易订单分页查询 */
-async function queryOrder(pageNo: number, pageSize: number) {
-  if (!userId.value) {
-    orderPaging.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const query: Record<string, any> = { userId: userId.value }
-    const data = await getTradeOrderPage({ ...query, pageNo, pageSize } as PageParam)
-    orderPaging.value?.completeByTotal(data.list, data.total)
-  } catch {
-    orderPaging.value?.complete(false)
-  }
-}
-
-loadMember()
-</script>

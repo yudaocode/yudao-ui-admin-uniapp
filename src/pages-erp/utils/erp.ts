@@ -1,21 +1,20 @@
-import { getSimpleUserList } from '@/api/system/user'
 import { getAccountSimpleList } from '@/api/erp/finance/account'
 import { getProductSimpleList } from '@/api/erp/product/product'
 import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
 import { getCustomerSimpleList } from '@/api/erp/sale/customer'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
-import { isFiniteNumberValue, toNumber } from '@/utils/format'
+import { getSimpleUserList } from '@/api/system/user'
+import { isFiniteNumberValue, sumNumberValue, toNumber } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
+
 import {
   calculatePercentPrice,
   calculateTaxPrice,
   multiplyPrice,
   roundCount,
   roundPrice,
-  sumCount,
-  sumPrice,
-} from './format'
+} from './number'
 
 type ErpDetailOptionKey = 'account' | 'customer' | 'product' | 'supplier' | 'user' | 'warehouse'
 type ErpOptionsMap = Record<ErpDetailOptionKey, Array<Record<string, any>>>
@@ -51,12 +50,12 @@ async function buildErpDetailOptionsMap(): Promise<ErpOptionsMap> {
 }
 
 /** 获取 ERP 选项展示名称 */
-export function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
+function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
   if (isEmptyValue(id)) {
     return ''
   }
   const option = options.find(item => String(item.id) === String(id))
-  return option?.name || option?.nickname || option?.username || option?.label || option?.no || option?.id || String(id)
+  return option?.name || option?.nickname || option?.username || option?.label || option?.no || ''
 }
 
 /** 获取 ERP 商品选项 */
@@ -68,13 +67,13 @@ function getErpProductOption(optionsMap: ErpOptionsMap, productId?: unknown) {
 }
 
 /** 构建 ERP 单据详情 */
-export async function buildErpDocumentDetail(data: Record<string, any>, moduleKey: string) {
-  const detail = data || {}
+export async function buildErpDocumentDetail<T extends object>(data: T | null, moduleKey: string): Promise<T & Record<string, any>> {
+  const detail: Record<string, any> = data || {}
 
   // 详情接口可能只返回编号，移动端按当前选项补齐展示名
   const optionsMap = await buildErpDetailOptionsMap()
   const productOption = getErpProductOption(optionsMap, detail.productId)
-  const result = {
+  const result: Record<string, any> = {
     ...detail,
     customerName: detail.customerName || getErpOptionLabel(optionsMap.customer || [], detail.customerId),
     supplierName: detail.supplierName || getErpOptionLabel(optionsMap.supplier || [], detail.supplierId),
@@ -98,7 +97,7 @@ export async function buildErpDocumentDetail(data: Record<string, any>, moduleKe
 
   // 老数据或部分详情接口可能缺汇总字段，只补缺失值，不覆盖后端已有值
   refreshErpDocumentAmount(result, moduleKey)
-  return result
+  return result as T & Record<string, any>
 }
 
 /** 刷新 ERP 单据金额 */
@@ -141,7 +140,7 @@ function refreshErpFinanceDocumentAmount(data: Record<string, any>, moduleKey: s
   // 付款单和收款单字段不同，但汇总规则一致
   const items = data.items as Record<string, any>[]
   const priceField = moduleKey === 'finance-payment' ? 'paymentPrice' : 'receiptPrice'
-  const price = sumPrice(items, item => item[priceField])
+  const price = sumNumberValue(items, item => item[priceField])
   if (!isFiniteNumberValue(data.totalPrice)) {
     data.totalPrice = roundPrice(price)
   }
@@ -155,9 +154,9 @@ function refreshErpBusinessDocumentAmount(data: Record<string, any>) {
   // 采购、销售、库存单据按数量、优惠、其它费用汇总主表
   const items = data.items as Record<string, any>[]
   if (!isFiniteNumberValue(data.totalCount)) {
-    data.totalCount = roundCount(sumCount(items, item => item.count))
+    data.totalCount = roundCount(sumNumberValue(items, item => item.count))
   }
-  const totalPrice = sumPrice(items, item => item.totalPrice)
+  const totalPrice = sumNumberValue(items, item => item.totalPrice)
   const discountPrice = isFiniteNumberValue(data.discountPrice)
     ? toNumber(data.discountPrice)
     : calculatePercentPrice(totalPrice, data.discountPercent) ?? 0

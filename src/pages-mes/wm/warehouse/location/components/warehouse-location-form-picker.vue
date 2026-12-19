@@ -1,27 +1,12 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    :before-open="beforeOpenPicker"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
+<!-- 库区表单选择器 -->
 <script lang="ts" setup>
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
+
 import { ref, watch } from 'vue'
-import { getWarehouseLocationSimpleList } from '@/api/mes/wm/warehouse/location'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -43,12 +28,12 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WmWarehouseLocation | undefined]
+  'change': [item: MesWmWarehouseLocationRespVO | undefined]
 }>()
 
 const toast = useToast()
-const options = ref<WmWarehouseLocation[]>([]) // 库区选项
-const loading = ref(false) // 库区选项加载状态
+const options = ref<MesWmWarehouseLocationRespVO[]>([])
+const loading = ref(false)
 
 /** 加载库区选项 */
 async function loadOptions() {
@@ -60,7 +45,7 @@ async function loadOptions() {
   }
   loading.value = true
   try {
-    const list = await getWarehouseLocationSimpleList(warehouseId) || []
+    const list = await getSimpleWarehouseLocationList(warehouseId) || []
     if (warehouseId === props.warehouseId) {
       options.value = list
     }
@@ -99,10 +84,28 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步仓库变化 */
 watch(
   () => props.warehouseId,
   () => loadOptions(),
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    :before-open="beforeOpenPicker"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

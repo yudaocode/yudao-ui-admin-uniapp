@@ -1,23 +1,6 @@
-<template>
-  <view class="mx-20rpx mt-20rpx overflow-hidden rounded-16rpx bg-white">
-    <view class="flex items-center p-24rpx">
-      <view class="avatar-wrapper mr-20rpx">
-        <wd-img :src="userInfo.avatar" width="100rpx" height="100rpx" mode="aspectFill" round />
-      </view>
-      <view class="flex-1">
-        <view class="text-32rpx text-#333 font-500">
-          {{ greeting }}，{{ userInfo.nickname || userInfo.username }}
-        </view>
-        <view class="mt-8rpx text-26rpx text-#999">
-          {{ description }}
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { storeToRefs } from 'pinia'
+
 import { useUserStore } from '@/store'
 
 defineOptions({
@@ -27,7 +10,6 @@ defineOptions({
 const userStore = useUserStore()
 const { userInfo } = storeToRefs(userStore)
 
-/** 根据时间获取问候语 */
 const greeting = computed(() => {
   const hour = new Date().getHours()
   if (hour < 6) {
@@ -45,9 +27,8 @@ const greeting = computed(() => {
   } else {
     return '晚上好'
   }
-})
+}) // 按当前时段的问候语
 
-/** 描述语 */
 const description = computed(() => {
   const hour = new Date().getHours()
   if (hour < 9) {
@@ -61,8 +42,26 @@ const description = computed(() => {
   } else {
     return '辛苦了，注意休息！'
   }
-})
+}) // 按当前时段的提示语
 </script>
+
+<template>
+  <view class="mx-20rpx mt-20rpx overflow-hidden rounded-16rpx bg-white">
+    <view class="flex items-center p-24rpx">
+      <view class="avatar-wrapper mr-20rpx">
+        <wd-img :src="userInfo.avatar" width="100rpx" height="100rpx" mode="aspectFill" round />
+      </view>
+      <view class="flex-1">
+        <view class="text-32rpx text-#333 font-500">
+          {{ greeting }}，{{ userInfo.nickname || userInfo.username }}
+        </view>
+        <view class="mt-8rpx text-26rpx text-#999">
+          {{ description }}
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .avatar-wrapper {

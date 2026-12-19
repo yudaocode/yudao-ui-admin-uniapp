@@ -1,6 +1,190 @@
+<!-- 商机详情页 -->
+<script lang="ts" setup>
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { deleteBusiness, getBusiness } from '@/api/crm/business'
+import { useAccess } from '@/hooks/useAccess'
+import { getDictLabel } from '@/hooks/useDict'
+import ContactList from '@/pages-crm/contact/components/contact-list.vue'
+import ContractList from '@/pages-crm/contract/components/contract-list.vue'
+import CrmFollowupRecords from '@/pages-crm/followup/components/followup-list.vue'
+import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
+import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list.vue'
+import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { BizTypeEnum, DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
+
+import CrmBusinessStatusForm from './modules/status-form.vue'
+
+const props = defineProps<{ id?: number | any }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const bizType = BizTypeEnum.CRM_BUSINESS
+const tabs: { key: string, title: string }[] = [
+  { key: 'basic', title: '基本信息' },
+  { key: 'followup', title: '跟进记录' },
+  { key: 'contacts', title: '联系人' },
+  { key: 'contracts', title: '合同' },
+  { key: 'team', title: '团队成员' },
+  { key: 'log', title: '操作日志' },
+]
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const detailData = ref<Record<string, any>>({})
+const tabIndex = ref(0)
+const deleting = ref(false)
+const moreActionVisible = ref(false) // 业务操作菜单显示状态
+const teamCanQuit = ref(false)
+const followupRef = ref<{ openAdd: () => void }>()
+const teamRef = ref<{ openAdd: () => void, quit: () => void, validateWrite: boolean, validateOwnerUser: boolean }>() // 团队成员引用（含权限校验）
+const listRef = ref<{ openAdd: () => void }>() // 当前关联列表引用
+const transferFormRef = ref<InstanceType<typeof CrmTransferForm>>()
+const businessStatusFormRef = ref<InstanceType<typeof CrmBusinessStatusForm>>()
+const businessId = computed(() => props.id)
+const totalProductPrice = computed(() => (Array.isArray(detailData.value.products) ? detailData.value.products : []).reduce((sum, row) => sum + Number(row.totalPrice || 0), 0))
+const activeTab = computed(() => tabs[tabIndex.value].key)
+const isPagingTab = computed(() => ['contacts', 'contracts', 'followup', 'log'].includes(activeTab.value)) // 关系列表/跟进 tab 用 z-paging 固定高布局
+const validateWrite = computed(() => teamRef.value?.validateWrite ?? false) // 读写权限（负责人或读写成员）
+const validateOwnerUser = computed(() => teamRef.value?.validateOwnerUser ?? false) // 负责人权限
+const canEdit = computed(() => hasAccessByCodes(['crm:business:update']) && validateWrite.value) // 可编辑（菜单权限 + 读写权限）
+const moreActions = computed(() => {
+  const data = detailData.value
+  if (!data?.id) {
+    return []
+  }
+  const actions: { name: string, value: string }[] = []
+  if (validateOwnerUser.value && hasAccessByCodes(['crm:business:update'])) {
+    actions.push({ name: '转移', value: 'transfer' })
+  }
+  if (validateWrite.value && !data.endStatus && hasAccessByCodes(['crm:business:update'])) {
+    actions.push({ name: '变更商机状态', value: 'status' })
+  }
+  return actions
+})
+const hasFooter = computed(() => {
+  switch (activeTab.value) {
+    case 'log':
+      return false
+    case 'basic':
+      return canEdit.value || hasAccessByCodes(['crm:business:delete']) || moreActions.value.length > 0
+    case 'followup':
+      return true
+    case 'team':
+      return teamCanQuit.value || validateOwnerUser.value
+    case 'contacts':
+      return hasAccessByCodes(['crm:contact:create'])
+    case 'contracts':
+      return hasAccessByCodes(['crm:contract:create'])
+    default:
+      return false
+  }
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-crm/business/index')
+}
+
+/** 加载商机详情 */
+async function getDetail() {
+  if (!businessId.value) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getBusiness(businessId.value)
+  } finally {
+    toast.close()
+  }
+}
+
+/** 业务操作菜单选择 */
+function handleMoreAction({ item }: { item: { value: string } }) {
+  const handlers: Record<string, () => void> = {
+    transfer: handleTransfer,
+    status: handleBusinessStatus,
+  }
+  handlers[item.value]?.()
+}
+
+/** 转移商机 */
+function handleTransfer() {
+  transferFormRef.value?.open(businessId.value)
+}
+
+/** 变更商机状态 */
+function handleBusinessStatus() {
+  businessStatusFormRef.value?.open(detailData.value as any)
+}
+
+/** 转移成功后刷新列表并返回 */
+function handleTransferSuccess() {
+  uni.$off('crm:business:reload', getDetail)
+  uni.$emit('crm:business:reload')
+  delay(handleBack)
+}
+
+/** 退出团队后返回 */
+function handleQuitTeam() {
+  uni.$emit('crm:business:reload')
+  delay(handleBack)
+}
+
+/** 编辑商机 */
+function handleEdit() {
+  uni.navigateTo({ url: `/pages-crm/business/form/index?id=${businessId.value}` })
+}
+
+/** 删除商机 */
+async function handleDelete() {
+  if (!businessId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要删除该商机吗？' })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deleteBusiness(businessId.value)
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('crm:business:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  getDetail()
+  uni.$on('crm:business:reload', getDetail)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('crm:business:reload', getDetail)
+})
+</script>
+
 <template>
   <view class="yd-page-container" :class="{ 'yd-page-container-paging': isPagingTab }">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="商机详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -17,20 +201,20 @@
     <!-- 基本信息 -->
     <template v-if="activeTab === 'basic'">
       <wd-cell-group border>
-        <wd-cell title="商机名称" :value="formData.name || '-'" />
-        <wd-cell title="客户名称" :value="formData.customerName || '-'" />
-        <wd-cell title="负责人" :value="formData.ownerUserName || '-'" />
-        <wd-cell title="商机状态组" :value="formData.statusTypeName || '-'" />
-        <wd-cell title="商机阶段" :value="formData.statusName || '-'" />
-        <wd-cell title="预计成交日期" :value="formatDate(formData.dealTime) || '-'" />
-        <wd-cell title="商机金额" :value="formatMoney(formData.totalPrice)" />
-        <wd-cell title="整单折扣(%)" :value="formData.discountPercent != null ? formData.discountPercent : '-'" />
-        <wd-cell title="下次联系时间" :value="formatDateTime(formData.contactNextTime) || '-'" />
-        <wd-cell title="最后跟进时间" :value="formatDateTime(formData.contactLastTime) || '-'" />
-        <wd-cell title="备注" :value="formData.remark || '-'" />
-        <wd-cell title="创建人" :value="formData.creatorName || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-        <wd-cell title="更新时间" :value="formatDateTime(formData.updateTime) || '-'" />
+        <wd-cell title="商机名称" :value="detailData.name" />
+        <wd-cell title="客户名称" :value="detailData.customerName" />
+        <wd-cell title="负责人" :value="detailData.ownerUserName" />
+        <wd-cell title="商机状态组" :value="detailData.statusTypeName" />
+        <wd-cell title="商机阶段" :value="detailData.statusName" />
+        <wd-cell title="预计成交日期" :value="formatDate(detailData.dealTime)" />
+        <wd-cell title="商机金额" :value="formatYuan(detailData.totalPrice)" />
+        <wd-cell title="整单折扣(%)" :value="detailData.discountPercent" />
+        <wd-cell title="下次联系时间" :value="formatDateTime(detailData.contactNextTime)" />
+        <wd-cell title="最后跟进时间" :value="formatDateTime(detailData.contactLastTime)" />
+        <wd-cell title="备注" :value="detailData.remark" />
+        <wd-cell title="创建人" :value="detailData.creatorName" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+        <wd-cell title="更新时间" :value="formatDateTime(detailData.updateTime)" />
       </wd-cell-group>
 
       <!-- 产品清单（只读） -->
@@ -39,37 +223,37 @@
           <text class="text-30rpx text-[#333] font-semibold">产品清单</text>
         </view>
         <view
-          v-for="(row, index) in formData.products || []"
+          v-for="(row, index) in detailData.products || []"
           :key="index"
           class="mx-24rpx mb-20rpx rounded-12rpx bg-[#f7f8fa] p-24rpx"
         >
           <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-            {{ row.productName || '-' }}
+            {{ row.productName }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">产品编码：</text>{{ row.productNo || '-' }}
+            <text class="mr-8rpx text-[#999]">产品编码：</text>{{ row.productNo }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">产品单位：</text>{{ getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) || '-' }}
+            <text class="mr-8rpx text-[#999]">产品单位：</text>{{ getDictLabel(DICT_TYPE.CRM_PRODUCT_UNIT, row.productUnit) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">产品价格：</text>{{ formatMoney(row.productPrice) }}
+            <text class="mr-8rpx text-[#999]">产品价格：</text>{{ formatYuan(row.productPrice) }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">数量：</text>{{ row.count ?? '-' }}
+            <text class="mr-8rpx text-[#999]">数量：</text>{{ row.count }}
           </view>
           <view class="mb-8rpx text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">售价：</text>{{ formatMoney(row.businessPrice) }}
+            <text class="mr-8rpx text-[#999]">售价：</text>{{ formatYuan(row.businessPrice) }}
           </view>
           <view class="text-26rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">合计：</text>{{ formatMoney(row.totalPrice) }}
+            <text class="mr-8rpx text-[#999]">合计：</text>{{ formatYuan(row.totalPrice) }}
           </view>
         </view>
-        <wd-empty v-if="!(formData.products && formData.products.length)" icon="content" tip="暂无产品" />
+        <wd-empty v-if="!(detailData.products && detailData.products.length)" icon="content" tip="暂无产品" />
         <view v-else class="border-t border-[#f5f5f5] px-24rpx py-20rpx">
           <view class="flex items-center justify-between text-28rpx">
             <text class="text-[#999]">产品总金额</text>
-            <text class="text-[#333]">{{ formatMoney(totalProductPrice) }}</text>
+            <text class="text-[#333]">{{ formatYuan(totalProductPrice) }}</text>
           </view>
         </view>
       </view>
@@ -79,7 +263,7 @@
     <CrmFollowupRecords v-else-if="activeTab === 'followup' && businessId" ref="followupRef" class="min-h-0 flex-1" embedded :biz-id="businessId" :biz-type="bizType" />
 
     <!-- 联系人 -->
-    <ContactList v-else-if="activeTab === 'contacts' && businessId" ref="listRef" class="min-h-0 flex-1" :business-id="businessId" :customer-id="formData.customerId" />
+    <ContactList v-else-if="activeTab === 'contacts' && businessId" ref="listRef" class="min-h-0 flex-1" :business-id="businessId" :customer-id="detailData.customerId" />
 
     <!-- 合同 -->
     <ContractList v-else-if="activeTab === 'contracts' && businessId" ref="listRef" class="min-h-0 flex-1" :business-id="businessId" />
@@ -143,182 +327,3 @@
     <CrmBusinessStatusForm ref="businessStatusFormRef" @success="getDetail" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { deleteBusiness, getBusiness } from '@/api/crm/business'
-import { BizTypeEnum } from '@/api/crm/permission'
-import { getDictLabel } from '@/hooks/useDict'
-import { useAccess } from '@/hooks/useAccess'
-import CrmBusinessStatusForm from '@/pages-crm/business/components/business-status-form.vue'
-import ContactList from '@/pages-crm/contact/components/contact-list.vue'
-import ContractList from '@/pages-crm/contract/components/contract-list.vue'
-import CrmFollowupRecords from '@/pages-crm/followup/components/followup-list.vue'
-import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
-import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list.vue'
-import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
-
-const props = defineProps<{ id?: number | any }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const bizType = BizTypeEnum.CRM_BUSINESS
-const tabs: { key: string, title: string }[] = [
-  { key: 'basic', title: '基本信息' },
-  { key: 'followup', title: '跟进记录' },
-  { key: 'contacts', title: '联系人' },
-  { key: 'contracts', title: '合同' },
-  { key: 'team', title: '团队成员' },
-  { key: 'log', title: '操作日志' },
-] // tab 配置
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const formData = ref<Record<string, any>>({}) // 详情数据
-const tabIndex = ref(0) // 当前详情分类下标
-const deleting = ref(false) // 删除状态
-const moreActionVisible = ref(false) // 业务操作菜单显示状态
-const teamCanQuit = ref(false) // 是否可退出团队
-const followupRef = ref<{ openAdd: () => void }>() // 跟进记录引用
-const teamRef = ref<{ openAdd: () => void, quit: () => void, validateWrite: boolean, validateOwnerUser: boolean }>() // 团队成员引用（含权限校验）
-const listRef = ref<{ openAdd: () => void }>() // 当前关联列表引用
-const transferFormRef = ref<InstanceType<typeof CrmTransferForm>>() // 转移表单引用
-const businessStatusFormRef = ref<InstanceType<typeof CrmBusinessStatusForm>>() // 变更商机状态引用
-const businessId = computed(() => props.id)
-const totalProductPrice = computed(() => (Array.isArray(formData.value.products) ? formData.value.products : []).reduce((sum, row) => sum + Number(row.totalPrice || 0), 0)) // 产品总金额
-const activeTab = computed(() => tabs[tabIndex.value].key)
-const isPagingTab = computed(() => ['contacts', 'contracts', 'followup', 'log'].includes(activeTab.value)) // 关系列表/跟进 tab 用 z-paging 固定高布局
-const validateWrite = computed(() => teamRef.value?.validateWrite ?? false) // 读写权限（负责人或读写成员）
-const validateOwnerUser = computed(() => teamRef.value?.validateOwnerUser ?? false) // 负责人权限
-const canEdit = computed(() => hasAccessByCodes(['crm:business:update']) && validateWrite.value) // 可编辑（菜单权限 + 读写权限）
-const moreActions = computed(() => {
-  const data = formData.value
-  if (!data?.id) {
-    return []
-  }
-  const actions: { name: string, value: string }[] = []
-  if (validateOwnerUser.value) {
-    actions.push({ name: '转移', value: 'transfer' })
-  }
-  if (validateWrite.value && !data.endStatus) {
-    actions.push({ name: '变更商机状态', value: 'status' })
-  }
-  return actions
-})
-const hasFooter = computed(() => {
-  switch (activeTab.value) {
-    case 'log':
-      return false
-    case 'basic':
-      return canEdit.value || hasAccessByCodes(['crm:business:delete']) || moreActions.value.length > 0
-    case 'followup':
-      return true
-    case 'team':
-      return teamCanQuit.value || validateOwnerUser.value
-    case 'contacts':
-      return hasAccessByCodes(['crm:contact:create'])
-    case 'contracts':
-      return hasAccessByCodes(['crm:contract:create'])
-    default:
-      return false
-  }
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-crm/business/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!businessId.value) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getBusiness(businessId.value)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 业务操作菜单选择 */
-function handleMoreAction({ item }: { item: { value: string } }) {
-  const handlers: Record<string, () => void> = {
-    transfer: handleTransfer,
-    status: handleBusinessStatus,
-  }
-  handlers[item.value]?.()
-}
-
-/** 转移 */
-function handleTransfer() {
-  transferFormRef.value?.open(businessId.value)
-}
-
-/** 变更商机状态 */
-function handleBusinessStatus() {
-  businessStatusFormRef.value?.open(formData.value as any)
-}
-
-/** 转移成功后刷新列表并返回 */
-function handleTransferSuccess() {
-  uni.$off('crm:business:reload', getDetail)
-  uni.$emit('crm:business:reload')
-  delay(handleBack)
-}
-
-/** 退出团队后返回 */
-function handleQuitTeam() {
-  uni.$emit('crm:business:reload')
-  delay(handleBack)
-}
-
-/** 编辑 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-crm/business/form/index?id=${businessId.value}` })
-}
-
-/** 删除 */
-async function handleDelete() {
-  if (!businessId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该商机吗？' })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteBusiness(businessId.value)
-    toast.success('删除成功')
-    uni.$emit('crm:business:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-  uni.$on('crm:business:reload', getDetail)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('crm:business:reload', getDetail)
-})
-</script>

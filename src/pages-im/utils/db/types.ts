@@ -1,8 +1,7 @@
 // IM 本地数据库：表结构、存储 key 与记录类型
-// 平台无关定义，H5(IndexedDB) 与 小程序/App(storage) 适配层共用
+// 平台无关定义，H5(IndexedDB)、小程序(storage) 与 App(sqlite) 适配层共用
 
-/** DB schema 版本（各端独立演进） */
-export const DB_SCHEMA_VERSION = 2
+export const DB_SCHEMA_VERSION = 2 // DB schema 版本（各端独立演进）
 
 /** 数据表名 */
 export type DbStoreName
@@ -17,7 +16,7 @@ export type DbStoreName
     | 'channels'
     | 'settings'
 
-/** 表索引定义（仅 IndexedDB 使用；storage 适配层用 filter 兜底） */
+/** 表索引定义（仅 IndexedDB 使用；storage、sqlite 适配层用 filter 兜底） */
 export interface StoreIndex {
   name: string
   keyPath: string | string[]
@@ -26,13 +25,10 @@ export interface StoreIndex {
 
 /** 单表结构定义 */
 export interface StoreSchema {
-  /** 主键字段（所有表均为单字段主键） */
-  keyPath: string
-  /** 索引列表 */
-  indexes: StoreIndex[]
+  keyPath: string // 主键字段（所有表均为单字段主键）
+  indexes: StoreIndex[] // 索引列表
 }
 
-/** 全部表结构；新增表只改这里，两套适配层自动覆盖 */
 export const STORE_SCHEMA: Record<DbStoreName, StoreSchema> = {
   conversations: {
     keyPath: 'clientConversationId',
@@ -84,7 +80,7 @@ export const STORE_SCHEMA: Record<DbStoreName, StoreSchema> = {
     keyPath: 'key',
     indexes: [],
   },
-}
+} // 全部表结构；新增表只改这里，两套适配层自动覆盖
 
 /** IM 本地存储 key */
 export const StorageKeys = {

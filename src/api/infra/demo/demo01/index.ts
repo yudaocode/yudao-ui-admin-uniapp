@@ -1,34 +1,51 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 示例联系人（单表） */
-export interface Demo01Contact {
-  id?: number
-  name: string // 名字
+/** 示例联系人分页 Request VO */
+export interface Demo01ContactPageReqVO extends PageParam {
+  name?: string // 名字
   sex?: number // 性别
-  birthday?: number // 出生年
-  description?: string // 简介
+  createTime?: string[] // 创建时间
+}
+
+/** 示例联系人新增/修改 Request VO */
+export interface Demo01ContactSaveReqVO {
+  id?: number // 编号
+  name: string // 名字
+  sex: number // 性别
+  birthday: Date // 出生年
+  description: string // 简介
   avatar?: string // 头像
-  createTime?: number // 创建时间
 }
 
-/** 获取示例联系人分页 */
-export function getDemo01ContactPage(params: PageParam) {
-  return http.get<PageResult<Demo01Contact>>('/infra/demo01-contact/page', params)
+/** 示例联系人 Response VO */
+export interface Demo01ContactRespVO {
+  id: number // 编号
+  name: string // 名字
+  sex: number // 性别
+  birthday: Date // 出生年
+  description: string // 简介
+  avatar?: string // 头像
+  createTime: Date // 创建时间
 }
 
-/** 获取示例联系人详情 */
+/** 查询示例联系人分页 */
+export function getDemo01ContactPage(params: Demo01ContactPageReqVO) {
+  return http.get<PageResult<Demo01ContactRespVO>>('/infra/demo01-contact/page', params)
+}
+
+/** 查询示例联系人 */
 export function getDemo01Contact(id: number) {
-  return http.get<Demo01Contact>(`/infra/demo01-contact/get?id=${id}`)
+  return http.get<Demo01ContactRespVO>(`/infra/demo01-contact/get?id=${id}`)
 }
 
-/** 创建示例联系人 */
-export function createDemo01Contact(data: Demo01Contact) {
+/** 新增示例联系人 */
+export function createDemo01Contact(data: Demo01ContactSaveReqVO) {
   return http.post<number>('/infra/demo01-contact/create', data)
 }
 
 /** 更新示例联系人 */
-export function updateDemo01Contact(data: Demo01Contact) {
+export function updateDemo01Contact(data: Demo01ContactSaveReqVO) {
   return http.put<boolean>('/infra/demo01-contact/update', data)
 }
 

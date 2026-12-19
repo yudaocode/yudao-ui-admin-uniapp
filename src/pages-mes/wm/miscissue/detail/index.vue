@@ -1,72 +1,20 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="MES 其他出库详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-cell-group border>
-        <wd-cell title="出库单编号" :value="formData?.code || '-'" />
-        <wd-cell title="出库单名称" :value="formData?.name || '-'" />
-        <wd-cell title="业务类型">
-          <dict-tag v-if="formData?.type != null" :type="DICT_TYPE.MES_WM_MISC_ISSUE_TYPE" :value="formData.type" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="来源单据类型" :value="formData?.sourceDocType || '-'" />
-        <wd-cell title="来源单据编号" :value="formData?.sourceDocCode || '-'" />
-        <wd-cell title="出库日期" :value="formatDateTime(formData?.issueDate) || '-'" />
-        <wd-cell title="单据状态">
-          <dict-tag v-if="formData?.status != null" :type="DICT_TYPE.MES_WM_MISC_ISSUE_STATUS" :value="formData.status" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-
-      <MiscIssueLineList v-if="props.id" :issue-id="parseId(props.id) as number" readonly />
-      <view class="h-180rpx" />
-    </scroll-view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="canUpdatePrepare" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="canSubmitPrepare" class="flex-1" type="warning" :loading="submitting" @click="handleSubmitIssue">
-          提交
-        </wd-button>
-        <wd-button v-if="canFinishApproved" class="flex-1" type="success" @click="handleFinish">
-          执行出库
-        </wd-button>
-        <wd-button v-if="canDeletePrepare" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-        <wd-button v-if="canCancelApproved" class="flex-1" type="danger" :loading="canceling" @click="handleCancelIssue">
-          取消
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 其他出库详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { MesWmMiscIssueRespVO } from '@/api/mes/wm/misc-issue'
 
-import type { WmMiscIssue } from '@/api/mes/wm/miscissue'
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { cancelMiscIssue, deleteMiscIssue, getMiscIssue, submitMiscIssue } from '@/api/mes/wm/miscissue'
+
+import { cancelMiscIssue, deleteMiscIssue, getMiscIssue, submitMiscIssue } from '@/api/mes/wm/misc-issue'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesWmMiscIssueStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
 import MiscIssueLineList from '../components/misc-issue-line-list.vue'
 
 const props = defineProps<{
@@ -83,29 +31,29 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmMiscIssue>() // 详情数据
-const deleting = ref(false) // 删除状态
-const submitting = ref(false) // 提交状态
-const canceling = ref(false) // 取消状态
+const detailData = ref<MesWmMiscIssueRespVO>()
+const deleting = ref(false)
+const submitting = ref(false)
+const canceling = ref(false)
 const canUpdatePrepare = computed(() => (
   hasAccessByCodes(['mes:wm-misc-issue:update'])
-  && formData.value?.status === MesWmMiscIssueStatusEnum.PREPARE
+  && detailData.value?.status === MesWmMiscIssueStatusEnum.PREPARE
 ))
 const canDeletePrepare = computed(() => (
   hasAccessByCodes(['mes:wm-misc-issue:delete'])
-  && formData.value?.status === MesWmMiscIssueStatusEnum.PREPARE
+  && detailData.value?.status === MesWmMiscIssueStatusEnum.PREPARE
 ))
 const canSubmitPrepare = computed(() => (
   hasAccessByCodes(['mes:wm-misc-issue:update'])
-  && formData.value?.status === MesWmMiscIssueStatusEnum.PREPARE
+  && detailData.value?.status === MesWmMiscIssueStatusEnum.PREPARE
 ))
 const canFinishApproved = computed(() => (
   hasAccessByCodes(['mes:wm-misc-issue:finish'])
-  && formData.value?.status === MesWmMiscIssueStatusEnum.APPROVED
+  && detailData.value?.status === MesWmMiscIssueStatusEnum.APPROVED
 ))
 const canCancelApproved = computed(() => (
   hasAccessByCodes(['mes:wm-misc-issue:update'])
-  && formData.value?.status === MesWmMiscIssueStatusEnum.APPROVED
+  && detailData.value?.status === MesWmMiscIssueStatusEnum.APPROVED
 ))
 const hasFooter = computed(() => (
   canUpdatePrepare.value
@@ -120,20 +68,20 @@ function handleBack() {
   navigateBackPlus('/pages-mes/wm/miscissue/index')
 }
 
-/** 加载详情 */
+/** 加载其他出库详情 */
 async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getMiscIssue(props.id as number)
+    detailData.value = await getMiscIssue(props.id as number)
   } finally {
     toast.close()
   }
 }
 
-/** 编辑 */
+/** 编辑其他出库 */
 function handleEdit() {
   uni.navigateTo({
     url: `/pages-mes/wm/miscissue/form/index?id=${props.id}`,
@@ -147,23 +95,25 @@ function handleFinish() {
   })
 }
 
-/** 删除 */
+/** 删除其他出库 */
 async function handleDelete() {
-  if (!props.id || !formData.value) {
+  if (!props.id || !detailData.value) {
     return
   }
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确定要删除「${formData.value.code || formData.value.name || formData.value.id}」吗？`,
+      msg: `确定要删除「${detailData.value.code || detailData.value.name || detailData.value.id}」吗？`,
     })
   } catch {
     return
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteMiscIssue(props.id as number)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mes:wm:miscissue:reload')
     delay(handleBack)
   } finally {
@@ -188,6 +138,7 @@ async function handleSubmitIssue() {
   try {
     await submitMiscIssue(props.id as number)
     toast.success('提交成功')
+    // 通知列表刷新
     uni.$emit('mes:wm:miscissue:reload')
     await getDetail()
   } finally {
@@ -212,6 +163,7 @@ async function handleCancelIssue() {
   try {
     await cancelMiscIssue(props.id as number)
     toast.success('取消成功')
+    // 通知列表刷新
     uni.$emit('mes:wm:miscissue:reload')
     await getDetail()
   } finally {
@@ -220,7 +172,59 @@ async function handleCancelIssue() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="MES 其他出库详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-cell-group border>
+        <wd-cell title="出库单编号" :value="detailData?.code" />
+        <wd-cell title="出库单名称" :value="detailData?.name" />
+        <wd-cell title="业务类型">
+          <dict-tag :type="DICT_TYPE.MES_WM_MISC_ISSUE_TYPE" :value="detailData?.type" />
+        </wd-cell>
+        <wd-cell title="来源单据类型" :value="detailData?.sourceDocType" />
+        <wd-cell title="来源单据编号" :value="detailData?.sourceDocCode" />
+        <wd-cell title="出库日期" :value="formatDateTime(detailData?.issueDate)" />
+        <wd-cell title="单据状态">
+          <dict-tag :type="DICT_TYPE.MES_WM_MISC_ISSUE_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <MiscIssueLineList v-if="props.id" :issue-id="parseId(props.id) as number" readonly />
+      <view class="h-180rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view v-if="hasFooter" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="canUpdatePrepare" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="canSubmitPrepare" class="flex-1" type="warning" :loading="submitting" @click="handleSubmitIssue">
+          提交
+        </wd-button>
+        <wd-button v-if="canFinishApproved" class="flex-1" type="success" @click="handleFinish">
+          执行出库
+        </wd-button>
+        <wd-button v-if="canDeletePrepare" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+        <wd-button v-if="canCancelApproved" class="flex-1" type="danger" :loading="canceling" @click="handleCancelIssue">
+          取消
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,24 +1,8 @@
 <!-- yd-map 的 H5 实现：百度地图只读预览单个 BD09 坐标点，进入视口时创建、离开视口时移除；仅在 #ifdef H5 中引入 -->
-<template>
-  <view ref="containerRef" class="relative overflow-hidden">
-    <iframe
-      v-if="visible && previewHtml"
-      :key="previewHtml"
-      ref="frameRef"
-      :srcdoc="previewHtml"
-      class="pointer-events-none block h-full w-full border-0"
-      tabindex="-1"
-      title="地图预览"
-    />
-    <view v-if="loadError" class="absolute inset-0 flex items-center justify-center bg-[#f7f8fa] text-24rpx text-[#999]">
-      {{ loadError }}
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { ComponentPublicInstance } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import { BAIDU_MAP_PREVIEW_ERROR, buildBaiduMapPreviewHtml } from '@/utils/baidu-map'
 
 const props = withDefaults(defineProps<{
@@ -66,11 +50,12 @@ function handleMessage(event: MessageEvent) {
   }
 }
 
-// 重新进入视口或坐标变化时会创建新的预览页面，清除上一次的失败状态
+/** 重新进入视口或坐标变化时会创建新的预览页面，清除上一次的失败状态 */
 watch([visible, previewHtml], () => {
   frameFailed.value = false
 })
 
+/** 初始化 */
 onMounted(() => {
   window.addEventListener('message', handleMessage)
   const container = getContainer()
@@ -89,9 +74,27 @@ onMounted(() => {
   observer.observe(container)
 })
 
+/** 卸载 */
 onBeforeUnmount(() => {
   window.removeEventListener('message', handleMessage)
   observer?.disconnect()
   observer = undefined
 })
 </script>
+
+<template>
+  <view ref="containerRef" class="relative overflow-hidden">
+    <iframe
+      v-if="visible && previewHtml"
+      :key="previewHtml"
+      ref="frameRef"
+      :srcdoc="previewHtml"
+      class="pointer-events-none block h-full w-full border-0"
+      tabindex="-1"
+      title="地图预览"
+    />
+    <view v-if="loadError" class="absolute inset-0 flex items-center justify-center bg-[#f7f8fa] text-24rpx text-[#999]">
+      {{ loadError }}
+    </view>
+  </view>
+</template>

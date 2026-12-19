@@ -1,6 +1,114 @@
+<!-- 产品分类树表页 -->
+<script lang="ts" setup>
+import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
+import { getProductCategoryList } from '@/api/crm/product/category'
+import { useAccess } from '@/hooks/useAccess'
+import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
+import { findChildren, handleTree } from '@/utils/tree'
+
+import Breadcrumb from './modules/breadcrumb.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const loading = ref(false)
+const flatList = ref<CrmProductCategoryRespVO[]>([]) // 完整扁平分类列表
+const list = ref<CrmProductCategoryRespVO[]>([])
+const currentParentId = ref(0)
+const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
+const searchVisible = ref(false)
+const searchName = ref('')
+const queryName = ref('') // 已生效的搜索条件
+
+const currentList = computed(() => {
+  // 搜索态：扁平展示所有名称匹配的分类
+  if (queryName.value) {
+    return flatList.value.filter(item => item.name?.includes(queryName.value))
+  }
+  // 浏览态：按层级下钻
+  if (currentParentId.value === 0) {
+    return list.value.filter(item => (item.parentId ?? 0) === 0)
+  }
+  return findChildren(list.value, currentParentId.value)
+}) // 当前层级展示的分类列表
+
+/** 返回上一层级或上一页 */
+function handleBack() {
+  if (queryName.value || !breadcrumbRef.value?.back()) {
+    navigateBackPlus()
+  }
+}
+
+/** 刷新列表：无分页，一次性返回全部，前端构树 */
+async function handleRefresh() {
+  loading.value = true
+  try {
+    const data = await getProductCategoryList()
+    flatList.value = data
+    list.value = handleTree(data)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 提交搜索条件 */
+function handleSearch() {
+  queryName.value = searchName.value
+  searchVisible.value = false
+  // 重置层级与面包屑
+  currentParentId.value = 0
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  searchName.value = ''
+  queryName.value = ''
+  searchVisible.value = false
+  currentParentId.value = 0
+}
+
+/** 新增产品分类 */
+function handleForm() {
+  const parentId = currentParentId.value
+  uni.navigateTo({
+    url: parentId === 0 ? '/pages-crm/product/category/form/index' : `/pages-crm/product/category/form/index?parentId=${parentId}`,
+  })
+}
+
+/** 查看产品分类详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-crm/product/category/detail/index?id=${id}` })
+}
+
+/** 进入子分类层级 */
+function handleEnterChildren(item: CrmProductCategoryRespVO) {
+  breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
+}
+
+/** 初始化 */
+onMounted(() => {
+  handleRefresh()
+  uni.$on('crm:productCategory:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('crm:productCategory:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="产品分类"
       left-arrow placeholder safe-area-inset-top fixed
@@ -42,7 +150,7 @@
         :key="item.id"
         class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
       >
-        <view class="p-24rpx" @click="handleDetail(item)">
+        <view class="p-24rpx" @click="handleDetail(item.id)">
           <view class="flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex items-center">
               <view class="mr-16rpx h-48rpx w-48rpx flex shrink-0 items-center justify-center rounded-8rpx bg-[#1890ff]">
@@ -72,112 +180,6 @@
     </view>
 
     <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['crm:product-category:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
+    <wd-fab v-if="hasAccessByCodes(['crm:product-category:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ProductCategory } from '@/api/crm/product/category'
-import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
-import { getProductCategoryList } from '@/api/crm/product/category'
-import { useAccess } from '@/hooks/useAccess'
-import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
-import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const loading = ref(false) // 列表加载状态
-const flatList = ref<ProductCategory[]>([]) // 完整扁平分类列表
-const list = ref<ProductCategory[]>([]) // 树形分类列表
-const currentParentId = ref(0) // 当前层级的父节点编号
-const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>() // 面包屑引用
-const searchVisible = ref(false) // 搜索弹窗显示状态
-const searchName = ref('') // 搜索输入
-const queryName = ref('') // 已生效的搜索条件
-
-const currentList = computed(() => {
-  // 搜索态：扁平展示所有名称匹配的分类
-  if (queryName.value) {
-    return flatList.value.filter(item => item.name?.includes(queryName.value))
-  }
-  // 浏览态：按层级下钻
-  if (currentParentId.value === 0) {
-    return list.value.filter(item => (item.parentId ?? 0) === 0)
-  }
-  return findChildren(list.value, currentParentId.value)
-}) // 当前层级展示的分类列表
-
-/** 返回上一页或上一层级 */
-function handleBack() {
-  if (queryName.value || !breadcrumbRef.value?.back()) {
-    navigateBackPlus()
-  }
-}
-
-/** 进入子分类层级 */
-function handleEnterChildren(item: ProductCategory) {
-  breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
-}
-
-/** 查询产品分类列表（无分页，一次性返回全部，前端构树） */
-async function getList() {
-  loading.value = true
-  try {
-    const data = await getProductCategoryList()
-    flatList.value = data
-    list.value = handleTree(data)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  queryName.value = searchName.value
-  searchVisible.value = false
-  // 重置层级与面包屑
-  currentParentId.value = 0
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  searchName.value = ''
-  queryName.value = ''
-  searchVisible.value = false
-  currentParentId.value = 0
-}
-
-/** 新增产品分类 */
-function handleAdd() {
-  uni.navigateTo({ url: `/pages-crm/product/category/form/index?parentId=${currentParentId.value}` })
-}
-
-/** 查看详情 */
-function handleDetail(item: ProductCategory) {
-  uni.navigateTo({ url: `/pages-crm/product/category/detail/index?id=${item.id}` })
-}
-
-/** 重新加载 */
-function reload() {
-  getList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-  uni.$on('crm:productCategory:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('crm:productCategory:reload', reload)
-})
-</script>

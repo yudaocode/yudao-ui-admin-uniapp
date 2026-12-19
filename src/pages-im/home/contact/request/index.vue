@@ -1,41 +1,14 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="navbarTitle" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-24rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <text
-            v-if="showAddFriend"
-            class="whitespace-nowrap text-26rpx text-[#333]"
-            @click="openFriendApply"
-          >
-            添加朋友
-          </text>
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 申请类型 -->
-    <wd-tabs v-if="!singleGroupId" v-model="activeTab" line-theme="text" @change="handleTabChange">
-      <wd-tab title="好友申请" :name="0" />
-      <wd-tab title="加群申请" :name="1" />
-    </wd-tabs>
-
-    <FriendRequestList v-if="activeTab === 0" ref="friendRequestListRef" />
-    <GroupRequestList v-else ref="groupRequestListRef" :group-id="singleGroupId" />
-  </view>
-</template>
-
+<!-- IM 好友和加群申请列表页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import { onShow } from '@dcloudio/uni-app'
 import { computed, nextTick, ref } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
-import { useImRuntimeStore } from '../../store/runtimeStore'
-import FriendRequestList from './components/friend-request-list.vue'
-import GroupRequestList from './components/group-request-list.vue'
+import { parseId } from '@/utils/id'
+
+import { useImRuntimeStore } from '../../store/runtime-store'
+import FriendRequestList from './modules/friend-request-list.vue'
+import GroupRequestList from './modules/group-request-list.vue'
 
 const props = defineProps<{
   tab?: string
@@ -53,10 +26,10 @@ const activeTab = ref(props.tab === 'group' ? 1 : 0) // 当前申请类型
 const singleGroupId = computed(() => parseId(props.groupId) || 0) // 指定群聊编号
 const navbarTitle = computed(() => singleGroupId.value
   ? '进群申请'
-  : activeTab.value === 0 ? '新的朋友' : '加群申请') // 当前页面标题
-const showAddFriend = computed(() => !singleGroupId.value && activeTab.value === 0) // 是否显示添加朋友入口
-const friendRequestListRef = ref<InstanceType<typeof FriendRequestList>>() // 好友申请列表引用
-const groupRequestListRef = ref<InstanceType<typeof GroupRequestList>>() // 加群申请列表引用
+  : activeTab.value === 0 ? '新的朋友' : '加群申请')
+const showAddFriend = computed(() => !singleGroupId.value && activeTab.value === 0)
+const friendRequestListRef = ref<InstanceType<typeof FriendRequestList>>()
+const groupRequestListRef = ref<InstanceType<typeof GroupRequestList>>()
 
 /** 返回上一页 */
 function handleBack() {
@@ -98,3 +71,32 @@ onShow(async () => {
   loadData()
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar :title="navbarTitle" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-24rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <text
+            v-if="showAddFriend"
+            class="whitespace-nowrap text-26rpx text-[#333]"
+            @click="openFriendApply"
+          >
+            添加朋友
+          </text>
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 申请类型 -->
+    <wd-tabs v-if="!singleGroupId" v-model="activeTab" line-theme="text" @change="handleTabChange">
+      <wd-tab title="好友申请" :name="0" />
+      <wd-tab title="加群申请" :name="1" />
+    </wd-tabs>
+
+    <FriendRequestList v-if="activeTab === 0" ref="friendRequestListRef" />
+    <GroupRequestList v-else ref="groupRequestListRef" :group-id="singleGroupId" />
+  </view>
+</template>

@@ -1,3 +1,83 @@
+<script lang="ts" setup>
+import type {
+  CalendarDayItem,
+  CalendarFormatter,
+} from '@wot-ui/ui/components/wd-calendar-view/types'
+import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
+
+import { computed, ref } from 'vue'
+
+import dayjs from 'dayjs'
+
+import { getPortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
+import {
+  formatHrmDays,
+  formatHrmYearMonth,
+  getAttendanceYearMonth,
+  getHrmAttendanceDayState,
+} from '@/pages-hrm/utils'
+import { DICT_TYPE, HrmAttendanceClockType } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+
+const selectedMonth = ref(Date.now()) // 统计月份
+const selectedDate = ref(Date.now()) // 选中日期
+const monthVisible = ref(false) // 月份选择器
+const maxMonth = dayjs().endOf('month').valueOf() // 最大月份
+const loading = ref(false) // 统计加载状态
+const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
+
+const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
+const monthStart = computed(() => dayjs(selectedMonth.value).startOf('month').valueOf())
+const monthEnd = computed(() => dayjs(selectedMonth.value).endOf('month').valueOf())
+const selectedDateKey = computed(() => formatDate(selectedDate.value))
+const dailyDetailMap = computed(
+  () =>
+    new Map(
+      (monthDetail.value?.dailyDetails || []).map(item => [
+        formatDate(item.attendanceTime),
+        item,
+      ]),
+    ),
+)
+const selectedDayDetail = computed(() => dailyDetailMap.value.get(selectedDateKey.value))
+const calendarFormatter = computed<CalendarFormatter>(() => {
+  // 月历考勤状态
+  return (day: CalendarDayItem) => {
+    const state = getHrmAttendanceDayState(
+      dailyDetailMap.value.get(formatDate(day.date)),
+    )
+    return state
+      ? { ...day, bottomInfo: '●', customClass: `attendance-day-${state}` }
+      : day
+  }
+})
+
+/** 月份变更 */
+async function handleMonthChange() {
+  selectedDate.value = dayjs(selectedMonth.value).startOf('month').valueOf()
+  await loadStatistics()
+}
+
+/** 加载月度统计 */
+async function loadStatistics() {
+  loading.value = true
+  try {
+    const { year, month } = yearMonth.value
+    monthDetail.value = await getPortalAttendanceMonthDetail({ year, month })
+    const today = dayjs()
+    if (today.year() === year && today.month() + 1 === month) {
+      selectedDate.value = today.valueOf()
+    } else if (!selectedDayDetail.value) {
+      selectedDate.value = monthStart.value
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ loadStatistics })
+</script>
+
 <template>
   <scroll-view class="min-h-0 flex-1" scroll-y>
     <view class="pb-40rpx">
@@ -8,7 +88,7 @@
           @click="monthVisible = true"
         >
           <text class="text-30rpx text-[#333] font-semibold">
-            {{ monthText }}
+            {{ formatHrmYearMonth(yearMonth.year, yearMonth.month) }}
           </text>
           <wd-icon name="arrow-down" size="28rpx" color="#666" />
         </view>
@@ -54,7 +134,7 @@
       <!-- 选日详情 -->
       <view class="mx-24rpx mt-20rpx rounded-16rpx bg-white p-24rpx shadow-sm">
         <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-          {{ selectedDateText }} 打卡详情
+          {{ formatDate(selectedDate, "MM月DD日") }} 打卡详情
         </view>
         <view
           v-if="loading"
@@ -70,11 +150,8 @@
         </view>
         <template v-else>
           <view class="mb-16rpx text-26rpx text-[#666]">
-            {{
-              selectedDayDetail.shiftName
-                || (selectedDayDetail.scheduled === false ? "休息" : "-")
-            }}
-            · {{ selectedDayDetail.attendanceResult || "-" }}
+            {{ selectedDayDetail.shiftName || (selectedDayDetail.scheduled === false ? "休息" : "") }}
+            · {{ selectedDayDetail.attendanceResult }}
           </view>
           <view
             v-if="!selectedDayDetail.clockList?.length"
@@ -89,11 +166,7 @@
           >
             <view class="min-w-0 flex-1">
               <view class="text-28rpx text-[#333]">
-                {{
-                  clock.type === HrmAttendanceClockType.OFF_DUTY
-                    ? "下班"
-                    : "上班"
-                }}
+                {{ clock.type === HrmAttendanceClockType.OFF_DUTY ? "下班" : "上班" }}
                 {{ formatDate(clock.clockTime, "HH:mm:ss") || "--:--" }}
               </view>
               <view class="mt-6rpx text-24rpx text-[#999]">
@@ -180,96 +253,6 @@
     </view>
   </scroll-view>
 </template>
-
-<script lang="ts" setup>
-import type {
-  CalendarDayItem,
-  CalendarFormatter,
-} from '@wot-ui/ui/components/wd-calendar-view/types'
-import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
-import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
-import { getPortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
-import { HrmAttendanceClockType } from '@/pages-hrm/utils/constants'
-import { getHrmAttendanceDayState } from '@/pages-hrm/utils/attendance'
-import {
-  formatHrmDays,
-  formatHrmYearMonth,
-  getAttendanceYearMonth,
-} from '@/pages-hrm/utils/format'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-
-const selectedMonth = ref(Date.now()) // 统计月份
-const selectedDate = ref(Date.now()) // 选中日期
-const monthVisible = ref(false) // 月份选择器
-const maxMonth = dayjs().endOf('month').valueOf() // 最大月份
-const loading = ref(false) // 统计加载状态
-const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
-
-const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
-const monthText = computed(() =>
-  formatHrmYearMonth(yearMonth.value.year, yearMonth.value.month),
-)
-const monthStart = computed(() =>
-  dayjs(selectedMonth.value).startOf('month').valueOf(),
-)
-const monthEnd = computed(() =>
-  dayjs(selectedMonth.value).endOf('month').valueOf(),
-)
-const selectedDateKey = computed(() => formatDate(selectedDate.value))
-const selectedDateText = computed(
-  () => formatDate(selectedDate.value, 'MM月DD日') || '-',
-)
-const dailyDetailMap = computed(
-  () =>
-    new Map(
-      (monthDetail.value?.dailyDetails || []).map(item => [
-        formatDate(item.attendanceTime),
-        item,
-      ]),
-    ),
-)
-const selectedDayDetail = computed(() =>
-  dailyDetailMap.value.get(selectedDateKey.value),
-)
-const calendarFormatter = computed<CalendarFormatter>(() => {
-  // 月历考勤状态
-  return (day: CalendarDayItem) => {
-    const state = getHrmAttendanceDayState(
-      dailyDetailMap.value.get(formatDate(day.date)),
-    )
-    return state
-      ? { ...day, bottomInfo: '●', customClass: `attendance-day-${state}` }
-      : day
-  }
-})
-
-/** 月份变更 */
-async function handleMonthChange() {
-  selectedDate.value = dayjs(selectedMonth.value).startOf('month').valueOf()
-  await loadStatistics()
-}
-
-/** 加载月度统计 */
-async function loadStatistics() {
-  loading.value = true
-  try {
-    const { year, month } = yearMonth.value
-    monthDetail.value = await getPortalAttendanceMonthDetail({ year, month })
-    const today = dayjs()
-    if (today.year() === year && today.month() + 1 === month) {
-      selectedDate.value = today.valueOf()
-    } else if (!selectedDayDetail.value) {
-      selectedDate.value = monthStart.value
-    }
-  } finally {
-    loading.value = false
-  }
-}
-
-defineExpose({ loadStatistics })
-</script>
 
 <style lang="scss" scoped>
 .statistics-calendar {

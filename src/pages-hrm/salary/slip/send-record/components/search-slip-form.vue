@@ -1,58 +1,14 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          员工
-        </view>
-        <wd-input v-model="formData.search" placeholder="请输入员工姓名或工号" clearable />
-      </view>
-      <DeptSearchPicker v-model="formData.deptId" label="部门" />
-      <yd-search-picker
-        v-model="formData.readStatus"
-        label="查看状态"
-        :dict-type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS"
-        all-option
-      />
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          备注
-        </view>
-        <wd-input v-model="formData.remark" placeholder="请输入备注" clearable />
-      </view>
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
+import type { HrmSalarySlipPageReqVO } from '@/api/hrm/salary/slip'
 import { computed, reactive, ref } from 'vue'
+
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
 import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmSalarySlipPageReqVO]
   reset: []
 }>()
 
@@ -102,3 +58,49 @@ function handleReset() {
   emit('reset')
 }
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          员工
+        </view>
+        <wd-input v-model="formData.search" placeholder="请输入员工姓名或工号" clearable />
+      </view>
+      <DeptSearchPicker v-model="formData.deptId" label="部门" />
+      <yd-search-picker
+        v-model="formData.readStatus"
+        label="查看状态"
+        :dict-type="DICT_TYPE.HRM_SALARY_SLIP_READ_STATUS"
+        all-option
+      />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          备注
+        </view>
+        <wd-input v-model="formData.remark" placeholder="请输入备注" clearable />
+      </view>
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

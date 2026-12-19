@@ -1,83 +1,27 @@
-<template>
-  <!-- 联系人列表（按客户/商机加载，卡片样式对齐联系人列表页） -->
-  <view class="min-h-0 flex flex-1 flex-col">
-    <!-- 关联联系人 -->
-    <view v-if="props.businessId && canAddBusinessContact" class="flex justify-end bg-white px-24rpx py-16rpx">
-      <ContactPicker
-        :customer-id="props.customerId"
-        @confirm="handleAddBusinessContact"
-      >
-        <wd-button size="small" type="primary">
-          关联联系人
-        </wd-button>
-      </ContactPicker>
-    </view>
-
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无联系人"
-      @query="queryList"
-    >
-      <view class="p-24rpx pb-160rpx">
-        <view v-for="item in list" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm" @click="handleDetail(item)">
-          <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
-            </view>
-            <wd-tag v-if="item.master" type="primary" variant="plain">
-              关键决策人
-            </wd-tag>
-          </view>
-          <view v-if="item.mobile" class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile }}
-          </view>
-          <view v-if="item.ownerUserName" class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerUserName }}
-          </view>
-          <view v-if="props.businessId && canRemoveBusinessContact" class="mt-16rpx flex justify-end">
-            <wd-button
-              size="small"
-              type="danger"
-              variant="plain"
-              @click.stop="handleRemoveBusinessContact(item)"
-            >
-              解除关联
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { CrmContactRespVO } from '@/api/crm/contact'
+
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import { createContactBusinessList2, deleteContactBusinessList2, getContactPageByBusiness, getContactPageByCustomer } from '@/api/crm/contact'
 import { useAccess } from '@/hooks/useAccess'
 import ContactPicker from '@/pages-crm/contact/components/contact-picker.vue'
-import type { Contact } from '@/api/crm/contact'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ customerId?: number, businessId?: number }>()
+
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<Record<string, any>[]>([]) // 联系人列表
-const pagingRef = ref<any>() // 分页组件引用
-const canAddBusinessContact = computed(() => !!props.businessId && hasAccessByCodes(['crm:contact:create-business'])) // 关联联系人权限
+const list = ref<Record<string, any>[]>([])
+const pagingRef = ref<ZPagingRef<Record<string, any>>>()
+const canAddBusinessContact = computed(() => !!props.businessId && hasAccessByCodes(['crm:contact:create-business']))
 const canRemoveBusinessContact = computed(() => !!props.businessId && hasAccessByCodes(['crm:contact:delete-business'])) // 解除联系人权限
 
-/** 查询列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   if (!props.customerId && !props.businessId) {
     pagingRef.value?.complete([])
@@ -102,12 +46,12 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
-/** 重新加载 */
+/** 刷新列表 */
 function reload() {
   pagingRef.value?.reload()
 }
 
-/** 查看详情 */
+/** 查看联系人详情 */
 function handleDetail(item: Record<string, any>) {
   uni.navigateTo({ url: `/pages-crm/contact/detail/index?id=${item.id}` })
 }
@@ -123,7 +67,7 @@ function openAdd() {
 }
 
 /** 关联既有联系人 */
-async function handleAddBusinessContact(contact?: Contact) {
+async function handleAddBusinessContact(contact?: CrmContactRespVO) {
   const businessId = props.businessId
   const contactId = parseId(contact?.id)
   if (!businessId || !contactId) {
@@ -156,12 +100,6 @@ async function handleRemoveBusinessContact(item: Record<string, any>) {
 
 watch(() => [props.customerId, props.businessId], () => reload())
 
-defineExpose({
-  reload,
-  getList: reload,
-  openAdd,
-})
-
 /** 初始化 */
 onMounted(() => {
   uni.$on('crm:contact:reload', reload)
@@ -171,4 +109,69 @@ onMounted(() => {
 onUnmounted(() => {
   uni.$off('crm:contact:reload', reload)
 })
+
+defineExpose({
+  reload,
+  getList: reload,
+  openAdd,
+})
 </script>
+
+<template>
+  <!-- 联系人列表（按客户/商机加载，卡片样式对齐联系人列表页） -->
+  <view class="min-h-0 flex flex-1 flex-col">
+    <!-- 关联联系人 -->
+    <view v-if="props.businessId && canAddBusinessContact" class="flex justify-end bg-white px-24rpx py-16rpx">
+      <ContactPicker
+        :customer-id="props.customerId"
+        @confirm="handleAddBusinessContact"
+      >
+        <wd-button size="small" type="primary">
+          关联联系人
+        </wd-button>
+      </ContactPicker>
+    </view>
+
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无联系人"
+      @query="queryList"
+    >
+      <view class="p-24rpx pb-160rpx">
+        <view v-for="item in list" :key="item.id" class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm" @click="handleDetail(item)">
+          <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+              {{ item.name }}
+            </view>
+            <wd-tag v-if="item.master" type="primary" variant="plain">
+              关键决策人
+            </wd-tag>
+          </view>
+          <view v-if="item.mobile" class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile }}
+          </view>
+          <view v-if="item.ownerUserName" class="text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">负责人：</text>{{ item.ownerUserName }}
+          </view>
+          <view v-if="props.businessId && canRemoveBusinessContact" class="mt-16rpx flex justify-end">
+            <wd-button
+              size="small"
+              type="danger"
+              variant="plain"
+              @click.stop="handleRemoveBusinessContact(item)"
+            >
+              解除关联
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+  </view>
+</template>

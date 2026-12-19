@@ -1,3 +1,197 @@
+<script lang="ts" setup>
+import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
+
+import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getDictLabel } from '@/hooks/useDict'
+import {
+  calculateHrmInsuranceProjectAmount,
+  formatHrmInsuranceProjectName,
+  isHrmInsuranceCustomProject,
+  isHrmInsuranceProvidentFundProject,
+  isHrmInsuranceSocialProject,
+} from '@/pages-hrm/utils'
+import { DICT_TYPE, HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/utils/constants'
+import { formatYuan } from '@/utils/number'
+
+type ProjectSectionKey = 'social' | 'providentFund'
+
+const props = withDefaults(defineProps<{
+  modelValue: HrmInsuranceSchemeProjectSaveReqVO[]
+  schemeType?: number
+  disabled?: boolean
+}>(), {
+  schemeType: HrmInsuranceSchemeType.PROPORTION,
+  disabled: false,
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: HrmInsuranceSchemeProjectSaveReqVO[]]
+}>()
+
+const SOCIAL_PROJECT_TYPES = [
+  HrmInsuranceProjectType.ENDOWMENT,
+  HrmInsuranceProjectType.MEDICAL,
+  HrmInsuranceProjectType.UNEMPLOYMENT,
+  HrmInsuranceProjectType.EMPLOYMENT_INJURY,
+  HrmInsuranceProjectType.MATERNITY,
+  HrmInsuranceProjectType.SUPPLEMENTARY_MEDICAL,
+  HrmInsuranceProjectType.SUPPLEMENTARY_ENDOWMENT,
+  HrmInsuranceProjectType.DISABILITY,
+] // 社保标准项目
+const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND] // 公积金标准项目
+
+const toast = useToast()
+const addVisible = ref(false) // 添加弹窗
+const currentSectionKey = ref<ProjectSectionKey>('social') // 当前添加分区
+const checkedTypes = ref<number[]>([]) // 勾选的标准项目
+
+const projects = computed({
+  get: () => props.modelValue || [],
+  set: value => emit('update:modelValue', value),
+})
+
+const projectSections = computed(() => [
+  {
+    key: 'social' as const,
+    label: '社保',
+    projects: projects.value.filter(item => isHrmInsuranceSocialProject(item.type)),
+    options: getProjectOptions(SOCIAL_PROJECT_TYPES),
+    customType: HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY,
+    corporateTotal: sumAmount(
+      projects.value.filter(item => isHrmInsuranceSocialProject(item.type)),
+      'corporate',
+    ),
+    personalTotal: sumAmount(
+      projects.value.filter(item => isHrmInsuranceSocialProject(item.type)),
+      'personal',
+    ),
+  },
+  {
+    key: 'providentFund' as const,
+    label: '公积金',
+    projects: projects.value.filter(item => isHrmInsuranceProvidentFundProject(item.type)),
+    options: getProjectOptions(PROVIDENT_FUND_PROJECT_TYPES),
+    customType: HrmInsuranceProjectType.CUSTOM_PROVIDENT_FUND,
+    corporateTotal: sumAmount(
+      projects.value.filter(item => isHrmInsuranceProvidentFundProject(item.type)),
+      'corporate',
+    ),
+    personalTotal: sumAmount(
+      projects.value.filter(item => isHrmInsuranceProvidentFundProject(item.type)),
+      'personal',
+    ),
+  },
+]) // 社保 / 公积金分区
+
+const currentSection = computed(() => projectSections.value.find(item => item.key === currentSectionKey.value)) // 当前添加分区
+
+/** 获得标准项目选项 */
+function getProjectOptions(types: number[]) {
+  return types.map(type => ({
+    label: getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, type) || String(type),
+    value: type,
+  }))
+}
+
+/** 合计金额 */
+function sumAmount(list: HrmInsuranceSchemeProjectSaveReqVO[], side: 'corporate' | 'personal') {
+  return list.reduce((total, project) => {
+    if (props.schemeType === HrmInsuranceSchemeType.PROPORTION) {
+      return total + calculateHrmInsuranceProjectAmount(project, side)
+    }
+    return total + Number((side === 'corporate' ? project.corporateAmount : project.personalAmount) || 0)
+  }, 0)
+}
+
+/** 创建参保项目 */
+function createProject(type: number): HrmInsuranceSchemeProjectSaveReqVO {
+  return {
+    type,
+    name: isHrmInsuranceCustomProject(type)
+      ? ''
+      : (getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, type) || ''),
+    baseAmount: 0,
+    corporateRate: 0,
+    personalRate: 0,
+    corporateAmount: 0,
+    personalAmount: 0,
+  }
+}
+
+/** 打开添加弹窗 */
+function openAddPopup(key: ProjectSectionKey) {
+  currentSectionKey.value = key
+  const section = projectSections.value.find(item => item.key === key)
+  checkedTypes.value = (section?.projects || [])
+    .map(item => item.type)
+    .filter((type): type is number => type != null && !isHrmInsuranceCustomProject(type))
+  addVisible.value = true
+}
+
+/** 确认添加标准项目 */
+function confirmAddProjects() {
+  const section = currentSection.value
+  if (!section) {
+    return
+  }
+  const next = [...projects.value]
+  // 移除当前分区中未勾选的标准项目
+  for (let i = next.length - 1; i >= 0; i--) {
+    const project = next[i]
+    const inSection = section.key === 'social'
+      ? isHrmInsuranceSocialProject(project.type)
+      : isHrmInsuranceProvidentFundProject(project.type)
+    if (!inSection || isHrmInsuranceCustomProject(project.type)) {
+      continue
+    }
+    if (!checkedTypes.value.includes(project.type!)) {
+      next.splice(i, 1)
+    }
+  }
+  // 补充新勾选的标准项目
+  for (const type of checkedTypes.value) {
+    if (!next.some(item => item.type === type)) {
+      next.push(createProject(type))
+    }
+  }
+  projects.value = next
+  addVisible.value = false
+}
+
+/** 添加自定义项目 */
+function addCustomProject() {
+  const section = currentSection.value
+  if (!section) {
+    return
+  }
+  projects.value = [...projects.value, createProject(section.customType)]
+  addVisible.value = false
+}
+
+/** 删除项目 */
+function removeProject(project: HrmInsuranceSchemeProjectSaveReqVO) {
+  projects.value = projects.value.filter(item => item !== project)
+}
+
+/** 校验参保项目 */
+function validate() {
+  if (!projects.value.some(item => isHrmInsuranceSocialProject(item.type))) {
+    toast.warning('请至少添加一个社保项目')
+    return false
+  }
+  if (projects.value.some(item => !item.name?.trim())) {
+    toast.warning('参保项目名称不能为空')
+    return false
+  }
+  return true
+}
+
+defineExpose({ validate })
+</script>
+
 <template>
   <view>
     <view
@@ -9,7 +203,7 @@
         <view>
           <text class="text-30rpx text-[#333] font-semibold">{{ section.label }}</text>
           <text class="ml-16rpx text-24rpx text-[#999]">
-            {{ section.projects.length ? `${section.projects.length} 项` : '--' }}
+            {{ section.projects.length }} 项
           </text>
         </view>
         <wd-button
@@ -91,11 +285,11 @@
             </wd-cell>
             <wd-cell
               title="公司金额"
-              :value="formatHrmMoney(calculateHrmInsuranceProjectAmount(project, 'corporate'))"
+              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'corporate'))"
             />
             <wd-cell
               title="个人金额"
-              :value="formatHrmMoney(calculateHrmInsuranceProjectAmount(project, 'personal'))"
+              :value="formatYuan(calculateHrmInsuranceProjectAmount(project, 'personal'))"
             />
           </template>
           <template v-else>
@@ -129,9 +323,9 @@
           {{ section.label }}合计
         </view>
         <view class="mt-12rpx text-26rpx text-[#666]">
-          公司：{{ formatHrmMoney(section.corporateTotal) }}
+          公司：{{ formatYuan(section.corporateTotal) }}
           <text class="mx-8rpx text-[#ddd]">|</text>
-          个人：{{ formatHrmMoney(section.personalTotal) }}
+          个人：{{ formatYuan(section.personalTotal) }}
         </view>
       </view>
     </view>
@@ -172,196 +366,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { getDictLabel } from '@/hooks/useDict'
-import { HrmInsuranceProjectType, HrmInsuranceSchemeType } from '@/pages-hrm/utils/constants'
-import {
-  calculateHrmInsuranceProjectAmount,
-  formatHrmInsuranceProjectName,
-  formatHrmMoney,
-  isHrmInsuranceCustomProject,
-  isHrmInsuranceProvidentFundProject,
-  isHrmInsuranceSocialProject,
-} from '@/pages-hrm/utils/format'
-import { DICT_TYPE } from '@/utils/constants'
-
-type ProjectSectionKey = 'social' | 'providentFund'
-
-const props = withDefaults(defineProps<{
-  modelValue: InsuranceSchemeProject[]
-  schemeType?: number
-  disabled?: boolean
-}>(), {
-  schemeType: HrmInsuranceSchemeType.PROPORTION,
-  disabled: false,
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: InsuranceSchemeProject[]]
-}>()
-
-const SOCIAL_PROJECT_TYPES = [ // 社保标准项目
-  HrmInsuranceProjectType.ENDOWMENT,
-  HrmInsuranceProjectType.MEDICAL,
-  HrmInsuranceProjectType.UNEMPLOYMENT,
-  HrmInsuranceProjectType.EMPLOYMENT_INJURY,
-  HrmInsuranceProjectType.MATERNITY,
-  HrmInsuranceProjectType.SUPPLEMENTARY_MEDICAL,
-  HrmInsuranceProjectType.SUPPLEMENTARY_ENDOWMENT,
-  HrmInsuranceProjectType.DISABILITY,
-]
-const PROVIDENT_FUND_PROJECT_TYPES = [HrmInsuranceProjectType.PROVIDENT_FUND] // 公积金标准项目
-
-const toast = useToast()
-const addVisible = ref(false) // 添加弹窗
-const currentSectionKey = ref<ProjectSectionKey>('social') // 当前添加分区
-const checkedTypes = ref<number[]>([]) // 勾选的标准项目
-
-const projects = computed({
-  get: () => props.modelValue || [],
-  set: value => emit('update:modelValue', value),
-})
-
-const projectSections = computed(() => [ // 社保 / 公积金分区
-  {
-    key: 'social' as const,
-    label: '社保',
-    projects: projects.value.filter(item => isHrmInsuranceSocialProject(item.type)),
-    options: getProjectOptions(SOCIAL_PROJECT_TYPES),
-    customType: HrmInsuranceProjectType.CUSTOM_SOCIAL_SECURITY,
-    corporateTotal: sumAmount(
-      projects.value.filter(item => isHrmInsuranceSocialProject(item.type)),
-      'corporate',
-    ),
-    personalTotal: sumAmount(
-      projects.value.filter(item => isHrmInsuranceSocialProject(item.type)),
-      'personal',
-    ),
-  },
-  {
-    key: 'providentFund' as const,
-    label: '公积金',
-    projects: projects.value.filter(item => isHrmInsuranceProvidentFundProject(item.type)),
-    options: getProjectOptions(PROVIDENT_FUND_PROJECT_TYPES),
-    customType: HrmInsuranceProjectType.CUSTOM_PROVIDENT_FUND,
-    corporateTotal: sumAmount(
-      projects.value.filter(item => isHrmInsuranceProvidentFundProject(item.type)),
-      'corporate',
-    ),
-    personalTotal: sumAmount(
-      projects.value.filter(item => isHrmInsuranceProvidentFundProject(item.type)),
-      'personal',
-    ),
-  },
-])
-
-const currentSection = computed(() => { // 当前添加分区
-  return projectSections.value.find(item => item.key === currentSectionKey.value)
-})
-
-/** 获得标准项目选项 */
-function getProjectOptions(types: number[]) {
-  return types.map(type => ({
-    label: getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, type) || String(type),
-    value: type,
-  }))
-}
-
-/** 合计金额 */
-function sumAmount(list: InsuranceSchemeProject[], side: 'corporate' | 'personal') {
-  return list.reduce((total, project) => {
-    if (props.schemeType === HrmInsuranceSchemeType.PROPORTION) {
-      return total + calculateHrmInsuranceProjectAmount(project, side)
-    }
-    return total + Number((side === 'corporate' ? project.corporateAmount : project.personalAmount) || 0)
-  }, 0)
-}
-
-/** 创建参保项目 */
-function createProject(type: number): InsuranceSchemeProject {
-  return {
-    type,
-    name: isHrmInsuranceCustomProject(type)
-      ? ''
-      : (getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, type) || ''),
-    baseAmount: 0,
-    corporateRate: 0,
-    personalRate: 0,
-    corporateAmount: 0,
-    personalAmount: 0,
-  }
-}
-
-/** 打开添加弹窗 */
-function openAddPopup(key: ProjectSectionKey) {
-  currentSectionKey.value = key
-  const section = projectSections.value.find(item => item.key === key)
-  checkedTypes.value = (section?.projects || [])
-    .map(item => item.type)
-    .filter((type): type is number => type != null && !isHrmInsuranceCustomProject(type))
-  addVisible.value = true
-}
-
-/** 确认添加标准项目 */
-function confirmAddProjects() {
-  const section = currentSection.value
-  if (!section) {
-    return
-  }
-  const next = [...projects.value]
-  // 移除当前分区中未勾选的标准项目
-  for (let i = next.length - 1; i >= 0; i--) {
-    const project = next[i]
-    const inSection = section.key === 'social'
-      ? isHrmInsuranceSocialProject(project.type)
-      : isHrmInsuranceProvidentFundProject(project.type)
-    if (!inSection || isHrmInsuranceCustomProject(project.type)) {
-      continue
-    }
-    if (!checkedTypes.value.includes(project.type!)) {
-      next.splice(i, 1)
-    }
-  }
-  // 补充新勾选的标准项目
-  for (const type of checkedTypes.value) {
-    if (!next.some(item => item.type === type)) {
-      next.push(createProject(type))
-    }
-  }
-  projects.value = next
-  addVisible.value = false
-}
-
-/** 添加自定义项目 */
-function addCustomProject() {
-  const section = currentSection.value
-  if (!section) {
-    return
-  }
-  projects.value = [...projects.value, createProject(section.customType)]
-  addVisible.value = false
-}
-
-/** 删除项目 */
-function removeProject(project: InsuranceSchemeProject) {
-  projects.value = projects.value.filter(item => item !== project)
-}
-
-/** 校验参保项目 */
-function validate() {
-  if (!projects.value.some(item => isHrmInsuranceSocialProject(item.type))) {
-    toast.warning('请至少添加一个社保项目')
-    return false
-  }
-  if (projects.value.some(item => !item.name?.trim())) {
-    toast.warning('参保项目名称不能为空')
-    return false
-  }
-  return true
-}
-defineExpose({ validate })
-</script>

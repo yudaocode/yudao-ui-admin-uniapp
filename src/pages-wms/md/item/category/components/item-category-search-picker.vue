@@ -1,26 +1,13 @@
-<template>
-  <yd-tree-select
-    :model-value="modelValue"
-    :data="options"
-    :props="treeProps"
-    :label="label"
-    :label-width="labelWidth"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    check-strictly
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 
-import type { ItemCategory } from '@/api/wms/md/item/category'
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 
-type ItemCategoryTreeItem = ItemCategory & { children?: ItemCategoryTreeItem[] }
+type ItemCategoryTreeItem = WmsItemCategoryRespVO & { children?: ItemCategoryTreeItem[] }
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -39,12 +26,12 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<ItemCategoryTreeItem[]>([]) // 商品分类列表
+const list = ref<ItemCategoryTreeItem[]>([])
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
+}
 const options = computed(() => handleTree<ItemCategoryTreeItem>(list.value)) // 商品分类树形选项
 
 /** 更新商品分类编号 */
@@ -57,10 +44,25 @@ function format(value?: number) {
   return value == null ? '' : list.value.find(item => item.id === value)?.name || String(value)
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleItemCategoryList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-tree-select
+    :model-value="modelValue"
+    :data="options"
+    :props="treeProps"
+    :label="label"
+    :label-width="labelWidth"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    check-strictly
+    @update:model-value="handleUpdate"
+  />
+</template>

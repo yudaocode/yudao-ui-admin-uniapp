@@ -1,6 +1,123 @@
+<!-- OTA 升级任务新增表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+import type { IotOtaTaskCreateReqVO } from '@/api/iot/ota/task'
+
+import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { getOtaFirmware } from '@/api/iot/ota/firmware'
+import { createOtaTask } from '@/api/iot/ota/task'
+import { getIntDictOptions } from '@/hooks/useDict'
+import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
+import FirmwareFormPicker from '@/pages-iot/ota/firmware/components/firmware-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, IoTOtaTaskDeviceScopeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  firmwareId?: number | any
+  productId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const firmwareId = props.firmwareId ? parseId(props.firmwareId) : undefined // 入口预置固件
+const productId = props.productId ? parseId(props.productId) : undefined // 入口预置产品
+const formLoading = ref(false)
+const selectedFirmware = ref<IotOtaFirmwareRespVO>()
+const deviceOptions = ref<IotDeviceRespVO[]>([])
+const formData = ref<IotOtaTaskCreateReqVO>({
+  name: '',
+  description: '',
+  firmwareId,
+  deviceScope: IoTOtaTaskDeviceScopeEnum.ALL.value,
+  deviceIds: [],
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '任务名称不能为空' }],
+  firmwareId: [{ required: true, message: '升级固件不能为空' }],
+  deviceScope: [{ required: true, message: '升级范围不能为空' }],
+  deviceIds: [{ required: model => model?.deviceScope === IoTOtaTaskDeviceScopeEnum.SELECT.value, message: '指定设备不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 按固件所属产品加载设备选项 */
+async function loadDeviceOptions(targetFirmwareId?: number) {
+  const currentProductId = getProductIdByFirmwareId(targetFirmwareId)
+  const options = currentProductId ? await getDeviceListByProductId(currentProductId) : []
+  if (formData.value.firmwareId === targetFirmwareId) {
+    deviceOptions.value = options
+  }
+}
+
+/** 获取固件所属产品编号 */
+function getProductIdByFirmwareId(targetFirmwareId?: number) {
+  if (selectedFirmware.value?.id === targetFirmwareId) {
+    return selectedFirmware.value.productId
+  }
+  if (targetFirmwareId === firmwareId && productId) {
+    return productId
+  }
+  return undefined
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-iot/ota/task/index')
+}
+
+/** 选择固件并刷新可选设备 */
+async function handleFirmwareChange(item?: IotOtaFirmwareRespVO) {
+  selectedFirmware.value = item
+  formData.value.deviceIds = []
+  await loadDeviceOptions(item?.id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    await createOtaTask(formData.value)
+    toast.success('创建成功')
+    uni.$emit('iot:ota-task:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (firmwareId) {
+    if (!productId) {
+      selectedFirmware.value = await getOtaFirmware(firmwareId)
+    }
+    await loadDeviceOptions(firmwareId)
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="创建 OTA 任务"
       left-arrow placeholder safe-area-inset-top fixed
@@ -65,116 +182,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Device } from '@/api/iot/device/device'
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
-import type { OtaTask } from '@/api/iot/ota/task'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getDeviceListByProductId } from '@/api/iot/device/device'
-import { getOtaFirmware } from '@/api/iot/ota/firmware'
-import { createOtaTask } from '@/api/iot/ota/task'
-import { getIntDictOptions } from '@/hooks/useDict'
-import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
-import FirmwareFormPicker from '@/pages-iot/ota/firmware/components/firmware-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, IoTOtaTaskDeviceScopeEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  firmwareId?: number | any
-  productId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const firmwareId = props.firmwareId ? parseId(props.firmwareId) : undefined // 入口预置固件
-const productId = props.productId ? parseId(props.productId) : undefined // 入口预置产品
-const formLoading = ref(false) // 表单提交状态
-const selectedFirmware = ref<OtaFirmware>() // 当前选中的固件
-const deviceOptions = ref<Device[]>([]) // 设备选项
-const formData = ref<OtaTask>({
-  name: '',
-  description: '',
-  firmwareId,
-  deviceScope: IoTOtaTaskDeviceScopeEnum.ALL.value,
-  deviceIds: [],
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '任务名称不能为空' }],
-  firmwareId: [{ required: true, message: '升级固件不能为空' }],
-  deviceScope: [{ required: true, message: '升级范围不能为空' }],
-  deviceIds: [{ required: model => model?.deviceScope === IoTOtaTaskDeviceScopeEnum.SELECT.value, message: '指定设备不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 按固件所属产品加载设备选项 */
-async function loadDeviceOptions(targetFirmwareId?: number) {
-  const currentProductId = getProductIdByFirmwareId(targetFirmwareId)
-  const options = currentProductId ? await getDeviceListByProductId(currentProductId) : []
-  if (formData.value.firmwareId === targetFirmwareId) {
-    deviceOptions.value = options
-  }
-}
-
-/** 获取固件所属产品编号 */
-function getProductIdByFirmwareId(targetFirmwareId?: number) {
-  if (selectedFirmware.value?.id === targetFirmwareId) {
-    return selectedFirmware.value.productId
-  }
-  if (targetFirmwareId === firmwareId && productId) {
-    return productId
-  }
-  return undefined
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-iot/ota/task/index')
-}
-
-/** 选择固件并刷新可选设备 */
-async function handleFirmwareChange(item?: OtaFirmware) {
-  selectedFirmware.value = item
-  formData.value.deviceIds = []
-  await loadDeviceOptions(item?.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    await createOtaTask(formData.value)
-    toast.success('创建成功')
-    uni.$emit('iot:ota-task:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (firmwareId) {
-    if (!productId) {
-      selectedFirmware.value = await getOtaFirmware(firmwareId)
-    }
-    await loadDeviceOptions(firmwareId)
-  }
-})
-</script>

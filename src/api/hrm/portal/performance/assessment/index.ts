@@ -1,14 +1,14 @@
 import type { PageParam, PageResult } from '@/http/types'
 import type {
+  HrmPerformanceProcessRecordRespVO,
   PerformanceAssessment,
   PerformanceAssessmentQuota,
   PerformanceAssessmentQuotaScore,
-  PerformanceProcessRecord,
 } from '@/api/hrm/performance/assessment'
 import { http } from '@/http/http'
 
 /** 员工端绩效考核摘要 */
-export interface PortalPerformanceAssessmentSummary {
+export interface HrmPortalPerformanceAssessmentRespVO {
   id: number // 员工绩效考核编号
   planId: number // 绩效计划编号
   name?: string // 绩效计划名称
@@ -18,19 +18,19 @@ export interface PortalPerformanceAssessmentSummary {
   resultLevel?: string // 结果等级
   coefficient?: number // 绩效系数
   resultAuditStatus?: number // 结果审核状态
-  resultAuditTime?: Date | string | number // 结果审核时间
+  resultAuditTime?: Date // 结果审核时间
   resultAuditReason?: string // 结果审核原因
   appealReason?: string // 申诉原因
   appealStatus?: number // 申诉状态
-  appealTime?: Date | string | number // 申诉时间
+  appealTime?: Date // 申诉时间
   appealComment?: string // 申诉说明
-  startTime?: Date | string | number // 考核开始时间
-  endTime?: Date | string | number // 考核结束时间
-  archiveTime?: Date | string | number // 归档时间
+  startTime?: Date // 考核开始时间
+  endTime?: Date // 考核结束时间
+  archiveTime?: Date // 归档时间
 }
 
 /** 员工端绩效任务数量 */
-export interface PortalPerformanceTaskCount {
+export interface HrmPortalPerformanceTaskCountRespVO {
   fillPendingCount: number // 待填写指标数量
   fillCompletedCount: number // 已填写指标数量
   targetPendingCount: number // 待确认目标数量
@@ -50,14 +50,14 @@ export interface PortalPerformanceTaskCount {
 export type PortalPerformanceAssessment = PerformanceAssessment
 
 /** 员工端绩效确认请求 */
-export interface PortalPerformanceConfirmReq {
+export interface HrmPortalPerformanceConfirmReqVO {
   assessmentId: number // 员工绩效考核编号
   pass: number // 是否通过
   comment?: string // 确认意见
 }
 
 /** 员工端绩效申诉请求 */
-export interface PortalPerformanceAppealReq {
+export interface HrmPortalPerformanceAppealReqVO {
   assessmentId: number // 员工绩效考核编号
   appealReason: string // 申诉原因
   appealFileUrls?: string[] // 申诉附件地址列表
@@ -65,13 +65,13 @@ export interface PortalPerformanceAppealReq {
 }
 
 /** 员工端绩效流程响应 */
-export interface PortalPerformanceProcessResp {
+export interface HrmPortalPerformanceProcessRespVO {
   id: number // 业务编号
   nextStageId?: number // 下一运行阶段编号
 }
 
 /** 员工端绩效运行阶段处理请求 */
-export interface PortalPerformanceHandleStageReq {
+export interface HrmPortalPerformanceHandleStageReqVO {
   assessmentId: number // 员工绩效考核编号
   stageId: number // 运行阶段编号
   pass: number // 是否通过
@@ -98,7 +98,7 @@ export interface PortalPerformanceAssessmentQuotaSave {
 }
 
 /** 员工端绩效评分请求 */
-export interface PortalPerformanceReviewScoreReq {
+export interface HrmPortalPerformanceScoreReqVO {
   assessmentId: number // 员工绩效考核编号
   reviewStageId: number // 评分阶段编号
   comment?: string // 评分说明
@@ -108,13 +108,13 @@ export interface PortalPerformanceReviewScoreReq {
 }
 
 /** 员工端绩效指标填写请求 */
-export interface PortalPerformanceQuotaReq {
+export interface HrmPortalPerformanceFillQuotaReqVO {
   assessmentId: number // 员工绩效考核编号
   quotas: PortalPerformanceAssessmentQuotaSave[] // 指标列表
 }
 
 /** 员工端绩效评分预览 */
-export interface PortalPerformanceScorePreview {
+export interface HrmPortalPerformanceScorePreviewRespVO {
   stageScore?: number // 当前阶段得分
   stageResultLevel?: string // 当前阶段结果等级
   cumulativeScore?: number // 当前累计得分
@@ -123,17 +123,29 @@ export interface PortalPerformanceScorePreview {
 }
 
 /** 员工端绩效评分驳回请求 */
-export interface PortalPerformanceReviewRejectReq {
+export interface HrmPortalPerformanceReviewRejectReqVO {
   assessmentId: number // 员工绩效考核编号
   reviewStageId: number // 评分阶段编号
   reason: string // 驳回原因
 }
 
+/** HRM 员工端我的绩效分页 Request VO */
+export interface HrmPortalPerformanceAssessmentPageReqVO extends PageParam {
+  search?: string // 绩效计划名称
+  archived: boolean // 是否已归档
+}
+
+/** HRM 员工端绩效任务分页 Request VO */
+export interface HrmPortalPerformanceTaskPageReqVO extends PageParam {
+  search?: string // 绩效计划名称、员工姓名或工号
+  stageStatus: number // 阶段处理状态
+}
+
 /** 获得我的绩效分页 */
 export function getPortalPerformanceAssessmentPage(
-  params: PageParam & { search?: string, archived: boolean },
+  params: HrmPortalPerformanceAssessmentPageReqVO,
 ) {
-  return http.get<PageResult<PortalPerformanceAssessmentSummary>>(
+  return http.get<PageResult<HrmPortalPerformanceAssessmentRespVO>>(
     '/hrm/portal/performance/assessment/page',
     params,
   )
@@ -141,7 +153,7 @@ export function getPortalPerformanceAssessmentPage(
 
 /** 获得我的绩效任务数量 */
 export function getPortalPerformanceAssessmentTaskCount(search?: string) {
-  return http.get<PortalPerformanceTaskCount>(
+  return http.get<HrmPortalPerformanceTaskCountRespVO>(
     '/hrm/portal/performance/assessment/task-count',
     { search },
   )
@@ -157,14 +169,14 @@ export function getPortalPerformanceAssessment(id: number, stageId?: number) {
 
 /** 获得我的绩效流程记录列表 */
 export function getPortalPerformanceAssessmentProcessRecordList(id: number, stageId?: number) {
-  return http.get<PerformanceProcessRecord[]>(
+  return http.get<HrmPerformanceProcessRecordRespVO[]>(
     '/hrm/portal/performance/assessment/process-record-list',
     { id, stageId },
   )
 }
 
 /** 获得我的绩效指标填写任务分页 */
-export function getPortalPerformanceAssessmentFillQuotaTaskPage(params: PageParam) {
+export function getPortalPerformanceAssessmentFillQuotaTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   return http.get<PageResult<PortalPerformanceAssessment>>(
     '/hrm/portal/performance/assessment/fill-quota-task-page',
     params,
@@ -172,7 +184,7 @@ export function getPortalPerformanceAssessmentFillQuotaTaskPage(params: PagePara
 }
 
 /** 获得我的绩效目标确认任务分页 */
-export function getPortalPerformanceAssessmentTargetConfirmationTaskPage(params: PageParam) {
+export function getPortalPerformanceAssessmentTargetConfirmationTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   return http.get<PageResult<PortalPerformanceAssessment>>(
     '/hrm/portal/performance/assessment/target-confirmation-task-page',
     params,
@@ -180,7 +192,7 @@ export function getPortalPerformanceAssessmentTargetConfirmationTaskPage(params:
 }
 
 /** 获得我的绩效评分任务分页 */
-export function getPortalPerformanceAssessmentReviewTaskPage(params: PageParam) {
+export function getPortalPerformanceAssessmentReviewTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   return http.get<PageResult<PortalPerformanceAssessment>>(
     '/hrm/portal/performance/assessment/review-task-page',
     params,
@@ -188,7 +200,7 @@ export function getPortalPerformanceAssessmentReviewTaskPage(params: PageParam) 
 }
 
 /** 获得我的绩效结果审核任务分页 */
-export function getPortalPerformanceAssessmentResultAuditTaskPage(params: PageParam) {
+export function getPortalPerformanceAssessmentResultAuditTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   return http.get<PageResult<PortalPerformanceAssessment>>(
     '/hrm/portal/performance/assessment/result-audit-task-page',
     params,
@@ -196,7 +208,7 @@ export function getPortalPerformanceAssessmentResultAuditTaskPage(params: PagePa
 }
 
 /** 获得我的绩效结果确认任务分页 */
-export function getPortalPerformanceAssessmentResultConfirmationTaskPage(params: PageParam) {
+export function getPortalPerformanceAssessmentResultConfirmationTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   return http.get<PageResult<PortalPerformanceAssessment>>(
     '/hrm/portal/performance/assessment/result-confirmation-task-page',
     params,
@@ -204,7 +216,7 @@ export function getPortalPerformanceAssessmentResultConfirmationTaskPage(params:
 }
 
 /** 获得我的绩效申诉处理任务分页 */
-export function getPortalPerformanceAssessmentAppealTaskPage(params: PageParam) {
+export function getPortalPerformanceAssessmentAppealTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   return http.get<PageResult<PortalPerformanceAssessment>>(
     '/hrm/portal/performance/assessment/appeal-task-page',
     params,
@@ -212,58 +224,58 @@ export function getPortalPerformanceAssessmentAppealTaskPage(params: PageParam) 
 }
 
 /** 填写绩效指标 */
-export function fillPortalPerformanceAssessmentQuota(data: PortalPerformanceQuotaReq) {
+export function fillPortalPerformanceAssessmentQuota(data: HrmPortalPerformanceFillQuotaReqVO) {
   return http.put<boolean>('/hrm/portal/performance/assessment/fill-quota', data)
 }
 
 /** 确认绩效目标 */
-export function confirmPortalPerformanceAssessmentTarget(data: PortalPerformanceConfirmReq) {
+export function confirmPortalPerformanceAssessmentTarget(data: HrmPortalPerformanceConfirmReqVO) {
   return http.put<boolean>('/hrm/portal/performance/assessment/confirm-target', data)
 }
 
 /** 预览绩效评分结果 */
-export function previewPortalPerformanceAssessmentScore(data: PortalPerformanceReviewScoreReq) {
-  return http.post<PortalPerformanceScorePreview>(
+export function previewPortalPerformanceAssessmentScore(data: HrmPortalPerformanceScoreReqVO) {
+  return http.post<HrmPortalPerformanceScorePreviewRespVO>(
     '/hrm/portal/performance/assessment/score-preview',
     data,
   )
 }
 
 /** 提交绩效评分 */
-export function scorePortalPerformanceAssessment(data: PortalPerformanceReviewScoreReq) {
-  return http.put<PortalPerformanceProcessResp>('/hrm/portal/performance/assessment/score', data)
+export function scorePortalPerformanceAssessment(data: HrmPortalPerformanceScoreReqVO) {
+  return http.put<HrmPortalPerformanceProcessRespVO>('/hrm/portal/performance/assessment/score', data)
 }
 
 /** 驳回绩效评分阶段 */
 export function rejectPortalPerformanceAssessmentReviewStage(
-  data: PortalPerformanceReviewRejectReq,
+  data: HrmPortalPerformanceReviewRejectReqVO,
 ) {
   return http.put<boolean>('/hrm/portal/performance/assessment/reject-review-stage', data)
 }
 
 /** 处理绩效结果审核 */
 export function handlePortalPerformanceAssessmentResultAudit(
-  data: PortalPerformanceHandleStageReq,
+  data: HrmPortalPerformanceHandleStageReqVO,
 ) {
   return http.put<boolean>('/hrm/portal/performance/assessment/handle-result-audit', data)
 }
 
 /** 确认绩效结果 */
-export function confirmPortalPerformanceAssessmentResult(data: PortalPerformanceConfirmReq) {
+export function confirmPortalPerformanceAssessmentResult(data: HrmPortalPerformanceConfirmReqVO) {
   return http.put<boolean>('/hrm/portal/performance/assessment/confirm-result', data)
 }
 
 /** 提交绩效申诉 */
-export function submitPortalPerformanceAssessmentAppeal(data: PortalPerformanceAppealReq) {
-  return http.put<PortalPerformanceProcessResp>(
+export function submitPortalPerformanceAssessmentAppeal(data: HrmPortalPerformanceAppealReqVO) {
+  return http.put<HrmPortalPerformanceProcessRespVO>(
     '/hrm/portal/performance/assessment/submit-appeal',
     data,
   )
 }
 
 /** 处理绩效申诉 */
-export function handlePortalPerformanceAssessmentAppeal(data: PortalPerformanceHandleStageReq) {
+export function handlePortalPerformanceAssessmentAppeal(data: HrmPortalPerformanceHandleStageReqVO) {
   return http.put<boolean>('/hrm/portal/performance/assessment/handle-appeal', data)
 }
 
-export type { PerformanceAssessmentQuota, PerformanceProcessRecord }
+export type { HrmPerformanceProcessRecordRespVO, PerformanceAssessmentQuota }

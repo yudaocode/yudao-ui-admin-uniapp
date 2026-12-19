@@ -3,8 +3,8 @@
  */
 
 interface TreeNode {
-  id?: number
-  parentId?: number
+  id?: number | string
+  parentId?: number | string
   children?: TreeNode[]
   [key: string]: any
 }
@@ -27,14 +27,14 @@ export function handleTree<T extends TreeNode>(
     return []
   }
 
-  const nodeMap: Record<number, T> = {}
-  const childrenListMap: Record<number, T[]> = {}
+  const nodeMap: Record<number | string, T> = {}
+  const childrenListMap: Record<number | string, T[]> = {}
   const tree: T[] = []
 
   // 构建节点映射和子节点列表
   for (const node of data) {
-    const nodeId = node[id] as number
-    const nodeParentId = node[parentId] as number
+    const nodeId = node[id] as number | string
+    const nodeParentId = node[parentId] as number | string
 
     nodeMap[nodeId] = { ...node, [children]: [] } as T
 
@@ -46,16 +46,16 @@ export function handleTree<T extends TreeNode>(
 
   // 构建树形结构
   for (const node of data) {
-    const nodeParentId = node[parentId] as number
+    const nodeParentId = node[parentId] as number | string
     // 父节点不存在于 nodeMap 中，说明是根节点
     if (!nodeMap[nodeParentId]) {
-      tree.push(nodeMap[node[id] as number])
+      tree.push(nodeMap[node[id] as number | string])
     }
   }
 
   // 递归设置子节点
   function setChildren(node: T) {
-    const nodeId = node[id] as number
+    const nodeId = node[id] as number | string
     const nodeChildren = childrenListMap[nodeId]
     if (nodeChildren && nodeChildren.length > 0) {
       ;(node as any)[children] = nodeChildren
@@ -81,7 +81,7 @@ export function handleTree<T extends TreeNode>(
  */
 export function findChildren<T extends TreeNode>(
   tree: T[],
-  parentId: number,
+  parentId: number | string,
   id = 'id',
   children = 'children',
 ): T[] {

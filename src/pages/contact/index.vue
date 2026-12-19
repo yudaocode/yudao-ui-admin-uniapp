@@ -1,6 +1,110 @@
+<!-- 通讯录页 -->
+<script lang="ts" setup>
+import type { DeptSimpleRespVO } from '@/api/system/dept'
+import type { UserRespVO, UserSimpleRespVO } from '@/api/system/user'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getSimpleDeptList } from '@/api/system/dept'
+import { getSimpleUserList, getUser } from '@/api/system/user'
+import { findChildren, handleTree } from '@/utils/tree'
+
+import Breadcrumb from './components/breadcrumb.vue'
+
+type DeptTreeNode = DeptSimpleRespVO & { children?: DeptTreeNode[] } // 精简部门构成的树节点
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const loading = ref(false)
+const deptList = ref<DeptTreeNode[]>([]) // 完整部门列表（树形结构）
+const userList = ref<UserSimpleRespVO[]>([])
+const toast = useToast()
+
+const currentDeptId = ref(0)
+const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
+const contactActionVisible = ref(false)
+const contactUser = ref<UserRespVO>() // 当前查看的用户
+const contactActions = ref<Array<{ name: string, value: 'mobile' | 'email' }>>([])
+
+const currentDeptList = computed(() => {
+  if (currentDeptId.value === 0) {
+    return deptList.value
+  }
+  return findChildren(deptList.value, currentDeptId.value)
+})
+
+const currentUserList = computed(() => {
+  if (currentDeptId.value === 0) {
+    // 根层级不显示用户，只显示部门
+    return []
+  }
+  return userList.value.filter(item => item.deptId === currentDeptId.value)
+})
+
+/** 进入部门层级 */
+function handleEnterDept(item: DeptTreeNode) {
+  breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
+}
+
+/** 点击用户：弹出联系方式 */
+async function handleUserClick(item: UserSimpleRespVO) {
+  const userInfo = await getUser(item.id!)
+  const actions: Array<{ name: string, value: 'mobile' | 'email' }> = []
+  if (userInfo.mobile) {
+    actions.push({ name: `手机：${userInfo.mobile}`, value: 'mobile' })
+  }
+  if (userInfo.email) {
+    actions.push({ name: `邮箱：${userInfo.email}`, value: 'email' })
+  }
+  if (actions.length === 0) {
+    toast.show('暂无联系方式')
+    return
+  }
+  contactUser.value = userInfo
+  contactActions.value = actions
+  contactActionVisible.value = true
+}
+
+/** 选择联系方式 */
+function handleContactAction({ item }: { item: { value: 'mobile' | 'email' } }) {
+  if (item.value === 'mobile' && contactUser.value?.mobile) {
+    uni.makePhoneCall({ phoneNumber: contactUser.value.mobile })
+  } else if (item.value === 'email' && contactUser.value?.email) {
+    uni.setClipboardData({
+      data: contactUser.value.email,
+      success: () => {
+        uni.hideToast()
+        toast.success('邮箱已复制')
+      },
+    })
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  loading.value = true
+  try {
+    // 获取部门列表
+    const deptData = await getSimpleDeptList()
+    deptList.value = handleTree(deptData)
+    // 获取用户列表
+    userList.value = await getSimpleUserList()
+  } finally {
+    loading.value = false
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="通讯录"
       placeholder safe-area-inset-top fixed
@@ -54,7 +158,7 @@
             v-else
             class="mr-16rpx h-80rpx w-80rpx flex items-center justify-center rounded-full bg-[#1890ff] text-32rpx text-white"
           >
-            {{ item.nickname?.charAt(0) || item.username?.charAt(0) }}
+            {{ item.nickname?.charAt(0) }}
           </view>
           <view class="flex-1">
             <view class="text-28rpx text-[#333] font-medium">
@@ -79,102 +183,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Dept } from '@/api/system/dept'
-import type { User } from '@/api/system/user'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { getSimpleDeptList } from '@/api/system/dept'
-import { getSimpleUserList, getUser } from '@/api/system/user'
-import { findChildren, handleTree } from '@/utils/tree'
-import Breadcrumb from './components/breadcrumb.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const loading = ref(false) // 列表加载状态
-const deptList = ref<Dept[]>([]) // 完整部门列表（树形结构）
-const userList = ref<User[]>([]) // 用户列表
-const toast = useToast()
-
-const currentDeptId = ref(0) // 当前层级的部门编号
-const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
-const contactActionVisible = ref(false) // 联系方式菜单显示状态
-const contactUser = ref<User>() // 当前查看的用户
-const contactActions = ref<Array<{ name: string, value: 'mobile' | 'email' }>>([]) // 联系方式菜单项
-
-/** 当前层级的部门列表 */
-const currentDeptList = computed(() => {
-  if (currentDeptId.value === 0) {
-    return deptList.value.filter(item => item.parentId === 0)
-  }
-  return findChildren(deptList.value, currentDeptId.value)
-})
-
-/** 当前层级的用户列表 */
-const currentUserList = computed(() => {
-  if (currentDeptId.value === 0) {
-    // 根层级不显示用户，只显示部门
-    return []
-  }
-  return userList.value.filter(item => item.deptId === currentDeptId.value)
-})
-
-/** 进入部门层级 */
-function handleEnterDept(item: Dept) {
-  breadcrumbRef.value?.enter({ id: item.id!, name: item.name })
-}
-
-/** 点击用户：弹出联系方式 */
-async function handleUserClick(item: User) {
-  const userInfo = await getUser(item.id!)
-  const actions: Array<{ name: string, value: 'mobile' | 'email' }> = []
-  if (userInfo.mobile) {
-    actions.push({ name: `手机：${userInfo.mobile}`, value: 'mobile' })
-  }
-  if (userInfo.email) {
-    actions.push({ name: `邮箱：${userInfo.email}`, value: 'email' })
-  }
-  if (actions.length === 0) {
-    toast.show('暂无联系方式')
-    return
-  }
-  contactUser.value = userInfo
-  contactActions.value = actions
-  contactActionVisible.value = true
-}
-
-/** 选择联系方式 */
-function handleContactAction({ item }: { item: { value: 'mobile' | 'email' } }) {
-  if (item.value === 'mobile' && contactUser.value?.mobile) {
-    uni.makePhoneCall({ phoneNumber: contactUser.value.mobile })
-  } else if (item.value === 'email' && contactUser.value?.email) {
-    uni.setClipboardData({
-      data: contactUser.value.email,
-      success: () => {
-        uni.hideToast()
-        toast.success('邮箱已复制')
-      },
-    })
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  loading.value = true
-  try {
-    // 获取部门列表
-    const deptData = await getSimpleDeptList()
-    deptList.value = handleTree(deptData)
-    // 获取用户列表
-    userList.value = await getSimpleUserList()
-  } finally {
-    loading.value = false
-  }
-})
-</script>

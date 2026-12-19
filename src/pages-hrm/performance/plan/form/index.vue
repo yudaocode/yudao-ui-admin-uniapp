@@ -1,58 +1,22 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <PlanBasicSection
-          v-model="formData"
-          v-model:custom-date-range="customDateRange"
-          :disabled="!planEditable"
-        />
-        <PlanAssessmentSection
-          v-model="formData"
-          :disabled="!planEditable"
-          :assessment-templates="assessmentTemplates"
-        />
-        <PlanProcessSection v-model="formData" :disabled="!planEditable" />
-        <PlanResultSection
-          v-model="formData"
-          :disabled="!planEditable"
-          :result-templates="resultTemplates"
-        />
-      </wd-form>
-    </view>
-
-    <!-- 底部保存 -->
-    <view v-if="planEditable" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- KPI 考核新增、编辑和查看表单 -->
 <script lang="ts" setup>
 import type { AssessmentConfig } from '@/api/hrm/performance/assessment'
-import type { AssessmentTemplate } from '@/api/hrm/performance/config/assessment-template'
-import type { ResultTemplate } from '@/api/hrm/performance/config/result-template'
+import type { HrmPerformanceAssessmentTemplateRespVO } from '@/api/hrm/performance/config/assessment-template'
+import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 import type {
+  HrmPerformancePlanRespVO,
+  HrmPerformancePlanSaveReqVO,
   PerformanceHandlerStage,
-  PerformancePlan,
   PerformanceReviewStage,
   PerformanceScope,
 } from '@/api/hrm/performance/plan'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { computed, onMounted, ref } from 'vue'
+
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { getPerformanceAssessmentTemplateSimpleList } from '@/api/hrm/performance/config/assessment-template'
 import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
 import {
@@ -61,9 +25,8 @@ import {
   updatePerformancePlan,
 } from '@/api/hrm/performance/plan'
 import { navigateBackPlus } from '@/utils'
-import { CommonStatusEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
 import {
+  CommonStatusEnum,
   HrmEmployeeStatus,
   HrmEmployeeType,
   HrmPerformanceAppealTimeoutAction,
@@ -76,9 +39,11 @@ import {
   HrmPerformanceReviewVisibleContent,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmPerformanceReviewStageName } from '@/pages-hrm/utils/format'
-import { validateAssessmentConfig } from '@/pages-hrm/utils/performance'
+} from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+import { formatHrmPerformanceReviewStageName, validateAssessmentConfig } from '@/pages-hrm/utils'
+
 import PlanAssessmentSection from '../components/plan-assessment-section.vue'
 import PlanBasicSection from '../components/plan-basic-section.vue'
 import PlanProcessSection from '../components/plan-process-section.vue'
@@ -97,26 +62,24 @@ definePage({
 })
 
 const toast = useToast()
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
-const formData = ref<PerformancePlan>(createDefaultFormData()) // 表单数据
-const assessmentTemplates = ref<AssessmentTemplate[]>([]) // 考核模板
-const resultTemplates = ref<ResultTemplate[]>([]) // 结果模板
+const formData = ref<HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>>(createDefaultFormData())
+const assessmentTemplates = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 考核模板
+const resultTemplates = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果模板
 const customDateRange = ref<[string | undefined, string | undefined]>([undefined, undefined]) // 自定义日期
 
 const viewMode = computed(() => props.type === 'view') // 查看模式
-const getTitle = computed(() => {
+const title = computed(() => {
   if (!props.id) {
     return '新增 KPI 考核'
   }
   return `${viewMode.value ? '查看' : '编辑'} KPI 考核`
 })
-const planEditable = computed(() => { // 是否可编辑
-  return !viewMode.value
-    && (!formData.value.status
-      || formData.value.status === HrmPerformancePlanStatus.DRAFT
-      || formData.value.status === HrmPerformancePlanStatus.NOT_STARTED)
-})
+const planEditable = computed(() => !viewMode.value
+  && (!formData.value.status
+    || formData.value.status === HrmPerformancePlanStatus.DRAFT
+    || formData.value.status === HrmPerformancePlanStatus.NOT_STARTED)) // 是否可编辑
 
 const formSchema = createFormSchema({
   name: [{ required: true, message: '考核计划名称不能为空' }],
@@ -209,6 +172,12 @@ function fillCycleDates() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
+  if (!formRef.value) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -341,7 +310,7 @@ function createDefaultPlanScope(): PerformanceScope {
 }
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): PerformancePlan {
+function createDefaultFormData(): HrmPerformancePlanSaveReqVO {
   return {
     id: undefined,
     name: '',
@@ -373,10 +342,20 @@ function createDefaultFormData(): PerformancePlan {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getPerformancePlan(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  let data: HrmPerformancePlanRespVO
+  try {
+    data = await getPerformancePlan(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   if (
     !viewMode.value
     && data.status !== HrmPerformancePlanStatus.DRAFT
@@ -445,3 +424,45 @@ onMounted(async () => {
   }
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <PlanBasicSection
+          v-model="formData"
+          v-model:custom-date-range="customDateRange"
+          :disabled="!planEditable"
+        />
+        <PlanAssessmentSection
+          v-model="formData"
+          :disabled="!planEditable"
+          :assessment-templates="assessmentTemplates"
+        />
+        <PlanProcessSection v-model="formData" :disabled="!planEditable" />
+        <PlanResultSection
+          v-model="formData"
+          :disabled="!planEditable"
+          :result-templates="resultTemplates"
+        />
+      </wd-form>
+    </view>
+
+    <!-- 底部保存 -->
+    <view v-if="planEditable" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

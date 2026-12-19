@@ -1,25 +1,58 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 来料检验单 */
-export interface QcIqc {
-  id?: number // 编号
+/** MES 来料检验单分页 Request VO */
+export interface MesQcIqcPageReqVO extends PageParam {
   code?: string // 检验单编号
-  name?: string // 检验单名称
-  templateId?: number // 检验模板 ID
+  vendorId?: number // 供应商 ID
+  vendorBatch?: string // 供应商批次号
+  itemId?: number // 产品物料 ID
+  checkResult?: number // 检测结果
+  inspectorUserId?: number // 检测人员用户 ID
+  receiveDate?: string[] // 来料日期
+  inspectDate?: string[] // 检测日期
+}
+
+/** MES 来料检验单新增/修改 Request VO */
+export interface MesQcIqcSaveReqVO {
+  id?: number // 编号
+  code: string // 检验单编号
+  name: string // 检验单名称
+  sourceDocType?: number // 来源单据类型
+  sourceDocId?: number // 来源单据 ID
+  sourceLineId?: number // 来源单据行 ID
+  vendorId: number // 供应商 ID
+  vendorBatch?: string // 供应商批次号
+  itemId: number // 产品物料 ID
+  receivedQuantity: number // 本次接收数量
+  qualifiedQuantity: number // 合格品数量
+  unqualifiedQuantity: number // 不合格品数量
+  inspectorUserId: number // 检测人员用户 ID
+  inspectDate: Date // 检测日期
+  checkResult?: number // 检测结果
+  receiveDate: Date | number // 来料日期
+  remark?: string // 备注
+}
+
+/** MES 来料检验单 Response VO */
+export interface MesQcIqcRespVO {
+  id: number // 编号
+  code: string // 检验单编号
+  name: string // 检验单名称
+  templateId: number // 检验模板 ID
   sourceDocType?: number // 来源单据类型
   sourceDocId?: number // 来源单据 ID
   sourceLineId?: number // 来源单据行 ID
   sourceDocCode?: string // 来源单据编号
-  vendorId?: number // 供应商 ID
-  vendorNickname?: string // 供应商简称（关联查询）
+  vendorId: number // 供应商 ID
+  vendorNickname?: string // 供应商简称
   vendorBatch?: string // 供应商批次号
-  itemId?: number // 产品物料 ID
-  itemCode?: string // 产品物料编码（关联查询）
-  itemName?: string // 产品物料名称（关联查询）
-  itemSpecification?: string // 规格型号（关联查询）
-  unitName?: string // 单位名称（关联查询）
-  receivedQuantity?: number // 本次接收数量
+  itemId: number // 产品物料 ID
+  itemCode?: string // 产品物料编码
+  itemName?: string // 产品物料名称
+  itemSpecification?: string // 规格型号
+  unitName?: string // 单位名称
+  receivedQuantity: number // 本次接收数量
   checkQuantity?: number // 本次检测数量
   qualifiedQuantity?: number // 合格品数量
   unqualifiedQuantity?: number // 不合格品数量
@@ -30,32 +63,32 @@ export interface QcIqc {
   majorQuantity?: number // 严重缺陷数量
   minorQuantity?: number // 轻微缺陷数量
   checkResult?: number // 检测结果
-  receiveDate?: string | number | Date // 来料日期
-  inspectDate?: string | number | Date // 检测日期
+  receiveDate?: Date // 来料日期
+  inspectDate?: Date // 检测日期
   inspectorUserId?: number // 检测人员用户 ID
   inspectorNickname?: string // 检测人员昵称
-  status?: number // 状态
+  status: number // 状态
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询来料检验单分页 */
-export function getIqcPage(params: PageParam) {
-  return http.get<PageResult<QcIqc>>(`/mes/qc/iqc/page`, params)
+export function getIqcPage(params: MesQcIqcPageReqVO) {
+  return http.get<PageResult<MesQcIqcRespVO>>(`/mes/qc/iqc/page`, params)
 }
 
-/** 查询来料检验单详情 */
+/** 查询来料检验单 */
 export function getIqc(id: number) {
-  return http.get<QcIqc>(`/mes/qc/iqc/get?id=${id}`)
+  return http.get<MesQcIqcRespVO>(`/mes/qc/iqc/get?id=${id}`)
 }
 
 /** 新增来料检验单 */
-export function createIqc(data: QcIqc) {
+export function createIqc(data: MesQcIqcSaveReqVO) {
   return http.post<number>(`/mes/qc/iqc/create`, data)
 }
 
-/** 修改来料检验单 */
-export function updateIqc(data: QcIqc) {
+/** 更新来料检验单 */
+export function updateIqc(data: MesQcIqcSaveReqVO) {
   return http.put<boolean>(`/mes/qc/iqc/update`, data)
 }
 

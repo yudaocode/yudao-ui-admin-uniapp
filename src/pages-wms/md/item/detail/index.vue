@@ -1,78 +1,18 @@
-<template>
-  <view class="yd-page-container pb-120rpx">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="商品详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border title="基础信息">
-        <wd-cell title="商品名称" :value="formData?.name || '-'" />
-        <wd-cell title="商品编号" :value="formData?.code || '-'" />
-        <wd-cell title="商品分类" :value="formData?.categoryName || '-'" />
-        <wd-cell title="商品品牌" :value="formData?.brandName || '-'" />
-        <wd-cell title="商品单位" :value="formData?.unit || '-'" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-
-      <!-- 规格列表 -->
-      <view class="mx-24rpx mb-16rpx mt-24rpx text-30rpx text-[#333] font-semibold">
-        规格信息
-      </view>
-      <view
-        v-for="sku in formData?.skus || []"
-        :key="sku.id || sku.code"
-        class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-      >
-        <view class="border-b border-b-[#f5f5f5] px-24rpx py-20rpx text-28rpx text-[#333] font-semibold">
-          {{ sku.name || '-' }}
-        </view>
-        <wd-cell-group border>
-          <wd-cell title="规格编号" :value="sku.code || '-'" />
-          <wd-cell title="条码" :value="sku.barCode || '-'" />
-          <wd-cell title="长宽高(cm)" :value="formatDimensionText(sku.length, sku.width, sku.height) || '-'" />
-          <wd-cell title="净重(kg)" :value="formatWeight(sku.netWeight) || '-'" />
-          <wd-cell title="毛重(kg)" :value="formatWeight(sku.grossWeight) || '-'" />
-          <wd-cell title="成本价" :value="formatPrice(sku.costPrice) || '-'" />
-          <wd-cell title="销售价" :value="formatPrice(sku.sellingPrice) || '-'" />
-        </wd-cell-group>
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['wms:item:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['wms:item:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 商品详情页 -->
 <script lang="ts" setup>
-import type { Item } from '@/api/wms/md/item'
+import type { WmsItemRespVO } from '@/api/wms/md/item'
+
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
+
 import { deleteItem, getItem } from '@/api/wms/md/item'
 import { useAccess } from '@/hooks/useAccess'
-import { formatDimensionText, formatPrice, formatWeight } from '@/pages-wms/utils/format'
+import { formatDimensionText, formatWeight } from '@/pages-wms/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | any
@@ -88,8 +28,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Item>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<WmsItemRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {
@@ -101,7 +41,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  formData.value = await getItem(props.id)
+  detailData.value = await getItem(props.id)
 }
 
 /** 编辑商品 */
@@ -124,11 +64,12 @@ async function handleDelete() {
   } catch {
     return
   }
-  // 执行删除
   deleting.value = true
   try {
+    // 发起删除
     await deleteItem(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('wms:item:reload')
     delay(handleBack)
   } finally {
@@ -137,7 +78,70 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container pb-120rpx">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="商品详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border title="基础信息">
+        <wd-cell title="商品名称" :value="detailData?.name" />
+        <wd-cell title="商品编号" :value="detailData?.code" />
+        <wd-cell title="商品分类" :value="detailData?.categoryName" />
+        <wd-cell title="商品品牌" :value="detailData?.brandName" />
+        <wd-cell title="商品单位" :value="detailData?.unit" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <!-- 规格列表 -->
+      <view class="mx-24rpx mb-16rpx mt-24rpx text-30rpx text-[#333] font-semibold">
+        规格信息
+      </view>
+      <view
+        v-for="sku in detailData?.skus || []"
+        :key="sku.id || sku.code"
+        class="mx-24rpx mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
+      >
+        <view class="border-b border-b-[#f5f5f5] px-24rpx py-20rpx text-28rpx text-[#333] font-semibold">
+          {{ sku.name }}
+        </view>
+        <wd-cell-group border>
+          <wd-cell title="规格编号" :value="sku.code" />
+          <wd-cell title="条码" :value="sku.barCode" />
+          <wd-cell title="长宽高(cm)" :value="formatDimensionText(sku.length, sku.width, sku.height)" />
+          <wd-cell title="净重(kg)" :value="formatWeight(sku.netWeight)" />
+          <wd-cell title="毛重(kg)" :value="formatWeight(sku.grossWeight)" />
+          <wd-cell title="成本价" :value="formatYuan(sku.costPrice)" />
+          <wd-cell title="销售价" :value="formatYuan(sku.sellingPrice)" />
+        </wd-cell-group>
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['wms:item:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['wms:item:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

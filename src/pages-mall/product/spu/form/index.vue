@@ -1,8 +1,213 @@
+<!-- 商品新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ProductSkuRespVO, ProductSkuSaveReqVO, ProductSpuSaveReqVO } from '@/api/mall/product/spu'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
+import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
+import { delay, navigateBackPlus } from '@/utils'
+import { DeliveryTypeEnum, DICT_TYPE } from '@/utils/constants'
+import BrandSelect from '@/pages-mall/product/brand/components/brand-select.vue'
+import CategorySelect from '@/pages-mall/product/category/components/category-select.vue'
+import SkuEditor from '@/pages-mall/product/spu/form/modules/sku-editor.vue'
+import TemplateSelect from '@/pages-mall/trade/delivery/express-template/components/template-select.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { fenToYuan, yuanToFen } from '@/utils/number'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formRef = ref<FormInstance>()
+const formLoading = ref(false)
+const activeTab = ref(0) // 当前分组 tab 下标
+const SPU_FORM_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置']
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}商品`)
+const formData = ref<Partial<ProductSpuSaveReqVO>>({
+  name: '',
+  categoryId: undefined,
+  keyword: '',
+  picUrl: '',
+  sliderPicUrls: [],
+  introduction: '',
+  deliveryTypes: [DeliveryTypeEnum.EXPRESS],
+  deliveryTemplateId: undefined,
+  brandId: undefined,
+  specType: false,
+  subCommissionType: false,
+  description: '',
+  sort: 0,
+  giveIntegral: 0,
+  virtualSalesCount: 0,
+})
+const skus = ref<Partial<ProductSkuRespVO>[]>([]) // SKU 列表（金额单位元）
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '商品名称不能为空' }],
+  categoryId: [{ required: true, message: '商品分类不能为空' }],
+  brandId: [{ required: true, message: '商品品牌不能为空' }],
+  keyword: [{ required: true, message: '商品关键字不能为空' }],
+  introduction: [{ required: true, message: '商品简介不能为空' }],
+  picUrl: [{ required: true, message: '商品封面不能为空' }],
+  sliderPicUrls: [{ required: true, message: '轮播图不能为空' }],
+  deliveryTypes: [{ required: true, message: '配送方式不能为空' }],
+  deliveryTemplateId: [{ required: (model: Record<string, any>) => !!model?.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS), message: '运费模板不能为空' }],
+  specType: [{ required: true, message: '多规格不能为空' }],
+  subCommissionType: [{ required: true, message: '单独分佣不能为空' }],
+  description: [{ required: true, message: '商品详情不能为空' }],
+  sort: [{ required: true, message: '排序不能为空' }],
+})
+const PROP_TAB: Record<string, number> = {
+  name: 0,
+  categoryId: 0,
+  brandId: 0,
+  keyword: 0,
+  introduction: 0,
+  picUrl: 0,
+  sliderPicUrls: 0,
+  specType: 1,
+  subCommissionType: 1,
+  deliveryTypes: 2,
+  deliveryTemplateId: 2,
+  description: 3,
+  sort: 4,
+} // 字段 → 所属 tab 下标，校验失败时自动切到对应 tab
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mall/product/spu/index')
+}
+
+/** SKU 分→元 */
+function toYuanSku(sku: Partial<ProductSkuRespVO>): Partial<ProductSkuRespVO> {
+  return {
+    ...sku,
+    price: fenToYuan(sku.price),
+    marketPrice: fenToYuan(sku.marketPrice),
+    costPrice: fenToYuan(sku.costPrice),
+    firstBrokeragePrice: fenToYuan(sku.firstBrokeragePrice),
+    secondBrokeragePrice: fenToYuan(sku.secondBrokeragePrice),
+  }
+}
+
+/** SKU 元→分 */
+function toCentSku(sku: Partial<ProductSkuRespVO>): Partial<ProductSkuRespVO> {
+  return {
+    ...sku,
+    name: sku.name || formData.value.name, // SKU 名称取商品名称
+    picUrl: sku.picUrl || formData.value.picUrl || '', // SKU 图片默认取商品封面
+    price: yuanToFen(sku.price),
+    marketPrice: yuanToFen(sku.marketPrice),
+    costPrice: yuanToFen(sku.costPrice),
+    firstBrokeragePrice: yuanToFen(sku.firstBrokeragePrice),
+    secondBrokeragePrice: yuanToFen(sku.secondBrokeragePrice),
+  }
+}
+
+/** 默认单规格 SKU（元） */
+function createDefaultSku(): Partial<ProductSkuRespVO> {
+  return { price: 0, marketPrice: 0, costPrice: 0, stock: 0, barCode: '', weight: 0, volume: 0, picUrl: '', properties: [] }
+}
+
+/** 加载详情 */
+async function loadDetail() {
+  if (props.id == null) {
+    skus.value = [createDefaultSku()]
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value.id = id
+  try {
+    const data = await getSpuDetail(id)
+    formData.value = {
+      ...data,
+      sliderPicUrls: data.sliderPicUrls || [],
+      deliveryTypes: data.deliveryTypes || [],
+    }
+    skus.value = (data.skus || []).map(toYuanSku)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 构造提交数据 */
+function buildSubmitData(): ProductSpuSaveReqVO {
+  const data = formData.value
+  return {
+    ...data,
+    sliderPicUrls: data.sliderPicUrls || [],
+    deliveryTypes: data.deliveryTypes || [],
+    skus: skus.value.map(toCentSku) as ProductSkuSaveReqVO[],
+  } as ProductSpuSaveReqVO
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
+  const result = await formRef.value?.validate()
+  if (!result?.valid) {
+    // 校验失败时切到首个错误字段所在的 tab
+    const prop = result?.errors?.[0]?.prop
+    if (prop != null && PROP_TAB[prop] != null) {
+      activeTab.value = PROP_TAB[prop]
+    }
+    return
+  }
+  const data = buildSubmitData()
+  if (!data.skus?.length) {
+    activeTab.value = 1 // 价格库存
+    toast.warning(formData.value.specType ? '请添加规格并生成 SKU' : '请完善 SKU 价格库存')
+    return
+  }
+  // 逐 SKU 校验销售价/市场价大于 0，避免 0 价商品
+  if (skus.value.some(sku => !(Number(sku.price) >= 0.01) || !(Number(sku.marketPrice) >= 0.01))) {
+    activeTab.value = 1 // 价格库存
+    toast.warning('请完善 SKU 的销售价与市场价（需大于 0）')
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateSpu(data)
+      toast.success('修改成功')
+    } else {
+      await createSpu(data)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mall:product-spu:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(loadDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -14,7 +219,7 @@
       </wd-tabs>
     </view>
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <view class="p-24rpx">
@@ -36,7 +241,7 @@
                 <yd-upload-img v-model="formData.picUrl" />
               </wd-form-item>
               <wd-form-item title="轮播图" title-width="200rpx" prop="sliderPicUrls">
-                <yd-upload-imgs v-model="formData.sliderPicUrls" :limit="9" />
+                <yd-upload-imgs v-model="formData.sliderPicUrls" :max-number="9" />
               </wd-form-item>
             </wd-cell-group>
           </view>
@@ -128,7 +333,7 @@
       </wd-form>
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -136,194 +341,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductSku, ProductSpu } from '@/api/mall/product/spu'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createProductSpu, getProductSpu, updateProductSpu } from '@/api/mall/product/spu'
-import { delay, navigateBackPlus } from '@/utils'
-import { DeliveryTypeEnum, DICT_TYPE } from '@/utils/constants'
-import BrandSelect from '@/pages-mall/product/brand/components/brand-select.vue'
-import CategorySelect from '@/pages-mall/product/category/components/category-select.vue'
-import SkuEditor from '@/pages-mall/product/spu/components/sku-editor.vue'
-import TemplateSelect from '@/pages-mall/trade/delivery/express-template/components/template-select.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { fenToYuan, yuanToFen } from '@/utils/format'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formRef = ref<FormInstance>() // 表单组件引用
-const formLoading = ref(false) // 表单提交状态
-const formId = computed(() => props.id != null && props.id !== '' ? parseId(props.id) : undefined) // 商品编号（路由透传）
-const activeTab = ref(0) // 当前分组 tab 下标
-const SPU_FORM_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置'] // 分组 tab
-const getTitle = computed(() => `${formId.value ? '编辑' : '新增'}商品`)
-const formData = ref<ProductSpu>({
-  name: '',
-  categoryId: undefined,
-  keyword: '',
-  picUrl: '',
-  sliderPicUrls: [],
-  introduction: '',
-  deliveryTypes: [DeliveryTypeEnum.EXPRESS],
-  deliveryTemplateId: undefined,
-  brandId: undefined,
-  specType: false,
-  subCommissionType: false,
-  description: '',
-  sort: 0,
-  giveIntegral: 0,
-  virtualSalesCount: 0,
-})
-const skus = ref<ProductSku[]>([]) // SKU 列表（金额单位元）
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '商品名称不能为空' }],
-  categoryId: [{ required: true, message: '商品分类不能为空' }],
-  brandId: [{ required: true, message: '商品品牌不能为空' }],
-  keyword: [{ required: true, message: '商品关键字不能为空' }],
-  introduction: [{ required: true, message: '商品简介不能为空' }],
-  picUrl: [{ required: true, message: '商品封面不能为空' }],
-  sliderPicUrls: [{ required: true, message: '轮播图不能为空' }],
-  deliveryTypes: [{ required: true, message: '配送方式不能为空' }],
-  deliveryTemplateId: [{ required: (model: Record<string, any>) => !!model?.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS), message: '运费模板不能为空' }],
-  specType: [{ required: true, message: '多规格不能为空' }],
-  subCommissionType: [{ required: true, message: '单独分佣不能为空' }],
-  description: [{ required: true, message: '商品详情不能为空' }],
-  sort: [{ required: true, message: '排序不能为空' }],
-})
-const PROP_TAB: Record<string, number> = {
-  name: 0,
-  categoryId: 0,
-  brandId: 0,
-  keyword: 0,
-  introduction: 0,
-  picUrl: 0,
-  sliderPicUrls: 0,
-  specType: 1,
-  subCommissionType: 1,
-  deliveryTypes: 2,
-  deliveryTemplateId: 2,
-  description: 3,
-  sort: 4,
-} // 字段 → 所属 tab 下标，校验失败时自动切到对应 tab
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mall/product/spu/index')
-}
-
-/** SKU 分→元 */
-function toYuanSku(sku: ProductSku): ProductSku {
-  return {
-    ...sku,
-    price: fenToYuan(sku.price),
-    marketPrice: fenToYuan(sku.marketPrice),
-    costPrice: fenToYuan(sku.costPrice),
-    firstBrokeragePrice: fenToYuan(sku.firstBrokeragePrice),
-    secondBrokeragePrice: fenToYuan(sku.secondBrokeragePrice),
-  }
-}
-
-/** SKU 元→分 */
-function toCentSku(sku: ProductSku): ProductSku {
-  return {
-    ...sku,
-    name: sku.name || formData.value.name, // SKU 名称取商品名称
-    picUrl: sku.picUrl || formData.value.picUrl || '', // SKU 图片默认取商品封面
-    price: yuanToFen(sku.price),
-    marketPrice: yuanToFen(sku.marketPrice),
-    costPrice: yuanToFen(sku.costPrice),
-    firstBrokeragePrice: yuanToFen(sku.firstBrokeragePrice),
-    secondBrokeragePrice: yuanToFen(sku.secondBrokeragePrice),
-  }
-}
-
-/** 默认单规格 SKU（元） */
-function createDefaultSku(): ProductSku {
-  return { price: 0, marketPrice: 0, costPrice: 0, stock: 0, barCode: '', weight: 0, volume: 0, picUrl: '', properties: [] }
-}
-
-/** 加载详情 */
-async function loadDetail() {
-  if (!formId.value) {
-    skus.value = [createDefaultSku()]
-    return
-  }
-  const data = await getProductSpu(formId.value)
-  formData.value = {
-    ...data,
-    sliderPicUrls: data.sliderPicUrls || [],
-    deliveryTypes: data.deliveryTypes || [],
-  }
-  skus.value = (data.skus || []).map(toYuanSku)
-}
-
-/** 构造提交数据 */
-function buildSubmitData(): ProductSpu {
-  const data = formData.value
-  return {
-    ...data,
-    id: formId.value,
-    sliderPicUrls: data.sliderPicUrls || [],
-    deliveryTypes: data.deliveryTypes || [],
-    skus: skus.value.map(toCentSku),
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const result = await formRef.value?.validate()
-  if (!result?.valid) {
-    // 校验失败时切到首个错误字段所在的 tab
-    const prop = result?.errors?.[0]?.prop
-    if (prop != null && PROP_TAB[prop] != null) {
-      activeTab.value = PROP_TAB[prop]
-    }
-    return
-  }
-  const data = buildSubmitData()
-  if (!data.skus?.length) {
-    activeTab.value = 1 // 价格库存
-    toast.warning(formData.value.specType ? '请添加规格并生成 SKU' : '请完善 SKU 价格库存')
-    return
-  }
-  // 逐 SKU 校验销售价/市场价大于 0，避免 0 价商品
-  if (skus.value.some(sku => !(Number(sku.price) >= 0.01) || !(Number(sku.marketPrice) >= 0.01))) {
-    activeTab.value = 1 // 价格库存
-    toast.warning('请完善 SKU 的销售价与市场价（需大于 0）')
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formId.value) {
-      await updateProductSpu(data)
-      toast.success('修改成功')
-    } else {
-      await createProductSpu(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('mall:product-spu:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadDetail()
-})
-</script>

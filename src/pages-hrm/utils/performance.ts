@@ -7,7 +7,7 @@ import {
   HrmPerformanceQuotaScoreType,
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
-} from '@/pages-hrm/utils/constants'
+} from '@/utils/constants'
 
 /** 创建默认考核配置 */
 export function createDefaultAssessmentConfig(): AssessmentConfig {

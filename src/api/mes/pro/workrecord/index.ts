@@ -1,39 +1,47 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 工作记录流水 */
-export interface ProWorkRecordLog {
-  id: number
-  userId: number
-  userNickname: string
-  workstationId: number
-  workstationCode: string
-  workstationName: string
-  type: number
-  remark?: string
-  createTime: Date
+/** MES 上下工记录流水分页 Request VO */
+export interface MesProWorkRecordLogPageReqVO extends PageParam {
+  userId?: number // 用户编号
+  workstationId?: number // 工作站编号
+  type?: number // 操作类型（1=上工 2=下工）
+  createTime?: string[] // 创建时间
 }
 
-/** 当前用户工作站绑定状态 */
-export interface ProWorkRecord {
-  userId: number
-  userNickname: string
-  workstationId?: number
-  workstationCode?: string
-  workstationName?: string
-  type?: number
-  clockInTime?: string | Date
-  clockOutTime?: string | Date
+/** MES 上下工记录流水 Response VO */
+export interface MesProWorkRecordLogRespVO {
+  id: number // 编号
+  userId?: number // 用户编号
+  userNickname?: string // 用户昵称
+  workstationId?: number // 工作站编号
+  workstationCode?: string // 工作站编码
+  workstationName?: string // 工作站名称
+  type?: number // 操作类型（1=上工 2=下工）
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
-/** 查询工作记录分页 */
-export function getWorkRecordLogPage(params: PageParam) {
-  return http.get<PageResult<ProWorkRecordLog>>(`/mes/pro/workrecord/log/page`, params)
+/** MES 当前用户工作站绑定状态 Response VO */
+export interface MesProWorkRecordRespVO {
+  userId?: number // 用户编号
+  userNickname?: string // 用户昵称
+  workstationId?: number // 工作站编号
+  workstationCode?: string // 工作站编码
+  workstationName?: string // 工作站名称
+  type?: number // 当前状态
+  clockInTime?: Date // 上工时间
+  clockOutTime?: Date // 下工时间
 }
 
-/** 查询工作记录详情 */
+/** 查询工作记录流水分页 */
+export function getWorkRecordLogPage(params: MesProWorkRecordLogPageReqVO) {
+  return http.get<PageResult<MesProWorkRecordLogRespVO>>(`/mes/pro/workrecord/log/page`, params)
+}
+
+/** 查询工作记录流水 */
 export function getWorkRecordLog(id: number) {
-  return http.get<ProWorkRecordLog>(`/mes/pro/workrecord/log/get?id=${id}`)
+  return http.get<MesProWorkRecordLogRespVO>(`/mes/pro/workrecord/log/get?id=${id}`)
 }
 
 /** 上线（绑定工作站） */
@@ -46,7 +54,7 @@ export function clockOutWorkRecord() {
   return http.put<number>(`/mes/pro/workrecord/clock-out`)
 }
 
-/** 获取当前用户绑定的工作站 */
+/** 查询当前用户绑定的工作站状态 */
 export function getMyWorkRecord() {
-  return http.get<ProWorkRecord | null>(`/mes/pro/workrecord/get-my`)
+  return http.get<MesProWorkRecordRespVO>(`/mes/pro/workrecord/get-my`)
 }

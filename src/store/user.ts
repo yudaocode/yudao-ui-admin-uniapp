@@ -1,6 +1,9 @@
 import type { AuthPermissionInfo, IUserInfoRes } from '@/api/types/login'
-import { defineStore } from 'pinia'
+
 import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import {
   // getUserInfo,
   getAuthPermissionInfo,
@@ -27,6 +30,7 @@ export const useUserStore = defineStore(
     const permissions = ref<string[]>([]) // 权限标识列表
     const favoriteMenus = ref<string[]>([]) // 常用菜单 key 列表
     const recentMenus = ref<string[]>([]) // 最近使用菜单 key 列表（按点击时间倒序）
+    const menuOwner = ref('') // 常用、最近菜单所属账号（登录租户编号:用户编号），为空表示尚未归属，不交给任何账号
 
     /** 设置用户信息 */
     const setUserInfo = (val: AuthPermissionInfo) => {
@@ -38,6 +42,13 @@ export const useUserStore = defineStore(
       userInfo.value = val.user
       roles.value = val.roles
       permissions.value = val.permissions
+      // 归属不一致（含未记录归属的旧数据）时不沿用常用、最近菜单；访问租户只切换数据上下文，不影响归属
+      const owner = `${tenantId.value ?? ''}:${val.user.userId}`
+      if (menuOwner.value !== owner) {
+        favoriteMenus.value = []
+        recentMenus.value = []
+      }
+      menuOwner.value = owner
     }
 
     const setUserAvatar = (avatar: string) => {
@@ -94,6 +105,7 @@ export const useUserStore = defineStore(
       permissions,
       favoriteMenus,
       recentMenus,
+      menuOwner,
       clearUserInfo,
       fetchUserInfo,
       setUserInfo,

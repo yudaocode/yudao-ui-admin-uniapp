@@ -1,8 +1,125 @@
+<!-- 币别新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsCurrencySaveReqVO } from '@/api/fms/config/currency'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createCurrency,
+  getCurrencyList,
+  updateCurrency,
+} from '@/api/fms/config/currency'
+import { useFmsStore } from '@/store/fms'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+/** 币别表单数据：保存请求 + 回显携带的本位币标记 */
+type FmsCurrencyFormData = FmsCurrencySaveReqVO & {
+  standard: boolean // 是否本位币
+}
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const fmsStore = useFmsStore()
+const title = computed(() => `${props.id ? '编辑' : '新增'}币别`)
+const formLoading = ref(false)
+const formData = ref<FmsCurrencyFormData>({
+  id: undefined,
+  accountSetId: 0,
+  code: '',
+  name: '',
+  exchangeRate: 1,
+  standard: false,
+})
+const formSchema = createFormSchema({
+  code: [
+    { required: true, message: '币别编码不能为空' },
+    { pattern: /^[a-z]\w*$/i, message: '币别编码必须以字母开头，只能包含字母、数字和下划线' },
+  ],
+  name: [{ required: true, message: '币别名称不能为空' }],
+  exchangeRate: [{ required: true, message: '汇率不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-fms/config/currency/index')
+}
+
+/** 加载币别详情（币别无 /get 接口，从账套级列表中查找） */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  try {
+    const list = await getCurrencyList(accountSetId)
+    const currency = list.find(item => item.id === id)
+    if (currency) {
+      formData.value = currency
+    }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    formData.value.code = formData.value.code.toUpperCase()
+    if (props.id) {
+      await updateCurrency(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createCurrency(formData.value)
+      toast.success('新增成功')
+    }
+    uni.$emit('fms:config:currency:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  formData.value.accountSetId = fmsStore.accountSet?.id || 0
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -52,104 +169,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Currency } from '@/api/fms/config/currency'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createCurrency,
-  getCurrencyList,
-  updateCurrency,
-} from '@/api/fms/config/currency'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑币别' : '新增币别')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Currency>({ // 表单数据
-  id: undefined,
-  accountSetId: 0,
-  code: '',
-  name: '',
-  exchangeRate: 1,
-  standard: false,
-})
-const formSchema = createFormSchema({
-  code: [
-    { required: true, message: '币别编码不能为空' },
-    { pattern: /^[a-z]\w*$/i, message: '币别编码必须以字母开头，只能包含字母、数字和下划线' },
-  ],
-  name: [{ required: true, message: '币别名称不能为空' }],
-  exchangeRate: [{ required: true, message: '汇率不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-fms/config/currency/index')
-}
-
-/** 加载币别详情（币别无 /get 接口，从账套级列表中查找） */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const list = await getCurrencyList(accountSetId)
-  const currency = list.find(item => item.id === parseId(props.id))
-  if (currency) {
-    formData.value = currency
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    formData.value.code = formData.value.code.toUpperCase()
-    if (props.id) {
-      await updateCurrency(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createCurrency(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('fms:config:currency:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  formData.value.accountSetId = fmsStore.accountSet?.id || 0
-  await getDetail()
-})
-</script>

@@ -1,13 +1,96 @@
+<!-- 示例联系人列表页 -->
+<script lang="ts" setup>
+import type { Demo01ContactPageReqVO, Demo01ContactRespVO } from '@/api/infra/demo/demo01'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getDemo01ContactPage } from '@/api/infra/demo/demo01'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<Demo01ContactRespVO[]>([])
+const pagingRef = ref<ZPagingRef<Demo01ContactRespVO>>()
+const queryParams = ref<Demo01ContactPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getDemo01ContactPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Demo01ContactPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增示例联系人 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-infra/demo/demo01/form/index',
+  })
+}
+
+/** 查看示例联系人详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-infra/demo/demo01/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('infra:demo01-contact:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('infra:demo01-contact:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="示例联系人"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 列表 -->
@@ -28,7 +111,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx flex items-center rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <wd-img
             v-if="item.avatar"
@@ -45,10 +128,10 @@
               <dict-tag class="ml-16rpx shrink-0" :type="DICT_TYPE.SYSTEM_USER_SEX" :value="item.sex" />
             </view>
             <view class="mb-6rpx truncate text-26rpx text-[#999]">
-              {{ item.description || '-' }}
+              {{ item.description }}
             </view>
             <view class="flex items-center justify-between text-24rpx text-[#999]">
-              <text>出生：{{ item.birthday ? formatDate(item.birthday) : '-' }}</text>
+              <text>出生：{{ formatDate(item.birthday) }}</text>
               <text>{{ formatDateTime(item.createTime) }}</text>
             </view>
           </view>
@@ -62,90 +145,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Demo01Contact } from '@/api/infra/demo/demo01'
-import { onMounted, onUnmounted, ref } from 'vue'
-import { getDemo01ContactPage } from '@/api/infra/demo/demo01'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<Demo01Contact[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getDemo01ContactPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-infra/demo/demo01/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: Demo01Contact) {
-  uni.navigateTo({
-    url: `/pages-infra/demo/demo01/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('infra:demo01-contact:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('infra:demo01-contact:reload', reload)
-})
-</script>

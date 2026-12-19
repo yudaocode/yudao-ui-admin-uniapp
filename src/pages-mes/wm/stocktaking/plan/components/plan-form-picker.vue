@@ -1,38 +1,10 @@
-<template>
-  <wd-form-item
-    v-if="!clearable"
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-  <wd-form-item
-    v-else
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    center
-  >
-    <view class="min-w-0 flex flex-1 items-center justify-end gap-12rpx">
-      <view class="min-w-0 flex-1 truncate text-right text-28rpx" :class="displayValue ? 'text-[#333]' : 'text-[#999]'" @click="handleOpen">
-        {{ displayValue || placeholder }}
-      </view>
-      <wd-button v-if="modelValue != null" size="small" variant="plain" :disabled="disabled" @click.stop="handleClear">
-        清空
-      </wd-button>
-    </view>
-  </wd-form-item>
-
-  <PlanPicker ref="pickerRef" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+import type { MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
+
 import { computed, ref, watch } from 'vue'
+
 import { getStockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
+
 import PlanPicker from './plan-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -54,16 +26,16 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: StockTakingPlan | undefined]
+  'change': [item: MesWmStockTakingPlanRespVO | undefined]
   'confirm': [value: number | undefined]
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof PlanPicker>>() // 盘点方案选择器
-const selectedPlan = ref<StockTakingPlan>() // 当前盘点方案
+const pickerRef = ref<InstanceType<typeof PlanPicker>>()
+const selectedPlan = ref<MesWmStockTakingPlanRespVO>() // 当前盘点方案
 const displayValue = computed(() => {
   if (selectedPlan.value) {
-    return selectedPlan.value.name || selectedPlan.value.code || '-'
+    return selectedPlan.value.name || selectedPlan.value.code
   }
   return props.modelValue ? String(props.modelValue) : ''
 })
@@ -80,7 +52,7 @@ async function handleOpen() {
 }
 
 /** 选择盘点方案 */
-function handleConfirm(item: StockTakingPlan) {
+function handleConfirm(item: MesWmStockTakingPlanRespVO) {
   if (item.id == null) {
     return
   }
@@ -130,12 +102,43 @@ function format(value?: number) {
   return value == null ? '' : String(value)
 }
 
-defineExpose({ format })
-
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolvePlan(value),
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <wd-form-item
+    v-if="!clearable"
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+  <wd-form-item
+    v-else
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    center
+  >
+    <view class="min-w-0 flex flex-1 items-center justify-end gap-12rpx">
+      <view class="min-w-0 flex-1 truncate text-right text-28rpx" :class="displayValue ? 'text-[#333]' : 'text-[#999]'" @click="handleOpen">
+        {{ displayValue || placeholder }}
+      </view>
+      <wd-button v-if="modelValue != null" size="small" variant="plain" :disabled="disabled" @click.stop="handleClear">
+        清空
+      </wd-button>
+    </view>
+  </wd-form-item>
+
+  <PlanPicker ref="pickerRef" @confirm="handleConfirm" />
+</template>

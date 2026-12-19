@@ -1,3 +1,240 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CrmPermissionRespVO, CrmPermissionSaveReqVO, CrmPermissionUpdateReqVO } from '@/api/crm/permission'
+
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createPermission,
+  deletePermissionList,
+  deleteSelfPermission,
+  getPermissionList,
+  updatePermission,
+} from '@/api/crm/permission'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { useUserStore } from '@/store/user'
+import { BizTypeEnum, DICT_TYPE, PermissionLevelEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const props = withDefaults(defineProps<{
+  bizId: number
+  bizType: number
+  showAction?: boolean
+  embedded?: boolean // 嵌入模式：隐藏头部，由外层底部操作触发新增/退出
+}>(), {
+  showAction: true,
+  embedded: false,
+})
+
+const emit = defineEmits<{
+  quitTeam: []
+  canQuitChange: [boolean]
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const userStore = useUserStore()
+const loading = ref(false)
+const list = ref<CrmPermissionRespVO[]>([])
+const deletingId = ref<number>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formMode = ref<'create' | 'update'>('create')
+const formData = ref<Partial<CrmPermissionSaveReqVO & CrmPermissionUpdateReqVO>>({
+  bizId: props.bizId,
+  bizType: props.bizType,
+  userId: undefined,
+  level: PermissionLevelEnum.READ,
+  toBizTypes: [],
+})
+const permissionLevelOptions = computed(() => getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER))
+const canQuitTeam = computed(() => {
+  const currentUserId = userStore.userInfo.userId
+  return list.value.some(item => item.userId === currentUserId && item.level !== PermissionLevelEnum.OWNER)
+})
+const isPool = computed(() => !list.value.some(item => item.level === PermissionLevelEnum.OWNER))
+const validateOwnerUser = computed(() => {
+  const currentUserId = userStore.userInfo.userId
+  return list.value.some(item => item.userId === currentUserId && item.level === PermissionLevelEnum.OWNER)
+}) // 负责人权限
+const validateWrite = computed(() => {
+  const currentUserId = userStore.userInfo.userId
+  return list.value.some(item => item.userId === currentUserId && [PermissionLevelEnum.OWNER, PermissionLevelEnum.WRITE].includes(item.level))
+}) // 编辑权限
+const formSchema = createFormSchema({
+  userId: [{ required: () => formMode.value === 'create', message: '人员不能为空' }],
+  level: [{ required: true, message: '权限级别不能为空' }],
+})
+
+/** 加载团队成员列表 */
+async function getList() {
+  if (!props.bizId || !props.bizType) {
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getPermissionList({
+      bizId: props.bizId,
+      bizType: props.bizType,
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 新增团队成员 */
+function handleAdd() {
+  if (!validateOwnerUser.value) {
+    toast.show('暂无操作权限')
+    return
+  }
+  formMode.value = 'create'
+  formData.value = {
+    bizId: props.bizId,
+    bizType: props.bizType,
+    userId: undefined,
+    level: PermissionLevelEnum.READ,
+    toBizTypes: [],
+  }
+  formVisible.value = true
+}
+
+/** 编辑团队成员 */
+function handleEdit(item: CrmPermissionRespVO) {
+  if (!validateOwnerUser.value) {
+    toast.show('暂无操作权限')
+    return
+  }
+  formMode.value = 'update'
+  formData.value = {
+    ...item,
+    ids: item.id ? [item.id] : [],
+  }
+  formVisible.value = true
+}
+
+/** 移除团队成员 */
+async function handleDelete(item: CrmPermissionRespVO) {
+  if (!validateOwnerUser.value) {
+    toast.show('暂无操作权限')
+    return
+  }
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要移除该团队成员吗？',
+    })
+  } catch {
+    return
+  }
+  deletingId.value = item.id
+  try {
+    // 发起删除
+    await deletePermissionList([item.id])
+    toast.success('移除成功')
+    await getList()
+  } finally {
+    deletingId.value = undefined
+  }
+}
+
+/** 退出团队 */
+async function handleQuit() {
+  const currentUserId = userStore.userInfo.userId
+  const permission = list.value.find(item => item.userId === currentUserId)
+  if (!permission?.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要退出该团队吗？',
+    })
+  } catch {
+    return
+  }
+  await deleteSelfPermission(permission.id)
+  toast.success('退出成功')
+  emit('quitTeam')
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  const { ids, userId, level } = formData.value
+  if (level == null) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formMode.value === 'create') {
+      if (userId == null) {
+        return
+      }
+      await createPermission({
+        ...formData.value,
+        userId,
+        bizId: props.bizId,
+        bizType: props.bizType,
+        level,
+      })
+      toast.success('新增成功')
+    } else {
+      if (!ids?.length) {
+        return
+      }
+      await updatePermission({
+        ids,
+        bizId: props.bizId,
+        bizType: props.bizType,
+        level,
+      })
+      toast.success('修改成功')
+    }
+    formVisible.value = false
+    await getList()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+watch(
+  () => [props.bizType, props.bizId],
+  () => {
+    getList()
+  },
+)
+
+/** 同步「可退出团队」状态，供外层底部操作显示退出按钮 */
+watch(canQuitTeam, value => emit('canQuitChange', value), { immediate: true })
+
+/** 初始化 */
+onMounted(getList)
+
+defineExpose({
+  getList,
+  openAdd: handleAdd,
+  quit: handleQuit,
+  isPool,
+  validateOwnerUser,
+  validateWrite,
+})
+</script>
+
 <template>
   <view :class="embedded ? '' : 'mt-24rpx'">
     <!-- 团队成员（嵌入模式由外层底部操作触发新增/退出） -->
@@ -19,19 +256,17 @@
         class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
       >
         <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-          <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-            {{ item.nickname || '-' }}
-          </text>
+          <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">{{ item.nickname }}</text>
           <dict-tag :type="DICT_TYPE.CRM_PERMISSION_LEVEL" :value="item.level" />
         </view>
         <view class="mb-8rpx text-26rpx text-[#666]">
-          部门：{{ item.deptName || '-' }}
+          部门：{{ item.deptName }}
         </view>
         <view class="mb-12rpx text-26rpx text-[#666]">
-          岗位：{{ item.postNames?.length ? item.postNames.join('、') : '-' }}
+          岗位：{{ item.postNames?.join('、') }}
         </view>
         <view class="mb-16rpx text-26rpx text-[#999]">
-          加入时间：{{ formatDateTime(item.createTime) || '-' }}
+          加入时间：{{ formatDateTime(item.createTime) }}
         </view>
         <view v-if="showAction && validateOwnerUser && item.level !== PermissionLevelEnum.OWNER" class="flex justify-end gap-12rpx">
           <wd-button size="small" type="primary" variant="plain" @click="handleEdit(item)">
@@ -123,226 +358,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Permission } from '@/api/crm/permission'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref, watch } from 'vue'
-import {
-  BizTypeEnum,
-  createPermission,
-  deletePermissionBatch,
-  deleteSelfPermission,
-  getPermissionList,
-  PermissionLevelEnum,
-  updatePermission,
-} from '@/api/crm/permission'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { useUserStore } from '@/store/user'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = withDefaults(defineProps<{
-  bizId: number
-  bizType: number
-  showAction?: boolean
-  embedded?: boolean // 嵌入模式：隐藏头部，由外层底部操作触发新增/退出
-}>(), {
-  showAction: true,
-  embedded: false,
-})
-
-const emit = defineEmits<{
-  quitTeam: []
-  canQuitChange: [boolean]
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const userStore = useUserStore()
-const loading = ref(false) // 成员加载状态
-const list = ref<Permission[]>([]) // 团队成员
-const deletingId = ref<number>() // 删除状态
-const formVisible = ref(false) // 表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formMode = ref<'create' | 'update'>('create') // 表单模式
-const formData = ref<Permission>({
-  bizId: props.bizId,
-  bizType: props.bizType,
-  userId: undefined as unknown as number,
-  level: PermissionLevelEnum.READ,
-  toBizTypes: [],
-}) // 表单数据
-const permissionLevelOptions = computed(() => {
-  return getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER)
-})
-const canQuitTeam = computed(() => {
-  const currentUserId = userStore.userInfo.userId
-  return list.value.some(item => item.userId === currentUserId && item.level !== PermissionLevelEnum.OWNER)
-})
-const isPool = computed(() => !list.value.some(item => item.level === PermissionLevelEnum.OWNER)) // 是否公海数据
-const validateOwnerUser = computed(() => {
-  const currentUserId = userStore.userInfo.userId
-  return list.value.some(item => item.userId === currentUserId && item.level === PermissionLevelEnum.OWNER)
-}) // 负责人权限
-const validateWrite = computed(() => {
-  const currentUserId = userStore.userInfo.userId
-  return list.value.some((item) => {
-    return item.userId === currentUserId && [PermissionLevelEnum.OWNER, PermissionLevelEnum.WRITE].includes(item.level)
-  })
-}) // 编辑权限
-const formSchema = createFormSchema({
-  userId: [{ required: () => formMode.value === 'create', message: '人员不能为空' }],
-  level: [{ required: true, message: '权限级别不能为空' }],
-})
-
-/** 加载团队成员 */
-async function getList() {
-  if (!props.bizId || !props.bizType) {
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getPermissionList({
-      bizId: props.bizId,
-      bizType: props.bizType,
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 新增团队成员 */
-function handleAdd() {
-  if (!validateOwnerUser.value) {
-    toast.show('暂无操作权限')
-    return
-  }
-  formMode.value = 'create'
-  formData.value = {
-    bizId: props.bizId,
-    bizType: props.bizType,
-    userId: undefined as unknown as number,
-    level: PermissionLevelEnum.READ,
-    toBizTypes: [],
-  }
-  formVisible.value = true
-}
-
-/** 编辑团队成员 */
-function handleEdit(item: Permission) {
-  if (!validateOwnerUser.value) {
-    toast.show('暂无操作权限')
-    return
-  }
-  formMode.value = 'update'
-  formData.value = {
-    ...item,
-    ids: item.id ? [item.id] : [],
-  }
-  formVisible.value = true
-}
-
-/** 移除团队成员 */
-async function handleDelete(item: Permission) {
-  if (!validateOwnerUser.value) {
-    toast.show('暂无操作权限')
-    return
-  }
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要移除该团队成员吗？',
-    })
-  } catch {
-    return
-  }
-  deletingId.value = item.id
-  try {
-    await deletePermissionBatch([item.id])
-    toast.success('移除成功')
-    await getList()
-  } finally {
-    deletingId.value = undefined
-  }
-}
-
-/** 退出团队 */
-async function handleQuit() {
-  const currentUserId = userStore.userInfo.userId
-  const permission = list.value.find(item => item.userId === currentUserId)
-  if (!permission?.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要退出该团队吗？',
-    })
-  } catch {
-    return
-  }
-  await deleteSelfPermission(permission.id)
-  toast.success('退出成功')
-  emit('quitTeam')
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formMode.value === 'create') {
-      await createPermission({ ...formData.value })
-      toast.success('新增成功')
-    } else {
-      await updatePermission({
-        ids: formData.value.ids,
-        bizId: props.bizId,
-        bizType: props.bizType,
-        level: formData.value.level,
-      })
-      toast.success('修改成功')
-    }
-    formVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-watch(
-  () => [props.bizType, props.bizId],
-  () => {
-    getList()
-  },
-)
-
-// 同步「可退出团队」状态，供外层底部操作显示退出按钮
-watch(canQuitTeam, value => emit('canQuitChange', value), { immediate: true })
-
-defineExpose({
-  getList,
-  openAdd: handleAdd,
-  quit: handleQuit,
-  isPool,
-  validateOwnerUser,
-  validateWrite,
-})
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

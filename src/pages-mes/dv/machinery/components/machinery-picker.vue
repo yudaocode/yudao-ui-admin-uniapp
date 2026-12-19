@@ -1,3 +1,115 @@
+<script lang="ts" setup>
+import type { MesDvMachineryPageReqVO, MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+
+import { ref } from 'vue'
+
+import { getMachineryPage } from '@/api/mes/dv/machinery'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  existingIds?: number[]
+}>(), {
+  existingIds: () => [],
+})
+
+const emit = defineEmits<{
+  confirm: [item: MesDvMachineryRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesDvMachineryRespVO[]>([])
+const selected = ref<MesDvMachineryRespVO>() // 当前选择设备
+const pagingRef = ref<ZPagingRef<MesDvMachineryRespVO>>()
+const queryParams = ref<MesDvMachineryPageReqVO>({
+  code: '',
+  name: '',
+})
+
+/** 判断设备是否已关联 */
+function isDisabled(id: number) {
+  return props.existingIds.includes(id)
+}
+
+/** 选择设备 */
+function handleSelect(item: MesDvMachineryRespVO) {
+  if (isDisabled(item.id)) {
+    return
+  }
+  selected.value = item
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getMachineryPage({
+      pageNo,
+      pageSize,
+      code: queryParams.value.code || undefined,
+      name: queryParams.value.name || undefined,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  selected.value = undefined
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  reload()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  selected.value = undefined
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -20,7 +132,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="设备编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="设备名称" clearable class="mt-12rpx" />
@@ -58,18 +170,18 @@
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || item.code || '-' }}
+                  {{ item.name || item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_DV_MACHINERY_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>品牌：{{ item.brand || '-' }}</view>
-              <view>规格型号：{{ item.specification || '-' }}</view>
-              <view>车间：{{ item.workshopName || '-' }}</view>
+              <view>品牌：{{ item.brand }}</view>
+              <view>规格型号：{{ item.specification }}</view>
+              <view>车间：{{ item.workshopName }}</view>
             </view>
             <view v-if="isDisabled(item.id)" class="mt-12rpx text-24rpx text-[#999]">
               已关联
@@ -80,112 +192,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import { ref } from 'vue'
-import { getMachineryPage } from '@/api/mes/dv/machinery'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  existingIds?: number[]
-}>(), {
-  existingIds: () => [],
-})
-
-const emit = defineEmits<{
-  confirm: [item: DvMachinery]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const list = ref<DvMachinery[]>([]) // 设备列表
-const selected = ref<DvMachinery>() // 当前选择设备
-const pagingRef = ref<ZPagingRef<DvMachinery>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
-  code: '',
-  name: '',
-})
-
-/** 判断设备是否已关联 */
-function isDisabled(id: number) {
-  return props.existingIds.includes(id)
-}
-
-/** 选择设备 */
-function handleSelect(item: DvMachinery) {
-  if (isDisabled(item.id)) {
-    return
-  }
-  selected.value = item
-}
-
-/** 查询设备列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getMachineryPage({
-      pageNo,
-      pageSize,
-      code: queryParams.value.code || undefined,
-      name: queryParams.value.name || undefined,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  selected.value = undefined
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  selected.value = undefined
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

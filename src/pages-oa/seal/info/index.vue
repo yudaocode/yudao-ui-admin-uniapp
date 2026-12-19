@@ -1,13 +1,98 @@
+<!-- 印章列表页 -->
+<script lang="ts" setup>
+import type { OaSealPageReqVO, OaSealRespVO } from '@/api/oa/seal'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getSealPage } from '@/api/oa/seal'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<OaSealRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaSealRespVO>>()
+const queryParams = ref<OaSealPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSealPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: OaSealPageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增印章 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-oa/seal/info/form/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: OaSealRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/seal/info/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:seal:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:seal:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="印章信息"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 印章列表 -->
@@ -36,7 +121,7 @@
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">印章编码：</text>
-            <text>{{ item.no || '-' }}</text>
+            <text>{{ item.no }}</text>
           </view>
           <view class="mb-12rpx flex items-center text-28rpx text-[#666]">
             <dict-tag :type="DICT_TYPE.OA_SEAL_TYPE" :value="item.type" />
@@ -44,9 +129,9 @@
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">保管人：</text>
-            <text>{{ item.keeperName || '-' }}</text>
+            <text>{{ item.keeperName }}</text>
             <text class="ml-16rpx mr-8rpx text-[#999]">所属部门：</text>
-            <text class="line-clamp-1 min-w-0 flex-1">{{ item.deptName || '-' }}</text>
+            <text class="line-clamp-1 min-w-0 flex-1">{{ item.deptName }}</text>
           </view>
         </view>
       </view>
@@ -58,89 +143,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Seal } from '@/api/oa/seal'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getSealPage } from '@/api/oa/seal'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<Seal[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询印章列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSealPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增印章 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-oa/seal/info/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: Seal) {
-  uni.navigateTo({
-    url: `/pages-oa/seal/info/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:seal:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:seal:reload', reload)
-})
-</script>

@@ -13,7 +13,7 @@ export interface PortalInsuranceSchemeProject {
 }
 
 /** 员工端社保记录 */
-export interface PortalInsuranceRecord {
+export interface HrmPortalInsuranceRecordRespVO {
   id: number // 员工月度社保记录编号
   monthRecordId?: number // 月度社保表编号
   employeeId: number // 员工编号
@@ -28,16 +28,16 @@ export interface PortalInsuranceRecord {
   corporateInsuranceAmount?: number // 企业社保金额
   corporateProvidentFundAmount?: number // 企业公积金金额
   status?: number // 参保状态
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
   projects?: PortalInsuranceSchemeProject[] // 社保项目列表，仅详情返回
 }
 
 /** 获得我的社保记录列表 */
 export function getPortalInsuranceRecordList(params?: { year?: number }) {
-  return http.get<PortalInsuranceRecord[]>('/hrm/portal/insurance/record/list', params)
+  return http.get<HrmPortalInsuranceRecordRespVO[]>('/hrm/portal/insurance/record/list', params)
 }
 
 /** 获得我的社保记录详情 */
 export function getPortalInsuranceRecord(id: number) {
-  return http.get<PortalInsuranceRecord>('/hrm/portal/insurance/record/get', { id })
+  return http.get<HrmPortalInsuranceRecordRespVO>('/hrm/portal/insurance/record/get', { id })
 }

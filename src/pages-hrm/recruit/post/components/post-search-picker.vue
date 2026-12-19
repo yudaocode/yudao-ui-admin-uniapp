@@ -1,25 +1,11 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="pickerLabel"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { onMounted, ref } from 'vue'
+
 import { getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
 
-interface RecruitPostOption extends RecruitPost {
+interface RecruitPostOption extends HrmRecruitPostRespVO {
   pickerLabel: string
 }
 
@@ -34,7 +20,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: RecruitPost | undefined]
+  'change': [item: HrmRecruitPostRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
@@ -60,10 +46,24 @@ function format(value?: number | null) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="pickerLabel"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

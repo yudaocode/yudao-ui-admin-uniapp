@@ -1,40 +1,25 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="消息"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 会话列表 -->
-    <view class="min-h-0 flex-1">
-      <ConversationList @add="handleAdd" />
-    </view>
-
-    <!-- 底部导航栏 -->
-    <ImTabbar active="conversation" />
-
-    <!-- 新增操作菜单 -->
-    <wd-action-sheet v-model="addActionVisible" :actions="addActions" @select="handleAddAction" />
-  </view>
-</template>
-
+<!-- IM 会话列表页 -->
 <script lang="ts" setup>
 import { onHide, onShow } from '@dcloudio/uni-app'
+import { ref, watch } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { storeToRefs } from 'pinia'
-import { ref, watch } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
-import { ImConversationType } from '@/pages-im/utils/constants'
-import { buildConversationMessageUrl, getConversationKey } from '@/pages-im/utils/conversation'
-import { getGroupDisplayName } from '@/pages-im/utils/user'
+import {
+  buildConversationMessageUrl,
+  getConversationKey,
+  getGroupDisplayName,
+} from '@/pages-im/utils'
+import { ImConversationType } from '@/utils/constants'
+
 import ImTabbar from '../components/im-tabbar.vue'
-import { useConversationStore } from '../store/conversationStore'
-import { useGroupStore } from '../store/groupStore'
-import { useImRuntimeStore } from '../store/runtimeStore'
-import { useImUiStore } from '../store/uiStore'
-import ConversationList from './components/conversation-list.vue'
+import { useConversationStore } from '../store/conversation-store'
+import { useGroupStore } from '../store/group-store'
+import { useImRuntimeStore } from '../store/runtime-store'
+import { useImUiStore } from '../store/ui-store'
+import ConversationList from './modules/conversation-list.vue'
 
 definePage({
   style: {
@@ -43,15 +28,15 @@ definePage({
   },
 })
 
-const addActionVisible = ref(false) // 新增操作菜单显示状态
+const addActionVisible = ref(false)
 const toast = useToast()
-const addActions = [ // 新增操作菜单项
+const addActions = [
   { name: '添加好友', value: 'friend' },
   { name: '创建群聊', value: 'group' },
 ]
 let lastJumpedConversationKey: string | undefined // 上次跳转的未读会话
 let createdGroup: { id: number, name?: string, avatar?: string } | undefined // 等待打开的新建群聊
-let createdGroupOpening = false // 新建群聊是否正在打开
+let createdGroupOpening = false
 let createdGroupOpenRequested = false // 打开期间是否收到新的打开请求
 let pageVisible = false // 当前页面是否可见
 
@@ -171,9 +156,10 @@ function openNextUnread() {
 }
 
 const { nextUnreadJumpNonce } = storeToRefs(useImUiStore())
+/** 再次点击消息入口时跳转下一条未读会话 */
 watch(nextUnreadJumpNonce, openNextUnread)
 
-/** 进入页面时确保 IM 运行时已启动 */
+/** 初始化 */
 onShow(() => {
   pageVisible = true
   const runtimeReady = useImRuntimeStore().ensure()
@@ -189,3 +175,25 @@ onHide(() => {
   pageVisible = false
 })
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="消息"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 会话列表 -->
+    <view class="min-h-0 flex-1">
+      <ConversationList @add="handleAdd" />
+    </view>
+
+    <!-- 底部导航栏 -->
+    <ImTabbar active="conversation" />
+
+    <!-- 新增操作菜单 -->
+    <wd-action-sheet v-model="addActionVisible" :actions="addActions" @select="handleAddAction" />
+  </view>
+</template>

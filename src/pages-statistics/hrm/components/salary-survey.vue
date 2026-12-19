@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { HrHomeSalarySurvey } from '@/api/hrm/home'
+
+import { computed } from 'vue'
+
+import { useAccess } from '@/hooks/useAccess'
+import { formatRatioAsPercent, formatYuan } from '@/utils/number'
+
+import YdChart from '../../components/yd-chart/yd-chart.vue'
+
+const props = defineProps<{
+  survey?: HrHomeSalarySurvey
+}>()
+
+const { hasAccessByCodes } = useAccess()
+const canOpenSalary = computed(() => hasAccessByCodes(['hrm:salary:month-record:query']) && !!props.survey?.monthRecordId) // 有薪资查询权限且存在上月工资表
+
+const surveyItems = computed(() => [
+  { label: '计薪人员', value: props.survey?.employeeCount || 0 },
+  { label: '实发工资（元）', value: formatYuan(props.survey?.realPaySalary, 2, true) },
+])
+
+const salaryDeptChartOptions = computed(() => ({
+  title: {
+    text: '部门薪资占比',
+    left: 'center',
+    textStyle: { fontSize: 13, fontWeight: 500 },
+  },
+  tooltip: {
+    trigger: 'item',
+    confine: true,
+    formatter: '{b}：{c}%',
+  },
+  legend: {
+    type: 'scroll',
+    bottom: 0,
+    left: 'center',
+  },
+  series: [{
+    type: 'pie',
+    radius: '48%',
+    center: ['50%', '46%'],
+    stillShowZeroSum: false,
+    data: (props.survey?.deptProportions || []).map(item => ({
+      name: item.deptName,
+      value: Number(formatRatioAsPercent(item.proportion, 1)), // proportion 是 0 ~ 1 的比值
+    })),
+  }],
+}))
+
+/** 打开上月工资表详情 */
+function goSalaryRecord() {
+  if (!canOpenSalary.value) {
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/salary/history/detail/index?id=${props.survey?.monthRecordId}`,
+  })
+}
+</script>
+
 <template>
   <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
     <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
@@ -28,63 +89,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HrHomeSalarySurvey } from '@/api/hrm/home'
-import { computed } from 'vue'
-import { useAccess } from '@/hooks/useAccess'
-import YdChart from '../../components/yd-chart/yd-chart.vue'
-import { formatHrmMoneyWithThousands } from '@/pages-hrm/utils/format'
-
-const props = defineProps<{
-  survey?: HrHomeSalarySurvey
-}>()
-
-const { hasAccessByCodes } = useAccess()
-const canOpenSalary = computed(() => { // 有薪资查询权限且存在上月工资表
-  return hasAccessByCodes(['hrm:salary:month-record:query']) && !!props.survey?.monthRecordId
-})
-
-const surveyItems = computed(() => [
-  { label: '计薪人员', value: props.survey?.employeeCount || 0 },
-  { label: '实发工资（元）', value: formatHrmMoneyWithThousands(props.survey?.realPaySalary) },
-])
-
-const salaryDeptChartOptions = computed(() => ({
-  title: {
-    text: '部门薪资占比',
-    left: 'center',
-    textStyle: { fontSize: 13, fontWeight: 500 },
-  },
-  tooltip: {
-    trigger: 'item',
-    confine: true,
-    formatter: '{b}：{c}%',
-  },
-  legend: {
-    type: 'scroll',
-    bottom: 0,
-    left: 'center',
-  },
-  series: [{
-    type: 'pie',
-    radius: '48%',
-    center: ['50%', '46%'],
-    stillShowZeroSum: false,
-    data: (props.survey?.deptProportions || []).map(item => ({
-      name: item.deptName,
-      value: Number((item.proportion * 100).toFixed(2)),
-    })),
-  }],
-}))
-
-/** 打开上月工资表详情 */
-function goSalaryRecord() {
-  if (!canOpenSalary.value) {
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/salary/history/detail/index?id=${props.survey?.monthRecordId}`,
-  })
-}
-</script>

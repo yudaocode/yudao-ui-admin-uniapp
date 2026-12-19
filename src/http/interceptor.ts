@@ -4,10 +4,12 @@ import { useTokenStore, useUserStore } from '@/store'
 import { getEnvBaseUrl } from '@/utils'
 import { ApiEncrypt } from '@/utils/encrypt'
 import { isPositiveId } from '@/utils/id'
+
 import { stringifyQuery } from './tools/queryString'
 
 // 请求基准地址
 const baseUrl = getEnvBaseUrl()
+const backendUrlPrefix = baseUrl.replace(/\/+$/, '') // 后端接口的完整前缀，不带结尾斜杠
 const tenantEnable = import.meta.env.VITE_APP_TENANT_ENABLE
 
 const whiteList: string[] = [
@@ -15,6 +17,18 @@ const whiteList: string[] = [
   '/refresh-token',
   '/system/tenant/get-id-by-name',
 ] // 白名单列表，不需要传递 token 字段
+
+/** 是否后端接口地址：相对地址，或完整前缀之后紧跟 /、? 或结束的绝对地址；/admin-api-files 这类相似前缀不算 */
+function isBackendUrl(url: string) {
+  if (!url.startsWith('http')) {
+    return true
+  }
+  if (!url.startsWith(backendUrlPrefix)) {
+    return false
+  }
+  const rest = url.slice(backendUrlPrefix.length)
+  return rest === '' || rest.startsWith('/') || rest.startsWith('?')
+}
 
 // 拦截器配置
 const httpInterceptor = {
@@ -30,6 +44,8 @@ const httpInterceptor = {
         options.url += `?${queryStr}`
       }
     }
+    // 外部地址不带令牌和租户标识；调用方未指定时按地址判断，须在拼接代理前缀前判断
+    const isExternal = options.isExternal ?? !isBackendUrl(options.url)
     // 非 http 开头需拼接地址
     if (!options.url.startsWith('http')) {
       // #ifdef H5
@@ -52,6 +68,9 @@ const httpInterceptor = {
     // 2. （可选）添加小程序端请求头标识
     options.header = {
       ...options.header,
+    }
+    if (isExternal) {
+      return options
     }
     // 3. 添加 token 请求头标识
     const tokenStore = useTokenStore()

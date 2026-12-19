@@ -1,57 +1,98 @@
-import type { TransferReq } from '@/api/crm/permission'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 import { downloadApiFile } from '@/utils/download'
 
-/** 线索 */
-export interface Clue {
-  id?: number
-  name: string
-  followUpStatus?: boolean
-  contactLastTime?: Date | string | number
-  contactLastContent?: string
-  contactNextTime?: Date | string | number
-  ownerUserId?: number
-  ownerUserName?: string
-  ownerUserDept?: string
-  transformStatus?: boolean
-  customerId?: number
-  customerName?: string
-  mobile?: string
-  telephone?: string
-  qq?: string
-  wechat?: string
-  email?: string
-  areaId?: number
-  areaName?: string
-  detailAddress?: string
-  industryId?: number
-  level?: number
-  source?: number
-  remark?: string
-  creator?: string
-  creatorName?: string
-  createTime?: Date | string
-  updateTime?: Date | string
+/** 线索分页 Request VO */
+export interface CrmCluePageReqVO extends PageParam {
+  name?: string // 线索名称
+  transformStatus?: boolean // 转化状态
+  telephone?: string // 电话
+  mobile?: string // 手机号
+  sceneType?: number // 场景类型，参见 CrmSceneTypeEnum 枚举
+  industryId?: number // 所属行业
+  level?: number // 客户等级
+  source?: number // 客户来源
+  followUpStatus?: boolean // 跟进状态
+  createTime?: string[] // 创建时间
 }
 
-/** 查询线索分页列表 */
-export function getCluePage(params: PageParam) {
-  return http.get<PageResult<Clue>>('/crm/clue/page', params)
+/** 线索 Response VO */
+export interface CrmClueRespVO {
+  id: number // 编号，主键自增
+  name: string // 线索名称
+  followUpStatus: boolean // 跟进状态
+  contactLastTime?: Date // 最后跟进时间
+  contactLastContent?: string // 最后跟进内容
+  contactNextTime?: Date // 下次联系时间
+  ownerUserId?: number // 负责人编号
+  ownerUserName?: string // 负责人名字
+  ownerUserDeptName?: string // 负责人部门
+  transformStatus: boolean // 转化状态
+  customerId: number // 客户编号
+  customerName: string // 客户名称
+  mobile?: string // 手机号
+  telephone?: string // 电话
+  qq?: string // QQ
+  wechat?: string // 微信
+  email?: string // 邮箱
+  areaId?: number // 地区编号
+  areaName?: string // 地区名称
+  detailAddress?: string // 详细地址
+  industryId: number // 所属行业
+  level: number // 客户等级
+  source: number // 客户来源
+  remark?: string // 备注
+  creator?: string // 创建人
+  creatorName?: string // 创建人名字
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
 }
 
-/** 查询线索详情 */
+/** 线索新增/修改 Request VO */
+export interface CrmClueSaveReqVO {
+  id?: number // 编号
+  name: string // 线索名称
+  contactLastTime?: Date // 最后跟进时间
+  contactNextTime?: Date // 下次联系时间
+  ownerUserId: number // 负责人编号
+  mobile?: string // 手机号
+  telephone?: string // 电话
+  qq?: string // QQ
+  wechat?: string // 微信
+  email?: string // 邮箱
+  areaId?: number // 地区编号
+  detailAddress?: string // 详细地址
+  industryId?: number // 所属行业
+  level?: number // 客户等级，参见 CrmCustomerLevelEnum 枚举
+  source?: number // 客户来源
+  description?: string // 客户描述
+  remark?: string // 备注
+}
+
+/** 线索转移 Request VO */
+export interface CrmClueTransferReqVO {
+  id: number // 线索编号
+  newOwnerUserId: number // 新负责人的用户编号
+  oldOwnerPermissionLevel?: number // 老负责人加入团队后的权限级别，参见 CrmPermissionLevelEnum 枚举
+}
+
+/** 查询线索分页 */
+export function getCluePage(params: CrmCluePageReqVO) {
+  return http.get<PageResult<CrmClueRespVO>>('/crm/clue/page', params)
+}
+
+/** 查询线索 */
 export function getClue(id: number) {
-  return http.get<Clue>(`/crm/clue/get?id=${id}`)
+  return http.get<CrmClueRespVO>(`/crm/clue/get?id=${id}`)
 }
 
 /** 新增线索 */
-export function createClue(data: Clue) {
+export function createClue(data: CrmClueSaveReqVO) {
   return http.post<number>('/crm/clue/create', data)
 }
 
-/** 修改线索 */
-export function updateClue(data: Clue) {
+/** 更新线索 */
+export function updateClue(data: CrmClueSaveReqVO) {
   return http.put<boolean>('/crm/clue/update', data)
 }
 
@@ -61,21 +102,21 @@ export function deleteClue(id: number) {
 }
 
 /** 导出线索 Excel */
-export function exportClue(params: Record<string, any>) {
+export function exportClue(params: CrmCluePageReqVO) {
   return downloadApiFile('/crm/clue/export-excel', params, '线索.xls')
 }
 
-/** 线索转移 */
-export function transferClue(data: TransferReq) {
+/** 转移线索 */
+export function transferClue(data: CrmClueTransferReqVO) {
   return http.put<boolean>('/crm/clue/transfer', data)
 }
 
-/** 线索转化为客户 */
+/** 转化线索为客户 */
 export function transformClue(id: number) {
   return http.put<boolean>('/crm/clue/transform', undefined, { id })
 }
 
-/** 获得分配给我且待跟进的线索数量 */
+/** 查询分配给我的、待跟进的线索数量 */
 export function getFollowClueCount() {
   return http.get<number>('/crm/clue/follow-count')
 }

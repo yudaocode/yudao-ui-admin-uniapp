@@ -22,6 +22,7 @@ function handleClickBulge() {
   })
 }
 
+/** 切换 tabbar，跳转失败时恢复高亮 */
 function handleClick(index: number) {
   const item = tabbarList[index]
   if (!item || !tabbarStore.isTabbarItemVisible(index)) {
@@ -60,7 +61,7 @@ function handleClick(index: number) {
   }
 }
 // #ifndef MP-WEIXIN || MP-ALIPAY
-// 因为有了 custom:true， 微信里面不需要多余的hide操作
+/** 因为有了 custom:true， 微信里面不需要多余的hide操作 */
 onLoad(() => {
   // 解决原生 tabBar 未隐藏导致有2个 tabBar 的问题
   needHideNativeTabbar
@@ -91,10 +92,12 @@ onMounted(() => {
 // #endif
 const activeColor = 'var(--wot-color-theme, #1890ff)'
 const inactiveColor = '#666'
+/** 获取 tabbar 项的文字颜色 */
 function getColorByIndex(index: number) {
   return tabbarStore.curIdx === index ? activeColor : inactiveColor
 }
 
+/** 获取 tabbar 项的图片，未配置高亮图片时用普通图片 */
 function getImageByIndex(index: number, item: CustomTabBarItem) {
   if (!item.iconActive) {
     console.warn('image 模式下，需要配置 iconActive (高亮时的图片），否则无法切换高亮图片')

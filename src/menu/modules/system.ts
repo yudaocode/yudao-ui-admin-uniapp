@@ -1,0 +1,171 @@
+import type { MenuModule } from '../types'
+
+const menu: MenuModule = {
+  order: 10,
+  key: 'system',
+  name: '系统管理',
+  visible: true,
+  subGroups: [
+    {
+      key: 'permission',
+      name: '权限管理',
+      visible: true,
+      menus: [
+        {
+          key: 'user',
+          name: '用户管理',
+          visible: true,
+          icon: 'user',
+          iconColor: '#1890ff',
+          url: '/pages-system/user/index',
+          permission: 'system:user:query',
+        },
+        {
+          key: 'role',
+          name: '角色管理',
+          icon: 'safe',
+          iconColor: '#2f54eb',
+          url: '/pages-system/role/index',
+          permission: 'system:role:query',
+        },
+        {
+          key: 'menu',
+          name: '菜单管理',
+          icon: 'menu-fold',
+          iconColor: '#597ef7',
+          url: '/pages-system/menu/index',
+          permission: 'system:menu:query',
+        },
+        {
+          key: 'dept',
+          name: '部门管理',
+          icon: 'organization',
+          iconColor: '#13c2c2',
+          url: '/pages-system/dept/index',
+          permission: 'system:dept:query',
+        },
+        {
+          key: 'post',
+          name: '岗位管理',
+          icon: 'idcard',
+          iconColor: '#36cfc9',
+          url: '/pages-system/post/index',
+          permission: 'system:post:query',
+        },
+      ],
+    },
+    {
+      key: 'tenant',
+      name: '租户与认证',
+      menus: [
+        {
+          key: 'tenant',
+          name: '租户列表',
+          icon: 'store',
+          iconColor: '#eb2f96',
+          url: '/pages-system/tenant/index',
+          permission: 'system:tenant:query',
+        },
+        {
+          key: 'social',
+          name: '三方登录',
+          icon: 'share-alt',
+          iconColor: '#f759ab',
+          url: '/pages-system/social/index',
+          permission: 'system:social-client:query',
+        },
+        {
+          key: 'oauth2',
+          name: 'OAuth 2.0',
+          icon: 'lock',
+          iconColor: '#ff85c0',
+          url: '/pages-system/oauth2/index',
+          permissions: ['system:oauth2-client:query', 'system:oauth2-token:page'],
+        },
+      ],
+    },
+    {
+      key: 'message',
+      name: '消息中心',
+      menus: [
+        {
+          key: 'notice',
+          name: '通知公告',
+          icon: 'notification',
+          iconColor: '#fa8c16',
+          url: '/pages-system/notice/index',
+          permission: 'system:notice:query',
+        },
+        {
+          key: 'sms',
+          name: '短信渠道',
+          icon: 'message',
+          iconColor: '#faad14',
+          url: '/pages-system/sms/index',
+          permissions: ['system:sms-channel:query', 'system:sms-template:query', 'system:sms-log:query'],
+        },
+        {
+          key: 'mail',
+          name: '邮箱账号',
+          icon: 'email',
+          iconColor: '#ffc53d',
+          url: '/pages-system/mail/index',
+          permissions: ['system:mail-account:query', 'system:mail-template:query', 'system:mail-log:query'],
+        },
+        {
+          key: 'notify',
+          name: '站内信管理',
+          icon: 'message',
+          iconColor: '#ff7a45',
+          url: '/pages-system/notify/index',
+          permissions: ['system:notify-template:query', 'system:notify-message:query'],
+        },
+      ],
+    },
+    {
+      key: 'base',
+      name: '字典与地区',
+      menus: [
+        {
+          key: 'dict',
+          name: '字典管理',
+          icon: 'book',
+          iconColor: '#c41d7f',
+          url: '/pages-system/dict/index',
+          permission: 'system:dict:query',
+        },
+        {
+          key: 'area',
+          name: '地区管理',
+          icon: 'location',
+          iconColor: '#f5222d',
+          url: '/pages-system/area/index',
+        },
+      ],
+    },
+    {
+      key: 'log',
+      name: '审计日志',
+      menus: [
+        {
+          key: 'operateLog',
+          name: '操作日志',
+          icon: 'history',
+          iconColor: '#722ed1',
+          url: '/pages-system/operate-log/index',
+          permission: 'system:operate-log:query',
+        },
+        {
+          key: 'loginLog',
+          name: '登录日志',
+          icon: 'import',
+          iconColor: '#9254de',
+          url: '/pages-system/login-log/index',
+          permission: 'system:login-log:query',
+        },
+      ],
+    },
+  ],
+}
+
+export default menu

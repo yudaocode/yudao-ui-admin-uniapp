@@ -1,5 +1,5 @@
-/** IM 消息类型枚举 */
-export const ImMessageType = {
+/** IM 内容类型枚举 */
+export const ImContentType = {
   TEXT: 101,
   IMAGE: 102,
   VOICE: 103,
@@ -169,11 +169,9 @@ export const ImGroupAddSource = {
   SHARE_LINK: 4,
 } as const
 
-/** @全体成员的特殊用户编号 */
-export const IM_AT_ALL_USER_ID = -1
+export const IM_AT_ALL_USER_ID = -1 // @全体成员的特殊用户编号
 
-/** @全体成员的展示名 */
-export const IM_AT_ALL_NICKNAME = '所有人'
+export const IM_AT_ALL_NICKNAME = '所有人' // @全体成员的展示名
 
 /** IM WebSocket 外层帧类型 */
 export const ImWebSocketMessageType = {
@@ -188,31 +186,31 @@ export const ImForwardMode = {
 
 /** 判断是否群广播事件 */
 export function isGroupNotification(type: number): boolean {
-  return type >= ImMessageType.GROUP_CREATE
-    && type <= ImMessageType.GROUP_BANNED
-    && type !== ImMessageType.GROUP_MEMBER_SETTING_UPDATE
+  return type >= ImContentType.GROUP_CREATE
+    && type <= ImContentType.GROUP_BANNED
+    && type !== ImContentType.GROUP_MEMBER_SETTING_UPDATE
 }
 
 /** 判断是否好友会话提示 */
 export function isFriendChatTip(type: number): boolean {
-  return type === ImMessageType.FRIEND_ADD || type === ImMessageType.FRIEND_DELETE
+  return type === ImContentType.FRIEND_ADD || type === ImContentType.FRIEND_DELETE
 }
 
 /** 判断是否通话提示 */
 export function isRtcCallTip(type: number): boolean {
-  return type === ImMessageType.RTC_CALL_START || type === ImMessageType.RTC_CALL_END
+  return type === ImContentType.RTC_CALL_START || type === ImContentType.RTC_CALL_END
 }
 
 const IM_NORMAL_MESSAGE_TYPES: number[] = [ // 用户主动发送、需要计入未读的普通消息类型
-  ImMessageType.TEXT,
-  ImMessageType.IMAGE,
-  ImMessageType.VOICE,
-  ImMessageType.VIDEO,
-  ImMessageType.FILE,
-  ImMessageType.MERGE,
-  ImMessageType.CARD,
-  ImMessageType.FACE,
-  ImMessageType.MATERIAL,
+  ImContentType.TEXT,
+  ImContentType.IMAGE,
+  ImContentType.VOICE,
+  ImContentType.VIDEO,
+  ImContentType.FILE,
+  ImContentType.MERGE,
+  ImContentType.CARD,
+  ImContentType.FACE,
+  ImContentType.MATERIAL,
 ]
 
 /** 判断是否普通消息 */

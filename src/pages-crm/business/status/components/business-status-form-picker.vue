@@ -1,26 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { BusinessStatus } from '@/api/crm/business/status'
+import type { CrmBusinessStatusStatusRespVO } from '@/api/crm/business/status'
+
 import { ref, watch } from 'vue'
-import { getBusinessStatusSimpleList } from '@/api/crm/business/status'
+
+import { getSimpleBusinessStatusList } from '@/api/crm/business/status'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -42,11 +25,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: BusinessStatus | undefined]
+  'change': [item: CrmBusinessStatusStatusRespVO | undefined]
 }>()
 
-const options = ref<BusinessStatus[]>([]) // 商机阶段选项
-let requestId = 0
+const options = ref<CrmBusinessStatusStatusRespVO[]>([])
+let requestId = 0 // 请求序号：切换状态组后只采用最后一次请求的结果
 
 /** 加载商机阶段选项 */
 async function loadOptions(statusTypeId?: number | null) {
@@ -55,7 +38,7 @@ async function loadOptions(statusTypeId?: number | null) {
   if (!statusTypeId) {
     return
   }
-  const list = await getBusinessStatusSimpleList(statusTypeId)
+  const list = await getSimpleBusinessStatusList(statusTypeId)
   if (currentRequestId === requestId) {
     options.value = list.filter(item => item.id != null)
   }
@@ -76,10 +59,28 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步商机状态组变化 */
 watch(
   () => props.statusTypeId,
   value => loadOptions(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

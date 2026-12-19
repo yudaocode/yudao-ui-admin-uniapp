@@ -1,25 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    :before-open="ensureOptions"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Product } from '@/api/erp/product/product'
+import type { ErpProductRespVO } from '@/api/erp/product/product'
+
 import { onMounted, ref, watch } from 'vue'
+
 import { getProductSimpleList } from '@/api/erp/product/product'
 
 const props = withDefaults(defineProps<{
@@ -41,10 +24,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Product | undefined]
+  'change': [item: ErpProductRespVO | undefined]
 }>()
 
-const options = ref<Product[]>([]) // 产品选项
+const options = ref<ErpProductRespVO[]>([])
 let loadingPromise: Promise<void> | undefined // 加载中的产品请求
 
 /** 加载产品选项 */
@@ -88,7 +71,7 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步外部绑定值 */
+/** 有绑定值时加载选项，用于回显 */
 watch(
   () => props.modelValue,
   (value) => {
@@ -100,7 +83,24 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    :before-open="ensureOptions"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

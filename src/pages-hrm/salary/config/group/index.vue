@@ -1,6 +1,76 @@
+<!-- 薪资组列表页 -->
+<script lang="ts" setup>
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getSalaryGroupPage } from '@/api/hrm/salary/config/group'
+import { useAccess } from '@/hooks/useAccess'
+import { formatSalaryGroupScope } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<HrmSalaryGroupRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmSalaryGroupRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSalaryGroupPage({
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增薪资组 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-hrm/salary/config/group/form/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmSalaryGroupRespVO) {
+  uni.navigateTo({
+    url: `/pages-hrm/salary/config/group/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:salary:group:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:salary:group:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="薪资组"
       left-arrow placeholder safe-area-inset-top fixed
@@ -34,10 +104,10 @@
             <text class="mr-8rpx text-[#999]">计薪标准：</text>{{ item.salaryStandard ?? 0 }} 天/月
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">计税规则：</text>{{ item.taxRuleName || '-' }}
+            <text class="mr-8rpx text-[#999]">计税规则：</text>{{ item.taxRuleName }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">调薪规则：</text>{{ item.changeRule || '-' }}
+            <text class="mr-8rpx text-[#999]">调薪规则：</text>{{ item.changeRule }}
           </view>
           <view class="text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">适用范围：</text>{{ formatSalaryGroupScope(item) }}
@@ -52,75 +122,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { SalaryGroup } from '@/api/hrm/salary/config/group'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getSalaryGroupPage } from '@/api/hrm/salary/config/group'
-import { useAccess } from '@/hooks/useAccess'
-import { formatSalaryGroupScope } from '@/pages-hrm/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<SalaryGroup[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询薪资组列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSalaryGroupPage({
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增薪资组 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-hrm/salary/config/group/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: SalaryGroup) {
-  uni.navigateTo({
-    url: `/pages-hrm/salary/config/group/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:salary:group:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:salary:group:reload', reload)
-})
-</script>

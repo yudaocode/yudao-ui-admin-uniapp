@@ -1,3 +1,65 @@
+<script lang="ts" setup>
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
+
+import { ref } from 'vue'
+
+import { getProductBomListByItemId } from '@/api/mes/md/item/product-bom'
+import { DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  itemId?: number
+  existingIds?: number[]
+  title?: string
+}>(), {
+  itemId: undefined,
+  existingIds: () => [],
+  title: '选择 BOM 物料',
+})
+
+const emit = defineEmits<{
+  confirm: [bom: MesMdProductBomRespVO]
+}>()
+
+const visible = ref(false)
+const loading = ref(false)
+const list = ref<MesMdProductBomRespVO[]>([])
+const selectedBom = ref<MesMdProductBomRespVO>()
+
+/** 打开选择器 */
+async function open(selectedBomItemId?: number) {
+  if (!props.itemId) {
+    return
+  }
+  visible.value = true
+  selectedBom.value = undefined
+  loading.value = true
+  try {
+    const data = await getProductBomListByItemId(props.itemId)
+    list.value = (data || []).filter(item => item.bomItemId === selectedBomItemId || !props.existingIds.includes(item.bomItemId))
+    selectedBom.value = list.value.find(item => item.bomItemId === selectedBomItemId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 取消选择 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selectedBom.value) {
+    return
+  }
+  emit('confirm', selectedBom.value)
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -38,18 +100,18 @@
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-28rpx text-[#333] font-semibold">
-                  {{ bom.bomItemName || '-' }}
+                  {{ bom.bomItemName }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ bom.bomItemCode || '-' }}
+                  {{ bom.bomItemCode }}
                 </view>
               </view>
               <dict-tag v-if="bom.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="bom.itemOrProduct" />
             </view>
             <view class="text-24rpx text-[#666] space-y-6rpx">
-              <view>规格型号：{{ bom.bomItemSpecification || '-' }}</view>
-              <view>单位：{{ bom.unitMeasureName || '-' }}</view>
-              <view>默认用量：{{ bom.quantity ?? '-' }}</view>
+              <view>规格型号：{{ bom.bomItemSpecification }}</view>
+              <view>单位：{{ bom.unitMeasureName }}</view>
+              <view>默认用量：{{ bom.quantity }}</view>
             </view>
           </view>
         </view>
@@ -57,64 +119,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MdProductBom } from '@/api/mes/md/item/productBom'
-import { ref } from 'vue'
-import { getProductBomListByItemId } from '@/api/mes/md/item/productBom'
-import { DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  itemId?: number
-  existingIds?: number[]
-  title?: string
-}>(), {
-  itemId: undefined,
-  existingIds: () => [],
-  title: '选择 BOM 物料',
-})
-
-const emit = defineEmits<{
-  confirm: [bom: MdProductBom]
-}>()
-
-const visible = ref(false) // 弹窗显示状态
-const loading = ref(false) // 列表加载状态
-const list = ref<MdProductBom[]>([]) // 可选 BOM 物料
-const selectedBom = ref<MdProductBom>() // 当前选择 BOM
-
-/** 打开选择器 */
-async function open(selectedBomItemId?: number) {
-  if (!props.itemId) {
-    return
-  }
-  visible.value = true
-  selectedBom.value = undefined
-  loading.value = true
-  try {
-    const data = await getProductBomListByItemId(props.itemId)
-    list.value = (data || []).filter((item) => {
-      return item.bomItemId === selectedBomItemId || !props.existingIds.includes(item.bomItemId)
-    })
-    selectedBom.value = list.value.find(item => item.bomItemId === selectedBomItemId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 取消选择 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selectedBom.value) {
-    return
-  }
-  emit('confirm', selectedBom.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

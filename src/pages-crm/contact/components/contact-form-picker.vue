@@ -1,25 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="pickerOptions"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Contact } from '@/api/crm/contact'
+import type { CrmContactRespVO } from '@/api/crm/contact'
+
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleContactList } from '@/api/crm/contact'
 
 const props = withDefaults(defineProps<{
@@ -31,7 +14,7 @@ const props = withDefaults(defineProps<{
   prop?: string
   disabled?: boolean
   clearable?: boolean
-  optionFilter?: (item: Contact) => boolean
+  optionFilter?: (item: CrmContactRespVO) => boolean
 }>(), {
   label: '联系人',
   labelWidth: '200rpx',
@@ -43,18 +26,16 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Contact | undefined]
+  'change': [item: CrmContactRespVO | undefined]
 }>()
 
-const options = ref<Contact[]>([]) // 联系人选项
-const pickerOptions = computed(() => { // 当前客户下的可选联系人
-  return options.value.filter((item) => {
-    if (props.customerId && item.customerId !== props.customerId) {
-      return false
-    }
-    return !props.optionFilter || props.optionFilter(item)
-  })
-})
+const options = ref<CrmContactRespVO[]>([])
+const pickerOptions = computed(() => options.value.filter((item) => {
+  if (props.customerId && item.customerId !== props.customerId) {
+    return false
+  }
+  return !props.optionFilter || props.optionFilter(item)
+})) // 当前客户下的可选联系人
 
 /** 加载联系人选项 */
 async function loadOptions() {
@@ -77,7 +58,24 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="pickerOptions"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

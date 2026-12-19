@@ -1,21 +1,9 @@
-<template>
-  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <!-- 标题 -->
-    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
-      <text class="text-30rpx text-[#333] font-semibold">{{ title }}</text>
-      <text v-if="totalText" class="text-24rpx text-[#999]">合计 {{ totalText }}</text>
-    </view>
-
-    <!-- 折线图 -->
-    <YdChart :option="chartOption" :empty="value.length === 0" height="420rpx" />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import YdChart from '@/pages-statistics/components/yd-chart/yd-chart.vue'
-import { formatStatisticsAmount, formatStatisticsTimeLabel } from '@/pages-statistics/utils/statistics'
-import { toNumber } from '@/utils/format'
+import { formatStatisticsAmount, formatStatisticsTimeLabel } from '@/pages-statistics/utils'
+import { toNumber } from '@/utils/number'
 
 export interface TimeSummaryItem {
   time: string // 时间
@@ -33,16 +21,14 @@ const props = withDefaults(defineProps<{
   prefix: '￥',
 })
 
-/** 合计金额文案 */
 const totalText = computed(() => {
   if (props.value.length === 0) {
     return ''
   }
   const total = props.value.reduce((sum, item) => sum + toNumber(item.price), 0)
   return formatStatisticsAmount(total, props.prefix)
-})
+}) // 合计金额文案
 
-/** 折线图配置 */
 const chartOption = computed(() => ({
   color: [props.color],
   dataset: {
@@ -87,5 +73,18 @@ const chartOption = computed(() => ({
     axisLabel: { color: '#999', fontSize: 10 },
     splitLine: { lineStyle: { color: '#f0f0f0' } },
   },
-}))
+})) // 折线图配置
 </script>
+
+<template>
+  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <!-- 标题 -->
+    <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
+      <text class="text-30rpx text-[#333] font-semibold">{{ title }}</text>
+      <text v-if="totalText" class="text-24rpx text-[#999]">合计 {{ totalText }}</text>
+    </view>
+
+    <!-- 折线图 -->
+    <YdChart :option="chartOption" :empty="value.length === 0" height="420rpx" />
+  </view>
+</template>

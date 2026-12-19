@@ -1,36 +1,17 @@
-<template>
-  <view v-show="showBox" :class="mode === 'pop' ? 'mask' : ''">
-    <view :class="mode === 'pop' ? 'verifybox' : ''" :style="{ 'max-width': `${parseInt(imgSize.width) + 20}px` }">
-      <view v-if="mode === 'pop'" class="verifybox-top">
-        请完成安全验证
-        <view class="verifybox-close" @click="closeBox">
-          <view class="iconfont icon-close" />
-        </view>
-      </view>
-      <view :style="{ padding: mode === 'pop' ? '10px' : '0' }" class="verifybox-bottom">
-        <VerifyPoints
-          v-if="componentType === 'VerifyPoints'" ref="instance" :arith="arith" :bar-size="barSize"
-          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
-          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
-        />
-        <VerifySlide
-          v-if="componentType === 'VerifySlide'" ref="instance" :arith="arith" :bar-size="barSize"
-          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
-          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
-        />
-      </view>
-    </view>
-  </view>
-</template>
-
-<script setup name="Verify">
+<script setup lang="ts" name="Verify">
 /**
  * Verify 验证码组件，支持滑动和文字点击
  * @description 分发验证码使用
  */
 import { computed, ref, watchEffect } from 'vue'
+
 import VerifyPoints from './verify/verify-points.vue'
 import VerifySlide from './verify/verify-slide.vue'
+
+/** 验证码子组件实例；子组件未暴露 refresh，部分平台运行时才能取到 */
+interface VerifyInstance {
+  refresh?: () => Promise<void>
+}
 
 defineOptions({
   options: {
@@ -83,9 +64,9 @@ const captchaType = computed(() => props.captchaType)
 const mode = computed(() => props.mode)
 
 const clickShow = ref(false)
-const verifyType = ref(undefined)
-const componentType = ref(undefined)
-const instance = ref({})
+const verifyType = ref<string>()
+const componentType = ref<string>()
+const instance = ref<VerifyInstance | null>({}) // 子组件卸载时为 null
 
 const showBox = computed(() => {
   if (mode.value === 'pop') {
@@ -99,19 +80,22 @@ const showBox = computed(() => {
  * @description 刷新
  */
 function refresh() {
-  if (instance.value.refresh) {
-    instance.value.refresh()
-  }
+  instance.value?.refresh?.()
 }
+
+/** 关闭弹窗并刷新验证码 */
 function closeBox() {
   clickShow.value = false
   refresh()
 }
+
+/** 弹出模式下显示验证弹窗 */
 function show() {
   if (mode.value === 'pop') {
     clickShow.value = true
   }
 }
+
 watchEffect(() => {
   switch (captchaType.value) {
     case 'pictureWord':
@@ -129,12 +113,39 @@ watchEffect(() => {
   }
 })
 
-function success(captchaValue) {
+/** 验证成功：关闭弹窗并通知父组件 */
+function success(captchaValue: { captchaVerification: string }) {
   closeBox()
   emit('success', captchaValue)
 }
+
 defineExpose({ show })
 </script>
+
+<template>
+  <view v-show="showBox" :class="mode === 'pop' ? 'mask' : ''">
+    <view :class="mode === 'pop' ? 'verifybox' : ''" :style="{ 'max-width': `${parseInt(imgSize.width) + 20}px` }">
+      <view v-if="mode === 'pop'" class="verifybox-top">
+        请完成安全验证
+        <view class="verifybox-close" @click="closeBox">
+          <view class="iconfont icon-close" />
+        </view>
+      </view>
+      <view :style="{ padding: mode === 'pop' ? '10px' : '0' }" class="verifybox-bottom">
+        <VerifyPoints
+          v-if="componentType === 'VerifyPoints'" ref="instance" :arith="arith" :bar-size="barSize"
+          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
+          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
+        />
+        <VerifySlide
+          v-if="componentType === 'VerifySlide'" ref="instance" :arith="arith" :bar-size="barSize"
+          :block-size="blockSize" :captcha-type="captchaType" :explain="explain" :figure="figure" :img-size="imgSize"
+          :mode="mode" :type="verifyType" :p-space="pSpace" @success="success"
+        />
+      </view>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 ::v-deep .verifybox {

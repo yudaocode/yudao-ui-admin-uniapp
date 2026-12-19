@@ -1,95 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="计薪设置"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <view v-if="loading" class="py-80rpx text-center text-28rpx text-[#999]">
-        加载中...
-      </view>
-      <template v-else>
-        <view
-          v-if="initialized"
-          class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]"
-        >
-          计薪初始化已完成，仅可调整对应社保自然月。
-        </view>
-
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border class="mt-24rpx">
-            <wd-form-item title="计薪周期开始日" title-width="220rpx" prop="cycleStartDay">
-              <wd-input-number
-                v-model="formData.cycleStartDay"
-                allow-null
-                :disabled="initialized"
-                :min="1"
-                :max="31"
-                :precision="0"
-              />
-            </wd-form-item>
-            <wd-cell title="工资周期结束日" :value="String(cycleEndDay)" />
-            <wd-form-item
-              v-if="!initialized"
-              title="薪资启用月份"
-              title-width="220rpx"
-              prop="startYearMonth"
-              is-link
-              :value="startYearMonthText"
-              placeholder="请选择月份"
-              @click="monthVisible = true"
-            />
-            <wd-form-item
-              title="对应社保自然月"
-              title-width="220rpx"
-              prop="socialSecurityMonthType"
-              vertical
-            >
-              <wd-radio-group v-model="formData.socialSecurityMonthType" type="button">
-                <wd-radio
-                  v-for="item in socialSecurityMonthTypeColumns"
-                  :key="item.value"
-                  :value="item.value"
-                >
-                  {{ item.label }}
-                </wd-radio>
-              </wd-radio-group>
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-      </template>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="!loading && hasAccessByCodes(['hrm:salary:config:update'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" variant="plain" :disabled="formLoading" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-
-    <wd-datetime-picker
-      v-model="formData.startYearMonth"
-      v-model:visible="monthVisible"
-      title="请选择月份"
-      type="year-month"
-    />
-  </view>
-</template>
-
+<!-- 计薪设置页 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { computed, onMounted, ref } from 'vue'
+
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import {
   createSalaryConfig,
   getSalaryConfig,
@@ -99,7 +16,7 @@ import { useAccess } from '@/hooks/useAccess'
 import {
   HrmSalarySocialSecurityMonthType,
   HrmSalarySocialSecurityMonthTypeOptions,
-} from '@/pages-hrm/utils/constants'
+} from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
@@ -124,20 +41,13 @@ const formLoading = ref(false) // 表单提交状态
 const initialized = ref(false) // 是否已完成计薪初始化
 const monthVisible = ref(false) // 月份选择器显隐
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<SalaryConfigFormData>(createDefaultFormData()) // 表单数据
-const socialSecurityMonthTypeColumns = HrmSalarySocialSecurityMonthTypeOptions.map(item => ({ // 对应社保自然月选项
+const formData = ref<SalaryConfigFormData>(createDefaultFormData())
+const socialSecurityMonthTypeColumns = HrmSalarySocialSecurityMonthTypeOptions.map(item => ({
   label: item.label,
   value: item.value,
-}))
+})) // 对应社保自然月选项
 
 const cycleEndDay = computed(() => formData.value.cycleStartDay === 1 ? 31 : formData.value.cycleStartDay - 1) // 工资周期结束日
-
-const startYearMonthText = computed(() => { // 薪资启用月份展示文案
-  if (!formData.value.startYearMonth) {
-    return ''
-  }
-  return formatDate(formData.value.startYearMonth, 'YYYY-MM') || ''
-})
 
 const formSchema = createFormSchema({
   cycleStartDay: [{ required: () => !initialized.value, message: '计薪周期开始日不能为空' }],
@@ -223,7 +133,92 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadConfig()
-})
+onMounted(loadConfig)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="计薪设置"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <view v-if="loading" class="py-80rpx text-center text-28rpx text-[#999]">
+        加载中...
+      </view>
+      <template v-else>
+        <view
+          v-if="initialized"
+          class="mx-24rpx mt-24rpx rounded-12rpx bg-[#e6f4ff] px-24rpx py-20rpx text-24rpx text-[#1677ff]"
+        >
+          计薪初始化已完成，仅可调整对应社保自然月。
+        </view>
+
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border class="mt-24rpx">
+            <wd-form-item title="计薪周期开始日" title-width="220rpx" prop="cycleStartDay">
+              <wd-input-number
+                v-model="formData.cycleStartDay"
+                allow-null
+                :disabled="initialized"
+                :min="1"
+                :max="31"
+                :precision="0"
+              />
+            </wd-form-item>
+            <wd-cell title="工资周期结束日" :value="String(cycleEndDay)" />
+            <wd-form-item
+              v-if="!initialized"
+              title="薪资启用月份"
+              title-width="220rpx"
+              prop="startYearMonth"
+              is-link
+              :value="formatDate(formData.startYearMonth, 'YYYY-MM')"
+              placeholder="请选择月份"
+              @click="monthVisible = true"
+            />
+            <wd-form-item
+              title="对应社保自然月"
+              title-width="220rpx"
+              prop="socialSecurityMonthType"
+              vertical
+            >
+              <wd-radio-group v-model="formData.socialSecurityMonthType" type="button">
+                <wd-radio
+                  v-for="item in socialSecurityMonthTypeColumns"
+                  :key="item.value"
+                  :value="item.value"
+                >
+                  {{ item.label }}
+                </wd-radio>
+              </wd-radio-group>
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+      </template>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="!loading && hasAccessByCodes(['hrm:salary:config:update'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" variant="plain" :disabled="formLoading" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+
+    <wd-datetime-picker
+      v-model="formData.startYearMonth"
+      v-model:visible="monthVisible"
+      title="请选择月份"
+      type="year-month"
+    />
+  </view>
+</template>

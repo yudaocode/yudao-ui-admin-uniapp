@@ -1,0 +1,127 @@
+import type { MenuModule } from '../types'
+
+const menu: MenuModule = {
+  order: 50,
+  key: 'bpm',
+  name: '工作流程',
+  subGroups: [
+    {
+      key: 'task',
+      name: '审批中心',
+      menus: [
+        {
+          key: 'bpmMy',
+          name: '我的流程',
+          icon: 'user',
+          iconColor: '#1890ff',
+          url: '/pages/bpm/index?tab=my',
+          permission: 'bpm:process-instance:query',
+        },
+        {
+          key: 'bpmTodo',
+          name: '待办任务',
+          icon: 'clock-circle',
+          iconColor: '#fa8c16',
+          url: '/pages/bpm/index?tab=todo',
+          permission: 'bpm:task:query',
+        },
+        {
+          key: 'bpmDone',
+          name: '已办任务',
+          icon: 'check-circle',
+          iconColor: '#52c41a',
+          url: '/pages/bpm/index?tab=done',
+          permission: 'bpm:task:query',
+        },
+        {
+          key: 'bpmCopy',
+          name: '抄送我的',
+          icon: 'email',
+          iconColor: '#13c2c2',
+          url: '/pages/bpm/index?tab=copy',
+          permission: 'bpm:process-instance-cc:query',
+        },
+        {
+          key: 'bpmOaLeave',
+          name: '请假查询',
+          icon: 'calendar-line',
+          iconColor: '#52c41a',
+          url: '/pages-bpm/oa/leave/index',
+          permission: 'bpm:oa-leave:query',
+        },
+      ],
+    },
+    {
+      key: 'manager',
+      name: '流程管理',
+      menus: [
+        {
+          key: 'bpmModel',
+          name: '流程模型',
+          icon: 'apps',
+          iconColor: '#722ed1',
+          onlyPc: true,
+          permission: 'bpm:process-definition:query',
+        },
+        {
+          key: 'bpmForm',
+          name: '流程表单',
+          icon: 'edit',
+          iconColor: '#9254de',
+          onlyPc: true,
+          permission: 'bpm:form:query',
+        },
+        {
+          key: 'bpmCategory',
+          name: '流程分类',
+          icon: 'folder',
+          iconColor: '#faad14',
+          url: '/pages-bpm/category/index',
+          permission: 'bpm:category:query',
+        },
+        {
+          key: 'bpmUserGroup',
+          name: '用户分组',
+          icon: 'user-group',
+          iconColor: '#ffc53d',
+          url: '/pages-bpm/user-group/index',
+          permission: 'bpm:user-group:query',
+        },
+        {
+          key: 'bpmProcessListener',
+          name: '流程监听器',
+          icon: 'sound',
+          iconColor: '#eb2f96',
+          url: '/pages-bpm/process-listener/index',
+          permission: 'bpm:process-listener:query',
+        },
+        {
+          key: 'bpmProcessExpression',
+          name: '流程表达式',
+          icon: 'code',
+          iconColor: '#f759ab',
+          url: '/pages-bpm/process-expression/index',
+          permission: 'bpm:process-expression:query',
+        },
+        {
+          key: 'bpmProcessInstanceManager',
+          name: '流程实例',
+          icon: 'list',
+          iconColor: '#36cfc9',
+          url: '/pages-bpm/process-instance/manager/index',
+          permission: 'bpm:process-instance:manager-query',
+        },
+        {
+          key: 'bpmTaskManager',
+          name: '流程任务',
+          icon: 'unordered-list',
+          iconColor: '#5cdbd3',
+          url: '/pages-bpm/task/manager/index',
+          permission: 'bpm:task:manager-query',
+        },
+      ],
+    },
+  ],
+}
+
+export default menu

@@ -1,26 +1,32 @@
-import type { Material } from '@/api/mp/material'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { MpMaterialUploadPermanentReqVO, MpMaterialUploadRespVO } from '@/api/mp/material'
+
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { uploadPermanentMaterial, uploadTemporaryMaterial } from '@/api/mp/material'
 
 export type MaterialUploadType = 'image' | 'voice' | 'video' | 'thumb'
 
+/** 素材上传限制 */
 interface UploadLimit {
-  label: string
-  maxSize: number
-  types: string[]
-  extensions: string[]
+  label: string // 素材类型名称
+  maxSize: number // 文件大小上限，单位字节
+  types: string[] // 允许的 MIME 类型
+  extensions: string[] // 允许的扩展名
 }
 
+/** 归一化后的已选文件 */
 interface NormalizedFile {
-  path: string
-  name: string
-  size: number
-  type: string
+  path: string // 本地临时路径
+  name: string // 文件名
+  size: number // 文件大小，单位字节
+  type: string // MIME 类型
 }
 
+/** 素材上传参数 */
 interface UploadOptions {
-  accountId: number
+  accountId: number // 公众号账号编号
   permanent?: boolean // 默认 true（永久素材）；自动回复/客服/菜单回复用临时素材传 false
   title?: string // 永久视频素材必填
   introduction?: string // 永久视频素材必填
@@ -31,9 +37,8 @@ const IMAGE_LIMIT: UploadLimit = {
   maxSize: 2 * 1024 * 1024,
   types: ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/jpg'],
   extensions: ['jpg', 'jpeg', 'png', 'gif', 'bmp'],
-}
+} // 图片素材上传限制，缩略图共用
 
-/** 各素材类型上传限制 */
 export const UPLOAD_LIMITS: Record<MaterialUploadType, UploadLimit> = {
   image: IMAGE_LIMIT,
   thumb: IMAGE_LIMIT,
@@ -49,7 +54,7 @@ export const UPLOAD_LIMITS: Record<MaterialUploadType, UploadLimit> = {
     types: ['video/mp4'],
     extensions: ['mp4'],
   },
-}
+} // 各素材类型上传限制
 
 /** 公众号素材选择 + 上传 */
 export function useMaterialUpload() {
@@ -57,7 +62,7 @@ export function useMaterialUpload() {
   const uploading = ref(false)
 
   /** 选择并上传素材，返回上传成功的素材（取消 / 失败返回 undefined） */
-  async function chooseAndUpload(type: MaterialUploadType, options: UploadOptions): Promise<Material | undefined> {
+  async function chooseAndUpload(type: MaterialUploadType, options: UploadOptions): Promise<MpMaterialUploadRespVO | undefined> {
     if (!options.accountId) {
       toast.show('请先选择公众号')
       return undefined
@@ -71,7 +76,7 @@ export function useMaterialUpload() {
       // thumb 仅用于临时素材（音乐缩略图），永久上传按 image 处理
       if (options.permanent !== false) {
         // 仅视频素材带 title/introduction；非视频不带这两个 key，避免 H5 下 formData 把 undefined 写成字符串 "undefined"
-        const data: { accountId: number, type: string, title?: string, introduction?: string } = {
+        const data: MpMaterialUploadPermanentReqVO = {
           accountId: options.accountId,
           type: type === 'thumb' ? 'image' : type,
         }

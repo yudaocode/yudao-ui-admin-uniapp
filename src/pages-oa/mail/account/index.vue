@@ -1,6 +1,61 @@
+<!-- 邮箱账号列表页 -->
+<script lang="ts" setup>
+import type { OaMailAccountRespVO } from '@/api/oa/mail'
+import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
+import { getMailAccountList, getSimpleMailProviderList } from '@/api/oa/mail'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<OaMailAccountRespVO[]>([]) // 账号列表
+const providerNameMap = ref(new Map<number, string>()) // 服务配置名称映射
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询账号列表 */
+async function getList() {
+  const [accounts, providers] = await Promise.all([
+    getMailAccountList(),
+    getSimpleMailProviderList(),
+  ])
+  list.value = accounts
+  providerNameMap.value = new Map(providers.map(item => [item.id!, item.name]))
+}
+
+/** 绑定账号 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-oa/mail/account/form/index',
+  })
+}
+
+/** 查看邮箱账号详情 */
+function handleDetail(item: OaMailAccountRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/mail/account/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onShow(getList)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的邮箱账号"
       left-arrow placeholder safe-area-inset-top fixed
@@ -39,62 +94,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MailAccount } from '@/api/oa/mail'
-import { onShow } from '@dcloudio/uni-app'
-import { ref } from 'vue'
-import { getMailAccountList, getSimpleMailProviderList } from '@/api/oa/mail'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MailAccount[]>([]) // 账号列表
-const providerNameMap = ref(new Map<number, string>()) // 服务配置名称映射
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询账号列表 */
-async function getList() {
-  const [accounts, providers] = await Promise.all([
-    getMailAccountList(),
-    getSimpleMailProviderList(),
-  ])
-  list.value = accounts
-  providerNameMap.value = new Map(providers.map(item => [item.id!, item.name]))
-}
-
-/** 绑定账号 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-oa/mail/account/form/index',
-  })
-}
-
-/** 查看邮箱账号详情 */
-function handleDetail(item: MailAccount) {
-  uni.navigateTo({
-    url: `/pages-oa/mail/account/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化与返回刷新 */
-onShow(() => {
-  getList()
-})
-</script>

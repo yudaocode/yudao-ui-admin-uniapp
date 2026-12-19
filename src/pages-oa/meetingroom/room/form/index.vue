@@ -1,8 +1,113 @@
+<!-- 会议室新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaMeetingRoomRespVO, OaMeetingRoomSaveReqVO } from '@/api/oa/meetingroom/room'
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_MEETING_ROOM_BOOKING_SCOPE, OA_MEETING_ROOM_STATUS } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '修改' : '新增'}会议室`)
+const formLoading = ref(false)
+const formData = ref<Partial<OaMeetingRoomSaveReqVO> & Pick<OaMeetingRoomRespVO, 'managerPhone'>>(createDefaultFormData())
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '名称不能为空' }, { max: 100 }],
+  type: [{ required: true, message: '类型不能为空' }],
+  location: [{ required: true, message: '位置不能为空' }],
+  managerUserId: [{ required: true, message: '负责人不能为空' }],
+  status: [{ required: true, message: '状态不能为空' }],
+  bookingScope: [{ required: true, message: '预定范围不能为空' }],
+  bookingUserIds: [{ required: () => formData.value.bookingScope === OA_MEETING_ROOM_BOOKING_SCOPE.SPECIFIED, message: '请选择可预定成员' }],
+  sort: [{ required: true, message: '排序不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/meetingroom/room/index')
+}
+
+/** 创建会议室默认表单数据 */
+function createDefaultFormData(): Partial<OaMeetingRoomSaveReqVO> {
+  return {
+    status: OA_MEETING_ROOM_STATUS.NORMAL,
+    allowBooking: true,
+    needApproval: false,
+    bookingScope: OA_MEETING_ROOM_BOOKING_SCOPE.ALL,
+    bookingUserIds: [],
+    equipments: [],
+    sort: 0,
+    fileUrls: [],
+  }
+}
+
+/** 选择负责人：精简用户信息不含手机号，清空联系方式由用户填写 */
+function handleManagerChange() {
+  formData.value.managerPhone = undefined
+}
+
+/** 加载会议室详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getMeetingRoom(id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  const data = formData.value as OaMeetingRoomSaveReqVO
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateMeetingRoom(data)
+    } else {
+      await createMeetingRoom(data)
+    }
+    toast.success('保存成功')
+    uni.$emit('oa:meeting-room:reload')
+    navigateBackPlus('/pages-oa/meetingroom/room/index')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -107,7 +212,7 @@
             <wd-input-number v-model="formData.sort" :min="0" :precision="0" />
           </wd-cell>
           <wd-form-item title="附件" title-width="220rpx">
-            <yd-upload-file v-model="formData.fileUrls" :limit="10" directory="oa/meeting-room" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="10" directory="oa/meeting-room" />
           </wd-form-item>
           <wd-textarea
             v-model="formData.remark"
@@ -134,103 +239,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MeetingRoom } from '@/api/oa/meetingroom/room'
-import type { User } from '@/api/system/user'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createMeetingRoom, getMeetingRoom, updateMeetingRoom } from '@/api/oa/meetingroom/room'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import { OA_MEETING_ROOM_BOOKING_SCOPE, OA_MEETING_ROOM_STATUS } from '../../../utils/constants'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '修改会议室' : '新增会议室')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<MeetingRoom>>(createDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '名称不能为空' }, { max: 100 }],
-  type: [{ required: true, message: '类型不能为空' }],
-  location: [{ required: true, message: '位置不能为空' }],
-  managerUserId: [{ required: true, message: '负责人不能为空' }],
-  status: [{ required: true, message: '状态不能为空' }],
-  bookingScope: [{ required: true, message: '预定范围不能为空' }],
-  bookingUserIds: [{ required: () => formData.value.bookingScope === OA_MEETING_ROOM_BOOKING_SCOPE.SPECIFIED, message: '请选择可预定成员' }],
-  sort: [{ required: true, message: '排序不能为空' }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/meetingroom/room/index')
-}
-
-/** 创建会议室默认表单数据 */
-function createDefaultFormData(): Partial<MeetingRoom> {
-  return {
-    status: OA_MEETING_ROOM_STATUS.NORMAL,
-    allowBooking: true,
-    needApproval: false,
-    bookingScope: OA_MEETING_ROOM_BOOKING_SCOPE.ALL,
-    bookingUserIds: [],
-    equipments: [],
-    sort: 0,
-    fileUrls: [],
-  }
-}
-
-/** 选择负责人，回显联系方式 */
-function handleManagerChange(users: User[]) {
-  formData.value.managerPhone = users[0]?.mobile
-}
-
-/** 加载会议室详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getMeetingRoom(props.id as unknown as number)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateMeetingRoom(formData.value)
-    } else {
-      await createMeetingRoom(formData.value)
-    }
-    toast.success('保存成功')
-    uni.$emit('oa:meeting-room:reload')
-    navigateBackPlus('/pages-oa/meetingroom/room/index')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

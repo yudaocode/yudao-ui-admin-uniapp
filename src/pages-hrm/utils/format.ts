@@ -1,16 +1,15 @@
-import type { SalaryGroup } from '@/api/hrm/salary/config/group'
-import type { SalaryOption } from '@/api/hrm/salary/config/option'
-import type { AttendanceShift, AttendanceSpecialDate } from '@/api/hrm/attendance/group'
-import type { InsuranceSchemeProject } from '@/api/hrm/insurance/scheme'
+import type { HrmSalaryGroupRespVO } from '@/api/hrm/salary/config/group'
+import type { AttendanceShift, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
+import type { HrmInsuranceSchemeProjectSaveReqVO } from '@/api/hrm/insurance/scheme'
 import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
-import type { PerformancePlan, PerformanceReviewStage } from '@/api/hrm/performance/plan'
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmPerformancePlanRespVO, PerformanceReviewStage } from '@/api/hrm/performance/plan'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import dayjs from 'dayjs'
+
 import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateTime } from '@/utils/date'
 import {
   AGE_UNLIMITED_VALUE,
+  DICT_TYPE,
   HRM_WEEK_OPTIONS,
   HrmAttendanceHolidayType,
   HrmAttendanceLateEarlyDeductMethod,
@@ -30,14 +29,16 @@ import {
   HrmPerformanceQuotaType,
   HrmPerformanceRaterType,
   HrmSalaryOptionType,
-  HrmSalaryOptionTypeOptions,
   HrmSalaryTaxCycleTypeOptions,
   SALARY_NEGOTIABLE_VALUE,
-} from '@/pages-hrm/utils/constants'
+} from '@/utils/constants'
+import { formatDate, formatDateTime } from '@/utils/date'
+
+import { HrmSalaryOptionTypeOptions } from './constants'
 
 /** 格式化薪资组适用范围 */
-export function formatSalaryGroupScope(salaryGroup: Pick<SalaryGroup, 'deptNames' | 'employeeNames'>): string {
-  return [...(salaryGroup.deptNames || []), ...(salaryGroup.employeeNames || [])].join('、') || '-'
+export function formatSalaryGroupScope(salaryGroup: Pick<HrmSalaryGroupRespVO, 'deptNames' | 'employeeNames'>): string {
+  return [...(salaryGroup.deptNames || []), ...(salaryGroup.employeeNames || [])].join('、')
 }
 
 /** 格式化考勤组适用范围 */
@@ -51,7 +52,7 @@ export function formatAttendanceGroupScope(
   if (group.employeeNames?.length) {
     parts.push(`员工：${group.employeeNames.join('、')}`)
   }
-  return parts.join('；') || '-'
+  return parts.join('；')
 }
 
 /** 格式化考勤星期 */
@@ -60,13 +61,13 @@ export function formatHrmAttendanceWeeks(weeks?: number[]): string {
     weeks
       ?.map(week => HRM_WEEK_OPTIONS.find(item => item.value === week)?.label)
       .filter(Boolean)
-      .join('、') || '-'
+      .join('、') || ''
   )
 }
 
 /** 格式化考勤特殊日期上下班文案 */
 export function formatHrmAttendanceSpecialDate(
-  specialDate: AttendanceSpecialDate,
+  specialDate: NonNullable<HrmAttendanceGroupRespVO['specialDates']>[number],
   shifts?: AttendanceShift[],
 ): string {
   if (specialDate.type === HrmAttendanceHolidayType.REST) {
@@ -115,33 +116,23 @@ function getTimeRangeMinutes(startTime?: string, endTime?: string): number {
 
 /** 格式化薪资计税周期 */
 export function formatHrmSalaryTaxCycleType(cycleType?: number | null): string {
-  return HrmSalaryTaxCycleTypeOptions.find(item => item.value === cycleType)?.label || '-'
+  return HrmSalaryTaxCycleTypeOptions.find(item => item.value === cycleType)?.label || ''
 }
 
 /** 格式化薪资项加减类型 */
 export function formatHrmSalaryOptionType(type?: number | null): string {
   if (type === undefined || type === null || type === HrmSalaryOptionType.CALCULATED) {
-    return '-'
+    return ''
   }
-  return HrmSalaryOptionTypeOptions.find(item => item.value === type)?.label || '-'
-}
-
-/** 格式化 HRM 金额 */
-export function formatHrmMoney(value?: number | null): string {
-  return Number(value || 0).toFixed(2)
-}
-
-/** 格式化 HRM 比例 */
-export function formatHrmRate(value?: number | null): string {
-  return value === undefined || value === null ? '-' : `${Number(value).toFixed(2)}%`
+  return HrmSalaryOptionTypeOptions.find(item => item.value === type)?.label || ''
 }
 
 /** 格式化 HRM 参保项目名称 */
-export function formatHrmInsuranceProjectName(project: InsuranceSchemeProject): string {
+export function formatHrmInsuranceProjectName(project: HrmInsuranceSchemeProjectSaveReqVO): string {
   if (isHrmInsuranceCustomProject(project.type)) {
-    return project.name || '-'
+    return project.name || ''
   }
-  return getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, project.type) || '-'
+  return getDictLabel(DICT_TYPE.HRM_INSURANCE_PROJECT_TYPE, project.type)
 }
 
 /** 是否为自定义参保项目 */
@@ -162,26 +153,12 @@ export function isHrmInsuranceProvidentFundProject(type?: number) {
   return type !== undefined && type >= HrmInsuranceProjectType.PROVIDENT_FUND
 }
 
-/** 按比例计算参保项目金额 */
-export function calculateHrmInsuranceProjectAmount(
-  project: Pick<InsuranceSchemeProject, 'baseAmount' | 'corporateRate' | 'personalRate'>,
-  side: 'corporate' | 'personal',
-) {
-  const rate = side === 'corporate' ? project.corporateRate : project.personalRate
-  return Number(project.baseAmount || 0) * Number(rate || 0) * 0.01
-}
-
 /** 格式化 HRM 日期 */
 export function formatHrmDate(value?: dayjs.ConfigType): string {
   if (!value) {
-    return '-'
+    return ''
   }
-  return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM-DD') || '-' : '-'
-}
-
-/** 格式化 HRM 绩效得分 */
-export function formatHrmScore(value?: number | null): string {
-  return value === undefined || value === null ? '-' : Number(value).toFixed(2)
+  return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM-DD') : ''
 }
 
 /** 格式化 HRM 日期范围 */
@@ -190,36 +167,15 @@ export function formatHrmDateRange(
   endDate?: dayjs.ConfigType,
 ): string {
   if (!startDate && !endDate) {
-    return '-'
+    return ''
   }
   return `${formatHrmDate(startDate)} 至 ${formatHrmDate(endDate)}`
-}
-
-/** 获得工资表表头中的明细项，跳过空分类 */
-export function getSalaryLeafOptions(options?: SalaryOption[]): SalaryOption[] {
-  return (options || []).flatMap(category => category.children || [])
-}
-
-/** 格式化带千分位的 HRM 金额 */
-export function formatHrmMoneyWithThousands(value?: number | null): string {
-  return Number(value || 0).toLocaleString('zh-CN', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-}
-
-/** 格式化 HRM 天数 */
-export function formatHrmDays(value?: number | null): string {
-  return Number(value || 0)
-    .toFixed(2)
-    .replace(/\.00$/, '')
-    .replace(/(\.\d)0$/, '$1')
 }
 
 /** 格式化 HRM 年月 */
 export function formatHrmYearMonth(year?: number | null, month?: number | null): string {
   if (!year || !month) {
-    return '-'
+    return ''
   }
   return `${year}-${String(month).padStart(2, '0')}`
 }
@@ -227,15 +183,15 @@ export function formatHrmYearMonth(year?: number | null, month?: number | null):
 /** 格式化 HRM 月份时间戳 */
 export function formatHrmMonth(value?: dayjs.ConfigType): string {
   if (!value) {
-    return '-'
+    return ''
   }
-  return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM') || '-' : '-'
+  return dayjs(value).isValid() ? formatDate(value, 'YYYY-MM') : ''
 }
 
 /** 格式化 HRM 是否值 */
 export function formatHrmYesNo(value?: boolean | null): string {
   if (value === undefined || value === null) {
-    return '-'
+    return ''
   }
   return value ? '是' : '否'
 }
@@ -249,21 +205,8 @@ export function getAttendanceYearMonth(month?: dayjs.ConfigType): { year: number
   }
 }
 
-/** 格式化 HRM 分析项的字典分类 */
-export function formatHrmAnalysisDictType(dictType: string, type: number | null | undefined): string {
-  return type == null ? '未填写' : getDictLabel(dictType, type) || '未知'
-}
-
-/** 格式化 HRM 分析项的区间分类 */
-export function formatHrmAnalysisRangeType(
-  rangeNames: Record<number, string>,
-  type: number | null | undefined,
-): string {
-  return type == null ? '未填写' : rangeNames[type] || '未知'
-}
-
 /** 格式化招聘职位薪资范围 */
-export function formatRecruitPostSalary(post: RecruitPost): string {
+export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
   if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) {
     return '面议'
   }
@@ -271,7 +214,7 @@ export function formatRecruitPostSalary(post: RecruitPost): string {
     .filter(salary => salary !== undefined && salary !== null)
     .join('-')
   if (!salaryRange) {
-    return '-'
+    return ''
   }
   const salaryUnit = post.salaryUnit !== undefined && post.salaryUnit !== null
     ? getDictLabel(DICT_TYPE.HRM_RECRUIT_SALARY_UNIT, post.salaryUnit)
@@ -280,7 +223,7 @@ export function formatRecruitPostSalary(post: RecruitPost): string {
 }
 
 /** 格式化招聘职位年龄要求 */
-export function formatRecruitPostAge(post: RecruitPost): string {
+export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
   if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) {
     return '不限'
   }
@@ -295,11 +238,11 @@ export function formatRecruitPostAge(post: RecruitPost): string {
   if (hasMaxAge) {
     return `${post.maxAge} 岁以下`
   }
-  return '-'
+  return ''
 }
 
 /** 格式化招聘职位进度 */
-export function formatRecruitPostProgress(post: RecruitPost): string {
+export function formatRecruitPostProgress(post: HrmRecruitPostRespVO): string {
   const joinedCount = post.hasEntryNum ?? 0
   const recruitCount = post.recruitNum ?? 0
   if (!recruitCount) {
@@ -310,42 +253,42 @@ export function formatRecruitPostProgress(post: RecruitPost): string {
 
 /** 格式化员工证件类型 */
 export function formatEmployeeIdType(value?: number): string {
-  return HrmEmployeeIdTypeOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeIdTypeOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工异动类型 */
 export function formatEmployeeChangeType(value?: number): string {
-  return HrmEmployeeChangeTypeOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeChangeTypeOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工异动原因 */
 export function formatEmployeeChangeReason(value?: number): string {
-  return HrmEmployeeChangeReasonOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeChangeReasonOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工合同类型 */
 export function formatEmployeeContractType(value?: number): string {
-  return HrmEmployeeContractTypeOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeContractTypeOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工合同状态 */
 export function formatEmployeeContractStatus(value?: number): string {
-  return HrmEmployeeContractStatusOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeContractStatusOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工教学方式 */
 export function formatEmployeeTeachingMethod(value?: number): string {
-  return HrmEmployeeTeachingMethodOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeTeachingMethodOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工离职类型 */
 export function formatEmployeeQuitType(value?: number): string {
-  return HrmEmployeeQuitTypeOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeQuitTypeOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工离职原因 */
 export function formatEmployeeQuitReason(value?: number): string {
-  return HrmEmployeeQuitReasonOptions.find(item => item.value === value)?.label || '-'
+  return HrmEmployeeQuitReasonOptions.find(item => item.value === value)?.label || ''
 }
 
 /** 格式化员工材料附件类型 */
@@ -356,7 +299,7 @@ export function formatEmployeeFileType(value?: number): string {
       return option.label
     }
   }
-  return '-'
+  return ''
 }
 
 /** 获取指定月份的应打卡时间闭区间（月初零点至月末最后一秒） */
@@ -394,15 +337,15 @@ export function formatHrmPerformanceReviewStageName(stage: PerformanceReviewStag
 }
 
 /** 格式化绩效计划周期 */
-export function formatHrmPerformancePlanCycle(plan: PerformancePlan): string {
+export function formatHrmPerformancePlanCycle(plan: HrmPerformancePlanRespVO): string {
   return (
-    [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : ''].filter(Boolean).join(' / ') || '-'
+    [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : ''].filter(Boolean).join(' / ')
   )
 }
 
 /** 格式化绩效考核周期类型 */
 export function formatHrmPerformanceCycleType(type?: number): string {
-  return HrmPerformanceCycleTypeOptions.find(item => item.value === type)?.label || '-'
+  return HrmPerformanceCycleTypeOptions.find(item => item.value === type)?.label || ''
 }
 
 /** 格式化绩效指标制定方式 */
@@ -410,19 +353,19 @@ export function formatHrmPerformanceQuotaSettingType(type?: number): string {
   if (type === HrmPerformanceQuotaSettingType.SYSTEM) {
     return '系统制定'
   }
-  return type === HrmPerformanceQuotaSettingType.EMPLOYEE ? '员工制定' : '-'
+  return type === HrmPerformanceQuotaSettingType.EMPLOYEE ? '员工制定' : ''
 }
 
 /** 格式化绩效申诉超期处理方式 */
-export function formatHrmPerformanceAppealTimeout(plan: PerformancePlan): string {
+export function formatHrmPerformanceAppealTimeout(plan: HrmPerformancePlanRespVO): string {
   if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
-    return '-'
+    return ''
   }
   const action = {
     [HrmPerformanceAppealTimeoutAction.REJECT]: '自动拒绝',
     [HrmPerformanceAppealTimeoutAction.APPROVE]: '自动通过',
   }[plan.appealTimeoutAction || 0]
-  return action ? `超过 ${plan.appealTimeoutDays} 天未处理，${action}` : '-'
+  return action ? `超过 ${plan.appealTimeoutDays} 天未处理，${action}` : ''
 }
 
 /** 格式化绩效评分人类型 */
@@ -433,7 +376,7 @@ export function formatHrmPerformanceRaterType(type?: number): string {
       [HrmPerformanceRaterType.DEPT_LEADER]: '部门负责人',
       [HrmPerformanceRaterType.SPECIFIED]: '指定评分人',
       [HrmPerformanceRaterType.SELF]: '被考核人',
-    }[type || 0] || '-'
+    }[type || 0] || ''
   )
 }
 
@@ -442,10 +385,10 @@ export function formatHrmPerformanceQuotaType(type?: number): string {
   if (type === HrmPerformanceQuotaType.BEHAVIOR) {
     return '行为态度指标'
   }
-  return type === HrmPerformanceQuotaType.PERFORMANCE ? '业绩指标' : '-'
+  return type === HrmPerformanceQuotaType.PERFORMANCE ? '业绩指标' : ''
 }
 
 /** 格式化绩效结果等级名称列表 */
 export function formatHrmPerformanceResultLevels(levels?: ResultLevel[]): string {
-  return levels?.map(level => level.name).filter(Boolean).join('、') || '-'
+  return levels?.map(level => level.name).filter(Boolean).join('、') || ''
 }

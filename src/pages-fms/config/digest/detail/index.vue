@@ -1,46 +1,18 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="摘要详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情信息 -->
-    <view v-if="formData.id" class="p-24rpx">
-      <wd-cell-group border>
-        <wd-cell title="摘要内容" :value="formData.content || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="canEdit || canDelete" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="canEdit" class="flex-1" type="primary" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 摘要详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { FmsDigestRespVO } from '@/api/fms/config/digest'
 
-import type { Digest } from '@/api/fms/config/digest'
+import { onUnload } from '@dcloudio/uni-app'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onUnload } from '@dcloudio/uni-app'
+
 import { deleteDigest, getDigestList } from '@/api/fms/config/digest'
 import { useAccess } from '@/hooks/useAccess'
-import { useFmsStore } from '@/pages-fms/store/fms'
+import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -57,8 +29,8 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const fmsStore = useFmsStore()
-const formData = ref<Digest>({} as Digest) // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<Partial<FmsDigestRespVO>>({})
+const deleting = ref(false)
 
 const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:update'])) // 仅账套可写且有权限时可编辑
 const canDelete = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:digest:delete'])) // 仅账套可写且有权限时可删除
@@ -80,7 +52,7 @@ async function getDetail() {
   const list = await getDigestList(accountSetId)
   const digest = list.find(item => item.id === parseId(props.id))
   if (digest) {
-    formData.value = digest
+    detailData.value = digest
   }
 }
 
@@ -101,7 +73,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `是否确认删除常用摘要“${formData.value.content}”？`,
+      msg: `是否确认删除常用摘要“${detailData.value.content}”？`,
     })
   } catch {
     return
@@ -129,3 +101,34 @@ onUnload(() => {
   uni.$off('fms:config:digest:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="摘要详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情信息 -->
+    <view v-if="detailData.id" class="p-24rpx">
+      <wd-cell-group border>
+        <wd-cell title="摘要内容" :value="detailData.content" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view v-if="canEdit || canDelete" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="canEdit" class="flex-1" type="primary" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

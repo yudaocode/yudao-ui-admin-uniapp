@@ -1,22 +1,9 @@
 <!-- 文章分类选择器：单选，自加载文章分类列表，回写 categoryId 给父组件 -->
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="options"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    @update:model-value="value => emit('update:modelValue', parseId(value))"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import { onMounted, ref } from 'vue'
-import { getSimplePromotionArticleCategoryList } from '@/api/mall/promotion/article-category'
+
+import { parseId } from '@/utils/id'
+import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
 
 withDefaults(defineProps<{
   modelValue?: number // 已选分类编号
@@ -37,11 +24,24 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
-const options = ref<{ label: string, value: number }[]>([]) // 文章分类选项
+const options = ref<{ label: string, value: number }[]>([])
 
 /** 加载文章分类列表（回显需要据此解析分类名称） */
 onMounted(async () => {
-  const list = await getSimplePromotionArticleCategoryList()
+  const list = await getSimpleArticleCategoryList()
   options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="options"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    @update:model-value="value => emit('update:modelValue', parseId(value))"
+  />
+</template>

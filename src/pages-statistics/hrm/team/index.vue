@@ -1,6 +1,62 @@
+<!-- HRM 团队工作台页 -->
+<script lang="ts" setup>
+import type { HrmHomeCalendarItemRespVO, HrmTeamHomeStatisticsRespVO } from '@/api/hrm/home'
+import { onMounted, ref } from 'vue'
+
+import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'
+import { navigateBackPlus } from '@/utils'
+import { HrmHomeCalendarItemType } from '@/utils/constants'
+import HomeCalendar from '@/components/hrm-calendar/home-calendar.vue'
+
+import TeamOverview from '../components/team-overview.vue'
+import TeamSurvey from '../components/team-survey.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const loading = ref(false)
+const summary = ref<HrmTeamHomeStatisticsRespVO>() // 工作台汇总数据
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获得团队工作台统计 */
+async function getSummary() {
+  loading.value = true
+  try {
+    summary.value = await getTeamHomeStatisticsSummary()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 团队日历中的员工事项支持跳转详情 */
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
+  return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
+}
+
+/** 打开下属员工档案 */
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
+  if (item.typeId) {
+    uni.navigateTo({
+      url: `/pages-hrm/employee/detail/index?id=${item.typeId}`,
+    })
+  }
+}
+
+/** 初始化 */
+onMounted(getSummary)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="团队工作台"
       left-arrow placeholder safe-area-inset-top fixed
@@ -44,58 +100,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HomeCalendarItem, TeamHomeStatistics } from '@/api/hrm/home'
-import { onMounted, ref } from 'vue'
-import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'
-import { HrmHomeCalendarItemType } from '@/pages-hrm/utils/constants'
-import { navigateBackPlus } from '@/utils'
-import HomeCalendar from '../components/home-calendar.vue'
-import TeamOverview from '../components/team-overview.vue'
-import TeamSurvey from '../components/team-survey.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const loading = ref(false) // 加载中
-const summary = ref<TeamHomeStatistics>() // 工作台汇总数据
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获得团队工作台统计 */
-async function getSummary() {
-  loading.value = true
-  try {
-    summary.value = await getTeamHomeStatisticsSummary()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 团队日历中的员工事项支持跳转详情 */
-function isCalendarItemClickable(item: HomeCalendarItem) {
-  return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
-}
-
-/** 打开下属员工档案 */
-function openCalendarItem(item: HomeCalendarItem) {
-  if (item.typeId) {
-    uni.navigateTo({
-      url: `/pages-hrm/employee/detail/index?id=${item.typeId}`,
-    })
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getSummary()
-})
-</script>

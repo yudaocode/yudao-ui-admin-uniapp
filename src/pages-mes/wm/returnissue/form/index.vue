@@ -1,13 +1,271 @@
+<!-- 生产退料新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+import type { MesWmReturnIssueRespVO, MesWmReturnIssueSaveReqVO } from '@/api/mes/wm/return-issue'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { generateAutoCode } from '@/api/mes/md/auto-code/record'
+import {
+  createReturnIssue,
+  finishReturnIssue,
+  getReturnIssue,
+  stockReturnIssue,
+  submitReturnIssue,
+  updateReturnIssue,
+} from '@/api/mes/wm/return-issue'
+import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, MesAutoCodeRuleCode, MesWmReturnIssueStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import ReturnIssueLineList from '../components/return-issue-line-list.vue'
+
+/** 生产退料单（workstationCode 为前端展示字段，后端 VO 未返回） */
+type ReturnIssue = MesWmReturnIssueSaveReqVO & Pick<MesWmReturnIssueRespVO, 'status' | 'workOrderCode' | 'workstationName'> & { workstationCode?: string }
+
+const props = defineProps<{
+  id?: number | string
+  mode?: 'stock' | 'finish' | string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const routeId = computed(() => props.id ? parseId(props.id) : undefined)
+const routeMode = computed(() => String(props.mode || ''))
+const currentMode = ref<string>()
+const title = computed(() => {
+  if (currentMode.value === 'stock') {
+    return '执行入库上架'
+  }
+  if (currentMode.value === 'finish') {
+    return '执行生产退料'
+  }
+  return formData.value.id ? '编辑生产退料' : '新增生产退料'
+})
+const formLoading = ref(false)
+const submitLoading = ref(false)
+const stockLoading = ref(false) // 上架状态
+const finishLoading = ref(false)
+const codeLoading = ref(false)
+const formData = ref<Partial<ReturnIssue>>(getDefaultFormData())
+const formSchema = createFormSchema({
+  code: [{ required: true, message: '退料单编号不能为空' }],
+  name: [{ required: true, message: '退料单名称不能为空' }],
+  type: [{ required: true, message: '退料类型不能为空' }],
+  workOrderId: [{ required: true, message: '生产工单不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const isEditable = computed(() => (
+  ((!routeId.value && !formData.value.id) || formData.value.status === MesWmReturnIssueStatusEnum.PREPARE)
+  && (!currentMode.value || currentMode.value === 'update')
+))
+const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmReturnIssueStatusEnum.APPROVING)
+const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmReturnIssueStatusEnum.APPROVED)
+const isHeaderReadonly = computed(() => Boolean(formData.value.id) && !isEditable.value)
+const canSubmit = computed(() => (
+  isEditable.value
+  && formData.value.id
+  && formData.value.status === MesWmReturnIssueStatusEnum.PREPARE
+))
+
+/** 默认表单数据 */
+function getDefaultFormData(): Partial<ReturnIssue> {
+  return {}
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/returnissue/index')
+}
+
+/** 加载生产退料详情 */
+async function getDetail() {
+  if (!formData.value.id) {
+    return
+  }
+  formData.value = await getReturnIssue(formData.value.id)
+}
+
+/** 打开退料日期选择 */
+function openReturnDatePicker() {
+  if (isHeaderReadonly.value) {
+    return
+  }
+  pickerVisible.value.returnDate = true
+}
+
+/** 工单变更 */
+function handleWorkOrderChange(workOrder?: MesProWorkOrderRespVO) {
+  formData.value.workOrderId = workOrder?.id
+  formData.value.workOrderCode = workOrder?.code
+}
+
+/** 工作站变更 */
+function handleWorkstationChange(workstation?: MesMdWorkstationRespVO) {
+  formData.value.workstationId = workstation?.id
+  formData.value.workstationCode = workstation?.code
+  formData.value.workstationName = workstation?.name
+}
+
+/** 生成退料单编号 */
+async function handleGenerateCode() {
+  if (codeLoading.value || isHeaderReadonly.value) {
+    return
+  }
+  codeLoading.value = true
+  try {
+    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_RETURN_ISSUE_CODE)
+  } finally {
+    codeLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateReturnIssue(formData.value as MesWmReturnIssueSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      const id = await createReturnIssue(formData.value as MesWmReturnIssueSaveReqVO)
+      toast.success('新增成功')
+      formData.value.id = id
+      formData.value.status = MesWmReturnIssueStatusEnum.PREPARE
+    }
+    // 通知列表刷新
+    uni.$emit('mes:wm:returnissue:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交生产退料单 */
+async function handleSubmitIssue() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!formData.value.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认提交该退料单？提交后将不能修改。',
+    })
+  } catch {
+    return
+  }
+  submitLoading.value = true
+  try {
+    await updateReturnIssue(formData.value as MesWmReturnIssueSaveReqVO)
+    await submitReturnIssue(formData.value.id)
+    toast.success('提交成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:returnissue:reload')
+    delay(handleBack)
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 执行入库上架 */
+async function handleStockIssue() {
+  if (!formData.value.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认执行入库上架？',
+    })
+  } catch {
+    return
+  }
+  stockLoading.value = true
+  try {
+    await stockReturnIssue(formData.value.id)
+    toast.success('上架成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:returnissue:reload')
+    delay(handleBack)
+  } finally {
+    stockLoading.value = false
+  }
+}
+
+/** 执行生产退料 */
+async function handleFinishIssue() {
+  if (!formData.value.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确认完成该退料单并执行退料吗？',
+    })
+  } catch {
+    return
+  }
+  finishLoading.value = true
+  try {
+    await finishReturnIssue(formData.value.id)
+    toast.success('执行成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:returnissue:reload')
+    delay(handleBack)
+  } finally {
+    finishLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (props.id != null && !routeId.value) {
+    return handleBack()
+  }
+  formData.value.id = routeId.value
+  currentMode.value = routeMode.value
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -65,14 +323,14 @@
             @click="openReturnDatePicker"
           />
           <wd-datetime-picker
-            v-model="formData.returnDate"
             v-model:visible="pickerVisible.returnDate"
+            :model-value="formData.returnDate ?? ''"
             title="请选择退料日期"
             type="datetime"
+            @update:model-value="formData.returnDate = $event === '' ? undefined : $event"
           />
-          <wd-form-item v-if="currentId" title="单据状态" title-width="200rpx" prop="status">
-            <dict-tag v-if="formData.status != null" :type="DICT_TYPE.MES_WM_RETURN_ISSUE_STATUS" :value="formData.status" />
-            <text v-else>-</text>
+          <wd-form-item v-if="formData.id" title="单据状态" title-width="200rpx" prop="status">
+            <dict-tag :type="DICT_TYPE.MES_WM_RETURN_ISSUE_STATUS" :value="formData.status" />
           </wd-form-item>
           <wd-form-item title="备注" title-width="200rpx" prop="remark">
             <wd-textarea
@@ -88,8 +346,8 @@
       </wd-form>
 
       <ReturnIssueLineList
-        v-if="currentId"
-        :issue-id="currentId"
+        v-if="formData.id"
+        :issue-id="formData.id"
         :readonly="!isEditable"
         :stock-mode="isStock"
       />
@@ -103,7 +361,7 @@
       <view class="h-180rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -142,245 +400,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { WmReturnIssue } from '@/api/mes/wm/returnissue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { generateAutoCode } from '@/api/mes/md/autocode/record'
-import {
-  createReturnIssue,
-  finishReturnIssue,
-  getReturnIssue,
-  stockReturnIssue,
-  submitReturnIssue,
-  updateReturnIssue,
-} from '@/api/mes/wm/returnissue'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, MesAutoCodeRuleCode, MesWmReturnIssueStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import ReturnIssueLineList from '../components/return-issue-line-list.vue'
-
-const props = defineProps<{
-  id?: number | string
-  mode?: 'stock' | 'finish' | string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const routeId = computed(() => props.id ? parseId(props.id) : undefined) // 路由编号
-const routeMode = computed(() => String(props.mode || '')) // 路由模式
-const currentId = ref<number>() // 当前编辑编号
-const currentMode = ref<string>() // 当前操作模式
-const getTitle = computed(() => {
-  if (currentMode.value === 'stock') {
-    return '执行入库上架'
-  }
-  if (currentMode.value === 'finish') {
-    return '执行生产退料'
-  }
-  return currentId.value ? '编辑生产退料' : '新增生产退料'
-})
-const formLoading = ref(false) // 表单提交状态
-const submitLoading = ref(false) // 提交状态
-const stockLoading = ref(false) // 上架状态
-const finishLoading = ref(false) // 执行状态
-const codeLoading = ref(false) // 编码生成状态
-const formData = ref<WmReturnIssue>(getDefaultFormData()) // 表单数据
-const formSchema = createFormSchema({
-  code: [{ required: true, message: '退料单编号不能为空' }],
-  name: [{ required: true, message: '退料单名称不能为空' }],
-  type: [{ required: true, message: '退料类型不能为空' }],
-  workOrderId: [{ required: true, message: '生产工单不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 选择器显示状态
-const isEditable = computed(() => (
-  ((!routeId.value && !currentId.value) || formData.value.status === MesWmReturnIssueStatusEnum.PREPARE)
-  && (!currentMode.value || currentMode.value === 'update')
-))
-const isStock = computed(() => currentMode.value === 'stock' && formData.value.status === MesWmReturnIssueStatusEnum.APPROVING)
-const isFinish = computed(() => currentMode.value === 'finish' && formData.value.status === MesWmReturnIssueStatusEnum.APPROVED)
-const isHeaderReadonly = computed(() => Boolean(currentId.value) && !isEditable.value)
-const canSubmit = computed(() => (
-  isEditable.value
-  && currentId.value
-  && formData.value.status === MesWmReturnIssueStatusEnum.PREPARE
-))
-/** 默认表单数据 */
-function getDefaultFormData(): WmReturnIssue {
-  return {}
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/returnissue/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!currentId.value) {
-    return
-  }
-  formData.value = await getReturnIssue(currentId.value)
-}
-
-/** 打开退料日期选择 */
-function openReturnDatePicker() {
-  if (isHeaderReadonly.value) {
-    return
-  }
-  pickerVisible.value.returnDate = true
-}
-
-/** 工单变更 */
-function handleWorkOrderChange(workOrder?: ProWorkOrder) {
-  formData.value.workOrderId = workOrder?.id
-  formData.value.workOrderCode = workOrder?.code
-}
-
-/** 工作站变更 */
-function handleWorkstationChange(workstation?: MdWorkstation) {
-  formData.value.workstationId = workstation?.id
-  formData.value.workstationCode = workstation?.code
-  formData.value.workstationName = workstation?.name
-}
-
-/** 生成退料单编号 */
-async function handleGenerateCode() {
-  if (codeLoading.value || isHeaderReadonly.value) {
-    return
-  }
-  codeLoading.value = true
-  try {
-    formData.value.code = await generateAutoCode(MesAutoCodeRuleCode.WM_RETURN_ISSUE_CODE)
-  } finally {
-    codeLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (currentId.value) {
-      await updateReturnIssue(formData.value)
-      toast.success('修改成功')
-    } else {
-      const id = await createReturnIssue(formData.value)
-      toast.success('新增成功')
-      currentId.value = id
-      formData.value.id = id
-      formData.value.status = MesWmReturnIssueStatusEnum.PREPARE
-    }
-    uni.$emit('mes:wm:returnissue:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交生产退料单 */
-async function handleSubmitIssue() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认提交该退料单？提交后将不能修改。',
-    })
-  } catch {
-    return
-  }
-  submitLoading.value = true
-  try {
-    await updateReturnIssue(formData.value)
-    await submitReturnIssue(currentId.value)
-    toast.success('提交成功')
-    uni.$emit('mes:wm:returnissue:reload')
-    delay(handleBack)
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 执行入库上架 */
-async function handleStockIssue() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认执行入库上架？',
-    })
-  } catch {
-    return
-  }
-  stockLoading.value = true
-  try {
-    await stockReturnIssue(currentId.value)
-    toast.success('上架成功')
-    uni.$emit('mes:wm:returnissue:reload')
-    delay(handleBack)
-  } finally {
-    stockLoading.value = false
-  }
-}
-
-/** 执行生产退料 */
-async function handleFinishIssue() {
-  if (!currentId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确认完成该退料单并执行退料吗？',
-    })
-  } catch {
-    return
-  }
-  finishLoading.value = true
-  try {
-    await finishReturnIssue(currentId.value)
-    toast.success('执行成功')
-    uni.$emit('mes:wm:returnissue:reload')
-    delay(handleBack)
-  } finally {
-    finishLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  currentId.value = routeId.value
-  currentMode.value = routeMode.value
-  await getDetail()
-})
-</script>

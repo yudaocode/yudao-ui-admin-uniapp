@@ -1,12 +1,106 @@
+<!-- 盘点方案列表页 -->
+<script lang="ts" setup>
+import type { MesWmStockTakingPlanPageReqVO, MesWmStockTakingPlanRespVO } from '@/api/mes/wm/stocktaking/plan'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getStockTakingPlanPage } from '@/api/mes/wm/stocktaking/plan'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<MesWmStockTakingPlanRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanRespVO>>()
+const queryParams = ref<MesWmStockTakingPlanPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-statistics/mes/home/index')
+}
+
+/** 计划时间展示 */
+function getPlanTimeText(item: MesWmStockTakingPlanRespVO) {
+  const start = formatDateTime(item.startTime)
+  const end = formatDateTime(item.endTime)
+  if (!start && !end) {
+    return ''
+  }
+  return `${start} 至 ${end}`
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getStockTakingPlanPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MesWmStockTakingPlanPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增盘点方案 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-mes/wm/stocktaking/plan/form/index' })
+}
+
+/** 查看盘点方案详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-mes/wm/stocktaking/plan/detail/index?id=${id}` })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:stocktaking:plan:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mes:wm:stocktaking:plan:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="盘点方案"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
-    <!-- 搜索组件 -->
+
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 列表 -->
@@ -28,14 +122,14 @@
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
         >
-          <view class="p-24rpx" @click="handleDetail(item)">
+          <view class="p-24rpx" @click="handleDetail(item.id)">
             <view class="mb-16rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-32rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-6rpx truncate text-26rpx text-[#666]">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
@@ -56,7 +150,7 @@
               <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(item.frozen))" />
             </view>
             <view class="text-26rpx text-[#999]">
-              创建时间：{{ formatDateTime(item.createTime) || '-' }}
+              创建时间：{{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>
@@ -69,96 +163,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { StockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getStockTakingPlanPage } from '@/api/mes/wm/stocktaking/plan'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<StockTakingPlan[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<StockTakingPlan>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-statistics/mes/home/index')
-}
-
-/** 计划时间展示 */
-function getPlanTimeText(item: StockTakingPlan) {
-  const start = formatDateTime(item.startTime)
-  const end = formatDateTime(item.endTime)
-  if (!start && !end) {
-    return '-'
-  }
-  return `${start || '-'} ~ ${end || '-'}`
-}
-
-/** 查询列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getStockTakingPlanPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-mes/wm/stocktaking/plan/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: StockTakingPlan) {
-  uni.navigateTo({ url: `/pages-mes/wm/stocktaking/plan/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:stocktaking:plan:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mes:wm:stocktaking:plan:reload', reload)
-})
-</script>

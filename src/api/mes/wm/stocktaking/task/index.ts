@@ -1,44 +1,76 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 盘点任务 */
-export interface StockTakingTask {
-  id?: number
-  code?: string
-  name?: string
-  takingDate?: string | number | Date
-  type?: number
-  userId?: number
-  userNickname?: string
-  planId?: number
-  planCode?: string
-  planName?: string
-  blindFlag?: boolean
-  frozen?: boolean
-  startTime?: string | number | Date
-  endTime?: string | number | Date
-  status?: number
-  remark?: string
-  createTime?: Date
+/** MES 盘点任务分页 Request VO */
+export interface MesWmStockTakingTaskPageReqVO extends PageParam {
+  code?: string // 任务编码
+  name?: string // 任务名称
+  type?: number // 盘点类型
+  status?: number // 状态
+  userId?: number // 盘点人 ID
+  planId?: number // 来源方案 ID
+  takingDate?: string[] // 盘点日期范围
 }
 
-/** 获取盘点任务分页 */
-export function getStockTakingPage(params: PageParam) {
-  return http.get<PageResult<StockTakingTask>>('/mes/wm/stocktaking-task/page', params)
+/** MES 盘点任务完成 Request VO */
+export interface MesWmStockTakingTaskFinishReqVO {
+  id: number // 任务编号
 }
 
-/** 获取盘点任务详情 */
+/** MES 盘点任务新增/修改 Request VO */
+export interface MesWmStockTakingTaskSaveReqVO {
+  id?: number // 编号
+  code: string // 任务编码
+  name: string // 任务名称
+  takingDate?: Date // 盘点日期
+  type: number // 盘点类型
+  userId: number // 盘点人 ID
+  planId: number // 来源方案 ID
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
+  blindFlag: boolean // 是否盲盘
+  frozen: boolean // 是否冻结库存
+  remark?: string // 备注
+}
+
+/** MES 盘点任务 Response VO */
+export interface MesWmStockTakingTaskRespVO {
+  id: number // 编号
+  code: string // 任务编码
+  name: string // 任务名称
+  takingDate?: Date // 盘点日期
+  type: number // 盘点类型
+  userId: number // 盘点人 ID
+  userNickname?: string // 盘点人昵称
+  planId?: number // 来源方案 ID
+  planCode?: string // 来源方案编码
+  planName?: string // 来源方案名称
+  blindFlag: boolean // 是否盲盘
+  frozen: boolean // 是否冻结库存
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
+}
+
+/** 查询盘点任务分页 */
+export function getStockTakingPage(params: MesWmStockTakingTaskPageReqVO) {
+  return http.get<PageResult<MesWmStockTakingTaskRespVO>>('/mes/wm/stocktaking-task/page', params)
+}
+
+/** 查询盘点任务 */
 export function getStockTaking(id: number) {
-  return http.get<StockTakingTask>(`/mes/wm/stocktaking-task/get?id=${id}`)
+  return http.get<MesWmStockTakingTaskRespVO>(`/mes/wm/stocktaking-task/get?id=${id}`)
 }
 
-/** 创建盘点任务 */
-export function createStockTaking(data: StockTakingTask) {
+/** 新增盘点任务 */
+export function createStockTaking(data: MesWmStockTakingTaskSaveReqVO) {
   return http.post<number>('/mes/wm/stocktaking-task/create', data)
 }
 
-/** 修改盘点任务 */
-export function updateStockTaking(data: StockTakingTask) {
+/** 更新盘点任务 */
+export function updateStockTaking(data: MesWmStockTakingTaskSaveReqVO) {
   return http.put<boolean>('/mes/wm/stocktaking-task/update', data)
 }
 

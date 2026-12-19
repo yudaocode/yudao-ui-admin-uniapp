@@ -2,7 +2,7 @@
 
 /** 后端 WebSocket 统一帧结构 */
 export interface WebSocketFrame {
-  type: string // 帧类型，对齐 ImWebSocketMessageType
+  type: string // 帧类型，参见 ImWebSocketMessageType
   content: string // 帧内容（JSON 字符串）
 }
 
@@ -122,17 +122,17 @@ export interface Conversation {
 
 // 消息数据结构
 export interface Message {
-  // ========== 后端字段（对齐 ImPrivateMessageNotification / ImGroupMessageNotification） ==========
+  // ========== 后端字段（ImPrivateMessageNotification / ImGroupMessageNotification） ==========
   id?: number // 服务端消息编号，发送中为空
   clientMessageId: string // 客户端消息编号，本地生成用于合并去重
-  type: number // 内容类型，对齐 ImContentType
+  type: number // 内容类型，参见 ImContentType 枚举
   content: string // 消息内容，JSON 字符串
-  status: number // 消息状态，对齐 ImMessageStatus
+  status: number // 消息状态，参见 ImMessageStatus
   sendTime: number // 发送时间（前端转毫秒时间戳；后端为 LocalDateTime 字符串）
   senderId: number // 发送人编号
   atUserIds?: number[] // 群 @ 目标用户列表
   receiverUserIds?: number[] // 群定向接收用户列表
-  receiptStatus?: number // 回执状态，对齐 ImMessageReceiptStatus（私聊 / 群 / 频道通用）
+  receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatus（私聊 / 群 / 频道通用）
   readCount?: number // 群回执已读人数（仅群消息）
   materialId?: number // 关联频道素材编号（仅频道消息 type=MATERIAL）
 
@@ -185,7 +185,7 @@ export interface SettingDO<T = unknown> {
 
 // 群实体（前端内部结构）
 export interface Group {
-  // ========== 后端字段（对齐 ImGroupRespVO） ==========
+  // ========== 后端字段（ImGroupRespVO） ==========
   id: number // 群编号
   name: string // 群名称
   avatar?: string // 群头像
@@ -223,16 +223,16 @@ export type GroupDO = Omit<
 
 // 群成员实体（前端内部结构）
 export interface GroupMember {
-  // ========== 后端字段（对齐 ImGroupMemberRespVO） ==========
+  // ========== 后端字段（ImGroupMemberRespVO） ==========
   id?: number // 群成员关系编号
   groupId: number // 群编号
   userId: number // 用户编号
   avatar?: string // 头像
   nickname: string // 用户昵称
   displayUserName?: string // 该成员在群内自定义昵称
-  status?: number // 在群 / 退群状态，对齐 CommonStatusEnum
+  status?: number // 在群 / 退群状态，参见 CommonStatusEnum 枚举
   role?: number // 成员角色，参见 ImGroupMemberRole 枚举
-  muteEndTime?: string // 禁言到期时间（ISO 字符串）
+  muteEndTime?: Date // 禁言到期时间
 
   // ========== 前端扩展字段 ==========
   isOwner?: boolean // 是否群主
@@ -288,7 +288,7 @@ export type FriendRequestDO = FriendRequest
 export type GroupRequestDO = import('@/api/im/group/request').ImGroupRequestRespVO
 
 /** 频道本地存储结构 */
-export type ChannelDO = import('@/api/im/manager/channel').ImManagerChannelVO
+export type ChannelDO = import('@/api/im/manager/channel').ImChannelRespVO
 
 /** 用户精简信息 */
 export interface User {

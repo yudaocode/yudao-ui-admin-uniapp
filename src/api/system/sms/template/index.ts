@@ -1,51 +1,82 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 短信模板信息 */
-export interface SmsTemplate {
-  id?: number
-  type?: number
-  status: number
-  code: string
-  name: string
-  content: string
-  remark?: string
-  apiTemplateId: string
-  channelId?: number
-  channelCode?: string
-  params?: string[]
-  createTime?: Date
+/** 短信模板分页 Request VO */
+export interface SmsTemplatePageReqVO extends PageParam {
+  type?: number // 短信类型，参见 SmsTemplateTypeEnum 枚举类
+  status?: number // 开启状态，参见 CommonStatusEnum 枚举类
+  code?: string // 模板编码，模糊匹配
+  content?: string // 模板内容，模糊匹配
+  apiTemplateId?: string // 短信 API 的模板编号，模糊匹配
+  channelId?: number // 短信渠道编号
+  createTime?: string[] // 创建时间
 }
 
-/** 发送短信请求 */
-export interface SmsSendReqVO {
-  mobile: string
-  templateCode: string
-  templateParams: Record<string, any>
+/** 短信模板创建/修改 Request VO */
+export interface SmsTemplateSaveReqVO {
+  id?: number // 编号
+  type: number // 短信类型，参见 SmsTemplateTypeEnum 枚举类
+  status: number // 开启状态，参见 CommonStatusEnum 枚举类
+  code: string // 模板编码
+  name: string // 模板名称
+  content: string // 模板内容
+  remark?: string // 备注
+  apiTemplateId: string // 短信 API 的模板编号
+  channelId: number // 短信渠道编号
 }
 
-/** 获取短信模板分页列表 */
-export function getSmsTemplatePage(params: PageParam) {
-  return http.get<PageResult<SmsTemplate>>('/system/sms-template/page', params)
+/** 短信模板 Response VO */
+export interface SmsTemplateRespVO {
+  id: number // 编号
+  type: number // 短信类型，参见 SmsTemplateTypeEnum 枚举类
+  status: number // 开启状态，参见 CommonStatusEnum 枚举类
+  code: string // 模板编码
+  name: string // 模板名称
+  content: string // 模板内容
+  params?: string[] // 参数数组
+  remark?: string // 备注
+  apiTemplateId: string // 短信 API 的模板编号
+  channelId: number // 短信渠道编号
+  channelCode: string // 短信渠道编码
+  createTime: Date // 创建时间
 }
 
-/** 获取短信模板精简列表 */
+/** 短信模板的精简 Response VO */
+export interface SmsTemplateSimpleRespVO {
+  id: number // 编号
+  name: string // 模板名称
+  code: string // 模板编码
+}
+
+/** 短信模板的发送 Request VO */
+export interface SmsTemplateSendReqVO {
+  mobile: string // 手机号
+  templateCode: string // 模板编码
+  templateParams?: Record<string, any> // 模板参数
+}
+
+/** 查询短信模板分页 */
+export function getSmsTemplatePage(params: SmsTemplatePageReqVO) {
+  return http.get<PageResult<SmsTemplateRespVO>>('/system/sms-template/page', params)
+}
+
+/** 查询短信模板精简列表 */
 export function getSimpleSmsTemplateList() {
-  return http.get<SmsTemplate[]>('/system/sms-template/simple-list')
+  return http.get<SmsTemplateSimpleRespVO[]>('/system/sms-template/simple-list')
 }
 
-/** 获取短信模板详情 */
+/** 查询短信模板 */
 export function getSmsTemplate(id: number) {
-  return http.get<SmsTemplate>(`/system/sms-template/get?id=${id}`)
+  return http.get<SmsTemplateRespVO>(`/system/sms-template/get?id=${id}`)
 }
 
-/** 创建短信模板 */
-export function createSmsTemplate(data: SmsTemplate) {
+/** 新增短信模板 */
+export function createSmsTemplate(data: SmsTemplateSaveReqVO) {
   return http.post<number>('/system/sms-template/create', data)
 }
 
 /** 更新短信模板 */
-export function updateSmsTemplate(data: SmsTemplate) {
+export function updateSmsTemplate(data: SmsTemplateSaveReqVO) {
   return http.put<boolean>('/system/sms-template/update', data)
 }
 
@@ -55,6 +86,6 @@ export function deleteSmsTemplate(id: number) {
 }
 
 /** 发送短信 */
-export function sendSms(data: SmsSendReqVO) {
+export function sendSms(data: SmsTemplateSendReqVO) {
   return http.post<number>('/system/sms-template/send-sms', data)
 }

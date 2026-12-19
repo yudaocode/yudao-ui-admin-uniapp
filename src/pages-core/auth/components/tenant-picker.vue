@@ -1,28 +1,11 @@
-<template>
-  <view v-if="tenantEnabled" class="input-item">
-    <wd-icon name="home" size="20px" color="#1890ff" />
-    <view class="ml-16rpx flex flex-1 items-center justify-between" @click="handleOpen">
-      <text class="text-28rpx text-[#333]">
-        {{ getWotPickerDisplay(tenantList, tenantId, { valueKey: 'id', labelKey: 'name', placeholder: '请选择租户' }) }}
-      </text>
-    </view>
-    <wd-picker
-      v-model:visible="pickerVisible.tenantId"
-      :model-value="tenantPickerValue"
-      :columns="tenantList"
-      label-key="name"
-      value-key="id"
-      @confirm="({ value }) => handleTenantConfirm(value[0])"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
+import type { TenantRespVO } from '@/api/system/tenant'
 
-import type { TenantVO } from '@/api/login'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { isPositiveId, parseId } from '@/utils/id'
 import {
   getTenantByWebsite,
   getTenantSimpleList,
@@ -41,7 +24,7 @@ const userStore = useUserStore()
 const tenantEnabled = computed(
   () => import.meta.env.VITE_APP_TENANT_ENABLE === 'true',
 ) // 租户开关：通过环境变量控制
-const tenantList = ref<TenantVO[]>([]) // 租户列表数据
+const tenantList = ref<TenantRespVO[]>([]) // 租户列表数据
 const pickerVisible = ref<Record<string, boolean>>({})
 const tenantLoading = ref(false) // 租户信息初始化状态
 
@@ -104,7 +87,7 @@ function handleOpen() {
 }
 
 /** 根据域名或 appId 获取租户 */
-async function fetchTenantByWebsite(): Promise<TenantVO | null> {
+async function fetchTenantByWebsite(): Promise<TenantRespVO | null> {
   try {
     let website: string | null = null
 
@@ -170,6 +153,25 @@ onMounted(() => {
 
 defineExpose({ validate })
 </script>
+
+<template>
+  <view v-if="tenantEnabled" class="input-item">
+    <wd-icon name="home" size="20px" color="#1890ff" />
+    <view class="ml-16rpx flex flex-1 items-center justify-between" @click="handleOpen">
+      <text class="text-28rpx text-[#333]">
+        {{ getWotPickerDisplay(tenantList, tenantId, { valueKey: 'id', labelKey: 'name', placeholder: '请选择租户' }) }}
+      </text>
+    </view>
+    <wd-picker
+      v-model:visible="pickerVisible.tenantId"
+      :model-value="tenantPickerValue"
+      :columns="tenantList"
+      label-key="name"
+      value-key="id"
+      @confirm="({ value }) => handleTenantConfirm(value[0])"
+    />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import '../styles/auth.scss';

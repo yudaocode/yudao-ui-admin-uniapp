@@ -1,22 +1,10 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    label="支付应用"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    all-option
-    placeholder="请选择支付应用"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { PayAppRespVO } from '@/api/pay/app'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { PayApp } from '@/api/pay/app'
+
 import { onMounted, ref } from 'vue'
-import { getPayAppList } from '@/api/pay/app'
+
+import { getAppList } from '@/api/pay/app'
 
 const props = defineProps<{
   modelValue?: number
@@ -27,8 +15,8 @@ const emit = defineEmits<{
   'change': [name: string]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<PayApp[]>([]) // 支付应用选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<PayAppRespVO[]>([])
 
 /** 更新支付应用编号 */
 function handleUpdate(value?: number) {
@@ -45,10 +33,25 @@ function format(value?: number) {
   return pickerRef.value?.format(appId) || String(appId)
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getPayAppList().catch(() => [])
+  options.value = await getAppList().catch(() => [])
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    label="支付应用"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    all-option
+    placeholder="请选择支付应用"
+    @update:model-value="handleUpdate"
+  />
+</template>

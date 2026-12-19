@@ -1,25 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
+
 import { onMounted, ref } from 'vue'
-import { getWorkshopSimpleList } from '@/api/mes/md/workstation/workshop'
+
+import { getSimpleWorkshopList } from '@/api/mes/md/workstation/workshop'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -40,17 +24,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdWorkshop | undefined]
+  'change': [item: MesMdWorkshopRespVO | undefined]
 }>()
 
-const options = ref<MdWorkshop[]>([]) // 车间选项
+const options = ref<MesMdWorkshopRespVO[]>([])
 
 /** 加载车间选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getWorkshopSimpleList() || []
+  options.value = await getSimpleWorkshopList() || []
 }
 
 /** 更新车间编号 */
@@ -69,7 +53,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

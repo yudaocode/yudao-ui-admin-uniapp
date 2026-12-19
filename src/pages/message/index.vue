@@ -1,12 +1,116 @@
+<!-- 我的消息列表页 -->
+<script lang="ts" setup>
+import type { NotifyMessageMyPageReqVO, NotifyMessageRespVO } from '@/api/system/notify/message'
+
+import { ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  getMyNotifyMessagePage,
+  updateAllNotifyMessageRead,
+  updateNotifyMessageRead,
+} from '@/api/system/notify/message'
+import { getDictLabel } from '@/hooks/useDict'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import DetailPopup from './components/detail-popup.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<NotifyMessageRespVO[]>([])
+const pagingRef = ref<ZPagingRef<NotifyMessageRespVO>>()
+const queryParams = ref<NotifyMessageMyPageReqVO>({})
+const detailPopupRef = ref<InstanceType<typeof DetailPopup>>()
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getMyNotifyMessagePage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: NotifyMessageMyPageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 查看详情 */
+function handleDetail(item: NotifyMessageRespVO) {
+  // 如果未读，先标记已读
+  if (!item.readStatus) {
+    handleReadOne(item, false)
+  }
+  // 打开详情弹窗
+  detailPopupRef.value?.open(item)
+}
+
+/** 标记单条已读 */
+async function handleReadOne(item: NotifyMessageRespVO, showToast = true) {
+  await updateNotifyMessageRead(item.id)
+  // 更新本地状态
+  item.readStatus = true
+  item.readTime = new Date()
+  if (showToast) {
+    toast.success('已标记为已读')
+  }
+}
+
+/** 标记全部已读 */
+async function handleReadAll() {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要将所有消息标记为已读吗？',
+    })
+  } catch {
+    return
+  }
+  await updateAllNotifyMessageRead()
+  toast.success('全部已读成功')
+  // 刷新列表
+  reload()
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="我的消息"
       placeholder safe-area-inset-top fixed
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" @read-all="handleReadAll" />
 
     <!-- 消息列表 -->
@@ -73,102 +177,3 @@
     <DetailPopup ref="detailPopupRef" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { NotifyMessage } from '@/api/system/notify/message'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
-import {
-  getMyNotifyMessagePage,
-  updateAllNotifyMessageRead,
-  updateNotifyMessageRead,
-} from '@/api/system/notify/message'
-import { getDictLabel } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import DetailPopup from './components/detail-popup.vue'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<NotifyMessage[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const detailPopupRef = ref<InstanceType<typeof DetailPopup>>() // 详情弹窗
-
-/** 查询消息列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getMyNotifyMessagePage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 查看详情 */
-function handleDetail(item: NotifyMessage) {
-  // 如果未读，先标记已读
-  if (!item.readStatus) {
-    handleReadOne(item, false)
-  }
-  // 打开详情弹窗
-  detailPopupRef.value?.open(item)
-}
-
-/** 标记单条已读 */
-async function handleReadOne(item: NotifyMessage, showToast = true) {
-  await updateNotifyMessageRead(item.id)
-  // 更新本地状态
-  item.readStatus = true
-  item.readTime = new Date()
-  if (showToast) {
-    toast.success('已标记为已读')
-  }
-}
-
-/** 标记全部已读 */
-async function handleReadAll() {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要将所有消息标记为已读吗？',
-    })
-  } catch {
-    return
-  }
-  await updateAllNotifyMessageRead()
-  toast.success('全部已读成功')
-  // 刷新列表
-  reload()
-}
-</script>

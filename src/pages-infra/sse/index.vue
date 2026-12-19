@@ -1,95 +1,12 @@
-<template>
-  <view class="yd-page-container bg-[#f5f6f7]">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="SSE 测试"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 连接状态卡片 -->
-    <view class="mx-24rpx mt-24rpx rounded-16rpx bg-white p-32rpx shadow-sm">
-      <view class="mb-24rpx flex items-center">
-        <view class="mr-16rpx h-20rpx w-20rpx rounded-full" :class="connected ? 'bg-[#07c160]' : 'bg-[#fa5151]'" />
-        <text class="text-32rpx font-semibold">连接管理</text>
-      </view>
-      <view class="mb-24rpx flex items-center rounded-12rpx bg-[#f7f8fa] p-24rpx">
-        <text class="mr-16rpx text-28rpx text-[#666]">连接状态:</text>
-        <wd-tag :type="connected ? 'success' : 'danger'">
-          {{ status }}
-        </wd-tag>
-      </view>
-      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx">
-        <text class="break-all text-24rpx text-[#666]">{{ maskedServerUrl }}</text>
-      </view>
-      <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
-      <view class="flex items-center justify-between gap-16rpx rounded-12rpx bg-[#f7f8fa] px-24rpx py-16rpx">
-        <text class="text-24rpx text-[#999]">{{ statusHint }}</text>
-        <view class="flex shrink-0 gap-16rpx">
-          <wd-button size="small" type="primary" :disabled="!!source" @click="connect">
-            开启连接
-          </wd-button>
-          <wd-button size="small" type="danger" variant="plain" :disabled="!source" @click="disconnect">
-            关闭连接
-          </wd-button>
-        </view>
-      </view>
-    </view>
-
-    <!-- 发送测试事件卡片 -->
-    <view class="mx-24rpx mt-24rpx rounded-16rpx bg-white p-32rpx shadow-sm">
-      <view class="mb-24rpx">
-        <text class="text-32rpx font-semibold">发送测试事件</text>
-      </view>
-      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx">
-        <wd-textarea v-model="sendText" placeholder="SSE 没有上行通道，通过 HTTP 发布测试事件" :maxlength="500" />
-      </view>
-      <wd-button block type="primary" :disabled="!connected || !sendText" @click="sendDemo">
-        发送 SSE 测试事件
-      </wd-button>
-    </view>
-
-    <!-- 事件流卡片 -->
-    <view class="mx-24rpx mb-24rpx mt-24rpx rounded-16rpx bg-white p-32rpx shadow-sm">
-      <view class="mb-20rpx flex items-center justify-between">
-        <view class="flex items-center">
-          <text class="text-32rpx font-semibold">事件流</text>
-          <wd-tag v-if="events.length" type="primary" variant="plain" class="ml-16rpx">
-            {{ events.length }} 条
-          </wd-tag>
-        </view>
-        <wd-button v-if="events.length" size="small" type="info" variant="plain" @click="events = []">
-          清空
-        </wd-button>
-      </view>
-      <!-- 事件筛选：全部、业务、系统 -->
-      <wd-segmented v-model:value="filter" :options="FILTER_OPTIONS" />
-      <text class="mb-16rpx mt-16rpx block text-24rpx text-[#999]">
-        业务事件 {{ businessCount }} · 系统事件 {{ events.length - businessCount }}
-      </text>
-      <view v-if="filteredEvents.length">
-        <view v-for="item in filteredEvents" :key="item.id" class="mb-16rpx rounded-12rpx bg-[#f7f8fa] p-20rpx">
-          <view class="flex justify-between">
-            <wd-tag size="small">
-              {{ item.kind }}
-            </wd-tag>
-            <text class="text-22rpx text-[#999]">{{ item.time }}</text>
-          </view>
-          <text class="mt-12rpx block break-all text-26rpx">{{ item.text }}</text>
-        </view>
-      </view>
-      <view v-else class="py-80rpx text-center text-26rpx text-[#999]">
-        {{ events.length === 0 ? '暂无 SSE 事件' : `暂无${filter}事件` }}
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- SSE 测试页 -->
 <script lang="ts" setup>
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { closeSseConnection, getSseConfig, sendSseDemo } from '@/api/infra/sse'
 import { isDoubleTokenRes } from '@/api/types/login'
+import { useAccess } from '@/hooks/useAccess'
 import { useTokenStore } from '@/store/token'
 import { getEnvBaseUrlRoot, navigateBackPlus } from '@/utils'
 
@@ -100,13 +17,12 @@ definePage({
   },
 })
 
-/** 需要订阅的业务事件：服务端使用 messageType 作为 SSE 的 event 名，必须按名称订阅，onmessage 收不到 */
-const BUSINESS_EVENTS = ['demo-sse-test', 'notice-push']
-/** 系统事件：连接、关闭、异常，其它均为业务事件 */
-const SYSTEM_EVENTS = ['connected', 'close', 'error']
-const FILTER_OPTIONS = ['全部', '业务', '系统'] // 事件筛选，与 Vue3、Vben 的事件流语义一致
+const BUSINESS_EVENTS = ['demo-sse-test', 'notice-push'] // 业务事件：服务端以 messageType 作为 SSE 的 event 名，须按名称订阅
+const SYSTEM_EVENTS = ['connected', 'close', 'error'] // 系统事件：连接、关闭、异常，其它均为业务事件
+const FILTER_OPTIONS = ['全部', '业务', '系统'] // 事件筛选
 const CLIENT_ID_KEY = 'yudao.sse.client-id'
 
+const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const tokenStore = useTokenStore()
 const tokenInfo = tokenStore.tokenInfo
@@ -128,14 +44,13 @@ function getClientId() {
 const clientId = getClientId()
 const ssePath = ref('/infra/sse') // SSE 接口路径前缀
 const serverUrl = computed(() => `${getEnvBaseUrlRoot()}${ssePath.value}/connect?clientId=${clientId}&token=${encodeURIComponent(token)}`)
-/** 展示用的服务地址：令牌只保留首尾 4 位 */
 const maskedServerUrl = computed(() => {
   const masked = token && token.length > 8 ? `${token.slice(0, 4)}****${token.slice(-4)}` : '****'
   return serverUrl.value.replace(encodeURIComponent(token || ''), masked)
-})
-const connected = ref(false) // 是否已连接
+}) // 展示用的服务地址：令牌只保留首尾 4 位
+const connected = ref(false)
 const status = ref('CLOSED') // 连接状态
-const statusHint = computed(() => { // 连接操作区的状态说明
+const statusHint = computed(() => {
   switch (status.value) {
     case 'OPEN':
       return '连接已建立，可以发送测试事件'
@@ -148,15 +63,15 @@ const statusHint = computed(() => { // 连接操作区的状态说明
   }
 })
 const events = ref<{ id: string, kind: string, time: string, text: string }[]>([]) // 事件列表，最新的在前
-const filter = ref('全部') // 当前筛选
+const filter = ref('全部')
 const businessCount = computed(() => events.value.filter(item => !SYSTEM_EVENTS.includes(item.kind)).length) // 业务事件数量
 const filteredEvents = computed(() => {
   if (filter.value === '全部') {
     return events.value
   }
   return events.value.filter(item => SYSTEM_EVENTS.includes(item.kind) === (filter.value === '系统'))
-}) // 筛选后的事件
-const sendText = ref('hello sse') // 发送内容
+})
+const sendText = ref('hello sse')
 const source = shallowRef<EventSource>() // EventSource 实例
 let connectionId = '' // 服务端分配的连接编号，用于主动关闭
 const receivedEventIds: string[] = [] // 最近收到的 eventId，前端兜底去重
@@ -279,6 +194,7 @@ async function sendDemo() {
   toast.success('测试事件已发送')
 }
 
+/** 返回上一页 */
 function handleBack() {
   navigateBackPlus('/pages-infra/index')
 }
@@ -289,5 +205,96 @@ onMounted(async () => {
   ssePath.value = config?.ssePath || '/infra/sse'
 })
 
-onUnmounted(() => closeSource())
+/** 卸载 */
+onUnmounted(closeSource)
 </script>
+
+<template>
+  <view class="yd-page-container bg-[#f5f6f7]">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="SSE 测试"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 连接状态卡片 -->
+    <view class="mx-24rpx mt-24rpx rounded-16rpx bg-white p-32rpx shadow-sm">
+      <view class="mb-24rpx flex items-center">
+        <view class="mr-16rpx h-20rpx w-20rpx rounded-full" :class="connected ? 'bg-[#07c160]' : 'bg-[#fa5151]'" />
+        <text class="text-32rpx font-semibold">连接管理</text>
+      </view>
+      <view class="mb-24rpx flex items-center rounded-12rpx bg-[#f7f8fa] p-24rpx">
+        <text class="mr-16rpx text-28rpx text-[#666]">连接状态:</text>
+        <wd-tag :type="connected ? 'success' : 'danger'">
+          {{ status }}
+        </wd-tag>
+      </view>
+      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx">
+        <text class="break-all text-24rpx text-[#666]">{{ maskedServerUrl }}</text>
+      </view>
+      <!-- 连接操作：左侧状态说明，右侧操作按钮 -->
+      <view class="flex items-center justify-between gap-16rpx rounded-12rpx bg-[#f7f8fa] px-24rpx py-16rpx">
+        <text class="text-24rpx text-[#999]">{{ statusHint }}</text>
+        <view class="flex shrink-0 gap-16rpx">
+          <wd-button size="small" type="primary" :disabled="!!source" @click="connect">
+            开启连接
+          </wd-button>
+          <wd-button size="small" type="danger" variant="plain" :disabled="!source" @click="disconnect">
+            关闭连接
+          </wd-button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 发送测试事件卡片 -->
+    <view class="mx-24rpx mt-24rpx rounded-16rpx bg-white p-32rpx shadow-sm">
+      <view class="mb-24rpx">
+        <text class="text-32rpx font-semibold">发送测试事件</text>
+      </view>
+      <view class="mb-24rpx rounded-12rpx bg-[#f7f8fa] p-24rpx">
+        <wd-textarea v-model="sendText" placeholder="SSE 没有上行通道，通过 HTTP 发布测试事件" :maxlength="500" />
+      </view>
+      <wd-button
+        v-if="hasAccessByCodes(['infra:sse:send'])"
+        block type="primary" :disabled="!connected || !sendText" @click="sendDemo"
+      >
+        发送 SSE 测试事件
+      </wd-button>
+    </view>
+
+    <!-- 事件流卡片 -->
+    <view class="mx-24rpx mb-24rpx mt-24rpx rounded-16rpx bg-white p-32rpx shadow-sm">
+      <view class="mb-20rpx flex items-center justify-between">
+        <view class="flex items-center">
+          <text class="text-32rpx font-semibold">事件流</text>
+          <wd-tag v-if="events.length" type="primary" variant="plain" class="ml-16rpx">
+            {{ events.length }} 条
+          </wd-tag>
+        </view>
+        <wd-button v-if="events.length" size="small" type="info" variant="plain" @click="events = []">
+          清空
+        </wd-button>
+      </view>
+      <!-- 事件筛选：全部、业务、系统 -->
+      <wd-segmented v-model:value="filter" :options="FILTER_OPTIONS" />
+      <text class="mb-16rpx mt-16rpx block text-24rpx text-[#999]">
+        业务事件 {{ businessCount }} · 系统事件 {{ events.length - businessCount }}
+      </text>
+      <view v-if="filteredEvents.length">
+        <view v-for="item in filteredEvents" :key="item.id" class="mb-16rpx rounded-12rpx bg-[#f7f8fa] p-20rpx">
+          <view class="flex justify-between">
+            <wd-tag size="small">
+              {{ item.kind }}
+            </wd-tag>
+            <text class="text-22rpx text-[#999]">{{ item.time }}</text>
+          </view>
+          <text class="mt-12rpx block break-all text-26rpx">{{ item.text }}</text>
+        </view>
+      </view>
+      <view v-else class="py-80rpx text-center text-26rpx text-[#999]">
+        {{ events.length === 0 ? '暂无 SSE 事件' : `暂无${filter}事件` }}
+      </view>
+    </view>
+  </view>
+</template>

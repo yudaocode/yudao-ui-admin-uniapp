@@ -1,20 +1,3 @@
-<template>
-  <view class="fc-button">
-    <wd-button
-      :block="rule.props?.block !== false"
-      :disabled="disabled || rule.props?.disabled"
-      :loading="rule.props?.loading"
-      :round="rule.props?.round"
-      :size="buttonSize"
-      :type="buttonType"
-      :variant="buttonVariant"
-      @click="handleClick"
-    >
-      {{ buttonText }}
-    </wd-button>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
@@ -60,6 +43,7 @@ const buttonVariant = computed(() => {
   return 'base'
 })
 
+/** 点击按钮 */
 function handleClick() {
   if (props.disabled || props.rule.props?.disabled) {
     return
@@ -67,6 +51,23 @@ function handleClick() {
   emit('click')
 }
 </script>
+
+<template>
+  <view class="fc-button">
+    <wd-button
+      :block="rule.props?.block !== false"
+      :disabled="disabled || rule.props?.disabled"
+      :loading="rule.props?.loading"
+      :round="rule.props?.round"
+      :size="buttonSize"
+      :type="buttonType"
+      :variant="buttonVariant"
+      @click="handleClick"
+    >
+      {{ buttonText }}
+    </wd-button>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .fc-button {

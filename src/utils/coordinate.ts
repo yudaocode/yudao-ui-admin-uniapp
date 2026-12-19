@@ -15,12 +15,11 @@ export interface MapCoordinate {
 /** 坐标系类型：GCJ02 国测局坐标；BD09 百度坐标 */
 export type MapCoordType = 'bd09' | 'gcj02'
 
-/** 原生 map 组件标记图标（iconPath 必填；水滴尖端位于底部中点，与默认 anchor 对齐） */
 export const NATIVE_MAP_MARKER = {
   iconPath: '/static/images/map-marker.png',
   width: 24,
   height: 32,
-}
+} // 原生 map 组件标记图标（iconPath 必填；水滴尖端位于底部中点，与默认 anchor 对齐）
 
 const X_PI = (Math.PI * 3000) / 180
 const KRASOVSKY_A = 6378245 // 克拉索夫斯基椭球长半轴

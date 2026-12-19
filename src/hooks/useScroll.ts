@@ -16,6 +16,7 @@ interface UseScrollReturn<T> {
   loadMore: () => Promise<void>
 }
 
+/** 滚动分页加载列表 */
 export function useScroll<T>({
   fetchData,
   pageSize = 10,
@@ -27,8 +28,9 @@ export function useScroll<T>({
   const page = ref(1)
 
   const loadData = async () => {
-    if (loading.value || finished.value)
+    if (loading.value || finished.value) {
       return
+    }
 
     loading.value = true
     error.value = null

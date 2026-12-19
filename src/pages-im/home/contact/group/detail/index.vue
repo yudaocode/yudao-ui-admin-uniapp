@@ -1,28 +1,13 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-    <!-- 群聊设置 -->
-    <ConversationGroupSide
-      :id="id"
-      :active="active"
-      @close="handleBack"
-      @edit="openEdit"
-      @history="openHistory"
-      @requests="openRequests"
-      @member-profile="openMemberProfile"
-      @loaded="handleLoaded"
-    />
-  </view>
-</template>
-
+<!-- IM 群聊设置页 -->
 <script lang="ts" setup>
 import type { Group, GroupMember } from '../../../types'
 import { onHide, onShow } from '@dcloudio/uni-app'
 import { ref } from 'vue'
-import { ImConversationType, ImFriendAddSource } from '@/pages-im/utils/constants'
+
+import { ImConversationType, ImFriendAddSource } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
-import ConversationGroupSide from '../../../conversation/components/conversation-group-side.vue'
+
+import ConversationGroupSide from './modules/conversation-group-side.vue'
 
 defineProps<{
   id?: number | string
@@ -36,7 +21,7 @@ definePage({
 })
 
 const active = ref(true) // 页面是否显示
-const title = ref('聊天信息') // 导航栏标题
+const title = ref('聊天信息')
 
 /** 返回上一页 */
 function handleBack() {
@@ -72,11 +57,31 @@ function handleLoaded(_group: Group, memberCount: number) {
   title.value = `聊天信息(${memberCount})`
 }
 
+/** 初始化 */
 onShow(() => {
   active.value = true
 })
 
+/** 页面隐藏 */
 onHide(() => {
   active.value = false
 })
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 群聊设置 -->
+    <ConversationGroupSide
+      :id="id"
+      :active="active"
+      @close="handleBack"
+      @edit="openEdit"
+      @history="openHistory"
+      @requests="openRequests"
+      @member-profile="openMemberProfile"
+      @loaded="handleLoaded"
+    />
+  </view>
+</template>

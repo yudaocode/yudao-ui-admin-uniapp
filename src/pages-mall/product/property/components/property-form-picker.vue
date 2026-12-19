@@ -1,25 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { ProductProperty } from '@/api/mall/product/property'
+import type { ProductPropertyRespVO } from '@/api/mall/product/property'
+
 import { onMounted, ref } from 'vue'
-import { getSimpleProductPropertyList } from '@/api/mall/product/property'
+
+import { getSimplePropertyList } from '@/api/mall/product/property'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -40,17 +24,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProductProperty | undefined]
+  'change': [item: ProductPropertyRespVO | undefined]
 }>()
 
-const options = ref<ProductProperty[]>([]) // 属性选项
+const options = ref<ProductPropertyRespVO[]>([])
 
 /** 加载属性选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleProductPropertyList()
+  options.value = await getSimplePropertyList()
 }
 
 /** 更新属性 */
@@ -69,7 +53,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

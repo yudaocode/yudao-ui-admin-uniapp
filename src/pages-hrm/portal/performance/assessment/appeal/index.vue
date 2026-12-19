@@ -1,82 +1,19 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="提交绩效申诉"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="accessible">
-      <view v-if="loading" class="py-64rpx text-center text-26rpx text-[#999]">
-        <wd-loading size="32rpx" />
-        <view class="mt-12rpx">
-          正在加载申诉信息
-        </view>
-      </view>
-
-      <view v-else class="pb-160rpx">
-        <wd-form ref="formRef" :model="formData" :schema="formSchema">
-          <wd-cell-group border>
-            <wd-form-item title="退回评分节点" prop="reviewStageIds" vertical>
-              <wd-checkbox-group v-model="formData.reviewStageIds">
-                <wd-checkbox
-                  v-for="stage in completedReviewStages"
-                  :key="stage.id"
-                  :name="stage.id!"
-                  shape="square"
-                >
-                  {{ stage.name || '评分阶段' }}
-                  <text v-if="stage.handlerName">
-                    （{{ stage.handlerName }}）
-                  </text>
-                </wd-checkbox>
-              </wd-checkbox-group>
-            </wd-form-item>
-            <wd-form-item title="申诉原因" prop="appealReason" vertical>
-              <wd-textarea
-                v-model="formData.appealReason"
-                clearable
-                placeholder="请输入申诉原因"
-                :maxlength="500"
-                show-word-limit
-              />
-            </wd-form-item>
-            <wd-form-item title="申诉附件" prop="appealFileUrls" vertical>
-              <yd-upload-file
-                v-model="formData.appealFileUrls"
-                directory="hrm/performance/appeal"
-                :limit="5"
-                :file-size="20"
-              />
-            </wd-form-item>
-          </wd-cell-group>
-        </wd-form>
-      </view>
-
-      <view class="yd-detail-footer">
-        <view class="yd-detail-footer-actions">
-          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-            提交申诉
-          </wd-button>
-        </view>
-      </view>
-    </template>
-  </view>
-</template>
-
+<!-- 绩效申诉提交页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { PerformanceAssessmentStage } from '@/api/hrm/performance/assessment'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
 import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
 import {
   getPortalPerformanceAssessment,
   submitPortalPerformanceAssessmentAppeal,
 } from '@/api/hrm/portal/performance/assessment'
-import { HrmPerformanceAssessmentStageStatus } from '@/pages-hrm/utils/constants'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -93,9 +30,9 @@ definePage({
 
 const toast = useToast()
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const formLoading = ref(false) // 表单提交状态
-const formRef = ref<any>() // 表单引用
+const formRef = ref<FormInstance>() // 表单引用
 const completedReviewStages = ref<PerformanceAssessmentStage[]>([]) // 已完成的评分阶段
 const formData = ref({
   assessmentId: undefined as number | undefined,
@@ -115,6 +52,9 @@ function handleBack() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (!formRef.value) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid || !formData.value.assessmentId) {
     return
@@ -162,3 +102,70 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="提交绩效申诉"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="accessible">
+      <view v-if="loading" class="py-64rpx text-center text-26rpx text-[#999]">
+        <wd-loading size="32rpx" />
+        <view class="mt-12rpx">
+          正在加载申诉信息
+        </view>
+      </view>
+
+      <view v-else class="pb-160rpx">
+        <wd-form ref="formRef" :model="formData" :schema="formSchema">
+          <wd-cell-group border>
+            <wd-form-item title="退回评分节点" prop="reviewStageIds" vertical>
+              <wd-checkbox-group v-model="formData.reviewStageIds">
+                <wd-checkbox
+                  v-for="stage in completedReviewStages"
+                  :key="stage.id"
+                  :name="stage.id!"
+                  shape="square"
+                >
+                  {{ stage.name || '评分阶段' }}
+                  <text v-if="stage.handlerName">
+                    （{{ stage.handlerName }}）
+                  </text>
+                </wd-checkbox>
+              </wd-checkbox-group>
+            </wd-form-item>
+            <wd-form-item title="申诉原因" prop="appealReason" vertical>
+              <wd-textarea
+                v-model="formData.appealReason"
+                clearable
+                placeholder="请输入申诉原因"
+                :maxlength="500"
+                show-word-limit
+              />
+            </wd-form-item>
+            <wd-form-item title="申诉附件" prop="appealFileUrls" vertical>
+              <yd-upload-file
+                v-model="formData.appealFileUrls"
+                directory="hrm/performance/appeal"
+                :max-number="5"
+                :max-size="20"
+              />
+            </wd-form-item>
+          </wd-cell-group>
+        </wd-form>
+      </view>
+
+      <view class="yd-detail-footer">
+        <view class="yd-detail-footer-actions">
+          <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+            提交申诉
+          </wd-button>
+        </view>
+      </view>
+    </template>
+  </view>
+</template>

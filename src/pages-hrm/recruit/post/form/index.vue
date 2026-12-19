@@ -1,8 +1,223 @@
+<!-- 招聘职位新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AreaNodeRespVO } from '@/api/system/area'
+import type { HrmRecruitPostSaveReqVO } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostTypeRespVO } from '@/api/hrm/recruit/post/type'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createRecruitPost,
+  getRecruitPost,
+  updateRecruitPost,
+} from '@/api/hrm/recruit/post'
+import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
+import { getAreaTree } from '@/api/system/area'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import {
+  AGE_UNLIMITED_VALUE,
+  CommonStatusEnum,
+  DICT_TYPE,
+  HrmEmployeeEntryStatus,
+  HrmRecruitEmergencyLevel,
+  HrmRecruitJobNature,
+  HrmRecruitPostEducation,
+  HrmRecruitSalaryUnit,
+  HrmRecruitWorkTime,
+  SALARY_NEGOTIABLE_UNIT_VALUE,
+  SALARY_NEGOTIABLE_VALUE,
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { handleTree } from '@/utils/tree'
+import { createFormSchema } from '@/utils/wot'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}招聘职位`)
+const formLoading = ref(false)
+const areaTree = ref<AreaNodeRespVO[]>([])
+const postTypeTree = ref<HrmRecruitPostTypeRespVO[]>([])
+const salaryNegotiable = ref(false)
+const ageUnlimited = ref(false)
+const latestEntryTimeVisible = ref(false) // 最迟到岗时间选择器
+const formData = ref<HrmRecruitPostSaveReqVO>({
+  id: undefined,
+  postName: '',
+  deptId: undefined,
+  jobNature: HrmRecruitJobNature.FULL_TIME,
+  areaId: undefined,
+  recruitNum: undefined,
+  reason: '',
+  workTime: HrmRecruitWorkTime.UNLIMITED,
+  educationRequire: HrmRecruitPostEducation.UNLIMITED,
+  minSalary: undefined,
+  maxSalary: undefined,
+  salaryUnit: HrmRecruitSalaryUnit.MONTH,
+  minAge: undefined,
+  maxAge: undefined,
+  latestEntryTime: undefined,
+  ownerEmployeeId: undefined,
+  interviewEmployeeIds: [],
+  description: '',
+  emergencyLevel: HrmRecruitEmergencyLevel.URGENT,
+  postTypeId: undefined,
+})
+
+const formSchema = createFormSchema({
+  postName: [{ required: true, message: '职位名称不能为空' }],
+  jobNature: [{ required: true, message: '工作性质不能为空' }],
+  minSalary: [{
+    validator: () => {
+      if (
+        !salaryNegotiable.value
+        && formData.value.minSalary != null
+        && formData.value.maxSalary != null
+        && formData.value.minSalary > formData.value.maxSalary
+      ) {
+        return '最低薪资不能大于最高薪资'
+      }
+      return true
+    },
+  }],
+  minAge: [{
+    validator: () => {
+      if (
+        !ageUnlimited.value
+        && formData.value.minAge != null
+        && formData.value.maxAge != null
+        && formData.value.minAge > formData.value.maxAge
+      ) {
+        return '最小年龄不能大于最大年龄'
+      }
+      return true
+    },
+  }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/recruit/post/index')
+}
+
+/** 切换薪资面议 */
+function handleSalaryNegotiableChange() {
+  formData.value.minSalary = undefined
+  formData.value.maxSalary = undefined
+  if (!salaryNegotiable.value) {
+    formData.value.salaryUnit = HrmRecruitSalaryUnit.MONTH
+  }
+}
+
+/** 切换年龄不限 */
+function handleAgeUnlimitedChange() {
+  formData.value.minAge = undefined
+  formData.value.maxAge = undefined
+}
+
+/** 加载招聘职位详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getRecruitPost(id)
+    salaryNegotiable.value
+      = data.salaryUnit === SALARY_NEGOTIABLE_UNIT_VALUE
+        || (data.minSalary === SALARY_NEGOTIABLE_VALUE && data.maxSalary === SALARY_NEGOTIABLE_VALUE)
+    ageUnlimited.value
+      = data.minAge === AGE_UNLIMITED_VALUE && data.maxAge === AGE_UNLIMITED_VALUE
+    formData.value = {
+      ...data,
+      interviewEmployeeIds: data.interviewEmployeeIds ?? [],
+    }
+    if (salaryNegotiable.value) {
+      formData.value.minSalary = undefined
+      formData.value.maxSalary = undefined
+      formData.value.salaryUnit = HrmRecruitSalaryUnit.MONTH
+    }
+    if (ageUnlimited.value) {
+      formData.value.minAge = undefined
+      formData.value.maxAge = undefined
+    }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data: HrmRecruitPostSaveReqVO = {
+      ...formData.value,
+      minSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.minSalary,
+      maxSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.maxSalary,
+      salaryUnit: salaryNegotiable.value
+        ? SALARY_NEGOTIABLE_UNIT_VALUE
+        : formData.value.salaryUnit,
+      minAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.minAge,
+      maxAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.maxAge,
+      interviewEmployeeIds: formData.value.interviewEmployeeIds ?? [],
+    }
+    if (props.id) {
+      await updateRecruitPost(data)
+      toast.success('修改成功')
+    } else {
+      await createRecruitPost(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('hrm:recruit:post:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  const [areas, postTypes] = await Promise.all([
+    getAreaTree(),
+    getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE }),
+  ])
+  areaTree.value = areas
+  postTypeTree.value = handleTree(postTypes)
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -119,14 +334,15 @@
             prop="latestEntryTime"
             is-link
             placeholder="请选择时间"
-            :value="formatDateTime(latestEntryTimePicker) || ''"
+            :value="formatDateTime(formData.latestEntryTime)"
             @click="latestEntryTimeVisible = true"
           />
           <wd-datetime-picker
-            v-model="latestEntryTimePicker"
             v-model:visible="latestEntryTimeVisible"
+            :model-value="formData.latestEntryTime ?? ''"
             title="请选择最迟到岗时间"
             type="datetime"
+            @update:model-value="formData.latestEntryTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="年龄要求" title-width="200rpx" prop="minAge" vertical>
             <view class="w-full">
@@ -217,210 +433,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Area } from '@/api/system/area'
-import type { RecruitPost } from '@/api/hrm/recruit/post'
-import type { RecruitPostType } from '@/api/hrm/recruit/post/type'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createRecruitPost,
-  getRecruitPost,
-  updateRecruitPost,
-} from '@/api/hrm/recruit/post'
-import { getRecruitPostTypeList } from '@/api/hrm/recruit/post/type'
-import { getAreaTree } from '@/api/system/area'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { handleTree } from '@/utils/tree'
-import { createFormSchema } from '@/utils/wot'
-import { DeptFormPicker } from '@/components/system-select'
-import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
-import {
-  AGE_UNLIMITED_VALUE,
-  HrmEmployeeEntryStatus,
-  HrmRecruitEmergencyLevel,
-  HrmRecruitJobNature,
-  HrmRecruitPostEducation,
-  HrmRecruitSalaryUnit,
-  HrmRecruitWorkTime,
-  SALARY_NEGOTIABLE_UNIT_VALUE,
-  SALARY_NEGOTIABLE_VALUE,
-} from '@/pages-hrm/utils/constants'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑招聘职位' : '新增招聘职位')
-const formLoading = ref(false) // 表单提交状态
-const areaTree = ref<Area[]>([]) // 地区树
-const postTypeTree = ref<RecruitPostType[]>([]) // 职位类型树
-const salaryNegotiable = ref(false) // 薪资是否面议
-const ageUnlimited = ref(false) // 年龄是否不限
-const latestEntryTimePicker = ref<string | number>('') // 最迟到岗时间本地值
-const latestEntryTimeVisible = ref(false) // 最迟到岗时间选择器
-const formData = ref<RecruitPost>({
-  id: undefined,
-  postName: '',
-  deptId: undefined,
-  jobNature: HrmRecruitJobNature.FULL_TIME,
-  areaId: undefined,
-  recruitNum: undefined,
-  reason: '',
-  workTime: HrmRecruitWorkTime.UNLIMITED,
-  educationRequire: HrmRecruitPostEducation.UNLIMITED,
-  minSalary: undefined,
-  maxSalary: undefined,
-  salaryUnit: HrmRecruitSalaryUnit.MONTH,
-  minAge: undefined,
-  maxAge: undefined,
-  latestEntryTime: undefined,
-  ownerEmployeeId: undefined,
-  interviewEmployeeIds: [],
-  description: '',
-  emergencyLevel: HrmRecruitEmergencyLevel.URGENT,
-  postTypeId: undefined,
-}) // 表单数据
-
-const formSchema = createFormSchema({
-  postName: [{ required: true, message: '职位名称不能为空' }],
-  jobNature: [{ required: true, message: '工作性质不能为空' }],
-  minSalary: [{
-    validator: () => {
-      if (
-        !salaryNegotiable.value
-        && formData.value.minSalary != null
-        && formData.value.maxSalary != null
-        && formData.value.minSalary > formData.value.maxSalary
-      ) {
-        return '最低薪资不能大于最高薪资'
-      }
-      return true
-    },
-  }],
-  minAge: [{
-    validator: () => {
-      if (
-        !ageUnlimited.value
-        && formData.value.minAge != null
-        && formData.value.maxAge != null
-        && formData.value.minAge > formData.value.maxAge
-      ) {
-        return '最小年龄不能大于最大年龄'
-      }
-      return true
-    },
-  }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/recruit/post/index')
-}
-
-/** 切换薪资面议 */
-function handleSalaryNegotiableChange() {
-  formData.value.minSalary = undefined
-  formData.value.maxSalary = undefined
-  if (!salaryNegotiable.value) {
-    formData.value.salaryUnit = HrmRecruitSalaryUnit.MONTH
-  }
-}
-
-/** 切换年龄不限 */
-function handleAgeUnlimitedChange() {
-  formData.value.minAge = undefined
-  formData.value.maxAge = undefined
-}
-
-/** 加载招聘职位详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getRecruitPost(props.id)
-  salaryNegotiable.value
-    = data.salaryUnit === SALARY_NEGOTIABLE_UNIT_VALUE
-      || (data.minSalary === SALARY_NEGOTIABLE_VALUE && data.maxSalary === SALARY_NEGOTIABLE_VALUE)
-  ageUnlimited.value
-    = data.minAge === AGE_UNLIMITED_VALUE && data.maxAge === AGE_UNLIMITED_VALUE
-  formData.value = {
-    ...data,
-    interviewEmployeeIds: data.interviewEmployeeIds ?? [],
-  }
-  latestEntryTimePicker.value = data.latestEntryTime
-    ? Number(data.latestEntryTime)
-    : ''
-  if (salaryNegotiable.value) {
-    formData.value.minSalary = undefined
-    formData.value.maxSalary = undefined
-    formData.value.salaryUnit = HrmRecruitSalaryUnit.MONTH
-  }
-  if (ageUnlimited.value) {
-    formData.value.minAge = undefined
-    formData.value.maxAge = undefined
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data: RecruitPost = {
-      ...formData.value,
-      minSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.minSalary,
-      maxSalary: salaryNegotiable.value ? SALARY_NEGOTIABLE_VALUE : formData.value.maxSalary,
-      salaryUnit: salaryNegotiable.value
-        ? SALARY_NEGOTIABLE_UNIT_VALUE
-        : formData.value.salaryUnit,
-      minAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.minAge,
-      maxAge: ageUnlimited.value ? AGE_UNLIMITED_VALUE : formData.value.maxAge,
-      latestEntryTime: latestEntryTimePicker.value
-        ? Number(latestEntryTimePicker.value)
-        : undefined,
-      interviewEmployeeIds: formData.value.interviewEmployeeIds ?? [],
-    }
-    if (props.id) {
-      await updateRecruitPost(data)
-      toast.success('修改成功')
-    } else {
-      await createRecruitPost(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('hrm:recruit:post:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  const [areas, postTypes] = await Promise.all([
-    getAreaTree(),
-    getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE }),
-  ])
-  areaTree.value = areas
-  postTypeTree.value = handleTree(postTypes)
-  await getDetail()
-})
-</script>

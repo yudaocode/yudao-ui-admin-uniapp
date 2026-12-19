@@ -1,6 +1,148 @@
+<!-- 联系人列表页 -->
+<script lang="ts" setup>
+import type { OaContactPageReqVO, OaContactRespVO } from '@/api/oa/contact'
+import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
+import { onShow, onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getMyContactPage, getReceivedContactPage, getSharedContactPage } from '@/api/oa/contact'
+import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const tabs = [
+  { value: 'mine', title: '我的联系人' },
+  { value: 'received', title: '共享与我' },
+  { value: 'sent', title: '我共享的' },
+] // 类型页签
+const tabIndex = ref(0) // 当前页签下标
+const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我 / sent 我共享的
+const list = ref<OaContactRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaContactRespVO>>()
+const queryParams = ref<OaContactPageReqVO>({})
+const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
+const categoryId = ref<number | undefined>() // 当前选中的分类编号
+let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      categoryId: categoryId.value,
+      pageNo,
+      pageSize,
+    }
+    const data = scene.value === 'received'
+      ? await getReceivedContactPage(params)
+      : scene.value === 'sent'
+        ? await getSharedContactPage(params)
+        : await getMyContactPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 页签切换：处理状态只属于共享与我场景，切走时清掉 */
+function handleTabChange({ index }: { index: number }) {
+  scene.value = tabs[index]!.value
+  if (scene.value !== 'received') {
+    delete queryParams.value.handleStatus
+  }
+  reload()
+}
+
+/** 分类切换 */
+function handleCategoryChange(id?: number) {
+  categoryId.value = id
+  reload()
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: OaContactPageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 加载分类选项 */
+async function loadCategories() {
+  categoryList.value = await getSimpleContactCategoryList()
+}
+
+/** 新增联系人 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-oa/contact/form/index',
+  })
+}
+
+/** 管理分类 */
+function handleCategoryManage() {
+  uni.navigateTo({
+    url: '/pages-oa/contact/category/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: OaContactRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/contact/detail/index?id=${item.id}&scene=${scene.value}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadCategories()
+  uni.$on('oa:contact:reload', reload)
+  uni.$on('oa:contact-category:reload', loadCategories)
+})
+
+/** 返回时刷新分类，分类管理页返回后不触发 reload 事件 */
+onShow(() => {
+  if (firstShow) {
+    firstShow = false
+    return
+  }
+  loadCategories()
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:contact:reload', reload)
+  uni.$off('oa:contact-category:reload', loadCategories)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="通讯录"
       left-arrow placeholder safe-area-inset-top fixed
@@ -43,7 +185,7 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :show-handle-status="scene === 'received'" @search="handleQuery" @reset="handleReset" />
 
     <!-- 联系人列表 -->
@@ -92,15 +234,15 @@
                 </wd-tag>
               </view>
               <view class="line-clamp-1 text-26rpx text-[#666]">
-                {{ item.mobile || '-' }}
+                {{ item.mobile }}
                 <text v-if="item.companyName"> · {{ item.companyName }}</text>
               </view>
               <view class="line-clamp-1 mt-8rpx text-24rpx text-[#999]">
                 <template v-if="scene === 'received'">
-                  来自：{{ item.sharerName || item.ownerUserName || '-' }}<text v-if="item.sharedCategoryName"> · {{ item.sharedCategoryName }}</text>
+                  来自：{{ item.sharerName || item.ownerUserName }}<text v-if="item.sharedCategoryName"> · {{ item.sharedCategoryName }}</text>
                 </template>
                 <template v-else-if="scene === 'sent'">
-                  接收人：{{ item.share?.userName || '-' }}<text v-if="item.share?.createTime"> · {{ formatDateTime(item.share.createTime) }}</text>
+                  接收人：{{ item.share?.userName }}<text v-if="item.share?.createTime"> · {{ formatDateTime(item.share.createTime) }}</text>
                 </template>
                 <template v-else>
                   分类：{{ item.sharedCategoryName || '未分类' }}
@@ -118,146 +260,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Contact } from '@/api/oa/contact'
-import type { ContactCategory } from '@/api/oa/contact/category'
-import { onShow, onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getMyContactPage, getReceivedContactPage, getSharedContactPage } from '@/api/oa/contact'
-import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const tabs = [ // 类型页签，与 PC 左侧类型导航一致
-  { value: 'mine', title: '我的联系人' },
-  { value: 'received', title: '共享与我' },
-  { value: 'sent', title: '我共享的' },
-]
-const tabIndex = ref(0) // 当前页签下标
-const scene = ref('mine') // 当前场景：mine 我的 / received 共享与我 / sent 我共享的
-const list = ref<Contact[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const categoryList = ref<ContactCategory[]>([]) // 分类选项
-const categoryId = ref<number | undefined>() // 当前选中的分类编号
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询联系人列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      categoryId: categoryId.value,
-      pageNo,
-      pageSize,
-    }
-    const data = scene.value === 'received'
-      ? await getReceivedContactPage(params)
-      : scene.value === 'sent'
-        ? await getSharedContactPage(params)
-        : await getMyContactPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 页签切换：处理状态只属于共享与我场景，切走时清掉 */
-function handleTabChange({ index }: { index: number }) {
-  scene.value = tabs[index]!.value
-  if (scene.value !== 'received') {
-    delete queryParams.value.handleStatus
-  }
-  reload()
-}
-
-/** 分类切换 */
-function handleCategoryChange(id?: number) {
-  categoryId.value = id
-  reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 加载分类选项 */
-async function loadCategories() {
-  categoryList.value = await getSimpleContactCategoryList()
-}
-
-/** 新增联系人 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-oa/contact/form/index',
-  })
-}
-
-/** 管理分类 */
-function handleCategoryManage() {
-  uni.navigateTo({
-    url: '/pages-oa/contact/category/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: Contact) {
-  uni.navigateTo({
-    url: `/pages-oa/contact/detail/index?id=${item.id}&scene=${scene.value}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadCategories()
-  uni.$on('oa:contact:reload', reload)
-  uni.$on('oa:contact-category:reload', loadCategories)
-})
-
-let firstShow = true // 首次展示沿用 onMounted 请求，避免重复加载
-/** 返回时刷新分类，分类管理页返回后不触发 reload 事件 */
-onShow(() => {
-  if (firstShow) {
-    firstShow = false
-    return
-  }
-  loadCategories()
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:contact:reload', reload)
-  uni.$off('oa:contact-category:reload', loadCategories)
-})
-</script>

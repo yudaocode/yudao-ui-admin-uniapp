@@ -1,24 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="signature"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { SmsChannel } from '@/api/system/sms/channel'
+import type { SmsChannelSimpleRespVO } from '@/api/system/sms/channel'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
 
 const props = withDefaults(defineProps<{
@@ -40,10 +24,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: SmsChannel | undefined]
+  'change': [item: SmsChannelSimpleRespVO | undefined]
 }>()
 
-const options = ref<SmsChannel[]>([]) // 短信渠道选项
+const options = ref<SmsChannelSimpleRespVO[]>([])
 
 /** 加载短信渠道选项 */
 async function loadOptions() {
@@ -69,7 +53,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="signature"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

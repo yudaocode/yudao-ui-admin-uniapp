@@ -1,114 +1,13 @@
 import { isEmptyValue } from './is'
 
-export type DecimalValue = number | string | null | undefined
-
-interface FormatDecimalValueOptions {
-  trimTrailingZeros?: boolean
-  fallback?: string
-}
-
-/** 转换为数字（空值 / 非数字回退 0） */
-export function toNumber(value: unknown) {
-  if (isEmptyValue(value)) {
-    return 0
-  }
-  const numberValue = Number(value)
-  return Number.isNaN(numberValue) ? 0 : numberValue
-}
-
-/** 转换为有限数字（空值 / 非有限数字回退 undefined） */
-export function toFiniteNumber(value: unknown) {
-  if (isEmptyValue(value)) {
-    return undefined
-  }
-  const numberValue = Number(value)
-  return Number.isFinite(numberValue) ? numberValue : undefined
-}
-
-/** 判断是否为有限数字值 */
-export function isFiniteNumberValue(value: unknown) {
-  return toFiniteNumber(value) !== undefined
-}
-
-/** 转换为可选数字（空值 / 非有限数字回退 undefined） */
-export function toOptionalNumber(value: unknown) {
-  return toFiniteNumber(value)
-}
-
 /** 转换为可选字符串（空值回退 undefined） */
 export function toOptionalString(value: unknown) {
   return isEmptyValue(value) ? undefined : String(value)
 }
 
-/** 按指定精度四舍五入 */
-export function roundDecimal(value: number, precision: number) {
-  return Number(value.toFixed(precision))
-}
-
-/** 按指定精度四舍五入数字值（空值 / 非有限数字回退 0） */
-export function roundDecimalValue(value: unknown, precision: number) {
-  const numberValue = toFiniteNumber(value)
-  return numberValue === undefined ? 0 : roundDecimal(numberValue, precision)
-}
-
-/** 两个数字值相乘并按指定精度四舍五入 */
-export function multiplyDecimalValue(value: DecimalValue, multiplier: DecimalValue, precision: number) {
-  const numberValue = toFiniteNumber(value)
-  const multiplierValue = toFiniteNumber(multiplier)
-  if (numberValue === undefined || multiplierValue === undefined) {
-    return undefined
-  }
-  return roundDecimalValue(numberValue * multiplierValue, precision)
-}
-
-/** 计算百分比数字值并按指定精度四舍五入 */
-export function calculatePercentValue(value: DecimalValue, percent: DecimalValue, precision: number) {
-  const numberValue = toFiniteNumber(value)
-  if (numberValue === undefined) {
-    return undefined
-  }
-  return roundDecimalValue(numberValue * toNumber(percent) / 100, precision)
-}
-
-/** 格式化指定精度数字值 */
-export function formatDecimalValue(value: unknown, precision: number, options: FormatDecimalValueOptions = {}) {
-  if (isEmptyValue(value)) {
-    return options.fallback ?? '-'
-  }
-  const numberValue = toFiniteNumber(value)
-  if (numberValue === undefined) {
-    return String(value)
-  }
-  const formatted = numberValue.toFixed(precision)
-  return options.trimTrailingZeros ? String(Number(formatted)) : formatted
-}
-
-/** 汇总数字值（空值 / 非有限数字按 0 忽略） */
-export function sumNumberValue<T>(list: T[], getter: (item: T) => unknown) {
-  return list.reduce((sum, item) => {
-    const numberValue = toFiniteNumber(getter(item))
-    return numberValue === undefined ? sum : sum + numberValue
-  }, 0)
-}
-
-/** 格式化数字展示：空值显示 0，非数字显示「-」 */
-export function formatNumber(value: unknown): string {
-  if (isEmptyValue(value)) {
-    return '0'
-  }
-  const numberValue = Number(value)
-  return Number.isNaN(numberValue) ? '-' : numberValue.toLocaleString()
-}
-
-/** 格式化普通展示值：空值显示「-」 */
-export function formatDisplayValue(value: unknown, fallback = '-'): string {
+/** 格式化普通展示值：空值返回 fallback（默认留白） */
+export function formatDisplayValue(value: unknown, fallback = ''): string {
   return isEmptyValue(value) ? fallback : String(value)
-}
-
-/** 格式化百分比展示：空值显示「-」，否则追加 % */
-export function formatDisplayPercent(value: unknown, fallback = '-'): string {
-  const text = formatDisplayValue(value, fallback)
-  return text === fallback ? fallback : `${text}%`
 }
 
 /** 格式化 JSON 展示；字符串若不是合法 JSON 则原样返回 */
@@ -134,54 +33,6 @@ export function escapeXml(value: string) {
     .replace(/'/g, '&apos;')
 }
 
-/** 格式化金额：空值（null/undefined/''）显示「-」，否则保留两位小数，非数字也回退「-」 */
-export function formatMoney(value: any): string {
-  if (value === null || value === undefined || value === '') {
-    return '-'
-  }
-  const amount = Number(value)
-  return Number.isNaN(amount) ? '-' : amount.toFixed(2)
-}
-
-/** 格式化百分比：空值显示「-」，否则保留两位小数，非数字也回退「-」 */
-export function formatPercent(value: unknown): string {
-  if (isEmptyValue(value)) {
-    return '-'
-  }
-  const percent = Number(value)
-  return Number.isNaN(percent) ? '-' : percent.toFixed(2)
-}
-
-/** 分转元（数值；空值/非数字回退 0） */
-export function fenToYuan(value: any) {
-  if (value === undefined || value === null || value === '') {
-    return 0
-  }
-  const amount = Number(value)
-  return Number.isNaN(amount) ? 0 : amount / 100
-}
-
-/** 元转分（整数；空值/非数字回退 0） */
-export function yuanToFen(value: any) {
-  if (value === undefined || value === null || value === '') {
-    return 0
-  }
-  const amount = Number(value)
-  return Number.isNaN(amount) ? 0 : Math.round(amount * 100)
-}
-
-/** 格式化金额展示（分 → ￥x.xx）；空值显示「-」，非数字回退原值 */
-export function formatDisplayMoney(value: any) {
-  if (value === undefined || value === null || value === '') {
-    return '-'
-  }
-  const amount = Number(value)
-  if (Number.isNaN(amount)) {
-    return String(value)
-  }
-  return `￥${(amount / 100).toFixed(2)}`
-}
-
 /** 移除 HTML 标签并合并空白字符 */
 export function stripHtmlTags(content: string) {
   return content
@@ -196,15 +47,60 @@ export function isHtmlContent(content?: string) {
   return /<[a-z][\s\S]*>/i.test(content || '')
 }
 
+/** 判断是否为编辑器产出的富文本：要有闭合标签或 br、img 等空元素，比较符不算标签 */
+export function isRichTextContent(content?: string) {
+  return /<\/[a-z][\w-]*\s*>|<(?:br|hr|img|video|audio|iframe)\b[^<>]*>/i.test(content || '')
+}
+
+const UNSAFE_BLOCK_REGEX = /<(script|object|embed)\b[\s\S]*?<\/\1\s*>/gi // 连同内容一起剥离的可执行标签
+const UNSAFE_TAG_REGEX = /<\/?(?:script|object|embed)\b[^>]*>/gi // 未闭合的可执行标签
+/** 开始标签：标签名止于空白、/ 或 >，属性段从空白或 / 开始；属性值按引号整体匹配，值里的 > 不会截断标签 */
+const START_TAG_REGEX = /<([a-z][^\s/>]*)((?:[\s/](?:"[^"]*"|'[^']*'|[^"'>])*)?)>/gi
+const ATTR_REGEX = /([^\s"'<>/=]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g // 标签内的单个属性：名称加可选的值
+const URL_ATTRS = new Set(['action', 'background', 'formaction', 'href', 'poster', 'src', 'xlink:href']) // 会被当作地址加载或跳转的属性
+const SAFE_DATA_URL_REGEX = /^data:image\/(?:bmp|gif|jpe?g|png|webp)[;,]/ // 允许内联展示的 data: 图片
+
+/** 判断属性里的地址是否为脚本协议或非图片的 data: */
+function isUnsafeUrl(value: string) {
+  const decoded = value
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);?/g, (_, dec: string) => String.fromCharCode(Number(dec)))
+    .replace(/&colon;/gi, ':')
+  // 浏览器解析协议时会忽略空白和控制字符
+  const url = Array.from(decoded).filter(char => char.charCodeAt(0) > 32).join('').toLowerCase()
+  if (url.startsWith('javascript:') || url.startsWith('vbscript:')) {
+    return true
+  }
+  return url.startsWith('data:') && !SAFE_DATA_URL_REGEX.test(url)
+}
+
+/** 清理单个属性：去掉事件属性、srcdoc 和危险地址 */
+function sanitizeAttr(attr: string, name: string, valuePart?: string) {
+  const attrName = name.toLowerCase()
+  if (attrName.startsWith('on') || attrName === 'srcdoc') {
+    return ''
+  }
+  if (valuePart && URL_ATTRS.has(attrName)) {
+    const value = valuePart.replace(/^\s*=\s*/, '').replace(/^(["'])([\s\S]*)\1$/, '$2')
+    if (isUnsafeUrl(value)) {
+      return ''
+    }
+  }
+  return attr
+}
+
 /**
- * 富文本渲染前的轻量消毒：剥离 on* 事件属性与 javascript: 协议链接。
- * uniapp rich-text 已剥 script/style 标签，这里补齐 H5 端对事件属性的过滤。
+ * 富文本渲染前的轻量消毒：剥离 script、object、embed 标签，on* 事件属性（含不带引号的写法）、srcdoc，
+ * 以及地址属性里的 javascript:、vbscript: 和非图片 data: 协议；style、class 等展示属性原样保留。
+ * 这是黑名单式的兜底过滤，不能把外部内容当成可信 HTML。
  */
 export function sanitizeRichText(content: string) {
   return content
-    .replace(/\son\w+\s*=\s*"[^"]*"/gi, '')
-    .replace(/\son\w+\s*=\s*'[^']*'/gi, '')
-    .replace(/\s(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '')
+    .replace(UNSAFE_BLOCK_REGEX, '')
+    .replace(UNSAFE_TAG_REGEX, '')
+    .replace(START_TAG_REGEX, (_, name: string, attrs: string) => `<${name}${attrs.replace(ATTR_REGEX, sanitizeAttr)}>`)
+    // 引号不成对的残缺标签匹配不到上一步，再按属性兜底剥离事件属性
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
 }
 
 /** 生成彩色标签的 custom-style 字符串（wd-tag 的 customStyle 只接受字符串，传对象会拼成 [object Object]） */

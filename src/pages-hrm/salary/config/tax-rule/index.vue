@@ -1,6 +1,74 @@
+<!-- 计税规则列表页 -->
+<script lang="ts" setup>
+import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
+import { useAccess } from '@/hooks/useAccess'
+import { formatHrmSalaryTaxCycleType } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<HrmSalaryTaxRuleRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmSalaryTaxRuleRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList() {
+  try {
+    const data = await getSalaryTaxRuleList()
+    pagingRef.value?.completeByTotal(data, data.length)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增计税规则 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-hrm/salary/config/tax-rule/form/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmSalaryTaxRuleRespVO) {
+  uni.navigateTo({
+    url: `/pages-hrm/salary/config/tax-rule/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:salary:tax-rule:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:salary:tax-rule:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="计税规则"
       left-arrow placeholder safe-area-inset-top fixed
@@ -38,13 +106,13 @@
             />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">是否计税：</text>{{ item.taxEnabled == null ? '-' : (item.taxEnabled ? '是' : '否') }}
+            <text class="mr-8rpx text-[#999]">是否计税：</text>{{ item.taxEnabled == null ? '' : (item.taxEnabled ? '是' : '否') }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">起征点：</text>{{ item.threshold == null ? '-' : `${item.threshold}元/月` }}
+            <text class="mr-8rpx text-[#999]">起征点：</text>{{ item.threshold == null ? '' : `${item.threshold}元/月` }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">小数位：</text>{{ item.decimalScale == null ? '-' : `保留${item.decimalScale}位小数` }}
+            <text class="mr-8rpx text-[#999]">小数位：</text>{{ item.decimalScale == null ? '' : `保留${item.decimalScale}位小数` }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">计税周期：</text>{{ formatHrmSalaryTaxCycleType(item.cycleType) }}
@@ -62,73 +130,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { SalaryTaxRule } from '@/api/hrm/salary/config/tax-rule'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
-import { useAccess } from '@/hooks/useAccess'
-import { formatHrmSalaryTaxCycleType } from '@/pages-hrm/utils/format'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<SalaryTaxRule[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询计税规则列表 */
-async function queryList() {
-  try {
-    const data = await getSalaryTaxRuleList()
-    pagingRef.value?.completeByTotal(data, data.length)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增计税规则 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-hrm/salary/config/tax-rule/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: SalaryTaxRule) {
-  uni.navigateTo({
-    url: `/pages-hrm/salary/config/tax-rule/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:salary:tax-rule:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:salary:tax-rule:reload', reload)
-})
-</script>

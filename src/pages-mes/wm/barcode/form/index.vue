@@ -1,161 +1,30 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <yd-form-picker v-model="formData.bizType" label="业务类型" label-width="220rpx" prop="bizType" :disabled="!!currentId" :columns="bizTypeOptions" placeholder="请选择业务类型" />
-          <wd-form-item v-if="isWarehouseBizType && currentId" title="业务对象" title-width="220rpx" prop="bizId">
-            <view
-              class="min-h-72rpx flex items-center rounded-8rpx bg-[#f7f8fa] px-20rpx text-28rpx text-[#333]"
-            >
-              <text class="min-w-0 flex-1 truncate">
-                {{ selectedBizText || '-' }}
-              </text>
-            </view>
-          </wd-form-item>
-          <template v-else-if="isWarehouseBizType">
-            <WarehouseFormPicker
-              v-model="warehouseId"
-              label="仓库"
-              label-width="220rpx"
-              :prop="formData.bizType === BarcodeBizTypeEnum.WAREHOUSE ? 'bizId' : ''"
-              placeholder="请选择仓库"
-              clearable
-              @change="handleWarehouseChange"
-            />
-            <WarehouseLocationFormPicker
-              v-if="formData.bizType === BarcodeBizTypeEnum.LOCATION || formData.bizType === BarcodeBizTypeEnum.AREA"
-              v-model="locationId"
-              label="库区"
-              label-width="220rpx"
-              :prop="formData.bizType === BarcodeBizTypeEnum.LOCATION ? 'bizId' : ''"
-              placeholder="请选择库区"
-              :warehouse-id="warehouseId"
-              clearable
-              @change="handleLocationChange"
-            />
-            <WarehouseAreaFormPicker
-              v-if="formData.bizType === BarcodeBizTypeEnum.AREA"
-              v-model="formData.bizId"
-              label="库位"
-              label-width="220rpx"
-              prop="bizId"
-              placeholder="请选择库位"
-              :location-id="locationId"
-              clearable
-              @change="handleAreaChange"
-            />
-          </template>
-          <UserFormPicker
-            v-else-if="formData.bizType === BarcodeBizTypeEnum.USER"
-            v-model="formData.bizId"
-            label="业务对象"
-            label-width="220rpx"
-            prop="bizId"
-            placeholder="请选择业务对象"
-            :disabled="!!currentId"
-            @confirm="handleUserConfirm"
-          />
-          <wd-form-item
-            v-else-if="isSupportedBizType"
-            title="业务对象"
-            title-width="220rpx"
-            prop="bizId"
-            :is-link="!currentId"
-            :value="selectedBizText"
-            placeholder="请选择业务对象"
-            @click="openBizPicker"
-          />
-          <wd-form-item v-else title="业务对象" title-width="220rpx" prop="bizId">
-            <view class="rounded-8rpx bg-[#fff7e6] px-20rpx py-18rpx text-26rpx text-[#8a5a00] leading-38rpx">
-              {{ unsupportedTip }}
-            </view>
-          </wd-form-item>
-          <wd-form-item title="业务编码" title-width="220rpx" prop="bizCode">
-            <wd-input v-model="formData.bizCode" readonly placeholder="选择业务对象后回填" />
-          </wd-form-item>
-          <wd-form-item title="业务名称" title-width="220rpx" prop="bizName">
-            <wd-input v-model="formData.bizName" readonly placeholder="选择业务对象后回填" />
-          </wd-form-item>
-          <wd-form-item title="条码内容" title-width="220rpx" prop="content">
-            <wd-input v-model="formData.content" placeholder="选择业务对象后自动生成，也可手动调整" clearable />
-          </wd-form-item>
-          <yd-form-picker v-model="formData.status" label="状态" label-width="220rpx" prop="status" :dict-type="DICT_TYPE.COMMON_STATUS" placeholder="请选择状态" />
-          <wd-form-item title="备注" title-width="220rpx" prop="remark">
-            <wd-textarea
-              v-model="formData.remark"
-              placeholder="请输入备注"
-              :maxlength="200"
-              show-word-limit
-              clearable
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleConfig">
-          条码设置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
-          保存
-        </wd-button>
-      </view>
-    </view>
-    <!-- 业务对象选择器 -->
-    <ItemPicker ref="itemPickerRef" :multiple="false" @confirm="handleItemConfirm" />
-    <VendorPicker ref="vendorPickerRef" @confirm="handleVendorConfirm" />
-    <ClientPicker ref="clientPickerRef" @confirm="handleClientConfirm" />
-    <WorkOrderPicker ref="workOrderPickerRef" :confirmed-only="false" @confirm="handleWorkOrderConfirm" />
-    <PackagePicker ref="packagePickerRef" childable-only @confirm="handlePackageConfirm" />
-    <MaterialStockPicker ref="materialStockPickerRef" @confirm="handleMaterialStockConfirm" />
-    <MachineryPicker ref="machineryPickerRef" @confirm="handleMachineryConfirm" />
-    <WorkstationPicker ref="workstationPickerRef" @confirm="handleWorkstationConfirm" />
-    <BatchPicker ref="batchPickerRef" @confirm="handleBatchConfirm" />
-    <ToolPicker ref="toolPickerRef" @confirm="handleToolConfirm" />
-    <CardPicker ref="cardPickerRef" @confirm="handleCardConfirm" />
-    <TaskPicker ref="taskPickerRef" :statuses="taskPickerStatuses" @confirm="handleTaskConfirm" />
-    <WorkshopPicker ref="workshopPickerRef" @confirm="handleWorkshopConfirm" />
-  </view>
-</template>
-
+<!-- 条码新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvMachinery } from '@/api/mes/dv/machinery'
-import type { MdClient } from '@/api/mes/md/client'
-import type { MdItem } from '@/api/mes/md/item'
-import type { MdVendor } from '@/api/mes/md/vendor'
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import type { MdWorkshop } from '@/api/mes/md/workstation/workshop'
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import type { ProCard } from '@/api/mes/pro/card'
-import type { ProTask } from '@/api/mes/pro/task'
-import type { WmBarcode } from '@/api/mes/wm/barcode'
-import type { Batch } from '@/api/mes/wm/batch'
-import type { WmMaterialStock } from '@/api/mes/wm/materialstock'
-import type { WmPackage } from '@/api/mes/wm/packages'
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
-import type { WmWarehouseArea } from '@/api/mes/wm/warehouse/area'
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
-import type { TmTool } from '@/api/mes/tm/tool'
-import type { User } from '@/api/system/user'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { MesDvMachineryRespVO } from '@/api/mes/dv/machinery'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesMdVendorRespVO } from '@/api/mes/md/vendor'
+import type { MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+import type { MesMdWorkshopRespVO } from '@/api/mes/md/workstation/workshop'
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+import type { MesProCardRespVO } from '@/api/mes/pro/card'
+import type { MesWmBarcodeSaveReqVO } from '@/api/mes/wm/barcode'
+import type { MesWmBatchRespVO } from '@/api/mes/wm/batch'
+import type { MesWmMaterialStockRespVO } from '@/api/mes/wm/material-stock'
+import type { MesWmPackageRespVO } from '@/api/mes/wm/packages'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
+import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
+import type { MesTmToolRespVO } from '@/api/mes/tm/tool'
+import type { UserSimpleRespVO } from '@/api/system/user'
+
 import { computed, onMounted, ref, watch } from 'vue'
-import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
+import { getDictLabel } from '@/hooks/useDict'
 import MachineryPicker from '@/pages-mes/dv/machinery/components/machinery-picker.vue'
 import ClientPicker from '@/pages-mes/md/client/components/client-picker.vue'
 import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
@@ -166,7 +35,6 @@ import WorkshopPicker from '@/pages-mes/md/workstation/workshop/components/works
 import CardPicker from '@/pages-mes/pro/card/components/card-picker.vue'
 import ToolPicker from '@/pages-mes/tm/tool/components/tool-picker.vue'
 import BatchPicker from '@/pages-mes/wm/batch/components/batch-picker.vue'
-import TaskPicker from '@/pages-mes/pro/task/components/task-picker.vue'
 import MaterialStockPicker from '@/pages-mes/wm/materialstock/components/material-stock-picker.vue'
 import PackagePicker from '@/pages-mes/wm/packages/components/package-picker.vue'
 import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
@@ -202,25 +70,23 @@ interface BarcodeFormData {
 
 const toast = useToast()
 const currentId = computed(() => props.id ? parseId(props.id) : undefined) // 当前条码编号
-const formLoading = ref(false) // 表单提交状态
-const loadingDetail = ref(false) // 详情加载状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
-const vendorPickerRef = ref<InstanceType<typeof VendorPicker>>() // 供应商选择器
-const clientPickerRef = ref<InstanceType<typeof ClientPicker>>() // 客户选择器
-const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
-const packagePickerRef = ref<InstanceType<typeof PackagePicker>>() // 装箱单选择器
-const materialStockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>() // 库存选择器
-const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>() // 设备选择器
-const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>() // 工作站选择器
-const batchPickerRef = ref<InstanceType<typeof BatchPicker>>() // 批次选择器
-const toolPickerRef = ref<InstanceType<typeof ToolPicker>>() // 工具选择器
-const cardPickerRef = ref<InstanceType<typeof CardPicker>>() // 流转卡选择器
-const taskPickerRef = ref<InstanceType<typeof TaskPicker>>() // 生产任务选择器
-const workshopPickerRef = ref<InstanceType<typeof WorkshopPicker>>() // 车间选择器
-const warehouseId = ref<number>() // 仓库编号
-const locationId = ref<number>() // 库区编号
-const taskPickerStatuses = [0, 1, 2, 3, 4, 5, 10] // 条码选择任务时不过滤状态
+const formLoading = ref(false)
+const loadingDetail = ref(false)
+const formRef = ref<FormInstance>()
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const vendorPickerRef = ref<InstanceType<typeof VendorPicker>>()
+const clientPickerRef = ref<InstanceType<typeof ClientPicker>>()
+const workOrderPickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
+const packagePickerRef = ref<InstanceType<typeof PackagePicker>>()
+const materialStockPickerRef = ref<InstanceType<typeof MaterialStockPicker>>()
+const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
+const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
+const batchPickerRef = ref<InstanceType<typeof BatchPicker>>()
+const toolPickerRef = ref<InstanceType<typeof ToolPicker>>()
+const cardPickerRef = ref<InstanceType<typeof CardPicker>>()
+const workshopPickerRef = ref<InstanceType<typeof WorkshopPicker>>()
+const warehouseId = ref<number>()
+const locationId = ref<number>()
 const formData = ref<BarcodeFormData>({
   bizType: undefined,
   bizId: undefined,
@@ -229,7 +95,7 @@ const formData = ref<BarcodeFormData>({
   content: '',
   status: CommonStatusEnum.ENABLE,
   remark: '',
-}) // 表单数据
+})
 const formSchema = createFormSchema({
   bizType: [{ required: true, message: '业务类型不能为空' }],
   bizId: [{ required: true, message: '业务对象不能为空' }],
@@ -239,14 +105,7 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
   remark: [{ max: 200, message: '备注长度不能超过 200 个字符' }],
 })
-const getTitle = computed(() => currentId.value ? '编辑条码' : '新增条码')
-const bizTypeOptions = computed(() => {
-  const options = [...getIntDictOptions(DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE)]
-  if (!options.some(item => item.value === BarcodeBizTypeEnum.TASK)) {
-    options.push({ label: '任务', value: BarcodeBizTypeEnum.TASK })
-  }
-  return options
-})
+const title = computed(() => `${currentId.value ? '编辑' : '新增'}条码`)
 const supportedBizTypes: number[] = [
   BarcodeBizTypeEnum.ITEM,
   BarcodeBizTypeEnum.VENDOR,
@@ -262,18 +121,13 @@ const supportedBizTypes: number[] = [
   BarcodeBizTypeEnum.MACHINERY,
   BarcodeBizTypeEnum.TOOL,
   BarcodeBizTypeEnum.WORKSTATION,
-  BarcodeBizTypeEnum.TASK,
   BarcodeBizTypeEnum.WORKSHOP,
   BarcodeBizTypeEnum.USER,
 ] // 已接入移动端选择器的业务类型
-const isSupportedBizType = computed(() => {
-  return formData.value.bizType !== undefined && supportedBizTypes.includes(formData.value.bizType)
-})
-const isWarehouseBizType = computed(() => {
-  return formData.value.bizType === BarcodeBizTypeEnum.WAREHOUSE
-    || formData.value.bizType === BarcodeBizTypeEnum.LOCATION
-    || formData.value.bizType === BarcodeBizTypeEnum.AREA
-})
+const isSupportedBizType = computed(() => formData.value.bizType !== undefined && supportedBizTypes.includes(formData.value.bizType))
+const isWarehouseBizType = computed(() => formData.value.bizType === BarcodeBizTypeEnum.WAREHOUSE
+  || formData.value.bizType === BarcodeBizTypeEnum.LOCATION
+  || formData.value.bizType === BarcodeBizTypeEnum.AREA)
 const selectedBizText = computed(() => {
   const code = formData.value.bizCode
   const name = formData.value.bizName
@@ -407,10 +261,6 @@ function openBizPicker() {
     cardPickerRef.value?.open()
     return
   }
-  if (formData.value.bizType === BarcodeBizTypeEnum.TASK) {
-    taskPickerRef.value?.open()
-    return
-  }
   if (formData.value.bizType === BarcodeBizTypeEnum.WORKSHOP) {
     workshopPickerRef.value?.open()
     return
@@ -440,7 +290,7 @@ async function generateContent() {
 }
 
 /** 确认物料 */
-function handleItemConfirm(items: MdItem[]) {
+function handleItemConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item) {
     return
@@ -449,7 +299,7 @@ function handleItemConfirm(items: MdItem[]) {
 }
 
 /** 确认供应商 */
-function handleVendorConfirm(vendors: MdVendor[]) {
+function handleVendorConfirm(vendors: MesMdVendorRespVO[]) {
   const vendor = vendors[0]
   if (!vendor) {
     return
@@ -458,7 +308,7 @@ function handleVendorConfirm(vendors: MdVendor[]) {
 }
 
 /** 确认客户 */
-function handleClientConfirm(clients: MdClient[]) {
+function handleClientConfirm(clients: MesMdClientRespVO[]) {
   const client = clients[0]
   if (!client) {
     return
@@ -467,17 +317,17 @@ function handleClientConfirm(clients: MdClient[]) {
 }
 
 /** 确认生产工单 */
-function handleWorkOrderConfirm(item: ProWorkOrder) {
+function handleWorkOrderConfirm(item: MesProWorkOrderRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认装箱单 */
-function handlePackageConfirm(item: WmPackage) {
+function handlePackageConfirm(item: MesWmPackageRespVO) {
   fillBizObject(item.id, item.code || '', item.clientName || item.code || '')
 }
 
 /** 确认库存台账 */
-function handleMaterialStockConfirm(rows: WmMaterialStock[]) {
+function handleMaterialStockConfirm(rows: MesWmMaterialStockRespVO[]) {
   const stock = rows[0]
   if (!stock) {
     return
@@ -486,7 +336,7 @@ function handleMaterialStockConfirm(rows: WmMaterialStock[]) {
 }
 
 /** 仓库变更 */
-async function handleWarehouseChange(warehouse?: WmWarehouse) {
+async function handleWarehouseChange(warehouse?: MesWmWarehouseRespVO) {
   if (!warehouse?.id) {
     clearWarehouseObject()
     return
@@ -501,7 +351,7 @@ async function handleWarehouseChange(warehouse?: WmWarehouse) {
 }
 
 /** 库区变更 */
-async function handleLocationChange(location?: WmWarehouseLocation) {
+async function handleLocationChange(location?: MesWmWarehouseLocationRespVO) {
   if (!location?.id) {
     clearLocationObject()
     return
@@ -515,7 +365,7 @@ async function handleLocationChange(location?: WmWarehouseLocation) {
 }
 
 /** 库位变更 */
-async function handleAreaChange(area?: WmWarehouseArea) {
+async function handleAreaChange(area?: MesWmWarehouseAreaRespVO) {
   if (!area?.id) {
     clearAreaObject()
     return
@@ -524,50 +374,45 @@ async function handleAreaChange(area?: WmWarehouseArea) {
 }
 
 /** 确认批次 */
-function handleBatchConfirm(item: Batch) {
+function handleBatchConfirm(item: MesWmBatchRespVO) {
   fillBizObject(item.id, item.code || '', item.itemName || item.code || '')
 }
 
 /** 确认设备 */
-function handleMachineryConfirm(item: DvMachinery) {
+function handleMachineryConfirm(item: MesDvMachineryRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认工具 */
-function handleToolConfirm(item: TmTool) {
+function handleToolConfirm(item: MesTmToolRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认工作站 */
-function handleWorkstationConfirm(item: MdWorkstation) {
+function handleWorkstationConfirm(item: MesMdWorkstationRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认流转卡 */
-function handleCardConfirm(item: ProCard) {
+function handleCardConfirm(item: MesProCardRespVO) {
   fillBizObject(item.id, item.code || '', item.workOrderName || item.itemName || item.code || '')
 }
 
-/** 确认生产任务 */
-function handleTaskConfirm(item: ProTask) {
-  fillBizObject(item.id, item.code || item.name || String(item.id), item.name || item.itemName || item.processName || '')
-}
-
 /** 确认车间 */
-function handleWorkshopConfirm(item: MdWorkshop) {
+function handleWorkshopConfirm(item: MesMdWorkshopRespVO) {
   fillBizObject(item.id, item.code || '', item.name || item.code || '')
 }
 
 /** 确认人员 */
-function handleUserConfirm(users: User[]) {
+function handleUserConfirm(users: UserSimpleRespVO[]) {
   const user = users[0]
   if (!user?.id) {
     return
   }
-  fillBizObject(user.id, user.username || String(user.id), user.nickname || user.username || '')
+  fillBizObject(user.id, String(user.id), user.nickname || '')
 }
 
-/** 加载详情 */
+/** 加载条码详情 */
 async function getDetail() {
   if (!currentId.value) {
     return
@@ -585,14 +430,17 @@ async function getDetail() {
       status: data.status,
       remark: data.remark || '',
     }
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     loadingDetail.value = false
   }
 }
 
 /** 构造提交数据 */
-function buildSubmitData(): WmBarcode {
-  const data: WmBarcode = {
+function buildSubmitData(): MesWmBarcodeSaveReqVO {
+  const data: MesWmBarcodeSaveReqVO = {
     bizType: Number(formData.value.bizType),
     bizId: parseId(formData.value.bizId) as number,
     bizCode: formData.value.bizCode,
@@ -613,6 +461,7 @@ async function handleSubmit() {
     toast.warning(unsupportedTip.value)
     return
   }
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -620,6 +469,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = buildSubmitData()
+    // 提交请求
     if (currentId.value) {
       await updateBarcode(data)
       toast.success('修改成功')
@@ -627,6 +477,7 @@ async function handleSubmit() {
       await createBarcode(data)
       toast.success('新增成功')
     }
+    // 通知列表刷新并返回
     uni.$emit('mes:wm:barcode:reload')
     delay(handleBack)
   } finally {
@@ -634,7 +485,7 @@ async function handleSubmit() {
   }
 }
 
-/** 监听业务类型变化 */
+/** 新增时切换业务类型，清空已选业务对象 */
 watch(
   () => formData.value.bizType,
   () => {
@@ -646,11 +497,144 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
+  if (props.id != null && !currentId.value) {
+    return handleBack()
+  }
   if (currentId.value) {
-    getDetail()
+    await getDetail()
     return
   }
   resetForm()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <yd-form-picker v-model="formData.bizType" label="业务类型" label-width="220rpx" prop="bizType" :disabled="!!currentId" :dict-type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" placeholder="请选择业务类型" />
+          <wd-form-item v-if="isWarehouseBizType && currentId" title="业务对象" title-width="220rpx" prop="bizId">
+            <view
+              class="min-h-72rpx flex items-center rounded-8rpx bg-[#f7f8fa] px-20rpx text-28rpx text-[#333]"
+            >
+              <text class="min-w-0 flex-1 truncate">{{ selectedBizText }}</text>
+            </view>
+          </wd-form-item>
+          <template v-else-if="isWarehouseBizType">
+            <WarehouseFormPicker
+              v-model="warehouseId"
+              label="仓库"
+              label-width="220rpx"
+              :prop="formData.bizType === BarcodeBizTypeEnum.WAREHOUSE ? 'bizId' : ''"
+              placeholder="请选择仓库"
+              clearable
+              @change="handleWarehouseChange"
+            />
+            <WarehouseLocationFormPicker
+              v-if="formData.bizType === BarcodeBizTypeEnum.LOCATION || formData.bizType === BarcodeBizTypeEnum.AREA"
+              v-model="locationId"
+              label="库区"
+              label-width="220rpx"
+              :prop="formData.bizType === BarcodeBizTypeEnum.LOCATION ? 'bizId' : ''"
+              placeholder="请选择库区"
+              :warehouse-id="warehouseId"
+              clearable
+              @change="handleLocationChange"
+            />
+            <WarehouseAreaFormPicker
+              v-if="formData.bizType === BarcodeBizTypeEnum.AREA"
+              v-model="formData.bizId"
+              label="库位"
+              label-width="220rpx"
+              prop="bizId"
+              placeholder="请选择库位"
+              :location-id="locationId"
+              clearable
+              @change="handleAreaChange"
+            />
+          </template>
+          <UserFormPicker
+            v-else-if="formData.bizType === BarcodeBizTypeEnum.USER"
+            v-model="formData.bizId"
+            label="业务对象"
+            label-width="220rpx"
+            prop="bizId"
+            placeholder="请选择业务对象"
+            :disabled="!!currentId"
+            @confirm="handleUserConfirm"
+          />
+          <wd-form-item
+            v-else-if="isSupportedBizType"
+            title="业务对象"
+            title-width="220rpx"
+            prop="bizId"
+            :is-link="!currentId"
+            :value="selectedBizText"
+            placeholder="请选择业务对象"
+            @click="openBizPicker"
+          />
+          <wd-form-item v-else title="业务对象" title-width="220rpx" prop="bizId">
+            <view class="rounded-8rpx bg-[#fff7e6] px-20rpx py-18rpx text-26rpx text-[#8a5a00] leading-38rpx">
+              {{ unsupportedTip }}
+            </view>
+          </wd-form-item>
+          <wd-form-item title="业务编码" title-width="220rpx" prop="bizCode">
+            <wd-input v-model="formData.bizCode" readonly placeholder="选择业务对象后回填" />
+          </wd-form-item>
+          <wd-form-item title="业务名称" title-width="220rpx" prop="bizName">
+            <wd-input v-model="formData.bizName" readonly placeholder="选择业务对象后回填" />
+          </wd-form-item>
+          <wd-form-item title="条码内容" title-width="220rpx" prop="content">
+            <wd-input v-model="formData.content" placeholder="选择业务对象后自动生成，也可手动调整" clearable />
+          </wd-form-item>
+          <yd-form-picker v-model="formData.status" label="状态" label-width="220rpx" prop="status" :dict-type="DICT_TYPE.COMMON_STATUS" placeholder="请选择状态" />
+          <wd-form-item title="备注" title-width="220rpx" prop="remark">
+            <wd-textarea
+              v-model="formData.remark"
+              placeholder="请输入备注"
+              :maxlength="200"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleConfig">
+          条码设置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">
+          保存
+        </wd-button>
+      </view>
+    </view>
+    <!-- 业务对象选择器 -->
+    <ItemPicker ref="itemPickerRef" :multiple="false" @confirm="handleItemConfirm" />
+    <VendorPicker ref="vendorPickerRef" @confirm="handleVendorConfirm" />
+    <ClientPicker ref="clientPickerRef" @confirm="handleClientConfirm" />
+    <WorkOrderPicker ref="workOrderPickerRef" :confirmed-only="false" @confirm="handleWorkOrderConfirm" />
+    <PackagePicker ref="packagePickerRef" childable-only @confirm="handlePackageConfirm" />
+    <MaterialStockPicker ref="materialStockPickerRef" @confirm="handleMaterialStockConfirm" />
+    <MachineryPicker ref="machineryPickerRef" @confirm="handleMachineryConfirm" />
+    <WorkstationPicker ref="workstationPickerRef" @confirm="handleWorkstationConfirm" />
+    <BatchPicker ref="batchPickerRef" @confirm="handleBatchConfirm" />
+    <ToolPicker ref="toolPickerRef" @confirm="handleToolConfirm" />
+    <CardPicker ref="cardPickerRef" @confirm="handleCardConfirm" />
+    <WorkshopPicker ref="workshopPickerRef" @confirm="handleWorkshopConfirm" />
+  </view>
+</template>

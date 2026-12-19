@@ -1,33 +1,39 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 示例订单 */
-export interface PayDemoOrder {
-  id?: number
-  spuId?: number
-  spuName?: string
-  userId?: number
-  price?: number
-  refundPrice?: number
-  payOrderId?: number
-  payStatus?: boolean | string
-  payTime?: string
-  payRefundId?: number
-  refundTime?: string
-  createTime?: string
+/** 示例订单创建 Request VO */
+export interface PayDemoOrderCreateReqVO {
+  spuId: number // 商品编号
 }
 
-/** 创建示例订单 */
-export function createPayDemoOrder(data: { spuId?: number }) {
+/** 示例订单 Response VO */
+export interface PayDemoOrderRespVO {
+  id: number // 订单编号
+  userId: number // 用户编号
+  spuId: number // 商品编号
+  spuName?: string // 商家备注
+  price: number // 价格，单位：分
+  payStatus: boolean // 是否已支付
+  payOrderId?: number // 支付订单编号
+  payTime?: Date // 订单支付时间
+  payChannelCode?: string // 支付渠道，参见 PayChannelEnum 枚举
+  payRefundId?: number // 支付退款编号
+  refundPrice: number // 退款金额，单位：分
+  refundTime?: Date // 退款时间
+  createTime: Date // 创建时间
+}
+
+/** 新增示例订单 */
+export function createDemoOrder(data: PayDemoOrderCreateReqVO) {
   return http.post<number>('/pay/demo-order/create', data)
 }
 
-/** 获取示例订单分页 */
-export function getPayDemoOrderPage(params: PageParam) {
-  return http.get<PageResult<PayDemoOrder>>('/pay/demo-order/page', params)
+/** 查询示例订单分页 */
+export function getDemoOrderPage(params: PageParam) {
+  return http.get<PageResult<PayDemoOrderRespVO>>('/pay/demo-order/page', params)
 }
 
-/** 退款示例订单 */
-export function refundPayDemoOrder(id: number) {
+/** 发起示例订单的退款 */
+export function refundDemoOrder(id: number) {
   return http.put<boolean>(`/pay/demo-order/refund?id=${id}`)
 }

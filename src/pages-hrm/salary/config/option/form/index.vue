@@ -1,57 +1,17 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="新增薪资项"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <view class="pb-160rpx">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-cell title="工资项分类" :value="categoryName || '-'" />
-          <wd-form-item title="工资项名称" title-width="180rpx" prop="name">
-            <wd-input
-              v-model="formData.name"
-              clearable
-              placeholder="请输入工资项名称"
-              :maxlength="64"
-            />
-          </wd-form-item>
-          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
-            <wd-textarea
-              v-model="formData.remark"
-              clearable
-              placeholder="请输入备注"
-              :maxlength="255"
-              :show-word-limit="true"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-    </view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 薪资项新增表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SalaryOptionReq } from '@/api/hrm/salary/config/option'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { HrmSalaryOptionSaveReqVO } from '@/api/hrm/salary/config/option'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createSalaryOption,
   getSalaryOptionList,
 } from '@/api/hrm/salary/config/option'
-import { HrmSalaryOptionCategoryCode } from '@/pages-hrm/utils/constants'
+import { HrmSalaryOptionCategoryCode } from '@/utils/constants'
 import { delay, navigateBackPlus } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -70,7 +30,7 @@ const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
 const categoryName = ref('') // 分类名称
 const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<SalaryOptionReq>({ // 表单数据
+const formData = ref<HrmSalaryOptionSaveReqVO>({
   parentCode: undefined,
   name: '',
   remark: '',
@@ -80,9 +40,7 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '工资项名称不能为空' }],
 })
 
-const parentCodeValue = computed(() => { // 分类编码
-  return props.parentCode ? Number(props.parentCode) : undefined
-})
+const parentCodeValue = computed(() => props.parentCode ? Number(props.parentCode) : undefined) // 分类编码
 
 /** 返回上一页 */
 function handleBack() {
@@ -136,7 +94,49 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadCategory()
-})
+onMounted(loadCategory)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="新增薪资项"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单区域 -->
+    <view class="pb-160rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-cell title="工资项分类" :value="categoryName" />
+          <wd-form-item title="工资项名称" title-width="180rpx" prop="name">
+            <wd-input
+              v-model="formData.name"
+              clearable
+              placeholder="请输入工资项名称"
+              :maxlength="64"
+            />
+          </wd-form-item>
+          <wd-form-item title="备注" title-width="180rpx" prop="remark" vertical>
+            <wd-textarea
+              v-model="formData.remark"
+              clearable
+              placeholder="请输入备注"
+              :maxlength="255"
+              :show-word-limit="true"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+    </view>
+
+    <!-- 底部保存按钮 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

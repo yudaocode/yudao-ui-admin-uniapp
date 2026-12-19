@@ -1,21 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled || !projectId"
-    :clearable="clearable"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+
+import { computed, watch } from 'vue'
+
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getAllPageItems } from '@/utils/page'
 
@@ -40,10 +27,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Iteration | undefined]
+  'change': [item: PmsIterationRespVO | undefined]
 }>()
 
-const iterations = ref<Iteration[]>([]) // 迭代选项来源
+const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 
 const columns = computed(() => iterations.value.map(item => ({ label: item.name, value: item.id }))) // 迭代选项
 
@@ -57,10 +44,25 @@ function handleConfirm(value: any) {
   emit('change', iterations.value.find(item => item.id === value))
 }
 
-/** 项目变化时刷新迭代选项 */
 watch(() => props.projectId, async (projectId) => {
   iterations.value = projectId
     ? await getAllPageItems((pageNo, pageSize) => getIterationPage({ pageNo, pageSize, projectId }))
     : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled || !projectId"
+    :clearable="clearable"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

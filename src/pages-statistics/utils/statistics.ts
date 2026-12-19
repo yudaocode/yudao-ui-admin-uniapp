@@ -1,5 +1,5 @@
 import { getDictLabel } from '@/hooks/useDict'
-import { formatMoney, toNumber } from '@/utils/format'
+import { formatDisplayPercent, formatYuan, toNumber } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
 
 export const DEFAULT_VISIBLE_ROWS = 10 // 默认展示行数（折叠态）
@@ -81,17 +81,16 @@ export function getChartHeight(section: StatisticsSection, options: { rank?: boo
 export function formatColumnValue(row: Record<string, any>, column: StatisticsColumn) {
   const value = row[column.prop]
   if (isEmptyValue(value)) {
-    return '-'
+    return ''
   }
   if (column.dictType) {
     return getDictLabel(column.dictType, value) || String(value)
   }
   if (column.type === 'money') {
-    const amount = Number(value)
-    return Number.isNaN(amount) ? String(value) : amount.toFixed(2)
+    return formatYuan(value)
   }
   if (column.type === 'percent') {
-    return `${value}%`
+    return formatDisplayPercent(value)
   }
   return String(value)
 }
@@ -100,18 +99,18 @@ export function formatColumnValue(row: Record<string, any>, column: StatisticsCo
 export function formatEntries(row: Record<string, any>) {
   return Object.entries(row)
     .filter(([, value]) => typeof value !== 'object')
-    .map(([label, value]) => ({ label, value: isEmptyValue(value) ? '-' : String(value) }))
+    .map(([label, value]) => ({ label, value: isEmptyValue(value) ? '' : String(value) }))
 }
 
 /** 格式化统计金额 */
 export function formatStatisticsAmount(value: unknown, prefix = '￥') {
-  return `${prefix}${toNumber(value).toFixed(2)}`
+  return `${prefix}${formatYuan(toNumber(value))}`
 }
 
 /** 格式化统计时间标签（去除年份，仅展示月日 / 月份） */
 export function formatStatisticsTimeLabel(time?: string) {
   if (!time) {
-    return '-'
+    return ''
   }
   const matched = time.match(/(\d{1,2})-(\d{1,2})$/) // 匹配 月-日
   if (matched) {
@@ -128,7 +127,7 @@ export function getChartColors() {
 /** 获取图表类目文案 */
 export function getChartCategory(section: StatisticsSection, row: Record<string, any>, prop?: string) {
   if (!prop) {
-    return '-'
+    return ''
   }
   const column = section.columns?.find(item => item.prop === prop)
   return formatColumnValue(row, column || { prop, label: prop })
@@ -145,7 +144,7 @@ export function buildAxisOption(section: StatisticsSection, rows: Record<string,
     tooltip: {
       trigger: 'axis',
       confine: true,
-      valueFormatter: (value: any) => chart.money ? formatMoney(value) : String(value ?? '-'),
+      valueFormatter: (value: any) => chart.money ? formatYuan(value) : String(value ?? ''),
     },
     legend: {
       top: 0,

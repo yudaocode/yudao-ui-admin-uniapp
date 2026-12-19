@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AttendancePoint } from '@/api/hrm/attendance/group'
+import { computed, ref } from 'vue'
+
+import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{
+  confirm: [point: AttendancePoint]
+}>()
+
+const visible = ref(false) // 弹窗显示
+const editing = ref(false) // 是否编辑
+const formRef = ref<FormInstance>() // 表单引用
+const formData = ref<AttendancePoint>(createDefaultPoint())
+const radiusColumns = HRM_ATTENDANCE_POINT_RADIUS_OPTIONS.map(radius => ({
+  label: `${radius} 米`,
+  value: radius,
+})) // 打卡范围选项
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '地点名称不能为空' }],
+  address: [{ required: true, message: '打卡地址不能为空' }],
+  longitude: [{ required: true, message: '经度不能为空' }],
+  latitude: [{ required: true, message: '纬度不能为空' }],
+  radius: [{ required: true, message: '打卡范围不能为空' }],
+})
+const title = computed(() => `${editing.value ? '编辑' : '新增'}打卡地址`)
+
+/** 打开弹窗 */
+function open(point?: AttendancePoint) {
+  editing.value = !!point
+  formData.value = point ? { ...point } : createDefaultPoint()
+  visible.value = true
+}
+
+/** 确认 */
+async function handleConfirm() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  emit('confirm', { ...formData.value })
+  visible.value = false
+}
+
+/** 创建默认打卡地点 */
+function createDefaultPoint(): AttendancePoint {
+  return {
+    name: '',
+    address: '',
+    latitude: undefined,
+    longitude: undefined,
+    radius: 300,
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -68,61 +129,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AttendancePoint } from '@/api/hrm/attendance/group'
-import { computed, ref } from 'vue'
-import { HRM_ATTENDANCE_POINT_RADIUS_OPTIONS } from '@/pages-hrm/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{
-  confirm: [point: AttendancePoint]
-}>()
-
-const visible = ref(false) // 弹窗显示
-const editing = ref(false) // 是否编辑
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<AttendancePoint>(createDefaultPoint()) // 表单数据
-const radiusColumns = HRM_ATTENDANCE_POINT_RADIUS_OPTIONS.map(radius => ({ // 打卡范围选项
-  label: `${radius} 米`,
-  value: radius,
-}))
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '地点名称不能为空' }],
-  address: [{ required: true, message: '打卡地址不能为空' }],
-  longitude: [{ required: true, message: '经度不能为空' }],
-  latitude: [{ required: true, message: '纬度不能为空' }],
-  radius: [{ required: true, message: '打卡范围不能为空' }],
-})
-const title = computed(() => editing.value ? '编辑打卡地址' : '新增打卡地址')
-
-/** 打开弹窗 */
-function open(point?: AttendancePoint) {
-  editing.value = !!point
-  formData.value = point ? { ...point } : createDefaultPoint()
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 确认 */
-async function handleConfirm() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  emit('confirm', { ...formData.value })
-  visible.value = false
-}
-
-/** 创建默认打卡地点 */
-function createDefaultPoint(): AttendancePoint {
-  return {
-    name: '',
-    address: '',
-    latitude: undefined,
-    longitude: undefined,
-    radius: 300,
-  }
-}
-</script>

@@ -1,3 +1,76 @@
+<script lang="ts" setup>
+import type { NormalizedFormCreateRule } from '../../../../types/typing'
+import { computed } from 'vue'
+
+defineOptions({
+  name: 'FcIframe',
+})
+
+const props = defineProps<{
+  rule: NormalizedFormCreateRule
+  titleWidth?: string | number
+}>()
+
+const iframeUrl = computed(() => normalizeUrl(
+  props.rule.value
+  || props.rule.props?.url
+  || props.rule.props?.src
+  || props.rule.props?.href
+  || props.rule.props?.link
+  || getChildrenUrl(),
+))
+
+const iframeHeight = computed(() => normalizeSize(
+  props.rule.props?.height
+  || props.rule.props?.iframeHeight
+  || props.rule.props?.style?.height
+  || '480rpx',
+))
+
+/** 获得子节点中的地址 */
+function getChildrenUrl() {
+  if (!Array.isArray(props.rule.children)) {
+    return ''
+  }
+  return props.rule.children.find(item => typeof item === 'string') || ''
+}
+
+/** 规范化地址，兼容对象写法 */
+function normalizeUrl(value: any) {
+  if (!value) {
+    return ''
+  }
+  if (typeof value === 'object') {
+    return normalizeUrl(value.url || value.src || value.href)
+  }
+  return String(value).trim()
+}
+
+/** 规范化尺寸，数字按 px 处理 */
+function normalizeSize(value: string | number) {
+  if (typeof value === 'number') {
+    return `${value}px`
+  }
+  return value || '480rpx'
+}
+
+/** 复制地址 */
+function copyUrl() {
+  if (!iframeUrl.value) {
+    return
+  }
+  uni.setClipboardData({
+    data: iframeUrl.value,
+    success: () => {
+      uni.showToast({
+        icon: 'none',
+        title: '网页地址已复制',
+      })
+    },
+  })
+}
+</script>
+
 <template>
   <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
     <view class="fc-iframe">
@@ -29,75 +102,6 @@
     </view>
   </wd-form-item>
 </template>
-
-<script lang="ts" setup>
-import type { NormalizedFormCreateRule } from '../../../../types/typing'
-import { computed } from 'vue'
-
-defineOptions({
-  name: 'FcIframe',
-})
-
-const props = defineProps<{
-  rule: NormalizedFormCreateRule
-  titleWidth?: string | number
-}>()
-
-const iframeUrl = computed(() => normalizeUrl(
-  props.rule.value
-  || props.rule.props?.url
-  || props.rule.props?.src
-  || props.rule.props?.href
-  || props.rule.props?.link
-  || getChildrenUrl(),
-))
-
-const iframeHeight = computed(() => normalizeSize(
-  props.rule.props?.height
-  || props.rule.props?.iframeHeight
-  || props.rule.props?.style?.height
-  || '480rpx',
-))
-
-function getChildrenUrl() {
-  if (!Array.isArray(props.rule.children)) {
-    return ''
-  }
-  return props.rule.children.find(item => typeof item === 'string') || ''
-}
-
-function normalizeUrl(value: any) {
-  if (!value) {
-    return ''
-  }
-  if (typeof value === 'object') {
-    return normalizeUrl(value.url || value.src || value.href)
-  }
-  return String(value).trim()
-}
-
-function normalizeSize(value: string | number) {
-  if (typeof value === 'number') {
-    return `${value}px`
-  }
-  return value || '480rpx'
-}
-
-function copyUrl() {
-  if (!iframeUrl.value) {
-    return
-  }
-  uni.setClipboardData({
-    data: iframeUrl.value,
-    success: () => {
-      uni.showToast({
-        icon: 'none',
-        title: '网页地址已复制',
-      })
-    },
-  })
-}
-</script>
 
 <style lang="scss" scoped>
 .fc-iframe {

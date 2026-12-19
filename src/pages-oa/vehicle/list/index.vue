@@ -1,13 +1,98 @@
+<!-- 车辆列表页 -->
+<script lang="ts" setup>
+import type { OaVehiclePageReqVO, OaVehicleRespVO } from '@/api/oa/vehicle'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getVehiclePage } from '@/api/oa/vehicle'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<OaVehicleRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaVehicleRespVO>>()
+const queryParams = ref<OaVehiclePageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getVehiclePage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: OaVehiclePageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增车辆 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-oa/vehicle/list/form/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: OaVehicleRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/vehicle/list/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:vehicle:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:vehicle:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="车辆信息"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 车辆列表 -->
@@ -46,7 +131,7 @@
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">所属部门：</text>
-            <text>{{ item.deptName || '-' }}</text>
+            <text>{{ item.deptName }}</text>
           </view>
         </view>
       </view>
@@ -58,89 +143,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Vehicle } from '@/api/oa/vehicle'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getVehiclePage } from '@/api/oa/vehicle'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<Vehicle[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询车辆列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getVehiclePage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增车辆 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-oa/vehicle/list/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: Vehicle) {
-  uni.navigateTo({
-    url: `/pages-oa/vehicle/list/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:vehicle:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:vehicle:reload', reload)
-})
-</script>

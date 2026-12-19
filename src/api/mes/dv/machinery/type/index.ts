@@ -1,41 +1,56 @@
 import { http } from '@/http/http'
 
-/** MES 设备类型 */
-export interface DvMachineryType {
-  id?: number
-  parentId: number
-  code: string
-  name: string
-  sort: number
-  status: number
-  remark: string | null
-  createTime?: Date
-  children?: DvMachineryType[]
-  parentName?: string
+/** MES 设备类型列表 Request VO */
+export interface MesDvMachineryTypeListReqVO {
+  name?: string // 类型名称
+  status?: number // 状态
+}
+
+/** MES 设备类型新增/修改 Request VO */
+export interface MesDvMachineryTypeSaveReqVO {
+  id?: number // 编号
+  code: string // 类型编码
+  name: string // 类型名称
+  parentId: number // 父类型编号
+  status: number // 状态
+  sort: number // 显示排序
+  remark?: string // 备注
+}
+
+/** MES 设备类型 Response VO */
+export interface MesDvMachineryTypeRespVO {
+  id: number // 编号
+  code: string // 类型编码
+  name: string // 类型名称
+  parentId: number // 父类型编号
+  status: number // 状态
+  sort: number // 显示排序
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询设备类型列表 */
-export function getMachineryTypeList(params?: Record<string, any>) {
-  return http.get<DvMachineryType[]>(`/mes/dv/machinery-type/list`, params)
+export function getMachineryTypeList(params?: MesDvMachineryTypeListReqVO) {
+  return http.get<MesDvMachineryTypeRespVO[]>(`/mes/dv/machinery-type/list`, params)
 }
 
 /** 查询设备类型精简列表 */
-export function getMachineryTypeSimpleList() {
-  return http.get<DvMachineryType[]>(`/mes/dv/machinery-type/simple-list`)
+export function getSimpleMachineryTypeList() {
+  return http.get<MesDvMachineryTypeRespVO[]>(`/mes/dv/machinery-type/simple-list`)
 }
 
-/** 查询设备类型详情 */
+/** 查询设备类型 */
 export function getMachineryType(id: number) {
-  return http.get<DvMachineryType>(`/mes/dv/machinery-type/get?id=${id}`)
+  return http.get<MesDvMachineryTypeRespVO>(`/mes/dv/machinery-type/get?id=${id}`)
 }
 
 /** 新增设备类型 */
-export function createMachineryType(data: DvMachineryType) {
+export function createMachineryType(data: MesDvMachineryTypeSaveReqVO) {
   return http.post<number>(`/mes/dv/machinery-type/create`, data)
 }
 
-/** 修改设备类型 */
-export function updateMachineryType(data: DvMachineryType) {
+/** 更新设备类型 */
+export function updateMachineryType(data: MesDvMachineryTypeSaveReqVO) {
   return http.put<boolean>(`/mes/dv/machinery-type/update`, data)
 }
 

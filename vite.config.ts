@@ -98,7 +98,7 @@ export default defineConfig(({ command, mode }) => {
         dts: 'src/types/local-components.d.ts', // 仅生成项目本地组件类型，避免拉入第三方 Vue 源码
       }),
       UniPages({
-        exclude: ['**/components/**/**.*', '**/sections/**/**.*'],
+        exclude: ['**/components/**/**.*', '**/sections/**/**.*', '**/modules/**/**.*'],
         // pages 目录为 src/pages，分包目录不能配置在pages目录下！！
         // 是个数组，可以配置多个，但是不能为pages里面的目录！！
         subPackages: [
@@ -114,7 +114,7 @@ export default defineConfig(({ command, mode }) => {
           'src/pages-mp', // “公众号管理”模块
           'src/pages-mall', // “商城管理”模块
           'src/pages-mes', // “生产制造”模块
-          'src/pages-ai1', // “人工智能”模块
+          'src/pages-ai', // “人工智能”模块
           'src/pages-im', // “即时通讯”模块
           'src/pages-erp', // “ERP 管理”模块
           'src/pages-hrm', // “人力资源管理”模块

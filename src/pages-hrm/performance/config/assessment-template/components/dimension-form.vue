@@ -1,3 +1,73 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AssessmentDimension } from '@/api/hrm/performance/assessment'
+import { computed, ref } from 'vue'
+
+import { HrmPerformanceQuotaType } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{
+  confirm: [dimension: AssessmentDimension]
+}>()
+
+const visible = ref(false) // 弹窗显示
+const editing = ref(false) // 是否编辑
+const formRef = ref<FormInstance>() // 表单引用
+const formData = ref<AssessmentDimension>(createDefaultDimension())
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '维度名称不能为空' }],
+  quotaType: [{ required: true, message: '指标类型不能为空' }],
+  weight: [{ required: true, message: '维度权重不能为空' }],
+})
+const title = computed(() => `${editing.value ? '编辑' : '新增'}考核维度`)
+const quotaTypeColumns = [
+  { label: '业绩指标', value: HrmPerformanceQuotaType.PERFORMANCE },
+  { label: '行为态度指标', value: HrmPerformanceQuotaType.BEHAVIOR },
+] // 指标类型选项
+
+/** 打开弹窗 */
+function open(dimension?: AssessmentDimension) {
+  editing.value = !!dimension
+  formData.value = dimension
+    ? {
+        ...dimension,
+        allowEdit: dimension.allowEdit ?? false,
+        quotas: (dimension.quotas || []).map(quota => ({ ...quota })),
+      }
+    : createDefaultDimension()
+  visible.value = true
+}
+
+/** 确认 */
+async function handleConfirm() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  emit('confirm', {
+    ...formData.value,
+    name: formData.value.name?.trim(),
+    remark: formData.value.remark?.trim(),
+  })
+  visible.value = false
+}
+
+/** 创建默认考核维度 */
+function createDefaultDimension(): AssessmentDimension {
+  return {
+    name: '',
+    quotaType: HrmPerformanceQuotaType.PERFORMANCE,
+    weight: undefined,
+    remark: '',
+    allowEdit: false,
+    quotas: [],
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -66,70 +136,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AssessmentDimension } from '@/api/hrm/performance/assessment'
-import { computed, ref } from 'vue'
-import { HrmPerformanceQuotaType } from '@/pages-hrm/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{
-  confirm: [dimension: AssessmentDimension]
-}>()
-
-const visible = ref(false) // 弹窗显示
-const editing = ref(false) // 是否编辑
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<AssessmentDimension>(createDefaultDimension()) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '维度名称不能为空' }],
-  quotaType: [{ required: true, message: '指标类型不能为空' }],
-  weight: [{ required: true, message: '维度权重不能为空' }],
-})
-const title = computed(() => editing.value ? '编辑考核维度' : '新增考核维度')
-const quotaTypeColumns = [ // 指标类型选项
-  { label: '业绩指标', value: HrmPerformanceQuotaType.PERFORMANCE },
-  { label: '行为态度指标', value: HrmPerformanceQuotaType.BEHAVIOR },
-]
-
-/** 打开弹窗 */
-function open(dimension?: AssessmentDimension) {
-  editing.value = !!dimension
-  formData.value = dimension
-    ? {
-        ...dimension,
-        allowEdit: dimension.allowEdit ?? false,
-        quotas: (dimension.quotas || []).map(quota => ({ ...quota })),
-      }
-    : createDefaultDimension()
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 确认 */
-async function handleConfirm() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  emit('confirm', {
-    ...formData.value,
-    name: formData.value.name?.trim(),
-    remark: formData.value.remark?.trim(),
-  })
-  visible.value = false
-}
-
-/** 创建默认考核维度 */
-function createDefaultDimension(): AssessmentDimension {
-  return {
-    name: '',
-    quotaType: HrmPerformanceQuotaType.PERFORMANCE,
-    weight: undefined,
-    remark: '',
-    allowEdit: false,
-    quotas: [],
-  }
-}
-</script>

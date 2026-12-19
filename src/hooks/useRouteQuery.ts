@@ -1,4 +1,5 @@
 import { onMounted, onUnmounted, ref } from 'vue'
+
 import { parseUrlToObj } from '@/utils'
 
 type RouteProps = object
@@ -43,8 +44,9 @@ export function useRouteQuery<T extends RouteProps>(props: T, pagePath: string) 
 
   /** 监听 H5 hash 参数变化 */
   function handleHashChange() {
-    if (!isCurrentPageRoute())
+    if (!isCurrentPageRoute()) {
       return
+    }
     routeVersion.value += 1
   }
 

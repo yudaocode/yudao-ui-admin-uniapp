@@ -1,68 +1,10 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="应用设置"
-      left-arrow
-      placeholder
-      safe-area-inset-top
-      fixed
-      @click-left="handleBack"
-    />
-
-    <!-- Logo 区域 -->
-    <view class="flex flex-col items-center py-60rpx">
-      <wd-img class="mb-24rpx" src="/static/logo.svg" width="150rpx" height="150rpx" mode="aspectFit" round />
-      <text class="text-40rpx text-gray-800 font-medium">芋道移动端</text>
-    </view>
-
-    <!-- 设置列表 -->
-    <view class="mx-24rpx">
-      <wd-cell-group custom-class="cell-group" border>
-        <wd-cell
-          title="当前版本"
-          :value="`v${version}`"
-          is-link
-          @click="handleShowVersion"
-        >
-          <template #icon>
-            <wd-icon name="exclamation-circle" size="20px" color="#1890ff" class="mr-16rpx" />
-          </template>
-        </wd-cell>
-        <wd-cell
-          title="本地缓存"
-          :value="storageSize"
-          is-link
-          @click="handleClearCache"
-        >
-          <template #icon>
-            <wd-icon name="delete" size="20px" color="#faad14" class="mr-16rpx" />
-          </template>
-        </wd-cell>
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部协议和版权 -->
-    <view class="mt-80rpx flex flex-col items-center">
-      <view class="mb-40rpx flex items-center text-26rpx">
-        <text class="text-[#1890ff]" @click="handleGoAgreement">《用户协议》</text>
-        <text class="text-gray-500">与</text>
-        <text class="text-[#1890ff]" @click="handleGoPrivacy">《隐私协议》</text>
-      </view>
-      <text class="mb-10rpx text-24rpx text-gray-400">
-        Copyright © 2026 iocoder.cn All Rights Reserved.
-      </text>
-      <text class="text-24rpx text-gray-400">
-        芋道源码
-      </text>
-    </view>
-  </view>
-</template>
-
+<!-- 应用设置页 -->
 <script lang="ts" setup>
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
+
 import { navigateBackPlus } from '@/utils'
 
 definePage({
@@ -137,6 +79,67 @@ onMounted(() => {
   getAppVersion()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="应用设置"
+      left-arrow
+      placeholder
+      safe-area-inset-top
+      fixed
+      @click-left="handleBack"
+    />
+
+    <!-- Logo 区域 -->
+    <view class="flex flex-col items-center py-60rpx">
+      <wd-img class="mb-24rpx" src="/static/logo.svg" width="150rpx" height="150rpx" mode="aspectFit" round />
+      <text class="text-40rpx text-gray-800 font-medium">芋道移动端</text>
+    </view>
+
+    <!-- 设置列表 -->
+    <view class="mx-24rpx">
+      <wd-cell-group custom-class="cell-group" border>
+        <wd-cell
+          title="当前版本"
+          :value="`v${version}`"
+          is-link
+          @click="handleShowVersion"
+        >
+          <template #icon>
+            <wd-icon name="exclamation-circle" size="20px" color="#1890ff" class="mr-16rpx" />
+          </template>
+        </wd-cell>
+        <wd-cell
+          title="本地缓存"
+          :value="storageSize"
+          is-link
+          @click="handleClearCache"
+        >
+          <template #icon>
+            <wd-icon name="delete" size="20px" color="#faad14" class="mr-16rpx" />
+          </template>
+        </wd-cell>
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部协议和版权 -->
+    <view class="mt-80rpx flex flex-col items-center">
+      <view class="mb-40rpx flex items-center text-26rpx">
+        <text class="text-[#1890ff]" @click="handleGoAgreement">《用户协议》</text>
+        <text class="text-gray-500">与</text>
+        <text class="text-[#1890ff]" @click="handleGoPrivacy">《隐私协议》</text>
+      </view>
+      <text class="mb-10rpx text-24rpx text-gray-400">
+        Copyright © 2026 iocoder.cn All Rights Reserved.
+      </text>
+      <text class="text-24rpx text-gray-400">
+        芋道源码
+      </text>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 :deep(.cell-group) {

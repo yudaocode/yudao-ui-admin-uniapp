@@ -1,16 +1,3 @@
-<template>
-  <view v-if="images.length > 0" class="fc-display-images">
-    <image
-      v-for="(src, index) in images"
-      :key="index"
-      :src="src"
-      :mode="rule.props?.mode || 'aspectFill'"
-      class="fc-display-images__item"
-      @click="preview(index)"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import { computed } from 'vue'
@@ -35,6 +22,7 @@ const images = computed(() => {
   return list.map(item => String(item)).filter(Boolean)
 })
 
+/** 预览图片 */
 function preview(index: number) {
   uni.previewImage({
     current: images.value[index],
@@ -42,6 +30,19 @@ function preview(index: number) {
   })
 }
 </script>
+
+<template>
+  <view v-if="images.length > 0" class="fc-display-images">
+    <image
+      v-for="(src, index) in images"
+      :key="index"
+      :src="src"
+      :mode="rule.props?.mode || 'aspectFill'"
+      class="fc-display-images__item"
+      @click="preview(index)"
+    />
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .fc-display-images {

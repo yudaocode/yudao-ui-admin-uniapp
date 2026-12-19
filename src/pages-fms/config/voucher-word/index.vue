@@ -1,6 +1,80 @@
+<!-- 凭证字列表页 -->
+<script lang="ts" setup>
+import type { FmsVoucherWordRespVO } from '@/api/fms/config/voucher-word'
+
+import { onUnload } from '@dcloudio/uni-app'
+
+import { getVoucherWordList } from '@/api/fms/config/voucher-word'
+import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { useFmsStore } from '@/store/fms'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const list = ref<FmsVoucherWordRespVO[]>([])
+const pagingRef = ref<ZPagingRef<FmsVoucherWordRespVO>>()
+
+const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-word:create'])) // 当前账套可写且有新增权限时才允许新增
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载凭证字列表（账套级全量列表，不分页） */
+async function queryList() {
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getVoucherWordList(accountSetId)
+    pagingRef.value?.complete(data)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增凭证字 */
+function handleForm() {
+  uni.navigateTo({ url: '/pages-fms/config/voucher-word/form/index' })
+}
+
+/** 查看凭证字详情 */
+function handleDetail(item: FmsVoucherWordRespVO) {
+  uni.navigateTo({ url: `/pages-fms/config/voucher-word/detail/index?id=${item.id}` })
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  uni.$on('fms:config:voucher-word:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('fms:config:voucher-word:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="凭证字"
       left-arrow placeholder safe-area-inset-top fixed
@@ -9,7 +83,7 @@
 
     <!-- 账套切换 -->
     <view class="p-24rpx pb-0">
-      <AccountSetSwitch @change="reload" />
+      <AccountSetSwitch @change="handleRefresh" />
     </view>
     <template v-if="fmsStore.accountSet">
       <!-- 凭证字列表 -->
@@ -38,10 +112,10 @@
               </wd-tag>
             </view>
             <view class="mb-12rpx text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">打印标题：</text>{{ item.printTitle || '-' }}
+              <text class="mr-8rpx text-[#999]">打印标题：</text>{{ item.printTitle }}
             </view>
             <view class="text-28rpx text-[#666]">
-              <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+              <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
             </view>
           </view>
         </view>
@@ -53,79 +127,8 @@
         position="right-bottom"
         type="primary"
         :expandable="false"
-        @click="handleAdd"
+        @click="handleForm"
       />
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { VoucherWord } from '@/api/fms/config/voucher-word'
-import { onUnload } from '@dcloudio/uni-app'
-import { getVoucherWordList } from '@/api/fms/config/voucher-word'
-import { useAccess } from '@/hooks/useAccess'
-import AccountSetSwitch from '@/pages-fms/components/account-set/switch.vue'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const fmsStore = useFmsStore()
-const list = ref<VoucherWord[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-const canCreate = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-word:create'])) // 当前账套可写且有新增权限时才允许新增
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询凭证字列表（账套级全量列表，不分页） */
-async function queryList() {
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getVoucherWordList(accountSetId)
-    pagingRef.value?.complete(data)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增凭证字 */
-function handleAdd() {
-  uni.navigateTo({ url: '/pages-fms/config/voucher-word/form/index' })
-}
-
-/** 查看详情 */
-function handleDetail(item: VoucherWord) {
-  uni.navigateTo({ url: `/pages-fms/config/voucher-word/detail/index?id=${item.id}` })
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  uni.$on('fms:config:voucher-word:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('fms:config:voucher-word:reload', reload)
-})
-</script>

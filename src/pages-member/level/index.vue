@@ -1,13 +1,96 @@
+<!-- 会员等级列表页 -->
+<script lang="ts" setup>
+import type { MemberLevelListReqVO, MemberLevelRespVO } from '@/api/member/level'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getLevelList } from '@/api/member/level'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<MemberLevelRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MemberLevelRespVO>>()
+const queryParams = ref<MemberLevelListReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList() {
+  try {
+    const data = await getLevelList(queryParams.value)
+    pagingRef.value?.completeByTotal(data, data.length)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: MemberLevelListReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 新增会员等级 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-member/level/form/index',
+  })
+}
+
+/** 查看会员等级详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-member/level/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('member:level:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('member:level:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会员等级"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 等级列表 -->
@@ -28,7 +111,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between gap-16rpx">
@@ -46,7 +129,7 @@
                     {{ item.name }}
                   </view>
                   <view class="mt-4rpx text-24rpx text-[#999]">
-                    等级 {{ item.level ?? '-' }}
+                    等级 {{ item.level }}
                   </view>
                 </view>
               </view>
@@ -71,7 +154,7 @@
               </view>
               <view>
                 <view class="text-30rpx text-[#333] font-semibold">
-                  {{ formatDate(item.createTime) || '-' }}
+                  {{ formatDate(item.createTime) }}
                 </view>
                 <view class="mt-4rpx text-22rpx text-[#999]">
                   创建时间
@@ -89,86 +172,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MemberLevel } from '@/api/member/level'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getMemberLevelList } from '@/api/member/level'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MemberLevel[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询等级列表 */
-async function queryList() {
-  try {
-    const data = await getMemberLevelList(queryParams.value)
-    pagingRef.value?.completeByTotal(data, data.length)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增等级 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-member/level/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: MemberLevel) {
-  uni.navigateTo({
-    url: `/pages-member/level/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('member:level:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('member:level:reload', reload)
-})
-</script>

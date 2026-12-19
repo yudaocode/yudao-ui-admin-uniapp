@@ -1,26 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <FirmwarePicker
-    ref="pickerRef"
-    :clearable="clearable"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { OtaFirmware } from '@/api/iot/ota/firmware'
+import type { IotOtaFirmwareRespVO } from '@/api/iot/ota/firmware'
+
 import { computed, ref, watch } from 'vue'
+
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
+
 import FirmwarePicker from './firmware-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -42,13 +26,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: OtaFirmware | undefined]
-  'confirm': [item: OtaFirmware]
+  'change': [item: IotOtaFirmwareRespVO | undefined]
+  'confirm': [item: IotOtaFirmwareRespVO]
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof FirmwarePicker>>() // 固件选择器
-const selectedFirmware = ref<OtaFirmware>() // 当前固件
+const pickerRef = ref<InstanceType<typeof FirmwarePicker>>()
+const selectedFirmware = ref<IotOtaFirmwareRespVO>()
 const displayValue = computed(() => {
   if (selectedFirmware.value) {
     return [selectedFirmware.value.version, selectedFirmware.value.name].filter(Boolean).join(' / ')
@@ -68,7 +52,7 @@ async function handleOpen() {
 }
 
 /** 选择固件 */
-function handleConfirm(item: OtaFirmware) {
+function handleConfirm(item: IotOtaFirmwareRespVO) {
   if (item.id == null) {
     return
   }
@@ -118,12 +102,31 @@ function format(value?: number) {
   return value == null ? '' : String(value)
 }
 
-defineExpose({ format })
-
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveFirmware(value),
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <FirmwarePicker
+    ref="pickerRef"
+    :clearable="clearable"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

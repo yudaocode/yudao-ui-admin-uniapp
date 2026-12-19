@@ -1,7 +1,138 @@
+<!-- 告警配置新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { IotAlertConfigSaveReqVO } from '@/api/iot/alert/config'
+import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
+
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
+import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
+import { getIntDictOptions } from '@/hooks/useDict'
+import MailTemplateFormPicker from '@/components/system-select/mail-template-form-picker.vue'
+import NotifyTemplateFormPicker from '@/components/system-select/notify-template-form-picker.vue'
+import SmsTemplateFormPicker from '@/components/system-select/sms-template-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import SceneRulePicker from '@/pages-iot/rule/scene/components/scene-rule-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id?: number | string }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}告警配置`)
+const formLoading = ref(false)
+const sceneRuleOptions = ref<IotSceneRuleRespVO[]>([])
+const formData = ref<Omit<IotAlertConfigSaveReqVO, 'level'> & { level?: number }>({
+  id: undefined,
+  name: '',
+  description: '',
+  level: undefined,
+  status: CommonStatusEnum.ENABLE,
+  sceneRuleIds: [],
+  receiveUserIds: [],
+  receiveTypes: [],
+}) // 表单数据，告警级别初始未选择
+const formSchema = createFormSchema(() => ({
+  name: [{ required: true, message: '配置名称不能为空' }],
+  level: [{ required: true, message: '告警级别不能为空' }],
+  status: [{ required: true, message: '配置状态不能为空' }],
+  sceneRuleIds: [{ required: true, message: '场景规则不能为空' }],
+  receiveUserIds: [{ required: true, message: '接收用户不能为空' }],
+  receiveTypes: [{ required: true, message: '接收类型不能为空' }],
+  smsTemplateCode: [{ required: () => !!formData.value.receiveTypes?.includes(IotAlertReceiveTypeEnum.SMS), message: '短信模板不能为空' }],
+  mailTemplateCode: [{ required: () => !!formData.value.receiveTypes?.includes(IotAlertReceiveTypeEnum.MAIL), message: '邮件模板不能为空' }],
+  notifyTemplateCode: [{ required: () => !!formData.value.receiveTypes?.includes(IotAlertReceiveTypeEnum.NOTIFY), message: '站内信模板不能为空' }],
+}))
+const formRef = ref<FormInstance>()
+
+/** 切换接收类型时清理无效模板 */
+watch(() => formData.value.receiveTypes, (types) => {
+  if (!types?.includes(IotAlertReceiveTypeEnum.SMS)) {
+    formData.value.smsTemplateCode = undefined
+  }
+  if (!types?.includes(IotAlertReceiveTypeEnum.MAIL)) {
+    formData.value.mailTemplateCode = undefined
+  }
+  if (!types?.includes(IotAlertReceiveTypeEnum.NOTIFY)) {
+    formData.value.notifyTemplateCode = undefined
+  }
+}, { deep: true })
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-iot/alert/config/index')
+}
+
+/** 加载告警配置详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getAlertConfig(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 加载场景规则选项 */
+async function loadOptions() {
+  sceneRuleOptions.value = await getSimpleSceneRuleList()
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = formData.value as IotAlertConfigSaveReqVO // 表单校验已保证告警级别必填
+    if (props.id) {
+      await updateAlertConfig(data)
+      toast.success('修改成功')
+    } else {
+      await createAlertConfig(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('iot:alert-config:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await loadOptions()
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 导航栏 -->
+    <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 表单区域 -->
     <view>
@@ -76,117 +207,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AlertConfig } from '@/api/iot/alert/config'
-import type { IotSceneRule } from '@/api/iot/rule/scene'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref, watch } from 'vue'
-import { createAlertConfig, getAlertConfig, updateAlertConfig } from '@/api/iot/alert/config'
-import { getSimpleRuleSceneList } from '@/api/iot/rule/scene'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { UserFormPicker } from '@/components/system-select'
-import SceneRulePicker from '@/pages-iot/rule/scene/components/scene-rule-picker.vue'
-import MailTemplateFormPicker from '@/pages-system/mail/template/components/form-picker.vue'
-import NotifyTemplateFormPicker from '@/pages-system/notify/template/components/form-picker.vue'
-import SmsTemplateFormPicker from '@/pages-system/sms/template/components/form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | string }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑告警配置' : '新增告警配置')
-const formLoading = ref(false) // 表单提交状态
-const sceneRuleOptions = ref<IotSceneRule[]>([]) // 场景规则选项
-const formData = ref<AlertConfig>({
-  id: undefined,
-  name: '',
-  description: '',
-  level: undefined,
-  status: CommonStatusEnum.ENABLE,
-  sceneRuleIds: [],
-  receiveUserIds: [],
-  receiveTypes: [],
-}) // 表单数据
-const formSchema = createFormSchema(() => ({
-  name: [{ required: true, message: '配置名称不能为空' }],
-  level: [{ required: true, message: '告警级别不能为空' }],
-  status: [{ required: true, message: '配置状态不能为空' }],
-  sceneRuleIds: [{ required: true, message: '场景规则不能为空' }],
-  receiveUserIds: [{ required: true, message: '接收用户不能为空' }],
-  receiveTypes: [{ required: true, message: '接收类型不能为空' }],
-  smsTemplateCode: [{ required: () => !!formData.value.receiveTypes?.includes(IotAlertReceiveTypeEnum.SMS), message: '短信模板不能为空' }],
-  mailTemplateCode: [{ required: () => !!formData.value.receiveTypes?.includes(IotAlertReceiveTypeEnum.MAIL), message: '邮件模板不能为空' }],
-  notifyTemplateCode: [{ required: () => !!formData.value.receiveTypes?.includes(IotAlertReceiveTypeEnum.NOTIFY), message: '站内信模板不能为空' }],
-}))
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 切换接收类型时清理无效模板 */
-watch(() => formData.value.receiveTypes, (types) => {
-  if (!types?.includes(IotAlertReceiveTypeEnum.SMS)) {
-    formData.value.smsTemplateCode = undefined
-  }
-  if (!types?.includes(IotAlertReceiveTypeEnum.MAIL)) {
-    formData.value.mailTemplateCode = undefined
-  }
-  if (!types?.includes(IotAlertReceiveTypeEnum.NOTIFY)) {
-    formData.value.notifyTemplateCode = undefined
-  }
-}, { deep: true })
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-iot/alert/config/index')
-}
-
-/** 加载告警配置详情 */
-async function getDetail() {
-  formData.value = await getAlertConfig(props.id as number)
-}
-
-/** 加载表单选项 */
-async function loadOptions() {
-  sceneRuleOptions.value = await getSimpleRuleSceneList()
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateAlertConfig(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createAlertConfig(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('iot:alert-config:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await loadOptions()
-  if (props.id) {
-    await getDetail()
-  }
-})
-</script>

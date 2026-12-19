@@ -1,0 +1,187 @@
+<script lang="ts" setup>
+import type { CouponTemplatePageReqVO, CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+
+import { computed, ref, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { sendCoupon } from '@/api/mall/promotion/coupon/coupon'
+import { getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
+import { useAccess } from '@/hooks/useAccess'
+import { formatDisplayMoney } from '@/utils/number'
+import { isIdType, parseId } from '@/utils/id'
+
+const props = defineProps<{
+  modelValue: boolean
+  userId?: number | any
+  userIds?: number[]
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
+  'success': []
+}>()
+
+const toast = useToast()
+const { hasAccessByCodes } = useAccess()
+const visible = computed({
+  get: () => props.modelValue,
+  set: val => emit('update:modelValue', val),
+})
+const queryParams = ref<CouponTemplatePageReqVO>({ name: '' })
+const list = ref<CouponTemplateRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CouponTemplateRespVO>>()
+const sendingId = ref<number>()
+const targetUserIds = computed(() => {
+  if (props.userIds?.length) {
+    return props.userIds.map(parseId).filter(isIdType)
+  }
+  return props.userId ? [parseId(props.userId) as number] : []
+}) // 发券用户编号
+
+/** 优惠信息展示 */
+function formatDiscount(item: CouponTemplateRespVO) {
+  if (item.discountType === 1) {
+    return formatDisplayMoney(item.discountPrice)
+  }
+  if (item.discountType === 2) {
+    return `${item.discountPercent || 0}%`
+  }
+  return ''
+}
+
+/** 剩余数量展示 */
+function formatRemainCount(item: CouponTemplateRespVO) {
+  if (item.totalCount === -1) {
+    return '不限'
+  }
+  return Math.max((item.totalCount || 0) - (item.takeCount || 0), 0)
+}
+
+/** 关闭弹窗 */
+function handleClose() {
+  visible.value = false
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getCouponTemplatePage({
+      pageNo,
+      pageSize,
+      name: queryParams.value.name || undefined,
+      canTakeTypes: [2],
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 发送优惠券 */
+async function handleSend(item: CouponTemplateRespVO) {
+  if (targetUserIds.value.length === 0 || !item.id) {
+    return
+  }
+  sendingId.value = item.id
+  try {
+    await sendCoupon({
+      templateId: item.id,
+      userIds: targetUserIds.value,
+    })
+    toast.success('发送成功')
+    handleClose()
+    emit('success')
+  } finally {
+    sendingId.value = undefined
+  }
+}
+
+watch(
+  () => props.modelValue,
+  (value) => {
+    if (value) {
+      queryParams.value = { name: '' }
+      handleRefresh()
+    }
+  },
+)
+</script>
+
+<template>
+  <!-- 发送优惠券弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    custom-style="height: 80vh; border-radius: 24rpx 24rpx 0 0;"
+    @close="handleClose"
+  >
+    <view class="box-border h-full flex flex-col overflow-hidden p-32rpx">
+      <!-- 弹窗标题 -->
+      <view class="mb-24rpx flex items-center justify-between">
+        <text class="text-32rpx text-[#333] font-semibold">发送优惠券</text>
+        <wd-icon name="close" size="20px" @click="handleClose" />
+      </view>
+
+      <!-- 搜索 -->
+      <wd-search v-model="queryParams.name" placeholder="搜索优惠券名称" @search="handleQuery" @clear="handleQuery" />
+
+      <!-- 优惠券模板列表 -->
+      <z-paging
+        ref="pagingRef"
+        v-model="list"
+        :fixed="false"
+        class="mt-20rpx min-h-0 flex-1"
+        :default-page-size="10"
+        :refresher-enabled="true"
+        :inside-more="true"
+        :loading-more-default-as-loading="true"
+        empty-view-text="暂无可发送优惠券"
+        @query="queryList"
+      >
+        <view class="pb-24rpx">
+          <view
+            v-for="item in list"
+            :key="item.id"
+            class="mb-20rpx rounded-12rpx bg-[#f7f8fa] p-24rpx"
+          >
+            <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
+                {{ item.name || `优惠券 ${item.id}` }}
+              </view>
+              <wd-button
+                v-if="hasAccessByCodes(['promotion:coupon:send'])"
+                size="small"
+                type="primary"
+                :loading="sendingId === item.id"
+                @click="handleSend(item)"
+              >
+                发送
+              </wd-button>
+            </view>
+            <view class="mb-8rpx text-24rpx text-[#666]">
+              优惠：{{ formatDiscount(item) }}
+            </view>
+            <view class="mb-8rpx text-24rpx text-[#666]">
+              最低消费：{{ formatDisplayMoney(item.usePrice) }}
+            </view>
+            <view class="text-24rpx text-[#999]">
+              剩余数量：{{ formatRemainCount(item) }}
+            </view>
+          </view>
+        </view>
+      </z-paging>
+    </view>
+  </wd-popup>
+</template>

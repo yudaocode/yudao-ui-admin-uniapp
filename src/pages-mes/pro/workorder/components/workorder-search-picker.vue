@@ -1,41 +1,11 @@
-<template>
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
-      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
-        {{ displayValue || placeholder }}
-      </text>
-      <wd-icon
-        v-if="clearable && displayValue"
-        name="close-circle"
-        size="30rpx"
-        custom-style="color: #c0c4cc;"
-        @click.stop="handleClear"
-      />
-    </view>
-  </view>
-
-  <WorkOrderPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :confirmed-only="confirmedOnly"
-    :type="type"
-    :disabled="disabled"
-    :title="title"
-    :empty-tip="emptyTip"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { MesProWorkOrderRespVO } from '@/api/mes/pro/work-order'
+
+import { computed, ref, watch } from 'vue'
+
+import { getWorkOrder } from '@/api/mes/pro/work-order'
 import { parseId } from '@/utils/id'
 
-import type { ProWorkOrder } from '@/api/mes/pro/workorder'
-import { computed, ref, watch } from 'vue'
-import { getWorkOrder } from '@/api/mes/pro/workorder'
 import WorkOrderPicker from './workorder-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -60,15 +30,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProWorkOrder | undefined]
+  'change': [item: MesProWorkOrderRespVO | undefined]
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>() // 工单选择器
-const selectedItem = ref<ProWorkOrder>() // 当前工单
-const displayValue = computed(() => {
-  return format(props.modelValue)
-})
+const pickerRef = ref<InstanceType<typeof WorkOrderPicker>>()
+const selectedItem = ref<MesProWorkOrderRespVO>() // 当前工单
+const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
 function handleOpen() {
@@ -84,7 +52,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择工单 */
-function handleChange(item?: ProWorkOrder) {
+function handleChange(item?: MesProWorkOrderRespVO) {
   selectedItem.value = item
   emit('change', item)
 }
@@ -129,12 +97,44 @@ async function resolveItem(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveItem(value),
   { immediate: true },
 )
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
+      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
+        {{ displayValue || placeholder }}
+      </text>
+      <wd-icon
+        v-if="clearable && displayValue"
+        name="close-circle"
+        size="30rpx"
+        custom-style="color: #c0c4cc;"
+        @click.stop="handleClear"
+      />
+    </view>
+  </view>
+
+  <WorkOrderPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :confirmed-only="confirmedOnly"
+    :type="type"
+    :disabled="disabled"
+    :title="title"
+    :empty-tip="emptyTip"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

@@ -1,65 +1,13 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="MES 条码配置详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="条码格式">
-          <dict-tag v-if="formData?.format != null" :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="formData.format" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="业务类型">
-          <dict-tag v-if="formData?.bizType != null" :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="formData.bizType" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="内容格式模板" :value="formData?.contentFormat || '-'" />
-        <wd-cell title="内容样例" :value="formData?.contentExample || '-'" />
-        <wd-cell title="自动生成" :value="formData?.autoGenerateFlag ? '是' : '否'" />
-        <wd-cell title="默认打印模板" :value="formData?.defaultTemplate || '报表/打印专项维护'" />
-        <wd-cell title="状态">
-          <dict-tag v-if="formData?.status != null" :type="DICT_TYPE.COMMON_STATUS" :value="formData.status" />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-      <view class="mx-24rpx mt-24rpx rounded-12rpx bg-[#f7faff] p-24rpx text-26rpx text-[#666] leading-40rpx">
-        默认打印模板暂不在移动端选择；正式打印和模板维护归入报表/打印专项。
-      </view>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['mes:wm-barcode-config:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['mes:wm-barcode-config:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 条码配置详情页 -->
 <script lang="ts" setup>
+import type { MesWmBarcodeConfigRespVO } from '@/api/mes/wm/barcode/config'
+
 import { onShow } from '@dcloudio/uni-app'
-import type { WmBarcodeConfig } from '@/api/mes/wm/barcode/config'
+import { ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { ref } from 'vue'
+
 import { deleteBarcodeConfig, getBarcodeConfig } from '@/api/mes/wm/barcode/config'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -80,28 +28,28 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<WmBarcodeConfig>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<MesWmBarcodeConfigRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus('/pages-mes/wm/barcode/config/index')
 }
 
-/** 加载详情 */
+/** 加载条码配置详情 */
 async function getDetail() {
   if (!props.id) {
     return
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getBarcodeConfig(props.id as number)
+    detailData.value = await getBarcodeConfig(props.id as number)
   } finally {
     toast.close()
   }
 }
 
-/** 编辑 */
+/** 编辑条码配置 */
 function handleEdit() {
   if (!props.id) {
     return
@@ -111,7 +59,7 @@ function handleEdit() {
   })
 }
 
-/** 删除 */
+/** 删除条码配置 */
 async function handleDelete() {
   if (!props.id) {
     return
@@ -126,8 +74,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteBarcodeConfig(props.id as number)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mes:wm:barcode:config:reload')
     delay(handleBack)
   } finally {
@@ -136,7 +86,58 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="MES 条码配置详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="条码格式">
+          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="detailData?.format" />
+        </wd-cell>
+        <wd-cell title="业务类型">
+          <dict-tag :type="DICT_TYPE.MES_WM_BARCODE_BIZ_TYPE" :value="detailData?.bizType" />
+        </wd-cell>
+        <wd-cell title="内容格式模板" :value="detailData?.contentFormat" />
+        <wd-cell title="内容样例" :value="detailData?.contentExample" />
+        <wd-cell title="自动生成" :value="detailData?.autoGenerateFlag ? '是' : '否'" />
+        <wd-cell title="默认打印模板" :value="detailData?.defaultTemplate || '报表/打印专项维护'" />
+        <wd-cell title="状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+      <view class="mx-24rpx mt-24rpx rounded-12rpx bg-[#f7faff] p-24rpx text-26rpx text-[#666] leading-40rpx">
+        默认打印模板暂不在移动端选择；正式打印和模板维护归入报表/打印专项。
+      </view>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['mes:wm-barcode-config:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['mes:wm-barcode-config:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,3 +1,92 @@
+<script lang="ts" setup>
+import type { MesTmToolPageReqVO, MesTmToolRespVO } from '@/api/mes/tm/tool'
+
+import { ref } from 'vue'
+
+import { getToolPage } from '@/api/mes/tm/tool'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  confirm: [item: MesTmToolRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesTmToolRespVO[]>([])
+const selected = ref<MesTmToolRespVO>() // 当前选择工具
+const pagingRef = ref<ZPagingRef<MesTmToolRespVO>>()
+const queryParams = ref<MesTmToolPageReqVO>({
+  code: '',
+  name: '',
+})
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  selected.value = undefined
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  reload()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getToolPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索按钮操作 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    name: '',
+  }
+  reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  selected.value = undefined
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -20,7 +109,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="工具编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="工具名称" clearable class="mt-12rpx" />
@@ -58,18 +147,18 @@
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || item.code || '-' }}
+                  {{ item.name || item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag v-if="item.status != null" :type="DICT_TYPE.MES_TM_TOOL_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>类型：{{ item.toolTypeName || '-' }}</view>
-              <view>品牌：{{ item.brand || '-' }}</view>
-              <view>规格：{{ item.specification || '-' }}</view>
+              <view>类型：{{ item.toolTypeName }}</view>
+              <view>品牌：{{ item.brand }}</view>
+              <view>规格：{{ item.specification }}</view>
             </view>
           </view>
         </view>
@@ -77,89 +166,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { TmTool } from '@/api/mes/tm/tool'
-import { ref } from 'vue'
-import { getToolPage } from '@/api/mes/tm/tool'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  confirm: [item: TmTool]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const list = ref<TmTool[]>([]) // 工具列表
-const selected = ref<TmTool>() // 当前选择工具
-const pagingRef = ref<ZPagingRef<TmTool>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
-  code: '',
-  name: '',
-})
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  selected.value = undefined
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 查询工具列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getToolPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    name: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  selected.value = undefined
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

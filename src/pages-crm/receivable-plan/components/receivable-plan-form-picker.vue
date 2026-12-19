@@ -1,28 +1,11 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="pickerOptions"
-    label-key="displayName"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { ReceivablePlan } from '@/api/crm/receivable/plan'
-import { computed, ref, watch } from 'vue'
-import { getReceivablePlanSimpleList } from '@/api/crm/receivable/plan'
+import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
 
-interface ReceivablePlanOption extends ReceivablePlan {
+import { computed, ref, watch } from 'vue'
+
+import { getSimpleReceivablePlanList } from '@/api/crm/receivable/plan'
+
+interface ReceivablePlanOption extends CrmReceivablePlanRespVO {
   displayName: string
 }
 
@@ -36,7 +19,7 @@ const props = withDefaults(defineProps<{
   prop?: string
   disabled?: boolean
   clearable?: boolean
-  optionFilter?: (item: ReceivablePlan) => boolean
+  optionFilter?: (item: CrmReceivablePlanRespVO) => boolean
 }>(), {
   label: '回款期数',
   labelWidth: '200rpx',
@@ -48,18 +31,20 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ReceivablePlan | undefined]
+  'change': [item: CrmReceivablePlanRespVO | undefined]
 }>()
 
-const options = ref<ReceivablePlan[]>([]) // 回款计划选项
-const pickerOptions = computed<ReceivablePlanOption[]>(() => { // 过滤后的回款计划选项
+const options = ref<CrmReceivablePlanRespVO[]>([])
+
+const pickerOptions = computed<ReceivablePlanOption[]>(() => {
   const plans = props.optionFilter ? options.value.filter(props.optionFilter) : options.value
   return plans.map(item => ({
     ...item,
     displayName: item.period ? `第 ${item.period} 期` : String(item.id),
   }))
-})
-let requestId = 0
+}) // 过滤后的回款计划选项
+
+let requestId = 0 // 请求序号：切换客户或合同后只采用最后一次请求的结果
 
 /** 加载合同下的回款计划 */
 async function loadOptions([customerId, contractId]: readonly [number | null | undefined, number | null | undefined]) {
@@ -68,7 +53,7 @@ async function loadOptions([customerId, contractId]: readonly [number | null | u
   if (!customerId || !contractId) {
     return
   }
-  const list = await getReceivablePlanSimpleList(customerId, contractId)
+  const list = await getSimpleReceivablePlanList(customerId, contractId)
   if (currentRequestId === requestId) {
     options.value = list.filter(item => item.id != null)
   }
@@ -89,10 +74,28 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步客户和合同变化 */
 watch(
   () => [props.customerId, props.contractId] as const,
   value => loadOptions(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="pickerOptions"
+    label-key="displayName"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

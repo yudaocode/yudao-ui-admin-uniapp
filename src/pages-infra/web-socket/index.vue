@@ -1,6 +1,347 @@
+<!-- WebSocket 测试页 -->
+<script lang="ts" setup>
+import type { UserSimpleRespVO } from '@/api/system/user'
+
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getSimpleUserList } from '@/api/system/user'
+import { isDoubleTokenRes } from '@/api/types/login'
+import { useTokenStore } from '@/store/token'
+import { getEnvBaseUrlRoot, navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const tokenStore = useTokenStore()
+const toast = useToast()
+
+// WebSocket 相关状态
+const socketTask = ref<UniApp.SocketTask | null>(null)
+const isConnected = ref(false)
+const statusText = computed(() => (isConnected.value ? '已连接' : '未连接'))
+const statusHint = computed(() => (isConnected.value ? '连接已建立，可以发送消息' : '连接未建立，开启连接后才能发送消息')) // 连接操作区的状态说明
+const manualClose = ref(false) // 是否主动关闭（主动关闭不重连）
+
+// 自动重连状态
+let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+let reconnectAttempts = 0
+const MAX_RECONNECT_ATTEMPTS = 5
+
+const serverUrl = computed(() => {
+  const baseUrl = getEnvBaseUrlRoot()
+  const wsUrl = baseUrl.replace('http', 'ws')
+  const tokenInfo = tokenStore.tokenInfo
+  // 双 token 用 refreshToken，单 token 回退 validToken（读 getter，不在 computed 里写副作用）
+  const token = isDoubleTokenRes(tokenInfo) ? tokenInfo.refreshToken : tokenStore.validToken
+  return `${wsUrl}/infra/ws?token=${token}`
+})
+
+// 消息相关状态
+interface Message {
+  text: string
+  time: number
+  type?: 'single' | 'group' | 'notice' | 'system' // single、group、notice 为业务消息；system 为连接、关闭、异常等系统消息
+  userId?: string
+}
+const FILTER_OPTIONS = ['全部', '业务', '系统'] // 消息筛选
+const messageList = ref<Message[]>([])
+const filter = ref('全部')
+const businessCount = computed(() => messageList.value.filter(msg => msg.type !== 'system').length) // 业务消息数量
+const messageReverseList = computed(() => {
+  const list = filter.value === '全部'
+    ? messageList.value
+    : messageList.value.filter(msg => (msg.type === 'system') === (filter.value === '系统'))
+  return [...list].reverse()
+}) // 筛选后的消息，最新的在前
+
+// 发送消息相关
+const sendText = ref('')
+const pickerVisible = ref<Record<string, boolean>>({})
+const sendUserId = ref('all')
+const userList = ref<UserSimpleRespVO[]>([])
+const userColumns = computed(() => {
+  const list = [
+    { value: 'all', label: '所有人' },
+    ...userList.value.map(user => ({
+      value: String(user.id),
+      label: user.nickname,
+    })),
+  ]
+  return [list]
+})
+const selectedUserLabel = computed(() => {
+  if (sendUserId.value === 'all') {
+    return '所有人'
+  }
+  const user = userList.value.find(u => String(u.id) === sendUserId.value)
+  return user?.nickname || '所有人'
+})
+
+/** 建立 WebSocket 连接 */
+function connect() {
+  if (socketTask.value) {
+    return
+  }
+  manualClose.value = false
+
+  // 1.1 发起连接请求
+  socketTask.value = uni.connectSocket({
+    url: serverUrl.value,
+    fail: () => {
+      toast.error('连接失败')
+    },
+  })
+  // 1.2 监听连接打开
+  socketTask.value.onOpen(() => {
+    isConnected.value = true
+    reconnectAttempts = 0
+    appendSystemMessage('连接成功')
+    toast.success('连接成功')
+    // 开始心跳
+    startHeartbeat()
+  })
+
+  // 2. 监听消息
+  socketTask.value.onMessage((res) => {
+    handleMessage(res.data as string)
+  })
+
+  // 3.1 监听连接关闭
+  socketTask.value.onClose(() => {
+    appendSystemMessage(manualClose.value ? '已主动关闭连接' : '连接已关闭')
+    isConnected.value = false
+    socketTask.value = null
+    stopHeartbeat()
+    // 非主动关闭时退避重连
+    scheduleReconnect()
+  })
+  // 3.2 监听错误
+  socketTask.value.onError(() => {
+    appendSystemMessage('连接异常')
+    isConnected.value = false
+    socketTask.value = null
+    stopHeartbeat()
+    // 异常断开时退避重连
+    scheduleReconnect()
+  })
+}
+
+/** 关闭 WebSocket 连接 */
+function disconnect() {
+  manualClose.value = true
+  stopReconnect()
+  if (!socketTask.value) {
+    return
+  }
+  socketTask.value.close({
+    success: () => {
+      toast.success('已断开')
+    },
+  })
+  socketTask.value = null
+  isConnected.value = false
+  stopHeartbeat()
+}
+
+let heartbeatTimer: ReturnType<typeof setInterval> | null = null
+
+/** 启动心跳机制 */
+function startHeartbeat() {
+  stopHeartbeat()
+  // 30 秒发送一次心跳
+  heartbeatTimer = setInterval(() => {
+    if (socketTask.value && isConnected.value) {
+      socketTask.value.send({ data: 'ping' })
+    }
+  }, 30000)
+}
+
+/** 停止心跳机制 */
+function stopHeartbeat() {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer)
+    heartbeatTimer = null
+  }
+}
+
+/** 退避重连：非主动关闭时按指数退避尝试重连 */
+function scheduleReconnect() {
+  // 已排重连 / 主动关闭 / 超次数则跳过（onClose 与 onError 可能都触发，避免重复排 timer）
+  if (manualClose.value || reconnectTimer || reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
+    return
+  }
+  reconnectAttempts++
+  // 退避间隔：2s、4s、8s……最多 30s
+  const delayMs = Math.min(2000 * 2 ** (reconnectAttempts - 1), 30000)
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null
+    if (!manualClose.value && !socketTask.value) {
+      connect()
+    }
+  }, delayMs)
+}
+
+/** 停止重连 */
+function stopReconnect() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+  reconnectAttempts = 0
+}
+
+/** 处理接收到的消息 */
+function handleMessage(data: string) {
+  if (!data) {
+    return
+  }
+
+  try {
+    // 心跳响应
+    if (data === 'pong') {
+      return
+    }
+
+    // 1. 解析消息
+    const jsonMessage = JSON.parse(data)
+    const type = jsonMessage.type
+    const content = JSON.parse(jsonMessage.content)
+    if (!type) {
+      return
+    }
+
+    // 2.1 处理 demo-message-receive 消息
+    if (type === 'demo-message-receive') {
+      const single = content.single
+      messageList.value.push({
+        text: content.text,
+        time: Date.now(),
+        type: single ? 'single' : 'group',
+        userId: content.fromUserId,
+      })
+      return
+    }
+
+    // 2.2 处理 notice-push 消息
+    if (type === 'notice-push') {
+      messageList.value.push({
+        text: content.title,
+        time: Date.now(),
+        type: 'notice',
+      })
+      return
+    }
+  } catch {
+    toast.error('消息解析失败')
+  }
+}
+
+/** 发送消息 */
+function handleSend() {
+  if (!sendText.value.trim()) {
+    toast.show('请输入消息内容')
+    return
+  }
+  if (!socketTask.value || !isConnected.value) {
+    toast.show('请先开启连接')
+    return
+  }
+
+  // 1.1 构建消息内容
+  const messageContent = JSON.stringify({
+    text: sendText.value,
+    toUserId: sendUserId.value === 'all' ? undefined : parseId(sendUserId.value),
+  })
+  // 1.2 构建完整消息
+  const jsonMessage = JSON.stringify({
+    type: 'demo-message-send',
+    content: messageContent,
+  })
+
+  // 2. 发送消息
+  socketTask.value.send({
+    data: jsonMessage,
+    success: () => {
+      toast.success('发送成功')
+      sendText.value = ''
+    },
+    fail: () => {
+      toast.error('发送失败')
+    },
+  })
+}
+
+/** 记录连接、关闭、异常等系统消息 */
+function appendSystemMessage(text: string) {
+  messageList.value.push({ text, time: Date.now(), type: 'system' })
+}
+
+/** 清空消息记录 */
+function clearMessages() {
+  messageList.value = []
+}
+
+/** 获取消息类型的徽标颜色 */
+function getMessageBadgeColor(type?: string) {
+  switch (type) {
+    case 'group':
+      return '#07c160'
+    case 'single':
+      return '#1989fa'
+    case 'notice':
+      return '#fa5151'
+    case 'system':
+      return '#909399'
+    default:
+      return '#c8c9cc'
+  }
+}
+
+/** 获取消息类型的文本 */
+function getMessageTypeText(type?: string) {
+  switch (type) {
+    case 'group':
+      return '群发'
+    case 'single':
+      return '单发'
+    case 'notice':
+      return '通知'
+    case 'system':
+      return '系统'
+    default:
+      return '未知'
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 初始化 */
+onMounted(async () => {
+  // 获取用户列表
+  userList.value = await getSimpleUserList()
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  // 页面销毁时断开连接
+  disconnect()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="WebSocket 测试"
       left-arrow placeholder safe-area-inset-top fixed
@@ -151,16 +492,12 @@
                     class="mr-12rpx h-16rpx w-16rpx rounded-full"
                     :style="{ backgroundColor: getMessageBadgeColor(msg.type) }"
                   />
-                  <text class="text-26rpx text-[#666] font-medium">
-                    {{ getMessageTypeText(msg.type) }}
-                  </text>
+                  <text class="text-26rpx text-[#666] font-medium">{{ getMessageTypeText(msg.type) }}</text>
                   <text v-if="msg.userId" class="ml-16rpx text-24rpx text-[#999]">
                     用户 ID: {{ msg.userId }}
                   </text>
                 </view>
-                <text class="text-22rpx text-[#c8c9cc]">
-                  {{ formatDateTime(msg.time) }}
-                </text>
+                <text class="text-22rpx text-[#c8c9cc]">{{ formatDateTime(msg.time) }}</text>
               </view>
               <view class="break-words text-28rpx text-[#333]">
                 {{ msg.text }}
@@ -175,361 +512,6 @@
     <view class="h-[env(safe-area-inset-bottom)]" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { User } from '@/api/system/user'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { getSimpleUserList } from '@/api/system/user'
-import { isDoubleTokenRes } from '@/api/types/login'
-import { useTokenStore } from '@/store/token'
-import { getEnvBaseUrlRoot, navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-// ======================= 状态定义 =======================
-const tokenStore = useTokenStore()
-const toast = useToast()
-
-// WebSocket 相关状态
-const socketTask = ref<UniApp.SocketTask | null>(null)
-const isConnected = ref(false)
-const statusText = computed(() => (isConnected.value ? '已连接' : '未连接'))
-const statusHint = computed(() => (isConnected.value ? '连接已建立，可以发送消息' : '连接未建立，开启连接后才能发送消息')) // 连接操作区的状态说明
-const manualClose = ref(false) // 是否主动关闭（主动关闭不重连）
-
-// 自动重连状态
-let reconnectTimer: ReturnType<typeof setTimeout> | null = null
-let reconnectAttempts = 0
-const MAX_RECONNECT_ATTEMPTS = 5
-
-// 服务地址
-const serverUrl = computed(() => {
-  const baseUrl = getEnvBaseUrlRoot()
-  const wsUrl = baseUrl.replace('http', 'ws')
-  const tokenInfo = tokenStore.tokenInfo
-  // 双 token 用 refreshToken，单 token 回退 validToken（读 getter，不在 computed 里写副作用）
-  const token = isDoubleTokenRes(tokenInfo) ? tokenInfo.refreshToken : tokenStore.validToken
-  return `${wsUrl}/infra/ws?token=${token}`
-})
-
-// 消息相关状态
-interface Message {
-  text: string
-  time: number
-  type?: 'single' | 'group' | 'notice' | 'system' // single、group、notice 为业务消息；system 为连接、关闭、异常等系统消息
-  userId?: string
-}
-const FILTER_OPTIONS = ['全部', '业务', '系统'] // 消息筛选，与 Vue3、Vben 的事件流语义一致
-const messageList = ref<Message[]>([])
-const filter = ref('全部') // 当前筛选
-const businessCount = computed(() => messageList.value.filter(msg => msg.type !== 'system').length) // 业务消息数量
-const messageReverseList = computed(() => {
-  const list = filter.value === '全部'
-    ? messageList.value
-    : messageList.value.filter(msg => (msg.type === 'system') === (filter.value === '系统'))
-  return [...list].reverse()
-}) // 筛选后的消息，最新的在前
-
-// 发送消息相关
-const sendText = ref('')
-const pickerVisible = ref<Record<string, boolean>>({})
-const sendUserId = ref('all')
-const userList = ref<User[]>([])
-const userColumns = computed(() => {
-  const list = [
-    { value: 'all', label: '所有人' },
-    ...userList.value.map(user => ({
-      value: String(user.id),
-      label: user.nickname || user.username,
-    })),
-  ]
-  return [list]
-}) // 用户选择器列表
-const selectedUserLabel = computed(() => {
-  if (sendUserId.value === 'all') {
-    return '所有人'
-  }
-  const user = userList.value.find(u => String(u.id) === sendUserId.value)
-  return user?.nickname || user?.username || '所有人'
-}) // 选中的用户标签
-
-// ======================= WebSocket 方法 =======================
-
-/** 建立 WebSocket 连接 */
-function connect() {
-  if (socketTask.value) {
-    return
-  }
-  manualClose.value = false
-
-  // 1.1 发起连接请求
-  socketTask.value = uni.connectSocket({
-    url: serverUrl.value,
-    fail: () => {
-      toast.error('连接失败')
-    },
-  })
-  // 1.2 监听连接打开
-  socketTask.value.onOpen(() => {
-    isConnected.value = true
-    reconnectAttempts = 0
-    appendSystemMessage('连接成功')
-    toast.success('连接成功')
-    // 开始心跳
-    startHeartbeat()
-  })
-
-  // 2. 监听消息
-  socketTask.value.onMessage((res) => {
-    handleMessage(res.data as string)
-  })
-
-  // 3.1 监听连接关闭
-  socketTask.value.onClose(() => {
-    appendSystemMessage(manualClose.value ? '已主动关闭连接' : '连接已关闭')
-    isConnected.value = false
-    socketTask.value = null
-    stopHeartbeat()
-    // 非主动关闭时退避重连
-    scheduleReconnect()
-  })
-  // 3.2 监听错误
-  socketTask.value.onError(() => {
-    appendSystemMessage('连接异常')
-    isConnected.value = false
-    socketTask.value = null
-    stopHeartbeat()
-    // 异常断开时退避重连
-    scheduleReconnect()
-  })
-}
-
-/** 关闭 WebSocket 连接 */
-function disconnect() {
-  manualClose.value = true
-  stopReconnect()
-  if (!socketTask.value) {
-    return
-  }
-  socketTask.value.close({
-    success: () => {
-      toast.success('已断开')
-    },
-  })
-  socketTask.value = null
-  isConnected.value = false
-  stopHeartbeat()
-}
-
-// ======================= 心跳机制 =======================
-let heartbeatTimer: ReturnType<typeof setInterval> | null = null
-
-/** 启动心跳机制 */
-function startHeartbeat() {
-  stopHeartbeat()
-  // 30 秒发送一次心跳
-  heartbeatTimer = setInterval(() => {
-    if (socketTask.value && isConnected.value) {
-      socketTask.value.send({ data: 'ping' })
-    }
-  }, 30000)
-}
-
-/** 停止心跳机制 */
-function stopHeartbeat() {
-  if (heartbeatTimer) {
-    clearInterval(heartbeatTimer)
-    heartbeatTimer = null
-  }
-}
-
-// ======================= 自动重连 =======================
-
-/** 退避重连：非主动关闭时按指数退避尝试重连 */
-function scheduleReconnect() {
-  // 已排重连 / 主动关闭 / 超次数则跳过（onClose 与 onError 可能都触发，避免重复排 timer）
-  if (manualClose.value || reconnectTimer || reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-    return
-  }
-  reconnectAttempts++
-  // 退避间隔：2s、4s、8s……最多 30s
-  const delayMs = Math.min(2000 * 2 ** (reconnectAttempts - 1), 30000)
-  reconnectTimer = setTimeout(() => {
-    reconnectTimer = null
-    if (!manualClose.value && !socketTask.value) {
-      connect()
-    }
-  }, delayMs)
-}
-
-/** 停止重连 */
-function stopReconnect() {
-  if (reconnectTimer) {
-    clearTimeout(reconnectTimer)
-    reconnectTimer = null
-  }
-  reconnectAttempts = 0
-}
-
-// ======================= 消息处理 =======================
-
-/** 处理接收到的消息 */
-function handleMessage(data: string) {
-  if (!data) {
-    return
-  }
-
-  try {
-    // 心跳响应
-    if (data === 'pong') {
-      return
-    }
-
-    // 1. 解析消息
-    const jsonMessage = JSON.parse(data)
-    const type = jsonMessage.type
-    const content = JSON.parse(jsonMessage.content)
-    if (!type) {
-      return
-    }
-
-    // 2.1 处理 demo-message-receive 消息
-    if (type === 'demo-message-receive') {
-      const single = content.single
-      messageList.value.push({
-        text: content.text,
-        time: Date.now(),
-        type: single ? 'single' : 'group',
-        userId: content.fromUserId,
-      })
-      return
-    }
-
-    // 2.2 处理 notice-push 消息
-    if (type === 'notice-push') {
-      messageList.value.push({
-        text: content.title,
-        time: Date.now(),
-        type: 'notice',
-      })
-      return
-    }
-  } catch {
-    toast.error('消息解析失败')
-  }
-}
-
-/** 发送消息 */
-function handleSend() {
-  if (!sendText.value.trim()) {
-    toast.show('请输入消息内容')
-    return
-  }
-  if (!socketTask.value || !isConnected.value) {
-    toast.show('请先开启连接')
-    return
-  }
-
-  // 1.1 构建消息内容
-  const messageContent = JSON.stringify({
-    text: sendText.value,
-    toUserId: sendUserId.value === 'all' ? undefined : parseId(sendUserId.value),
-  })
-  // 1.2 构建完整消息
-  const jsonMessage = JSON.stringify({
-    type: 'demo-message-send',
-    content: messageContent,
-  })
-
-  // 2. 发送消息
-  socketTask.value.send({
-    data: jsonMessage,
-    success: () => {
-      toast.success('发送成功')
-      sendText.value = ''
-    },
-    fail: () => {
-      toast.error('发送失败')
-    },
-  })
-}
-
-/** 记录连接、关闭、异常等系统消息 */
-function appendSystemMessage(text: string) {
-  messageList.value.push({ text, time: Date.now(), type: 'system' })
-}
-
-/** 清空消息记录 */
-function clearMessages() {
-  messageList.value = []
-}
-
-// ======================= 工具方法 =======================
-
-/** 获取消息类型的徽标颜色 */
-function getMessageBadgeColor(type?: string) {
-  switch (type) {
-    case 'group':
-      return '#07c160'
-    case 'single':
-      return '#1989fa'
-    case 'notice':
-      return '#fa5151'
-    case 'system':
-      return '#909399'
-    default:
-      return '#c8c9cc'
-  }
-}
-
-/** 获取消息类型的文本 */
-function getMessageTypeText(type?: string) {
-  switch (type) {
-    case 'group':
-      return '群发'
-    case 'single':
-      return '单发'
-    case 'notice':
-      return '通知'
-    case 'system':
-      return '系统'
-    default:
-      return '未知'
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-// ======================= 生命周期 =======================
-
-/** 初始化 */
-onMounted(async () => {
-  // 获取用户列表
-  try {
-    userList.value = await getSimpleUserList()
-  } catch {
-    toast.error('获取用户列表失败')
-  }
-})
-
-/** 页面卸载 */
-onUnmounted(() => {
-  // 页面销毁时断开连接
-  disconnect()
-})
-</script>
 
 <style lang="scss" scoped>
 .message-list {

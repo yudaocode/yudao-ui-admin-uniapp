@@ -1,40 +1,20 @@
-<template>
-  <view class="auth-container">
-    <!-- 顶部 -->
-    <Header />
-
-    <!-- 授权结果 -->
-    <view class="form-container flex flex-col items-center">
-      <wd-loading v-if="status === 'loading'" color="#1890ff" size="64rpx" />
-      <wd-icon v-else name="exclamation-circle" size="64rpx" color="#faad14" />
-      <text class="mt-32rpx text-32rpx text-[#333] font-medium">
-        {{ status === 'loading' ? `正在完成三方${actionLabel}` : `三方${actionLabel}失败` }}
-      </text>
-      <text class="mt-16rpx text-center text-26rpx text-[#999]">
-        {{ message }}
-      </text>
-      <wd-button v-if="status === 'failed'" class="mt-48rpx" type="primary" @click="handleBack">
-        {{ purpose === 'bind' ? '返回账号安全' : '返回登录' }}
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 三方登录和绑定的授权回调页 -->
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
-
-import type { SocialLoginPurpose } from '@/utils/social-login'
+import type { SocialLoginPurpose } from '@/utils/social'
 import { computed, ref } from 'vue'
+
 import { AUTH_THIRD_LOGIN_NOT_BIND_CODE } from '@/api/login'
 import { bindSocialUser } from '@/api/system/social/user'
 import { LOGIN_PAGE, SOCIAL_LOGIN_PAGE } from '@/router/config'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { redirectAfterLogin } from '@/utils'
+import { isPositiveId, parseId } from '@/utils/id'
 import {
   saveSocialLoginContext,
   takeSocialLoginContext,
-} from '@/utils/social-login'
+} from '@/utils/social'
+
 import Header from '../components/header.vue'
 
 defineOptions({
@@ -55,18 +35,6 @@ const purpose = ref<SocialLoginPurpose>('login') // 授权用途
 const actionLabel = computed(() => purpose.value === 'bind' ? '绑定' : '登录') // 当前授权动作
 const tenantEnabled = import.meta.env.VITE_APP_TENANT_ENABLE === 'true' // 租户开关
 let handled = false // 防止回调重复提交
-
-/** 页面加载时处理三方授权回调 */
-onLoad((options) => {
-  // #ifdef H5
-  void handleSocialCallback(options || {})
-  // #endif
-
-  // #ifndef H5
-  status.value = 'failed'
-  message.value = '当前运行端不支持 H5 三方授权回调'
-  // #endif
-})
 
 /** 获取回调参数，兼容钉钉整体编码回调参数 */
 function getCallbackParam(options: Record<string, any>, key: string) {
@@ -169,7 +137,39 @@ function handleBack() {
   const query = redirectUrl.value ? `?redirect=${encodeURIComponent(redirectUrl.value)}` : ''
   uni.reLaunch({ url: `${LOGIN_PAGE}${query}` })
 }
+
+/** 页面加载时处理三方授权回调 */
+onLoad((options) => {
+  // #ifdef H5
+  void handleSocialCallback(options || {})
+  // #endif
+
+  // #ifndef H5
+  status.value = 'failed'
+  message.value = '当前运行端不支持 H5 三方授权回调'
+  // #endif
+})
 </script>
+
+<template>
+  <view class="auth-container">
+    <!-- 顶部 -->
+    <Header />
+
+    <!-- 授权结果 -->
+    <view class="form-container flex flex-col items-center">
+      <wd-loading v-if="status === 'loading'" color="#1890ff" size="64rpx" />
+      <wd-icon v-else name="exclamation-circle" size="64rpx" color="#faad14" />
+      <text class="mt-32rpx text-32rpx text-[#333] font-medium">
+        {{ status === 'loading' ? `正在完成三方${actionLabel}` : `三方${actionLabel}失败` }}
+      </text>
+      <text class="mt-16rpx text-center text-26rpx text-[#999]">{{ message }}</text>
+      <wd-button v-if="status === 'failed'" class="mt-48rpx" type="primary" @click="handleBack">
+        {{ purpose === 'bind' ? '返回账号安全' : '返回登录' }}
+      </wd-button>
+    </view>
+  </view>
+</template>
 
 <style lang="scss" scoped>
 @import '../styles/auth.scss';

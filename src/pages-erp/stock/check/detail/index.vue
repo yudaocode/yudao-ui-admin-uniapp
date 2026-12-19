@@ -1,126 +1,21 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="库存盘点详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 详情内容 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-cell-group border>
-        <wd-cell title="盘点单号" :value="formData?.no || '-'" />
-        <wd-cell title="盘点时间" :value="formatDateTime(formData?.checkTime) || '-'" />
-        <wd-cell title="创建人" :value="formData?.creatorName || '-'" />
-        <wd-cell title="审核状态">
-          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="盈亏数量" :value="formatCount(formData?.totalCount)" />
-        <wd-cell title="盈亏金额" :value="formatMoney(formData?.totalPrice)" />
-        <wd-cell title="附件" :value="formData?.fileUrl ? '查看附件' : '-'" :is-link="!!formData?.fileUrl" @click="handleOpenFile" />
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-      </wd-cell-group>
-
-      <!-- 盘点明细 -->
-      <view v-if="items.length > 0" class="mt-24rpx">
-        <view class="px-24rpx py-16rpx text-28rpx text-[#666]">
-          盘点产品清单
-        </view>
-        <view class="px-24rpx">
-          <view
-            v-for="(item, index) in items"
-            :key="index"
-            class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          >
-            <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
-              明细 {{ index + 1 }}
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">仓库：</text>
-              <text class="min-w-0 flex-1">{{ item.warehouseName || '-' }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">产品：</text>
-              <text class="min-w-0 flex-1">{{ item.productName || '-' }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">条码：</text>
-              <text class="min-w-0 flex-1">{{ item.productBarCode || '-' }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-              <text class="min-w-0 flex-1">{{ item.productUnitName || '-' }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">账面库存：</text>
-              <text class="min-w-0 flex-1">{{ formatCount(item.stockCount) }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">实际库存：</text>
-              <text class="min-w-0 flex-1">{{ formatCount(item.actualCount) }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">盈亏数量：</text>
-              <text class="min-w-0 flex-1">{{ formatCount(item.count) }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">产品单价：</text>
-              <text class="min-w-0 flex-1">{{ formatMoney(item.productPrice) }}</text>
-            </view>
-            <view class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">合计金额：</text>
-              <text class="min-w-0 flex-1">{{ formatMoney(item.totalPrice) }}</text>
-            </view>
-            <view v-if="item.remark" class="mb-10rpx flex text-26rpx text-[#666]">
-              <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-              <text class="min-w-0 flex-1">{{ item.remark }}</text>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 底部安全区域 -->
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="canUpdate || canUpdateStatus || canDelete" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="canUpdate"
-          class="flex-1" type="warning" :disabled="statusLoading || deleting" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="canUpdateStatus"
-          class="flex-1" type="primary" :loading="statusLoading" :disabled="deleting" @click="handleUpdateStatus(nextStatus)"
-        >
-          {{ nextStatus === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批' }}
-        </wd-button>
-        <wd-button
-          v-if="canDelete"
-          class="flex-1" type="danger" :loading="deleting" :disabled="statusLoading" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 库存盘点详情页 -->
 <script lang="ts" setup>
-import type { StockCheck } from '@/api/erp/stock/check'
+import type { ErpStockCheckRespVO } from '@/api/erp/stock/check'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import { deleteStockCheck, getStockCheck, updateStockCheckStatus } from '@/api/erp/stock/check'
 import { useAccess } from '@/hooks/useAccess'
-import { openAttachment } from '@/utils/download'
-import { buildErpDocumentDetail } from '@/pages-erp/utils/erp'
-import { formatCount } from '@/pages-erp/utils/format'
+import { buildErpDocumentDetail } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/format'
+import { openAttachment } from '@/utils/download'
+import { formatCount, formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number }>()
 definePage({
@@ -133,14 +28,14 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<StockCheck>() // 详情数据
-const deleting = ref(false) // 删除状态
-const statusLoading = ref(false) // 审批状态
-const items = computed(() => Array.isArray(formData.value?.items) ? formData.value.items : [])
-const canUpdate = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-check:update']))
-const canDelete = computed(() => formData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-check:delete']))
-const canUpdateStatus = computed(() => hasAccessByCodes(['erp:stock-check:update-status']) && (formData.value?.status === ErpAuditStatusEnum.UNAUDITED || formData.value?.status === ErpAuditStatusEnum.AUDITED))
-const nextStatus = computed(() => formData.value?.status === ErpAuditStatusEnum.UNAUDITED ? ErpAuditStatusEnum.AUDITED : ErpAuditStatusEnum.UNAUDITED)
+const detailData = ref<ErpStockCheckRespVO & Record<string, any>>() // 详情数据（含 buildErpDocumentDetail 补全的展示名）
+const deleting = ref(false)
+const statusLoading = ref(false) // 审批状态修改中
+const items = computed<Record<string, any>[]>(() => Array.isArray(detailData.value?.items) ? detailData.value.items : [])
+const canUpdate = computed(() => detailData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-check:update']))
+const canDelete = computed(() => detailData.value?.status !== ErpAuditStatusEnum.AUDITED && hasAccessByCodes(['erp:stock-check:delete']))
+const canUpdateStatus = computed(() => hasAccessByCodes(['erp:stock-check:update-status']) && (detailData.value?.status === ErpAuditStatusEnum.UNAUDITED || detailData.value?.status === ErpAuditStatusEnum.AUDITED))
+const nextStatus = computed(() => detailData.value?.status === ErpAuditStatusEnum.UNAUDITED ? ErpAuditStatusEnum.AUDITED : ErpAuditStatusEnum.UNAUDITED)
 
 /** 返回上一页 */
 function handleBack() {
@@ -154,7 +49,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await buildErpDocumentDetail(await getStockCheck(props.id), 'stock-check') as StockCheck
+    detailData.value = await buildErpDocumentDetail(await getStockCheck(props.id), 'stock-check')
   } finally {
     toast.close()
   }
@@ -167,8 +62,8 @@ function handleEdit() {
 
 /** 打开附件 */
 function handleOpenFile() {
-  if (formData.value?.fileUrl) {
-    openAttachment(formData.value.fileUrl)
+  if (detailData.value?.fileUrl) {
+    openAttachment(detailData.value.fileUrl)
   }
 }
 
@@ -184,8 +79,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteStockCheck([props.id])
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('erp:stock-check:reload')
     delay(handleBack)
   } finally {
@@ -193,7 +90,7 @@ async function handleDelete() {
   }
 }
 
-/** 审批或反审批 */
+/** 审批或反审批库存盘点 */
 async function handleUpdateStatus(status: number) {
   if (!props.id || statusLoading.value || deleting.value) {
     return
@@ -226,3 +123,111 @@ onUnload(() => {
   uni.$off('erp:stock-check:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar title="库存盘点详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 详情内容 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-cell-group border>
+        <wd-cell title="盘点单号" :value="detailData?.no" />
+        <wd-cell title="盘点时间" :value="formatDateTime(detailData?.checkTime)" />
+        <wd-cell title="创建人" :value="detailData?.creatorName" />
+        <wd-cell title="审核状态">
+          <dict-tag :type="DICT_TYPE.ERP_AUDIT_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="盈亏数量" :value="formatCount(detailData?.totalCount)" />
+        <wd-cell title="盈亏金额" :value="formatYuan(detailData?.totalPrice)" />
+        <wd-cell title="附件" :value="detailData?.fileUrl ? '查看附件' : ''" :is-link="!!detailData?.fileUrl" @click="handleOpenFile" />
+        <wd-cell title="备注" :value="detailData?.remark" />
+      </wd-cell-group>
+
+      <!-- 盘点明细 -->
+      <view v-if="items.length > 0" class="mt-24rpx">
+        <view class="px-24rpx py-16rpx text-28rpx text-[#666]">
+          盘点产品清单
+        </view>
+        <view class="px-24rpx">
+          <view
+            v-for="(item, index) in items"
+            :key="index"
+            class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          >
+            <view class="mb-12rpx text-28rpx text-[#333] font-semibold">
+              明细 {{ index + 1 }}
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">仓库：</text>
+              <text class="min-w-0 flex-1">{{ item.warehouseName }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">产品：</text>
+              <text class="min-w-0 flex-1">{{ item.productName }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">条码：</text>
+              <text class="min-w-0 flex-1">{{ item.productBarCode }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
+              <text class="min-w-0 flex-1">{{ item.productUnitName }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">账面库存：</text>
+              <text class="min-w-0 flex-1">{{ formatCount(item.stockCount) }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">实际库存：</text>
+              <text class="min-w-0 flex-1">{{ formatCount(item.actualCount) }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">盈亏数量：</text>
+              <text class="min-w-0 flex-1">{{ formatCount(item.count) }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">产品单价：</text>
+              <text class="min-w-0 flex-1">{{ formatYuan(item.productPrice) }}</text>
+            </view>
+            <view class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">合计金额：</text>
+              <text class="min-w-0 flex-1">{{ formatYuan(item.totalPrice) }}</text>
+            </view>
+            <view v-if="item.remark" class="mb-10rpx flex text-26rpx text-[#666]">
+              <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
+              <text class="min-w-0 flex-1">{{ item.remark }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view v-if="canUpdate || canUpdateStatus || canDelete" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="canUpdate"
+          class="flex-1" type="warning" :disabled="statusLoading || deleting" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="canUpdateStatus"
+          class="flex-1" type="primary" :loading="statusLoading" :disabled="deleting" @click="handleUpdateStatus(nextStatus)"
+        >
+          {{ nextStatus === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批' }}
+        </wd-button>
+        <wd-button
+          v-if="canDelete"
+          class="flex-1" type="danger" :loading="deleting" :disabled="statusLoading" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,25 +1,4 @@
 <!-- 公众号音视频预览：视频内联播放；语音 InnerAudioContext 播放，amr 等格式降级复制链接 -->
-<template>
-  <view>
-    <template v-if="isVideo">
-      <video v-if="url" :src="url" class="w-full rounded-12rpx" style="height: 360rpx" object-fit="contain" />
-      <text v-else class="text-26rpx text-[#999]">暂无视频</text>
-    </template>
-    <template v-else>
-      <view
-        v-if="url"
-        class="inline-flex items-center rounded-full bg-[#f5f5f5] px-24rpx py-12rpx active:opacity-70"
-        @click="handleVoiceTap"
-      >
-        <text class="text-26rpx" :class="playable ? 'text-[#576b95]' : 'text-[#999]'">
-          {{ voiceLabel }}
-        </text>
-      </view>
-      <text v-else class="text-26rpx text-[#999]">暂无语音</text>
-    </template>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed, onUnmounted, ref } from 'vue'
 
@@ -29,8 +8,8 @@ const props = defineProps<{
   format?: string
 }>()
 
-const playing = ref(false) // 语音播放状态
-let audioContext: any // 语音播放上下文
+const playing = ref(false)
+let audioContext: any
 
 const isVideo = computed(() => props.type === 'video' || props.type === 'shortvideo')
 // amr 等格式 InnerAudioContext 多端不支持解码，降级为复制链接
@@ -92,7 +71,27 @@ function copyUrl() {
   })
 }
 
+/** 卸载 */
 onUnmounted(() => {
   audioContext?.destroy()
 })
 </script>
+
+<template>
+  <view>
+    <template v-if="isVideo">
+      <video v-if="url" :src="url" class="w-full rounded-12rpx" style="height: 360rpx" object-fit="contain" />
+      <text v-else class="text-26rpx text-[#999]">暂无视频</text>
+    </template>
+    <template v-else>
+      <view
+        v-if="url"
+        class="inline-flex items-center rounded-full bg-[#f5f5f5] px-24rpx py-12rpx active:opacity-70"
+        @click="handleVoiceTap"
+      >
+        <text class="text-26rpx" :class="playable ? 'text-[#576b95]' : 'text-[#999]'">{{ voiceLabel }}</text>
+      </view>
+      <text v-else class="text-26rpx text-[#999]">暂无语音</text>
+    </template>
+  </view>
+</template>

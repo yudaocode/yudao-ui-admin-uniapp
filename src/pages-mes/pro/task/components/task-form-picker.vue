@@ -1,32 +1,11 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <TaskPicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :work-order-id="workOrderId"
-    :workstation-id="workstationId"
-    :statuses="statuses"
-    :disabled="disabled"
-    :clearable="clearable"
-    @update:model-value="handleUpdate"
-    @change="handleChange"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { ProTask } from '@/api/mes/pro/task'
+import type { MesProTaskRespVO } from '@/api/mes/pro/task'
+
 import { computed, ref, watch } from 'vue'
+
 import { getTask } from '@/api/mes/pro/task'
 import { MesProTaskStatusEnum } from '@/utils/constants'
+
 import TaskPicker from './task-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -54,14 +33,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: ProTask | undefined]
+  'change': [item: MesProTaskRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof TaskPicker>>() // 任务选择器
-const selectedItem = ref<ProTask>() // 当前任务
+const pickerRef = ref<InstanceType<typeof TaskPicker>>()
+const selectedItem = ref<MesProTaskRespVO>() // 当前任务
 const displayValue = computed(() => {
   if (selectedItem.value) {
-    return `${selectedItem.value.code || '-'} / ${selectedItem.value.processName || '-'}`
+    return `${selectedItem.value.code || ''} / ${selectedItem.value.processName || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })
@@ -80,7 +59,7 @@ function handleUpdate(value?: number) {
 }
 
 /** 选择任务 */
-function handleChange(item?: ProTask) {
+function handleChange(item?: MesProTaskRespVO) {
   selectedItem.value = item
   emit('change', item)
 }
@@ -106,10 +85,33 @@ async function resolveItem(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveItem(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <TaskPicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :work-order-id="workOrderId"
+    :workstation-id="workstationId"
+    :statuses="statuses"
+    :disabled="disabled"
+    :clearable="clearable"
+    @update:model-value="handleUpdate"
+    @change="handleChange"
+  />
+</template>

@@ -1,8 +1,13 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 退料检验单行 */
-export interface QcRqcLine {
+/** MES 退货检验行分页 Request VO */
+export interface MesQcRqcLinePageReqVO extends PageParam {
+  rqcId?: number // 退货检验单 ID
+}
+
+/** MES 退货检验行 Response VO */
+export interface MesQcRqcLineRespVO {
   id: number // 编号
   rqcId: number // 退货检验单 ID
   indicatorId: number // 检测指标 ID
@@ -20,15 +25,15 @@ export interface QcRqcLine {
   majorQuantity?: number // 严重缺陷数量
   minorQuantity?: number // 轻微缺陷数量
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询退货检验单行分页 */
-export function getRqcLinePage(params: PageParam) {
-  return http.get<PageResult<QcRqcLine>>('/mes/qc/rqc/line/page', params)
+export function getRqcLinePage(params: MesQcRqcLinePageReqVO) {
+  return http.get<PageResult<MesQcRqcLineRespVO>>('/mes/qc/rqc/line/page', params)
 }
 
-/** 查询退货检验单行详情 */
+/** 查询退货检验单行 */
 export function getRqcLine(id: number) {
-  return http.get<QcRqcLine>(`/mes/qc/rqc/line/get?id=${id}`)
+  return http.get<MesQcRqcLineRespVO>(`/mes/qc/rqc/line/get?id=${id}`)
 }

@@ -1,13 +1,261 @@
+<!-- 满减送活动新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CouponTemplateRespVO } from '@/api/mall/promotion/coupon/coupon-template'
+import type { RewardActivitySaveReqVO } from '@/api/mall/promotion/reward'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { parseId } from '@/utils/id'
+import { getCouponTemplateList, getCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
+import { createRewardActivity, getRewardActivity, updateRewardActivity } from '@/api/mall/promotion/reward'
+import { getIntDictOptions } from '@/hooks/useDict'
+import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
+import { fenToYuan, yuanToFen } from '@/utils/number'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+/** 单条规则赠送的优惠券（模板编号 + 数量） */
+interface RewardRuleCoupon { templateId: number, count: number }
+/** 表单内的规则结构（金额为元） */
+interface RewardRuleForm { limit: number, discountPrice: number, point: number, freeDelivery: boolean, coupons: RewardRuleCoupon[] }
+
+const props = defineProps<{ id?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}满减送`)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+const scopeValues = ref<number[]>([]) // 指定商品/分类编号
+const rules = ref<RewardRuleForm[]>([createRule()]) // 优惠规则（金额为元）
+const couponTemplates = ref<CouponTemplateRespVO[]>([]) // 优惠券模板列表（用于选择 + 名称回显）
+const couponTemplateMap = ref(new Map<number, CouponTemplateRespVO>())
+const couponPagingRef = ref<ZPagingRef<CouponTemplateRespVO>>()
+const couponPickerVisible = ref(false)
+const couponTempSelected = ref<number[]>([]) // 弹窗内临时选中的优惠券模板编号
+const couponEditingIndex = ref(-1) // 当前编辑赠券的规则下标
+const formData = ref<Partial<RewardActivitySaveReqVO>>({
+  id: undefined,
+  name: '',
+  startTime: undefined,
+  endTime: undefined,
+  conditionType: PromotionConditionTypeEnum.PRICE,
+  productScope: PromotionProductScopeEnum.ALL,
+  remark: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '活动名称不能为空' }],
+  startTime: [{ required: true, message: '开始时间不能为空' }],
+  endTime: [{ required: true, message: '结束时间不能为空' }],
+})
+
+/** 创建一条空规则 */
+function createRule(): RewardRuleForm {
+  return { limit: 0, discountPrice: 0, point: 0, freeDelivery: false, coupons: [] }
+}
+
+/** 添加优惠规则 */
+function addRule() {
+  rules.value.push(createRule())
+}
+
+/** 删除优惠规则 */
+function removeRule(index: number) {
+  rules.value.splice(index, 1)
+}
+
+/** 优惠券模板名称 */
+function couponLabel(templateId: number) {
+  return couponTemplateMap.value.get(templateId)?.name || `模板 #${templateId}`
+}
+
+/** 打开赠券选择弹窗 */
+function openCouponPicker(index: number) {
+  couponEditingIndex.value = index
+  couponTempSelected.value = rules.value[index].coupons.map(item => item.templateId)
+  couponPickerVisible.value = true
+  couponPagingRef.value?.reload()
+}
+
+/** 确认赠券选择：保留已有数量，新增默认 1 */
+function confirmCouponPicker() {
+  const rule = rules.value[couponEditingIndex.value]
+  if (rule) {
+    rule.coupons = couponTempSelected.value.map((templateId) => {
+      const exist = rule.coupons.find(item => item.templateId === templateId)
+      return { templateId, count: exist?.count ?? 1 }
+    })
+  }
+  couponPickerVisible.value = false
+}
+
+/** 移除单个赠券 */
+function removeCoupon(ruleIndex: number, templateId: number) {
+  const rule = rules.value[ruleIndex]
+  rule.coupons = rule.coupons.filter(item => item.templateId !== templateId)
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mall/promotion/reward-activity/index')
+}
+
+/** 查询赠券候选（仅「后台指定发放」ADMIN=2 类型） */
+async function queryCouponTemplates(pageNo: number, pageSize: number) {
+  try {
+    const data = await getCouponTemplatePage({ pageNo, pageSize, canTakeTypes: [2] })
+    data.list.forEach((item) => {
+      if (item.id != null) {
+        couponTemplateMap.value.set(item.id, item)
+      }
+    })
+    couponPagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    couponPagingRef.value?.complete(false)
+  }
+}
+
+/** 补全已选赠券模板（编辑回显：已选模板可能不在候选首页，按 ids 拉取合并） */
+async function ensureSelectedCouponTemplates() {
+  const selectedIds = new Set<number>()
+  rules.value.forEach(rule => rule.coupons.forEach(coupon => selectedIds.add(coupon.templateId)))
+  const missing = Array.from(selectedIds).filter(id => !couponTemplateMap.value.has(id))
+  if (!missing.length) {
+    return
+  }
+  const extra = await getCouponTemplateList(missing)
+  extra.forEach((item) => {
+    if (item.id != null) {
+      couponTemplateMap.value.set(item.id, item)
+    }
+  })
+}
+
+/** 加载满减送活动详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getRewardActivity(id)
+    formData.value = {
+      ...data,
+      conditionType: data.conditionType ?? PromotionConditionTypeEnum.PRICE,
+      productScope: data.productScope ?? PromotionProductScopeEnum.ALL,
+    }
+    scopeValues.value = data.productScopeValues || []
+    if (data.rules?.length) {
+      // 满金额时 limit 为分，需转元；满件数时 limit 为整数。赠券 Map 转为本地数组结构
+      rules.value = data.rules.map(rule => ({
+        limit: data.conditionType === PromotionConditionTypeEnum.COUNT ? (rule.limit ?? 0) : fenToYuan(rule.limit),
+        discountPrice: fenToYuan(rule.discountPrice),
+        point: rule.point ?? 0,
+        freeDelivery: !!rule.freeDelivery,
+        coupons: Object.entries(rule.giveCouponTemplateCounts || {}).map(([templateId, count]) => ({
+          templateId: parseId(templateId) as number,
+          count: Number(count) || 1,
+        })),
+      }))
+    }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!rules.value.length) {
+    toast.warning('请至少添加一条优惠规则')
+    return
+  }
+  // 非「全部」商品范围时，必须选择至少一个指定商品/分类
+  if (formData.value.productScope !== PromotionProductScopeEnum.ALL && !scopeValues.value.length) {
+    toast.warning(formData.value.productScope === PromotionProductScopeEnum.CATEGORY ? '请选择指定分类' : '请选择指定商品')
+    return
+  }
+  // 规则门槛与优惠价格必须大于 0
+  if (rules.value.some(rule => !(Number(rule.limit) > 0) || !(Number(rule.discountPrice) > 0))) {
+    toast.warning('优惠门槛与优惠价格需大于 0')
+    return
+  }
+  const isCount = formData.value.conditionType === PromotionConditionTypeEnum.COUNT
+  const submitRules = rules.value.map((rule) => {
+    // 赠券本地数组转回后端 Map<模板编号, 数量>
+    const giveCouponTemplateCounts: Record<string, number> = {}
+    rule.coupons.forEach((coupon) => {
+      giveCouponTemplateCounts[coupon.templateId] = Number(coupon.count) || 1
+    })
+    return {
+      limit: isCount ? Number(rule.limit) || 0 : yuanToFen(rule.limit),
+      discountPrice: yuanToFen(rule.discountPrice),
+      point: Number(rule.point) || 0,
+      freeDelivery: !!rule.freeDelivery,
+      giveCouponTemplateCounts,
+    }
+  })
+  const productScopeValues = formData.value.productScope === PromotionProductScopeEnum.ALL ? [] : scopeValues.value
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data: Partial<RewardActivitySaveReqVO> = {
+      ...formData.value,
+      productScopeValues,
+      rules: submitRules,
+    }
+    if (props.id) {
+      await updateRewardActivity(data as RewardActivitySaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createRewardActivity(data as RewardActivitySaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mall:promotion-reward-activity:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await getDetail()
+  await ensureSelectedCouponTemplates()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <view class="p-24rpx">
@@ -20,9 +268,9 @@
                 <wd-input v-model="formData.name" clearable placeholder="请输入活动名称" />
               </wd-form-item>
               <wd-form-item title="开始时间" title-width="200rpx" prop="startTime" is-link placeholder="请选择开始时间" :value="formatDateTime(formData.startTime)" @click="pickerVisible.startTime = true" />
-              <wd-datetime-picker v-model="formData.startTime" v-model:visible="pickerVisible.startTime" title="请选择开始时间" type="datetime" />
+              <wd-datetime-picker v-model:visible="pickerVisible.startTime" :model-value="formData.startTime ?? ''" title="请选择开始时间" type="datetime" @update:model-value="formData.startTime = $event === '' ? undefined : $event" />
               <wd-form-item title="结束时间" title-width="200rpx" prop="endTime" is-link placeholder="请选择结束时间" :value="formatDateTime(formData.endTime)" @click="pickerVisible.endTime = true" />
-              <wd-datetime-picker v-model="formData.endTime" v-model:visible="pickerVisible.endTime" title="请选择结束时间" type="datetime" />
+              <wd-datetime-picker v-model:visible="pickerVisible.endTime" :model-value="formData.endTime ?? ''" title="请选择结束时间" type="datetime" @update:model-value="formData.endTime = $event === '' ? undefined : $event" />
               <wd-form-item title="条件类型" title-width="200rpx" prop="conditionType" center>
                 <wd-radio-group v-model="formData.conditionType" type="button">
                   <wd-radio
@@ -153,7 +401,7 @@
       </view>
     </wd-popup>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -161,240 +409,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
-import type { PromotionRewardActivity } from '@/api/mall/promotion/reward'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { getPromotionCouponTemplateList, getPromotionCouponTemplatePage } from '@/api/mall/promotion/coupon/coupon-template'
-import {
-  createPromotionRewardActivity,
-  getPromotionRewardActivity,
-  updatePromotionRewardActivity,
-} from '@/api/mall/promotion/reward'
-import { getIntDictOptions } from '@/hooks/useDict'
-import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
-import { fenToYuan, yuanToFen } from '@/utils/format'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-/** 单条规则赠送的优惠券（模板编号 + 数量） */
-interface RewardRuleCoupon { templateId: number, count: number }
-/** 表单内的规则结构（金额为元） */
-interface RewardRuleForm { limit: number, discountPrice: number, point: number, freeDelivery: boolean, coupons: RewardRuleCoupon[] }
-
-const props = defineProps<{ id?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑满减送' : '新增满减送')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const scopeValues = ref<number[]>([]) // 指定商品/分类编号
-const rules = ref<RewardRuleForm[]>([createRule()]) // 优惠规则（金额为元）
-const couponTemplates = ref<PromotionCouponTemplate[]>([]) // 优惠券模板列表（用于选择 + 名称回显）
-const couponTemplateMap = ref(new Map<number, PromotionCouponTemplate>()) // 优惠券模板映射
-const couponPagingRef = ref<ZPagingRef<PromotionCouponTemplate>>() // 优惠券分页组件引用
-const couponPickerVisible = ref(false) // 优惠券选择弹窗显示状态
-const couponTempSelected = ref<number[]>([]) // 弹窗内临时选中的优惠券模板编号
-const couponEditingIndex = ref(-1) // 当前编辑赠券的规则下标
-const formData = ref<PromotionRewardActivity>({
-  id: undefined,
-  name: '',
-  startTime: undefined,
-  endTime: undefined,
-  conditionType: PromotionConditionTypeEnum.PRICE,
-  productScope: PromotionProductScopeEnum.ALL,
-  remark: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '活动名称不能为空' }],
-  startTime: [{ required: true, message: '开始时间不能为空' }],
-  endTime: [{ required: true, message: '结束时间不能为空' }],
-})
-
-/** 创建一条空规则 */
-function createRule(): RewardRuleForm {
-  return { limit: 0, discountPrice: 0, point: 0, freeDelivery: false, coupons: [] }
-}
-
-/** 添加优惠规则 */
-function addRule() {
-  rules.value.push(createRule())
-}
-
-/** 删除优惠规则 */
-function removeRule(index: number) {
-  rules.value.splice(index, 1)
-}
-
-/** 优惠券模板名称 */
-function couponLabel(templateId: number) {
-  return couponTemplateMap.value.get(templateId)?.name || `模板 #${templateId}`
-}
-
-/** 打开赠券选择弹窗 */
-function openCouponPicker(index: number) {
-  couponEditingIndex.value = index
-  couponTempSelected.value = rules.value[index].coupons.map(item => item.templateId)
-  couponPickerVisible.value = true
-  couponPagingRef.value?.reload()
-}
-
-/** 确认赠券选择：保留已有数量，新增默认 1 */
-function confirmCouponPicker() {
-  const rule = rules.value[couponEditingIndex.value]
-  if (rule) {
-    rule.coupons = couponTempSelected.value.map((templateId) => {
-      const exist = rule.coupons.find(item => item.templateId === templateId)
-      return { templateId, count: exist?.count ?? 1 }
-    })
-  }
-  couponPickerVisible.value = false
-}
-
-/** 移除单个赠券 */
-function removeCoupon(ruleIndex: number, templateId: number) {
-  const rule = rules.value[ruleIndex]
-  rule.coupons = rule.coupons.filter(item => item.templateId !== templateId)
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mall/promotion/reward-activity/index')
-}
-
-/** 查询赠券候选（仅「后台指定发放」ADMIN=2 类型） */
-async function queryCouponTemplates(pageNo: number, pageSize: number) {
-  try {
-    const data = await getPromotionCouponTemplatePage({ pageNo, pageSize, canTakeTypes: [2] })
-    data.list.forEach((item) => {
-      if (item.id != null) {
-        couponTemplateMap.value.set(item.id, item)
-      }
-    })
-    couponPagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    couponPagingRef.value?.complete(false)
-  }
-}
-
-/** 补全已选赠券模板（编辑回显：已选模板可能不在候选首页，按 ids 拉取合并） */
-async function ensureSelectedCouponTemplates() {
-  const selectedIds = new Set<number>()
-  rules.value.forEach(rule => rule.coupons.forEach(coupon => selectedIds.add(coupon.templateId)))
-  const missing = Array.from(selectedIds).filter(id => !couponTemplateMap.value.has(id))
-  if (!missing.length) {
-    return
-  }
-  const extra = await getPromotionCouponTemplateList(missing)
-  extra.forEach((item) => {
-    if (item.id != null) {
-      couponTemplateMap.value.set(item.id, item)
-    }
-  })
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getPromotionRewardActivity(props.id)
-  formData.value = {
-    ...data,
-    conditionType: data.conditionType ?? PromotionConditionTypeEnum.PRICE,
-    productScope: data.productScope ?? PromotionProductScopeEnum.ALL,
-  }
-  scopeValues.value = data.productScopeValues || []
-  if (data.rules?.length) {
-    // 满金额时 limit 为分，需转元；满件数时 limit 为整数。赠券 Map 转为本地数组结构
-    rules.value = data.rules.map(rule => ({
-      limit: data.conditionType === PromotionConditionTypeEnum.COUNT ? (rule.limit ?? 0) : fenToYuan(rule.limit),
-      discountPrice: fenToYuan(rule.discountPrice),
-      point: rule.point ?? 0,
-      freeDelivery: !!rule.freeDelivery,
-      coupons: Object.entries(rule.giveCouponTemplateCounts || {}).map(([templateId, count]) => ({
-        templateId: parseId(templateId) as number,
-        count: Number(count) || 1,
-      })),
-    }))
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!rules.value.length) {
-    toast.warning('请至少添加一条优惠规则')
-    return
-  }
-  // 非「全部」商品范围时，必须选择至少一个指定商品/分类
-  if (formData.value.productScope !== PromotionProductScopeEnum.ALL && !scopeValues.value.length) {
-    toast.warning(formData.value.productScope === PromotionProductScopeEnum.CATEGORY ? '请选择指定分类' : '请选择指定商品')
-    return
-  }
-  // 规则门槛与优惠价格必须大于 0
-  if (rules.value.some(rule => !(Number(rule.limit) > 0) || !(Number(rule.discountPrice) > 0))) {
-    toast.warning('优惠门槛与优惠价格需大于 0')
-    return
-  }
-  const isCount = formData.value.conditionType === PromotionConditionTypeEnum.COUNT
-  const submitRules = rules.value.map((rule) => {
-    // 赠券本地数组转回后端 Map<模板编号, 数量>
-    const giveCouponTemplateCounts: Record<string, number> = {}
-    rule.coupons.forEach((coupon) => {
-      giveCouponTemplateCounts[coupon.templateId] = Number(coupon.count) || 1
-    })
-    return {
-      limit: isCount ? Number(rule.limit) || 0 : yuanToFen(rule.limit),
-      discountPrice: yuanToFen(rule.discountPrice),
-      point: Number(rule.point) || 0,
-      freeDelivery: !!rule.freeDelivery,
-      giveCouponTemplateCounts,
-    }
-  })
-  const productScopeValues = formData.value.productScope === PromotionProductScopeEnum.ALL ? [] : scopeValues.value
-  formLoading.value = true
-  try {
-    const data: PromotionRewardActivity = {
-      ...formData.value,
-      productScopeValues,
-      rules: submitRules,
-    }
-    if (props.id) {
-      await updatePromotionRewardActivity(data)
-      toast.success('修改成功')
-    } else {
-      await createPromotionRewardActivity(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('mall:promotion-reward-activity:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await getDetail()
-  await ensureSelectedCouponTemplates()
-})
-</script>

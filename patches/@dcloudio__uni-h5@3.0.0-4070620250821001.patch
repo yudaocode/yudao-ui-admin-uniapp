@@ -1,0 +1,21 @@
+diff --git a/dist/uni-h5.es.js b/dist/uni-h5.es.js
+index 079d0ec3d20a5ce1e51288ebeefa5d180c6d21d3..ba79d3fd06f6f5dc2fda03b838fb5eb9c92b64f9 100644
+--- a/dist/uni-h5.es.js
++++ b/dist/uni-h5.es.js
+@@ -12913,11 +12913,11 @@ class Scroller {
+     if (this._position !== i) {
+       this._snapping = true;
+       this.scrollTo(-i);
+-      if (isFunction(this._options.onSnap)) {
+-        this._options.onSnap(
+-          Math.floor(Math.abs(this._position) / this._itemSize)
+-        );
+-      }
++    }
++    if (isFunction(this._options.onSnap)) {
++      this._options.onSnap(
++        Math.round(Math.abs(this._position) / this._itemSize)
++      );
+     }
+   }
+   scrollTo(position, time) {

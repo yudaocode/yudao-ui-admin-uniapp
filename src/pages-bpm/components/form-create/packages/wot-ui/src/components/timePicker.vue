@@ -1,28 +1,7 @@
-<template>
-  <view class="fc-time-picker">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      is-link
-      @click="open"
-    />
-    <wd-datetime-picker
-      v-model:visible="visible"
-      :model-value="pickerValue"
-      type="time"
-      :title="placeholder"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 const props = defineProps<{
@@ -54,12 +33,14 @@ watch(visible, (value) => {
   }
 })
 
+/** 打开时间选择 */
 function open() {
   if (!props.disabled) {
     visible.value = true
   }
 }
 
+/** 确认选择时间 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = normalizeTimeValue(value)
   emit('update:modelValue', nextValue)
@@ -67,6 +48,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 把值转换为时间字符串 */
 function normalizeTimeValue(value: any) {
   if (value === undefined || value === null || value === '') {
     return ''
@@ -77,3 +59,25 @@ function normalizeTimeValue(value: any) {
   return String(value)
 }
 </script>
+
+<template>
+  <view class="fc-time-picker">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      is-link
+      @click="open"
+    />
+    <wd-datetime-picker
+      v-model:visible="visible"
+      :model-value="pickerValue"
+      type="time"
+      :title="placeholder"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>

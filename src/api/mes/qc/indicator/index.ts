@@ -1,36 +1,56 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 质检指标 */
-export interface QcIndicator {
+/** MES 质检指标分页 Request VO */
+export interface MesQcIndicatorPageReqVO extends PageParam {
+  code?: string // 检测项编码
+  name?: string // 检测项名称
+  type?: number // 检测项类型
+  resultType?: number // 结果值类型
+}
+
+/** MES 质检指标新增/修改 Request VO */
+export interface MesQcIndicatorSaveReqVO {
   id?: number // 编号
   code: string // 检测项编码
   name: string // 检测项名称
-  type?: number // 检测项类型
+  type: number // 检测项类型
   tool?: string // 检测工具
-  resultType?: number // 结果值类型
+  resultType: number // 结果值类型
   resultSpecification?: string // 结果值属性
   remark?: string // 备注
-  createTime?: Date // 创建时间
+}
+
+/** MES 质检指标 Response VO */
+export interface MesQcIndicatorRespVO {
+  id: number // 编号
+  code: string // 检测项编码
+  name: string // 检测项名称
+  type: number // 检测项类型
+  tool?: string // 检测工具
+  resultType: number // 结果值类型
+  resultSpecification?: string // 结果值属性
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询质检指标分页 */
-export function getIndicatorPage(params: PageParam) {
-  return http.get<PageResult<QcIndicator>>(`/mes/qc/indicator/page`, params)
+export function getIndicatorPage(params: MesQcIndicatorPageReqVO) {
+  return http.get<PageResult<MesQcIndicatorRespVO>>(`/mes/qc/indicator/page`, params)
 }
 
-/** 查询质检指标详情 */
+/** 查询质检指标 */
 export function getIndicator(id: number) {
-  return http.get<QcIndicator>(`/mes/qc/indicator/get?id=${id}`)
+  return http.get<MesQcIndicatorRespVO>(`/mes/qc/indicator/get?id=${id}`)
 }
 
 /** 新增质检指标 */
-export function createIndicator(data: QcIndicator) {
+export function createIndicator(data: MesQcIndicatorSaveReqVO) {
   return http.post<number>(`/mes/qc/indicator/create`, data)
 }
 
-/** 修改质检指标 */
-export function updateIndicator(data: QcIndicator) {
+/** 更新质检指标 */
+export function updateIndicator(data: MesQcIndicatorSaveReqVO) {
   return http.put<boolean>(`/mes/qc/indicator/update`, data)
 }
 

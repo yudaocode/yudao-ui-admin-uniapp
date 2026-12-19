@@ -1,33 +1,51 @@
 import { http } from '@/http/http'
 
-/** 交易中心配置 */
-export interface TradeConfig {
-  // 售后
-  afterSaleRefundReasons?: string[]
-  afterSaleReturnReasons?: string[]
-  // 配送
-  deliveryExpressFreeEnabled?: boolean
-  deliveryExpressFreePrice?: number
-  deliveryPickUpEnabled?: boolean
-  // 分销
-  brokerageEnabled?: boolean
-  brokerageEnabledCondition?: number
-  brokerageBindMode?: number
-  brokeragePosterUrls?: string[]
-  brokerageFirstPercent?: number
-  brokerageSecondPercent?: number
-  brokerageWithdrawMinPrice?: number
-  brokerageWithdrawFeePercent?: number
-  brokerageFrozenDays?: number
-  brokerageWithdrawTypes?: number[]
+/** 交易中心配置 Response VO */
+export interface TradeConfigRespVO {
+  afterSaleRefundReasons: string[] // 售后的退款理由
+  afterSaleReturnReasons: string[] // 售后的退货理由
+  deliveryExpressFreeEnabled: boolean // 是否启用全场包邮
+  deliveryExpressFreePrice: number // 全场包邮的最小金额
+  deliveryPickUpEnabled: boolean // 是否开启自提
+  brokerageEnabled: boolean // 是否启用分佣
+  brokerageEnabledCondition: number // 分佣模式
+  brokerageBindMode: number // 分销关系绑定模式
+  brokeragePosterUrls: string[] // 分销海报图地址数组
+  brokerageFirstPercent: number // 一级返佣比例
+  brokerageSecondPercent: number // 二级返佣比例
+  brokerageWithdrawMinPrice: number // 用户提现最低金额
+  brokerageWithdrawFeePercent: number // 用户提现手续费百分比
+  brokerageFrozenDays: number // 佣金冻结时间(天)
+  brokerageWithdrawTypes: number[] // 提现方式
+  id: number // 自增主键
+  tencentLbsKey: string // 腾讯地图 KEY
 }
 
-/** 获取交易中心配置 */
-export function getTradeConfig() {
-  return http.get<TradeConfig>('/trade/config/get')
+/** 交易中心配置更新 Request VO */
+export interface TradeConfigSaveReqVO {
+  afterSaleRefundReasons: string[] // 售后的退款理由
+  afterSaleReturnReasons: string[] // 售后的退货理由
+  deliveryExpressFreeEnabled: boolean // 是否启用全场包邮
+  deliveryExpressFreePrice: number // 全场包邮的最小金额
+  deliveryPickUpEnabled: boolean // 是否开启自提
+  brokerageEnabled: boolean // 是否启用分佣
+  brokerageEnabledCondition: number // 分佣模式
+  brokerageBindMode: number // 分销关系绑定模式
+  brokeragePosterUrls?: string[] // 分销海报图地址数组
+  brokerageFirstPercent: number // 一级返佣比例
+  brokerageSecondPercent: number // 二级返佣比例
+  brokerageWithdrawMinPrice: number // 用户提现最低金额
+  brokerageWithdrawFeePercent: number // 用户提现手续费百分比
+  brokerageFrozenDays: number // 佣金冻结时间(天)
+  brokerageWithdrawTypes: number[] // 提现方式
 }
 
-/** 保存交易中心配置 */
-export function saveTradeConfig(data: TradeConfig) {
-  return http.put<boolean>('/trade/config/save', data as Record<string, any>)
+/** 查询交易中心配置 */
+export function getConfig() {
+  return http.get<TradeConfigRespVO>('/trade/config/get')
+}
+
+/** 更新交易中心配置 */
+export function updateConfig(data: TradeConfigSaveReqVO) {
+  return http.put<boolean>('/trade/config/save', data)
 }

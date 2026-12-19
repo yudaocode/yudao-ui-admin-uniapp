@@ -1,58 +1,8 @@
-<template>
-  <view class="rounded-12rpx bg-white p-24rpx shadow-sm">
-    <view class="mb-16rpx flex items-center justify-between gap-16rpx">
-      <view class="text-30rpx text-[#333] font-semibold">
-        条码预览
-      </view>
-      <dict-tag v-if="format != null" :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="format" />
-    </view>
-
-    <view class="flex flex-col items-center rounded-12rpx bg-[#f7faff] p-24rpx">
-      <view
-        v-if="content"
-        class="flex items-center justify-center border-2rpx border-[#dbeafe] rounded-12rpx bg-white p-24rpx"
-        :class="isQrCode ? 'h-280rpx w-280rpx' : 'h-180rpx w-full'"
-      >
-        <view v-if="isQrCode" class="grid grid-cols-[repeat(11,1fr)] grid-rows-[repeat(11,1fr)] h-220rpx w-220rpx gap-4rpx">
-          <view
-            v-for="(dot, index) in qrDots"
-            :key="index"
-            class="rounded-3rpx"
-            :class="dot ? 'bg-[#111827]' : 'bg-white'"
-          />
-        </view>
-        <view v-else class="h-120rpx w-full flex items-stretch justify-center gap-4rpx">
-          <view
-            v-for="(bar, index) in barcodeBars"
-            :key="index"
-            class="h-full bg-[#111827]"
-            :style="{ width: `${bar.width}rpx`, opacity: bar.active ? 1 : 0.12 }"
-          />
-        </view>
-      </view>
-      <wd-empty v-else icon="content" tip="暂无条码内容" />
-
-      <view v-if="content" class="mt-20rpx w-full break-all rounded-8rpx bg-white px-20rpx py-16rpx text-center text-24rpx text-[#666]">
-        {{ content }}
-      </view>
-      <view class="mt-16rpx text-center text-22rpx text-[#999] leading-34rpx">
-        {{ previewTip }}
-      </view>
-      <view v-if="content && showActions" class="mt-20rpx flex flex-wrap justify-center gap-16rpx">
-        <wd-button size="small" variant="plain" @click.stop="handleCopy">
-          复制条码内容
-        </wd-button>
-        <wd-button size="small" type="primary" variant="plain" @click.stop="handleDownloadPreview">
-          下载预览 SVG
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import { computed } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { DICT_TYPE } from '@/utils/constants'
 import { downloadSvgFileH5, sanitizeFileName } from '@/utils/download'
 import { escapeXml } from '@/utils/format'
@@ -65,7 +15,7 @@ const props = withDefaults(defineProps<{
   showActions: true,
 })
 
-const BARCODE_FORMAT_QR_CODE = 1 // 二维码格式
+const BARCODE_FORMAT_QR_CODE = 1
 
 const toast = useToast()
 const showActions = computed(() => props.showActions)
@@ -77,12 +27,10 @@ const previewTip = computed(() => {
   return '移动端当前提供标签预览、内容复制和 H5 预览下载；正式打印和真实条码图像归入报表/打印专项。'
 })
 const qrDots = computed(() => buildPreviewBits(props.content || '', 121))
-const barcodeBars = computed(() => {
-  return buildPreviewBits(props.content || '', 32).map((active, index) => ({
-    active,
-    width: active ? (index % 3 === 0 ? 8 : 4) : 3,
-  }))
-})
+const barcodeBars = computed(() => buildPreviewBits(props.content || '', 32).map((active, index) => ({
+  active,
+  width: active ? (index % 3 === 0 ? 8 : 4) : 3,
+})))
 
 /** 根据条码内容生成稳定的预览点阵 */
 function buildPreviewBits(content: string, count: number) {
@@ -166,3 +114,55 @@ function buildBarcodeSvg(content: string, bars: Array<{ active: boolean, width: 
 </svg>`
 }
 </script>
+
+<template>
+  <view class="rounded-12rpx bg-white p-24rpx shadow-sm">
+    <view class="mb-16rpx flex items-center justify-between gap-16rpx">
+      <view class="text-30rpx text-[#333] font-semibold">
+        条码预览
+      </view>
+      <dict-tag v-if="format != null" :type="DICT_TYPE.MES_WM_BARCODE_FORMAT" :value="format" />
+    </view>
+
+    <view class="flex flex-col items-center rounded-12rpx bg-[#f7faff] p-24rpx">
+      <view
+        v-if="content"
+        class="flex items-center justify-center border-2rpx border-[#dbeafe] rounded-12rpx bg-white p-24rpx"
+        :class="isQrCode ? 'h-280rpx w-280rpx' : 'h-180rpx w-full'"
+      >
+        <view v-if="isQrCode" class="grid grid-cols-[repeat(11,1fr)] grid-rows-[repeat(11,1fr)] h-220rpx w-220rpx gap-4rpx">
+          <view
+            v-for="(dot, index) in qrDots"
+            :key="index"
+            class="rounded-3rpx"
+            :class="dot ? 'bg-[#111827]' : 'bg-white'"
+          />
+        </view>
+        <view v-else class="h-120rpx w-full flex items-stretch justify-center gap-4rpx">
+          <view
+            v-for="(bar, index) in barcodeBars"
+            :key="index"
+            class="h-full bg-[#111827]"
+            :style="{ width: `${bar.width}rpx`, opacity: bar.active ? 1 : 0.12 }"
+          />
+        </view>
+      </view>
+      <wd-empty v-else icon="content" tip="暂无条码内容" />
+
+      <view v-if="content" class="mt-20rpx w-full break-all rounded-8rpx bg-white px-20rpx py-16rpx text-center text-24rpx text-[#666]">
+        {{ content }}
+      </view>
+      <view class="mt-16rpx text-center text-22rpx text-[#999] leading-34rpx">
+        {{ previewTip }}
+      </view>
+      <view v-if="content && showActions" class="mt-20rpx flex flex-wrap justify-center gap-16rpx">
+        <wd-button size="small" variant="plain" @click.stop="handleCopy">
+          复制条码内容
+        </wd-button>
+        <wd-button size="small" type="primary" variant="plain" @click.stop="handleDownloadPreview">
+          下载预览 SVG
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

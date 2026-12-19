@@ -1,37 +1,11 @@
-<template>
-  <view class="yd-search-form-item">
-    <view class="yd-search-form-label">
-      {{ label }}
-    </view>
-    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
-      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
-        {{ displayValue || placeholder }}
-      </text>
-      <wd-icon
-        v-if="clearable && displayValue"
-        name="close-circle"
-        size="30rpx"
-        custom-style="color: #c0c4cc;"
-        @click.stop="handleClear"
-      />
-    </view>
-  </view>
-
-  <ItemPicker
-    ref="pickerRef"
-    :item-or-product="itemOrProduct"
-    :title="title"
-    :multiple="false"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+
+import { computed, ref, watch } from 'vue'
+
+import { getItem } from '@/api/mes/md/item'
 import { parseId } from '@/utils/id'
 
-import type { MdItem } from '@/api/mes/md/item'
-import { computed, ref, watch } from 'vue'
-import { getItem } from '@/api/mes/md/item'
 import ItemPicker from './item-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -53,15 +27,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdItem | undefined]
+  'change': [item: MesMdItemRespVO | undefined]
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器
-const selectedItem = ref<MdItem>() // 当前物料
-const displayValue = computed(() => {
-  return format(props.modelValue)
-})
+const pickerRef = ref<InstanceType<typeof ItemPicker>>()
+const selectedItem = ref<MesMdItemRespVO>() // 当前物料
+const displayValue = computed(() => format(props.modelValue))
 
 /** 打开选择器 */
 function handleOpen() {
@@ -72,7 +44,7 @@ function handleOpen() {
 }
 
 /** 确认物料 */
-function handleConfirm(items: MdItem[]) {
+function handleConfirm(items: MesMdItemRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return
@@ -117,12 +89,40 @@ async function resolveItem(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveItem(value),
   { immediate: true },
 )
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <view class="yd-search-form-item">
+    <view class="yd-search-form-label">
+      {{ label }}
+    </view>
+    <view class="min-h-72rpx flex items-center gap-12rpx rounded-8rpx bg-[#f7f8fa] px-24rpx text-28rpx" @click="handleOpen">
+      <text class="min-w-0 flex-1 truncate" :class="displayValue ? 'text-[#333]' : 'text-[#999]'">
+        {{ displayValue || placeholder }}
+      </text>
+      <wd-icon
+        v-if="clearable && displayValue"
+        name="close-circle"
+        size="30rpx"
+        custom-style="color: #c0c4cc;"
+        @click.stop="handleClear"
+      />
+    </view>
+  </view>
+
+  <ItemPicker
+    ref="pickerRef"
+    :item-or-product="itemOrProduct"
+    :title="title"
+    :multiple="false"
+    @confirm="handleConfirm"
+  />
+</template>

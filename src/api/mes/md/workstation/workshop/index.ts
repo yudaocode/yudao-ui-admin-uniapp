@@ -1,41 +1,59 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 车间 */
-export interface MdWorkshop {
-  id?: number
-  code: string
-  name: string
-  area?: number
-  chargeUserId?: number
-  chargeUserName?: string
-  status: number
-  remark?: string | null
-  createTime?: Date
+/** MES 车间分页 Request VO */
+export interface MesMdWorkshopPageReqVO extends PageParam {
+  code?: string // 车间编码
+  name?: string // 车间名称
+  status?: number // 状态
+}
+
+/** MES 车间新增/修改 Request VO */
+export interface MesMdWorkshopSaveReqVO {
+  id?: number // 车间编号
+  code: string // 车间编码
+  name: string // 车间名称
+  area?: number // 面积
+  chargeUserId?: number // 负责人用户编号
+  status: number // 状态
+  remark?: string // 备注
+}
+
+/** MES 车间 Response VO */
+export interface MesMdWorkshopRespVO {
+  id: number // 车间编号
+  code: string // 车间编码
+  name: string // 车间名称
+  area?: number // 面积
+  chargeUserId?: number // 负责人用户编号
+  chargeUserName?: string // 负责人名称
+  status: number // 状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
 }
 
 /** 查询车间分页 */
-export function getWorkshopPage(params: PageParam) {
-  return http.get<PageResult<MdWorkshop>>(`/mes/md-workshop/page`, params)
+export function getWorkshopPage(params: MesMdWorkshopPageReqVO) {
+  return http.get<PageResult<MesMdWorkshopRespVO>>(`/mes/md-workshop/page`, params)
 }
 
 /** 查询车间精简列表 */
-export function getWorkshopSimpleList() {
-  return http.get<MdWorkshop[]>(`/mes/md-workshop/simple-list`)
+export function getSimpleWorkshopList() {
+  return http.get<MesMdWorkshopRespVO[]>(`/mes/md-workshop/simple-list`)
 }
 
-/** 查询车间详情 */
+/** 查询车间 */
 export function getWorkshop(id: number) {
-  return http.get<MdWorkshop>(`/mes/md-workshop/get?id=${id}`)
+  return http.get<MesMdWorkshopRespVO>(`/mes/md-workshop/get?id=${id}`)
 }
 
 /** 新增车间 */
-export function createWorkshop(data: MdWorkshop) {
+export function createWorkshop(data: MesMdWorkshopSaveReqVO) {
   return http.post<number>(`/mes/md-workshop/create`, data)
 }
 
-/** 修改车间 */
-export function updateWorkshop(data: MdWorkshop) {
+/** 更新车间 */
+export function updateWorkshop(data: MesMdWorkshopSaveReqVO) {
   return http.put<boolean>(`/mes/md-workshop/update`, data)
 }
 

@@ -1,3 +1,21 @@
+<script lang="ts" setup>
+import type { OaMailMessageRespVO } from '@/api/oa/mail'
+import { formatDate } from '@/utils/date'
+import { OA_MAIL_FOLDER_KEY } from '@/utils/constants'
+
+const props = defineProps<{ list: OaMailMessageRespVO[], folderKey: string }>()
+const emit = defineEmits<{ open: [item: OaMailMessageRespVO] }>()
+
+/** 获取列表中显示的联系人 */
+function getCorrespondent(item: OaMailMessageRespVO) {
+  if (props.folderKey === OA_MAIL_FOLDER_KEY.SENT || props.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS) {
+    return item.recipients?.join('、') || '（无收件人）'
+  }
+  const sender = item.sender || ''
+  return sender.replace(/<[^>]*>/g, '').replace(/^"|"$/g, '').trim() || sender
+}
+</script>
+
 <template>
   <view v-if="list.length" class="mx-24rpx my-20rpx overflow-hidden rounded-20rpx bg-white">
     <view v-for="item in list" :key="item.id" class="flex gap-20rpx border-b border-[#f0f2f5] border-b-solid p-24rpx last:border-b-0" @click="emit('open', item)">
@@ -19,20 +37,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MailMessage } from '@/api/oa/mail'
-import { formatDate } from '@/utils/date'
-import { OA_MAIL_FOLDER_KEY } from '../../utils/constants'
-
-const props = defineProps<{ list: MailMessage[], folderKey: string }>()
-const emit = defineEmits<{ open: [item: MailMessage] }>()
-
-/** 获取列表中显示的联系人 */
-function getCorrespondent(item: MailMessage) {
-  if (props.folderKey === OA_MAIL_FOLDER_KEY.SENT || props.folderKey === OA_MAIL_FOLDER_KEY.DRAFTS)
-    return item.recipients?.join('、') || '（无收件人）'
-  const sender = item.sender || '-'
-  return sender.replace(/<[^>]*>/g, '').replace(/^"|"$/g, '').trim() || sender
-}
-</script>

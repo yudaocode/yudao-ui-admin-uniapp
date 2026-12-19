@@ -1,13 +1,121 @@
+<!-- 供应商新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ErpSupplierSaveReqVO } from '@/api/erp/purchase/supplier'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createSupplier, getSupplier, updateSupplier } from '@/api/erp/purchase/supplier'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { toOptionalNumber } from '@/utils/number'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id?: number }>()
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}供应商`)
+const formLoading = ref(false)
+const formData = ref<ErpSupplierSaveReqVO>({
+  id: undefined,
+  name: '',
+  contact: '',
+  mobile: '',
+  telephone: '',
+  email: '',
+  fax: '',
+  remark: '',
+  status: CommonStatusEnum.ENABLE,
+  sort: 0,
+  taxNo: '',
+  taxPercent: undefined,
+  bankName: '',
+  bankAccount: '',
+  bankAddress: '',
+})
+const formRef = ref<FormInstance>()
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '名称不能为空' }],
+  status: [{ required: true, message: '开启状态不能为空' }],
+  sort: [{ required: true, message: '排序不能为空' }],
+  mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
+  email: [{ type: 'email', message: '请输入正确的电子邮箱' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-erp/purchase/supplier/index')
+}
+
+/** 加载供应商详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    toast.loading('加载中...')
+    formData.value = await getSupplier(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  } finally {
+    toast.close()
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (props.id) {
+      await updateSupplier(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createSupplier(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('erp:supplier:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -60,11 +168,11 @@
         </wd-cell-group>
       </wd-form>
 
-      <!-- 底部安全区域 -->
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
       <view class="h-160rpx" />
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -72,98 +180,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Supplier } from '@/api/erp/purchase/supplier'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createSupplier, getSupplier, updateSupplier } from '@/api/erp/purchase/supplier'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum } from '@/utils/constants'
-import { toOptionalNumber } from '@/utils/format'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number }>()
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑供应商' : '新增供应商')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Supplier>({
-  id: undefined,
-  name: '',
-  contact: '',
-  mobile: '',
-  telephone: '',
-  email: '',
-  fax: '',
-  remark: '',
-  status: CommonStatusEnum.ENABLE,
-  sort: 0,
-  taxNo: '',
-  taxPercent: undefined,
-  bankName: '',
-  bankAccount: '',
-  bankAddress: '',
-}) // 表单数据
-const formRef = ref<FormInstance>() // 表单组件引用
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '名称不能为空' }],
-  status: [{ required: true, message: '开启状态不能为空' }],
-  sort: [{ required: true, message: '排序不能为空' }],
-  mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
-  email: [{ type: 'email', message: '请输入正确的电子邮箱' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-erp/purchase/supplier/index')
-}
-
-/** 加载供应商详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    formData.value = await getSupplier(props.id)
-  } finally {
-    toast.close()
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateSupplier(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createSupplier(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('erp:supplier:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

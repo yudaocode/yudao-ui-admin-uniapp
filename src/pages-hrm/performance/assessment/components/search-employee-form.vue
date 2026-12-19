@@ -1,49 +1,12 @@
-<template>
-  <!-- 搜索框入口 -->
-  <view @click="visible = true">
-    <wd-search :placeholder="placeholder" hide-cancel disabled />
-  </view>
-
-  <!-- 搜索弹窗 -->
-  <wd-popup
-    v-if="visible"
-    v-model="visible"
-    position="top"
-    :custom-style="getTopPopupStyle()"
-    :modal-style="getTopPopupModalStyle()"
-    @close="visible = false"
-  >
-    <view class="yd-search-form-container">
-      <yd-search-picker
-        v-model="formData.planId"
-        label="考核计划"
-        :columns="planColumns"
-        label-key="name"
-        value-key="id"
-        placeholder="请选择考核计划"
-        filterable
-        all-option
-      />
-      <view class="yd-search-form-actions">
-        <wd-button class="flex-1" variant="plain" @click="handleReset">
-          重置
-        </wd-button>
-        <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
-import type { PerformanceArchivePlan } from '@/api/hrm/performance/assessment'
+import type { HrmPerformanceArchivePageReqVO, PerformanceArchivePlan } from '@/api/hrm/performance/assessment'
 import { computed, onMounted, reactive, ref } from 'vue'
+
 import { getPerformanceArchivePlanSimpleList } from '@/api/hrm/performance/assessment'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
-  search: [data: Record<string, any>]
+  search: [data: HrmPerformanceArchivePageReqVO]
   reset: []
 }>()
 
@@ -83,7 +46,43 @@ function handleReset() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadPlanList()
-})
+onMounted(loadPlanList)
 </script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-if="visible"
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <yd-search-picker
+        v-model="formData.planId"
+        label="考核计划"
+        :columns="planColumns"
+        label-key="name"
+        value-key="id"
+        placeholder="请选择考核计划"
+        filterable
+        all-option
+      />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

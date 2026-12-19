@@ -1,27 +1,13 @@
-<template>
-  <yd-tree-select
-    :model-value="selectedValue"
-    :data="options"
-    :props="treeProps"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    check-strictly
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { WmsItemCategoryRespVO } from '@/api/wms/md/item/category'
 
-import type { ItemCategory } from '@/api/wms/md/item/category'
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleItemCategoryList } from '@/api/wms/md/item/category'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 
-type ItemCategoryTreeItem = ItemCategory & { children?: ItemCategoryTreeItem[] }
+type ItemCategoryTreeItem = WmsItemCategoryRespVO & { children?: ItemCategoryTreeItem[] }
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -44,17 +30,17 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
-const list = ref<ItemCategoryTreeItem[]>([]) // 商品分类列表
+const list = ref<ItemCategoryTreeItem[]>([])
 const treeProps = {
   children: 'children',
   label: 'name',
   value: 'id',
-} // 树字段映射
+}
 const selectedValue = computed(() => props.modelValue ?? (props.showRoot ? 0 : undefined))
-const options = computed<ItemCategoryTreeItem[]>(() => { // 商品分类树形选项
+const options = computed<ItemCategoryTreeItem[]>(() => {
   const topCategories = handleTree<ItemCategoryTreeItem>(list.value)
   return props.showRoot
-    ? [{ id: 0, name: '顶级分类' }, ...topCategories]
+    ? [{ id: 0, name: '顶级分类' } as ItemCategoryTreeItem, ...topCategories]
     : topCategories
 })
 
@@ -68,3 +54,18 @@ onMounted(async () => {
   list.value = await getSimpleItemCategoryList()
 })
 </script>
+
+<template>
+  <yd-tree-select
+    :model-value="selectedValue"
+    :data="options"
+    :props="treeProps"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    check-strictly
+    @update:model-value="handleUpdate"
+  />
+</template>

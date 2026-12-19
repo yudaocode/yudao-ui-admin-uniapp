@@ -1,6 +1,73 @@
+<!-- 调薪模板列表页 -->
+<script lang="ts" setup>
+import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<HrmSalaryChangeTemplateRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmSalaryChangeTemplateRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList() {
+  try {
+    const data = await getSalaryChangeTemplateList()
+    pagingRef.value?.completeByTotal(data, data.length)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增调薪模板 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-hrm/salary/config/change-template/form/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmSalaryChangeTemplateRespVO) {
+  uni.navigateTo({
+    url: `/pages-hrm/salary/config/change-template/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:salary:change-template:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:salary:change-template:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="调薪模板"
       left-arrow placeholder safe-area-inset-top fixed
@@ -49,7 +116,7 @@
             <text v-if="!(item.options || []).length" class="text-28rpx text-[#999]">暂无调薪项</text>
           </view>
           <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) || '-' }}
+            <text class="mr-8rpx text-[#999]">创建时间：</text>{{ formatDateTime(item.createTime) }}
           </view>
         </view>
       </view>
@@ -61,72 +128,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { SalaryChangeTemplate } from '@/api/hrm/salary/config/change-template'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<SalaryChangeTemplate[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询调薪模板列表 */
-async function queryList() {
-  try {
-    const data = await getSalaryChangeTemplateList()
-    pagingRef.value?.completeByTotal(data, data.length)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增调薪模板 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-hrm/salary/config/change-template/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: SalaryChangeTemplate) {
-  uni.navigateTo({
-    url: `/pages-hrm/salary/config/change-template/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:salary:change-template:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:salary:change-template:reload', reload)
-})
-</script>

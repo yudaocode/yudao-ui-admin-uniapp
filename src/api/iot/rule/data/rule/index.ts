@@ -1,34 +1,59 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** IoT 数据流转规则信息 */
-export interface DataRule {
-  id?: number
-  name?: string
-  description?: string
-  status?: number
-  sourceConfigs?: any[]
-  sinkIds?: number[]
-  createTime?: Date
+/** IoT 数据流转规则分页 Request VO */
+export interface IotDataRulePageReqVO extends PageParam {
+  name?: string // 数据流转规则名称
+  status?: number // 数据流转规则状态，参见 CommonStatusEnum 枚举
+  createTime?: string[] // 创建时间
 }
 
-/** 获取数据流转规则分页列表 */
-export function getDataRulePage(params: PageParam) {
-  return http.get<PageResult<DataRule>>('/iot/data-rule/page', params)
+/** IoT 数据流转规则的数据源配置 */
+export interface IotDataRuleSourceConfig {
+  method?: string // 消息方法，参见 IotDeviceMessageMethodEnum 枚举的上行部分
+  productId?: number // 产品编号
+  deviceId?: number // 设备编号，为 0 时表示全部设备
+  identifier?: string // 标识符
 }
 
-/** 获取数据流转规则详情 */
+/** IoT 数据流转规则新增/修改 Request VO */
+export interface IotDataRuleSaveReqVO {
+  id?: number // 数据流转规则编号
+  name: string // 数据流转规则名称
+  description?: string // 数据流转规则描述
+  status: number // 数据流转规则状态，参见 CommonStatusEnum 枚举
+  sourceConfigs: IotDataRuleSourceConfig[] // 数据源配置数组
+  sinkIds: number[] // 数据目的编号数组
+}
+
+/** IoT 数据流转规则 Response VO */
+export interface IotDataRuleRespVO {
+  id: number // 数据流转规则编号
+  name: string // 数据流转规则名称
+  description?: string // 数据流转规则描述
+  status: number // 数据流转规则状态，参见 CommonStatusEnum 枚举
+  sourceConfigs: IotDataRuleSourceConfig[] // 数据源配置数组
+  sinkIds: number[] // 数据目的编号数组
+  createTime: Date // 创建时间
+}
+
+/** 查询数据流转规则分页 */
+export function getDataRulePage(params: IotDataRulePageReqVO) {
+  return http.get<PageResult<IotDataRuleRespVO>>('/iot/data-rule/page', params)
+}
+
+/** 查询数据流转规则 */
 export function getDataRule(id: number) {
-  return http.get<DataRule>(`/iot/data-rule/get?id=${id}`)
+  return http.get<IotDataRuleRespVO>(`/iot/data-rule/get?id=${id}`)
 }
 
-/** 创建数据流转规则 */
-export function createDataRule(data: DataRule) {
+/** 新增数据流转规则 */
+export function createDataRule(data: IotDataRuleSaveReqVO) {
   return http.post<number>('/iot/data-rule/create', data)
 }
 
 /** 更新数据流转规则 */
-export function updateDataRule(data: DataRule) {
+export function updateDataRule(data: IotDataRuleSaveReqVO) {
   return http.put<boolean>('/iot/data-rule/update', data)
 }
 

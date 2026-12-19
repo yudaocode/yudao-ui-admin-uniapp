@@ -1,0 +1,143 @@
+<script lang="ts" setup>
+import type { DeliveryPickUpStoreSimpleRespVO } from '@/api/mall/trade/delivery/pick-up-store'
+import type { TradeOrderPageReqVO } from '@/api/mall/trade/order'
+
+import { computed, reactive, ref, watch } from 'vue'
+
+import { parseId } from '@/utils/id'
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+import PickUpStoreSearchPicker from '../../pick-up-store/components/pick-up-store-search-picker.vue'
+
+const props = defineProps<{ stores: DeliveryPickUpStoreSimpleRespVO[], defaultStoreId?: number }>()
+
+const emit = defineEmits<{
+  search: [data: TradeOrderPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const pickUpStoreSearchPickerRef = ref<InstanceType<typeof PickUpStoreSearchPicker>>()
+const formData = reactive({
+  no: undefined as string | undefined,
+  userId: undefined as string | undefined,
+  userNickname: undefined as string | undefined,
+  userMobile: undefined as string | undefined,
+  status: undefined as number | undefined,
+  pickUpStoreId: undefined as number | undefined, // 单选自提门店，提交时转 pickUpStoreIds 数组
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+})
+
+watch(() => props.defaultStoreId, (id) => {
+  if (formData.pickUpStoreId === undefined) {
+    formData.pickUpStoreId = id
+  }
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.no) {
+    conditions.push(`订单号:${formData.no}`)
+  }
+  if (formData.userNickname) {
+    conditions.push(`昵称:${formData.userNickname}`)
+  }
+  if (formData.userMobile) {
+    conditions.push(`手机:${formData.userMobile}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.TRADE_ORDER_STATUS, formData.status)}`)
+  }
+  if (formData.pickUpStoreId !== undefined) {
+    conditions.push(`门店:${pickUpStoreSearchPickerRef.value?.format(formData.pickUpStoreId) || formData.pickUpStoreId}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索核销订单'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    no: formData.no || undefined,
+    userId: formData.userId ? parseId(formData.userId) : undefined,
+    userNickname: formData.userNickname || undefined,
+    userMobile: formData.userMobile || undefined,
+    status: formData.status,
+    pickUpStoreIds: formData.pickUpStoreId === undefined ? undefined : [formData.pickUpStoreId],
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.no = undefined
+  formData.userId = undefined
+  formData.userNickname = undefined
+  formData.userMobile = undefined
+  formData.status = undefined
+  formData.pickUpStoreId = props.defaultStoreId
+  formData.createTime = [undefined, undefined]
+  visible.value = false
+  emit('reset')
+}
+</script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          订单号
+        </view>
+        <wd-input v-model="formData.no" placeholder="请输入订单号" clearable />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          用户编号
+        </view>
+        <wd-input v-model="formData.userId" type="number" placeholder="请输入用户编号" clearable />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          用户昵称
+        </view>
+        <wd-input v-model="formData.userNickname" placeholder="请输入用户昵称" clearable />
+      </view>
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          用户手机
+        </view>
+        <wd-input v-model="formData.userMobile" placeholder="请输入用户手机" clearable />
+      </view>
+      <yd-search-picker v-model="formData.status" label="订单状态" :dict-type="DICT_TYPE.TRADE_ORDER_STATUS" all-option />
+      <PickUpStoreSearchPicker ref="pickUpStoreSearchPickerRef" v-model="formData.pickUpStoreId" :options="stores" :all-option="false" />
+      <yd-search-date-range v-model="formData.createTime" label="下单时间" />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

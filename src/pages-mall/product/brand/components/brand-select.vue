@@ -1,22 +1,9 @@
 <!-- 商品品牌选择器：单选，自加载品牌列表，回写 brandId 给父组件 -->
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="options"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    @update:model-value="value => emit('update:modelValue', parseId(value))"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import { onMounted, ref } from 'vue'
-import { getSimpleProductBrandList } from '@/api/mall/product/brand'
+
+import { parseId } from '@/utils/id'
+import { getSimpleBrandList } from '@/api/mall/product/brand'
 
 withDefaults(defineProps<{
   modelValue?: number // 已选品牌编号
@@ -37,11 +24,24 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
-const options = ref<{ label: string, value: number }[]>([]) // 商品品牌选项
+const options = ref<{ label: string, value: number }[]>([])
 
 /** 加载商品品牌列表（回显需要据此解析名称） */
 onMounted(async () => {
-  const list = await getSimpleProductBrandList()
+  const list = await getSimpleBrandList()
   options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="options"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    @update:model-value="value => emit('update:modelValue', parseId(value))"
+  />
+</template>

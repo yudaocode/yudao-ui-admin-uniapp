@@ -1,16 +1,11 @@
-<template>
-  <!-- 上传文件并登记云盘节点 -->
-  <wd-button type="primary" :loading="uploadLoading" @click="handleChoose">
-    上传文件
-  </wd-button>
-</template>
-
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { uploadFile } from '@/api/infra/file'
 import { createFileNode } from '@/api/oa/file'
-import { OA_FILE_NODE_TYPE } from '../../utils/constants'
+import { OA_FILE_NODE_TYPE } from '@/utils/constants'
 
 const props = defineProps<{
   parentId: number // 上传目标目录
@@ -69,9 +64,15 @@ async function handleUpload(filePath: string, name: string, size?: number) {
     toast.success('上传成功')
     emit('success')
   } catch {
-    // 上传失败由请求层提示
   } finally {
     uploadLoading.value = false
   }
 }
 </script>
+
+<template>
+  <!-- 上传文件并登记云盘节点 -->
+  <wd-button type="primary" :loading="uploadLoading" @click="handleChoose">
+    上传文件
+  </wd-button>
+</template>

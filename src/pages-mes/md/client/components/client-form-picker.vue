@@ -1,21 +1,10 @@
-<template>
-  <wd-form-item
-    :title="label"
-    :title-width="labelWidth"
-    :prop="prop || undefined"
-    :is-link="!disabled"
-    :value="displayValue"
-    :placeholder="placeholder"
-    @click="handleOpen"
-  />
-
-  <ClientPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
-</template>
-
 <script lang="ts" setup>
-import type { MdClient } from '@/api/mes/md/client'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+
 import { computed, ref, watch } from 'vue'
+
 import { getClient } from '@/api/mes/md/client'
+
 import ClientPicker from './client-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -37,14 +26,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MdClient | undefined]
+  'change': [item: MesMdClientRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof ClientPicker>>() // 客户选择器
-const selectedClient = ref<MdClient>() // 当前客户
+const pickerRef = ref<InstanceType<typeof ClientPicker>>()
+const selectedClient = ref<MesMdClientRespVO>()
 const displayValue = computed(() => {
   if (selectedClient.value) {
-    return `${selectedClient.value.code || '-'} / ${selectedClient.value.name || '-'}`
+    return `${selectedClient.value.code || ''} / ${selectedClient.value.name || ''}`
   }
   return props.modelValue ? String(props.modelValue) : ''
 })
@@ -58,7 +47,7 @@ function handleOpen() {
 }
 
 /** 选择客户 */
-function handleConfirm(items: MdClient[]) {
+function handleConfirm(items: MesMdClientRespVO[]) {
   const item = items[0]
   if (!item || item.id == null) {
     return
@@ -84,10 +73,23 @@ async function resolveClient(id?: number) {
   }
 }
 
-/** 同步外部绑定值 */
 watch(
   () => props.modelValue,
   value => resolveClient(value),
   { immediate: true },
 )
 </script>
+
+<template>
+  <wd-form-item
+    :title="label"
+    :title-width="labelWidth"
+    :prop="prop || undefined"
+    :is-link="!disabled"
+    :value="displayValue"
+    :placeholder="placeholder"
+    @click="handleOpen"
+  />
+
+  <ClientPicker ref="pickerRef" :title="title" :multiple="false" @confirm="handleConfirm" />
+</template>

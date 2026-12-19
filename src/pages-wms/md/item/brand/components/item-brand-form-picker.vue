@@ -1,25 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { ItemBrand } from '@/api/wms/md/item/brand'
+import type { WmsItemBrandRespVO } from '@/api/wms/md/item/brand'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleItemBrandList } from '@/api/wms/md/item/brand'
 
 const props = withDefaults(defineProps<{
@@ -41,11 +24,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'confirm': [item: ItemBrand | undefined]
-  'change': [item: ItemBrand | undefined]
+  'confirm': [item: WmsItemBrandRespVO | undefined]
+  'change': [item: WmsItemBrandRespVO | undefined]
 }>()
 
-const options = ref<ItemBrand[]>([]) // 商品品牌选项
+const options = ref<WmsItemBrandRespVO[]>([])
 
 /** 加载商品品牌选项 */
 async function loadOptions() {
@@ -74,7 +57,24 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

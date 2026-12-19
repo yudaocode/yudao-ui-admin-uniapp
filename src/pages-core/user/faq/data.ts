@@ -2,22 +2,16 @@
  * FAQ 常见问题数据
  */
 export interface FaqItem {
-  /** 问题标题 */
-  title: string
-  /** 问题答案 */
-  content: string
+  title: string // 问题标题
+  content: string // 问题答案
 }
 
 export interface FaqCategory {
-  /** 分类图标 */
-  icon: string
-  /** 分类标题 */
-  title: string
-  /** 问题列表 */
-  childList: FaqItem[]
+  icon: string // 分类图标
+  title: string // 分类标题
+  childList: FaqItem[] // 问题列表
 }
 
-/** FAQ 数据列表 */
 export const faqList: FaqCategory[] = [
   {
     icon: 'github-filled',
@@ -63,4 +57,4 @@ export const faqList: FaqCategory[] = [
       },
     ],
   },
-]
+] // FAQ 数据列表

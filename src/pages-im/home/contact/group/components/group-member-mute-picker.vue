@@ -1,3 +1,69 @@
+<script lang="ts" setup>
+import type { GroupMember } from '../../../types'
+import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { muteMember } from '@/api/im/group'
+import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { getMemberDisplayName } from '@/pages-im/utils'
+
+const props = defineProps<{
+  groupId: number // 当前群编号
+}>()
+
+const emit = defineEmits<{
+  success: [] // 禁言成功
+}>()
+
+const toast = useToast()
+const visible = ref(false) // 禁言时长弹窗显示状态
+const submitting = ref(false)
+const member = ref<GroupMember>() // 当前禁言成员
+const selectedSeconds = ref(600)
+const mutePresets = [
+  { label: '10 分钟', value: 600 },
+  { label: '1 小时', value: 3600 },
+  { label: '12 小时', value: 43200 },
+  { label: '1 天', value: 86400 },
+  { label: '7 天', value: 604800 },
+  { label: '30 天', value: 2592000 },
+  { label: '永久', value: 0 },
+] // 禁言时长选项
+const memberName = computed(() => member.value ? getMemberDisplayName(member.value) : '')
+
+/** 打开禁言时长选择 */
+function open(item: GroupMember) {
+  member.value = item
+  selectedSeconds.value = 600
+  submitting.value = false
+  visible.value = true
+}
+
+/** 确认禁言 */
+async function confirm() {
+  if (!props.groupId || !member.value) {
+    return
+  }
+  submitting.value = true
+  try {
+    await muteMember({
+      id: props.groupId,
+      userId: member.value.userId,
+      mutedSeconds: selectedSeconds.value,
+    })
+    toast.success('禁言成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    submitting.value = false
+  }
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -39,66 +105,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { GroupMember } from '../../../types'
-import { computed, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { muteMember } from '@/api/im/group'
-import { getMemberDisplayName } from '@/pages-im/utils/user'
-import ImAvatar from '../../../components/im-avatar.vue'
-
-const props = defineProps<{
-  groupId: number // 当前群编号
-}>()
-
-const emit = defineEmits<{
-  success: [] // 禁言成功
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 禁言时长弹窗显示状态
-const submitting = ref(false) // 禁言提交状态
-const member = ref<GroupMember>() // 当前禁言成员
-const selectedSeconds = ref(600) // 当前禁言时长
-const mutePresets = [ // 禁言时长选项，与 PC 保持一致
-  { label: '10 分钟', value: 600 },
-  { label: '1 小时', value: 3600 },
-  { label: '12 小时', value: 43200 },
-  { label: '1 天', value: 86400 },
-  { label: '7 天', value: 604800 },
-  { label: '30 天', value: 2592000 },
-  { label: '永久', value: 0 },
-]
-const memberName = computed(() => member.value ? getMemberDisplayName(member.value) : '') // 当前成员显示名
-
-/** 打开禁言时长选择 */
-function open(item: GroupMember) {
-  member.value = item
-  selectedSeconds.value = 600
-  submitting.value = false
-  visible.value = true
-}
-
-/** 确认禁言 */
-async function confirm() {
-  if (!props.groupId || !member.value) {
-    return
-  }
-  submitting.value = true
-  try {
-    await muteMember({
-      id: props.groupId,
-      userId: member.value.userId,
-      mutedSeconds: selectedSeconds.value,
-    })
-    toast.success('禁言成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    submitting.value = false
-  }
-}
-
-defineExpose({ open })
-</script>

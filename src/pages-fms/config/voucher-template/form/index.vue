@@ -1,8 +1,174 @@
+<!-- 凭证模板编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { FmsAuxiliaryTypeRespVO } from '@/api/fms/config/auxiliary/type'
+import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
+import type {
+  FmsVoucherTemplateEntryVO,
+  FmsVoucherTemplateSaveReqVO,
+} from '@/api/fms/config/voucher-template'
+import type { FmsVoucherTemplateCategoryRespVO } from '@/api/fms/config/voucher-template-category'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
+import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import { getVoucherTemplateList, updateVoucherTemplate } from '@/api/fms/config/voucher-template'
+import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
+import { useAccess } from '@/hooks/useAccess'
+import { useFmsStore } from '@/store/fms'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import CategoryPicker from './modules/category-picker.vue'
+import TemplateEntryForm from './modules/template-entry-form.vue'
+
+/** 凭证模板表单分录：编辑时辅助核算项目数组始终存在 */
+type FmsVoucherTemplateFormEntry = Omit<FmsVoucherTemplateEntryVO, 'auxiliaries'> & {
+  auxiliaries: NonNullable<FmsVoucherTemplateEntryVO['auxiliaries']> // 辅助核算项目数组
+}
+
+/** 凭证模板表单数据：分类编号选择前允许为空 */
+type FmsVoucherTemplateFormData = Omit<FmsVoucherTemplateSaveReqVO, 'categoryId' | 'entries'> & {
+  categoryId?: number // 分类编号
+  entries: FmsVoucherTemplateFormEntry[] // 凭证模板分录数组
+}
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const { hasAccessByCodes } = useAccess()
+const fmsStore = useFmsStore()
+const canEdit = computed(() => fmsStore.isAccountSetWritable && hasAccessByCodes(['fms:config:voucher-template:update'])) // 仅账套可写且有权限时可编辑
+const formLoading = ref(false)
+const formData = ref<FmsVoucherTemplateFormData>({
+  id: undefined,
+  accountSetId: 0,
+  categoryId: undefined,
+  name: '',
+  entries: [],
+})
+const formSchema = createFormSchema({
+  categoryId: [{ required: true, message: '请选择模板分类' }],
+  name: [{ required: true, message: '模板名称不能为空' }],
+})
+const formRef = ref<FormInstance>()
+const entryFormRef = ref<InstanceType<typeof TemplateEntryForm>>()
+const categories = ref<FmsVoucherTemplateCategoryRespVO[]>([])
+const subjects = ref<FmsSubjectRespVO[]>([]) // 平铺科目列表，用于分录科目选择与校验
+const auxiliaryTypes = ref<FmsAuxiliaryTypeRespVO[]>([]) // 辅助核算类别列表
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-fms/config/voucher-template/index')
+}
+
+/** 加载凭证模板详情（凭证模板无 /get 接口，从账套级列表中查找） */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId) {
+    return
+  }
+  try {
+    const list = await getVoucherTemplateList(accountSetId)
+    const template = list.find(item => item.id === id)
+    if (!template) {
+      return handleBack()
+    }
+    formData.value = {
+      id: template.id,
+      accountSetId: template.accountSetId,
+      categoryId: template.categoryId,
+      name: template.name,
+      entries: template.entries.map(entry => ({ ...entry, auxiliaries: entry.auxiliaries || [] })),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!entryFormRef.value?.validate()) {
+    return
+  }
+  const accountSetId = fmsStore.accountSet?.id
+  if (!accountSetId || !formData.value.id || !formData.value.categoryId) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data: FmsVoucherTemplateSaveReqVO = {
+      id: formData.value.id,
+      accountSetId,
+      name: formData.value.name,
+      categoryId: formData.value.categoryId,
+      entries: formData.value.entries.map(entry => ({
+        digest: entry.digest.trim(),
+        subjectId: entry.subjectId!,
+        quantity: entry.quantity,
+        unitPrice: entry.unitPrice,
+        debitAmount: entry.debitAmount,
+        creditAmount: entry.creditAmount,
+        auxiliaries: entry.auxiliaries
+          .filter(item => item.itemId)
+          .map(item => ({ type: item.type, typeId: item.typeId, itemId: item.itemId!, name: item.name })),
+      })),
+    }
+    await updateVoucherTemplate(data)
+    toast.success('修改成功')
+    uni.$emit('fms:config:voucher-template:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  await fmsStore.loadAccountSetList()
+  // 只读账套或无修改权限时，直达链接也不进入编辑
+  if (!canEdit.value) {
+    return handleBack()
+  }
+  const accountSetId = fmsStore.accountSet?.id
+  formData.value.accountSetId = accountSetId || 0
+  if (accountSetId) {
+    ;[categories.value, subjects.value, auxiliaryTypes.value] = await Promise.all([
+      getSimpleVoucherTemplateCategoryList(accountSetId),
+      getSimpleSubjectList(accountSetId),
+      getSimpleAuxiliaryTypeList(accountSetId),
+    ])
+  }
+  await getDetail()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      title="编辑凭证模板"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -36,6 +202,7 @@
             v-model="formData.entries"
             :account-set-id="fmsStore.accountSet?.id"
             :subjects="subjects"
+            :auxiliary-types="auxiliaryTypes"
           />
         </view>
       </wd-form>
@@ -49,154 +216,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Subject } from '@/api/fms/config/subject'
-import type { VoucherTemplate, VoucherTemplateEntry } from '@/api/fms/config/voucher-template'
-import type { VoucherTemplateCategory } from '@/api/fms/config/voucher-template-category'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { getSubjectList } from '@/api/fms/config/subject'
-import {
-  createVoucherTemplate,
-  getVoucherTemplateList,
-  updateVoucherTemplate,
-} from '@/api/fms/config/voucher-template'
-import { getVoucherTemplateCategorySimpleList } from '@/api/fms/config/voucher-template-category'
-import { useFmsStore } from '@/pages-fms/store/fms'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-import CategoryPicker from '../components/category-picker.vue'
-import TemplateEntryForm from '../components/template-entry-form.vue'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const fmsStore = useFmsStore()
-const getTitle = computed(() => props.id ? '编辑凭证模板' : '新增凭证模板')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref({ // 表单数据
-  id: undefined as number | undefined,
-  accountSetId: 0,
-  categoryId: undefined as number | undefined,
-  name: '',
-  entries: [] as VoucherTemplateEntry[],
-})
-const formSchema = createFormSchema({
-  categoryId: [{ required: true, message: '请选择模板分类' }],
-  name: [{ required: true, message: '模板名称不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-const entryFormRef = ref<InstanceType<typeof TemplateEntryForm>>() // 分录编辑组件引用
-const categories = ref<VoucherTemplateCategory[]>([]) // 模板分类列表
-const subjects = ref<Subject[]>([]) // 平铺科目列表，用于分录科目选择与校验
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-fms/config/voucher-template/index')
-}
-
-/** 加载模板详情（凭证模板无 /get 接口，从账套级列表中查找） */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId) {
-    return
-  }
-  const list = await getVoucherTemplateList(accountSetId)
-  const template = list.find(item => item.id === parseId(props.id))
-  if (template) {
-    template.entries.forEach((entry) => {
-      entry.auxiliaries = entry.auxiliaries || []
-    })
-    formData.value = {
-      id: template.id,
-      accountSetId: template.accountSetId,
-      categoryId: template.categoryId,
-      name: template.name,
-      entries: template.entries,
-    }
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!entryFormRef.value?.validate()) {
-    return
-  }
-  const accountSetId = fmsStore.accountSet?.id
-  if (!accountSetId || !formData.value.categoryId) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data: VoucherTemplate = {
-      id: formData.value.id,
-      accountSetId,
-      name: formData.value.name,
-      categoryId: formData.value.categoryId,
-      entries: formData.value.entries.map(entry => ({
-        digest: entry.digest.trim(),
-        subjectId: entry.subjectId!,
-        quantity: entry.quantity,
-        unitPrice: entry.unitPrice,
-        debitAmount: entry.debitAmount,
-        creditAmount: entry.creditAmount,
-        auxiliaries: entry.auxiliaries
-          .filter(item => item.itemId)
-          .map(item => ({ type: item.type, typeId: item.typeId, itemId: item.itemId!, name: item.name })),
-      })),
-    }
-    if (props.id) {
-      await updateVoucherTemplate(data)
-      toast.success('修改成功')
-    } else {
-      await createVoucherTemplate(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('fms:config:voucher-template:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  const accountSetId = fmsStore.accountSet?.id
-  formData.value.accountSetId = accountSetId || 0
-  if (accountSetId) {
-    ;[categories.value, subjects.value] = await Promise.all([
-      getVoucherTemplateCategorySimpleList(accountSetId),
-      getSubjectList(accountSetId),
-    ])
-  }
-  await getDetail()
-  // 新增时预置两条空白分录，后端要求模板至少两条分录
-  if (!props.id && formData.value.entries.length === 0) {
-    formData.value.entries = [
-      { digest: '', subjectId: 0, auxiliaries: [] },
-      { digest: '', subjectId: 0, auxiliaries: [] },
-    ]
-  }
-})
-</script>

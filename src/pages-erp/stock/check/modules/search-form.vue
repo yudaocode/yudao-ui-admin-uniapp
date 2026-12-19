@@ -1,0 +1,123 @@
+<script lang="ts" setup>
+import type { ErpStockCheckPageReqVO } from '@/api/erp/stock/check'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import ProductSearchPicker from '@/pages-erp/product/product/components/product-search-picker.vue'
+import WarehouseSearchPicker from '@/pages-erp/stock/warehouse/components/warehouse-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: ErpStockCheckPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const productPickerRef = ref<InstanceType<typeof ProductSearchPicker>>()
+const warehousePickerRef = ref<InstanceType<typeof WarehouseSearchPicker>>()
+const statusPickerRef = ref<YdSearchPickerExpose>()
+const formData = reactive({
+  no: undefined as string | undefined,
+  productId: undefined as number | undefined,
+  checkTime: [undefined, undefined] as [any, any],
+  warehouseId: undefined as number | undefined,
+  creator: undefined as number | undefined,
+  status: undefined as number | undefined,
+  remark: undefined as string | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.no) {
+    conditions.push(`单号:${formData.no}`)
+  }
+  if (formData.productId) {
+    conditions.push(`产品:${productPickerRef.value?.format(formData.productId) || formData.productId}`)
+  }
+  if (formData.checkTime[0] && formData.checkTime[1]) {
+    conditions.push(`盘点时间:${formatDate(formData.checkTime[0])}~${formatDate(formData.checkTime[1])}`)
+  }
+  if (formData.warehouseId) {
+    conditions.push(`仓库:${warehousePickerRef.value?.format(formData.warehouseId) || formData.warehouseId}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${statusPickerRef.value?.format(formData.status) || formData.status}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索库存盘点'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    no: formData.no || undefined,
+    productId: formData.productId,
+    checkTime: formatDateRange(formData.checkTime),
+    warehouseId: formData.warehouseId,
+    creator: formData.creator != null ? String(formData.creator) : undefined,
+    status: formData.status,
+    remark: formData.remark || undefined,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.no = undefined
+  formData.productId = undefined
+  formData.checkTime = [undefined, undefined]
+  formData.warehouseId = undefined
+  formData.creator = undefined
+  formData.status = undefined
+  formData.remark = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          盘点单号
+        </view>
+        <wd-input v-model="formData.no" placeholder="请输入盘点单号" clearable />
+      </view>
+      <ProductSearchPicker ref="productPickerRef" v-model="formData.productId" />
+      <yd-search-date-range v-model="formData.checkTime" label="盘点时间" />
+      <WarehouseSearchPicker ref="warehousePickerRef" v-model="formData.warehouseId" />
+      <UserSearchPicker v-model="formData.creator" label="创建人" />
+      <yd-search-picker ref="statusPickerRef" v-model="formData.status" label="审核状态" :dict-type="DICT_TYPE.ERP_AUDIT_STATUS" all-option />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          备注
+        </view>
+        <wd-input v-model="formData.remark" placeholder="请输入备注" clearable />
+      </view>
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

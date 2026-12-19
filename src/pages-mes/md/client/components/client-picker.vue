@@ -1,3 +1,124 @@
+<script lang="ts" setup>
+import type { MesMdClientPageReqVO, MesMdClientRespVO } from '@/api/mes/md/client'
+
+import { ref } from 'vue'
+
+import { getClientPage } from '@/api/mes/md/client'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  title?: string
+  multiple?: boolean
+}>(), {
+  title: '选择客户',
+  multiple: false,
+})
+
+const emit = defineEmits<{
+  confirm: [clients: MesMdClientRespVO[]]
+}>()
+
+const visible = ref(false)
+const clientList = ref<MesMdClientRespVO[]>([])
+const tempSelected = ref<MesMdClientRespVO[]>([]) // 临时选中客户
+const pagingRef = ref<ZPagingRef<MesMdClientRespVO>>()
+const queryParams = ref<MesMdClientPageReqVO>({
+  code: '',
+  name: '',
+  nickname: '',
+})
+
+/** 判断是否临时选中 */
+function isTempSelected(id: number): boolean {
+  return tempSelected.value.some(item => item.id === id)
+}
+
+/** 切换选中 */
+function toggleItem(item: MesMdClientRespVO) {
+  const idx = tempSelected.value.findIndex(client => client.id === item.id)
+  if (idx >= 0) {
+    tempSelected.value.splice(idx, 1)
+  } else if (!props.multiple) {
+    tempSelected.value = [item]
+  } else {
+    tempSelected.value.push(item)
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getClientPage({
+      pageNo,
+      pageSize,
+      code: queryParams.value.code || undefined,
+      name: queryParams.value.name || undefined,
+      nickname: queryParams.value.nickname || undefined,
+      status: CommonStatusEnum.ENABLE,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  tempSelected.value = []
+  queryParams.value = {
+    code: '',
+    name: '',
+    nickname: '',
+  }
+  handleRefresh()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    name: '',
+    nickname: '',
+  }
+  handleRefresh()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  tempSelected.value = []
+  queryParams.value = {
+    code: '',
+    name: '',
+    nickname: '',
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  emit('confirm', [...tempSelected.value])
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -20,7 +141,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="客户编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="客户名称" clearable class="mt-12rpx" />
@@ -58,18 +179,18 @@
           >
             <view class="mb-12rpx flex items-center justify-between gap-16rpx">
               <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">编码：</text>{{ item.code || '-' }}
+              <text class="text-[#999]">编码：</text>{{ item.code }}
             </view>
             <view class="mb-10rpx text-26rpx text-[#666]">
-              <text class="text-[#999]">简称：</text>{{ item.nickname || '-' }}
+              <text class="text-[#999]">简称：</text>{{ item.nickname }}
             </view>
             <view class="text-26rpx text-[#666]">
-              <text class="text-[#999]">电话：</text>{{ item.telephone || '-' }}
+              <text class="text-[#999]">电话：</text>{{ item.telephone }}
             </view>
           </view>
         </view>
@@ -77,121 +198,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MdClient } from '@/api/mes/md/client'
-import { ref } from 'vue'
-import { getClientPage } from '@/api/mes/md/client'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  title?: string
-  multiple?: boolean
-}>(), {
-  title: '选择客户',
-  multiple: false,
-})
-
-const emit = defineEmits<{
-  confirm: [clients: MdClient[]]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const clientList = ref<MdClient[]>([]) // 客户列表
-const tempSelected = ref<MdClient[]>([]) // 临时选中客户
-const pagingRef = ref<ZPagingRef<MdClient>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
-  code: '',
-  name: '',
-  nickname: '',
-})
-
-/** 判断是否临时选中 */
-function isTempSelected(id: number): boolean {
-  return tempSelected.value.some(item => item.id === id)
-}
-
-/** 切换选中 */
-function toggleItem(item: MdClient) {
-  const idx = tempSelected.value.findIndex(client => client.id === item.id)
-  if (idx >= 0) {
-    tempSelected.value.splice(idx, 1)
-  } else if (!props.multiple) {
-    tempSelected.value = [item]
-  } else {
-    tempSelected.value.push(item)
-  }
-}
-
-/** 查询客户列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getClientPage({
-      pageNo,
-      pageSize,
-      code: queryParams.value.code || undefined,
-      name: queryParams.value.name || undefined,
-      nickname: queryParams.value.nickname || undefined,
-      status: CommonStatusEnum.ENABLE,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  tempSelected.value = []
-  queryParams.value = {
-    code: '',
-    name: '',
-    nickname: '',
-  }
-  reload()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    name: '',
-    nickname: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  tempSelected.value = []
-  queryParams.value = {
-    code: '',
-    name: '',
-    nickname: '',
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  emit('confirm', [...tempSelected.value])
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

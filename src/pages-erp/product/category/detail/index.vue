@@ -1,55 +1,13 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="产品分类详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-cell-group border>
-        <wd-cell title="分类名称" :value="formData?.name || '-'" />
-        <wd-cell title="分类编码" :value="formData?.code || '-'" />
-        <wd-cell title="父级分类" :value="getParentName() || '-'" />
-        <wd-cell title="排序" :value="formData?.sort ?? '-'" />
-        <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-
-      <!-- 底部安全区域 -->
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['erp:product-category:update']) || hasAccessByCodes(['erp:product-category:delete'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['erp:product-category:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['erp:product-category:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 产品分类详情页 -->
 <script lang="ts" setup>
-import type { ProductCategory } from '@/api/erp/product/category'
+import type { ErpProductCategoryRespVO } from '@/api/erp/product/category'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
+
 import { deleteProductCategory, getProductCategory, getProductCategorySimpleList } from '@/api/erp/product/category'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -68,9 +26,9 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductCategory>() // 详情数据
-const categoryList = ref<ProductCategory[]>([]) // 产品分类列表
-const deleting = ref(false) // 删除状态
+const detailData = ref<ErpProductCategoryRespVO>()
+const categoryList = ref<ErpProductCategoryRespVO[]>([])
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {
@@ -79,10 +37,10 @@ function handleBack() {
 
 /** 获取父级分类名称 */
 function getParentName() {
-  if (!formData.value?.parentId || formData.value.parentId === 0) {
+  if (!detailData.value?.parentId || detailData.value.parentId === 0) {
     return '顶级产品分类'
   }
-  const parent = categoryList.value.find(item => item.id === formData.value?.parentId)
+  const parent = categoryList.value.find(item => item.id === detailData.value?.parentId)
   return parent?.name || '未知'
 }
 
@@ -93,7 +51,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductCategory(props.id)
+    detailData.value = await getProductCategory(props.id)
   } finally {
     toast.close()
   }
@@ -121,8 +79,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteProductCategory(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('erp:product-category:reload')
     delay(handleBack)
   } finally {
@@ -142,3 +102,49 @@ onUnload(() => {
   uni.$off('erp:product-category:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="产品分类详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-cell-group border>
+        <wd-cell title="分类名称" :value="detailData?.name" />
+        <wd-cell title="分类编码" :value="detailData?.code" />
+        <wd-cell title="父级分类" :value="getParentName()" />
+        <wd-cell title="排序" :value="detailData?.sort" />
+        <wd-cell title="状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <!-- 底部留白：避免内容被固定操作栏遮挡 -->
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view v-if="hasAccessByCodes(['erp:product-category:update']) || hasAccessByCodes(['erp:product-category:delete'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['erp:product-category:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['erp:product-category:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

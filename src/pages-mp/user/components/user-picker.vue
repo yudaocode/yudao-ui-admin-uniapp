@@ -1,3 +1,114 @@
+<script lang="ts" setup>
+import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
+
+import { ref } from 'vue'
+
+import { getUserPage } from '@/api/mp/user'
+
+const props = withDefaults(defineProps<{
+  accountId?: number
+  title?: string
+}>(), {
+  accountId: undefined,
+  title: '选择用户',
+})
+
+const emit = defineEmits<{
+  confirm: [users: MpUserRespVO[]]
+}>()
+
+const visible = ref(false)
+const userList = ref<MpUserRespVO[]>([])
+const tempSelected = ref<MpUserRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MpUserRespVO>>()
+const queryParams = ref<Omit<MpUserPageReqVO, 'accountId'>>({
+  openid: '',
+  nickname: '',
+})
+
+/** 判断是否临时选中 */
+function isTempSelected(id?: number) {
+  return tempSelected.value.some(item => item.id === id)
+}
+
+/** 切换选中 */
+function toggleItem(item: MpUserRespVO) {
+  if (isTempSelected(item.id)) {
+    tempSelected.value = []
+    return
+  }
+  tempSelected.value = [item]
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.accountId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getUserPage({
+      pageNo,
+      pageSize,
+      accountId: props.accountId,
+      openid: queryParams.value.openid || undefined,
+      nickname: queryParams.value.nickname || undefined,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+function open(selected?: MpUserRespVO) {
+  visible.value = true
+  tempSelected.value = selected ? [selected] : []
+  queryParams.value = {
+    openid: '',
+    nickname: '',
+  }
+  pagingRef.value?.reload()
+}
+
+/** 搜索粉丝列表 */
+function handleQuery() {
+  pagingRef.value?.reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    openid: '',
+    nickname: '',
+  }
+  pagingRef.value?.reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  tempSelected.value = []
+  queryParams.value = {
+    openid: '',
+    nickname: '',
+  }
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  emit('confirm', [...tempSelected.value])
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -20,7 +131,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.openid" placeholder="用户标识" clearable />
         <wd-input v-model="queryParams.nickname" placeholder="用户昵称" clearable class="mt-12rpx" />
@@ -70,10 +181,10 @@
             </view>
             <view class="min-w-0 flex-1">
               <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.nickname || item.openid || '-' }}
+                {{ item.nickname || item.openid }}
               </view>
               <view class="mt-10rpx truncate text-24rpx text-[#999]">
-                {{ item.openid || '-' }}
+                {{ item.openid }}
               </view>
             </view>
           </view>
@@ -82,111 +193,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MpUser } from '@/api/mp/user'
-import { ref } from 'vue'
-import { getUserPage } from '@/api/mp/user'
-
-const props = withDefaults(defineProps<{
-  accountId?: number
-  title?: string
-}>(), {
-  accountId: undefined,
-  title: '选择用户',
-})
-
-const emit = defineEmits<{
-  confirm: [users: MpUser[]]
-}>()
-
-const visible = ref(false) // 弹窗显示状态
-const userList = ref<MpUser[]>([]) // 用户列表
-const tempSelected = ref<MpUser[]>([]) // 临时选中用户
-const pagingRef = ref<ZPagingRef<MpUser>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
-  openid: '',
-  nickname: '',
-})
-
-/** 判断是否临时选中 */
-function isTempSelected(id?: number) {
-  return tempSelected.value.some(item => item.id === id)
-}
-
-/** 切换选中 */
-function toggleItem(item: MpUser) {
-  if (isTempSelected(item.id)) {
-    tempSelected.value = []
-    return
-  }
-  tempSelected.value = [item]
-}
-
-/** 查询用户列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.accountId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getUserPage({
-      pageNo,
-      pageSize,
-      accountId: props.accountId,
-      openid: queryParams.value.openid || undefined,
-      nickname: queryParams.value.nickname || undefined,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-function open(selected?: MpUser) {
-  visible.value = true
-  tempSelected.value = selected ? [selected] : []
-  queryParams.value = {
-    openid: '',
-    nickname: '',
-  }
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    openid: '',
-    nickname: '',
-  }
-  pagingRef.value?.reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  tempSelected.value = []
-  queryParams.value = {
-    openid: '',
-    nickname: '',
-  }
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  emit('confirm', [...tempSelected.value])
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

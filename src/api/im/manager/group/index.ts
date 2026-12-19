@@ -1,51 +1,66 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** IM 管理端群 */
-export interface ImManagerGroupVO {
-  id: number
-  name: string
-  avatar?: string
-  notice?: string
-  ownerUserId: number
-  ownerNickname?: string
-  memberCount?: number
-  status: number
-  banned: boolean
-  mutedAll?: boolean
-  bannedReason?: string
-  bannedTime?: string
-  dissolvedTime?: string
-  createTime: string
+/** 管理后台 - IM 群聊分页 Request VO */
+export interface ImGroupManagerPageReqVO extends PageParam {
+  name?: string // 群名称，模糊匹配
+  ownerUserId?: number // 群主用户编号
+  status?: number // 群状态，参见 CommonStatusEnum 枚举（0 正常 / 1 已解散）
+  banned?: boolean // 是否封禁
+  createTime?: string[] // 创建时间
 }
 
-/** IM 管理端群成员 */
-export interface ImManagerGroupMemberVO {
-  userId: number
-  nickname?: string
-  avatar?: string
-  displayUserName?: string
-  groupRemark?: string
-  silent?: boolean
-  status: number
-  role?: number
-  joinTime?: string
-  quitTime?: string
-  muteEndTime?: string
+/** 管理后台 - IM 群聊封禁 Request VO */
+export interface ImGroupManagerBanReqVO {
+  id: number // 群编号
+  reason: string // 封禁原因
 }
 
-/** 获取群分页 */
-export function getManagerGroupPage(params: PageParam) {
-  return http.get<PageResult<ImManagerGroupVO>>('/im/manager/group/page', params)
+/** 管理后台 - IM 群聊 Response VO */
+export interface ImGroupManagerRespVO {
+  id: number // 群编号
+  name: string // 群名称
+  avatar?: string // 群头像
+  notice?: string // 群公告
+  ownerUserId: number // 群主用户编号
+  ownerNickname?: string // 群主昵称
+  memberCount: number // 群成员数量
+  status: number // 群状态，参见 CommonStatusEnum 枚举（0 正常 / 1 已解散）
+  dissolvedTime?: Date // 解散时间
+  banned: boolean // 是否封禁
+  mutedAll?: boolean // 是否全群禁言
+  bannedReason?: string // 封禁原因
+  bannedTime?: Date // 封禁时间
+  createTime: Date // 创建时间
 }
 
-/** 获取群详情 */
+/** 管理后台 - IM 群成员 Response VO */
+export interface ImGroupMemberManagerRespVO {
+  userId: number // 用户编号
+  nickname?: string // 用户昵称
+  avatar?: string // 用户头像
+  displayUserName?: string // 组内显示名
+  groupRemark?: string // 群备注
+  silent?: boolean // 是否免打扰
+  status?: number // 成员状态，参见 CommonStatusEnum 枚举
+  role?: number // 成员角色，参见 ImGroupMemberRoleEnum 枚举
+  joinTime?: Date // 入群时间
+  quitTime?: Date // 退群时间
+  muteEndTime?: Date // 禁言到期时间
+}
+
+/** 查询群分页 */
+export function getManagerGroupPage(params: ImGroupManagerPageReqVO) {
+  return http.get<PageResult<ImGroupManagerRespVO>>('/im/manager/group/page', params)
+}
+
+/** 查询群 */
 export function getManagerGroup(id: number) {
-  return http.get<ImManagerGroupVO>('/im/manager/group/get', { id })
+  return http.get<ImGroupManagerRespVO>('/im/manager/group/get', { id })
 }
 
 /** 封禁群 */
-export function banManagerGroup(data: { id: number, reason: string }) {
+export function banManagerGroup(data: ImGroupManagerBanReqVO) {
   return http.put<boolean>('/im/manager/group/ban', data)
 }
 
@@ -59,7 +74,7 @@ export function dissolveManagerGroup(id: number) {
   return http.delete<boolean>('/im/manager/group/dissolve', undefined, { id })
 }
 
-/** 获取群成员列表 */
+/** 查询群成员列表（含已退群成员） */
 export function getManagerGroupMemberList(groupId: number) {
-  return http.get<ImManagerGroupMemberVO[]>('/im/manager/group/member/list', { groupId })
+  return http.get<ImGroupMemberManagerRespVO[]>('/im/manager/group/member/list', { groupId })
 }

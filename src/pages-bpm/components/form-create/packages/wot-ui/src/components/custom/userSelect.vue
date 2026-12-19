@@ -1,40 +1,8 @@
-<template>
-  <view class="fc-user-select">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-select-picker
-      ref="pickerRef"
-      v-model="pickerValue"
-      :title="rule.title || '选择用户'"
-      :columns="options"
-      :type="isMultiple ? 'checkbox' : 'radio'"
-      :show-confirm="isMultiple"
-      :loading="loading"
-      :filter-placeholder="rule.props?.filterPlaceholder || '搜索用户'"
-      custom-content-class="fc-custom-select__content"
-      filterable
-      label-key="label"
-      value-key="value"
-      @open="emit('open')"
-      @close="emit('close')"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import { computed, nextTick, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../../core/utils'
 import { loadUserOptions } from './api'
 import { formatSelectedSummary, isMultipleSelect, normalizeSelectValue } from './utils'
@@ -81,6 +49,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 打开用户选择器，加载失败时先重试 */
 async function open() {
   if (props.disabled) {
     return
@@ -96,6 +65,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = isMultiple.value
     ? Array.isArray(value) ? value : []
@@ -105,6 +75,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 加载用户选项 */
 async function loadOptions() {
   loading.value = true
   loadError.value = ''
@@ -114,19 +85,44 @@ async function loadOptions() {
     console.error('加载用户选项失败:', error)
     options.value = []
     loadError.value = '用户选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }
 }
-
-function showLoadError(message: string) {
-  uni.showToast({
-    icon: 'none',
-    title: message,
-  })
-}
 </script>
+
+<template>
+  <view class="fc-user-select">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-select-picker
+      ref="pickerRef"
+      v-model="pickerValue"
+      :title="rule.title || '选择用户'"
+      :columns="options"
+      :type="isMultiple ? 'checkbox' : 'radio'"
+      :show-confirm="isMultiple"
+      :loading="loading"
+      :filter-placeholder="rule.props?.filterPlaceholder || '搜索用户'"
+      custom-content-class="fc-custom-select__content"
+      filterable
+      label-key="label"
+      value-key="value"
+      @open="emit('open')"
+      @close="emit('close')"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>
 
 <style lang="scss">
 @use './style.scss';

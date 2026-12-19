@@ -1,25 +1,11 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    type="checkbox"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
+import type { MemberTagRespVO } from '@/api/member/tag'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { MemberTag } from '@/api/member/tag'
+
 import { onMounted, ref } from 'vue'
-import { getSimpleMemberTagList } from '@/api/member/tag'
+
+import { getSimpleTagList } from '@/api/member/tag'
+import { isIdType, parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   modelValue?: number[]
@@ -34,8 +20,8 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MemberTag[]>([]) // 用户标签选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<MemberTagRespVO[]>([])
 
 /** 更新用户标签编号 */
 function handleUpdate(value?: number[]) {
@@ -47,10 +33,26 @@ function format(value?: number[]) {
   return pickerRef.value?.format(value) || (value?.join('、') || '')
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleMemberTagList()
+  options.value = await getSimpleTagList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    type="checkbox"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

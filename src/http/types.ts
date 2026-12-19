@@ -3,16 +3,13 @@
  */
 export type CustomRequestOptions = UniApp.RequestOptions & {
   query?: Record<string, any>
-  /** 出错时是否隐藏错误提示 */
-  hideErrorToast?: boolean
-  /** 是否返回原始数据 add by panda 25.12.10 */
-  original?: boolean
-  /** 是否在业务码校验通过后返回完整响应数据 */
-  returnRawResponse?: boolean
-  /** 是否 API 加密 add by panda 25.12.24 */
-  isEncrypt?: boolean
-  /** 内部标记：刷新 token 后重试过，避免 401 无限刷新 */
-  __isRefreshTokenRetry?: boolean
+  hideErrorToast?: boolean // 出错时是否隐藏错误提示
+  original?: boolean // 是否返回原始数据 add by panda 25.12.10
+  returnRawResponse?: boolean // 是否在业务码校验通过后返回完整响应数据
+  isEncrypt?: boolean // 是否 API 加密 add by panda 25.12.24
+  /** 是否外部地址：外部地址不加令牌和租户标识；不传时，后端接口完整前缀之外的绝对地址按外部处理 */
+  isExternal?: boolean
+  __isRefreshTokenRetry?: boolean // 内部标记：刷新 token 后重试过，避免 401 无限刷新
 } & IUniUploadFileOptions // 添加uni.uploadFile参数类型
 
 // 通用响应格式（兼容 msg + message 字段）
@@ -30,9 +27,8 @@ export type IResponse<T = any> = {
 
 /** 分页参数 */
 export interface PageParam {
-  pageNo: number
-  pageSize: number
-  [key: string]: any // 允许额外属性
+  pageNo?: number
+  pageSize?: number
 }
 
 /** 分页结果 */

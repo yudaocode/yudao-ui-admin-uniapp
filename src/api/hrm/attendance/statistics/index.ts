@@ -1,10 +1,10 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { AttendanceClock } from '@/api/hrm/attendance/clock'
-import type { AttendanceLeave } from '@/api/hrm/attendance/leave'
+import type { HrmAttendanceClockRespVO } from '@/api/hrm/attendance/clock'
+import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 import { http } from '@/http/http'
 
 /** 月度考勤汇总 */
-export interface AttendanceMonthRecord {
+export interface HrmAttendanceMonthRecordRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
   jobNumber?: string // 工号
@@ -12,7 +12,7 @@ export interface AttendanceMonthRecord {
   deptName?: string // 部门名称
   postName?: string // 职位名称
   attendanceGroupName?: string // 考勤组名称
-  entryTime?: Date | string | number // 入职时间
+  entryTime?: Date // 入职时间
   employeeStatus?: number // 员工状态
   workCity?: string // 工作城市
   year: number // 年份
@@ -46,13 +46,13 @@ export interface AttendanceDailyOverviewItem {
 
 /** 每日打卡概况 */
 export interface AttendanceDailyOverview {
-  clocks: AttendanceClock[] // 打卡记录
+  clocks: HrmAttendanceClockRespVO[] // 打卡记录
   attendanceResult?: string // 考勤结果
   overviews: AttendanceDailyOverviewItem[] // 打卡概况展示项
 }
 
 /** 月度每日考勤概览（打卡概况行） */
-export interface AttendanceMonthDailyOverview {
+export interface HrmAttendanceMonthDailyOverviewRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
   jobNumber?: string // 工号
@@ -65,14 +65,14 @@ export interface AttendanceMonthDailyOverview {
 }
 
 /** 每日考勤明细 */
-export interface AttendanceDailyDetail {
+export interface HrmAttendanceDailyDetailRespVO {
   employeeId: number // 员工编号
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
   deptId?: number // 部门编号
   deptName?: string // 部门名称
   postName?: string // 职位名称
-  attendanceTime: Date | string | number // 考勤时间
+  attendanceTime: Date // 考勤时间
   shiftName?: string // 班次名称
   scheduled?: boolean // 是否排班
   requiredClockCount?: number // 应打卡次数
@@ -89,24 +89,34 @@ export interface AttendanceDailyDetail {
   lateMinutes?: number // 迟到分钟数
   earlyCount: number // 早退次数
   earlyMinutes?: number // 早退分钟数
-  clockList: AttendanceClock[] // 打卡记录
+  clockList: HrmAttendanceClockRespVO[] // 打卡记录
 }
 
 /** 月度考勤详情 */
 export interface AttendanceMonthDetail {
-  summary: AttendanceMonthRecord // 月度汇总
-  dailyDetails: AttendanceDailyDetail[] // 每日明细
-  leaves: AttendanceLeave[] // 请假记录
+  summary: HrmAttendanceMonthRecordRespVO // 月度汇总
+  dailyDetails: HrmAttendanceDailyDetailRespVO[] // 每日明细
+  leaves: HrmAttendanceLeaveRespVO[] // 请假记录
+}
+
+/** HRM 员工月度考勤汇总分页 Request VO */
+export interface HrmAttendanceMonthRecordPageReqVO extends PageParam {
+  search?: string // 员工姓名或工号，模糊匹配
+  employeeId?: number // 员工编号
+  deptIds?: number[] // 部门编号数组
+  year: number // 年份
+  month: number // 月份
+  fullAttendance?: boolean // 是否全勤
 }
 
 /** 查询月度考勤汇总分页 */
-export function getAttendanceMonthRecordPage(params: PageParam) {
-  return http.get<PageResult<AttendanceMonthRecord>>('/hrm/attendance/statistics/month-record-page', params)
+export function getAttendanceMonthRecordPage(params: HrmAttendanceMonthRecordPageReqVO) {
+  return http.get<PageResult<HrmAttendanceMonthRecordRespVO>>('/hrm/attendance/statistics/month-record-page', params)
 }
 
 /** 查询月度打卡概况分页 */
-export function getAttendanceMonthDailyOverviewPage(params: PageParam) {
-  return http.get<PageResult<AttendanceMonthDailyOverview>>(
+export function getAttendanceMonthDailyOverviewPage(params: HrmAttendanceMonthRecordPageReqVO) {
+  return http.get<PageResult<HrmAttendanceMonthDailyOverviewRespVO>>(
     '/hrm/attendance/statistics/month-daily-page',
     params,
   )
@@ -126,5 +136,5 @@ export function getAttendanceDailyDetail(params: {
   employeeId: number
   attendanceTime: string
 }) {
-  return http.get<AttendanceDailyDetail>('/hrm/attendance/statistics/daily-detail', params)
+  return http.get<HrmAttendanceDailyDetailRespVO>('/hrm/attendance/statistics/daily-detail', params)
 }

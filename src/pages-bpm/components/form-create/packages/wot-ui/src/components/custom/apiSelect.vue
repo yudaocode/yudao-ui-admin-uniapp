@@ -1,40 +1,8 @@
-<template>
-  <view class="fc-api-select">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-select-picker
-      ref="pickerRef"
-      v-model="pickerValue"
-      :title="rule.title || '选择选项'"
-      :columns="options"
-      :type="isMultiple ? 'checkbox' : 'radio'"
-      :show-confirm="isMultiple"
-      :loading="loading"
-      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
-      custom-content-class="fc-custom-select__content"
-      filterable
-      label-key="label"
-      value-key="value"
-      @open="emit('open')"
-      @close="emit('close')"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import { computed, nextTick, ref, watch } from 'vue'
+
 import { getPlaceholder } from '../../core/utils'
 import { loadApiSelectOptions } from './api'
 import { formatSelectedSummary, isMultipleSelect, normalizeSelectValue } from './utils'
@@ -83,6 +51,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 打开选择器，未加载时先加载选项 */
 async function open() {
   if (props.disabled) {
     return
@@ -91,7 +60,10 @@ async function open() {
     await loadOptions()
   }
   if (loadError.value && !loading.value) {
-    showLoadError(loadError.value)
+    // 只提示未配置接口地址；接口失败沿用接口返回的原因
+    if (!props.rule.props?.url) {
+      showLoadError(loadError.value)
+    }
     return
   }
   if (options.value.length === 0) {
@@ -103,6 +75,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = isMultiple.value
     ? Array.isArray(value) ? value : []
@@ -112,6 +85,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 加载接口选项 */
 async function loadOptions() {
   const url = props.rule.props?.url
   if (!url) {
@@ -137,12 +111,12 @@ async function loadOptions() {
     options.value = []
     emptyMessage.value = ''
     loadError.value = '接口选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }
 }
 
+/** 提示选项加载失败 */
 function showLoadError(message: string) {
   uni.showToast({
     icon: 'none',
@@ -150,6 +124,39 @@ function showLoadError(message: string) {
   })
 }
 </script>
+
+<template>
+  <view class="fc-api-select">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-select-picker
+      ref="pickerRef"
+      v-model="pickerValue"
+      :title="rule.title || '选择选项'"
+      :columns="options"
+      :type="isMultiple ? 'checkbox' : 'radio'"
+      :show-confirm="isMultiple"
+      :loading="loading"
+      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
+      custom-content-class="fc-custom-select__content"
+      filterable
+      label-key="label"
+      value-key="value"
+      @open="emit('open')"
+      @close="emit('close')"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>
 
 <style lang="scss">
 @use './style.scss';

@@ -1,31 +1,11 @@
-<template>
-  <view v-if="$slots.default" @click="open">
-    <slot :value="displayValue" :users="selectedUsers" />
-  </view>
-
-  <wd-select-picker
-    ref="pickerRef"
-    :model-value="pickerValue"
-    :title="title"
-    :columns="userOptions"
-    :loading="loading"
-    value-key="id"
-    label-key="pickerLabel"
-    :type="type"
-    :filterable="filterable"
-    root-portal
-    :scroll-into-view="false"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleUserList } from '@/api/system/user'
 
-interface UserPickerOption extends User {
+interface UserPickerOption extends UserSimpleRespVO {
   disabled: boolean
   pickerLabel: string
 }
@@ -51,14 +31,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'confirm': [users: User[]]
+  'confirm': [users: UserSimpleRespVO[]]
 }>()
 
-const userList = ref<User[]>([]) // 用户选项
-const loading = ref(false) // 用户选项加载状态
-const pickerRef = ref<SelectPickerInstance>() // 用户选择器
-const hideIdSet = computed(() => new Set(props.hideIds)) // 隐藏用户编号
-const disabledIdSet = computed(() => new Set(props.disabledIds)) // 禁用用户编号
+const userList = ref<UserSimpleRespVO[]>([])
+const loading = ref(false)
+const pickerRef = ref<SelectPickerInstance>()
+const hideIdSet = computed(() => new Set(props.hideIds))
+const disabledIdSet = computed(() => new Set(props.disabledIds))
 const userOptions = computed<UserPickerOption[]>(() => userList.value
   .filter(user => user.id == null || !hideIdSet.value.has(user.id))
   .map((user) => {
@@ -75,7 +55,7 @@ const pickerValue = computed(() => {
   }
   return Array.isArray(props.modelValue) ? props.modelValue[0] ?? '' : props.modelValue ?? ''
 })
-const selectedUsers = computed(() => getSelectedUsers(props.modelValue)) // 已选择用户
+const selectedUsers = computed(() => getSelectedUsers(props.modelValue))
 const displayValue = computed(() => selectedUsers.value.map(user => user.nickname).filter(Boolean).join('、'))
 
 /** 打开用户选择器 */
@@ -128,8 +108,30 @@ async function loadUserOptions() {
   }
 }
 
-defineExpose({ open, format })
-
 /** 初始化 */
 onMounted(loadUserOptions)
+
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ open, format })
 </script>
+
+<template>
+  <view v-if="$slots.default" @click="open">
+    <slot :value="displayValue" :users="selectedUsers" />
+  </view>
+
+  <wd-select-picker
+    ref="pickerRef"
+    :model-value="pickerValue"
+    :title="title"
+    :columns="userOptions"
+    :loading="loading"
+    value-key="id"
+    label-key="pickerLabel"
+    :type="type"
+    :filterable="filterable"
+    root-portal
+    :scroll-into-view="false"
+    @confirm="handleConfirm"
+  />
+</template>

@@ -1,61 +1,102 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 优惠券模板 */
-export interface PromotionCouponTemplate {
-  id?: number
-  name?: string
-  status?: number
-  totalCount?: number
-  takeLimitCount?: number
-  takeType?: number
-  usePrice?: number
-  productScope?: number
-  productScopeValues?: number[]
-  validityType?: number
-  validStartTime?: string | number | Date
-  validEndTime?: string | number | Date
-  fixedStartTerm?: number
-  fixedEndTerm?: number
-  discountType?: number
-  discountPercent?: number
-  discountPrice?: number
-  discountLimitPrice?: number
-  takeCount?: number
-  useCount?: number
+/** 优惠券模板分页 Request VO */
+export interface CouponTemplatePageReqVO extends PageParam {
+  name?: string // 优惠券名
+  status?: number // 状态
+  discountType?: number // 优惠类型
+  createTime?: string[] // 创建时间
+  canTakeTypes?: number[] // 可以领取的类型
+  productScope?: number // 商品范围
+  productScopeValue?: number // 商品范围编号
 }
 
-/** 获取优惠券模板分页列表 */
-export function getPromotionCouponTemplatePage(params: PageParam) {
-  return http.get<PageResult<PromotionCouponTemplate>>('/promotion/coupon-template/page', params)
+/** 优惠券模板 Response VO */
+export interface CouponTemplateRespVO {
+  name: string // 优惠券名
+  description?: string // 优惠券说明
+  totalCount: number // 发行总量
+  takeLimitCount: number // 每人限领个数
+  takeType: number // 领取方式
+  usePrice: number // 是否设置满多少金额可用
+  productScope: number // 商品范围
+  productScopeValues?: number[] // 商品范围编号的数组
+  validityType: number // 生效日期类型
+  validStartTime?: Date // 固定日期 - 生效开始时间
+  validEndTime?: Date // 固定日期 - 生效结束时间
+  fixedStartTerm?: number // 领取日期 - 开始天数
+  fixedEndTerm?: number // 领取日期 - 结束天数
+  discountType: number // 优惠类型
+  discountPercent?: number // 折扣百分比
+  discountPrice?: number // 优惠金额
+  discountLimitPrice?: number // 折扣上限
+  id: number // 模板编号
+  status: number // 状态
+  takeCount: number // 领取优惠券的数量
+  useCount: number // 使用优惠券的次数
+  createTime: Date // 创建时间
 }
 
-/** 获取优惠券模板详情 */
-export function getPromotionCouponTemplate(id: number) {
-  return http.get<PromotionCouponTemplate>(`/promotion/coupon-template/get?id=${id}`)
+/** 优惠券模板创建/修改 Request VO */
+export interface CouponTemplateSaveReqVO {
+  id?: number // 模板编号
+  name: string // 优惠券名
+  description?: string // 优惠券说明
+  totalCount: number // 发行总量
+  takeLimitCount: number // 每人限领个数
+  takeType: number // 领取方式
+  usePrice: number // 是否设置满多少金额可用
+  productScope: number // 商品范围
+  productScopeValues?: number[] // 商品范围编号的数组
+  validityType: number // 生效日期类型
+  validStartTime?: Date // 固定日期 - 生效开始时间
+  validEndTime?: Date // 固定日期 - 生效结束时间
+  fixedStartTerm?: number // 领取日期 - 开始天数
+  fixedEndTerm?: number // 领取日期 - 结束天数
+  discountType: number // 优惠类型
+  discountPercent?: number // 折扣百分比
+  discountPrice?: number // 优惠金额
+  discountLimitPrice?: number // 折扣上限
 }
 
-/** 获取优惠券模板列表 */
-export function getPromotionCouponTemplateList(ids: number[]) {
-  return http.get<PromotionCouponTemplate[]>(`/promotion/coupon-template/list?ids=${ids.join(',')}`)
+/** 优惠券模板更新状态 Request VO */
+export interface CouponTemplateUpdateStatusReqVO {
+  id: number // 优惠券模板编号
+  status: number // 状态
 }
 
-/** 创建优惠券模板 */
-export function createPromotionCouponTemplate(data: PromotionCouponTemplate) {
-  return http.post<number>('/promotion/coupon-template/create', data as Record<string, any>)
+/** 查询优惠券模板分页 */
+export function getCouponTemplatePage(params: CouponTemplatePageReqVO) {
+  return http.get<PageResult<CouponTemplateRespVO>>('/promotion/coupon-template/page', params)
+}
+
+/** 查询优惠券模板 */
+export function getCouponTemplate(id: number) {
+  return http.get<CouponTemplateRespVO>(`/promotion/coupon-template/get?id=${id}`)
+}
+
+/** 查询优惠券模板列表 */
+export function getCouponTemplateList(ids: number[]) {
+  return http.get<CouponTemplateRespVO[]>(`/promotion/coupon-template/list?ids=${ids.join(',')}`)
+}
+
+/** 新增优惠券模板 */
+export function createCouponTemplate(data: CouponTemplateSaveReqVO) {
+  return http.post<number>('/promotion/coupon-template/create', data)
 }
 
 /** 更新优惠券模板 */
-export function updatePromotionCouponTemplate(data: PromotionCouponTemplate) {
-  return http.put<boolean>('/promotion/coupon-template/update', data as Record<string, any>)
+export function updateCouponTemplate(data: CouponTemplateSaveReqVO) {
+  return http.put<boolean>('/promotion/coupon-template/update', data)
 }
 
 /** 更新优惠券模板状态 */
-export function updatePromotionCouponTemplateStatus(data: { id: number, status: number }) {
+export function updateCouponTemplateStatus(data: CouponTemplateUpdateStatusReqVO) {
   return http.put<boolean>('/promotion/coupon-template/update-status', data)
 }
 
 /** 删除优惠券模板 */
-export function deletePromotionCouponTemplate(id: number) {
+export function deleteCouponTemplate(id: number) {
   return http.delete<boolean>(`/promotion/coupon-template/delete?id=${id}`)
 }

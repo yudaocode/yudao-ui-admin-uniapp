@@ -1,6 +1,9 @@
+<!-- 扫码登录确认页 -->
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { confirmQrcode } from '@/api/login'
 import { navigateBackPlus } from '@/utils'
 
@@ -41,14 +44,12 @@ function handleBack() {
 
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="扫码登录" left-arrow placeholder safe-area-inset-top @click-left="handleBack" />
     <!-- 确认区域 -->
     <view class="flex flex-col items-center px-48rpx pt-120rpx text-center">
       <wd-icon name="desktop" size="120rpx" color="#1890ff" />
-      <text class="mt-48rpx text-36rpx font-medium">
-        {{ confirmed ? '已确认登录' : '确认登录管理后台' }}
-      </text>
+      <text class="mt-48rpx text-36rpx font-medium">{{ confirmed ? '已确认登录' : '确认登录管理后台' }}</text>
       <text class="mt-24rpx text-28rpx text-[#666]">
         {{ !valid ? '二维码无效，请重新扫码' : confirmed ? '请回电脑查看；如已过期请重新扫码' : '请确认这是您正在使用的电脑，仅确认您本人发起的登录' }}
       </text>

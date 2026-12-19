@@ -1,4 +1,5 @@
 // ========== COMMON 模块 ==========
+
 // 全局通用状态枚举
 export const CommonStatusEnum = {
   ENABLE: 0, // 开启
@@ -12,6 +13,7 @@ export const UserTypeEnum = {
 }
 
 // ========== SYSTEM 模块 ==========
+
 /**
  * 菜单的类型枚举
  */
@@ -66,4 +68,13 @@ export const SystemUserSocialTypeEnum = {
     type: 34,
     source: 'wechat_mini_program',
   },
+}
+
+/**
+ * 用户性别枚举
+ */
+export const SystemUserSexEnum = {
+  UNKNOWN: 0, // 未知
+  MALE: 1, // 男
+  FEMALE: 2, // 女
 }

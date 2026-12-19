@@ -1,9 +1,3 @@
-<template>
-  <view class="fc-display-title">
-    {{ text }}
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import { computed } from 'vue'
@@ -14,6 +8,12 @@ const props = defineProps<{
 
 const text = computed(() => props.rule.props?.text || props.rule.props?.title || props.rule.title || props.rule.value || '')
 </script>
+
+<template>
+  <view class="fc-display-title">
+    {{ text }}
+  </view>
+</template>
 
 <style lang="scss" scoped>
 .fc-display-title {

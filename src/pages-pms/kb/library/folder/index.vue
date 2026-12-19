@@ -1,117 +1,32 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar :title="folder?.title || '文件夹'" placeholder safe-area-inset-top fixed>
-      <template #left>
-        <view class="flex items-center gap-24rpx pl-4rpx">
-          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
-          <wd-icon
-            v-if="folder"
-            :name="folder.favoriteStatus ? 'star-fill' : 'star'"
-            size="38rpx"
-            :color="folder.favoriteStatus ? '#fa8c16' : '#333'"
-            @click="handleCollect"
-          />
-          <wd-icon v-if="folder" name="more-vertical" size="38rpx" color="#333" @click="moreVisible = true" />
-        </view>
-      </template>
-    </wd-navbar>
-
-    <!-- 文件夹信息 -->
-    <view v-if="folder" class="bg-white p-24rpx">
-      <view class="text-26rpx text-[#999]">
-        创建于 {{ formatDate(folder.createTime) || '-' }} · 子文件夹 {{ folder.childFolderCount ?? 0 }} 个 · 文档 {{ folder.documentCount ?? 0 }} 篇
-      </view>
-    </view>
-
-    <!-- 文件夹直属内容 -->
-    <view class="px-24rpx py-16rpx text-28rpx text-[#666] font-semibold">
-      文件夹内容
-    </view>
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="px-24rpx pb-200rpx">
-        <view v-if="!children.length" class="py-80rpx text-center text-28rpx text-[#999]">
-          该文件夹暂无内容
-        </view>
-        <view
-          v-for="node in children"
-          :key="node.key"
-          class="mb-12rpx flex items-center gap-12rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleNodeTap(node)"
-        >
-          <wd-icon
-            :name="node.kind === 'folder' ? 'folder' : node.type === PmsKnowledgeDocumentType.FILE ? 'file' : 'textarea'"
-            size="32rpx"
-            :color="node.kind === 'folder' ? '#fa8c16' : '#1677ff'"
-            class="shrink-0"
-          />
-          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ node.label }}</text>
-          <text class="shrink-0 text-24rpx text-[#999]">{{ getKnowledgeTreeNodeTypeName(node) }}</text>
-          <wd-icon
-            name="more-vertical" size="32rpx" color="#999"
-            class="shrink-0"
-            @click.stop="handleNodeMore(node)"
-          />
-        </view>
-      </view>
-    </scroll-view>
-
-    <!-- 新建按钮 -->
-    <wd-fab
-      v-if="canCreate"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="createVisible = true"
-    />
-
-    <!-- 文件夹更多操作 -->
-    <wd-action-sheet
-      v-model="moreVisible"
-      :actions="moreActions"
-      @select="handleMoreSelect"
-    />
-
-    <!-- 新建命令 -->
-    <wd-action-sheet
-      v-model="createVisible"
-      :actions="createActions"
-      @select="handleCreateSelect"
-    />
-
-    <!-- 内容节点更多操作 -->
-    <wd-action-sheet
-      v-model="nodeActionVisible"
-      :actions="nodeActions"
-      @select="handleNodeActionSelect"
-    />
-
-    <!-- 文件夹表单 -->
-    <FolderFormPopup ref="folderFormRef" @success="getPageData" />
-  </view>
-</template>
-
+<!-- 文件夹详情页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { PmsKnowledgeFolderRespVO } from '@/api/pms/kb/content/folder'
+import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils'
 
-import type { KnowledgeFolder } from '@/api/pms/kb/content/folder'
-import type { KnowledgeTreeNode } from '@/pages-pms/kb/utils/tree'
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteKnowledgeFolder, getKnowledgeFolder, getKnowledgeTree } from '@/api/pms/kb/content/folder'
+
 import { deleteKnowledgeDocument } from '@/api/pms/kb/content/document'
+import { deleteKnowledgeFolder, getKnowledgeFolder, getKnowledgeTree } from '@/api/pms/kb/content/folder'
 import { createKnowledgeFavorite, deleteKnowledgeFavorite } from '@/api/pms/kb/interaction/favorite'
 import { useAccess } from '@/hooks/useAccess'
-import { PmsKnowledgeDocumentType, PmsKnowledgeObjectType } from '@/pages-pms/kb/utils/constants'
 import {
+  buildDocumentNode,
+  buildFolderNode,
   canDeleteKnowledgeContent,
   canEditKnowledgeContent,
   canManageKnowledgeContent,
-} from '@/pages-pms/kb/utils/permission'
-import { buildDocumentNode, buildFolderNode, findTreeNode, getKnowledgeTreeNodeTypeName } from '@/pages-pms/kb/utils/tree'
+  findTreeNode,
+  getKnowledgeTreeNodeTypeName,
+} from '@/pages-pms/kb/utils'
+import { PmsKnowledgeDocumentType, PmsKnowledgeObjectType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
 import FolderFormPopup from '../components/folder-form-popup.vue'
 
 const props = defineProps<{
@@ -129,20 +44,20 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const folder = ref<KnowledgeFolder>() // 文件夹详情
+const folder = ref<PmsKnowledgeFolderRespVO>()
 const children = ref<KnowledgeTreeNode[]>([]) // 文件夹直属内容
 const moreVisible = ref(false) // 文件夹更多操作弹窗显示状态
 const createVisible = ref(false) // 新建命令弹窗显示状态
 const nodeActionVisible = ref(false) // 内容节点更多操作弹窗显示状态
 const currentNode = ref<KnowledgeTreeNode>() // 当前操作的内容节点
-const folderFormRef = ref<InstanceType<typeof FolderFormPopup>>() // 文件夹表单引用
+const folderFormRef = ref<InstanceType<typeof FolderFormPopup>>()
 
-const folderId = computed(() => parseId(props.id) as number) // 文件夹编号
+const folderId = computed(() => parseId(props.id) as number)
 const canManage = computed(() => canManageKnowledgeContent(folder.value?.currentUserLevel)) // 是否可管理协作权限和目录
 const canCreate = computed(() =>
-  Boolean(folder.value && canEditKnowledgeContent(folder.value.currentUserLevel)),
-) // 是否可新建内容
-const moreActions = computed(() => { // 文件夹更多操作项
+  Boolean(folder.value && canEditKnowledgeContent(folder.value.currentUserLevel) && hasAccessByCodes(['pms:kb:library:update'])),
+)
+const moreActions = computed(() => {
   if (!folder.value) {
     return []
   }
@@ -162,12 +77,12 @@ const moreActions = computed(() => { // 文件夹更多操作项
   }
   return actions
 })
-const createActions = [ // 新建命令
+const createActions = [
   { name: '新建文档' },
   { name: '新建文件夹' },
   { name: '上传文件' },
 ]
-const nodeActions = computed(() => { // 内容节点更多操作项
+const nodeActions = computed(() => {
   const node = currentNode.value
   if (!node) {
     return []
@@ -191,7 +106,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询页面数据 */
+/** 加载文件夹详情和直属内容 */
 async function getPageData() {
   const [folderData, tree] = await Promise.all([
     getKnowledgeFolder(folderId.value, true),
@@ -321,3 +236,96 @@ onUnload(() => {
   uni.$off('pms:kb:content:reload', getPageData)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar :title="folder?.title || '文件夹'" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-24rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon
+            v-if="folder"
+            :name="folder.favoriteStatus ? 'star-fill' : 'star'"
+            size="38rpx"
+            :color="folder.favoriteStatus ? '#fa8c16' : '#333'"
+            @click="handleCollect"
+          />
+          <wd-icon v-if="folder" name="more-vertical" size="38rpx" color="#333" @click="moreVisible = true" />
+        </view>
+      </template>
+    </wd-navbar>
+
+    <!-- 文件夹信息 -->
+    <view v-if="folder" class="bg-white p-24rpx">
+      <view class="text-26rpx text-[#999]">
+        创建于 {{ formatDate(folder.createTime) }} · 子文件夹 {{ folder.childFolderCount ?? 0 }} 个 · 文档 {{ folder.documentCount ?? 0 }} 篇
+      </view>
+    </view>
+
+    <!-- 文件夹直属内容 -->
+    <view class="px-24rpx py-16rpx text-28rpx text-[#666] font-semibold">
+      文件夹内容
+    </view>
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="px-24rpx pb-200rpx">
+        <view v-if="!children.length" class="py-80rpx text-center text-28rpx text-[#999]">
+          该文件夹暂无内容
+        </view>
+        <view
+          v-for="node in children"
+          :key="node.key"
+          class="mb-12rpx flex items-center gap-12rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          @click="handleNodeTap(node)"
+        >
+          <wd-icon
+            :name="node.kind === 'folder' ? 'folder' : node.type === PmsKnowledgeDocumentType.FILE ? 'file' : 'textarea'"
+            size="32rpx"
+            :color="node.kind === 'folder' ? '#fa8c16' : '#1677ff'"
+            class="shrink-0"
+          />
+          <text class="min-w-0 flex-1 truncate text-28rpx text-[#333]">{{ node.label }}</text>
+          <text class="shrink-0 text-24rpx text-[#999]">{{ getKnowledgeTreeNodeTypeName(node) }}</text>
+          <wd-icon
+            name="more-vertical" size="32rpx" color="#999"
+            class="shrink-0"
+            @click.stop="handleNodeMore(node)"
+          />
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="canCreate"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="createVisible = true"
+    />
+
+    <!-- 文件夹更多操作 -->
+    <wd-action-sheet
+      v-model="moreVisible"
+      :actions="moreActions"
+      @select="handleMoreSelect"
+    />
+
+    <!-- 新建命令 -->
+    <wd-action-sheet
+      v-model="createVisible"
+      :actions="createActions"
+      @select="handleCreateSelect"
+    />
+
+    <!-- 内容节点更多操作 -->
+    <wd-action-sheet
+      v-model="nodeActionVisible"
+      :actions="nodeActions"
+      @select="handleNodeActionSelect"
+    />
+
+    <!-- 文件夹表单 -->
+    <FolderFormPopup ref="folderFormRef" @success="getPageData" />
+  </view>
+</template>

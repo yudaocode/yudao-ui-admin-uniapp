@@ -1,3 +1,46 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { stockInSupplyItem } from '@/api/oa/supply/item'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id: number, itemName?: string, stockQuantity?: number, unit?: string }>()
+const emit = defineEmits<{ success: [] }>()
+const visible = defineModel<boolean>({ default: false })
+const toast = useToast()
+const loading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref({ quantity: undefined as number | undefined })
+const formSchema = createFormSchema({ quantity: [{ required: true, message: '入库数量不能为空' }] })
+
+/** 打开入库表单时清空数量 */
+function reset() {
+  formData.value = { quantity: undefined }
+}
+
+/** 提交入库 */
+async function submit() {
+  const { valid } = await formRef.value!.validate()
+  if (!valid || formData.value.quantity == null) {
+    return
+  }
+  loading.value = true
+  try {
+    await stockInSupplyItem({ id: props.id, quantity: Number(formData.value.quantity) })
+    toast.success('入库成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    loading.value = false
+  }
+}
+
+defineExpose({ reset })
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="border-radius: 24rpx 24rpx 0 0;">
     <view class="p-24rpx">
@@ -21,43 +64,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { stockInSupplyItem } from '@/api/oa/supply/item'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id: number, itemName?: string, stockQuantity?: number, unit?: string }>()
-const emit = defineEmits<{ success: [] }>()
-const visible = defineModel<boolean>({ default: false })
-const toast = useToast()
-const loading = ref(false)
-const formRef = ref<FormInstance>()
-const formData = ref({ quantity: undefined as number | undefined })
-const formSchema = createFormSchema({ quantity: [{ required: true, message: '入库数量不能为空' }] })
-
-/** 打开入库表单时清空数量 */
-function reset() {
-  formData.value = { quantity: undefined }
-}
-
-/** 提交入库 */
-async function submit() {
-  const { valid } = await formRef.value!.validate()
-  if (!valid || formData.value.quantity == null)
-    return
-  loading.value = true
-  try {
-    await stockInSupplyItem({ id: props.id, quantity: Number(formData.value.quantity) })
-    toast.success('入库成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    loading.value = false
-  }
-}
-
-defineExpose({ reset })
-</script>

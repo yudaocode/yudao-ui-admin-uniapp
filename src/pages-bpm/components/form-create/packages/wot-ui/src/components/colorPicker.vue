@@ -1,35 +1,7 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <view class="fc-color-picker" :class="{ 'is-disabled': disabled }">
-      <view class="fc-color-picker__input">
-        <view class="fc-color-picker__preview" :style="{ backgroundColor: previewColor }" />
-        <wd-input
-          :model-value="inputValue"
-          :placeholder="placeholder"
-          :disabled="disabled"
-          clearable
-          v-bind="inputProps"
-          @update:model-value="handleInput"
-        />
-      </view>
-
-      <view v-if="presetColors.length > 0" class="fc-color-picker__presets">
-        <view
-          v-for="color in presetColors"
-          :key="color"
-          class="fc-color-picker__swatch"
-          :class="{ 'is-active': color === inputValue }"
-          :style="{ backgroundColor: color }"
-          @click="selectColor(color)"
-        />
-      </view>
-    </view>
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { NormalizedFormCreateRule } from '../../../../types/typing'
 import { computed } from 'vue'
+
 import { getPlaceholder } from '../core/utils'
 
 defineOptions({
@@ -80,12 +52,14 @@ const inputProps = computed(() => {
   return rest
 })
 
+/** 更新输入的颜色值 */
 function handleInput(value: any) {
   const nextValue = value === '' || value === undefined || value === null ? undefined : String(value)
   emit('update:modelValue', nextValue)
   emit('change', nextValue)
 }
 
+/** 选择预设颜色 */
 function selectColor(color: string) {
   if (props.disabled) {
     return
@@ -94,6 +68,35 @@ function selectColor(color: string) {
   emit('change', color)
 }
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <view class="fc-color-picker" :class="{ 'is-disabled': disabled }">
+      <view class="fc-color-picker__input">
+        <view class="fc-color-picker__preview" :style="{ backgroundColor: previewColor }" />
+        <wd-input
+          :model-value="inputValue"
+          :placeholder="placeholder"
+          :disabled="disabled"
+          clearable
+          v-bind="inputProps"
+          @update:model-value="handleInput"
+        />
+      </view>
+
+      <view v-if="presetColors.length > 0" class="fc-color-picker__presets">
+        <view
+          v-for="color in presetColors"
+          :key="color"
+          class="fc-color-picker__swatch"
+          :class="{ 'is-active': color === inputValue }"
+          :style="{ backgroundColor: color }"
+          @click="selectColor(color)"
+        />
+      </view>
+    </view>
+  </wd-form-item>
+</template>
 
 <style lang="scss" scoped>
 .fc-color-picker {

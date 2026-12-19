@@ -1,6 +1,143 @@
+<!-- 报表分享列表页 -->
+<script lang="ts" setup>
+import type { AjSharePageReqVO, AjShareRespVO } from '@/api/report/ajreport/share'
+
+import { computed, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { delayShare, deleteShare, getSharePage } from '@/api/report/ajreport/share'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { AJ_PERMISSION, DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { buildShareLinkUrl, useAdminWeb } from '@/pages-report/ajreport/utils'
+
+import ReportCard from '../components/report-card.vue'
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const { openAdminWeb } = useAdminWeb(dialog) // 与页面共用弹框实例
+const list = ref<AjShareRespVO[]>([])
+const queryParams = ref<AjSharePageReqVO>({})
+const pagingRef = ref<ZPagingRef<AjShareRespVO>>()
+const actionVisible = ref(false)
+const actionItem = ref<AjShareRespVO>()
+let acting = false
+const manageActions = computed(() => {
+  const actions: { name: string, value: string }[] = []
+  if (hasAccessByCodes([AJ_PERMISSION.SHARE.delay])) {
+    actions.push({ name: '延期 1 天', value: '1' }, { name: '延期 1 周', value: '7' }, { name: '延期 1 月', value: '30' })
+  }
+  if (hasAccessByCodes([AJ_PERMISSION.SHARE.delete])) {
+    actions.push({ name: '删除', value: 'delete' })
+  }
+  return actions
+}) // 按权限可用的操作：延期在原过期时间上顺延
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getSharePage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索列表 */
+function handleQuery(data?: AjSharePageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 是否已过期：永久有效（有效天数 0）不过期 */
+function isExpired(item: AjShareRespVO) {
+  return item.validDays !== 0 && !!item.expireTime && new Date(item.expireTime).getTime() < Date.now()
+}
+
+/** 分享链接：未配置管理后台地址时为空 */
+function getShareUrl(item: AjShareRespVO) {
+  return buildShareLinkUrl(item.code)
+}
+
+/** 复制链接：分享码不回显，只复制链接 */
+function handleCopy(item: AjShareRespVO) {
+  const url = getShareUrl(item)
+  if (!url) {
+    dialog.alert({ title: '无法复制', msg: '当前未配置管理后台地址（VITE_ADMIN_WEB_BASEURL），无法生成可访问的分享链接。' })
+    return
+  }
+  uni.setClipboardData({ data: url, success: () => toast.success('复制成功') })
+}
+
+/** 打开分享页：访问者看到的报表正文 */
+function handleOpen(item: AjShareRespVO) {
+  openAdminWeb(getShareUrl(item), '分享页', '分享页在浏览器中渲染报表正文', true)
+}
+
+/** 打开操作菜单 */
+function openActions(item: AjShareRespVO) {
+  actionItem.value = item
+  actionVisible.value = true
+}
+
+/** 执行选中的操作：处理中忽略重复触发，避免重复延期、重复弹确认框 */
+async function handleAction({ item }: { item: { value: string } }) {
+  const action = item.value
+  const row = actionItem.value
+  if (!action || !row?.id || acting) {
+    return
+  }
+  acting = true
+  try {
+    if (action === 'delete') {
+      try {
+        await dialog.confirm({ title: '提示', msg: `是否确认删除【${row.reportName}】的分享？删除后链接将无法访问。` })
+      } catch {
+        return
+      }
+      await deleteShare(row.id)
+      toast.success('删除成功')
+    } else {
+      await delayShare({ id: row.id, validDays: Number(action) })
+      toast.success('延期成功')
+    }
+    handleRefresh()
+  } finally {
+    acting = false
+  }
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="报表分享"
       left-arrow placeholder safe-area-inset-top fixed
@@ -9,7 +146,7 @@
 
     <!-- 无权限 -->
     <view
-      v-if="!hasAccessByCodes([AJ_SHARE_PERMISSIONS.QUERY])"
+      v-if="!hasAccessByCodes([AJ_PERMISSION.SHARE.query])"
       class="flex flex-1 flex-col items-center px-48rpx pt-200rpx text-center"
     >
       <wd-icon name="lock" size="96rpx" color="#faad14" />
@@ -22,7 +159,7 @@
     </view>
 
     <template v-else>
-      <!-- 搜索组件 -->
+      <!-- 搜索 -->
       <SearchForm @search="handleQuery" @reset="handleReset" />
 
       <!-- 分享列表 -->
@@ -78,131 +215,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AjShare } from '@/api/report/ajreport/share'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { delayShare, deleteShare, getSharePage } from '@/api/report/ajreport/share'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import ReportCard from '../components/report-card.vue'
-import { AJ_SHARE_PERMISSIONS } from '../utils/constants'
-import { buildShareLinkUrl, useAdminWeb } from '../utils/web'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const { openAdminWeb } = useAdminWeb(dialog) // 与页面共用弹框实例
-const list = ref<AjShare[]>([]) // 列表数据
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const pagingRef = ref<any>() // 分页组件引用
-const actionVisible = ref(false) // 操作菜单
-const actionItem = ref<AjShare>() // 当前操作的分享
-let acting = false // 操作处理中
-const manageActions = computed(() => { // 按权限可用的操作：延期在原过期时间上顺延
-  const actions: { name: string, value: string }[] = []
-  if (hasAccessByCodes([AJ_SHARE_PERMISSIONS.DELAY])) {
-    actions.push({ name: '延期 1 天', value: '1' }, { name: '延期 1 周', value: '7' }, { name: '延期 1 月', value: '30' })
-  }
-  if (hasAccessByCodes([AJ_SHARE_PERMISSIONS.DELETE])) {
-    actions.push({ name: '删除', value: 'delete' })
-  }
-  return actions
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询分享列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getSharePage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  pagingRef.value?.reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 是否已过期：永久有效（有效天数 0）不过期 */
-function isExpired(item: AjShare) {
-  return item.validDays !== 0 && !!item.expireTime && new Date(item.expireTime).getTime() < Date.now()
-}
-
-/** 分享链接：未配置管理后台地址时为空 */
-function getShareUrl(item: AjShare) {
-  return buildShareLinkUrl(item.code)
-}
-
-/** 复制链接：分享码不回显，只复制链接 */
-function handleCopy(item: AjShare) {
-  const url = getShareUrl(item)
-  if (!url) {
-    dialog.alert({ title: '无法复制', msg: '当前未配置管理后台地址（VITE_ADMIN_WEB_BASEURL），无法生成可访问的分享链接。' })
-    return
-  }
-  uni.setClipboardData({ data: url, success: () => toast.success('复制成功') })
-}
-
-/** 打开分享页：访问者看到的报表正文 */
-function handleOpen(item: AjShare) {
-  openAdminWeb(getShareUrl(item), '分享页', '分享页在浏览器中渲染报表正文', true)
-}
-
-/** 打开操作菜单 */
-function openActions(item: AjShare) {
-  actionItem.value = item
-  actionVisible.value = true
-}
-
-/** 执行选中的操作：处理中忽略重复触发，避免重复延期、重复弹确认框 */
-async function handleAction({ item }: { item: { value: string } }) {
-  const action = item.value
-  const row = actionItem.value
-  if (!action || !row?.id || acting) {
-    return
-  }
-  acting = true
-  try {
-    if (action === 'delete') {
-      try {
-        await dialog.confirm({ title: '提示', msg: `是否确认删除【${row.reportName}】的分享？删除后链接将无法访问。` })
-      } catch {
-        return
-      }
-      await deleteShare(row.id)
-      toast.success('删除成功')
-    } else {
-      await delayShare(row.id, Number(action))
-      toast.success('延期成功')
-    }
-    pagingRef.value?.reload()
-  } finally {
-    acting = false
-  }
-}
-</script>

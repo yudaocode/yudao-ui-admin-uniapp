@@ -1,3 +1,122 @@
+<!-- 个人中心页 -->
+<script lang="ts" setup>
+import type { TenantRespVO } from '@/api/system/tenant'
+import type { UserProfileRespVO } from '@/api/system/user/profile'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { storeToRefs } from 'pinia'
+
+import { getUserProfile } from '@/api/system/user/profile'
+import { useAccess } from '@/hooks/useAccess'
+import { LOGIN_PAGE } from '@/router/config'
+import { useUserStore } from '@/store'
+import { useDictStore } from '@/store/dict'
+import { useTokenStore } from '@/store/token'
+
+import TenantVisitPicker from './components/tenant-visit-picker.vue'
+
+definePage({
+  style: {
+    navigationStyle: 'custom',
+  },
+})
+
+const userStore = useUserStore()
+const tokenStore = useTokenStore()
+const dictStore = useDictStore()
+const toast = useToast()
+const dialog = useDialog()
+const { hasAccessByCodes } = useAccess()
+const { userInfo } = storeToRefs(userStore)
+const userProfile = ref<UserProfileRespVO | null>(null) // 用户详细信息
+const tenantEnabled = computed(() => import.meta.env.VITE_APP_TENANT_ENABLE === 'true') // 租户开关
+
+/** 跳转到个人资料 */
+function handleGoProfile() {
+  uni.navigateTo({ url: '/pages-core/user/profile/index' })
+}
+
+/** 跳转到账号安全 */
+function handleGoSecurity() {
+  uni.navigateTo({ url: '/pages-core/user/security/index' })
+}
+
+/** 跳转到常见问题 */
+function handleGoFaq() {
+  uni.navigateTo({ url: '/pages-core/user/faq/index' })
+}
+
+/** 跳转到意见反馈 */
+function handleGoFeedback() {
+  uni.navigateTo({ url: '/pages-core/user/feedback/index' })
+}
+
+/** 跳转联系客服 */
+function handleGoContact() {
+  uni.navigateTo({ url: '/pages-core/user/contact/index' })
+}
+
+/** 跳转到应用设置 */
+function handleGoSettings() {
+  uni.navigateTo({ url: '/pages-core/user/settings/index' })
+}
+
+/** 切换当前访问的租户 */
+async function handleTenantConfirm(tenant: TenantRespVO) {
+  const currentTenantId = userStore.visitTenantId || userStore.tenantId
+  if (tenant.id === currentTenantId) {
+    return
+  }
+  const restoreLoginTenant = tenant.id === userStore.tenantId
+  try {
+    await dialog.confirm({
+      title: '切换租户',
+      msg: restoreLoginTenant
+        ? `确定恢复访问登录租户「${tenant.name}」吗？`
+        : `确定切换至租户「${tenant.name}」吗？切换后业务数据将按该租户展示。`,
+    })
+  } catch {
+    return
+  }
+  // 访问租户只切换数据上下文，用户与权限仍沿用登录租户
+  userStore.setVisitTenantId(restoreLoginTenant ? null : tenant.id)
+  uni.$emit('tenant:change')
+  dictStore.clearDictCache()
+  void dictStore.loadDictCacheWithRetry()
+  toast.success(restoreLoginTenant ? '已恢复登录租户' : `已切换至${tenant.name}`)
+  setTimeout(() => {
+    uni.reLaunch({ url: '/pages/index/index' })
+  }, 500)
+}
+
+/** 退出登录 */
+async function handleLogout() {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要退出登录吗？',
+    })
+  } catch {
+    return
+  }
+
+  await tokenStore.logout()
+  toast.success('退出登录成功')
+  setTimeout(() => {
+    uni.reLaunch({ url: LOGIN_PAGE })
+  }, 500)
+}
+
+/** 初始化 */
+onMounted(async () => {
+  userProfile.value = await getUserProfile()
+  await userStore.fetchUserInfo()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
     <!-- 顶部背景区域 -->
@@ -79,120 +198,6 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { TenantVO } from '@/api/login'
-import type { UserProfileVO } from '@/api/system/user/profile'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { storeToRefs } from 'pinia'
-import { computed, onMounted, ref } from 'vue'
-import { getUserProfile } from '@/api/system/user/profile'
-import { useAccess } from '@/hooks/useAccess'
-import { LOGIN_PAGE } from '@/router/config'
-import { useUserStore } from '@/store'
-import { useDictStore } from '@/store/dict'
-import { useTokenStore } from '@/store/token'
-import TenantVisitPicker from './components/tenant-visit-picker.vue'
-
-definePage({
-  style: {
-    navigationStyle: 'custom',
-  },
-})
-
-const userStore = useUserStore()
-const tokenStore = useTokenStore()
-const dictStore = useDictStore()
-const toast = useToast()
-const dialog = useDialog()
-const { hasAccessByCodes } = useAccess()
-const { userInfo } = storeToRefs(userStore)
-const userProfile = ref<UserProfileVO | null>(null) // 用户详细信息
-const tenantEnabled = computed(() => import.meta.env.VITE_APP_TENANT_ENABLE === 'true') // 租户开关
-
-/** 页面加载时获取用户信息 */
-onMounted(async () => {
-  userProfile.value = await getUserProfile()
-  await userStore.fetchUserInfo()
-})
-
-/** 跳转到个人资料 */
-function handleGoProfile() {
-  uni.navigateTo({ url: '/pages-core/user/profile/index' })
-}
-
-/** 跳转到账号安全 */
-function handleGoSecurity() {
-  uni.navigateTo({ url: '/pages-core/user/security/index' })
-}
-
-/** 跳转到常见问题 */
-function handleGoFaq() {
-  uni.navigateTo({ url: '/pages-core/user/faq/index' })
-}
-
-/** 跳转到意见反馈 */
-function handleGoFeedback() {
-  uni.navigateTo({ url: '/pages-core/user/feedback/index' })
-}
-
-/** 跳转联系客服 */
-function handleGoContact() {
-  uni.navigateTo({ url: '/pages-core/user/contact/index' })
-}
-
-/** 跳转到应用设置 */
-function handleGoSettings() {
-  uni.navigateTo({ url: '/pages-core/user/settings/index' })
-}
-
-/** 切换当前访问的租户 */
-async function handleTenantConfirm(tenant: TenantVO) {
-  const currentTenantId = userStore.visitTenantId || userStore.tenantId
-  if (tenant.id === currentTenantId) {
-    return
-  }
-  const restoreLoginTenant = tenant.id === userStore.tenantId
-  try {
-    await dialog.confirm({
-      title: '切换租户',
-      msg: restoreLoginTenant
-        ? `确定恢复访问登录租户「${tenant.name}」吗？`
-        : `确定切换至租户「${tenant.name}」吗？切换后业务数据将按该租户展示。`,
-    })
-  } catch {
-    return
-  }
-  // 访问租户只切换数据上下文，用户与权限仍沿用登录租户
-  userStore.setVisitTenantId(restoreLoginTenant ? null : tenant.id)
-  uni.$emit('tenant:change')
-  dictStore.clearDictCache()
-  void dictStore.loadDictCacheWithRetry()
-  toast.success(restoreLoginTenant ? '已恢复登录租户' : `已切换至${tenant.name}`)
-  setTimeout(() => {
-    uni.reLaunch({ url: '/pages/index/index' })
-  }, 500)
-}
-
-/** 退出登录 */
-async function handleLogout() {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要退出登录吗？',
-    })
-  } catch {
-    return
-  }
-
-  await tokenStore.logout()
-  toast.success('退出登录成功')
-  setTimeout(() => {
-    uni.reLaunch({ url: LOGIN_PAGE })
-  }, 500)
-}
-</script>
 
 <style lang="scss" scoped>
 // 顶部渐变背景

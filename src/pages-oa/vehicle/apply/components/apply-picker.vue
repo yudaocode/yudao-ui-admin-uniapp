@@ -1,3 +1,46 @@
+<script lang="ts" setup>
+import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+import { ref, watch } from 'vue'
+
+import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
+import { formatDateTime } from '@/utils/date'
+import { OA_VEHICLE_RETURN_STATUS } from '@/utils/constants'
+
+const props = defineProps<{ selectedId?: number }>()
+const emit = defineEmits<{ select: [item: OaVehicleApplyRespVO] }>()
+const visible = defineModel<boolean>({ default: false })
+const list = ref<OaVehicleApplyRespVO[]>([]) // 待还车的用车申请列表
+const pagingRef = ref<ZPagingRef<OaVehicleApplyRespVO>>()
+const keyword = ref('') // 车牌号搜索关键词
+
+watch(visible, (value) => {
+  if (value) {
+    pagingRef.value?.reload()
+  }
+})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getVehicleApplyPage({ status: 2, returnStatus: OA_VEHICLE_RETURN_STATUS.PENDING_RETURN, vehicleNo: keyword.value || undefined, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索用车申请 */
+function handleSearch() {
+  pagingRef.value?.reload()
+}
+
+/** 选择用车申请 */
+function handleSelect(item: OaVehicleApplyRespVO) {
+  emit('select', item)
+  visible.value = false
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;">
     <view class="h-full flex flex-col">
@@ -14,7 +57,7 @@
               <view class="text-30rpx text-[#333] font-semibold">
                 {{ item.no || `用车申请 #${item.id}` }}
               </view><view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.vehicleNo }} · {{ formatDateTime(item.startTime) || '-' }}
+                {{ item.vehicleNo }} · {{ formatDateTime(item.startTime) }}
               </view>
             </view>
             <wd-icon v-if="item.id === selectedId" name="check" size="32rpx" color="#1677ff" />
@@ -24,44 +67,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { VehicleApply } from '@/api/oa/vehicle/apply'
-import { ref, watch } from 'vue'
-import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'
-import { formatDateTime } from '@/utils/date'
-import { OA_VEHICLE_RETURN_STATUS } from '../../../utils/constants'
-
-const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: VehicleApply] }>()
-const visible = defineModel<boolean>({ default: false })
-const list = ref<VehicleApply[]>([]) // 待还车的用车申请列表
-const pagingRef = ref<any>() // 分页组件引用
-const keyword = ref('') // 车牌号搜索关键词
-
-watch(visible, (value) => {
-  if (value)
-    pagingRef.value?.reload()
-})
-
-/** 查询待还车的用车申请 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getVehicleApplyPage({ status: 2, returnStatus: OA_VEHICLE_RETURN_STATUS.PENDING_RETURN, vehicleNo: keyword.value || undefined, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索用车申请 */
-function handleSearch() {
-  pagingRef.value?.reload()
-}
-
-/** 选择用车申请 */
-function handleSelect(item: VehicleApply) {
-  emit('select', item)
-  visible.value = false
-}
-</script>

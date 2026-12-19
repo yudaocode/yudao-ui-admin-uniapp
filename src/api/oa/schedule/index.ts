@@ -1,17 +1,22 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** OA 日程参与人阅读信息 */
-export interface ScheduleParticipant {
-  userId: number // 参与人用户编号
-  userName: string // 参与人用户昵称
-  readStatus: boolean // 是否已读
-  readTime?: string // 首次阅读时间
+/** OA 日程新增/修改 Request VO */
+export interface OaScheduleSaveReqVO {
+  id?: number // 日程编号
+  type: number // 日程类型
+  priority: number // 优先级
+  title: string // 标题
+  description?: string // 描述
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
+  remind: boolean // 是否提醒
+  participantUserIds?: number[] // 参与人用户编号列表
 }
 
-/** OA 日程信息 */
-export interface Schedule {
-  id?: number // 日程编号
+/** OA 日程 Response VO */
+export interface OaScheduleRespVO {
+  id: number // 日程编号
   creator?: string // 创建人用户编号
   creatorName?: string // 创建人用户昵称
   creatorDeptName?: string // 创建人部门名称
@@ -19,23 +24,39 @@ export interface Schedule {
   priority: number // 优先级
   title: string // 标题
   description?: string // 描述
-  startTime: string // 开始时间
-  endTime: string // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
   remind: boolean // 是否提醒
   participantUserIds?: number[] // 参与人用户编号列表
   participantUserNames?: string[] // 参与人用户昵称列表
-  createTime?: string // 创建时间
-  participants?: ScheduleParticipant[] // 参与人阅读信息，仅详情返回
+  createTime?: Date // 创建时间
+  participants?: {
+    userId: number // 参与人用户编号
+    userName: string // 参与人用户昵称
+    readStatus: boolean // 是否已读
+    readTime?: Date // 首次阅读时间
+  }[] // 参与人阅读信息，仅详情返回
+}
+
+/** OA 日程分页 Request VO */
+export interface OaSchedulePageReqVO extends PageParam {
+  includeMine?: boolean // 是否包含我的日程
+  includeReceived?: boolean // 是否包含共享给我的日程
+  title?: string // 标题
+  type?: number // 日程类型
+  priority?: number // 优先级
+  startTime?: string[] // 开始时间范围
+  overlapTime?: string[] // 日历显示时间范围，查询与该范围相交的日程
 }
 
 /** 查询所选范围内的日程分页 */
-export function getSchedulePage(params: PageParam) {
-  return http.get<PageResult<Schedule>>('/oa/schedule/page', params)
+export function getSchedulePage(params: OaSchedulePageReqVO) {
+  return http.get<PageResult<OaScheduleRespVO>>('/oa/schedule/page', params)
 }
 
 /** 查询日程详情 */
 export function getSchedule(id: number) {
-  return http.get<Schedule>(`/oa/schedule/get?id=${id}`)
+  return http.get<OaScheduleRespVO>(`/oa/schedule/get?id=${id}`)
 }
 
 /** 标记本人已阅读日程 */
@@ -44,12 +65,12 @@ export function updateScheduleReadStatus(id: number) {
 }
 
 /** 创建日程 */
-export function createSchedule(data: Schedule) {
+export function createSchedule(data: OaScheduleSaveReqVO) {
   return http.post<number>('/oa/schedule/create', data)
 }
 
 /** 更新日程 */
-export function updateSchedule(data: Schedule) {
+export function updateSchedule(data: OaScheduleSaveReqVO) {
   return http.put<boolean>('/oa/schedule/update', data)
 }
 
@@ -59,6 +80,6 @@ export function deleteSchedule(id: number) {
 }
 
 /** 查询本人参与的日程分页，startTime 为起止区间 */
-export function getMySchedulePage(params: PageParam) {
-  return http.get<PageResult<Schedule>>('/oa/schedule/my-page', params)
+export function getMySchedulePage(params: OaSchedulePageReqVO) {
+  return http.get<PageResult<OaScheduleRespVO>>('/oa/schedule/my-page', params)
 }

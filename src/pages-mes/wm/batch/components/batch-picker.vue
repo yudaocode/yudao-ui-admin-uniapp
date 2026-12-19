@@ -1,3 +1,92 @@
+<script lang="ts" setup>
+import type { MesWmBatchPageReqVO, MesWmBatchRespVO } from '@/api/mes/wm/batch'
+
+import { ref } from 'vue'
+
+import { getBatchPage } from '@/api/mes/wm/batch'
+import { DICT_TYPE } from '@/utils/constants'
+
+const emit = defineEmits<{
+  confirm: [item: MesWmBatchRespVO]
+}>()
+
+const visible = ref(false)
+const list = ref<MesWmBatchRespVO[]>([])
+const selected = ref<MesWmBatchRespVO>() // 当前选择批次
+const pagingRef = ref<ZPagingRef<MesWmBatchRespVO>>()
+const queryParams = ref<MesWmBatchPageReqVO>({
+  code: '',
+  lotNumber: '',
+})
+
+/** 打开选择器 */
+function open() {
+  visible.value = true
+  selected.value = undefined
+  queryParams.value = {
+    code: '',
+    lotNumber: '',
+  }
+  reload()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const params = {
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    }
+    const data = await getBatchPage(params)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  reload()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.value = {
+    code: '',
+    lotNumber: '',
+  }
+  reload()
+}
+
+/** 取消 */
+function handleCancel() {
+  visible.value = false
+}
+
+/** 关闭时清理 */
+function handleClose() {
+  selected.value = undefined
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+/** 供父组件打开选择器 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -20,7 +109,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="批次编号" clearable />
         <wd-input v-model="queryParams.lotNumber" placeholder="生产批号" clearable class="mt-12rpx" />
@@ -58,18 +147,18 @@
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.itemCode || '-' }} / {{ item.itemName || '-' }}
+                  {{ item.itemCode }} / {{ item.itemName }}
                 </view>
               </view>
               <dict-tag v-if="item.qualityStatus != null" :type="DICT_TYPE.MES_WM_QUALITY_STATUS" :value="item.qualityStatus" />
             </view>
             <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>生产批号：{{ item.lotNumber || '-' }}</view>
-              <view>供应商：{{ item.vendorName || '-' }}</view>
-              <view>客户：{{ item.clientName || '-' }}</view>
+              <view>生产批号：{{ item.lotNumber }}</view>
+              <view>供应商：{{ item.vendorName }}</view>
+              <view>客户：{{ item.clientName }}</view>
             </view>
           </view>
         </view>
@@ -77,89 +166,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { Batch } from '@/api/mes/wm/batch'
-import { ref } from 'vue'
-import { getBatchPage } from '@/api/mes/wm/batch'
-import { DICT_TYPE } from '@/utils/constants'
-
-const emit = defineEmits<{
-  confirm: [item: Batch]
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const list = ref<Batch[]>([]) // 批次列表
-const selected = ref<Batch>() // 当前选择批次
-const pagingRef = ref<ZPagingRef<Batch>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({ // 查询参数
-  code: '',
-  lotNumber: '',
-})
-
-/** 打开选择器 */
-function open() {
-  visible.value = true
-  selected.value = undefined
-  queryParams.value = {
-    code: '',
-    lotNumber: '',
-  }
-  reload()
-}
-
-/** 查询批次列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const params = {
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    }
-    const data = await getBatchPage(params)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.value = {
-    code: '',
-    lotNumber: '',
-  }
-  reload()
-}
-
-/** 取消 */
-function handleCancel() {
-  visible.value = false
-}
-
-/** 关闭时清理 */
-function handleClose() {
-  selected.value = undefined
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-defineExpose({ open })
-</script>

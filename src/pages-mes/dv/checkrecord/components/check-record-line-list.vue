@@ -1,3 +1,199 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesDvCheckRecordLineRespVO, MesDvCheckRecordLineSaveReqVO } from '@/api/mes/dv/check-record/line'
+import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
+
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createCheckRecordLine,
+  deleteCheckRecordLine,
+  getCheckRecordLineListByRecordId,
+  getCheckRecordLinePage,
+  updateCheckRecordLine,
+} from '@/api/mes/dv/check-record/line'
+import { DICT_TYPE, MesDvCheckResultEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
+import { isIdType, parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import SubjectPicker from '../../subject/components/subject-picker.vue'
+
+const props = defineProps<{
+  recordId?: number
+  readonly?: boolean
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesDvCheckRecordLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesDvCheckRecordLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+type MesDvCheckRecordLineFormData = Partial<MesDvCheckRecordLineSaveReqVO & Pick<MesDvCheckRecordLineRespVO, 'subjectCode' | 'subjectName' | 'subjectContent' | 'subjectStandard'>>
+const formData = ref<MesDvCheckRecordLineFormData>(getDefaultFormData())
+const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
+const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
+const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')
+const selectedSubjectText = computed(() => {
+  if (!formData.value.subjectId) {
+    return ''
+  }
+  return `${formData.value.subjectCode || ''} ${formData.value.subjectName || ''}`.trim()
+})
+const formSchema = createFormSchema({
+  subjectId: [{ required: true, message: '点检项目不能为空' }],
+  checkStatus: [{ required: true, message: '点检结果不能为空' }],
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): MesDvCheckRecordLineFormData {
+  return {
+    recordId: props.recordId || 0,
+    subjectId: undefined,
+    checkStatus: MesDvCheckResultEnum.NORMAL,
+    checkResult: '',
+    remark: '',
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.recordId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getCheckRecordLinePage({
+      pageNo,
+      pageSize,
+      recordId: props.recordId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新明细列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 打开新增表单 */
+function openCreateForm() {
+  formData.value = getDefaultFormData()
+  formVisible.value = true
+}
+
+/** 打开编辑表单 */
+function openUpdateForm(item: MesDvCheckRecordLineRespVO) {
+  formData.value = { ...item }
+  formVisible.value = true
+}
+
+/** 加载已关联项目编号 */
+async function loadExistingSubjectIds() {
+  const recordId = props.recordId
+  if (!recordId) {
+    existingSubjectIds.value = []
+    return
+  }
+  const lines = await getCheckRecordLineListByRecordId(recordId)
+  const subjectIds = lines
+    .filter(line => line.id !== formData.value.id)
+    .map(line => line.subjectId)
+    .map(parseId)
+    .filter(isIdType)
+  existingSubjectIds.value = Array.from(new Set(subjectIds))
+}
+
+/** 打开项目选择器 */
+async function openSubjectPicker() {
+  await loadExistingSubjectIds()
+  await nextTick()
+  subjectPickerRef.value?.open()
+}
+
+/** 选择点检项目 */
+function handleSubjectConfirm(item: MesDvSubjectRespVO) {
+  formData.value = {
+    ...formData.value,
+    subjectId: item.id,
+    subjectCode: item.code,
+    subjectName: item.name,
+    subjectContent: item.content,
+    subjectStandard: item.standard,
+  }
+}
+
+/** 提交明细 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.recordId) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (formData.value.checkStatus !== MesDvCheckResultEnum.ABNORMAL) {
+      formData.value.checkResult = undefined
+    }
+    if (formData.value.id) {
+      await updateCheckRecordLine(formData.value as MesDvCheckRecordLineSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createCheckRecordLine(formData.value as MesDvCheckRecordLineSaveReqVO)
+      toast.success('添加成功')
+    }
+    formVisible.value = false
+    reload()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除明细 */
+async function handleDelete(item: MesDvCheckRecordLineRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除「${item.subjectName || item.subjectCode || item.id}」吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteCheckRecordLine(item.id)
+  toast.success('删除成功')
+  reload()
+}
+
+watch(
+  () => props.recordId,
+  async () => {
+    await nextTick()
+    reload()
+  },
+  { immediate: true },
+)
+
+/** 监听刷新事件 */
+onMounted(() => {
+  uni.$on('mes:dv:checkrecord:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:dv:checkrecord:reload', reload)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
@@ -38,7 +234,7 @@
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
             <view class="min-w-0 flex-1 truncate text-28rpx text-[#333] font-medium">
-              {{ item.subjectName || item.subjectCode || '-' }}
+              {{ item.subjectName || item.subjectCode }}
             </view>
             <view class="flex shrink-0 items-center gap-16rpx">
               <dict-tag v-if="item.checkStatus != null" :type="DICT_TYPE.MES_DV_CHECK_RESULT" :value="item.checkStatus" />
@@ -54,15 +250,15 @@
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">项目编码：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">检查内容：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">检查标准：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard }}</text>
           </view>
           <view v-if="item.checkResult" class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">异常描述：</text>
@@ -70,7 +266,7 @@
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
         </view>
       </view>
@@ -134,196 +330,3 @@
     @confirm="handleSubjectConfirm"
   />
 </template>
-
-<script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvSubject } from '@/api/mes/dv/subject'
-import type { DvCheckRecordLine } from '@/api/mes/dv/checkrecord/line'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import {
-  createCheckRecordLine,
-  deleteCheckRecordLine,
-  getCheckRecordLineListByRecordId,
-  getCheckRecordLinePage,
-  updateCheckRecordLine,
-} from '@/api/mes/dv/checkrecord/line'
-import { DICT_TYPE, MesDvCheckResultEnum, MesDvSubjectTypeEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import SubjectPicker from '../../subject/components/subject-picker.vue'
-
-const props = defineProps<{
-  recordId?: number
-  readonly?: boolean
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<DvCheckRecordLine[]>([]) // 明细列表
-const pagingRef = ref<ZPagingRef<DvCheckRecordLine>>() // 分页组件引用
-const formVisible = ref(false) // 明细表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<DvCheckRecordLine>(getDefaultFormData()) // 表单数据
-const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
-const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
-const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')
-const selectedSubjectText = computed(() => {
-  if (!formData.value.subjectId) {
-    return ''
-  }
-  return `${formData.value.subjectCode || '-'} ${formData.value.subjectName || ''}`.trim()
-})
-const formSchema = createFormSchema({
-  subjectId: [{ required: true, message: '点检项目不能为空' }],
-  checkStatus: [{ required: true, message: '点检结果不能为空' }],
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): DvCheckRecordLine {
-  return {
-    recordId: props.recordId || 0,
-    subjectId: undefined,
-    checkStatus: MesDvCheckResultEnum.NORMAL,
-    checkResult: '',
-    remark: '',
-  }
-}
-
-/** 查询明细列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.recordId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getCheckRecordLinePage({
-      pageNo,
-      pageSize,
-      recordId: props.recordId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新明细列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 打开新增表单 */
-function openCreateForm() {
-  formData.value = getDefaultFormData()
-  formVisible.value = true
-}
-
-/** 打开编辑表单 */
-function openUpdateForm(item: DvCheckRecordLine) {
-  formData.value = { ...item }
-  formVisible.value = true
-}
-
-/** 加载已关联项目编号 */
-async function loadExistingSubjectIds() {
-  const recordId = props.recordId
-  if (!recordId) {
-    existingSubjectIds.value = []
-    return
-  }
-  const lines = await getCheckRecordLineListByRecordId(recordId)
-  const subjectIds = lines
-    .filter(line => line.id !== formData.value.id)
-    .map(line => line.subjectId)
-    .map(parseId)
-    .filter(isIdType)
-  existingSubjectIds.value = Array.from(new Set(subjectIds))
-}
-
-/** 打开项目选择器 */
-async function openSubjectPicker() {
-  await loadExistingSubjectIds()
-  await nextTick()
-  subjectPickerRef.value?.open()
-}
-
-/** 选择点检项目 */
-function handleSubjectConfirm(item: DvSubject) {
-  formData.value = {
-    ...formData.value,
-    subjectId: item.id,
-    subjectCode: item.code,
-    subjectName: item.name,
-    subjectContent: item.content,
-    subjectStandard: item.standard,
-  }
-}
-
-/** 提交明细 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.recordId) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (formData.value.checkStatus !== MesDvCheckResultEnum.ABNORMAL) {
-      formData.value.checkResult = undefined
-    }
-    if (formData.value.id) {
-      await updateCheckRecordLine(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createCheckRecordLine(formData.value)
-      toast.success('添加成功')
-    }
-    formVisible.value = false
-    reload()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除明细 */
-async function handleDelete(item: DvCheckRecordLine) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除「${item.subjectName || item.subjectCode || item.id}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteCheckRecordLine(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 监听记录编号变化 */
-watch(
-  () => props.recordId,
-  async () => {
-    await nextTick()
-    reload()
-  },
-  { immediate: true },
-)
-
-/** 监听刷新事件 */
-onMounted(() => {
-  uni.$on('mes:dv:checkrecord:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:dv:checkrecord:reload', reload)
-})
-</script>

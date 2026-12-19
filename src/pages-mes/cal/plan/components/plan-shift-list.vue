@@ -1,3 +1,146 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesCalPlanShiftRespVO, MesCalPlanShiftSaveReqVO } from '@/api/mes/cal/plan/shift'
+
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createPlanShift, deletePlanShift, getPlanShiftListByPlan, updatePlanShift } from '@/api/mes/cal/plan/shift'
+import { createFormSchema } from '@/utils/wot'
+
+const props = withDefaults(defineProps<{
+  planId?: number
+  editable?: boolean
+  showTitle?: boolean
+}>(), {
+  planId: undefined,
+  editable: false,
+  showTitle: true,
+})
+
+const dialog = useDialog()
+const toast = useToast()
+const loading = ref(false)
+const list = ref<MesCalPlanShiftRespVO[]>([])
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = reactive<Partial<MesCalPlanShiftSaveReqVO>>({
+  id: undefined,
+  planId: 0,
+  sort: 1,
+  name: '',
+  startTime: '',
+  endTime: '',
+  remark: undefined,
+})
+const formSchema = createFormSchema({
+  sort: [{ required: true, message: '顺序不能为空' }],
+  name: [{ required: true, message: '班次名称不能为空' }],
+  startTime: [
+    { required: true, message: '开始时间不能为空' },
+    { pattern: /^([01]?\d|2[0-3]):[0-5]\d$/, message: '开始时间格式应为 HH:mm' },
+  ],
+  endTime: [
+    { required: true, message: '结束时间不能为空' },
+    { pattern: /^(([01]?\d|2[0-3]):[0-5]\d|24:00)$/, message: '结束时间格式应为 HH:mm，可填 24:00' },
+  ],
+})
+
+/** 查询班次列表 */
+async function getList() {
+  if (!props.planId) {
+    list.value = []
+    return
+  }
+  loading.value = true
+  try {
+    list.value = await getPlanShiftListByPlan(props.planId)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 打开班次表单 */
+function openForm(row?: MesCalPlanShiftRespVO) {
+  if (!props.planId) {
+    toast.warning('请先保存排班计划后再维护班次')
+    return
+  }
+  formData.id = row?.id
+  formData.planId = props.planId
+  formData.sort = row?.sort ?? list.value.length + 1
+  formData.name = row?.name || ''
+  formData.startTime = row?.startTime || ''
+  formData.endTime = row?.endTime || ''
+  formData.remark = row?.remark
+  formRef.value?.reset()
+  formVisible.value = true
+}
+
+/** 保存班次 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!formData.planId) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (formData.id) {
+      await updatePlanShift(formData as MesCalPlanShiftSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createPlanShift(formData as MesCalPlanShiftSaveReqVO)
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    await getList()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除班次 */
+async function handleDelete(item: MesCalPlanShiftRespVO) {
+  if (!item.id) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '删除确认',
+      msg: `确定要删除「${item.name}」班次吗？`,
+    })
+  } catch {
+    return
+  }
+  await deletePlanShift(item.id)
+  toast.success('删除成功')
+  await getList()
+}
+
+watch(
+  () => props.planId,
+  () => getList(),
+  { immediate: true },
+)
+
+/** 监听刷新事件 */
+onMounted(() => {
+  uni.$on('mes:cal:plan:reload', getList)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:cal:plan:reload', getList)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <!-- 班次标题 -->
@@ -37,7 +180,7 @@
             </view>
           </view>
           <view class="text-26rpx text-[#666]">
-            备注：{{ item.remark || '-' }}
+            备注：{{ item.remark }}
           </view>
         </view>
       </template>
@@ -47,9 +190,7 @@
     <wd-popup v-model="formVisible" position="bottom" :safe-area-inset-bottom="true">
       <view class="max-h-[86vh] flex flex-col bg-white">
         <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-20rpx">
-          <text class="text-32rpx text-[#333] font-semibold">
-            {{ formData.id ? '编辑班次' : '添加班次' }}
-          </text>
+          <text class="text-32rpx text-[#333] font-semibold">{{ formData.id ? '编辑班次' : '添加班次' }}</text>
           <wd-icon name="close" size="36rpx" @click="formVisible = false" />
         </view>
         <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
@@ -82,138 +223,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CalPlanShift } from '@/api/mes/cal/plan/shift'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { createPlanShift, deletePlanShift, getPlanShiftListByPlan, updatePlanShift } from '@/api/mes/cal/plan/shift'
-import { createFormSchema } from '@/utils/wot'
-
-const props = withDefaults(defineProps<{
-  planId?: number
-  editable?: boolean
-  showTitle?: boolean
-}>(), {
-  planId: undefined,
-  editable: false,
-  showTitle: true,
-})
-
-const dialog = useDialog()
-const toast = useToast()
-const loading = ref(false) // 班次加载状态
-const list = ref<CalPlanShift[]>([]) // 班次列表
-const formVisible = ref(false) // 表单弹层显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = reactive<CalPlanShift>({
-  id: undefined,
-  planId: 0,
-  sort: 1,
-  name: '',
-  startTime: '',
-  endTime: '',
-  remark: undefined,
-}) // 班次表单
-const formSchema = createFormSchema({
-  sort: [{ required: true, message: '顺序不能为空' }],
-  name: [{ required: true, message: '班次名称不能为空' }],
-  startTime: [{ required: true, message: '开始时间不能为空' }],
-  endTime: [{ required: true, message: '结束时间不能为空' }],
-})
-
-/** 查询班次列表 */
-async function getList() {
-  if (!props.planId) {
-    list.value = []
-    return
-  }
-  loading.value = true
-  try {
-    list.value = await getPlanShiftListByPlan(props.planId)
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 打开班次表单 */
-function openForm(row?: CalPlanShift) {
-  if (!props.planId) {
-    toast.warning('请先保存排班计划后再维护班次')
-    return
-  }
-  formData.id = row?.id
-  formData.planId = props.planId
-  formData.sort = row?.sort ?? list.value.length + 1
-  formData.name = row?.name || ''
-  formData.startTime = row?.startTime || ''
-  formData.endTime = row?.endTime || ''
-  formData.remark = row?.remark
-  formRef.value?.reset()
-  formVisible.value = true
-}
-
-/** 保存班次 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!formData.planId) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (formData.id) {
-      await updatePlanShift(formData)
-      toast.success('修改成功')
-    } else {
-      await createPlanShift(formData)
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    await getList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除班次 */
-async function handleDelete(item: CalPlanShift) {
-  if (!item.id) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '删除确认',
-      msg: `确定要删除「${item.name}」班次吗？`,
-    })
-  } catch {
-    return
-  }
-  await deletePlanShift(item.id)
-  toast.success('删除成功')
-  await getList()
-}
-
-/** 监听计划编号变化 */
-watch(
-  () => props.planId,
-  () => getList(),
-  { immediate: true },
-)
-
-/** 监听刷新事件 */
-onMounted(() => {
-  uni.$on('mes:cal:plan:reload', getList)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:cal:plan:reload', getList)
-})
-</script>

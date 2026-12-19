@@ -1,20 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Project } from '@/api/pms/pm/project'
+import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { getProjectPage } from '@/api/pms/pm/project'
 import { getAllPageItems } from '@/utils/page'
 
@@ -35,11 +23,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Project | undefined]
+  'change': [item: PmsProjectRespVO | undefined]
 }>()
 
-const projects = ref<Project[]>([]) // 项目选项来源
-
+const projects = ref<PmsProjectRespVO[]>([]) // 项目选项来源
 const columns = computed(() => projects.value.map(item => ({ label: item.name, value: item.id }))) // 项目选项
 
 /** 更新选中值 */
@@ -57,3 +44,18 @@ onMounted(async () => {
   projects.value = await getAllPageItems((pageNo, pageSize) => getProjectPage({ pageNo, pageSize }))
 })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

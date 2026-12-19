@@ -1,83 +1,114 @@
 import { http } from '@/http/http'
 
-/** PMS 工作项看板状态 */
-export interface WorkItemStatus {
+/** 工作项状态创建 Request VO */
+export interface PmsWorkItemStatusCreateReqVO {
+  projectId: number // 项目编号
+  workItemType: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
+  name: string // 状态名称
+  statusType: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
+  description?: string // 状态描述
+}
+
+/** 工作项状态配置更新 Request VO */
+export interface PmsWorkItemStatusConfigUpdateReqVO {
+  id: number // 状态编号
+  name: string // 状态名称
+  statusType: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
+  description?: string // 状态描述
+}
+
+/** 工作项状态排序 Request VO */
+export interface PmsWorkItemStatusSortReqVO {
+  statusIds: number[] // 状态编号列表，顺序即显示顺序
+}
+
+/** 工作项状态删除 Request VO */
+export interface PmsWorkItemStatusDeleteReqVO {
+  id: number // 待删除状态编号
+  transferStatusId?: number // 工作项迁入状态编号；待删除状态存在工作项时必填
+}
+
+/** 工作项看板配置保存看板列 Request VO */
+export interface PmsWorkItemBoardConfigSaveBoardReqVO {
+  id?: number // 看板列编号
+  name: string // 看板列名称
+  statusIds?: number[] // 关联状态编号列表，可为空
+}
+
+/** 工作项看板配置保存 Request VO */
+export interface PmsWorkItemBoardConfigSaveReqVO {
+  projectId: number // 项目编号
+  workItemType: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
+  boards: PmsWorkItemBoardConfigSaveBoardReqVO[] // 看板列列表
+}
+
+/** 工作项看板状态 Response VO */
+export interface PmsWorkItemStatusRespVO {
   id: number // 状态编号
   projectId: number // 项目编号
-  workItemType: number // 工作项类型
+  workItemType: number // 工作项类型，参见 PmsWorkItemTypeEnum 枚举
   name: string // 状态名称
-  statusType: number // 语义状态
+  statusType: number // 语义状态，参见 PmsWorkItemStatusTypeEnum 枚举
   description?: string // 状态描述
-  boardName?: string // 看板列名称，为空时不在看板展示
+  boardName: string // 所属看板列名称
   defaultStatus: boolean // 是否初始状态
   sort: number // 显示顺序
 }
 
-/** PMS 工作项看板列配置 */
-export interface WorkItemBoardItem {
-  id?: number // 看板列编号
+/** 工作项看板配置看板列 Response VO */
+export interface PmsWorkItemBoardConfigBoardRespVO {
+  id: number // 看板列编号
   name: string // 看板列名称
   statusIds: number[] // 关联状态编号列表
 }
 
-/** PMS 工作项看板配置 */
-export interface WorkItemBoardConfig {
-  boards: WorkItemBoardItem[] // 看板列列表
+/** 工作项看板配置 Response VO */
+export interface PmsWorkItemBoardConfigRespVO {
+  boards: PmsWorkItemBoardConfigBoardRespVO[] // 看板列列表
   unassignedStatusIds: number[] // 未放入看板的状态编号列表
 }
 
-/** 查询工作项状态详情 */
+/** 查询工作项状态 */
 export function getWorkItemStatus(id: number) {
-  return http.get<WorkItemStatus>('/pms/pm/work-item-status/get', { id })
+  return http.get<PmsWorkItemStatusRespVO>('/pms/pm/work-item-status/get', { id })
 }
 
-/** 查询工作项状态列表 */
+/** 查询工作项看板状态列表 */
 export function getWorkItemStatusList(projectId: number, type: number) {
-  return http.get<WorkItemStatus[]>('/pms/pm/work-item-status/list', { projectId, type })
+  return http.get<PmsWorkItemStatusRespVO[]>('/pms/pm/work-item-status/list', { projectId, type })
 }
 
 /** 新增工作项状态 */
-export function createWorkItemStatus(data: Partial<WorkItemStatus>) {
+export function createWorkItemStatus(data: PmsWorkItemStatusCreateReqVO) {
   return http.post<number>('/pms/pm/work-item-status/create', data)
 }
 
-/** 修改工作项状态配置 */
-export function updateWorkItemStatusConfig(data: Partial<WorkItemStatus>) {
+/** 更新工作项状态 */
+export function updateWorkItemStatusConfig(data: PmsWorkItemStatusConfigUpdateReqVO) {
   return http.put<boolean>('/pms/pm/work-item-status/update', data)
 }
 
-/** 修改默认工作项状态 */
+/** 更新工作项初始状态 */
 export function updateDefaultWorkItemStatus(id: number) {
   return http.put<boolean>('/pms/pm/work-item-status/update-default', undefined, { id })
 }
 
-/** 修改工作项状态顺序 */
+/** 更新工作项状态顺序 */
 export function updateWorkItemStatusSort(statusIds: number[]) {
   return http.put<boolean>('/pms/pm/work-item-status/update-sort', { statusIds })
 }
 
-/** 查询工作项看板配置 */
+/** 查询工作项看板列和状态映射 */
 export function getWorkItemBoardConfig(projectId: number, type: number) {
-  return http.get<WorkItemBoardConfig>('/pms/pm/work-item-status/get-board-config', {
-    projectId,
-    type,
-  })
+  return http.get<PmsWorkItemBoardConfigRespVO>('/pms/pm/work-item-status/get-board-config', { projectId, type })
 }
 
-/** 修改工作项看板配置 */
-export function updateWorkItemBoardConfig(
-  projectId: number,
-  workItemType: number,
-  boards: WorkItemBoardItem[],
-) {
-  return http.put<boolean>('/pms/pm/work-item-status/update-board-config', {
-    projectId,
-    workItemType,
-    boards,
-  })
+/** 更新工作项看板列和状态映射 */
+export function updateWorkItemBoardConfig(projectId: number, workItemType: number, boards: PmsWorkItemBoardConfigSaveBoardReqVO[]) {
+  return http.put<boolean>('/pms/pm/work-item-status/update-board-config', { projectId, workItemType, boards })
 }
 
-/** 删除工作项状态 */
+/** 删除工作项状态并迁移工作项 */
 export function deleteWorkItemStatus(id: number, transferStatusId?: number) {
   return http.delete<boolean>('/pms/pm/work-item-status/delete', { id, transferStatusId })
 }

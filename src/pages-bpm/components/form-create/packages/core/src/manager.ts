@@ -8,6 +8,7 @@ import { isSubFormRule, normalizeSubFormRules } from './subForm'
 import { isRuleDisabled, isRuleHidden } from './utils'
 import { validateFormCreateRule } from './validate'
 
+/** 创建 wd-form 的校验 schema */
 export function createFormSchema(
   rules: () => NormalizedFormCreateRule[],
   fieldStates: Record<string, FormCreateFieldState>,
@@ -48,6 +49,7 @@ export function createFormSchema(
   }
 }
 
+/** 校验子表单及每行子字段 */
 async function validateSubFormRule(
   rule: NormalizedFormCreateRule,
   value: any,
@@ -100,6 +102,7 @@ async function validateSubFormRule(
   }
 }
 
+/** 按字段路径查找子表单中的子字段规则 */
 function findSubFormChildRule(rules: NormalizedFormCreateRule[], path: string, parseSubFormRules?: ParseSubFormRules) {
   for (const rule of rules) {
     if (!rule.field || !isSubFormRule(rule)) {
@@ -116,6 +119,7 @@ function findSubFormChildRule(rules: NormalizedFormCreateRule[], path: string, p
   }
 }
 
+/** 在子表单内按相对路径查找子字段规则，支持嵌套子表单 */
 function findSubFormChildRuleByPath(rule: FormCreateRule, childPath: string, parseSubFormRules?: ParseSubFormRules): NormalizedFormCreateRule | undefined {
   for (const childRule of normalizeSubFormRules(rule, parseSubFormRules)) {
     if (!childRule.field) {
@@ -134,6 +138,7 @@ function findSubFormChildRuleByPath(rule: FormCreateRule, childPath: string, par
   }
 }
 
+/** 获得去掉子表单字段和行号后的子路径 */
 function getSubFormChildPath(path: string, field: string) {
   const prefix = `${field}.`
   if (!path.startsWith(prefix)) {
@@ -144,14 +149,17 @@ function getSubFormChildPath(path: string, field: string) {
   return rowSeparatorIndex >= 0 ? rest.slice(rowSeparatorIndex + 1) : undefined
 }
 
+/** 拼接子表单行内字段的路径 */
 function getSubFormPath(field: string, rowIndex: number, childField: string) {
   return `${field}.${rowIndex}.${childField}`
 }
 
+/** 把路径统一为点分字符串 */
 function normalizePath(path: unknown) {
   return Array.isArray(path) ? path.join('.') : String(path)
 }
 
+/** 创建校验错误项 */
 function createIssue(field: string, message: string): FormSchemaIssue {
   return {
     path: field.split('.'),
@@ -159,6 +167,7 @@ function createIssue(field: string, message: string): FormSchemaIssue {
   }
 }
 
+/** 创建各字段的初始状态 */
 export function createFieldStates(rules: FormCreateRule[]) {
   return rules.reduce<Record<string, FormCreateFieldState>>((states, rule) => {
     if (rule.field) {

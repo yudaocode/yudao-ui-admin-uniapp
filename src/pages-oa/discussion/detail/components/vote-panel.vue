@@ -1,3 +1,116 @@
+<script lang="ts" setup>
+import type { OaDiscussionRespVO, OaVoteOptionRespVO } from '@/api/oa/discussion'
+import { computed, ref, toRef, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { voteDiscussion } from '@/api/oa/discussion'
+import { formatDateTime } from '@/utils/date'
+import { formatRatioAsPercent } from '@/utils/number'
+
+const props = defineProps<{
+  detail: OaDiscussionRespVO
+}>()
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const toast = useToast()
+const detail = toRef(props, 'detail') // 讨论详情
+const selectedOptionIds = ref<number[]>([]) // 已选中的选项编号
+const submitLoading = ref(false) // 投票提交状态
+const voterPopupVisible = ref(false) // 投票人名单弹窗状态
+const currentVoters = ref<string[]>([]) // 当前查看的投票人名单
+const hasVoted = computed(() => detail.value?.voteOptions?.some(item => item.voted) || false) // 是否已投票
+const votedOptionIds = computed(() => detail.value?.voteOptions?.filter(item => item.voted).map(item => item.id!) || []) // 已投票选项编号
+const voteStatus = computed(() => {
+  const now = Date.now()
+  const startTime = Number(detail.value?.voteStartTime) || 0
+  const endTime = Number(detail.value?.voteEndTime) || 0
+  if (now < startTime) {
+    return 'notStarted'
+  }
+  return now > endTime ? 'ended' : 'ongoing'
+})
+const voteStatusText = computed(() =>
+  voteStatus.value === 'notStarted' ? '未开始' : voteStatus.value === 'ended' ? '已结束' : '进行中') // 投票状态文本
+const voteStatusTagType = computed(() =>
+  voteStatus.value === 'ongoing' ? 'success' : voteStatus.value === 'ended' ? 'info' : 'warning') // 投票状态标签类型
+const voteDisabled = computed(() => {
+  if (voteStatus.value !== 'ongoing') {
+    return true
+  }
+  return detail.value.voteMultiple
+    ? votedOptionIds.value.length >= (detail.value.voteOptions?.length || 0)
+    : hasVoted.value
+}) // 是否禁止投票
+const voteCount = computed(() =>
+  (detail.value?.voteOptions || []).reduce((total, item) => total + (item.voteCount || 0), 0)) // 投票总票数
+
+/** 选项是否被选中 */
+function isSelected(option: OaVoteOptionRespVO) {
+  return selectedOptionIds.value.includes(option.id!)
+}
+
+/** 选择或取消选项，进行中且未投过的选项才可选 */
+function handleSelect(option: OaVoteOptionRespVO) {
+  if (voteStatus.value !== 'ongoing' || option.voted) {
+    return
+  }
+  if (detail.value.voteMultiple) {
+    const index = selectedOptionIds.value.indexOf(option.id!)
+    if (index >= 0) {
+      selectedOptionIds.value.splice(index, 1)
+    } else {
+      selectedOptionIds.value.push(option.id!)
+    }
+  } else {
+    selectedOptionIds.value = [option.id!]
+  }
+}
+
+/** 获得投票选项百分比 */
+function getVotePercentage(option: OaVoteOptionRespVO) {
+  return Number(formatRatioAsPercent(option.voteCount || 0, voteCount.value, 0))
+}
+
+/** 查看投票人名单 */
+function handleShowVoters(option: OaVoteOptionRespVO) {
+  currentVoters.value = option.voterUserNames || []
+  voterPopupVisible.value = true
+}
+
+/** 提交投票 */
+async function submitVote() {
+  if (!detail.value?.id || submitLoading.value) {
+    return
+  }
+  // 过滤掉已经投过的选项
+  const optionIds = selectedOptionIds.value.filter(optionId => !votedOptionIds.value.includes(optionId))
+  if (optionIds.length === 0) {
+    toast.warning('请选择投票选项')
+    return
+  }
+  submitLoading.value = true
+  try {
+    await voteDiscussion(detail.value.id, optionIds)
+    toast.success('投票成功')
+    emit('success')
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+watch(
+  () => props.detail,
+  (discussion) => {
+    selectedOptionIds.value = discussion.voteOptions?.filter(item => item.voted).map(item => item.id!) || []
+  },
+  { immediate: true },
+)
+</script>
+
 <template>
   <view class="mt-24rpx rounded-20rpx bg-white p-28rpx">
     <!-- 投票标题与状态 -->
@@ -72,114 +185,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Discussion, VoteOption } from '@/api/oa/discussion'
-import { computed, ref, toRef, watch } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { voteDiscussion } from '@/api/oa/discussion'
-import { formatDateTime, toTimestamp } from '@/utils/date'
-
-const props = defineProps<{
-  detail: Discussion
-}>()
-
-const emit = defineEmits<{
-  success: []
-}>()
-
-const toast = useToast()
-const detail = toRef(props, 'detail') // 讨论详情
-const selectedOptionIds = ref<number[]>([]) // 已选中的选项编号
-const submitLoading = ref(false) // 投票提交状态
-const voterPopupVisible = ref(false) // 投票人名单弹窗状态
-const currentVoters = ref<string[]>([]) // 当前查看的投票人名单
-const hasVoted = computed(() => detail.value?.voteOptions?.some(item => item.voted) || false) // 是否已投票
-const votedOptionIds = computed(() => detail.value?.voteOptions?.filter(item => item.voted).map(item => item.id!) || []) // 已投票选项编号
-const voteStatus = computed(() => {
-  const now = Date.now()
-  const startTime = toTimestamp(detail.value?.voteStartTime) || 0
-  const endTime = toTimestamp(detail.value?.voteEndTime) || 0
-  if (now < startTime) {
-    return 'notStarted'
-  }
-  return now > endTime ? 'ended' : 'ongoing'
-})
-const voteStatusText = computed(() =>
-  voteStatus.value === 'notStarted' ? '未开始' : voteStatus.value === 'ended' ? '已结束' : '进行中') // 投票状态文本
-const voteStatusTagType = computed(() =>
-  voteStatus.value === 'ongoing' ? 'success' : voteStatus.value === 'ended' ? 'info' : 'warning') // 投票状态标签类型
-const voteDisabled = computed(() => {
-  if (voteStatus.value !== 'ongoing') {
-    return true
-  }
-  return detail.value.voteMultiple
-    ? votedOptionIds.value.length >= (detail.value.voteOptions?.length || 0)
-    : hasVoted.value
-}) // 是否禁止投票
-const voteCount = computed(() =>
-  (detail.value?.voteOptions || []).reduce((total, item) => total + (item.voteCount || 0), 0)) // 投票总票数
-
-/** 选项是否被选中 */
-function isSelected(option: VoteOption) {
-  return selectedOptionIds.value.includes(option.id!)
-}
-
-/** 选择或取消选项，进行中且未投过的选项才可选 */
-function handleSelect(option: VoteOption) {
-  if (voteStatus.value !== 'ongoing' || option.voted) {
-    return
-  }
-  if (detail.value.voteMultiple) {
-    const index = selectedOptionIds.value.indexOf(option.id!)
-    if (index >= 0) {
-      selectedOptionIds.value.splice(index, 1)
-    } else {
-      selectedOptionIds.value.push(option.id!)
-    }
-  } else {
-    selectedOptionIds.value = [option.id!]
-  }
-}
-
-/** 获得投票选项百分比 */
-function getVotePercentage(option: VoteOption) {
-  return voteCount.value > 0 ? Math.round(((option.voteCount || 0) / voteCount.value) * 100) : 0
-}
-
-/** 查看投票人名单 */
-function handleShowVoters(option: VoteOption) {
-  currentVoters.value = option.voterUserNames || []
-  voterPopupVisible.value = true
-}
-
-/** 提交投票 */
-async function submitVote() {
-  if (!detail.value?.id || submitLoading.value) {
-    return
-  }
-  // 过滤掉已经投过的选项
-  const optionIds = selectedOptionIds.value.filter(optionId => !votedOptionIds.value.includes(optionId))
-  if (optionIds.length === 0) {
-    toast.warning('请选择投票选项')
-    return
-  }
-  submitLoading.value = true
-  try {
-    await voteDiscussion(detail.value.id, optionIds)
-    toast.success('投票成功')
-    emit('success')
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 回显已提交的选项 */
-watch(
-  () => props.detail,
-  (discussion) => {
-    selectedOptionIds.value = discussion.voteOptions?.filter(item => item.voted).map(item => item.id!) || []
-  },
-  { immediate: true },
-)
-</script>

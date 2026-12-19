@@ -1,50 +1,17 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="生产工序" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <!-- 搜索组件 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 分页列表 -->
-    <z-paging ref="pagingRef" v-model="list" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无生产工序数据" @query="queryList">
-      <view class="p-24rpx">
-        <view v-for="item in list" :key="item.id" class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm" @click="handleDetail(item)">
-          <view class="p-24rpx">
-            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
-              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
-              </view>
-              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
-            </view>
-            <view class="text-26rpx text-[#666] space-y-8rpx">
-              <view>编码：{{ item.code || '-' }}</view>
-              <view>工序说明：{{ item.attention || '-' }}</view>
-              <view v-if="item.remark">
-                备注：{{ item.remark }}
-              </view>
-              <view>创建时间：{{ formatDateTime(item.createTime) || '-' }}</view>
-            </view>
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab v-if="hasAccessByCodes(['mes:pro-process:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleAdd" />
-  </view>
-</template>
-
+<!-- 生产工序列表页 -->
 <script lang="ts" setup>
-import type { ProProcess } from '@/api/mes/pro/process'
+import type { MesProProcessPageReqVO, MesProProcessRespVO } from '@/api/mes/pro/process'
+
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
+
 import { getProcessPage } from '@/api/mes/pro/process'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -54,16 +21,16 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<ProProcess[]>([]) // 列表数据
-const pagingRef = ref<ZPagingRef<ProProcess>>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
+const list = ref<MesProProcessRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesProProcessRespVO>>()
+const queryParams = ref<MesProProcessPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus('/pages-statistics/mes/home/index')
 }
 
-/** 查询生产工序列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const data = await getProcessPage({ ...queryParams.value, pageNo, pageSize })
@@ -73,39 +40,76 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
 }
 
-/** 重置按钮操作 */
+/** 搜索列表 */
+function handleQuery(data?: MesProProcessPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
 function handleReset() {
   handleQuery()
 }
 
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
 /** 新增生产工序 */
-function handleAdd() {
+function handleForm() {
   uni.navigateTo({ url: '/pages-mes/pro/process/form/index' })
 }
 
-/** 查看详情 */
-function handleDetail(item: ProProcess) {
-  uni.navigateTo({ url: `/pages-mes/pro/process/detail/index?id=${item.id}` })
+/** 查看生产工序详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({ url: `/pages-mes/pro/process/detail/index?id=${id}` })
 }
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('mes:pro:process:reload', reload)
+  uni.$on('mes:pro:process:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('mes:pro:process:reload', reload)
+  uni.$off('mes:pro:process:reload', handleRefresh)
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="生产工序" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 列表 -->
+    <z-paging ref="pagingRef" v-model="list" :fixed="false" class="min-h-0 flex-1" :default-page-size="10" :refresher-enabled="true" :inside-more="true" :loading-more-default-as-loading="true" empty-view-text="暂无生产工序数据" @query="queryList">
+      <view class="p-24rpx">
+        <view v-for="item in list" :key="item.id" class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm" @click="handleDetail(item.id)">
+          <view class="p-24rpx">
+            <view class="mb-16rpx flex items-start justify-between gap-16rpx">
+              <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+                {{ item.name }}
+              </view>
+              <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
+            </view>
+            <view class="text-26rpx text-[#666] space-y-8rpx">
+              <view>编码：{{ item.code }}</view>
+              <view>工序说明：{{ item.attention }}</view>
+              <view v-if="item.remark">
+                备注：{{ item.remark }}
+              </view>
+              <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab v-if="hasAccessByCodes(['mes:pro-process:create'])" position="right-bottom" type="primary" :expandable="false" @click="handleForm" />
+  </view>
+</template>

@@ -1,28 +1,10 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="pickerLabel"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { RecruitPost } from '@/api/hrm/recruit/post'
+import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getRecruitPost, getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
 
-interface RecruitPostOption extends RecruitPost {
+interface RecruitPostOption extends HrmRecruitPostRespVO {
   pickerLabel: string
 }
 
@@ -45,18 +27,18 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: RecruitPost | undefined]
+  'change': [item: HrmRecruitPostRespVO | undefined]
 }>()
 
-const postList = ref<RecruitPost[]>([]) // 可选项
-const selectedPost = ref<RecruitPost>() // 已停招当前值回显
+const postList = ref<HrmRecruitPostRespVO[]>([]) // 可选项
+const selectedPost = ref<HrmRecruitPostRespVO>() // 已停招当前值回显
 
 /** 职位展示文案 */
-function buildPickerLabel(item: RecruitPost) {
+function buildPickerLabel(item: HrmRecruitPostRespVO) {
   return item.deptName ? `${item.postName}（${item.deptName}）` : item.postName
 }
 
-const options = computed<RecruitPostOption[]>(() => { // 补回当前停招值
+const options = computed<RecruitPostOption[]>(() => {
   const list = postList.value.filter(item => item.id != null)
   const current = selectedPost.value
   const rows = current?.id != null && !list.some(item => item.id === current.id)
@@ -66,7 +48,7 @@ const options = computed<RecruitPostOption[]>(() => { // 补回当前停招值
     ...item,
     pickerLabel: buildPickerLabel(item),
   }))
-})
+}) // 补回当前停招值
 
 /** 加载招聘职位选项 */
 async function loadOptions() {
@@ -107,7 +89,24 @@ watch(() => props.modelValue, () => {
 })
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="pickerLabel"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

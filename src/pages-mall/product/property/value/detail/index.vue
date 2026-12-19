@@ -1,41 +1,14 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="属性值详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <wd-cell-group border>
-      <wd-cell title="所属属性" :value="propertyName" />
-      <wd-cell title="属性值" :value="formData.name || '-'" />
-      <wd-cell title="备注" :value="formData.remark || '-'" />
-      <wd-cell title="创建时间" :value="formatDateTime(formData.createTime) || '-'" />
-    </wd-cell-group>
-
-    <!-- 底部操作按钮 -->
-    <view v-if="hasAccessByCodes(['product:property:update', 'product:property:delete'])" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['product:property:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['product:property:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 商品属性值详情页 -->
 <script lang="ts" setup>
-import type { ProductPropertyValue } from '@/api/mall/product/property'
+import type { ProductPropertyValueRespVO } from '@/api/mall/product/property'
+
 import { onUnload } from '@dcloudio/uni-app'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { deleteProductPropertyValue, getProductPropertyValue, getSimpleProductPropertyList } from '@/api/mall/product/property'
+
+import { deletePropertyValue, getPropertyValue, getSimplePropertyList } from '@/api/mall/product/property'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -52,15 +25,14 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<ProductPropertyValue>({} as ProductPropertyValue) // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<Partial<ProductPropertyValueRespVO>>({})
+const deleting = ref(false)
 const propertyNameMap = ref<Record<number, string>>({}) // 属性编号到名称映射，用于回显所属属性名
 
-/** 所属属性名称 */
 const propertyName = computed(() => {
-  const propertyId = formData.value.propertyId
+  const propertyId = detailData.value.propertyId
   if (propertyId == null) {
-    return '-'
+    return ''
   }
   return propertyNameMap.value[propertyId] || `属性 #${propertyId}`
 })
@@ -79,8 +51,8 @@ async function getDetail() {
     toast.loading('加载中...')
     // 同时加载属性精简列表以解析所属属性名
     const [detail, properties] = await Promise.all([
-      getProductPropertyValue(props.id),
-      getSimpleProductPropertyList(),
+      getPropertyValue(props.id),
+      getSimplePropertyList(),
     ])
     const map: Record<number, string> = {}
     properties.forEach((item) => {
@@ -89,7 +61,7 @@ async function getDetail() {
       }
     })
     propertyNameMap.value = map
-    formData.value = detail
+    detailData.value = detail
   } finally {
     toast.close()
   }
@@ -112,8 +84,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteProductPropertyValue(props.id)
+    // 发起删除
+    await deletePropertyValue(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mall:product-property-value:reload')
     delay(handleBack)
   } finally {
@@ -132,3 +106,34 @@ onUnload(() => {
   uni.$off('mall:product-property-value:reload', getDetail)
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="属性值详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <wd-cell-group border>
+      <wd-cell title="所属属性" :value="propertyName" />
+      <wd-cell title="属性值" :value="detailData.name" />
+      <wd-cell title="备注" :value="detailData.remark" />
+      <wd-cell title="创建时间" :value="formatDateTime(detailData.createTime)" />
+    </wd-cell-group>
+
+    <!-- 底部操作 -->
+    <view v-if="hasAccessByCodes(['product:property:update', 'product:property:delete'])" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['product:property:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['product:property:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,28 +1,18 @@
-<template>
-  <view class="yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar title="聊天设置" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-    <!-- 私聊设置 -->
-    <ConversationPrivateSide
-      :friend-user-id="friendUserId"
-      :active="active"
-      @history="openHistory"
-      @create-group="createGroup"
-    />
-  </view>
-</template>
-
+<!-- IM 私聊设置页 -->
 <script lang="ts" setup>
 import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { ref } from 'vue'
-import { ImConversationType } from '@/pages-im/utils/constants'
-import { buildConversationMessageUrl } from '@/pages-im/utils/conversation'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { buildConversationMessageUrl } from '@/pages-im/utils'
+import { ImConversationType } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
-import { useConversationStore } from '../../../store/conversationStore'
-import { useGroupStore } from '../../../store/groupStore'
-import { useImRuntimeStore } from '../../../store/runtimeStore'
-import ConversationPrivateSide from '../../../conversation/components/conversation-private-side.vue'
+
+import { useConversationStore } from '../../../store/conversation-store'
+import { useGroupStore } from '../../../store/group-store'
+import { useImRuntimeStore } from '../../../store/runtime-store'
+import ConversationPrivateSide from './modules/conversation-private-side.vue'
 
 const props = defineProps<{
   friendUserId?: number | string
@@ -105,16 +95,33 @@ async function openCreatedGroup() {
   }
 }
 
+/** 初始化 */
 onShow(() => {
   active.value = true
   void openCreatedGroup()
 })
 
+/** 页面隐藏 */
 onHide(() => {
   active.value = false
 })
 
+/** 卸载 */
 onUnload(() => {
   active.value = false
 })
 </script>
+
+<template>
+  <view class="yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="聊天设置" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+    <!-- 私聊设置 -->
+    <ConversationPrivateSide
+      :friend-user-id="friendUserId"
+      :active="active"
+      @history="openHistory"
+      @create-group="createGroup"
+    />
+  </view>
+</template>

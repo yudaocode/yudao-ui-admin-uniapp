@@ -1,45 +1,24 @@
-<template>
-  <view v-if="$slots.default" @click="open">
-    <slot :value="displayValue" />
-  </view>
-
-  <wd-select-picker
-    ref="pickerRef"
-    :model-value="pickerValue"
-    title="切换租户"
-    :columns="tenantOptions"
-    :loading="loading"
-    value-key="id"
-    label-key="displayName"
-    type="radio"
-    filterable
-    root-portal
-    :z-index="1100"
-    :scroll-into-view="false"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
-import type { TenantVO } from '@/api/login'
+import type { TenantRespVO } from '@/api/system/tenant'
+
 import { computed, onMounted, ref } from 'vue'
+
+import { parseId } from '@/utils/id'
 import { getTenantSimpleList } from '@/api/login'
 import { useUserStore } from '@/store/user'
 
-interface TenantOption extends TenantVO {
+interface TenantOption extends TenantRespVO {
   displayName: string
 }
 
 const emit = defineEmits<{
-  confirm: [tenant: TenantVO]
+  confirm: [tenant: TenantRespVO]
 }>()
 
 const userStore = useUserStore()
 const pickerRef = ref<SelectPickerInstance>() // 租户选择器
-const tenantList = ref<TenantVO[]>([]) // 租户选项
+const tenantList = ref<TenantRespVO[]>([]) // 租户选项
 const loading = ref(false) // 租户选项加载状态
 const pickerValue = computed(() => userStore.visitTenantId || userStore.tenantId || '')
 const tenantOptions = computed<TenantOption[]>(() => tenantList.value.map(tenant => ({
@@ -89,6 +68,28 @@ async function loadTenantOptions() {
   }
 }
 
-/** 初始化租户选项 */
+/** 初始化 */
 onMounted(loadTenantOptions)
 </script>
+
+<template>
+  <view v-if="$slots.default" @click="open">
+    <slot :value="displayValue" />
+  </view>
+
+  <wd-select-picker
+    ref="pickerRef"
+    :model-value="pickerValue"
+    title="切换租户"
+    :columns="tenantOptions"
+    :loading="loading"
+    value-key="id"
+    label-key="displayName"
+    type="radio"
+    filterable
+    root-portal
+    :z-index="1100"
+    :scroll-into-view="false"
+    @confirm="handleConfirm"
+  />
+</template>

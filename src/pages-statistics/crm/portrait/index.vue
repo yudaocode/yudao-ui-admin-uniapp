@@ -1,6 +1,159 @@
+<!-- CRM 客户画像统计页 -->
+<script lang="ts" setup>
+import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import {
+  getCustomerArea,
+  getCustomerIndustry,
+  getCustomerLevel,
+  getCustomerSource,
+} from '@/api/crm/statistics/portrait'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useUserStore } from '@/store/user'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDate, formatDateRange, getLastNDays } from '@/utils/date'
+import {
+  getDefaultDeptId,
+  normalizeRows,
+} from '@/pages-statistics/utils'
+import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
+import { formatRatioAsPercent, toNumber } from '@/utils/number'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const userStore = useUserStore()
+const [defaultStartTime, defaultEndTime] = getLastNDays(7) // 默认近 7 天，截至昨天
+const filters = reactive({
+  startTime: defaultStartTime,
+  endTime: defaultEndTime,
+  deptId: getDefaultDeptId(userStore.userInfo),
+  userId: undefined as number | undefined,
+})
+const loadingMap = ref<Record<string, boolean>>({}) // 各分类加载状态（每个 tab 自己的 loading）
+const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>()
+const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存（每个 tab 自己的 rows）
+const tabIndex = ref(0) // 当前分类下标
+const startVisible = ref(false)
+const endVisible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserFormPicker>>() // 员工选择器引用
+
+const queryParams = computed(() => ({
+  deptId: filters.deptId,
+  userId: filters.userId,
+  times: formatDateRange([filters.startTime, filters.endTime]),
+}))
+const periodText = computed(() => {
+  const times = queryParams.value.times || []
+  return times.length === 2 ? `${formatDate(times[0])} 至 ${formatDate(times[1])}` : '默认统计周期'
+})
+const sections = [
+  {
+    title: '地区分布',
+    columns: portraitColumns('areaName', '地区'),
+    load: getCustomerArea,
+    chart: { type: 'pie', categoryProp: 'areaName', valueProp: 'customerCount' },
+  },
+  {
+    title: '客户级别',
+    columns: portraitColumns('level', '级别', DICT_TYPE.CRM_CUSTOMER_LEVEL),
+    load: getCustomerLevel,
+    chart: { type: 'pie', categoryProp: 'level', valueProp: 'customerCount' },
+  },
+  {
+    title: '客户来源',
+    columns: portraitColumns('source', '来源', DICT_TYPE.CRM_CUSTOMER_SOURCE),
+    load: getCustomerSource,
+    chart: { type: 'pie', categoryProp: 'source', valueProp: 'customerCount' },
+  },
+  {
+    title: '所属行业',
+    columns: portraitColumns('industryId', '行业', DICT_TYPE.CRM_CUSTOMER_INDUSTRY),
+    load: getCustomerIndustry,
+    chart: { type: 'pie', categoryProp: 'industryId', valueProp: 'customerCount' },
+  },
+] as StatisticsSection[] // 统计分组配置
+const activeSection = computed(() => sections[tabIndex.value] || sections[0])
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载当前分类数据：写入各自缓存槽，捕获 section 防止快速切 tab 时旧响应覆盖 */
+async function loadActive() {
+  const section = activeSection.value
+  loadingMap.value[section.title] = true
+  try {
+    sectionData.value[section.title] = withPortions(normalizeRows(await section.load?.(queryParams.value)))
+  } catch {
+    sectionData.value[section.title] = []
+  } finally {
+    loadingMap.value[section.title] = false
+  }
+}
+
+/** 筛选 / 刷新：清空各分类缓存并重新加载当前分类 */
+function loadData() {
+  sectionData.value = {}
+  loadActive()
+}
+
+/** 切换分类：已加载过则直接用缓存，未加载才请求 */
+function handleTabChange({ index }: { index: number }) {
+  tabIndex.value = index
+  if (sectionData.value[activeSection.value.title] === undefined) {
+    loadActive()
+  }
+}
+
+/** 部门变更 */
+function handleDeptChange() {
+  filters.userId = undefined
+  loadData()
+}
+
+/** 画像列 */
+function portraitColumns(prop: string, label: string, dictType?: string): StatisticsColumn[] {
+  return [
+    { prop, label, dictType },
+    { prop: 'customerCount', label: '客户数' },
+    { prop: 'customerPortion', label: '客户占比', type: 'percent' },
+    { prop: 'dealCount', label: '成交数' },
+    { prop: 'dealPortion', label: '成交占比', type: 'percent' },
+  ]
+}
+
+/** 计算占比列：客户占比 = 客户数/Σ客户数，成交占比 = 成交数/Σ成交数（后端不返回，前端计算） */
+function withPortions(rows: Record<string, any>[]) {
+  const totalCustomer = rows.reduce((sum, row) => sum + toNumber(row.customerCount), 0)
+  const totalDeal = rows.reduce((sum, row) => sum + toNumber(row.dealCount), 0)
+  return rows.map(row => ({
+    ...row,
+    customerPortion: Number(formatRatioAsPercent(toNumber(row.customerCount), totalCustomer)),
+    dealPortion: Number(formatRatioAsPercent(toNumber(row.dealCount), totalDeal)),
+  }))
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (!filters.deptId) {
+    filters.deptId = await deptPickerRef.value?.getFirstDeptId()
+  }
+  await loadData()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="客户画像"
       left-arrow placeholder safe-area-inset-top fixed
@@ -57,154 +210,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils/statistics'
-import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  getCustomerArea,
-  getCustomerIndustry,
-  getCustomerLevel,
-  getCustomerSource,
-} from '@/api/crm/statistics/portrait'
-import { DeptFormPicker } from '@/components/system-select'
-import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { useUserStore } from '@/store/user'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate, formatDateRange } from '@/utils/date'
-import {
-  getDefaultDeptId,
-  normalizeRows,
-} from '@/pages-statistics/utils/statistics'
-import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
-import { toNumber } from '@/utils/format'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const userStore = useUserStore()
-const now = new Date()
-const filters = reactive({
-  startTime: now.getTime() - 3600 * 1000 * 24 * 30,
-  endTime: now.getTime(),
-  deptId: getDefaultDeptId(userStore.userInfo),
-  userId: undefined as number | undefined,
-}) // 筛选条件
-const loadingMap = ref<Record<string, boolean>>({}) // 各分类加载状态（每个 tab 自己的 loading）
-const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>() // 部门选择器引用
-const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存（每个 tab 自己的 rows）
-const tabIndex = ref(0) // 当前分类下标
-const startVisible = ref(false) // 开始日期选择器显隐
-const endVisible = ref(false) // 结束日期选择器显隐
-const userPickerRef = ref<InstanceType<typeof UserFormPicker>>() // 员工选择器引用
-
-const queryParams = computed(() => ({
-  deptId: filters.deptId,
-  userId: filters.userId,
-  times: formatDateRange([filters.startTime, filters.endTime]),
-})) // 查询参数
-const periodText = computed(() => {
-  const times = queryParams.value.times || []
-  return times.length === 2 ? `${formatDate(times[0])} 至 ${formatDate(times[1])}` : '默认统计周期'
-})
-const sections = [
-  {
-    title: '地区分布',
-    columns: portraitColumns('areaName', '地区'),
-    load: getCustomerArea,
-    chart: { type: 'pie', categoryProp: 'areaName', valueProp: 'customerCount' },
-  },
-  {
-    title: '客户级别',
-    columns: portraitColumns('level', '级别', DICT_TYPE.CRM_CUSTOMER_LEVEL),
-    load: getCustomerLevel,
-    chart: { type: 'pie', categoryProp: 'level', valueProp: 'customerCount' },
-  },
-  {
-    title: '客户来源',
-    columns: portraitColumns('source', '来源', DICT_TYPE.CRM_CUSTOMER_SOURCE),
-    load: getCustomerSource,
-    chart: { type: 'pie', categoryProp: 'source', valueProp: 'customerCount' },
-  },
-  {
-    title: '所属行业',
-    columns: portraitColumns('industryId', '行业', DICT_TYPE.CRM_CUSTOMER_INDUSTRY),
-    load: getCustomerIndustry,
-    chart: { type: 'pie', categoryProp: 'industryId', valueProp: 'customerCount' },
-  },
-] as StatisticsSection[] // 统计分组配置
-const activeSection = computed(() => sections[tabIndex.value] || sections[0]) // 当前分类
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载当前分类数据：写入各自缓存槽，捕获 section 防止快速切 tab 时旧响应覆盖 */
-async function loadActive() {
-  const section = activeSection.value
-  loadingMap.value[section.title] = true
-  try {
-    sectionData.value[section.title] = withPortions(normalizeRows(await section.load?.(queryParams.value)))
-  } catch {
-    sectionData.value[section.title] = []
-  } finally {
-    loadingMap.value[section.title] = false
-  }
-}
-
-/** 筛选 / 刷新：清空各分类缓存并重新加载当前分类 */
-function loadData() {
-  sectionData.value = {}
-  loadActive()
-}
-
-/** 切换分类：已加载过则直接用缓存，未加载才请求 */
-function handleTabChange({ index }: { index: number }) {
-  tabIndex.value = index
-  if (sectionData.value[activeSection.value.title] === undefined) {
-    loadActive()
-  }
-}
-
-/** 部门变更 */
-function handleDeptChange() {
-  filters.userId = undefined
-  loadData()
-}
-
-/** 画像列 */
-function portraitColumns(prop: string, label: string, dictType?: string): StatisticsColumn[] {
-  return [
-    { prop, label, dictType },
-    { prop: 'customerCount', label: '客户数' },
-    { prop: 'customerPortion', label: '客户占比', type: 'percent' },
-    { prop: 'dealCount', label: '成交数' },
-    { prop: 'dealPortion', label: '成交占比', type: 'percent' },
-  ]
-}
-
-/** 计算占比列：客户占比 = 客户数/Σ客户数，成交占比 = 成交数/Σ成交数（后端不返回，与 PC calculateProportion 对齐前端计算） */
-function withPortions(rows: Record<string, any>[]) {
-  const totalCustomer = rows.reduce((sum, row) => sum + toNumber(row.customerCount), 0)
-  const totalDeal = rows.reduce((sum, row) => sum + toNumber(row.dealCount), 0)
-  return rows.map(row => ({
-    ...row,
-    customerPortion: totalCustomer ? Math.round((toNumber(row.customerCount) / totalCustomer) * 10000) / 100 : 0,
-    dealPortion: totalDeal ? Math.round((toNumber(row.dealCount) / totalDeal) * 10000) / 100 : 0,
-  }))
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (!filters.deptId) {
-    filters.deptId = await deptPickerRef.value?.getFirstDeptId()
-  }
-  await loadData()
-})
-</script>

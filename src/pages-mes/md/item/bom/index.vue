@@ -1,116 +1,20 @@
-<template>
-  <view class="yd-page-container">
-    <wd-navbar title="BOM 组成" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-
-    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <view class="flex justify-end bg-white px-24rpx py-16rpx">
-        <wd-button size="small" variant="plain" :loading="loading" @click="loadList">
-          刷新
-        </wd-button>
-      </view>
-
-      <!-- BOM 列表 -->
-      <view class="p-24rpx">
-        <view v-if="loading && bomList.length === 0" class="flex justify-center py-100rpx">
-          <wd-loading />
-        </view>
-        <view v-for="bom in bomList" :key="bom.id" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
-              {{ bom.bomItemCode || '-' }}
-            </view>
-            <dict-tag v-if="bom.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="bom.itemOrProduct" />
-          </view>
-          <view class="text-26rpx text-[#666] space-y-8rpx">
-            <view>名称：{{ bom.bomItemName || '-' }}</view>
-            <view>规格：{{ bom.bomItemSpecification || '-' }}</view>
-            <view>单位：{{ bom.unitMeasureName || '-' }}</view>
-            <view>用量比例：{{ formatDecimalValue(bom.quantity, 4, { trimTrailingZeros: true }) }}</view>
-            <view v-if="bom.remark">
-              备注：{{ bom.remark }}
-            </view>
-          </view>
-          <!-- 编辑/删除（仅 edit 模式） -->
-          <view v-if="canUpdate || canDelete" class="mt-16rpx flex justify-end gap-16rpx">
-            <wd-button v-if="canUpdate" size="small" variant="plain" @click="openEdit(bom)">
-              编辑
-            </wd-button>
-            <wd-button v-if="canDelete" size="small" type="danger" variant="plain" :loading="deletingId === bom.id" @click="handleDelete(bom)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-
-        <!-- 空状态 -->
-        <view v-if="!loading && bomList.length === 0" class="py-100rpx text-center">
-          <wd-empty icon="content" tip="暂无 BOM 数据" />
-        </view>
-      </view>
-
-      <!-- 编辑弹层 -->
-      <wd-popup v-model="editVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
-        <view class="bg-white px-24rpx pb-40rpx pt-32rpx">
-          <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
-            编辑 BOM
-          </view>
-          <wd-cell-group border>
-            <wd-cell title="BOM 物料编码" :value="editForm.bomItemCode || '-'" />
-            <wd-cell title="BOM 物料名称" :value="editForm.bomItemName || '-'" />
-            <wd-cell title="规格型号" :value="editForm.bomItemSpecification || '-'" />
-            <wd-cell title="单位" :value="editForm.unitMeasureName || '-'" />
-          </wd-cell-group>
-          <view class="mt-24rpx">
-            <view class="mb-16rpx text-28rpx text-[#333]">
-              用量比例
-            </view>
-            <wd-input-number v-model="editForm.quantity" :min="0" :precision="4" :step="0.1" />
-          </view>
-          <view class="mt-24rpx">
-            <view class="mb-16rpx text-28rpx text-[#333]">
-              备注
-            </view>
-            <wd-textarea v-model="editForm.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
-          </view>
-          <view class="mt-40rpx flex gap-24rpx">
-            <wd-button class="flex-1" variant="plain" @click="editVisible = false">
-              取消
-            </wd-button>
-            <wd-button class="flex-1" type="primary" :loading="editLoading" @click="submitEdit">
-              确定
-            </wd-button>
-          </view>
-        </view>
-      </wd-popup>
-
-      <view class="h-160rpx" />
-    </scroll-view>
-
-    <!-- 添加按钮（仅 edit 模式） -->
-    <view v-if="canCreate" class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button type="primary" block :loading="creating" @click="handleAdd">
-          {{ creating ? '创建中...' : '添加 BOM 物料' }}
-        </wd-button>
-      </view>
-    </view>
-    <!-- 物料选择器 -->
-    <ItemPicker v-if="canCreate" ref="itemPickerRef" :item-id="itemId" :existing-ids="existingBomItemIds" @confirm="handleItemConfirm" />
-  </view>
-</template>
-
+<!-- BOM 组成页 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesMdProductBomRespVO } from '@/api/mes/md/item/product-bom'
 
-import type { MdProductBom } from '@/api/mes/md/item/productBom'
-import type { MdItem } from '@/api/mes/md/item'
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createProductBom, deleteProductBom, getProductBomListByItemId, updateProductBom } from '@/api/mes/md/item/productBom'
+
+import { createProductBom, deleteProductBom, getProductBomListByItemId, updateProductBom } from '@/api/mes/md/item/product-bom'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
-import { formatDecimalValue } from '@/utils/format'
+import { formatDecimalValue } from '@/utils/number'
+import { parseId } from '@/utils/id'
+
 import ItemPicker from '../components/item-picker.vue'
 
 const props = defineProps<{ itemId?: number | string, mode?: string }>()
@@ -125,19 +29,19 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const isEdit = computed(() => props.mode === 'edit') // 是否编辑模式
+const isEdit = computed(() => props.mode === 'edit')
 const canCreate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:create']))
 const canUpdate = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:update']))
 const canDelete = computed(() => isEdit.value && hasAccessByCodes(['mes:md-item:delete']))
-const itemId = computed(() => parseId(props.itemId) || 0) // 当前物料编号
-const bomList = ref<MdProductBom[]>([]) // BOM 列表
-const loading = ref(false) // 列表加载状态
+const itemId = computed(() => parseId(props.itemId) || 0)
+const bomList = ref<MesMdProductBomRespVO[]>([])
+const loading = ref(false)
 const deletingId = ref<number>() // 正在删除的 BOM 编号
-const creating = ref(false) // 添加状态
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择组件引用
-const existingBomItemIds = computed(() => bomList.value.map(b => b.bomItemId)) // 已有 BOM 物料编号
-const editVisible = ref(false) // 编辑弹层显示状态
-const editLoading = ref(false) // 编辑提交状态
+const creating = ref(false)
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const existingBomItemIds = computed(() => bomList.value.map(b => b.bomItemId))
+const editVisible = ref(false)
+const editLoading = ref(false)
 const editForm = ref({
   id: 0,
   itemId: 0,
@@ -149,7 +53,7 @@ const editForm = ref({
   bomItemName: '',
   bomItemSpecification: '',
   unitMeasureName: '',
-}) // 编辑表单数据
+})
 
 /** 返回上一页 */
 function handleBack() {
@@ -169,7 +73,7 @@ async function loadList() {
   }
 }
 
-/** 添加 */
+/** 添加 BOM 物料 */
 function handleAdd() {
   if (creating.value) {
     return
@@ -178,7 +82,7 @@ function handleAdd() {
 }
 
 /** 物料选择确认 */
-async function handleItemConfirm(items: MdItem[]) {
+async function handleItemConfirm(items: MesMdItemRespVO[]) {
   if (!items.length || creating.value) {
     return
   }
@@ -218,7 +122,7 @@ async function handleItemConfirm(items: MdItem[]) {
 }
 
 /** 打开编辑 */
-function openEdit(bom: MdProductBom) {
+function openEdit(bom: MesMdProductBomRespVO) {
   editForm.value = {
     id: bom.id,
     itemId: bom.itemId,
@@ -258,8 +162,8 @@ async function submitEdit() {
   }
 }
 
-/** 删除 */
-async function handleDelete(bom: MdProductBom) {
+/** 删除 BOM 物料 */
+async function handleDelete(bom: MesMdProductBomRespVO) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -270,7 +174,9 @@ async function handleDelete(bom: MdProductBom) {
   }
   deletingId.value = bom.id
   try {
+    // 发起删除
     await deleteProductBom(bom.id)
+    // 刷新列表
     await loadList()
     toast.success('删除成功')
   } finally {
@@ -288,3 +194,105 @@ onMounted(() => {
   loadList()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar title="BOM 组成" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 列表 -->
+    <scroll-view class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <view class="flex justify-end bg-white px-24rpx py-16rpx">
+        <wd-button size="small" variant="plain" :loading="loading" @click="loadList">
+          刷新
+        </wd-button>
+      </view>
+
+      <!-- BOM 卡片 -->
+      <view class="p-24rpx">
+        <view v-if="loading && bomList.length === 0" class="flex justify-center py-100rpx">
+          <wd-loading />
+        </view>
+        <view v-for="bom in bomList" :key="bom.id" class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-12rpx flex items-center justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-30rpx text-[#333] font-semibold">
+              {{ bom.bomItemCode }}
+            </view>
+            <dict-tag v-if="bom.itemOrProduct" :type="DICT_TYPE.MES_MD_ITEM_OR_PRODUCT" :value="bom.itemOrProduct" />
+          </view>
+          <view class="text-26rpx text-[#666] space-y-8rpx">
+            <view>名称：{{ bom.bomItemName }}</view>
+            <view>规格：{{ bom.bomItemSpecification }}</view>
+            <view>单位：{{ bom.unitMeasureName }}</view>
+            <view>用量比例：{{ formatDecimalValue(bom.quantity, 4, { trimTrailingZeros: true }) }}</view>
+            <view v-if="bom.remark">
+              备注：{{ bom.remark }}
+            </view>
+          </view>
+          <!-- 编辑/删除（仅 edit 模式） -->
+          <view v-if="canUpdate || canDelete" class="mt-16rpx flex justify-end gap-16rpx">
+            <wd-button v-if="canUpdate" size="small" variant="plain" @click="openEdit(bom)">
+              编辑
+            </wd-button>
+            <wd-button v-if="canDelete" size="small" type="danger" variant="plain" :loading="deletingId === bom.id" @click="handleDelete(bom)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+
+        <!-- 空状态 -->
+        <view v-if="!loading && bomList.length === 0" class="py-100rpx text-center">
+          <wd-empty icon="content" tip="暂无 BOM 数据" />
+        </view>
+      </view>
+
+      <!-- 编辑弹层 -->
+      <wd-popup v-model="editVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
+        <view class="bg-white px-24rpx pb-40rpx pt-32rpx">
+          <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
+            编辑 BOM
+          </view>
+          <wd-cell-group border>
+            <wd-cell title="BOM 物料编码" :value="editForm.bomItemCode" />
+            <wd-cell title="BOM 物料名称" :value="editForm.bomItemName" />
+            <wd-cell title="规格型号" :value="editForm.bomItemSpecification" />
+            <wd-cell title="单位" :value="editForm.unitMeasureName" />
+          </wd-cell-group>
+          <view class="mt-24rpx">
+            <view class="mb-16rpx text-28rpx text-[#333]">
+              用量比例
+            </view>
+            <wd-input-number v-model="editForm.quantity" :min="0" :precision="4" :step="0.1" />
+          </view>
+          <view class="mt-24rpx">
+            <view class="mb-16rpx text-28rpx text-[#333]">
+              备注
+            </view>
+            <wd-textarea v-model="editForm.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
+          </view>
+          <view class="mt-40rpx flex gap-24rpx">
+            <wd-button class="flex-1" variant="plain" @click="editVisible = false">
+              取消
+            </wd-button>
+            <wd-button class="flex-1" type="primary" :loading="editLoading" @click="submitEdit">
+              确定
+            </wd-button>
+          </view>
+        </view>
+      </wd-popup>
+
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 底部操作（仅编辑模式） -->
+    <view v-if="canCreate" class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button type="primary" block :loading="creating" @click="handleAdd">
+          {{ creating ? '创建中...' : '添加 BOM 物料' }}
+        </wd-button>
+      </view>
+    </view>
+    <!-- 物料选择器 -->
+    <ItemPicker v-if="canCreate" ref="itemPickerRef" :item-id="itemId" :existing-ids="existingBomItemIds" @confirm="handleItemConfirm" />
+  </view>
+</template>

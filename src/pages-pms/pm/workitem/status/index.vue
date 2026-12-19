@@ -1,8 +1,403 @@
+<!-- 工作项状态设置页 -->
+<script lang="ts" setup>
+import type {
+  PmsWorkItemBoardConfigBoardRespVO,
+  PmsWorkItemStatusRespVO,
+} from '@/api/pms/pm/workitem/status'
+
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createWorkItemStatus,
+  deleteWorkItemStatus,
+  getWorkItemBoardConfig,
+  getWorkItemStatusList,
+  updateDefaultWorkItemStatus,
+  updateWorkItemBoardConfig,
+  updateWorkItemStatusConfig,
+  updateWorkItemStatusSort,
+} from '@/api/pms/pm/workitem/status'
+import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, PmsWorkItemStatusType, PmsWorkItemType } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+
+/** 状态项（本地暂存的新状态还没有所属看板列名称） */
+type StatusItem = Omit<PmsWorkItemStatusRespVO, 'boardName'> & {
+  boardName?: string // 所属看板列名称
+}
+
+interface BoardWithStatuses extends PmsWorkItemBoardConfigBoardRespVO {
+  statuses: StatusItem[] // 看板列内状态
+}
+
+const props = defineProps<{
+  projectId?: number | any
+  type?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const projectId = parseId(props.projectId) as number
+const type = Number(props.type || PmsWorkItemType.TASK) // 工作项类型
+const tabIndex = ref(0)
+const saving = ref(false)
+const statusList = ref<StatusItem[]>([])
+const boardList = ref<BoardWithStatuses[]>([]) // 看板列及其状态
+const unassignedStatuses = ref<StatusItem[]>([]) // 未放入看板的状态
+const defaultStatusId = ref<number>()
+const statusVisible = ref(false)
+const editingStatusIndex = ref(-1) // 当前编辑的状态下标，-1 表示新增
+const statusForm = ref({
+  name: '',
+  statusType: PmsWorkItemStatusType.PROCESSING as number,
+  description: '',
+})
+const boardStatusVisible = ref(false) // 看板列关联状态弹窗显示状态
+const editingBoard = ref<BoardWithStatuses>() // 当前关联状态的看板列
+const boardStatusForm = ref({ statusIds: [] as number[] }) // 看板列关联状态表单
+const deleteVisible = ref(false) // 迁移并删除弹窗显示状态
+const deleting = ref(false)
+const deletingStatus = ref<StatusItem>() // 待删除状态
+const deleteForm = ref({ transferStatusId: undefined as number | undefined }) // 删除迁移表单
+
+let statusSortable: { destroy: () => void } | undefined
+let boardSortable: { destroy: () => void } | undefined // 看板列拖拽实例
+
+const assignableStatuses = computed(() => {
+  // 当前看板列可关联的状态：未分配或已在本列
+  const assignedIds = new Set(
+    boardList.value
+      .filter(board => board !== editingBoard.value)
+      .flatMap(board => board.statuses.map(status => status.id)),
+  )
+  return statusList.value.filter(status => !assignedIds.has(status.id))
+})
+const transferStatusColumns = computed(() =>
+  // 可迁移目标状态选项
+  statusList.value
+    .filter(status => status.id !== deletingStatus.value?.id)
+    .map(status => ({ label: status.name, value: status.id })),
+)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 初始化状态与看板列拖拽（仅 H5；按钮排序作为通用兜底保留） */
+async function initConfigSortable() {
+  statusSortable?.destroy()
+  boardSortable?.destroy()
+  statusSortable = undefined
+  boardSortable = undefined
+  // #ifdef H5
+  const Sortable = (await import('sortablejs')).default
+  const statusEl = document.querySelector('.status-sort-list')
+  if (statusEl) {
+    statusSortable = Sortable.create(statusEl as HTMLElement, {
+      animation: 150,
+      onEnd: ({ oldIndex, newIndex }) => {
+        if (
+          oldIndex === undefined
+          || newIndex === undefined
+          || oldIndex === newIndex
+        ) {
+          return
+        }
+        const [status] = statusList.value.splice(oldIndex, 1)
+        statusList.value.splice(newIndex, 0, status)
+      },
+    })
+  }
+  const boardEl = document.querySelector('.board-sort-list')
+  if (boardEl) {
+    boardSortable = Sortable.create(boardEl as HTMLElement, {
+      animation: 150,
+      onEnd: ({ oldIndex, newIndex }) => {
+        if (
+          oldIndex === undefined
+          || newIndex === undefined
+          || oldIndex === newIndex
+        ) {
+          return
+        }
+        const [board] = boardList.value.splice(oldIndex, 1)
+        boardList.value.splice(newIndex, 0, board)
+      },
+    })
+  }
+  // #endif
+}
+
+/** 加载状态列表和看板配置 */
+async function getList() {
+  statusList.value = await getWorkItemStatusList(projectId, type)
+  defaultStatusId.value = statusList.value.find(
+    status => status.defaultStatus,
+  )?.id
+  const config = await getWorkItemBoardConfig(projectId, type)
+  const statusMap = new Map(
+    statusList.value.map(status => [status.id, status]),
+  )
+  boardList.value = config.boards.map(board => ({
+    ...board,
+    statuses: board.statusIds
+      .map(statusId => statusMap.get(statusId)!)
+      .filter(Boolean),
+  }))
+  unassignedStatuses.value = config.unassignedStatusIds
+    .map(statusId => statusMap.get(statusId)!)
+    .filter(Boolean)
+  await nextTick()
+  initConfigSortable()
+}
+
+/** 添加状态（本地暂存，保存时创建） */
+function handleAddStatus() {
+  const status: StatusItem = {
+    id: -Date.now(),
+    projectId,
+    workItemType: type,
+    name: '',
+    statusType: PmsWorkItemStatusType.PROCESSING,
+    defaultStatus: false,
+    sort: statusList.value.length + 1,
+  }
+  statusList.value.push(status)
+  unassignedStatuses.value.push(status)
+  editingStatusIndex.value = statusList.value.length - 1
+  statusForm.value = {
+    name: '',
+    statusType: status.statusType,
+    description: '',
+  }
+  statusVisible.value = true
+}
+
+/** 编辑状态 */
+function handleEditStatus(status: StatusItem) {
+  editingStatusIndex.value = statusList.value.indexOf(status)
+  statusForm.value = {
+    name: status.name,
+    statusType: status.statusType,
+    description: status.description || '',
+  }
+  statusVisible.value = true
+}
+
+/** 确认状态编辑 */
+function handleConfirmStatus() {
+  if (!statusForm.value.name.trim()) {
+    toast.warning('请输入状态名称')
+    return
+  }
+  if (
+    statusList.value.some(
+      (item, index) =>
+        index !== editingStatusIndex.value
+        && item.name === statusForm.value.name.trim(),
+    )
+  ) {
+    toast.warning(`状态名称“${statusForm.value.name}”不能重复`)
+    return
+  }
+  if (editingStatusIndex.value >= 0) {
+    const status = statusList.value[editingStatusIndex.value]
+    status.name = statusForm.value.name.trim()
+    status.statusType = statusForm.value.statusType
+    status.description = statusForm.value.description || undefined
+  }
+  statusVisible.value = false
+}
+
+/** 状态上移/下移 */
+function handleMoveStatus(index: number, offset: number) {
+  const [status] = statusList.value.splice(index, 1)
+  statusList.value.splice(index + offset, 0, status)
+}
+
+/** 删除状态：未保存的直接移除，已保存的需要迁移工作项 */
+function handleDeleteStatus(status: StatusItem) {
+  if (status.id < 0) {
+    statusList.value = statusList.value.filter(item => item.id !== status.id)
+    unassignedStatuses.value = unassignedStatuses.value.filter(
+      item => item.id !== status.id,
+    )
+    boardList.value.forEach((board) => {
+      board.statuses = board.statuses.filter(item => item.id !== status.id)
+    })
+    return
+  }
+  deletingStatus.value = status
+  deleteForm.value = {
+    transferStatusId: statusList.value.find(item => item.id !== status.id)
+      ?.id,
+  }
+  deleteVisible.value = true
+}
+
+/** 确认迁移并删除状态 */
+async function handleConfirmDelete() {
+  const status = deletingStatus.value
+  if (!status) {
+    return
+  }
+  if (!deleteForm.value.transferStatusId) {
+    toast.warning('迁移目标状态不能为空')
+    return
+  }
+  deleting.value = true
+  try {
+    await deleteWorkItemStatus(status.id, deleteForm.value.transferStatusId)
+    toast.success('状态已删除，工作项迁移完成')
+    deleteVisible.value = false
+    await getList()
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 添加看板列 */
+function handleAddBoard() {
+  boardList.value.push({
+    id: -Date.now(),
+    name: '',
+    statusIds: [],
+    statuses: [],
+  })
+}
+
+/** 看板列上移/下移 */
+function handleMoveBoard(index: number, offset: number) {
+  const [board] = boardList.value.splice(index, 1)
+  boardList.value.splice(index + offset, 0, board)
+}
+
+/** 移除看板列，列内状态移回未放入看板区域 */
+function handleRemoveBoard(index: number) {
+  unassignedStatuses.value.push(...boardList.value[index].statuses)
+  boardList.value.splice(index, 1)
+}
+
+/** 打开看板列关联状态弹窗 */
+function handleAssignBoardStatuses(board: BoardWithStatuses) {
+  editingBoard.value = board
+  boardStatusForm.value = {
+    statusIds: board.statuses.map(status => status.id),
+  }
+  boardStatusVisible.value = true
+}
+
+/** 确认看板列关联状态 */
+function handleConfirmBoardStatuses() {
+  const board = editingBoard.value
+  if (!board) {
+    return
+  }
+  const statusMap = new Map(
+    statusList.value.map(status => [status.id, status]),
+  )
+  board.statuses = boardStatusForm.value.statusIds
+    .map(statusId => statusMap.get(statusId)!)
+    .filter(Boolean)
+  boardStatusVisible.value = false
+}
+
+/** 保存状态设置 */
+async function handleSubmit() {
+  const names = statusList.value.map(status => status.name.trim())
+  const boardNames = boardList.value.map(board => board.name.trim())
+  if (names.some(name => !name)) {
+    toast.warning('状态名称不能为空')
+    return
+  }
+  if (new Set(names).size !== names.length) {
+    toast.warning('状态名称不能重复')
+    return
+  }
+  if (boardNames.some(name => !name)) {
+    toast.warning('看板列名称不能为空')
+    return
+  }
+  if (new Set(boardNames).size !== boardNames.length) {
+    toast.warning('看板列名称不能重复')
+    return
+  }
+  if (!defaultStatusId.value) {
+    toast.warning('请选择初始状态')
+    return
+  }
+
+  saving.value = true
+  try {
+    // 创建或更新状态配置
+    for (const status of statusList.value) {
+      if (status.id < 0) {
+        const oldId = status.id
+        status.id = await createWorkItemStatus({
+          projectId,
+          workItemType: type,
+          name: status.name.trim(),
+          statusType: status.statusType,
+          description: status.description,
+        })
+        if (defaultStatusId.value === oldId) {
+          defaultStatusId.value = status.id
+        }
+      } else {
+        await updateWorkItemStatusConfig({
+          id: status.id,
+          name: status.name.trim(),
+          statusType: status.statusType,
+          description: status.description,
+        })
+      }
+    }
+    // 更新初始状态、显示顺序和看板配置
+    await updateDefaultWorkItemStatus(defaultStatusId.value)
+    await updateWorkItemStatusSort(statusList.value.map(status => status.id))
+    await updateWorkItemBoardConfig(
+      projectId,
+      type,
+      boardList.value.map(board => ({
+        // 新增看板列的负数编号只作页面 key，提交时不传，由后端新建
+        id: board.id > 0 ? board.id : undefined,
+        name: board.name.trim(),
+        statusIds: board.statuses.map(status => status.id),
+      })),
+    )
+    toast.success('状态设置已保存')
+    uni.$emit('pms:pm:workitem:reload')
+    handleBack()
+  } finally {
+    saving.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getList)
+
+/** 卸载 */
+onUnmounted(() => {
+  statusSortable?.destroy()
+  boardSortable?.destroy()
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="`${getWorkItemTypeName(type)}状态设置`"
+      :title="`${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, type)}状态设置`"
       left-arrow
       placeholder
       safe-area-inset-top
@@ -46,7 +441,7 @@
                 </wd-tag>
               </view>
               <view class="mb-12rpx text-24rpx text-[#999]">
-                语义状态：{{ getWorkItemStatusTypeName(status.statusType) }}
+                语义状态：{{ getDictLabel(DICT_TYPE.PMS_WORK_ITEM_STATUS_TYPE, status.statusType) }}
                 <text v-if="status.description">
                   · {{ status.description }}
                 </text>
@@ -176,7 +571,7 @@
                   size="small"
                   type="danger"
                   variant="plain"
-                  @click="handleDeleteBoard(index)"
+                  @click="handleRemoveBoard(index)"
                 >
                   删除列
                 </wd-button>
@@ -190,7 +585,7 @@
       </view>
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="saving" @click="handleSubmit">
         保存
@@ -334,404 +729,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type {
-  WorkItemBoardItem,
-  WorkItemStatus,
-} from '@/api/pms/pm/workitem/status'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createWorkItemStatus,
-  deleteWorkItemStatus,
-  getWorkItemBoardConfig,
-  getWorkItemStatusList,
-  updateDefaultWorkItemStatus,
-  updateWorkItemBoardConfig,
-  updateWorkItemStatusConfig,
-  updateWorkItemStatusSort,
-} from '@/api/pms/pm/workitem/status'
-import {
-  PmsWorkItemStatusType,
-  PmsWorkItemType,
-} from '@/pages-pms/pm/utils/constants'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import {
-  getWorkItemStatusTypeName,
-  getWorkItemTypeName,
-} from '@/pages-pms/pm/utils/format'
-import { navigateBackPlus } from '@/utils'
-
-interface BoardWithStatuses extends WorkItemBoardItem {
-  statuses: WorkItemStatus[] // 看板列内状态
-}
-
-const props = defineProps<{
-  projectId?: number | any
-  type?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const projectId = parseId(props.projectId) as number // 项目编号
-const type = Number(props.type || PmsWorkItemType.TASK) // 工作项类型
-const tabIndex = ref(0) // 当前配置页签下标
-const saving = ref(false) // 保存中
-const statusList = ref<WorkItemStatus[]>([]) // 状态列表
-const boardList = ref<BoardWithStatuses[]>([]) // 看板列及其状态
-const unassignedStatuses = ref<WorkItemStatus[]>([]) // 未放入看板的状态
-const defaultStatusId = ref<number>() // 初始状态编号
-const statusVisible = ref(false) // 状态编辑弹窗显示状态
-const editingStatusIndex = ref(-1) // 当前编辑的状态下标，-1 表示新增
-const statusForm = ref({
-  name: '',
-  statusType: PmsWorkItemStatusType.PROCESSING as number,
-  description: '',
-}) // 状态编辑表单
-const boardStatusVisible = ref(false) // 看板列关联状态弹窗显示状态
-const editingBoard = ref<BoardWithStatuses>() // 当前关联状态的看板列
-const boardStatusForm = ref({ statusIds: [] as number[] }) // 看板列关联状态表单
-const deleteVisible = ref(false) // 迁移并删除弹窗显示状态
-const deleting = ref(false) // 删除提交中
-const deletingStatus = ref<WorkItemStatus>() // 待删除状态
-const deleteForm = ref({ transferStatusId: undefined as number | undefined }) // 删除迁移表单
-
-let statusSortable: { destroy: () => void } | undefined // 状态列表拖拽实例
-let boardSortable: { destroy: () => void } | undefined // 看板列拖拽实例
-
-const assignableStatuses = computed(() => {
-  // 当前看板列可关联的状态：未分配或已在本列
-  const assignedIds = new Set(
-    boardList.value
-      .filter(board => board !== editingBoard.value)
-      .flatMap(board => board.statuses.map(status => status.id)),
-  )
-  return statusList.value.filter(status => !assignedIds.has(status.id))
-})
-const transferStatusColumns = computed(() =>
-  // 可迁移目标状态选项
-  statusList.value
-    .filter(status => status.id !== deletingStatus.value?.id)
-    .map(status => ({ label: status.name, value: status.id })),
-)
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 初始化状态与看板列拖拽（仅 H5；按钮排序作为通用兜底保留） */
-async function initConfigSortable() {
-  statusSortable?.destroy()
-  boardSortable?.destroy()
-  statusSortable = undefined
-  boardSortable = undefined
-  // #ifdef H5
-  const Sortable = (await import('sortablejs')).default
-  const statusEl = document.querySelector('.status-sort-list')
-  if (statusEl) {
-    statusSortable = Sortable.create(statusEl as HTMLElement, {
-      animation: 150,
-      onEnd: ({ oldIndex, newIndex }) => {
-        if (
-          oldIndex === undefined
-          || newIndex === undefined
-          || oldIndex === newIndex
-        ) {
-          return
-        }
-        const [status] = statusList.value.splice(oldIndex, 1)
-        statusList.value.splice(newIndex, 0, status)
-      },
-    })
-  }
-  const boardEl = document.querySelector('.board-sort-list')
-  if (boardEl) {
-    boardSortable = Sortable.create(boardEl as HTMLElement, {
-      animation: 150,
-      onEnd: ({ oldIndex, newIndex }) => {
-        if (
-          oldIndex === undefined
-          || newIndex === undefined
-          || oldIndex === newIndex
-        ) {
-          return
-        }
-        const [board] = boardList.value.splice(oldIndex, 1)
-        boardList.value.splice(newIndex, 0, board)
-      },
-    })
-  }
-  // #endif
-}
-
-/** 查询状态列表和看板配置 */
-async function getList() {
-  statusList.value = await getWorkItemStatusList(projectId, type)
-  defaultStatusId.value = statusList.value.find(
-    status => status.defaultStatus,
-  )?.id
-  const config = await getWorkItemBoardConfig(projectId, type)
-  const statusMap = new Map(
-    statusList.value.map(status => [status.id, status]),
-  )
-  boardList.value = config.boards.map(board => ({
-    ...board,
-    statuses: board.statusIds
-      .map(statusId => statusMap.get(statusId)!)
-      .filter(Boolean),
-  }))
-  unassignedStatuses.value = config.unassignedStatusIds
-    .map(statusId => statusMap.get(statusId)!)
-    .filter(Boolean)
-  await nextTick()
-  initConfigSortable()
-}
-
-/** 添加状态（本地暂存，保存时创建） */
-function handleAddStatus() {
-  const status: WorkItemStatus = {
-    id: -Date.now(),
-    projectId,
-    workItemType: type,
-    name: '',
-    statusType: PmsWorkItemStatusType.PROCESSING,
-    defaultStatus: false,
-    sort: statusList.value.length + 1,
-  }
-  statusList.value.push(status)
-  unassignedStatuses.value.push(status)
-  editingStatusIndex.value = statusList.value.length - 1
-  statusForm.value = {
-    name: '',
-    statusType: status.statusType,
-    description: '',
-  }
-  statusVisible.value = true
-}
-
-/** 编辑状态 */
-function handleEditStatus(status: WorkItemStatus) {
-  editingStatusIndex.value = statusList.value.indexOf(status)
-  statusForm.value = {
-    name: status.name,
-    statusType: status.statusType,
-    description: status.description || '',
-  }
-  statusVisible.value = true
-}
-
-/** 确认状态编辑 */
-function handleConfirmStatus() {
-  if (!statusForm.value.name.trim()) {
-    toast.warning('请输入状态名称')
-    return
-  }
-  if (
-    statusList.value.some(
-      (item, index) =>
-        index !== editingStatusIndex.value
-        && item.name === statusForm.value.name.trim(),
-    )
-  ) {
-    toast.warning(`状态名称“${statusForm.value.name}”不能重复`)
-    return
-  }
-  if (editingStatusIndex.value >= 0) {
-    const status = statusList.value[editingStatusIndex.value]
-    status.name = statusForm.value.name.trim()
-    status.statusType = statusForm.value.statusType
-    status.description = statusForm.value.description || undefined
-  }
-  statusVisible.value = false
-}
-
-/** 状态上移/下移 */
-function handleMoveStatus(index: number, offset: number) {
-  const [status] = statusList.value.splice(index, 1)
-  statusList.value.splice(index + offset, 0, status)
-}
-
-/** 删除状态：未保存的直接移除，已保存的需要迁移工作项 */
-function handleDeleteStatus(status: WorkItemStatus) {
-  if (status.id < 0) {
-    statusList.value = statusList.value.filter(item => item.id !== status.id)
-    unassignedStatuses.value = unassignedStatuses.value.filter(
-      item => item.id !== status.id,
-    )
-    boardList.value.forEach((board) => {
-      board.statuses = board.statuses.filter(item => item.id !== status.id)
-    })
-    return
-  }
-  deletingStatus.value = status
-  deleteForm.value = {
-    transferStatusId: statusList.value.find(item => item.id !== status.id)
-      ?.id,
-  }
-  deleteVisible.value = true
-}
-
-/** 确认迁移并删除状态 */
-async function handleConfirmDelete() {
-  const status = deletingStatus.value
-  if (!status) {
-    return
-  }
-  if (!deleteForm.value.transferStatusId) {
-    toast.warning('迁移目标状态不能为空')
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteWorkItemStatus(status.id, deleteForm.value.transferStatusId)
-    toast.success('状态已删除，工作项迁移完成')
-    deleteVisible.value = false
-    await getList()
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 添加看板列 */
-function handleAddBoard() {
-  boardList.value.push({
-    id: -Date.now(),
-    name: '',
-    statusIds: [],
-    statuses: [],
-  })
-}
-
-/** 看板列上移/下移 */
-function handleMoveBoard(index: number, offset: number) {
-  const [board] = boardList.value.splice(index, 1)
-  boardList.value.splice(index + offset, 0, board)
-}
-
-/** 删除看板列，列内状态移回未放入看板区域 */
-function handleDeleteBoard(index: number) {
-  unassignedStatuses.value.push(...boardList.value[index].statuses)
-  boardList.value.splice(index, 1)
-}
-
-/** 打开看板列关联状态弹窗 */
-function handleAssignBoardStatuses(board: BoardWithStatuses) {
-  editingBoard.value = board
-  boardStatusForm.value = {
-    statusIds: board.statuses.map(status => status.id),
-  }
-  boardStatusVisible.value = true
-}
-
-/** 确认看板列关联状态 */
-function handleConfirmBoardStatuses() {
-  const board = editingBoard.value
-  if (!board) {
-    return
-  }
-  const statusMap = new Map(
-    statusList.value.map(status => [status.id, status]),
-  )
-  board.statuses = boardStatusForm.value.statusIds
-    .map(statusId => statusMap.get(statusId)!)
-    .filter(Boolean)
-  boardStatusVisible.value = false
-}
-
-/** 保存状态设置 */
-async function handleSubmit() {
-  const names = statusList.value.map(status => status.name.trim())
-  const boardNames = boardList.value.map(board => board.name.trim())
-  if (names.some(name => !name)) {
-    toast.warning('状态名称不能为空')
-    return
-  }
-  if (new Set(names).size !== names.length) {
-    toast.warning('状态名称不能重复')
-    return
-  }
-  if (boardNames.some(name => !name)) {
-    toast.warning('看板列名称不能为空')
-    return
-  }
-  if (new Set(boardNames).size !== boardNames.length) {
-    toast.warning('看板列名称不能重复')
-    return
-  }
-  if (!defaultStatusId.value) {
-    toast.warning('请选择初始状态')
-    return
-  }
-
-  saving.value = true
-  try {
-    // 1. 创建或更新状态配置
-    for (const status of statusList.value) {
-      if (status.id < 0) {
-        const oldId = status.id
-        status.id = await createWorkItemStatus({
-          projectId,
-          workItemType: type,
-          name: status.name.trim(),
-          statusType: status.statusType,
-          description: status.description,
-          defaultStatus: status.defaultStatus,
-          sort: status.sort,
-        })
-        if (defaultStatusId.value === oldId) {
-          defaultStatusId.value = status.id
-        }
-      } else {
-        await updateWorkItemStatusConfig({
-          id: status.id,
-          projectId: status.projectId,
-          workItemType: status.workItemType,
-          name: status.name.trim(),
-          statusType: status.statusType,
-          description: status.description,
-          defaultStatus: status.defaultStatus,
-          sort: status.sort,
-        })
-      }
-    }
-    // 2. 更新初始状态、显示顺序和看板配置
-    await updateDefaultWorkItemStatus(defaultStatusId.value)
-    await updateWorkItemStatusSort(statusList.value.map(status => status.id))
-    await updateWorkItemBoardConfig(
-      projectId,
-      type,
-      boardList.value.map(board => ({
-        id: board.id,
-        name: board.name.trim(),
-        statusIds: board.statuses.map(status => status.id),
-      })),
-    )
-    toast.success('状态设置已保存')
-    uni.$emit('pms:pm:workitem:reload')
-    handleBack()
-  } finally {
-    saving.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  statusSortable?.destroy()
-  boardSortable?.destroy()
-})
-</script>

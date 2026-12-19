@@ -1,50 +1,13 @@
-<template>
-  <wd-popup
-    v-if="visible"
-    v-model="visible"
-    position="bottom"
-    safe-area-inset-bottom
-    @close="visible = false"
-  >
-    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
-      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        停止招聘
-      </view>
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="职位名称" title-width="180rpx">
-            <text>{{ postName || '-' }}</text>
-          </wd-form-item>
-          <wd-form-item title="停止原因" title-width="180rpx" prop="stopReason" vertical>
-            <wd-textarea
-              v-model="formData.stopReason"
-              clearable
-              placeholder="例如：岗位暂停"
-              :maxlength="255"
-              show-word-limit
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view class="mt-32rpx flex gap-24rpx">
-        <wd-button class="flex-1" variant="plain" @click="visible = false">
-          取消
-        </wd-button>
-        <wd-button class="flex-1" type="warning" :loading="formLoading" @click="handleSubmit">
-          确认停止
-        </wd-button>
-      </view>
-    </view>
-  </wd-popup>
-</template>
-
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { updateRecruitPostStatus } from '@/api/hrm/recruit/post'
 import { createFormSchema } from '@/utils/wot'
-import { HrmRecruitPostStatus } from '@/pages-hrm/utils/constants'
+import { HrmRecruitPostStatus } from '@/utils/constants'
 
 const emit = defineEmits<{
   success: []
@@ -97,5 +60,46 @@ async function handleSubmit() {
   }
 }
 
+/** 供父组件打开表单弹窗 */
 defineExpose({ open })
 </script>
+
+<template>
+  <wd-popup
+    v-if="visible"
+    v-model="visible"
+    position="bottom"
+    safe-area-inset-bottom
+    @close="visible = false"
+  >
+    <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
+      <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
+        停止招聘
+      </view>
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="职位名称" title-width="180rpx">
+            <text>{{ postName }}</text>
+          </wd-form-item>
+          <wd-form-item title="停止原因" title-width="180rpx" prop="stopReason" vertical>
+            <wd-textarea
+              v-model="formData.stopReason"
+              clearable
+              placeholder="例如：岗位暂停"
+              :maxlength="255"
+              show-word-limit
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view class="mt-32rpx flex gap-24rpx">
+        <wd-button class="flex-1" variant="plain" @click="visible = false">
+          取消
+        </wd-button>
+        <wd-button class="flex-1" type="warning" :loading="formLoading" @click="handleSubmit">
+          确认停止
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

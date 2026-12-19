@@ -1,136 +1,18 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="收银台"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 支付信息 -->
-    <view class="p-24rpx">
-      <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-        <view class="mb-20rpx text-32rpx text-[#333] font-semibold">
-          支付信息
-        </view>
-        <view class="mb-12rpx flex text-28rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">支付单号：</text>
-          <text>{{ payOrder.id || '-' }}</text>
-        </view>
-        <view class="mb-12rpx flex text-28rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">商品标题：</text>
-          <text class="min-w-0 flex-1 break-all">{{ payOrder.subject || '-' }}</text>
-        </view>
-        <view class="mb-12rpx flex text-28rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">商品内容：</text>
-          <text class="min-w-0 flex-1 break-all">{{ payOrder.body || '-' }}</text>
-        </view>
-        <view class="mb-12rpx flex text-28rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">支付金额：</text>
-          <text class="text-[#fa8c16] font-semibold">{{ formatDisplayMoney(payOrder.price) }}</text>
-        </view>
-        <view class="mb-12rpx flex text-28rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
-          <text>{{ formatDateTime(payOrder.createTime) || '-' }}</text>
-        </view>
-        <view class="flex text-28rpx text-[#666]">
-          <text class="mr-8rpx shrink-0 text-[#999]">过期时间：</text>
-          <text>{{ formatDateTime(payOrder.expireTime) || '-' }}</text>
-        </view>
-      </view>
-
-      <!-- 支付渠道 -->
-      <view class="rounded-12rpx bg-white p-24rpx shadow-sm">
-        <view class="mb-20rpx text-32rpx text-[#333] font-semibold">
-          选择支付方式
-        </view>
-
-        <view
-          v-for="group in channelGroups"
-          :key="group.title"
-          class="mb-24rpx last:mb-0"
-        >
-          <view class="mb-16rpx text-28rpx text-[#666]">
-            {{ group.title }}
-          </view>
-          <view class="grid grid-cols-2 gap-16rpx">
-            <wd-button
-              v-for="channel in group.channels"
-              :key="channel.code"
-              type="primary" variant="plain"
-              :loading="submitLoading && currentChannelCode === channel.code"
-              @click="submit(channel.code)"
-            >
-              {{ channel.name }}
-            </wd-button>
-          </view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 二维码结果弹窗 -->
-    <wd-popup
-      v-model="qrCode.visible"
-      position="center"
-      custom-style="width: 650rpx; border-radius: 16rpx;"
-      @close="qrCode.visible = false"
-    >
-      <view class="p-32rpx">
-        <view class="mb-20rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ qrCode.title }}
-        </view>
-        <view class="mb-24rpx break-all rounded-8rpx bg-[#f7f8fa] p-20rpx text-26rpx text-[#666]">
-          {{ qrCode.url }}
-        </view>
-        <wd-button type="primary" block @click="copyText(qrCode.url)">
-          复制支付内容
-        </wd-button>
-      </view>
-    </wd-popup>
-
-    <!-- 条码支付弹窗 -->
-    <wd-popup
-      v-model="barCode.visible"
-      position="bottom"
-      custom-style="border-radius: 24rpx 24rpx 0 0;"
-      safe-area-inset-bottom
-    >
-      <view class="p-32rpx">
-        <view class="mb-24rpx flex items-center justify-between">
-          <text class="text-32rpx text-[#333] font-semibold">{{ barCode.title }}</text>
-          <wd-icon name="close" size="20px" @click="barCode.visible = false" />
-        </view>
-        <wd-input v-model="barCode.value" clearable placeholder="请输入条形码" />
-        <view class="mt-32rpx flex gap-16rpx">
-          <wd-button class="flex-1" variant="plain" @click="barCode.visible = false">
-            取消
-          </wd-button>
-          <wd-button
-            class="flex-1"
-            type="primary"
-            :disabled="!barCode.value"
-            :loading="submitLoading"
-            @click="submit0(barCode.channelCode)"
-          >
-            确认支付
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
+<!-- 收银台页 -->
 <!-- suppress UnreachableCodeJS -->
 <script lang="ts" setup>
-import type { PayOrder } from '@/api/pay/order'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
+import type { PayOrderRespVO } from '@/api/pay/order'
+
 import { onMounted, onUnmounted, ref } from 'vue'
-import { getPayOrder, submitPayOrder } from '@/api/pay/order'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getOrder, submitOrder } from '@/api/pay/order'
 import { decodeUrlText, navigateBackPlus } from '@/utils'
-import { isOpenableUrl } from '@/utils/url'
 import { PayChannelEnum, PayDisplayModeEnum, PayOrderStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney } from '@/utils/format'
+import { formatDisplayMoney } from '@/utils/number'
+import { isOpenableUrl } from '@/utils/url'
 
 const props = defineProps<{
   id?: number | any
@@ -145,11 +27,11 @@ definePage({
 })
 
 const toast = useToast()
-const payOrder = ref<PayOrder>({}) // 支付订单详情
-const submitLoading = ref(false) // 支付提交状态
+const payOrder = ref<Partial<PayOrderRespVO>>({})
+const submitLoading = ref(false)
 const currentChannelCode = ref('') // 当前提交渠道
 const interval = ref<any>() // 支付结果轮询
-const returnUrl = ref('') // 支付完成返回地址
+const returnUrl = ref('')
 const qrCode = ref({
   title: '',
   url: '',
@@ -203,7 +85,7 @@ async function getDetail() {
     goReturnUrl('cancel')
     return
   }
-  const data = await getPayOrder(props.id, true)
+  const data = await getOrder(props.id, true)
   if (!data) {
     toast.error('支付订单不存在，请检查')
     goReturnUrl('cancel')
@@ -258,7 +140,7 @@ async function submit0(channelCode: string) {
   submitLoading.value = true
   currentChannelCode.value = channelCode
   try {
-    const data = await submitPayOrder({
+    const data = await submitOrder({
       id: props.id,
       channelCode,
       returnUrl: getCurrentUrl(),
@@ -356,7 +238,7 @@ function createQueryInterval() {
     return
   }
   interval.value = setInterval(async () => {
-    const data = await getPayOrder(props.id)
+    const data = await getOrder(props.id)
     if (data.status === PayOrderStatusEnum.SUCCESS.status) {
       clearQueryInterval()
       toast.success('支付成功')
@@ -433,7 +315,127 @@ onMounted(() => {
 })
 
 /** 卸载 */
-onUnmounted(() => {
-  clearQueryInterval()
-})
+onUnmounted(clearQueryInterval)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="收银台"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 支付信息 -->
+    <view class="p-24rpx">
+      <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+        <view class="mb-20rpx text-32rpx text-[#333] font-semibold">
+          支付信息
+        </view>
+        <view class="mb-12rpx flex text-28rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">支付单号：</text>
+          <text>{{ payOrder.id }}</text>
+        </view>
+        <view class="mb-12rpx flex text-28rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">商品标题：</text>
+          <text class="min-w-0 flex-1 break-all">{{ payOrder.subject }}</text>
+        </view>
+        <view class="mb-12rpx flex text-28rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">商品内容：</text>
+          <text class="min-w-0 flex-1 break-all">{{ payOrder.body }}</text>
+        </view>
+        <view class="mb-12rpx flex text-28rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">支付金额：</text>
+          <text class="text-[#fa8c16] font-semibold">{{ formatDisplayMoney(payOrder.price) }}</text>
+        </view>
+        <view class="mb-12rpx flex text-28rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">创建时间：</text>
+          <text>{{ formatDateTime(payOrder.createTime) }}</text>
+        </view>
+        <view class="flex text-28rpx text-[#666]">
+          <text class="mr-8rpx shrink-0 text-[#999]">过期时间：</text>
+          <text>{{ formatDateTime(payOrder.expireTime) }}</text>
+        </view>
+      </view>
+
+      <!-- 支付渠道 -->
+      <view class="rounded-12rpx bg-white p-24rpx shadow-sm">
+        <view class="mb-20rpx text-32rpx text-[#333] font-semibold">
+          选择支付方式
+        </view>
+
+        <view
+          v-for="group in channelGroups"
+          :key="group.title"
+          class="mb-24rpx last:mb-0"
+        >
+          <view class="mb-16rpx text-28rpx text-[#666]">
+            {{ group.title }}
+          </view>
+          <view class="grid grid-cols-2 gap-16rpx">
+            <wd-button
+              v-for="channel in group.channels"
+              :key="channel.code"
+              type="primary" variant="plain"
+              :loading="submitLoading && currentChannelCode === channel.code"
+              @click="submit(channel.code)"
+            >
+              {{ channel.name }}
+            </wd-button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 二维码结果弹窗 -->
+    <wd-popup
+      v-model="qrCode.visible"
+      position="center"
+      custom-style="width: 650rpx; border-radius: 16rpx;"
+      @close="qrCode.visible = false"
+    >
+      <view class="p-32rpx">
+        <view class="mb-20rpx text-center text-32rpx text-[#333] font-semibold">
+          {{ qrCode.title }}
+        </view>
+        <view class="mb-24rpx break-all rounded-8rpx bg-[#f7f8fa] p-20rpx text-26rpx text-[#666]">
+          {{ qrCode.url }}
+        </view>
+        <wd-button type="primary" block @click="copyText(qrCode.url)">
+          复制支付内容
+        </wd-button>
+      </view>
+    </wd-popup>
+
+    <!-- 条码支付弹窗 -->
+    <wd-popup
+      v-model="barCode.visible"
+      position="bottom"
+      custom-style="border-radius: 24rpx 24rpx 0 0;"
+      safe-area-inset-bottom
+    >
+      <view class="p-32rpx">
+        <view class="mb-24rpx flex items-center justify-between">
+          <text class="text-32rpx text-[#333] font-semibold">{{ barCode.title }}</text>
+          <wd-icon name="close" size="20px" @click="barCode.visible = false" />
+        </view>
+        <wd-input v-model="barCode.value" clearable placeholder="请输入条形码" />
+        <view class="mt-32rpx flex gap-16rpx">
+          <wd-button class="flex-1" variant="plain" @click="barCode.visible = false">
+            取消
+          </wd-button>
+          <wd-button
+            class="flex-1"
+            type="primary"
+            :disabled="!barCode.value"
+            :loading="submitLoading"
+            @click="submit0(barCode.channelCode)"
+          >
+            确认支付
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>

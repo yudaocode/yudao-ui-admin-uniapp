@@ -1,16 +1,77 @@
+<!-- 钱包流水列表页 -->
+<script lang="ts" setup>
+import type { PayWalletTransactionPageReqVO, PayWalletTransactionRespVO } from '@/api/pay/wallet/transaction'
+
+import { ref } from 'vue'
+
+import { getWalletTransactionPage } from '@/api/pay/wallet/transaction'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { formatDisplayMoney } from '@/utils/number'
+import { parseId } from '@/utils/id'
+
+import SearchForm from './modules/search-form.vue'
+
+const props = defineProps<{
+  walletId?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const list = ref<PayWalletTransactionRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayWalletTransactionRespVO>>()
+const queryParams = ref<PayWalletTransactionPageReqVO>(props.walletId ? { walletId: parseId(props.walletId) } : {})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getWalletTransactionPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: PayWalletTransactionPageReqVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="钱包流水"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm :default-wallet-id="walletId" @search="handleQuery" @reset="handleReset" />
 
-    <!-- 分页列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -49,68 +110,10 @@
           </view>
           <view class="flex items-center text-28rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">交易时间：</text>
-            <text>{{ formatDateTime(item.createTime) || '-' }}</text>
+            <text>{{ formatDateTime(item.createTime) }}</text>
           </view>
         </view>
       </view>
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
-import type { PayWalletTransaction } from '@/api/pay/wallet/transaction'
-import { ref } from 'vue'
-import { getPayWalletTransactionPage } from '@/api/pay/wallet/transaction'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import { formatDisplayMoney } from '@/utils/format'
-import SearchForm from './components/search-form.vue'
-
-const props = defineProps<{
-  walletId?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const list = ref<PayWalletTransaction[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>(props.walletId ? { walletId: parseId(props.walletId) } : {}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询钱包流水列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getPayWalletTransactionPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-</script>

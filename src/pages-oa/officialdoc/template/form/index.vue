@@ -1,8 +1,104 @@
+<!-- 套红模板新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaOfficialDocTemplateSaveReqVO } from '@/api/oa/officialdoc/template'
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createOfficialDocTemplate, getOfficialDocTemplate, updateOfficialDocTemplate } from '@/api/oa/officialdoc/template'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}套红模板`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaOfficialDocTemplateSaveReqVO>>({
+  id: undefined,
+  name: '',
+  authorityName: '',
+  fontSize: 36,
+  noPrefix: '',
+  sealPicUrl: '',
+  separatorType: 0,
+  status: 0,
+  sort: 0,
+  remark: '',
+}) // 表单数据
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '模板名称不能为空' }, { max: 128 }],
+  authorityName: [{ required: true, message: '红头名称不能为空' }, { max: 255 }],
+  fontSize: [{ required: true, message: '红头字号不能为空' }],
+  noPrefix: [{ max: 64 }],
+  separatorType: [{ required: true, message: '分隔线类型不能为空' }],
+  status: [{ required: true, message: '状态不能为空' }],
+  sort: [{ required: true, message: '显示顺序不能为空' }],
+  remark: [{ max: 500 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/officialdoc/template/index')
+}
+
+/** 加载模板详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value = await getOfficialDocTemplate(id)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateOfficialDocTemplate(formData.value as OaOfficialDocTemplateSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createOfficialDocTemplate(formData.value as OaOfficialDocTemplateSaveReqVO)
+      toast.success('新增成功')
+    }
+    uni.$emit('oa:officialdoc-template:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -98,93 +194,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OfficialDocTemplate } from '@/api/oa/officialdoc/template'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createOfficialDocTemplate, getOfficialDocTemplate, updateOfficialDocTemplate } from '@/api/oa/officialdoc/template'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑套红模板' : '新增套红模板')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<OfficialDocTemplate>>({
-  id: undefined,
-  name: '',
-  authorityName: '',
-  fontSize: 36,
-  noPrefix: '',
-  sealPicUrl: '',
-  separatorType: 0,
-  status: 0,
-  sort: 0,
-  remark: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '模板名称不能为空' }, { max: 128 }],
-  authorityName: [{ required: true, message: '红头名称不能为空' }, { max: 255 }],
-  fontSize: [{ required: true, message: '红头字号不能为空' }],
-  noPrefix: [{ max: 64 }],
-  separatorType: [{ required: true, message: '分隔线类型不能为空' }],
-  status: [{ required: true, message: '状态不能为空' }],
-  sort: [{ required: true, message: '显示顺序不能为空' }],
-  remark: [{ max: 500 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/officialdoc/template/index')
-}
-
-/** 加载模板详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getOfficialDocTemplate(props.id as unknown as number)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateOfficialDocTemplate(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createOfficialDocTemplate(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('oa:officialdoc-template:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

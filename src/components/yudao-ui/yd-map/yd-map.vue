@@ -1,32 +1,11 @@
 <!-- 单点位置地图预览：H5 使用百度地图（BD09），小程序 / App 使用原生 map（GCJ02），坐标按 coordType 在组件内转换 -->
-<template>
-  <!-- #ifdef H5 -->
-  <view v-if="point" class="overflow-hidden active:opacity-70" @click="emit('click')">
-    <BaiduMap
-      class="pointer-events-none h-full w-full"
-      :latitude="point.latitude"
-      :longitude="point.longitude"
-      :zoom="scale"
-    />
-  </view>
-  <!-- #endif -->
-  <!-- #ifndef H5 -->
-  <map
-    v-if="point"
-    :latitude="point.latitude"
-    :longitude="point.longitude"
-    :markers="markers"
-    :scale="scale"
-    @tap="emit('click')"
-  />
-  <!-- #endif -->
-</template>
-
 <script lang="ts" setup>
 import type { MapCoordinate, MapCoordType } from '@/utils/coordinate'
+
 import { computed } from 'vue'
+
 import { bd09ToGcj02, gcj02ToBd09, NATIVE_MAP_MARKER } from '@/utils/coordinate'
-import { toFiniteNumber } from '@/utils/format'
+import { toFiniteNumber } from '@/utils/number'
 // #ifdef H5
 import BaiduMap from './baidu-map.vue'
 // #endif
@@ -74,3 +53,26 @@ const markers = computed<any[]>(() => point.value
   ? [{ id: 0, ...point.value, ...NATIVE_MAP_MARKER }]
   : []) // 原生地图标记
 </script>
+
+<template>
+  <!-- #ifdef H5 -->
+  <view v-if="point" class="overflow-hidden active:opacity-70" @click="emit('click')">
+    <BaiduMap
+      class="pointer-events-none h-full w-full"
+      :latitude="point.latitude"
+      :longitude="point.longitude"
+      :zoom="scale"
+    />
+  </view>
+  <!-- #endif -->
+  <!-- #ifndef H5 -->
+  <map
+    v-if="point"
+    :latitude="point.latitude"
+    :longitude="point.longitude"
+    :markers="markers"
+    :scale="scale"
+    @tap="emit('click')"
+  />
+  <!-- #endif -->
+</template>

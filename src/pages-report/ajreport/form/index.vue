@@ -1,8 +1,163 @@
+<!-- 数据报表、大屏新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
+import type { RoleRespVO } from '@/api/system/role'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
+import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
+import { getSimpleRoleList } from '@/api/system/role'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { AJ_DOCUMENT_TYPES, AJ_REPORT_TYPE, AJ_VIEW_SCOPE, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+import { AJ_DOMAIN_CONFIG, parseDomain } from '@/pages-report/ajreport/utils'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  domain?: string // 管理域：document 数据报表、dashboard 大屏
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const API = {
+  document: { get: getDocument, create: createDocument, update: updateDocument },
+  dashboard: { get: getDashboard, create: createDashboard, update: updateDashboard },
+}
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const domain = computed(() => {
+  const value = parseDomain(props.domain)
+  return value === 'print' ? undefined : value
+}) // 本页只处理数据报表、大屏；打印模板的字段不同，见 print/form
+const config = computed(() => domain.value ? AJ_DOMAIN_CONFIG[domain.value] : undefined)
+const permission = computed(() => props.id ? config.value?.permissions.update : config.value?.permissions.create)
+const title = computed(() => `${props.id ? '编辑' : '新增'}${config.value?.name || ''}`)
+const typeColumns = computed(() => getStringDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
+  .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
+  .map(dict => ({ label: dict.label, value: dict.value }))) // 类型下拉：只列 Excel、Word、PDF
+const roleOptions = ref<RoleRespVO[]>([])
+const formLoading = ref(false)
+const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
+const formData = ref<AjReportSaveReqVO>({
+  code: '',
+  name: '',
+  groupName: '',
+  type: props.domain === 'dashboard' ? AJ_REPORT_TYPE.DASHBOARD : AJ_REPORT_TYPE.EXCEL,
+  picUrl: '',
+  description: '',
+  author: '',
+  status: CommonStatusEnum.ENABLE,
+  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
+  viewUserIds: [],
+  viewRoleIds: [],
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '名称不能为空' }, { max: 100, message: '不超过 100 个字符' }],
+  code: [
+    { required: true, message: '编码不能为空' },
+    { max: 50, message: '不超过 50 个字符' },
+    { pattern: /^\w+$/, message: '英文字母、数字或下划线' },
+  ],
+  type: [{ required: true, message: '请选择报表类型' }],
+  author: [{ max: 512, message: '不超过 512 个字符' }],
+  description: [{ max: 255, message: '不超过 255 个字符' }],
+  status: [{ required: true, message: '状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus(domain.value === 'dashboard' ? '/pages-report/ajreport/dashboard/index' : '/pages-report/ajreport/document/index')
+}
+
+/** 加载详情：带回版本号、可见范围 */
+async function getDetail() {
+  if (props.id == null || !domain.value) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  detailLoading.value = true
+  try {
+    const detail = await API[domain.value].get(id)
+    if (!detail) {
+      toast.show(`${config.value!.name}不存在`)
+      delay(handleBack)
+      return
+    }
+    formData.value = { ...detail, viewUserIds: detail.viewUserIds || [], viewRoleIds: detail.viewRoleIds || [] }
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 加载角色选项 */
+async function loadRoles() {
+  try {
+    roleOptions.value = await getSimpleRoleList()
+  } catch {
+    roleOptions.value = []
+  }
+}
+
+/** 提交表单：修改时带详情的 version，版本冲突由后端拒绝 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid || !domain.value) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
+    const data: AjReportSaveReqVO = { // 可见范围选「全部」时不带用户、角色
+      ...formData.value,
+      viewUserIds: specified ? formData.value.viewUserIds : [],
+      viewRoleIds: specified ? formData.value.viewRoleIds : [],
+    }
+    if (props.id) {
+      await API[domain.value].update(data)
+      toast.success('修改成功')
+    } else {
+      await API[domain.value].create(data)
+      toast.success('新增成功')
+    }
+    uni.$emit(config.value!.reloadEvent)
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (domain.value && permission.value && hasAccessByCodes([permission.value])) {
+    loadRoles()
+    getDetail()
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -99,150 +254,3 @@
     </template>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AjReport } from '@/api/report/ajreport/report'
-import type { Role } from '@/api/system/role'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
-import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
-import { getSimpleRoleList } from '@/api/system/role'
-import { UserFormPicker } from '@/components/system-select'
-import { useAccess } from '@/hooks/useAccess'
-import { getIntDictOptions, getStrDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import { AJ_DOCUMENT_TYPES, AJ_REPORT_TYPE, AJ_VIEW_SCOPE } from '../utils/constants'
-import { AJ_DOMAIN_CONFIG, parseDomain } from '../utils/manage'
-
-const props = defineProps<{
-  domain?: string // 管理域：document 数据报表、dashboard 大屏
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const API = {
-  document: { get: getDocument, create: createDocument, update: updateDocument },
-  dashboard: { get: getDashboard, create: createDashboard, update: updateDashboard },
-}
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const domain = computed(() => { // 本页只处理数据报表、大屏；打印模板的字段不同，见 print/form
-  const value = parseDomain(props.domain)
-  return value === 'print' ? undefined : value
-})
-const config = computed(() => domain.value ? AJ_DOMAIN_CONFIG[domain.value] : undefined)
-const permission = computed(() => props.id ? config.value?.permissions.update : config.value?.permissions.create)
-const getTitle = computed(() => `${props.id ? '编辑' : '新增'}${config.value?.name || ''}`)
-const typeColumns = computed(() => getStrDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
-  .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
-  .map(dict => ({ label: dict.label, value: dict.value }))) // 类型下拉：只列 Excel、Word、PDF
-const roleOptions = ref<Role[]>([]) // 角色选项
-const formLoading = ref(false) // 表单提交状态
-const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
-const formData = ref<AjReport>({
-  code: '',
-  name: '',
-  groupName: '',
-  type: props.domain === 'dashboard' ? AJ_REPORT_TYPE.DASHBOARD : AJ_REPORT_TYPE.EXCEL,
-  picUrl: '',
-  description: '',
-  author: '',
-  status: CommonStatusEnum.ENABLE,
-  viewScope: AJ_VIEW_SCOPE.ALL, // 新建默认全部可见
-  viewUserIds: [],
-  viewRoleIds: [],
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '名称不能为空' }, { max: 100, message: '不超过 100 个字符' }],
-  code: [
-    { required: true, message: '编码不能为空' },
-    { max: 50, message: '不超过 50 个字符' },
-    { pattern: /^\w+$/, message: '英文字母、数字或下划线' },
-  ],
-  type: [{ required: true, message: '请选择报表类型' }],
-  author: [{ max: 512, message: '不超过 512 个字符' }],
-  description: [{ max: 255, message: '不超过 255 个字符' }],
-  status: [{ required: true, message: '状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus(domain.value === 'dashboard' ? '/pages-report/ajreport/dashboard/index' : '/pages-report/ajreport/document/index')
-}
-
-/** 加载详情：带回版本号、可见范围 */
-async function getDetail() {
-  if (!props.id || !domain.value) {
-    return
-  }
-  detailLoading.value = true
-  try {
-    const detail = await API[domain.value].get(Number(props.id))
-    if (!detail) {
-      toast.show(`${config.value!.name}不存在`)
-      delay(handleBack)
-      return
-    }
-    formData.value = { ...detail, viewUserIds: detail.viewUserIds || [], viewRoleIds: detail.viewRoleIds || [] }
-  } finally {
-    detailLoading.value = false
-  }
-}
-
-/** 加载角色选项 */
-async function loadRoles() {
-  try {
-    roleOptions.value = await getSimpleRoleList()
-  } catch {
-    roleOptions.value = []
-  }
-}
-
-/** 提交表单：修改时带详情的 version，版本冲突由后端拒绝 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid || !domain.value) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
-    const data: AjReport = { // 可见范围选「全部」时不带用户、角色
-      ...formData.value,
-      viewUserIds: specified ? formData.value.viewUserIds : [],
-      viewRoleIds: specified ? formData.value.viewRoleIds : [],
-    }
-    if (props.id) {
-      await API[domain.value].update(data)
-      toast.success('修改成功')
-    } else {
-      await API[domain.value].create(data)
-      toast.success('新增成功')
-    }
-    uni.$emit(config.value!.reloadEvent)
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  if (domain.value && permission.value && hasAccessByCodes([permission.value])) {
-    loadRoles()
-    getDetail()
-  }
-})
-</script>

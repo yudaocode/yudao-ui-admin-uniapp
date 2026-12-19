@@ -1,50 +1,50 @@
 import { http } from '@/http/http'
 
-/** IM 群聊消息 */
+/** 群聊消息 Response VO */
 export interface ImGroupMessageRespVO {
-  id: number
-  clientMessageId: string
-  senderId: number
-  groupId: number
-  type: number
-  content: string
-  status: number
-  sendTime: string
-  atUserIds?: number[]
-  receiverUserIds?: number[]
-  receiptStatus?: number
-  readCount?: number
+  id: number // 消息编号
+  clientMessageId: string // 客户端消息编号
+  senderId: number // 发送人编号
+  groupId: number // 群编号
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
+  content: string // 消息内容
+  status: number // 消息状态，参见 ImMessageStatusEnum 枚举
+  sendTime: Date // 发送时间
+  atUserIds?: number[] // @目标用户编号列表
+  receiverUserIds?: number[] // 定向接收用户编号列表
+  receiptStatus?: number // 回执状态，参见 ImMessageReceiptStatusEnum 枚举
+  readCount?: number // 已读人数（回执消息、且发送人为当前用户时有值）
 }
 
-/** IM 群聊消息发送 */
-export interface ImGroupMessageSendReq {
-  clientMessageId: string
-  groupId: number
-  type: number
-  content: string
-  atUserIds?: number[]
-  receipt?: boolean
+/** 群聊消息发送 Request VO */
+export interface ImGroupMessageSendReqVO {
+  clientMessageId: string // 客户端消息编号
+  groupId: number // 群编号
+  type: number // 消息类型，参见 ImContentTypeEnum 枚举
+  content: string // 消息内容，JSON 格式
+  atUserIds?: number[] // @目标用户编号列表
+  receipt?: boolean // 是否需要回执
 }
 
-/** IM 群聊历史消息查询 */
-export interface ImGroupMessageListReq {
-  groupId: number | string
-  maxId?: number | string
-  limit: number
+/** 群聊历史消息列表 Request VO */
+export interface ImGroupMessageListReqVO {
+  groupId: number | string // 群编号
+  maxId?: number | string // 起始消息编号，从该 id 往前拉取（不含）。为空则从最新消息开始
+  limit: number // 拉取数量
 }
 
 /** 发送群聊消息 */
-export function sendGroupMessage(data: ImGroupMessageSendReq) {
+export function sendGroupMessage(data: ImGroupMessageSendReqVO) {
   return http.post<ImGroupMessageRespVO>('/im/message/group/send', data)
 }
 
-/** 拉取群聊消息 */
-export function pullGroupMessages(params: { minId: number | string, size: number }) {
+/** 增量拉取群聊消息 */
+export function pullGroupMessageList(params: { minId: number | string, size: number }) {
   return http.get<ImGroupMessageRespVO[]>('/im/message/group/pull', params)
 }
 
-/** 查询群聊历史消息 */
-export function getGroupMessageList(params: ImGroupMessageListReq) {
+/** 查询群聊历史消息列表 */
+export function getGroupMessageList(params: ImGroupMessageListReqVO) {
   return http.get<ImGroupMessageRespVO[]>('/im/message/group/list', params)
 }
 
@@ -58,7 +58,7 @@ export function recallGroupMessage(id: number | string) {
   return http.delete<ImGroupMessageRespVO>('/im/message/group/recall', undefined, { id })
 }
 
-/** 获取群消息已读用户列表 */
+/** 查询群聊消息已读用户列表 */
 export function getGroupReadUsers(params: { groupId: number | string, messageId: number | string }) {
   return http.get<number[]>('/im/message/group/get-read-user-ids', params)
 }

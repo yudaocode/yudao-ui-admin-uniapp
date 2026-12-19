@@ -1,8 +1,214 @@
+<!-- 工作汇报新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaWorkReportRespVO, OaWorkReportSaveReqVO } from '@/api/oa/workreport'
+
+import { computed, onMounted, ref } from 'vue'
+
+import dayjs from 'dayjs'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createWorkReport, getWorkReport, updateWorkReport } from '@/api/oa/workreport'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE, OA_WORK_REPORT_TYPE } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}汇报`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaWorkReportSaveReqVO>>({
+  id: undefined,
+  type: OA_WORK_REPORT_TYPE.DAILY,
+  title: '',
+  summary: '',
+  plan: '',
+  problem: '',
+  remark: '',
+  workItems: [],
+  planItems: [],
+  fileUrls: [],
+}) // 表单数据
+const periodDate = ref<number | ''>(Date.now()) // 汇报日期选择器值，周期由类型和该日期推导
+const periodPickerVisible = ref(false) // 汇报日期选择器显示状态
+const startDateVisible = ref(false) // 开始日期选择器显示状态
+const endDateVisible = ref(false) // 结束日期选择器显示状态
+const formSchema = createFormSchema({
+  type: [{ required: true, message: '汇报类型不能为空' }],
+  title: [{ max: 255 }],
+  summary: [{ max: 5000 }],
+  plan: [{ max: 5000 }],
+  problem: [{ max: 5000 }],
+  remark: [{ max: 1000 }],
+}) // 表单校验规则
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-oa/workreport/index')
+}
+
+/** 按类型和汇报日期推导周期：日报当天、周报周一至周日、月报整月 */
+function applyPeriod(value: number) {
+  const date = dayjs(value)
+  const type = formData.value.type
+  if (type === OA_WORK_REPORT_TYPE.WEEKLY) {
+    const weekDay = date.day() === 0 ? 7 : date.day()
+    const begin = date.subtract(weekDay - 1, 'day')
+    formData.value.startTime = begin.startOf('day').valueOf()
+    formData.value.endTime = begin.add(6, 'day').endOf('day').valueOf()
+    return
+  }
+  if (type === OA_WORK_REPORT_TYPE.MONTHLY) {
+    formData.value.startTime = date.startOf('month').valueOf()
+    formData.value.endTime = date.endOf('month').valueOf()
+    return
+  }
+  formData.value.startTime = date.startOf('day').valueOf()
+  formData.value.endTime = date.endOf('day').valueOf()
+}
+
+/** 汇报日期变化 */
+function handlePeriodChange() {
+  if (periodDate.value !== '') {
+    applyPeriod(periodDate.value)
+  }
+}
+
+/** 清空汇报日期 */
+function handlePeriodClear() {
+  periodDate.value = ''
+  formData.value.startTime = undefined
+  formData.value.endTime = undefined
+}
+
+/** 汇报类型变化 */
+function handleTypeChange() {
+  if (periodDate.value !== '') {
+    applyPeriod(periodDate.value)
+  }
+}
+
+/** 加载汇报详情 */
+async function getDetail() {
+  if (props.id == null) {
+    // 新增默认覆盖当天
+    applyPeriod(Date.now())
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  let data: OaWorkReportRespVO
+  try {
+    data = await getWorkReport(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+  formData.value = data
+  periodDate.value = Number(data.startTime)
+}
+
+/** 新增已完成工作项 */
+function addWorkItem() {
+  if ((formData.value.workItems?.length ?? 0) >= 100) { // 后端限制最多 100 项
+    toast.warning('已完成工作项最多 100 项')
+    return
+  }
+  formData.value.workItems = [...(formData.value.workItems ?? []), { content: '', progress: 0 }]
+}
+
+/** 删除已完成工作项 */
+function removeWorkItem(index: number) {
+  formData.value.workItems?.splice(index, 1)
+}
+
+/** 新增工作计划项 */
+function addPlanItem() {
+  if ((formData.value.planItems?.length ?? 0) >= 100) { // 后端限制最多 100 项
+    toast.warning('工作计划项最多 100 项')
+    return
+  }
+  formData.value.planItems = [...(formData.value.planItems ?? []), { content: '' }]
+}
+
+/** 删除工作计划项 */
+function removePlanItem(index: number) {
+  formData.value.planItems?.splice(index, 1)
+}
+
+/** 提交表单：保存草稿，提交由详情页操作 */
+async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  const { startTime, endTime } = formData.value
+  if (startTime == null || endTime == null) {
+    toast.warning('请选择汇报周期')
+    return
+  }
+  if (startTime > endTime) {
+    toast.warning('开始日期不能晚于结束日期')
+    return
+  }
+  // 忽略尚未填写内容的空白行
+  const workItems = (formData.value.workItems ?? []).filter(item => item.content?.trim())
+  const planItems = (formData.value.planItems ?? []).filter(item => item.content?.trim())
+  if (!formData.value.summary?.trim() && !formData.value.plan?.trim() && !workItems.length && !planItems.length) {
+    toast.warning('请填写工作总结、计划说明或工作明细')
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 统一日期边界，结束时间舍去毫秒避免后端保存进位到次日；时间戳由后端 Jackson 反序列化为 LocalDateTime
+    const data = {
+      ...formData.value,
+      startTime: dayjs(startTime).startOf('day').valueOf(),
+      endTime: dayjs(endTime).endOf('day').millisecond(0).valueOf(),
+      workItems,
+      planItems,
+    } as OaWorkReportSaveReqVO
+    if (props.id) {
+      await updateWorkReport(data)
+    } else {
+      await createWorkReport(data)
+    }
+    toast.success('保存成功')
+    uni.$emit('oa:work-report:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -32,15 +238,15 @@
           </wd-form-item>
           <wd-form-item title="开始日期" title-width="180rpx" prop="startTime">
             <view class="flex items-center justify-end" @click="startDateVisible = true">
-              <text class="text-28rpx" :class="startTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ startTime === '' ? '请选择开始日期' : formatDate(startTime) }}
+              <text class="text-28rpx" :class="formData.startTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.startTime == null ? '请选择开始日期' : formatDate(formData.startTime) }}
               </text>
             </view>
           </wd-form-item>
           <wd-form-item title="结束日期" title-width="180rpx" prop="endTime">
             <view class="flex items-center justify-end" @click="endDateVisible = true">
-              <text class="text-28rpx" :class="endTime === '' ? 'text-[#999]' : 'text-[#333]'">
-                {{ endTime === '' ? '请选择结束日期' : formatDate(endTime) }}
+              <text class="text-28rpx" :class="formData.endTime == null ? 'text-[#999]' : 'text-[#333]'">
+                {{ formData.endTime == null ? '请选择结束日期' : formatDate(formData.endTime) }}
               </text>
             </view>
           </wd-form-item>
@@ -88,7 +294,7 @@
             />
           </wd-form-item>
           <wd-form-item title="附件" title-width="180rpx" prop="fileUrls">
-            <yd-upload-file v-model="formData.fileUrls" :limit="10" :file-size="20" directory="oa/workreport" />
+            <yd-upload-file v-model="formData.fileUrls" :max-number="10" :max-size="20" directory="oa/workreport" />
           </wd-form-item>
         </wd-cell-group>
       </wd-form>
@@ -157,8 +363,20 @@
         title="汇报日期"
         @confirm="handlePeriodChange"
       />
-      <wd-datetime-picker v-model="startTime" v-model:visible="startDateVisible" type="date" title="开始日期" />
-      <wd-datetime-picker v-model="endTime" v-model:visible="endDateVisible" type="date" title="结束日期" />
+      <wd-datetime-picker
+        v-model:visible="startDateVisible"
+        :model-value="formData.startTime ?? ''"
+        type="date"
+        title="开始日期"
+        @update:model-value="formData.startTime = $event === '' ? undefined : $event"
+      />
+      <wd-datetime-picker
+        v-model:visible="endDateVisible"
+        :model-value="formData.endTime ?? ''"
+        type="date"
+        title="结束日期"
+        @update:model-value="formData.endTime = $event === '' ? undefined : $event"
+      />
     </view>
 
     <!-- 底部保存按钮 -->
@@ -174,197 +392,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WorkReport } from '@/api/oa/workreport'
-import dayjs from 'dayjs'
-import { computed, onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createWorkReport, getWorkReport, updateWorkReport } from '@/api/oa/workreport'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDate } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-import { OA_WORK_REPORT_TYPE } from '../../utils/constants'
-
-const props = defineProps<{
-  id?: string
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑汇报' : '新增汇报')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<WorkReport>>({
-  id: undefined,
-  type: OA_WORK_REPORT_TYPE.DAILY,
-  title: '',
-  summary: '',
-  plan: '',
-  problem: '',
-  remark: '',
-  workItems: [],
-  planItems: [],
-  fileUrls: [],
-}) // 表单数据
-const periodDate = ref<number | ''>(Date.now()) // 汇报日期选择器值，周期由类型和该日期推导
-const startTime = ref<number | ''>('') // 开始日期选择器值，空字符串承接未选择
-const endTime = ref<number | ''>('') // 结束日期选择器值，空字符串承接未选择
-const periodPickerVisible = ref(false) // 汇报日期选择器显示状态
-const startDateVisible = ref(false) // 开始日期选择器显示状态
-const endDateVisible = ref(false) // 结束日期选择器显示状态
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '汇报类型不能为空' }],
-  title: [{ max: 255 }],
-  summary: [{ max: 5000 }],
-  plan: [{ max: 5000 }],
-  problem: [{ max: 5000 }],
-  remark: [{ max: 1000 }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-oa/workreport/index')
-}
-
-/** 按类型和汇报日期推导周期：日报当天、周报周一至周日、月报整月 */
-function applyPeriod(value: number) {
-  const date = dayjs(value)
-  const type = formData.value.type
-  if (type === OA_WORK_REPORT_TYPE.WEEKLY) {
-    const weekDay = date.day() === 0 ? 7 : date.day()
-    const begin = date.subtract(weekDay - 1, 'day')
-    startTime.value = begin.startOf('day').valueOf()
-    endTime.value = begin.add(6, 'day').endOf('day').valueOf()
-    return
-  }
-  if (type === OA_WORK_REPORT_TYPE.MONTHLY) {
-    startTime.value = date.startOf('month').valueOf()
-    endTime.value = date.endOf('month').valueOf()
-    return
-  }
-  startTime.value = date.startOf('day').valueOf()
-  endTime.value = date.endOf('day').valueOf()
-}
-
-/** 汇报日期变化 */
-function handlePeriodChange() {
-  if (periodDate.value !== '') {
-    applyPeriod(periodDate.value)
-  }
-}
-
-/** 清空汇报日期 */
-function handlePeriodClear() {
-  periodDate.value = ''
-  startTime.value = ''
-  endTime.value = ''
-}
-
-/** 汇报类型变化 */
-function handleTypeChange() {
-  if (periodDate.value !== '') {
-    applyPeriod(periodDate.value)
-  }
-}
-
-/** 加载汇报详情 */
-async function getDetail() {
-  if (!props.id) {
-    // 新增默认覆盖当天
-    applyPeriod(Date.now())
-    return
-  }
-  const data = await getWorkReport(props.id as unknown as number)
-  formData.value = data
-  periodDate.value = data.startTime ? dayjs(data.startTime).valueOf() : ''
-  startTime.value = data.startTime ? dayjs(data.startTime).startOf('day').valueOf() : ''
-  endTime.value = data.endTime ? dayjs(data.endTime).startOf('day').valueOf() : ''
-}
-
-/** 新增已完成工作项 */
-function addWorkItem() {
-  if ((formData.value.workItems?.length ?? 0) >= 100) { // 后端限制最多 100 项
-    toast.warning('已完成工作项最多 100 项')
-    return
-  }
-  formData.value.workItems = [...(formData.value.workItems ?? []), { content: '', progress: 0 }]
-}
-
-/** 删除已完成工作项 */
-function removeWorkItem(index: number) {
-  formData.value.workItems?.splice(index, 1)
-}
-
-/** 新增工作计划项 */
-function addPlanItem() {
-  if ((formData.value.planItems?.length ?? 0) >= 100) { // 后端限制最多 100 项
-    toast.warning('工作计划项最多 100 项')
-    return
-  }
-  formData.value.planItems = [...(formData.value.planItems ?? []), { content: '' }]
-}
-
-/** 删除工作计划项 */
-function removePlanItem(index: number) {
-  formData.value.planItems?.splice(index, 1)
-}
-
-/** 提交表单：保存草稿，提交由详情页操作 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (startTime.value === '' || endTime.value === '') {
-    toast.warning('请选择汇报周期')
-    return
-  }
-  if (Number(startTime.value) > Number(endTime.value)) {
-    toast.warning('开始日期不能晚于结束日期')
-    return
-  }
-  // 忽略尚未填写内容的空白行
-  const workItems = (formData.value.workItems ?? []).filter(item => item.content?.trim())
-  const planItems = (formData.value.planItems ?? []).filter(item => item.content?.trim())
-  if (!formData.value.summary?.trim() && !formData.value.plan?.trim() && !workItems.length && !planItems.length) {
-    toast.warning('请填写工作总结、计划说明或工作明细')
-    return
-  }
-
-  formLoading.value = true
-  try {
-    // 统一日期边界；时间戳由后端 Jackson 反序列化为 LocalDateTime
-    const data = {
-      ...formData.value,
-      startTime: dayjs(Number(startTime.value)).startOf('day').valueOf(),
-      endTime: dayjs(Number(endTime.value)).endOf('day').valueOf(),
-      workItems,
-      planItems,
-    } as unknown as WorkReport
-    if (props.id) {
-      await updateWorkReport(data)
-    } else {
-      await createWorkReport(data)
-    }
-    toast.success('保存成功')
-    uni.$emit('oa:work-report:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

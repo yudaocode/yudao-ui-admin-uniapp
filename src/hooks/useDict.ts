@@ -45,6 +45,7 @@ export function getDictObj(dictType: string, value: any): DictItem | null {
   return dictObj || null
 }
 
+/** 获取字典选项，值转为数字 */
 export function getIntDictOptions(dictType: string): NumberDictDataType[] {
   // 获得通用的 DictDataType 列表
   const dictOptions: DictDataType[] = getDictOptions(dictType)
@@ -60,11 +61,12 @@ export function getIntDictOptions(dictType: string): NumberDictDataType[] {
   return dictOption
 }
 
-export function getStrDictOptions(dictType: string) {
+/** 获取字典选项，值转为字符串 */
+export function getStringDictOptions(dictType: string) {
   // 获得通用的 DictDataType 列表
   const dictOptions: DictDataType[] = getDictOptions(dictType)
   // 转换成 string 类型的 StringDictDataType 类型
-  // why 需要特殊转换：避免 IDEA 在 v-for="dict in getStrDictOptions(...)" 时，el-option 的 key 会告警
+  // why 需要特殊转换：避免 IDEA 在 v-for="dict in getStringDictOptions(...)" 时，el-option 的 key 会告警
   const dictOption: StringDictDataType[] = []
   dictOptions.forEach((dict: DictDataType) => {
     dictOption.push({
@@ -75,6 +77,7 @@ export function getStrDictOptions(dictType: string) {
   return dictOption
 }
 
+/** 获取字典选项，值转为布尔 */
 export function getBoolDictOptions(dictType: string) {
   const dictOption: DictDataType[] = []
   const dictOptions: DictDataType[] = getDictOptions(dictType)

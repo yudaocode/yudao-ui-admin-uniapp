@@ -1,3 +1,34 @@
+<script lang="ts" setup>
+import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/salary/slip'
+
+import { computed } from 'vue'
+
+import dayjs from 'dayjs'
+
+import { formatHrmDate } from '@/pages-hrm/utils'
+
+const props = defineProps<{
+  employee?: HrmPortalEmployeeRespVO
+  salarySlipSummary?: HrmPortalSalarySlipUnreadSummaryRespVO
+}>()
+
+const showRegularDate = computed(() => {
+  const regularTime = props.employee?.regularTime
+  return regularTime ? dayjs().isBefore(dayjs(regularTime)) : false
+}) // 未到转正日才展示预计转正
+
+/** 前往我的工资条 */
+function goSalarySlip() {
+  uni.navigateTo({ url: '/pages-hrm/portal/salary/slip/index' })
+}
+
+/** 前往员工端打卡 */
+function goClock() {
+  uni.navigateTo({ url: '/pages-hrm/portal/attendance/clock/index' })
+}
+</script>
+
 <template>
   <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
     <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
@@ -24,40 +55,28 @@
 
       <view class="min-w-0 flex-1">
         <view class="text-34rpx text-[#333] font-semibold">
-          Hi，{{ employee.name || '-' }}
+          Hi，{{ employee.name }}
         </view>
         <view class="mt-12rpx text-26rpx text-[#666] leading-40rpx">
           这是你在{{ employee.deptName || '部门' }}的第
-          <text class="text-[#333] font-semibold">
-            {{ employee.entryDay || 0 }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.entryDay || 0 }}</text>
           天
         </view>
         <view class="mt-16rpx text-26rpx text-[#666] leading-40rpx">
           部门
-          <text class="text-[#333] font-semibold">
-            {{ employee.deptName || '未设置' }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.deptName || '未设置' }}</text>
           ，岗位
-          <text class="text-[#333] font-semibold">
-            {{ employee.postName || '未设置' }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.postName || '未设置' }}</text>
           ，工号
-          <text class="text-[#333] font-semibold">
-            {{ employee.jobNumber || '未设置' }}
-          </text>
+          <text class="text-[#333] font-semibold">{{ employee.jobNumber || '未设置' }}</text>
           <text v-if="employee.entryTime">
             ，
-            <text class="text-[#333] font-semibold">
-              {{ formatHrmDate(employee.entryTime) }}
-            </text>
+            <text class="text-[#333] font-semibold">{{ formatHrmDate(employee.entryTime) }}</text>
             入职
           </text>
           <text v-if="showRegularDate">
             ，将于
-            <text class="text-[#333] font-semibold">
-              {{ formatHrmDate(employee.regularTime) }}
-            </text>
+            <text class="text-[#333] font-semibold">{{ formatHrmDate(employee.regularTime) }}</text>
             转正
           </text>
         </view>
@@ -99,31 +118,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PortalEmployee } from '@/api/hrm/portal/employee'
-import type { SalarySlipUnreadSummary } from '@/api/hrm/portal/salary/slip'
-import dayjs from 'dayjs'
-import { computed } from 'vue'
-import { formatHrmDate } from '@/pages-hrm/utils/format'
-
-const props = defineProps<{
-  employee?: PortalEmployee
-  salarySlipSummary?: SalarySlipUnreadSummary
-}>()
-
-const showRegularDate = computed(() => { // 未到转正日才展示预计转正
-  const regularTime = props.employee?.regularTime
-  return regularTime ? dayjs().isBefore(dayjs(regularTime)) : false
-})
-
-/** 前往我的工资条 */
-function goSalarySlip() {
-  uni.navigateTo({ url: '/pages-hrm/portal/salary/slip/index' })
-}
-
-/** 前往员工端打卡 */
-function goClock() {
-  uni.navigateTo({ url: '/pages-hrm/portal/attendance/clock/index' })
-}
-</script>

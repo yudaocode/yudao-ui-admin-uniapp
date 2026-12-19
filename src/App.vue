@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onHide, onLaunch, onShow } from '@dcloudio/uni-app'
 import { onMounted, onUnmounted } from 'vue'
+
 import { navigateToInterceptor } from '@/router/interceptor'
 import { useDictStore, useTokenStore } from '@/store'
 import { tabbarStore } from '@/tabbar/store'
@@ -46,11 +47,13 @@ function syncTabbarWhenPageVisible() {
   }
 }
 
+/** 初始化 */
 onMounted(() => {
   document.addEventListener('visibilitychange', syncTabbarWhenPageVisible)
   window.addEventListener('pageshow', syncTabbarWhenPageVisible)
 })
 
+/** 卸载 */
 onUnmounted(() => {
   document.removeEventListener('visibilitychange', syncTabbarWhenPageVisible)
   window.removeEventListener('pageshow', syncTabbarWhenPageVisible)

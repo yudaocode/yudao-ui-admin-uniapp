@@ -1,13 +1,13 @@
 import { http } from '@/http/http'
 
-/** FMS 结账期间操作参数 */
-export interface ClosingPeriodReq {
+/** FMS 结账查询 Request VO */
+export interface FmsClosingQueryReqVO {
   accountSetId: number // 账套编号
-  month: string // 目标会计期间，格式为 YYYY-MM
+  month: string // 目标会计期间
 }
 
-/** FMS 结账概况 */
-export interface ClosingOverview {
+/** FMS 结账概况 Response VO */
+export interface FmsClosingOverviewRespVO {
   month: string // 会计期间
   closed: boolean // 是否已结账
   voucherReviewRequired: boolean // 是否要求凭证审核
@@ -33,16 +33,16 @@ export function getCurrentMonth(accountSetId: number) {
 }
 
 /** 查询结账概况 */
-export function getClosingOverview(params: ClosingPeriodReq) {
-  return http.get<ClosingOverview>('/fms/closing/period/overview', params)
+export function getClosingOverview(params: FmsClosingQueryReqVO) {
+  return http.get<FmsClosingOverviewRespVO>('/fms/closing/period/overview', params)
 }
 
 /** 结账 */
-export function closePeriod(data: ClosingPeriodReq) {
+export function closePeriod(data: FmsClosingQueryReqVO) {
   return http.put<boolean>('/fms/closing/period/close', data)
 }
 
 /** 反结账 */
-export function cancelClosePeriod(params: ClosingPeriodReq) {
+export function cancelClosePeriod(params: FmsClosingQueryReqVO) {
   return http.delete<boolean>('/fms/closing/period/cancel', undefined, params)
 }

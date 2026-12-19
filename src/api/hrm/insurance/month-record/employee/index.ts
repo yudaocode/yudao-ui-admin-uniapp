@@ -1,5 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { http } from '@/http/http'
 
 /** 员工月度社保项目 */
@@ -15,7 +15,7 @@ export interface InsuranceMonthEmployeeProject {
 }
 
 /** 员工月度社保 */
-export interface InsuranceMonthEmployeeRecord {
+export interface HrmInsuranceMonthEmployeeRecordRespVO {
   id?: number // 员工月度社保记录编号
   monthRecordId?: number // 月度社保表编号
   employeeId?: number // 员工编号
@@ -30,7 +30,7 @@ export interface InsuranceMonthEmployeeRecord {
   postName?: string // 职位名称
   entryStatus?: number // 入职状态
   employeeStatus?: number // 员工状态
-  entryTime?: Date | string | number // 入职时间
+  entryTime?: Date // 入职时间
   schemeId?: number // 社保方案编号
   schemeName?: string // 社保方案名称
   areaId?: number // 参保地区编号
@@ -48,7 +48,7 @@ export interface InsuranceMonthEmployeeRecord {
   status?: number // 参保状态
   socialSecurityProjectList: InsuranceMonthEmployeeProject[] // 社保项目
   providentFundProjectList: InsuranceMonthEmployeeProject[] // 公积金项目
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 员工月度社保项目调整请求 */
@@ -60,51 +60,61 @@ export interface InsuranceMonthEmployeeProjectUpdateReq {
 }
 
 /** 修改员工月度社保项目请求 */
-export interface InsuranceMonthEmployeeUpdateReq {
+export interface HrmInsuranceMonthEmployeeRecordUpdateReqVO {
   id: number // 员工月度社保记录编号
   schemeId: number // 社保方案编号
   projects: InsuranceMonthEmployeeProjectUpdateReq[] // 社保项目数组
 }
 
 /** 员工停止参保请求 */
-export interface InsuranceMonthEmployeeStopListReq {
+export interface HrmInsuranceMonthEmployeeRecordStopListReqVO {
   ids: number[] // 员工月度社保记录编号数组
 }
 
 /** 添加参保人员请求 */
-export interface InsuranceMonthEmployeeCreateListReq {
+export interface HrmInsuranceMonthEmployeeRecordCreateListReqVO {
   monthRecordId: number // 月度社保表编号
   employeeIds: number[] // 员工编号数组
 }
 
+/** HRM 员工月度社保分页 Request VO */
+export interface HrmInsuranceMonthEmployeeRecordPageReqVO extends PageParam {
+  monthRecordId: number // 月度社保表编号
+  employeeId?: number // 员工编号
+  employeeName?: string // 员工姓名
+  schemeId?: number // 社保方案编号
+  areaId?: number // 参保地区编号
+  status?: number // 参保状态
+}
+
 /** 查询员工月度社保分页 */
-export function getInsuranceMonthEmployeeRecordPage(params: PageParam) {
-  return http.get<PageResult<InsuranceMonthEmployeeRecord>>('/hrm/insurance/month-employee-record/page', params)
+export function getInsuranceMonthEmployeeRecordPage(params: HrmInsuranceMonthEmployeeRecordPageReqVO) {
+  return http.get<PageResult<HrmInsuranceMonthEmployeeRecordRespVO>>('/hrm/insurance/month-employee-record/page', params)
 }
 
 /** 查询员工月度社保详情 */
 export function getInsuranceMonthEmployeeRecord(id: number) {
-  return http.get<InsuranceMonthEmployeeRecord>(`/hrm/insurance/month-employee-record/get?id=${id}`)
+  return http.get<HrmInsuranceMonthEmployeeRecordRespVO>(`/hrm/insurance/month-employee-record/get?id=${id}`)
 }
 
 /** 修改员工月度参保项目 */
-export function updateInsuranceMonthEmployeeRecord(data: InsuranceMonthEmployeeUpdateReq) {
+export function updateInsuranceMonthEmployeeRecord(data: HrmInsuranceMonthEmployeeRecordUpdateReqVO) {
   return http.put<boolean>('/hrm/insurance/month-employee-record/update', data)
 }
 
 /** 停止员工月度参保 */
-export function stopInsuranceMonthEmployeeRecordList(data: InsuranceMonthEmployeeStopListReq) {
+export function stopInsuranceMonthEmployeeRecordList(data: HrmInsuranceMonthEmployeeRecordStopListReqVO) {
   return http.put<boolean>('/hrm/insurance/month-employee-record/stop-list', data)
 }
 
 /** 添加月度参保人员 */
-export function createInsuranceMonthEmployeeRecordList(data: InsuranceMonthEmployeeCreateListReq) {
+export function createInsuranceMonthEmployeeRecordList(data: HrmInsuranceMonthEmployeeRecordCreateListReqVO) {
   return http.post<boolean>('/hrm/insurance/month-employee-record/create-list', data)
 }
 
 /** 查询本月未参保员工 */
 export function getUninsuredEmployeeList(monthRecordId: number) {
-  return http.get<Employee[]>(
+  return http.get<HrmEmployeeRespVO[]>(
     `/hrm/insurance/month-employee-record/uninsured-employee-list?monthRecordId=${monthRecordId}`,
   )
 }

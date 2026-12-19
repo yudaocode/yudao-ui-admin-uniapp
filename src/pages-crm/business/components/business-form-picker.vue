@@ -1,25 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="pickerOptions"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Business } from '@/api/crm/business'
+import type { CrmBusinessRespVO } from '@/api/crm/business'
+
 import { computed, onMounted, ref } from 'vue'
+
 import { getSimpleBusinessList } from '@/api/crm/business'
 
 const props = withDefaults(defineProps<{
@@ -42,15 +25,14 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Business | undefined]
+  'change': [item: CrmBusinessRespVO | undefined]
 }>()
 
-const options = ref<Business[]>([]) // 商机选项
-const pickerOptions = computed(() => { // 当前客户下的可选商机
-  return props.customerId
-    ? options.value.filter(item => item.customerId === props.customerId)
-    : options.value
-})
+const options = ref<CrmBusinessRespVO[]>([])
+
+const pickerOptions = computed(() => props.customerId
+  ? options.value.filter(item => item.customerId === props.customerId)
+  : options.value) // 当前客户下的可选商机
 
 /** 加载商机选项 */
 async function loadOptions() {
@@ -73,7 +55,24 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="pickerOptions"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

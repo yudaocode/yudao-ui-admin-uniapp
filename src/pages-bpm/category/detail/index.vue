@@ -1,52 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="流程分类详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="分类编号" :value="formData?.id" />
-        <wd-cell title="分类名" :value="formData?.name" />
-        <wd-cell title="分类标志" :value="formData?.code" />
-        <wd-cell title="分类描述" :value="formData?.description || '-'" />
-        <wd-cell title="分类状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="分类排序" :value="formData?.sort" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime)" />
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['bpm:category:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['bpm:category:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 流程分类详情页 -->
 <script lang="ts" setup>
-import type { Category } from '@/api/bpm/category'
+import type { BpmCategoryRespVO } from '@/api/bpm/category'
+
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
+
 import { deleteCategory, getCategory } from '@/api/bpm/category'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
@@ -67,8 +27,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<Category>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<BpmCategoryRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {
@@ -82,7 +42,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getCategory(props.id)
+    detailData.value = await getCategory(props.id)
   } finally {
     toast.close()
   }
@@ -108,11 +68,12 @@ async function handleDelete() {
   } catch {
     return
   }
-  // 执行删除
   deleting.value = true
   try {
+    // 发起删除
     await deleteCategory(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('bpm:category:reload')
     delay(handleBack)
   } finally {
@@ -121,7 +82,49 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="流程分类详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="分类编号" :value="detailData?.id" />
+        <wd-cell title="分类名" :value="detailData?.name" />
+        <wd-cell title="分类标志" :value="detailData?.code" />
+        <wd-cell title="分类描述" :value="detailData?.description" />
+        <wd-cell title="分类状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="分类排序" :value="detailData?.sort" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['bpm:category:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['bpm:category:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

@@ -1,36 +1,46 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** IoT OTA 任务信息 */
-export interface OtaTask {
-  id?: number
-  name: string
-  description?: string
-  firmwareId?: number
-  firmwareName?: string
-  firmwareVersion?: string
-  productId?: number
-  productName?: string
-  status?: number
-  deviceScope?: number
-  deviceIds?: number[]
-  deviceTotalCount?: number
-  deviceSuccessCount?: number
-  createTime?: Date
+/** IoT OTA 升级任务分页 Request VO */
+export interface IotOtaTaskPageReqVO extends PageParam {
+  name?: string // 任务名称
+  firmwareId?: number // 固件编号
 }
 
-/** 获取 OTA 升级任务分页列表 */
-export function getOtaTaskPage(params: PageParam) {
-  return http.get<PageResult<OtaTask>>('/iot/ota/task/page', params)
+/** IoT OTA 升级任务创建 Request VO */
+export interface IotOtaTaskCreateReqVO {
+  name: string // 任务名称
+  description?: string // 任务描述
+  firmwareId: number // 固件编号
+  deviceScope: number // 升级范围，参见 IotOtaTaskDeviceScopeEnum 枚举
+  deviceIds?: number[] // 选中的设备编号数组（升级范围为指定设备时必填）
 }
 
-/** 获取 OTA 升级任务详情 */
+/** IoT OTA 升级任务 Response VO */
+export interface IotOtaTaskRespVO {
+  id: number // 任务编号
+  name: string // 任务名称
+  description?: string // 任务描述
+  firmwareId: number // 固件编号
+  status: number // 任务状态，参见 IotOtaTaskStatusEnum 枚举
+  deviceScope: number // 升级范围，参见 IotOtaTaskDeviceScopeEnum 枚举
+  deviceTotalCount: number // 设备总数量
+  deviceSuccessCount: number // 设备成功数量
+  createTime: Date // 创建时间
+}
+
+/** 查询 OTA 升级任务分页 */
+export function getOtaTaskPage(params: IotOtaTaskPageReqVO) {
+  return http.get<PageResult<IotOtaTaskRespVO>>('/iot/ota/task/page', params)
+}
+
+/** 查询 OTA 升级任务 */
 export function getOtaTask(id: number) {
-  return http.get<OtaTask>(`/iot/ota/task/get?id=${id}`)
+  return http.get<IotOtaTaskRespVO>(`/iot/ota/task/get?id=${id}`)
 }
 
-/** 创建 OTA 升级任务 */
-export function createOtaTask(data: OtaTask) {
+/** 新增 OTA 升级任务 */
+export function createOtaTask(data: IotOtaTaskCreateReqVO) {
   return http.post<number>('/iot/ota/task/create', data)
 }
 

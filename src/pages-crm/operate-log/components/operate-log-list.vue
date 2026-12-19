@@ -1,3 +1,42 @@
+<script lang="ts" setup>
+import type { CrmOperateLogRespVO } from '@/api/crm/operate-log'
+
+import { ref, watch } from 'vue'
+
+import { getOperateLogPage } from '@/api/crm/operate-log'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  bizId: number
+  bizType: number
+}>()
+
+const list = ref<CrmOperateLogRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CrmOperateLogRespVO>>()
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.bizId || !props.bizType) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getOperateLogPage({
+      pageNo,
+      pageSize,
+      bizId: props.bizId,
+      bizType: props.bizType,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+watch(() => [props.bizType, props.bizId], () => pagingRef.value?.reload())
+</script>
+
 <template>
   <view class="min-h-0 flex flex-1 flex-col">
     <z-paging
@@ -19,15 +58,11 @@
           class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
         >
           <view class="mb-12rpx flex items-center justify-between gap-16rpx">
-            <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">
-              {{ item.action || '-' }}
-            </text>
-            <text class="shrink-0 text-26rpx text-[#999]">
-              {{ formatDateTime(item.createTime) || '-' }}
-            </text>
+            <text class="min-w-0 flex-1 text-28rpx text-[#333] font-semibold">{{ item.action }}</text>
+            <text class="shrink-0 text-26rpx text-[#999]">{{ formatDateTime(item.createTime) }}</text>
           </view>
           <view class="flex items-center text-26rpx text-[#666]">
-            <text>操作人：{{ item.userName || '-' }}</text>
+            <text>操作人：{{ item.userName }}</text>
             <dict-tag v-if="item.userType != null" :type="DICT_TYPE.USER_TYPE" :value="item.userType" class="ml-8rpx" />
           </view>
         </view>
@@ -35,40 +70,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OperateLog } from '@/api/crm/operateLog'
-import { ref, watch } from 'vue'
-import { getOperateLogPage } from '@/api/crm/operateLog'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  bizId: number
-  bizType: number
-}>()
-
-const list = ref<OperateLog[]>([]) // 操作日志
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 查询操作日志 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.bizId || !props.bizType) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getOperateLogPage({
-      pageNo,
-      pageSize,
-      bizId: props.bizId,
-      bizType: props.bizType,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-watch(() => [props.bizType, props.bizId], () => pagingRef.value?.reload())
-</script>

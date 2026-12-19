@@ -1,6 +1,72 @@
+<!-- HR 工作台页 -->
+<script lang="ts" setup>
+import type { HrmHomeCalendarItemRespVO, HrmHrHomeStatisticsRespVO } from '@/api/hrm/home'
+
+import { onMounted, ref } from 'vue'
+
+import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '@/api/hrm/home'
+import { navigateBackPlus } from '@/utils'
+import { HrmHomeCalendarItemType } from '@/utils/constants'
+import HomeCalendar from '@/components/hrm-calendar/home-calendar.vue'
+
+import EmployeeSurvey from '../components/employee-survey.vue'
+import RecruitSurvey from '../components/recruit-survey.vue'
+import SalarySurvey from '../components/salary-survey.vue'
+import TodoSurvey from '../components/todo-survey.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const loading = ref(false)
+const summary = ref<HrmHrHomeStatisticsRespVO>() // 工作台汇总数据
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获得首页统计汇总 */
+async function getSummary() {
+  loading.value = true
+  try {
+    summary.value = await getHrHomeStatisticsSummary()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 日历事项是否支持跳转详情 */
+function isCalendarItemClickable(item: HrmHomeCalendarItemRespVO) {
+  return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
+}
+
+/** 打开日历事项详情 */
+function openCalendarItem(item: HrmHomeCalendarItemRespVO) {
+  if (!item.typeId) {
+    return
+  }
+  if (item.type === HrmHomeCalendarItemType.RECRUIT) {
+    uni.navigateTo({
+      url: `/pages-hrm/recruit/candidate/detail/index?id=${item.typeId}`,
+    })
+    return
+  }
+  uni.navigateTo({
+    url: `/pages-hrm/employee/detail/index?id=${item.typeId}`,
+  })
+}
+
+/** 初始化 */
+onMounted(getSummary)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="HR 工作台"
       left-arrow placeholder safe-area-inset-top fixed
@@ -43,67 +109,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { HomeCalendarItem, HrHomeStatistics } from '@/api/hrm/home'
-import { onMounted, ref } from 'vue'
-import { getHrHomeCalendar, getHrHomeStatisticsSummary } from '@/api/hrm/home'
-import { HrmHomeCalendarItemType } from '@/pages-hrm/utils/constants'
-import { navigateBackPlus } from '@/utils'
-import EmployeeSurvey from '../components/employee-survey.vue'
-import HomeCalendar from '../components/home-calendar.vue'
-import RecruitSurvey from '../components/recruit-survey.vue'
-import SalarySurvey from '../components/salary-survey.vue'
-import TodoSurvey from '../components/todo-survey.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const loading = ref(false) // 加载中
-const summary = ref<HrHomeStatistics>() // 工作台汇总数据
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获得首页统计汇总 */
-async function getSummary() {
-  loading.value = true
-  try {
-    summary.value = await getHrHomeStatisticsSummary()
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 日历事项是否支持跳转详情 */
-function isCalendarItemClickable(item: HomeCalendarItem) {
-  return item.type !== HrmHomeCalendarItemType.NOTE && !!item.typeId
-}
-
-/** 打开日历事项详情 */
-function openCalendarItem(item: HomeCalendarItem) {
-  if (!item.typeId) {
-    return
-  }
-  if (item.type === HrmHomeCalendarItemType.RECRUIT) {
-    uni.navigateTo({
-      url: `/pages-hrm/recruit/candidate/detail/index?id=${item.typeId}`,
-    })
-    return
-  }
-  uni.navigateTo({
-    url: `/pages-hrm/employee/detail/index?id=${item.typeId}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  getSummary()
-})
-</script>

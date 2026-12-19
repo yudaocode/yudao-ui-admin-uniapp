@@ -1,12 +1,8 @@
-/** 手机号正则表达式（中国） */
-const MOBILE_REGEX = /^1[3-9]\d{9}$/
+const MOBILE_REGEX = /^1[3-9]\d{9}$/ // 手机号正则表达式（中国）
 
-/** 邮箱正则表达式 */
-const EMAIL_REGEX = /^[\w-]+(?:\.[\w-]+)*@[\w-]+(?:\.[\w-]+)+$/
+const EMAIL_REGEX = /^[\w-]+(?:\.[\w-]+)*@[\w-]+(?:\.[\w-]+)+$/ // 邮箱正则表达式
 
-/** IP 地址正则表达式（IPv4） */
-// eslint-disable-next-line regexp/no-unused-capturing-group
-const IP_REGEX = /^(\d{1,3}\.){3}\d{1,3}$/
+const IP_REGEX = /^(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/ // IP 地址正则表达式（IPv4，每段 0-255）
 
 /**
  * 判断字符串是否为空白（null、undefined、空字符串或仅包含空白字符）
@@ -59,24 +55,27 @@ export function isIp(value?: null | string): boolean {
 
 /** 校验服务器主机名或 IP，不包含协议、路径和端口 */
 export function isServerHost(value?: null | string): boolean {
-  if (!value || value.length > 253)
+  if (!value || value.length > 253) {
     return false
-  const ipv4 = /^(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)(?:\.(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]?\d)){3}$/
+  }
   if (value.includes(':')) {
     let address = value
     if (address.includes('.')) {
       const index = address.lastIndexOf(':')
-      if (!ipv4.test(address.slice(index + 1)))
+      if (!IP_REGEX.test(address.slice(index + 1))) {
         return false
+      }
       address = `${address.slice(0, index + 1)}0:0`
     }
     const parts = address.split('::')
-    if (parts.length > 2 || !parts.every(part => part === '' || /^[\da-f]{1,4}(?::[\da-f]{1,4})*$/i.test(part)))
+    if (parts.length > 2 || !parts.every(part => part === '' || /^[\da-f]{1,4}(?::[\da-f]{1,4})*$/i.test(part))) {
       return false
+    }
     const count = parts.reduce((total, part) => total + (part ? part.split(':').length : 0), 0)
     return parts.length === 2 ? count < 8 : count === 8
   }
-  if (/^\d+(?:\.\d+){3}$/.test(value))
-    return ipv4.test(value)
+  if (/^\d+(?:\.\d+){3}$/.test(value)) {
+    return IP_REGEX.test(value)
+  }
   return /^[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)*\.?$/i.test(value)
 }

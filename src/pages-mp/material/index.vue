@@ -1,6 +1,162 @@
+<!-- 素材列表页 -->
+<script lang="ts" setup>
+import type { MpMaterialRespVO } from '@/api/mp/material'
+
+import { computed, reactive, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import MediaPreview from '@/pages-mp/components/media-preview.vue'
+import { useMaterialUpload } from '@/pages-mp/utils'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+type MaterialUploadType = 'image' | 'voice' | 'video'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const typeList: MaterialUploadType[] = ['image', 'voice', 'video']
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const { uploading, chooseAndUpload } = useMaterialUpload()
+const accountId = ref<number>()
+const tabIndex = ref(0) // 素材类型索引
+const list = ref<MpMaterialRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MpMaterialRespVO>>()
+const videoFormVisible = ref(false)
+const videoForm = reactive({
+  title: '',
+  introduction: '',
+}) // 视频上传信息
+const currentType = computed(() => typeList[tabIndex.value])
+const uploadButtonText = computed(() => {
+  if (currentType.value === 'image') {
+    return '上传图片'
+  }
+  if (currentType.value === 'voice') {
+    return '上传语音'
+  }
+  return '新建视频'
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 公众号切换 */
+function handleAccountChange(id: number) {
+  accountId.value = id
+  handleRefresh()
+}
+
+/** Tab 切换 */
+function handleTabChange({ index }: { index: number }) {
+  tabIndex.value = index
+  list.value = []
+  handleRefresh()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!accountId.value) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getMaterialPage({
+      accountId: accountId.value,
+      permanent: true,
+      type: currentType.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 上传素材 */
+async function handleUpload() {
+  if (!accountId.value) {
+    toast.show('请先选择公众号')
+    return
+  }
+  // 视频需先在弹窗收集标题与描述
+  if (currentType.value === 'video') {
+    videoForm.title = ''
+    videoForm.introduction = ''
+    videoFormVisible.value = true
+    return
+  }
+  const material = await chooseAndUpload(currentType.value, {
+    accountId: accountId.value,
+    permanent: true,
+  })
+  if (material) {
+    toast.success('上传成功')
+    handleRefresh()
+  }
+}
+
+/** 选择并上传视频 */
+async function handleChooseVideo() {
+  if (!accountId.value) {
+    return
+  }
+  if (!videoForm.title || !videoForm.introduction) {
+    toast.show('请输入标题和描述')
+    return
+  }
+  videoFormVisible.value = false
+  const material = await chooseAndUpload('video', {
+    accountId: accountId.value,
+    permanent: true,
+    title: videoForm.title,
+    introduction: videoForm.introduction,
+  })
+  if (material) {
+    toast.success('上传成功')
+    handleRefresh()
+  }
+}
+
+/** 删除素材 */
+async function handleDelete(item: MpMaterialRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '此操作将永久删除该素材，是否继续？',
+    })
+  } catch {
+    return
+  }
+  // 发起删除
+  await deletePermanentMaterial(item.id)
+  toast.success('删除成功')
+  handleRefresh()
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="公众号素材"
       left-arrow placeholder safe-area-inset-top fixed
@@ -75,14 +231,14 @@
             </view>
             <MediaPreview :type="currentType" :url="item.url" class="mb-12rpx" />
             <view class="mb-8rpx text-24rpx text-[#999]">
-              文件名：{{ item.name || '-' }}
+              文件名：{{ item.name }}
             </view>
             <view class="mb-12rpx break-all text-24rpx text-[#999]">
-              编号：{{ item.mediaId || '-' }}
+              编号：{{ item.mediaId }}
             </view>
           </template>
           <view class="mb-20rpx text-24rpx text-[#999]">
-            上传时间：{{ formatDateTime(item.createTime) || '-' }}
+            上传时间：{{ formatDateTime(item.createTime) }}
           </view>
           <wd-button
             v-if="hasAccessByCodes(['mp:material:delete'])"
@@ -115,155 +271,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Material } from '@/api/mp/material'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, reactive, ref } from 'vue'
-import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
-import MediaPreview from '@/pages-mp/components/media-preview.vue'
-import { useMaterialUpload } from '@/pages-mp/utils/upload'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-type MaterialUploadType = 'image' | 'voice' | 'video'
-
-const typeList: MaterialUploadType[] = ['image', 'voice', 'video']
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const { uploading, chooseAndUpload } = useMaterialUpload()
-const accountId = ref<number>() // 当前公众号编号
-const tabIndex = ref(0) // 素材类型索引
-const list = ref<Material[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const videoFormVisible = ref(false) // 视频表单弹窗
-const videoForm = reactive({
-  title: '',
-  introduction: '',
-}) // 视频上传信息
-
-const currentType = computed(() => typeList[tabIndex.value])
-const uploadButtonText = computed(() => {
-  if (currentType.value === 'image') {
-    return '上传图片'
-  }
-  if (currentType.value === 'voice') {
-    return '上传语音'
-  }
-  return '新建视频'
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 公众号切换 */
-function handleAccountChange(id: number) {
-  accountId.value = id
-  reload()
-}
-
-/** Tab 切换 */
-function handleTabChange({ index }: { index: number }) {
-  tabIndex.value = index
-  list.value = []
-  reload()
-}
-
-/** 查询素材列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!accountId.value) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getMaterialPage({
-      accountId: accountId.value,
-      permanent: true,
-      type: currentType.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 上传素材 */
-async function handleUpload() {
-  if (!accountId.value) {
-    toast.show('请先选择公众号')
-    return
-  }
-  // 视频需先在弹窗收集标题与描述
-  if (currentType.value === 'video') {
-    videoForm.title = ''
-    videoForm.introduction = ''
-    videoFormVisible.value = true
-    return
-  }
-  const material = await chooseAndUpload(currentType.value, {
-    accountId: accountId.value,
-    permanent: true,
-  })
-  if (material) {
-    toast.success('上传成功')
-    reload()
-  }
-}
-
-/** 选择并上传视频 */
-async function handleChooseVideo() {
-  if (!accountId.value) {
-    return
-  }
-  if (!videoForm.title || !videoForm.introduction) {
-    toast.show('请输入标题和描述')
-    return
-  }
-  videoFormVisible.value = false
-  const material = await chooseAndUpload('video', {
-    accountId: accountId.value,
-    permanent: true,
-    title: videoForm.title,
-    introduction: videoForm.introduction,
-  })
-  if (material) {
-    toast.success('上传成功')
-    reload()
-  }
-}
-
-/** 删除素材 */
-async function handleDelete(item: Material) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '此操作将永久删除该素材，是否继续？',
-    })
-  } catch {
-    return
-  }
-  await deletePermanentMaterial(item.id)
-  toast.success('删除成功')
-  reload()
-}
-</script>

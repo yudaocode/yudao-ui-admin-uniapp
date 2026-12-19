@@ -1,65 +1,65 @@
 import { http } from '@/http/http'
 
-/** IM 加群申请 */
+/** IM 加群申请 Response VO */
 export interface ImGroupRequestRespVO {
-  id: number
-  groupId: number
-  userId: number
-  inviterUserId?: number
-  handleResult: number
-  applyContent?: string
-  handleContent?: string
-  handleUserId?: number
-  addSource?: number
-  handleTime?: string
-  createTime: string
-  updateTime?: number
-  userNickname?: string
-  userAvatar?: string
-  inviterNickname?: string
-  inviterAvatar?: string
-  groupName?: string
-  groupAvatar?: string
+  id: number // 申请编号
+  groupId: number // 群编号
+  userId: number // 申请人 / 被邀请人用户编号
+  inviterUserId?: number // 邀请人用户编号；NULL 表示用户主动申请
+  handleResult: number // 处理结果，参见 ImGroupRequestHandleResultEnum 枚举
+  applyContent?: string // 申请理由
+  handleContent?: string // 处理理由（拒绝时可选填）
+  handleUserId?: number // 处理人用户编号
+  addSource?: number // 加入来源，参见 ImGroupAddSourceEnum 枚举
+  handleTime?: Date // 处理时间
+  createTime: Date // 申请创建时间
+  updateTime?: number // 申请更新时间；增量拉取游标
+  userNickname?: string // 申请人 / 被邀请人昵称（实时聚合自 AdminUser）
+  userAvatar?: string // 申请人 / 被邀请人头像（实时聚合自 AdminUser）
+  inviterNickname?: string // 邀请人昵称（实时聚合自 AdminUser）
+  inviterAvatar?: string // 邀请人头像（实时聚合自 AdminUser）
+  groupName?: string // 群名称（实时聚合自 ImGroup）
+  groupAvatar?: string // 群头像（实时聚合自 ImGroup）
 }
 
-/** IM 加群申请发起 */
-export interface ImGroupRequestApplyReq {
-  groupId: number
-  applyContent?: string
-  addSource?: number
+/** IM 加群申请发起 Request VO */
+export interface ImGroupRequestApplyReqVO {
+  groupId: number // 群编号
+  applyContent?: string // 申请理由
+  addSource?: number // 加入来源
 }
 
 /** 申请加群 */
-export function applyJoinGroup(data: ImGroupRequestApplyReq) {
+export function applyJoinGroup(data: ImGroupRequestApplyReqVO) {
   return http.post<number | null>('/im/group-request/apply', data)
 }
 
-/** 同意加群申请 */
+/** 同意加群申请（仅群主 / 管理员） */
 export function agreeGroupRequest(id: number | string) {
   return http.put<boolean>('/im/group-request/agree', undefined, { id })
 }
 
-/** 拒绝加群申请 */
+/** 拒绝加群申请（仅群主 / 管理员） */
 export function refuseGroupRequest(id: number | string, handleContent?: string) {
   return http.put<boolean>('/im/group-request/refuse', undefined, { id, handleContent })
 }
 
-/** 查询我管理群的未处理加群申请 */
+/** 查询我管理的群下未处理的加群申请列表 */
 export function getUnhandledRequestList() {
   return http.get<ImGroupRequestRespVO[]>('/im/group-request/unhandled-list')
 }
 
-/** 查询指定群下的全部加群申请 */
+/** 查询指定群的加群申请列表（含已处理，仅群主 / 管理员） */
 export function getGroupRequestListByGroupId(groupId: number) {
   return http.get<ImGroupRequestRespVO[]>('/im/group-request/list-by-group', { groupId })
 }
 
-/** 获得我相关的加群申请详情 */
+/** 查询加群申请（仅申请人、邀请人、群主 / 管理员可见） */
 export function getMyGroupRequest(id: number) {
   return http.get<ImGroupRequestRespVO | null>('/im/group-request/get', { id })
 }
 
-/** 增量拉取当前用户管理群的加群申请 */
+/** 增量拉取「我管理的群」下的加群申请（重连 / 离线补偿） */
 export function pullMyGroupRequestList(params: { lastUpdateTime?: number, lastId?: number, limit: number }) {
   return http.get<ImGroupRequestRespVO[]>('/im/group-request/pull', params)
 }

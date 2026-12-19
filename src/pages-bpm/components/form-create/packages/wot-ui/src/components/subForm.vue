@@ -1,75 +1,8 @@
-<template>
-  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
-    <view class="fc-sub-form">
-      <view v-for="(item, itemIndex) in rows" :key="getItemRowKey(item)" class="fc-sub-form__item">
-        <view class="fc-sub-form__header">
-          <view class="fc-sub-form__header-main" @click="toggleItem(itemIndex)">
-            <text class="fc-sub-form__title">{{ getItemTitle(itemIndex) }}</text>
-            <text v-if="collapseEnabled" class="fc-sub-form__collapse">
-              {{ isItemCollapsed(itemIndex) ? '展开' : '收起' }}
-            </text>
-          </view>
-          <view class="fc-sub-form__actions">
-            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === 0" @click.stop="moveItem(itemIndex, itemIndex - 1)">
-              上移
-            </wd-button>
-            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === rows.length - 1" @click.stop="moveItem(itemIndex, itemIndex + 1)">
-              下移
-            </wd-button>
-            <wd-button v-if="canRemove" size="small" type="danger" variant="plain" :disabled="disabled" @click.stop="removeItem(itemIndex)">
-              删除
-            </wd-button>
-          </view>
-        </view>
-
-        <view v-show="!isItemCollapsed(itemIndex)" class="fc-sub-form__body">
-          <template v-for="childRule in getItemRules(itemIndex)" :key="`${getItemRowKey(item)}_${childRule.__fcId}`">
-            <FcSubForm
-              v-if="isSubFormType(childRule)"
-              :model-value="getItemValue(itemIndex, childRule.field)"
-              :rule="getRenderRule(childRule, itemIndex)"
-              :api="createItemApi(itemIndex)"
-              :option="option"
-              :root-api="rootApi || api"
-              :root-rules="rootRules"
-              :title-width="childTitleWidth"
-              :disabled="isChildDisabled(childRule, itemIndex)"
-              style=""
-              @emit-event="emitChildEvent"
-              @rule-emit="emitChildRuleEvent"
-              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
-            />
-
-            <FcFieldRenderer
-              v-else
-              :model-value="getItemValue(itemIndex, childRule.field)"
-              :rule="getRenderRule(childRule, itemIndex)"
-              :title-width="childTitleWidth"
-              :disabled="isChildDisabled(childRule, itemIndex)"
-              unsupported-suffix="子字段"
-              style=""
-              @rule-event="(eventName, ...args) => handleChildRuleEvent(itemIndex, getRenderRule(childRule, itemIndex), childRule, undefined, eventName, ...args)"
-              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
-            />
-          </template>
-        </view>
-      </view>
-
-      <wd-button v-if="canAdd" variant="plain" block type="primary" :disabled="disabled" @click="addItem">
-        添加{{ rule.title || '子表单' }}
-      </wd-button>
-
-      <view v-else-if="rows.length === 0" class="fc-sub-form__empty">
-        暂无{{ rule.title || '子表单' }}数据
-      </view>
-    </view>
-  </wd-form-item>
-</template>
-
 <script lang="ts" setup>
 import type { FormCreateApi, FormCreateFieldState, FormCreateOption, FormCreateRule, NormalizedFormCreateRule } from '../../../../types/typing'
 import type { FormCreateProviderContext, FormCreateProviderState } from '../../../core/src/provider'
 import { computed, onBeforeUnmount, reactive, ref, toRaw, watch } from 'vue'
+
 import { applyControlRules, applyRuleProviders, fetchProviderData, getDefaultValue, getProviderData, isRuleDisabled, isRuleHidden, normalizeSubFormRules, resolveRuleFetchEffects, translate } from '../../../core/src'
 import { deepMerge, hasOwn } from '../../../utils/src'
 import {
@@ -167,6 +100,7 @@ watch(
   { deep: true, immediate: true },
 )
 
+/** 创建表格表单的列标题规则 */
 function createColumnTitleRule(column: Record<string, any>, index: number): FormCreateRule | undefined {
   const label = column.label || column.title || column.name
   if (!label) {
@@ -180,6 +114,7 @@ function createColumnTitleRule(column: Record<string, any>, index: number): Form
   }
 }
 
+/** 补齐最少行数 */
 function ensureRows() {
   const minCount = Math.max(min.value, expand.value)
   if (rows.value.length >= minCount) {
@@ -192,6 +127,7 @@ function ensureRows() {
   emitValue(nextRows)
 }
 
+/** 规范化行数据，非对象行转为空对象 */
 function normalizeRows(value: any): Record<string, any>[] {
   if (!Array.isArray(value)) {
     return []
@@ -199,11 +135,13 @@ function normalizeRows(value: any): Record<string, any>[] {
   return value.map(item => (item && typeof item === 'object' && !Array.isArray(item) ? item : {}))
 }
 
+/** 规范化数量，非法值按 0 处理 */
 function normalizeCount(value: any) {
   const count = Number(value)
   return Number.isFinite(count) && count > 0 ? count : 0
 }
 
+/** 创建带默认值的新行 */
 function createDefaultRow() {
   const defaultValue = props.rule.props?.defaultValue
   const row = defaultValue && typeof defaultValue === 'object' && !Array.isArray(defaultValue) ? { ...defaultValue } : {}
@@ -212,6 +150,7 @@ function createDefaultRow() {
   return row
 }
 
+/** 为行内未赋值的字段填充默认值 */
 function fillDefaultRow(row: Record<string, any>, rules: NormalizedFormCreateRule[]) {
   rules.forEach((childRule) => {
     if (!childRule.field || row[childRule.field] !== undefined) {
@@ -221,10 +160,12 @@ function fillDefaultRow(row: Record<string, any>, rules: NormalizedFormCreateRul
   })
 }
 
+/** 获得行内可见的子字段规则 */
 function getItemRules(itemIndex: number) {
   return getItemAllRules(itemIndex).filter(rule => !isRuleHidden(rule, getItemFieldState(itemIndex, rule)))
 }
 
+/** 获得行内全部子字段规则，含联动和数据加载结果 */
 function getItemAllRules(itemIndex: number, rowOverride?: Record<string, any>) {
   const result = getItemControlResult(itemIndex, rowOverride)
   const providerContext = getItemProviderContext(itemIndex, rowOverride)
@@ -232,6 +173,7 @@ function getItemAllRules(itemIndex: number, rowOverride?: Record<string, any>) {
   return applyItemRulePatches(itemIndex, rules)
 }
 
+/** 获得行内数据加载的上下文 */
 function getItemProviderContext(itemIndex: number, rowOverride?: Record<string, any>): FormCreateProviderContext {
   return {
     api: props.api,
@@ -241,10 +183,12 @@ function getItemProviderContext(itemIndex: number, rowOverride?: Record<string, 
   }
 }
 
+/** 获得行内数据加载状态 */
 function getItemProviderStates(itemIndex: number) {
   return providerStates[getProviderStateKey(itemIndex)]
 }
 
+/** 获得行内数据加载状态，不存在时创建 */
 function ensureItemProviderStates(itemIndex: number) {
   const key = getProviderStateKey(itemIndex)
   if (!providerStates[key]) {
@@ -253,10 +197,12 @@ function ensureItemProviderStates(itemIndex: number) {
   return providerStates[key]
 }
 
+/** 获得行状态的键 */
 function getProviderStateKey(itemIndex: number) {
   return String(itemIndex)
 }
 
+/** 获得行内字段状态，合并手动设置和联动结果 */
 function getItemFieldState(itemIndex: number, rule: NormalizedFormCreateRule) {
   if (!rule.field) {
     return undefined
@@ -275,6 +221,7 @@ function getItemFieldState(itemIndex: number, rule: NormalizedFormCreateRule) {
 let controlCacheRules: NormalizedFormCreateRule[] | undefined
 let rowControlCache = new WeakMap<Record<string, any>, ReturnType<typeof applyControlRules>>()
 
+/** 获得行内联动结果，按行缓存 */
 function getItemControlResult(itemIndex: number, rowOverride?: Record<string, any>) {
   const rules = getItemBaseRules(itemIndex)
   const hasPatches = hasItemRulePatches(itemIndex)
@@ -299,10 +246,12 @@ function getItemControlResult(itemIndex: number, rowOverride?: Record<string, an
   return patchedResult
 }
 
+/** 获得应用行内补丁后的子字段规则 */
 function getItemBaseRules(itemIndex: number) {
   return applyItemRulePatches(itemIndex, baseChildRules.value)
 }
 
+/** 应用行内规则补丁 */
 function applyItemRulePatches(itemIndex: number, rules: NormalizedFormCreateRule[]) {
   const patches = itemRulePatches[getProviderStateKey(itemIndex)]
   if (!patches || Object.keys(patches).length === 0) {
@@ -314,11 +263,13 @@ function applyItemRulePatches(itemIndex: number, rules: NormalizedFormCreateRule
   })
 }
 
+/** 判断行内是否有规则补丁 */
 function hasItemRulePatches(itemIndex: number) {
   const patches = itemRulePatches[getProviderStateKey(itemIndex)]
   return !!patches && Object.keys(patches).length > 0
 }
 
+/** 获得渲染用的规则，字段名带子表单路径 */
 function getRenderRule(rule: NormalizedFormCreateRule, itemIndex: number): NormalizedFormCreateRule {
   return {
     ...rule,
@@ -326,10 +277,12 @@ function getRenderRule(rule: NormalizedFormCreateRule, itemIndex: number): Norma
   }
 }
 
+/** 拼接行内字段的完整路径 */
 function getChildProp(itemIndex: number, field?: string) {
   return field && props.rule.field ? `${props.rule.field}.${itemIndex}.${field}` : field
 }
 
+/** 获得行内字段值 */
 function getItemValue(itemIndex: number, field?: string) {
   if (!field) {
     return undefined
@@ -337,6 +290,7 @@ function getItemValue(itemIndex: number, field?: string) {
   return rows.value[itemIndex]?.[field]
 }
 
+/** 获得行的稳定渲染键 */
 function getItemRowKey(row: Record<string, any>) {
   const rawRow = toRaw(row)
   let key = itemRowKeys.get(rawRow)
@@ -348,6 +302,7 @@ function getItemRowKey(row: Record<string, any>) {
   return key
 }
 
+/** 写入行数据，并保留原行的渲染键 */
 function setItemRowValues(
   targetRows: Record<string, any>[],
   itemIndex: number,
@@ -360,6 +315,7 @@ function setItemRowValues(
   targetRows[itemIndex] = nextRow
 }
 
+/** 设置行内字段值，并触发联动更新 */
 function setItemValue(itemIndex: number, field: string | undefined, value: any) {
   if (!field) {
     return
@@ -376,6 +332,7 @@ function setItemValue(itemIndex: number, field: string | undefined, value: any) 
   }
 }
 
+/** 处理子字段事件，转发给规则配置和父组件 */
 function handleChildRuleEvent(
   itemIndex: number,
   rule: NormalizedFormCreateRule,
@@ -402,6 +359,7 @@ function handleChildRuleEvent(
   })
 }
 
+/** 创建行内的表单操作 API */
 function createItemApi(itemIndex: number, initialRows?: Record<string, any>[]): FormCreateApi | undefined {
   const rootApi = props.api
   if (!rootApi) {
@@ -518,14 +476,17 @@ function createItemApi(itemIndex: number, initialRows?: Record<string, any>[]): 
   return itemApi
 }
 
+/** 转发子字段事件 */
 function emitChildEvent(name: string, ...args: any[]) {
   emit('emit-event', name, ...args)
 }
 
+/** 转发子字段规则事件 */
 function emitChildRuleEvent(name: string, ...args: any[]) {
   emit('rule-emit', name, ...args)
 }
 
+/** 获得规则关联的字段列表 */
 function getRuleLinks(rule: NormalizedFormCreateRule) {
   if (!rule.link) {
     return []
@@ -533,6 +494,7 @@ function getRuleLinks(rule: NormalizedFormCreateRule) {
   return Array.isArray(rule.link) ? rule.link : [rule.link]
 }
 
+/** 是否为规则补丁对象 */
 function isPartialRule(value: unknown): value is Partial<FormCreateRule> {
   return !!value
     && typeof value === 'object'
@@ -540,6 +502,7 @@ function isPartialRule(value: unknown): value is Partial<FormCreateRule> {
     && typeof (value as { then?: unknown }).then !== 'function'
 }
 
+/** 执行行内字段的 update 及关联字段的联动更新 */
 function runItemRuleUpdates(
   itemIndex: number,
   sourceRule: NormalizedFormCreateRule,
@@ -577,6 +540,7 @@ function runItemRuleUpdates(
   }
 }
 
+/** 提示联动更新超过最大深度 */
 function warnItemRuleUpdateDepth(itemIndex: number, task: ItemRuleUpdateTask) {
   console.warn(
     `[form-create] child rule.update/link reached max depth ${MAX_RULE_UPDATE_DEPTH}, linked updates stopped.`,
@@ -589,6 +553,7 @@ function warnItemRuleUpdateDepth(itemIndex: number, task: ItemRuleUpdateTask) {
   )
 }
 
+/** 执行关联字段的 update，并把值变化加入队列 */
 function runLinkedItemRuleUpdates(
   itemIndex: number,
   task: ItemRuleUpdateTask,
@@ -622,6 +587,7 @@ function runLinkedItemRuleUpdates(
   })
 }
 
+/** 执行单条规则的 update，返回值的变化 */
 function runItemRuleUpdate(
   itemIndex: number,
   rule: NormalizedFormCreateRule,
@@ -662,6 +628,7 @@ function runItemRuleUpdate(
   return []
 }
 
+/** 设置行内字段是否隐藏 */
 function setItemRuleHidden(itemIndex: number, rule: NormalizedFormCreateRule, hidden: boolean) {
   if (!rule.field) {
     return
@@ -673,6 +640,7 @@ function setItemRuleHidden(itemIndex: number, rule: NormalizedFormCreateRule, hi
   }
 }
 
+/** 合并行内规则补丁 */
 function mergeItemRule(
   itemIndex: number,
   rule: NormalizedFormCreateRule,
@@ -691,6 +659,7 @@ function mergeItemRule(
   scheduleProviderFetchEffects()
 }
 
+/** 获得行内字段状态，不存在时创建 */
 function ensureItemFieldStates(itemIndex: number) {
   const key = getProviderStateKey(itemIndex)
   if (!itemFieldStates[key]) {
@@ -699,6 +668,7 @@ function ensureItemFieldStates(itemIndex: number) {
   return itemFieldStates[key]
 }
 
+/** 获得行内规则补丁，不存在时创建 */
 function ensureItemRulePatches(itemIndex: number) {
   const key = getProviderStateKey(itemIndex)
   if (!itemRulePatches[key]) {
@@ -707,6 +677,7 @@ function ensureItemRulePatches(itemIndex: number) {
   return itemRulePatches[key]
 }
 
+/** 判断两个值序列化后是否相同 */
 function isSamePlainValue(left: unknown, right: unknown) {
   try {
     return JSON.stringify(left) === JSON.stringify(right)
@@ -715,6 +686,7 @@ function isSamePlainValue(left: unknown, right: unknown) {
   }
 }
 
+/** 新增一行 */
 function addItem() {
   if (!canAdd.value) {
     return
@@ -722,6 +694,7 @@ function addItem() {
   emitValue([...rows.value, createDefaultRow()])
 }
 
+/** 删除一行 */
 function removeItem(itemIndex: number) {
   if (!canRemove.value) {
     return
@@ -735,6 +708,7 @@ function removeItem(itemIndex: number) {
   emitValue(nextRows)
 }
 
+/** 移动一行 */
 function moveItem(fromIndex: number, toIndex: number) {
   if (props.disabled || toIndex < 0 || toIndex >= rows.value.length || fromIndex === toIndex) {
     return
@@ -749,6 +723,7 @@ function moveItem(fromIndex: number, toIndex: number) {
   emitValue(nextRows)
 }
 
+/** 删除行后重排折叠状态 */
 function removeCollapsedRow(removeIndex: number) {
   const nextCollapsed: Record<number, boolean> = {}
   Object.entries(collapsedRows.value).forEach(([key, value]) => {
@@ -761,6 +736,7 @@ function removeCollapsedRow(removeIndex: number) {
   collapsedRows.value = nextCollapsed
 }
 
+/** 移动行后重排折叠状态 */
 function moveCollapsedRow(fromIndex: number, toIndex: number) {
   const nextCollapsed: Record<number, boolean> = {}
   Object.entries(collapsedRows.value).forEach(([key, value]) => {
@@ -779,48 +755,58 @@ function moveCollapsedRow(fromIndex: number, toIndex: number) {
   collapsedRows.value = nextCollapsed
 }
 
+/** 清空行内字段状态 */
 function clearItemFieldStates() {
   Object.keys(itemFieldStates).forEach((key) => {
     delete itemFieldStates[key]
   })
 }
 
+/** 清空行内规则补丁 */
 function clearItemRulePatches() {
   Object.keys(itemRulePatches).forEach((key) => {
     delete itemRulePatches[key]
   })
 }
 
+/** 清空行内数据加载状态 */
 function clearProviderStates() {
   Object.keys(providerStates).forEach((key) => {
     delete providerStates[key]
   })
 }
 
+/** 删除行后重排字段状态 */
 function removeItemFieldStateRow(removeIndex: number) {
   reindexRowRecord(itemFieldStates, removeIndex)
 }
 
+/** 删除行后重排规则补丁 */
 function removeItemRulePatchRow(removeIndex: number) {
   reindexRowRecord(itemRulePatches, removeIndex)
 }
 
+/** 删除行后重排数据加载状态 */
 function removeProviderRow(removeIndex: number) {
   reindexRowRecord(providerStates, removeIndex)
 }
 
+/** 移动行后重排字段状态 */
 function moveItemFieldStateRow(fromIndex: number, toIndex: number) {
   moveRowRecord(itemFieldStates, fromIndex, toIndex)
 }
 
+/** 移动行后重排规则补丁 */
 function moveItemRulePatchRow(fromIndex: number, toIndex: number) {
   moveRowRecord(itemRulePatches, fromIndex, toIndex)
 }
 
+/** 移动行后重排数据加载状态 */
 function moveProviderRow(fromIndex: number, toIndex: number) {
   moveRowRecord(providerStates, fromIndex, toIndex)
 }
 
+/** 删除行后按行号重排记录 */
 function reindexRowRecord<T>(record: Record<string, T>, removeIndex: number) {
   const nextRecord: Record<string, T> = {}
   Object.entries(record).forEach(([key, value]) => {
@@ -836,6 +822,7 @@ function reindexRowRecord<T>(record: Record<string, T>, removeIndex: number) {
   Object.assign(record, nextRecord)
 }
 
+/** 移动行后按行号重排记录 */
 function moveRowRecord<T>(record: Record<string, T>, fromIndex: number, toIndex: number) {
   const nextRecord: Record<string, T> = {}
   Object.entries(record).forEach(([key, value]) => {
@@ -857,15 +844,18 @@ function moveRowRecord<T>(record: Record<string, T>, fromIndex: number, toIndex:
   Object.assign(record, nextRecord)
 }
 
+/** 提交子表单值 */
 function emitValue(value: Record<string, any>[]) {
   emit('update:modelValue', value)
   emit('change', value)
 }
 
+/** 判断子字段是否禁用 */
 function isChildDisabled(rule: NormalizedFormCreateRule, itemIndex: number) {
   return isRuleDisabled(!!props.disabled || !!rule.props?.disabled, getItemFieldState(itemIndex, rule), rule)
 }
 
+/** 展开或折叠一行 */
 function toggleItem(itemIndex: number) {
   if (!collapseEnabled.value) {
     return
@@ -876,6 +866,7 @@ function toggleItem(itemIndex: number) {
   }
 }
 
+/** 判断行是否折叠 */
 function isItemCollapsed(itemIndex: number) {
   if (!collapseEnabled.value) {
     return false
@@ -883,6 +874,7 @@ function isItemCollapsed(itemIndex: number) {
   return collapsedRows.value[itemIndex] ?? defaultCollapsed.value
 }
 
+/** 获得行标题 */
 function getItemTitle(itemIndex: number) {
   const title = props.rule.props?.title
   if (typeof title === 'string' && title.trim()) {
@@ -891,6 +883,7 @@ function getItemTitle(itemIndex: number) {
   return `${props.rule.title || '子表单'} ${itemIndex + 1}`
 }
 
+/** 延迟刷新行内远程数据 */
 function scheduleProviderFetchEffects() {
   providerFetchVersion += 1
   const version = providerFetchVersion
@@ -903,6 +896,7 @@ function scheduleProviderFetchEffects() {
   }, 300)
 }
 
+/** 刷新各行的远程数据，忽略过期的结果 */
 async function refreshProviderFetchEffects(version: number) {
   const results: Array<{
     results: Awaited<ReturnType<typeof resolveRuleFetchEffects>>
@@ -929,6 +923,7 @@ async function refreshProviderFetchEffects(version: number) {
   })
 }
 
+/** 卸载 */
 onBeforeUnmount(() => {
   providerFetchVersion += 1
   if (providerFetchTimer) {
@@ -937,6 +932,74 @@ onBeforeUnmount(() => {
   }
 })
 </script>
+
+<template>
+  <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" layout="vertical">
+    <view class="fc-sub-form">
+      <view v-for="(item, itemIndex) in rows" :key="getItemRowKey(item)" class="fc-sub-form__item">
+        <view class="fc-sub-form__header">
+          <view class="fc-sub-form__header-main" @click="toggleItem(itemIndex)">
+            <text class="fc-sub-form__title">{{ getItemTitle(itemIndex) }}</text>
+            <text v-if="collapseEnabled" class="fc-sub-form__collapse">
+              {{ isItemCollapsed(itemIndex) ? '展开' : '收起' }}
+            </text>
+          </view>
+          <view class="fc-sub-form__actions">
+            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === 0" @click.stop="moveItem(itemIndex, itemIndex - 1)">
+              上移
+            </wd-button>
+            <wd-button v-if="sortEnabled" size="small" variant="plain" :disabled="disabled || itemIndex === rows.length - 1" @click.stop="moveItem(itemIndex, itemIndex + 1)">
+              下移
+            </wd-button>
+            <wd-button v-if="canRemove" size="small" type="danger" variant="plain" :disabled="disabled" @click.stop="removeItem(itemIndex)">
+              删除
+            </wd-button>
+          </view>
+        </view>
+
+        <view v-show="!isItemCollapsed(itemIndex)" class="fc-sub-form__body">
+          <template v-for="childRule in getItemRules(itemIndex)" :key="`${getItemRowKey(item)}_${childRule.__fcId}`">
+            <FcSubForm
+              v-if="isSubFormType(childRule)"
+              :model-value="getItemValue(itemIndex, childRule.field)"
+              :rule="getRenderRule(childRule, itemIndex)"
+              :api="createItemApi(itemIndex)"
+              :option="option"
+              :root-api="rootApi || api"
+              :root-rules="rootRules"
+              :title-width="childTitleWidth"
+              :disabled="isChildDisabled(childRule, itemIndex)"
+              style=""
+              @emit-event="emitChildEvent"
+              @rule-emit="emitChildRuleEvent"
+              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
+            />
+
+            <FcFieldRenderer
+              v-else
+              :model-value="getItemValue(itemIndex, childRule.field)"
+              :rule="getRenderRule(childRule, itemIndex)"
+              :title-width="childTitleWidth"
+              :disabled="isChildDisabled(childRule, itemIndex)"
+              unsupported-suffix="子字段"
+              style=""
+              @rule-event="(eventName, ...args) => handleChildRuleEvent(itemIndex, getRenderRule(childRule, itemIndex), childRule, undefined, eventName, ...args)"
+              @update:model-value="setItemValue(itemIndex, childRule.field, $event)"
+            />
+          </template>
+        </view>
+      </view>
+
+      <wd-button v-if="canAdd" variant="plain" block type="primary" :disabled="disabled" @click="addItem">
+        添加{{ rule.title || '子表单' }}
+      </wd-button>
+
+      <view v-else-if="rows.length === 0" class="fc-sub-form__empty">
+        暂无{{ rule.title || '子表单' }}数据
+      </view>
+    </view>
+  </wd-form-item>
+</template>
 
 <style lang="scss" scoped>
 .fc-sub-form {

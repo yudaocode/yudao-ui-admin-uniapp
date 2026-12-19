@@ -67,8 +67,7 @@ export function loadBaiduMapSdk(timeout = 10000): Promise<void> {
   return loadPromise
 }
 
-/** 地图预览页面加载失败时发给父页面的消息类型 */
-export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error'
+export const BAIDU_MAP_PREVIEW_ERROR = 'baidu-map-preview-error' // 地图预览页面加载失败时发给父页面的消息类型
 
 /**
  * 生成单点地图只读预览页面，作为 iframe 的 srcdoc 使用

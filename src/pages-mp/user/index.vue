@@ -1,6 +1,146 @@
+<!-- 公众号粉丝列表页 -->
+<script lang="ts" setup>
+import type { MpTagSimpleRespVO } from '@/api/mp/tag'
+import type { MpUserPageReqVO, MpUserRespVO } from '@/api/mp/user'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getSimpleTagList } from '@/api/mp/tag'
+import { getUserPage, syncUser } from '@/api/mp/user'
+import AccountPicker from '@/components/mp-select/account-picker.vue'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const accountId = ref<number>()
+const list = ref<MpUserRespVO[]>([])
+const tagList = ref<MpTagSimpleRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MpUserRespVO>>()
+const queryParams = ref<Omit<MpUserPageReqVO, 'accountId'>>({})
+const syncing = ref(false)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 获取标签名称 */
+function getTagName(tagId: number) {
+  const tag = tagList.value.find(item => item.tagId === tagId)
+  return tag?.name || tagId
+}
+
+/** 公众号切换 */
+function handleAccountChange(id: number) {
+  accountId.value = id
+  handleRefresh()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!accountId.value) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getUserPage({
+      ...queryParams.value,
+      accountId: accountId.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: Omit<MpUserPageReqVO, 'accountId'>) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 加载标签列表 */
+async function loadTagList() {
+  try {
+    tagList.value = await getSimpleTagList()
+  } catch {
+    // 标签只是辅助展示，失败时保留编号
+    tagList.value = []
+  }
+}
+
+/** 查看公众号粉丝详情 */
+function handleDetail(item: MpUserRespVO) {
+  uni.navigateTo({ url: `/pages-mp/user/detail/index?id=${item.id}` })
+}
+
+/** 同步公众号粉丝 */
+async function handleSync() {
+  if (!accountId.value) {
+    toast.show('请先选择公众号')
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定同步公众号粉丝吗？同步需要一段时间，建议稍后再查询。',
+    })
+  } catch {
+    return
+  }
+  syncing.value = true
+  try {
+    await syncUser(accountId.value)
+    toast.success('开始同步粉丝')
+    handleRefresh()
+  } finally {
+    syncing.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  loadTagList()
+  uni.$on('mp:user:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mp:user:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="公众号粉丝"
       left-arrow placeholder safe-area-inset-top fixed
@@ -10,7 +150,7 @@
     <!-- 公众号选择 -->
     <AccountPicker v-model="accountId" @change="handleAccountChange" />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 粉丝列表 -->
@@ -46,7 +186,7 @@
                 {{ item.nickname || '微信用户' }}
               </view>
               <view class="truncate text-24rpx text-[#999]">
-                {{ item.openid || '-' }}
+                {{ item.openid }}
               </view>
             </view>
             <wd-tag :type="item.subscribeStatus === 0 ? 'success' : 'danger'" plain>
@@ -59,7 +199,7 @@
             </wd-tag>
           </view>
           <view class="text-24rpx text-[#999]">
-            订阅时间：{{ formatDateTime(item.subscribeTime) || '-' }}
+            订阅时间：{{ formatDateTime(item.subscribeTime) }}
           </view>
         </view>
       </view>
@@ -76,138 +216,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MpUser } from '@/api/mp/user'
-import type { Tag } from '@/api/mp/tag'
-import { onUnload } from '@dcloudio/uni-app'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getSimpleTagList } from '@/api/mp/tag'
-import { getUserPage, syncUser } from '@/api/mp/user'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import AccountPicker from '@/pages-mp/account/components/account-picker.vue'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const accountId = ref<number>() // 当前公众号编号
-const list = ref<MpUser[]>([]) // 列表数据
-const tagList = ref<Tag[]>([]) // 标签列表
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-const syncing = ref(false) // 同步状态
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 获取标签名称 */
-function getTagName(tagId: number) {
-  const tag = tagList.value.find(item => item.tagId === tagId)
-  return tag?.name || tagId
-}
-
-/** 公众号切换 */
-function handleAccountChange(id: number) {
-  accountId.value = id
-  reload()
-}
-
-/** 查询粉丝列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!accountId.value) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getUserPage({
-      ...queryParams.value,
-      accountId: accountId.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 加载标签列表 */
-async function loadTagList() {
-  try {
-    tagList.value = await getSimpleTagList()
-  } catch {
-    // 标签只是辅助展示，失败时保留编号
-    tagList.value = []
-  }
-}
-
-/** 查看详情 */
-function handleDetail(item: MpUser) {
-  uni.navigateTo({ url: `/pages-mp/user/detail/index?id=${item.id}` })
-}
-
-/** 同步粉丝 */
-async function handleSync() {
-  if (!accountId.value) {
-    toast.show('请先选择公众号')
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定同步公众号粉丝吗？同步需要一段时间，建议稍后再查询。',
-    })
-  } catch {
-    return
-  }
-  syncing.value = true
-  try {
-    await syncUser(accountId.value)
-    toast.success('开始同步粉丝')
-    reload()
-  } finally {
-    syncing.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  loadTagList()
-  uni.$on('mp:user:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mp:user:reload', reload)
-})
-</script>

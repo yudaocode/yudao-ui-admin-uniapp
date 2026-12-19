@@ -1,6 +1,139 @@
+<!-- 代码生成详情页 -->
+<script lang="ts" setup>
+import type { CodegenDetailRespVO } from '@/api/infra/codegen'
+
+import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { deleteCodegenTable, getCodegenDetail, syncCodegenFromDB } from '@/api/infra/codegen'
+import { useAccess } from '@/hooks/useAccess'
+import { delay, navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const detailData = ref<CodegenDetailRespVO>() // 详情数据：表定义和字段定义
+const deleting = ref(false)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-infra/codegen/index')
+}
+
+/** 加载代码生成详情 */
+async function getDetail() {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
+    return
+  }
+  try {
+    toast.loading('加载中...')
+    detailData.value = await getCodegenDetail(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  } finally {
+    toast.close()
+  }
+}
+
+/** 编辑表信息 */
+function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-infra/codegen/form/index?id=${id}` })
+}
+
+/** 编辑字段配置 */
+function handleColumns() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-infra/codegen/columns/index?id=${id}` })
+}
+
+/** 预览生成代码 */
+function handlePreview() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-infra/codegen/preview/index?id=${id}` })
+}
+
+/** 同步数据库的表和字段定义 */
+async function handleSync() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要根据数据库表同步字段定义吗？' })
+  } catch {
+    return
+  }
+  try {
+    // 发起同步
+    await syncCodegenFromDB(id)
+    await getDetail()
+    toast.success('同步成功')
+    uni.$emit('infra:codegen:reload')
+  } catch {
+    toast.close()
+  }
+}
+
+/** 删除代码生成 */
+async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要删除该代码生成配置吗？' })
+  } catch {
+    return
+  }
+  deleting.value = true
+  try {
+    // 发起删除
+    await deleteCodegenTable(id)
+    toast.success('删除成功')
+    // 通知列表刷新并返回
+    uni.$emit('infra:codegen:reload')
+    delay(handleBack)
+  } finally {
+    deleting.value = false
+  }
+}
+
+/** 初始化 */
+onShow(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="代码生成详情"
       left-arrow placeholder safe-area-inset-top fixed
@@ -11,29 +144,29 @@
     <view>
       <!-- 基本信息 -->
       <wd-cell-group border title="基本信息">
-        <wd-cell title="表名称" :value="table?.tableName ?? '-'" />
-        <wd-cell title="表描述" :value="table?.tableComment ?? '-'" />
-        <wd-cell title="实体类名" :value="table?.className ?? '-'" />
-        <wd-cell title="类描述" :value="table?.classComment ?? '-'" />
-        <wd-cell title="模块名" :value="table?.moduleName ?? '-'" />
-        <wd-cell title="业务名" :value="table?.businessName ?? '-'" />
-        <wd-cell title="作者" :value="table?.author ?? '-'" />
+        <wd-cell title="表名称" :value="detailData?.table?.tableName" />
+        <wd-cell title="表描述" :value="detailData?.table?.tableComment" />
+        <wd-cell title="实体类名" :value="detailData?.table?.className" />
+        <wd-cell title="类描述" :value="detailData?.table?.classComment" />
+        <wd-cell title="模块名" :value="detailData?.table?.moduleName" />
+        <wd-cell title="业务名" :value="detailData?.table?.businessName" />
+        <wd-cell title="作者" :value="detailData?.table?.author" />
         <wd-cell title="模板类型">
-          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE" :value="table?.templateType" />
+          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_TEMPLATE_TYPE" :value="detailData?.table?.templateType" />
         </wd-cell>
         <wd-cell title="生成场景">
-          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_SCENE" :value="table?.scene" />
+          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_SCENE" :value="detailData?.table?.scene" />
         </wd-cell>
         <wd-cell title="前端类型">
-          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE" :value="table?.frontType" />
+          <dict-tag :type="DICT_TYPE.INFRA_CODEGEN_FRONT_TYPE" :value="detailData?.table?.frontType" />
         </wd-cell>
-        <wd-cell title="备注" :value="table?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(table?.createTime)" />
+        <wd-cell title="备注" :value="detailData?.table?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.table?.createTime)" />
       </wd-cell-group>
 
       <!-- 字段定义 -->
       <view class="mt-20rpx flex items-center justify-between px-24rpx py-16rpx">
-        <text class="text-28rpx text-[#999]">字段定义（{{ columns.length }}）</text>
+        <text class="text-28rpx text-[#999]">字段定义（{{ detailData?.columns.length ?? 0 }}）</text>
         <text
           v-if="hasAccessByCodes(['infra:codegen:update'])"
           class="text-26rpx text-[#1677ff]"
@@ -44,7 +177,7 @@
       </view>
       <view class="px-24rpx pb-24rpx">
         <view
-          v-for="col in columns"
+          v-for="col in detailData?.columns"
           :key="col.id"
           class="mb-20rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
         >
@@ -90,7 +223,7 @@
       </view>
     </view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
@@ -121,109 +254,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CodegenColumn, CodegenTable } from '@/api/infra/codegen'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onShow } from '@dcloudio/uni-app'
-import { ref } from 'vue'
-import { deleteCodegenTable, getCodegenDetail, syncCodegenFromDB } from '@/api/infra/codegen'
-import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const table = ref<CodegenTable>() // 表定义
-const columns = ref<CodegenColumn[]>([]) // 字段定义
-const deleting = ref(false) // 删除状态
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-infra/codegen/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  try {
-    toast.loading('加载中...')
-    const data = await getCodegenDetail(props.id)
-    table.value = data.table
-    columns.value = data.columns || []
-  } finally {
-    toast.close()
-  }
-}
-
-/** 编辑表信息 */
-function handleEdit() {
-  uni.navigateTo({ url: `/pages-infra/codegen/form/index?id=${props.id}` })
-}
-
-/** 编辑字段配置 */
-function handleColumns() {
-  uni.navigateTo({ url: `/pages-infra/codegen/columns/index?id=${props.id}` })
-}
-
-/** 预览代码 */
-function handlePreview() {
-  uni.navigateTo({ url: `/pages-infra/codegen/preview/index?id=${props.id}` })
-}
-
-/** 同步表结构 */
-async function handleSync() {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要根据数据库表同步字段定义吗？' })
-  } catch {
-    return
-  }
-  try {
-    await syncCodegenFromDB(props.id)
-    await getDetail()
-    toast.success('同步成功')
-    uni.$emit('infra:codegen:reload')
-  } catch {
-    toast.close()
-  }
-}
-
-/** 删除 */
-async function handleDelete() {
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该代码生成配置吗？' })
-  } catch {
-    return
-  }
-  deleting.value = true
-  try {
-    await deleteCodegenTable(props.id)
-    toast.success('删除成功')
-    uni.$emit('infra:codegen:reload')
-    delay(handleBack)
-  } finally {
-    deleting.value = false
-  }
-}
-
-/** 进入页面加载 */
-onShow(() => {
-  getDetail()
-})
-</script>

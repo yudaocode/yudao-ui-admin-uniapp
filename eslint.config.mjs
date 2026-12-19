@@ -35,8 +35,15 @@ export default uniHelper({
     'ts/no-empty-object-type': 'off',
     'no-extend-native': 'off',
     'import/no-duplicates': ['error', { 'prefer-inline': false }], // 类型和值允许分开导入
-    // uni 条件编译注释可能包裹 import，自动排序会破坏平台条件边界
-    'perfectionist/sort-imports': 'off',
+    // 纯类型导入放在值导入前；条件编译注释作为分区边界，值导入和副作用导入保持原有顺序
+    'perfectionist/sort-imports': ['error', {
+      type: 'unsorted',
+      groups: ['type-import', 'unknown'],
+      partitionByComment: '^\\s*#(?:ifdef|ifndef|endif|else|elif)\\b',
+      newlinesBetween: 'ignore',
+    }],
+    // 允许 if (!id) return 这类单语句单行早退；该规则无可配置选项，只能关闭
+    'antfu/if-newline': 'off',
     'style/brace-style': 'off', // 参考 https://github.com/antfu/eslint-config/issues/322 帖子：关闭此规则，使用下面的 brace-style 规则
     'vue/singleline-html-element-content-newline': [
       'error',
@@ -47,7 +54,7 @@ export default uniHelper({
     // vue SFC 调换顺序改这里
     // 解释 by 芋艿：为什么 script 开始放在 template 前面：https://yb.tencent.com/s/1fYYlgBopLAT
     'vue/block-order': ['error', {
-      order: [['script', 'template'], 'style'],
+      order: ['script', 'template', 'style'],
     }],
     // add by 芋艿：else、catch、} 等，不换行：https://zh-hans.eslint.org/docs/latest/rules/brace-style
     'brace-style': ['error', '1tbs', {
@@ -65,5 +72,15 @@ export default uniHelper({
      * By default uses Prettier
      */
     html: true,
+  },
+}, {
+  // SFC 的 script 在 template 前，允许 computed 等回调引用后声明的同层变量
+  files: ['**/*.vue'],
+  rules: {
+    'ts/no-use-before-define': ['error', {
+      classes: false,
+      functions: false,
+      variables: false,
+    }],
   },
 })

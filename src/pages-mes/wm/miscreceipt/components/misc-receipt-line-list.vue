@@ -1,3 +1,200 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmMiscReceiptLineRespVO, MesWmMiscReceiptLineSaveReqVO } from '@/api/mes/wm/misc-receipt/line'
+
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createMiscReceiptLine,
+  deleteMiscReceiptLine,
+  getMiscReceiptLinePage,
+  updateMiscReceiptLine,
+} from '@/api/mes/wm/misc-receipt/line'
+import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
+import { createFormSchema } from '@/utils/wot'
+
+import WarehouseAreaFormPicker from '../../warehouse/area/components/warehouse-area-form-picker.vue'
+import WarehouseFormPicker from '../../warehouse/components/warehouse-form-picker.vue'
+import WarehouseLocationFormPicker from '../../warehouse/location/components/warehouse-location-form-picker.vue'
+
+const props = defineProps<{
+  receiptId?: number
+  readonly?: boolean
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesWmMiscReceiptLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmMiscReceiptLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+type MesWmMiscReceiptLineFormData = Partial<MesWmMiscReceiptLineSaveReqVO & Pick<MesWmMiscReceiptLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmMiscReceiptLineFormData>(getDefaultFormData())
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
+const selectedItemText = computed(() => {
+  if (formData.value.itemCode || formData.value.itemName) {
+    return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
+  }
+  return formData.value.itemId ? `物料 #${formData.value.itemId}` : ''
+})
+const formSchema = createFormSchema({
+  itemId: [{ required: true, message: '物料不能为空' }],
+  quantity: [
+    { required: true, message: '入库数量不能为空' },
+    { validator: value => Number(value) > 0 || '入库数量必须大于 0' },
+  ],
+  batchCode: [{ required: true, message: '批次号不能为空' }],
+  warehouseId: [{ required: true, message: '仓库不能为空' }],
+  locationId: [{ required: true, message: '库区不能为空' }],
+  areaId: [{ required: true, message: '库位不能为空' }],
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): MesWmMiscReceiptLineFormData {
+  return {
+    receiptId: props.receiptId,
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.receiptId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getMiscReceiptLinePage({
+      pageNo,
+      pageSize,
+      receiptId: props.receiptId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 打开新增表单 */
+function openCreateForm() {
+  if (props.readonly) {
+    return
+  }
+  formData.value = getDefaultFormData()
+  formVisible.value = true
+}
+
+/** 打开编辑表单 */
+function openUpdateForm(item: MesWmMiscReceiptLineRespVO) {
+  if (props.readonly) {
+    return
+  }
+  formData.value = { ...item }
+  formVisible.value = true
+}
+
+/** 打开物料选择器 */
+function openItemPicker() {
+  if (props.readonly) {
+    return
+  }
+  itemPickerRef.value?.open()
+}
+
+/** 确认选择物料 */
+function handleItemConfirm(items: MesMdItemRespVO[]) {
+  const item = items[0]
+  if (!item) {
+    return
+  }
+  formData.value.itemId = item.id
+  formData.value.itemCode = item.code
+  formData.value.itemName = item.name
+  formData.value.specification = item.specification
+  formData.value.unitMeasureName = item.unitMeasureName
+}
+
+/** 选择仓库 */
+function handleWarehouseChange() {
+  formData.value.locationId = undefined
+  formData.value.areaId = undefined
+}
+
+/** 选择库区 */
+function handleLocationChange() {
+  formData.value.areaId = undefined
+}
+
+/** 提交入库物料 */
+async function handleSubmit() {
+  if (props.readonly) {
+    return
+  }
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.receiptId) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateMiscReceiptLine(formData.value as MesWmMiscReceiptLineSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createMiscReceiptLine(formData.value as MesWmMiscReceiptLineSaveReqVO)
+      toast.success('添加成功')
+    }
+    formVisible.value = false
+    reload()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除入库物料 */
+async function handleDelete(item: MesWmMiscReceiptLineRespVO) {
+  if (props.readonly) {
+    return
+  }
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除「${item.itemCode || item.itemName || item.id}」吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteMiscReceiptLine(item.id)
+  toast.success('删除成功')
+  reload()
+}
+
+watch(() => props.receiptId, reload)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:miscreceipt:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:wm:miscreceipt:reload', reload)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
@@ -34,34 +231,34 @@
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <view class="shrink-0 text-24rpx text-[#999]">
-              {{ item.unitMeasureName || '-' }}
+              {{ item.unitMeasureName }}
             </view>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">入库数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">仓储位置：</text>
             <text class="min-w-0 flex-1 truncate">
-              {{ item.warehouseName || '-' }} / {{ item.locationName || '-' }} / {{ item.areaName || '-' }}
+              {{ item.warehouseName }} / {{ item.locationName }} / {{ item.areaName }}
             </text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
@@ -117,16 +314,16 @@
             <WarehouseLocationFormPicker v-model="formData.locationId" label="库区" label-width="220rpx" prop="locationId" :disabled="props.readonly" :warehouse-id="formData.warehouseId" @change="handleLocationChange" />
             <WarehouseAreaFormPicker v-model="formData.areaId" label="库位" label-width="220rpx" prop="areaId" :disabled="props.readonly" :location-id="formData.locationId" />
             <wd-form-item title="物料编码" title-width="220rpx">
-              <text>{{ formData.itemCode || '-' }}</text>
+              <text>{{ formData.itemCode }}</text>
             </wd-form-item>
             <wd-form-item title="物料名称" title-width="220rpx">
-              <text>{{ formData.itemName || '-' }}</text>
+              <text>{{ formData.itemName }}</text>
             </wd-form-item>
             <wd-form-item title="规格型号" title-width="220rpx">
-              <text>{{ formData.specification || '-' }}</text>
+              <text>{{ formData.specification }}</text>
             </wd-form-item>
             <wd-form-item title="单位" title-width="220rpx">
-              <text>{{ formData.unitMeasureName || '-' }}</text>
+              <text>{{ formData.unitMeasureName }}</text>
             </wd-form-item>
             <wd-form-item title="备注" title-width="220rpx" prop="remark">
               <wd-textarea v-model="formData.remark" placeholder="请输入备注" :maxlength="200" show-word-limit clearable />
@@ -140,196 +337,3 @@
   <!-- 物料选择弹窗 -->
   <ItemPicker ref="itemPickerRef" :multiple="false" @confirm="handleItemConfirm" />
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { WmMiscReceiptLine } from '@/api/mes/wm/miscreceipt/line'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import {
-  createMiscReceiptLine,
-  deleteMiscReceiptLine,
-  getMiscReceiptLinePage,
-  updateMiscReceiptLine,
-} from '@/api/mes/wm/miscreceipt/line'
-import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
-import { createFormSchema } from '@/utils/wot'
-import WarehouseAreaFormPicker from '../../warehouse/area/components/warehouse-area-form-picker.vue'
-import WarehouseFormPicker from '../../warehouse/components/warehouse-form-picker.vue'
-import WarehouseLocationFormPicker from '../../warehouse/location/components/warehouse-location-form-picker.vue'
-
-const props = defineProps<{
-  receiptId?: number
-  readonly?: boolean
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<WmMiscReceiptLine[]>([]) // 入库物料列表
-const pagingRef = ref<ZPagingRef<WmMiscReceiptLine>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 行表单提交状态
-const formRef = ref<FormInstance>() // 行表单引用
-const formData = ref<WmMiscReceiptLine>(getDefaultFormData()) // 行表单数据
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const formTitle = computed(() => formData.value.id ? '编辑入库物料' : '添加入库物料')
-const selectedItemText = computed(() => {
-  if (formData.value.itemCode || formData.value.itemName) {
-    return `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim()
-  }
-  return formData.value.itemId ? `物料 #${formData.value.itemId}` : ''
-})
-const formSchema = createFormSchema({
-  itemId: [{ required: true, message: '物料不能为空' }],
-  quantity: [
-    { required: true, message: '入库数量不能为空' },
-    { validator: value => Number(value) > 0 || '入库数量必须大于 0' },
-  ],
-  batchCode: [{ required: true, message: '批次号不能为空' }],
-  warehouseId: [{ required: true, message: '仓库不能为空' }],
-  locationId: [{ required: true, message: '库区不能为空' }],
-  areaId: [{ required: true, message: '库位不能为空' }],
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): WmMiscReceiptLine {
-  return {
-    receiptId: props.receiptId,
-  }
-}
-
-/** 查询入库物料列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.receiptId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getMiscReceiptLinePage({
-      pageNo,
-      pageSize,
-      receiptId: props.receiptId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 打开新增表单 */
-function openCreateForm() {
-  if (props.readonly) {
-    return
-  }
-  formData.value = getDefaultFormData()
-  formVisible.value = true
-}
-
-/** 打开编辑表单 */
-function openUpdateForm(item: WmMiscReceiptLine) {
-  if (props.readonly) {
-    return
-  }
-  formData.value = { ...item }
-  formVisible.value = true
-}
-
-/** 打开物料选择器 */
-function openItemPicker() {
-  if (props.readonly) {
-    return
-  }
-  itemPickerRef.value?.open()
-}
-
-/** 确认选择物料 */
-function handleItemConfirm(items: MdItem[]) {
-  const item = items[0]
-  if (!item) {
-    return
-  }
-  formData.value.itemId = item.id
-  formData.value.itemCode = item.code
-  formData.value.itemName = item.name
-  formData.value.specification = item.specification
-  formData.value.unitMeasureName = item.unitMeasureName
-}
-
-/** 选择仓库 */
-function handleWarehouseChange() {
-  formData.value.locationId = undefined
-  formData.value.areaId = undefined
-}
-
-/** 选择库区 */
-function handleLocationChange() {
-  formData.value.areaId = undefined
-}
-
-/** 提交入库物料 */
-async function handleSubmit() {
-  if (props.readonly) {
-    return
-  }
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.receiptId) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateMiscReceiptLine(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createMiscReceiptLine(formData.value)
-      toast.success('添加成功')
-    }
-    formVisible.value = false
-    reload()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除入库物料 */
-async function handleDelete(item: WmMiscReceiptLine) {
-  if (props.readonly) {
-    return
-  }
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除「${item.itemCode || item.itemName || item.id}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteMiscReceiptLine(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:miscreceipt:reload', reload)
-})
-
-/** 监听杂项入库编号变化 */
-watch(() => props.receiptId, reload)
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:wm:miscreceipt:reload', reload)
-})
-</script>

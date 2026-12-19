@@ -1,57 +1,77 @@
+import type { CrmContractRespVO } from '@/api/crm/contract'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 import { downloadApiFile } from '@/utils/download'
 
-/** 回款 */
-export interface Receivable {
-  id?: number
-  no?: string
-  planId?: number
-  customerId?: number
-  customerName?: string
-  contractId?: number
-  contract?: {
-    id?: number
-    name?: string
-    no?: string
-    totalPrice?: number
-  }
-  auditStatus?: number
-  processInstanceId?: number
-  returnTime?: Date | string | number
-  returnType?: number
-  price?: number
-  ownerUserId?: number
-  ownerUserName?: string
-  remark?: string
-  creator?: string
-  creatorName?: string
-  createTime?: Date | string
-  updateTime?: Date | string
+/** 回款分页 Request VO */
+export interface CrmReceivablePageReqVO extends PageParam {
+  no?: string // 回款编号
+  planId?: number // 回款计划编号
+  customerId?: number // 客户编号
+  contractId?: number // 合同编号
+  sceneType?: number // 场景类型，参见 CrmSceneTypeEnum 枚举
+  auditStatus?: number // 审批状态，参见 CrmAuditStatusEnum 枚举
 }
 
-/** 查询回款分页列表 */
-export function getReceivablePage(params: PageParam) {
-  return http.get<PageResult<Receivable>>('/crm/receivable/page', params)
+/** 回款新增/修改 Request VO */
+export interface CrmReceivableSaveReqVO {
+  id?: number // 编号
+  ownerUserId: number // 负责人编号
+  customerId?: number // 客户编号
+  contractId: number // 合同编号
+  planId?: number // 回款计划编号
+  returnType?: number // 回款方式，参见 CrmReceivableReturnTypeEnum 枚举
+  price: number // 回款金额
+  returnTime: Date // 回款日期
+  remark?: string // 备注
 }
 
-/** 查询指定客户下的回款分页列表 */
-export function getReceivablePageByCustomer(params: PageParam) {
-  return http.get<PageResult<Receivable>>('/crm/receivable/page-by-customer', params)
+/** 回款 Response VO */
+export interface CrmReceivableRespVO {
+  id: number // 编号
+  no?: string // 回款编号
+  planId?: number // 回款计划编号
+  returnType?: number // 回款方式
+  price: number // 回款金额
+  returnTime: Date // 回款日期
+  customerId: number // 客户编号
+  customerName: string // 客户名字
+  contractId: number // 合同编号
+  contract?: CrmContractRespVO // 合同信息
+  ownerUserId?: number // 负责人的用户编号
+  ownerUserName?: string // 负责人名字
+  ownerUserDeptName?: string // 负责人部门
+  processInstanceId?: string // 工作流编号
+  auditStatus: number // 审批状态
+  remark?: string // 备注
+  createTime: Date // 创建时间
+  updateTime: Date // 更新时间
+  creator?: string // 创建人
+  creatorName?: string // 创建人名字
 }
 
-/** 查询回款详情 */
+/** 查询回款分页 */
+export function getReceivablePage(params: CrmReceivablePageReqVO) {
+  return http.get<PageResult<CrmReceivableRespVO>>('/crm/receivable/page', params)
+}
+
+/** 查询指定客户的回款分页 */
+export function getReceivablePageByCustomer(params: CrmReceivablePageReqVO) {
+  return http.get<PageResult<CrmReceivableRespVO>>('/crm/receivable/page-by-customer', params)
+}
+
+/** 查询回款 */
 export function getReceivable(id: number) {
-  return http.get<Receivable>(`/crm/receivable/get?id=${id}`)
+  return http.get<CrmReceivableRespVO>(`/crm/receivable/get?id=${id}`)
 }
 
 /** 新增回款 */
-export function createReceivable(data: Receivable) {
+export function createReceivable(data: CrmReceivableSaveReqVO) {
   return http.post<number>('/crm/receivable/create', data)
 }
 
-/** 修改回款 */
-export function updateReceivable(data: Receivable) {
+/** 更新回款 */
+export function updateReceivable(data: CrmReceivableSaveReqVO) {
   return http.put<boolean>('/crm/receivable/update', data)
 }
 
@@ -61,16 +81,16 @@ export function deleteReceivable(id: number) {
 }
 
 /** 导出回款 Excel */
-export function exportReceivable(params: Record<string, any>) {
+export function exportReceivable(params: CrmReceivablePageReqVO) {
   return downloadApiFile('/crm/receivable/export-excel', params, '回款.xls')
 }
 
-/** 提交回款审核 */
+/** 提交回款审批 */
 export function submitReceivable(id: number) {
   return http.put<boolean>(`/crm/receivable/submit?id=${id}`)
 }
 
-/** 获得待审核回款数量 */
+/** 查询待审核回款数量 */
 export function getAuditReceivableCount() {
   return http.get<number>('/crm/receivable/audit-count')
 }

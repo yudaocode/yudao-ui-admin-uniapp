@@ -3,7 +3,7 @@ import type { SalarySlipTemplateOption } from '@/api/hrm/salary/slip/template'
 import { http } from '@/http/http'
 
 /** 工资条发放记录 */
-export interface SalarySlipSendRecord {
+export interface HrmSalarySlipSendRecordRespVO {
   id?: number // 工资条发放记录编号
   monthRecordId?: number // 月度工资表编号
   employeeCount?: number // 工资条数量
@@ -13,11 +13,11 @@ export interface SalarySlipSendRecord {
   month?: number // 月份
   creator?: string // 创建人编号
   creatorName?: string // 创建人姓名
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 工资条发送请求 */
-export interface SalarySlipSendReq {
+export interface HrmSalarySlipSendReqVO {
   monthRecordId: number // 月度工资表编号
   hideEmpty: boolean // 是否隐藏空工资项
   options: SalarySlipTemplateOption[] // 本次发放的工资条模板项
@@ -29,7 +29,7 @@ export interface SalarySlipSendReq {
 }
 
 /** 工资条待发员工 */
-export interface SalarySlipSendEmployee {
+export interface HrmSalarySlipSendEmployeeRespVO {
   monthEmployeeRecordId: number // 员工月度工资记录编号
   employeeId: number // 员工编号
   employeeName?: string // 员工姓名
@@ -43,24 +43,38 @@ export interface SalarySlipSendEmployee {
   sent: boolean // 是否已发送
 }
 
+/** HRM 工资条发放记录分页 Request VO */
+export interface HrmSalarySlipSendRecordPageReqVO extends PageParam {
+  year?: number // 年份
+  month?: number // 月份
+}
+
+/** HRM 工资条待发员工 Request VO */
+export interface HrmSalarySlipSendEmployeeReqVO extends PageParam {
+  monthRecordId: number // 月度工资表编号
+  search?: string // 员工姓名、工号或手机号
+  deptId?: number // 部门编号
+  sent?: boolean // 是否已发送
+}
+
 /** 获得工资条发放记录分页 */
-export function getSalarySlipSendRecordPage(params: PageParam) {
-  return http.get<PageResult<SalarySlipSendRecord>>('/hrm/salary/slip-send-record/page', params)
+export function getSalarySlipSendRecordPage(params: HrmSalarySlipSendRecordPageReqVO) {
+  return http.get<PageResult<HrmSalarySlipSendRecordRespVO>>('/hrm/salary/slip-send-record/page', params)
 }
 
 /** 获得工资条发放记录详情 */
 export function getSalarySlipSendRecord(id: number) {
-  return http.get<SalarySlipSendRecord>(`/hrm/salary/slip-send-record/get?id=${id}`)
+  return http.get<HrmSalarySlipSendRecordRespVO>(`/hrm/salary/slip-send-record/get?id=${id}`)
 }
 
 /** 发送工资条 */
-export function sendSalarySlip(data: SalarySlipSendReq) {
+export function sendSalarySlip(data: HrmSalarySlipSendReqVO) {
   return http.post<number>('/hrm/salary/slip-send-record/create', data)
 }
 
 /** 获得工资条待发员工分页 */
-export function getSalarySlipSendEmployeePage(params: PageParam) {
-  return http.get<PageResult<SalarySlipSendEmployee>>('/hrm/salary/slip-send-record/employee-page', params)
+export function getSalarySlipSendEmployeePage(params: HrmSalarySlipSendEmployeeReqVO) {
+  return http.get<PageResult<HrmSalarySlipSendEmployeeRespVO>>('/hrm/salary/slip-send-record/employee-page', params)
 }
 
 /** 删除工资条发放记录 */

@@ -15,8 +15,7 @@ export type CustomTabBarItemBadge = number | 'dot'
 export interface CustomTabBarItem {
   text: string
   pagePath: RemoveLeadingSlashFromUnion<_LocationUrl>
-  /** 图标类型，不建议用 image 模式，因为需要配置 2 张图，更麻烦 */
-  iconType: 'uiLib' | 'unocss' | 'iconfont' | 'image'
+  iconType: 'uiLib' | 'unocss' | 'iconfont' | 'image' // 图标类型，不建议用 image 模式，因为需要配置 2 张图，更麻烦
   /**
    * icon 的路径
    * - uiLib: @wot-ui/ui 图标的 icon prop
@@ -27,10 +26,8 @@ export interface CustomTabBarItem {
   icon: string
   /** 只有在 image 模式下才需要，传递的是高亮的图片（PS： 不建议用 image 模式） */
   iconActive?: string
-  /** badge 显示一个数字或 小红点 */
-  badge?: CustomTabBarItemBadge
+  badge?: CustomTabBarItemBadge // badge 显示一个数字或 小红点
   /** 可见角色标识列表。不配置表示所有登录用户可见 */
   roles?: string[]
-  /** 是否是中间的鼓包tabbarItem */
-  isBulge?: boolean
+  isBulge?: boolean // 是否是中间的鼓包tabbarItem
 }

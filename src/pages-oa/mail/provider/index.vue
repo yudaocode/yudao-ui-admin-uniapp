@@ -1,6 +1,55 @@
+<!-- 邮箱服务配置列表页 -->
+<script lang="ts" setup>
+import type { OaMailProviderRespVO } from '@/api/oa/mail'
+import { onShow } from '@dcloudio/uni-app'
+import { ref } from 'vue'
+
+import { getMailProviderList } from '@/api/oa/mail'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<OaMailProviderRespVO[]>([]) // 服务配置列表
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询服务配置列表 */
+async function getList() {
+  list.value = await getMailProviderList()
+}
+
+/** 新增服务配置 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-oa/mail/provider/form/index',
+  })
+}
+
+/** 查看服务配置详情 */
+function handleDetail(item: OaMailProviderRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/mail/provider/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onShow(getList)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="邮箱服务配置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -37,56 +86,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MailProvider } from '@/api/oa/mail'
-import { onShow } from '@dcloudio/uni-app'
-import { ref } from 'vue'
-import { getMailProviderList } from '@/api/oa/mail'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MailProvider[]>([]) // 服务配置列表
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询服务配置列表 */
-async function getList() {
-  list.value = await getMailProviderList()
-}
-
-/** 新增服务配置 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-oa/mail/provider/form/index',
-  })
-}
-
-/** 查看服务配置详情 */
-function handleDetail(item: MailProvider) {
-  uni.navigateTo({
-    url: `/pages-oa/mail/provider/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化与返回刷新 */
-onShow(() => {
-  getList()
-})
-</script>

@@ -1,8 +1,152 @@
+<!-- 计税规则新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmSalaryTaxRuleSaveReqVO } from '@/api/hrm/salary/config/tax-rule'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createSalaryTaxRule,
+  getSalaryTaxRule,
+  updateSalaryTaxRule,
+} from '@/api/hrm/salary/config/tax-rule'
+import { delay, navigateBackPlus } from '@/utils'
+import {
+  DICT_TYPE,
+  HrmSalaryTaxCycleType,
+  HrmSalaryTaxCycleTypeOptions,
+  HrmSalaryTaxType,
+} from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}计税规则`)
+const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>() // 表单组件引用
+const formData = ref<HrmSalaryTaxRuleSaveReqVO>(createDefaultFormData())
+const cycleTypeColumns = HrmSalaryTaxCycleTypeOptions.map(item => ({
+  label: item.label,
+  value: item.value,
+})) // 计税周期选项
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '方案名称不能为空' }],
+  type: [{ required: true, message: '个税类型不能为空' }],
+  taxEnabled: [{ required: true, message: '是否计税不能为空' }],
+  threshold: [{
+    required: () => formData.value.type !== HrmSalaryTaxType.NONE,
+    message: '起征点不能为空',
+  }],
+  decimalScale: [{
+    required: () => formData.value.type !== HrmSalaryTaxType.NONE,
+    message: '小数位不能为空',
+  }],
+  cycleType: [{
+    required: () => formData.value.type === HrmSalaryTaxType.SALARY,
+    message: '计税周期不能为空',
+  }],
+})
+
+/** 创建默认表单数据 */
+function createDefaultFormData(): HrmSalaryTaxRuleSaveReqVO {
+  return {
+    id: undefined,
+    name: '',
+    type: HrmSalaryTaxType.SALARY,
+    taxEnabled: true,
+    threshold: 5000,
+    decimalScale: 2,
+    cycleType: HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER,
+  }
+}
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/salary/config/tax-rule/index')
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getSalaryTaxRule(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 切换个税类型 */
+function handleTypeChange() {
+  if (formData.value.type === HrmSalaryTaxType.SALARY) {
+    formData.value.taxEnabled = true
+    formData.value.threshold = 5000
+    formData.value.decimalScale = 2
+    formData.value.cycleType = HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER
+  } else if (formData.value.type === HrmSalaryTaxType.REMUNERATION) {
+    formData.value.taxEnabled = true
+    formData.value.threshold = 800
+    formData.value.decimalScale = 2
+    formData.value.cycleType = undefined
+  } else {
+    formData.value.taxEnabled = false
+    formData.value.threshold = 0
+    formData.value.decimalScale = undefined
+    formData.value.cycleType = undefined
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (props.id) {
+      await updateSalaryTaxRule(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createSalaryTaxRule(formData.value)
+      toast.success('新增成功')
+    }
+    uni.$emit('hrm:salary:tax-rule:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -77,135 +221,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SalaryTaxRule } from '@/api/hrm/salary/config/tax-rule'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createSalaryTaxRule,
-  getSalaryTaxRule,
-  updateSalaryTaxRule,
-} from '@/api/hrm/salary/config/tax-rule'
-import {
-  HrmSalaryTaxCycleType,
-  HrmSalaryTaxCycleTypeOptions,
-  HrmSalaryTaxType,
-} from '@/pages-hrm/utils/constants'
-import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑计税规则' : '新增计税规则')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<SalaryTaxRule>(createDefaultFormData()) // 表单数据
-const cycleTypeColumns = HrmSalaryTaxCycleTypeOptions.map(item => ({ // 计税周期选项
-  label: item.label,
-  value: item.value,
-}))
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '方案名称不能为空' }],
-  type: [{ required: true, message: '个税类型不能为空' }],
-  taxEnabled: [{ required: true, message: '是否计税不能为空' }],
-  threshold: [{
-    required: () => formData.value.type !== HrmSalaryTaxType.NONE,
-    message: '起征点不能为空',
-  }],
-  decimalScale: [{
-    required: () => formData.value.type !== HrmSalaryTaxType.NONE,
-    message: '小数位不能为空',
-  }],
-  cycleType: [{
-    required: () => formData.value.type === HrmSalaryTaxType.SALARY,
-    message: '计税周期不能为空',
-  }],
-})
-
-/** 创建默认表单数据 */
-function createDefaultFormData(): SalaryTaxRule {
-  return {
-    id: undefined,
-    name: '',
-    type: HrmSalaryTaxType.SALARY,
-    taxEnabled: true,
-    threshold: 5000,
-    decimalScale: 2,
-    cycleType: HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER,
-  }
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/salary/config/tax-rule/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getSalaryTaxRule(props.id)
-}
-
-/** 切换个税类型 */
-function handleTypeChange() {
-  if (formData.value.type === HrmSalaryTaxType.SALARY) {
-    formData.value.taxEnabled = true
-    formData.value.threshold = 5000
-    formData.value.decimalScale = 2
-    formData.value.cycleType = HrmSalaryTaxCycleType.JANUARY_TO_DECEMBER
-  } else if (formData.value.type === HrmSalaryTaxType.REMUNERATION) {
-    formData.value.taxEnabled = true
-    formData.value.threshold = 800
-    formData.value.decimalScale = 2
-    formData.value.cycleType = undefined
-  } else {
-    formData.value.taxEnabled = false
-    formData.value.threshold = 0
-    formData.value.decimalScale = undefined
-    formData.value.cycleType = undefined
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateSalaryTaxRule(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createSalaryTaxRule(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('hrm:salary:tax-rule:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

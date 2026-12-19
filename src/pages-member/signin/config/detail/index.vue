@@ -1,54 +1,13 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="签到规则详情"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 详情内容 -->
-    <view>
-      <wd-cell-group border>
-        <wd-cell title="编号" :value="formData?.id" />
-        <wd-cell title="签到天数" :value="`第 ${formData?.day || 0} 天`" />
-        <wd-cell title="奖励积分" :value="formData?.point" />
-        <wd-cell title="奖励经验" :value="formData?.experience" />
-        <wd-cell title="开启状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-      </wd-cell-group>
-    </view>
-
-    <!-- 底部操作按钮 -->
-    <view class="yd-detail-footer">
-      <view class="yd-detail-footer-actions">
-        <wd-button
-          v-if="hasAccessByCodes(['point:sign-in-config:update'])"
-          class="flex-1" type="warning" @click="handleEdit"
-        >
-          编辑
-        </wd-button>
-        <wd-button
-          v-if="hasAccessByCodes(['point:sign-in-config:delete'])"
-          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
-        >
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 签到规则详情页 -->
 <script lang="ts" setup>
-import type { MemberSignInConfig } from '@/api/member/signin/config'
+import type { MemberSignInConfigRespVO } from '@/api/member/signin/config'
+
+import { onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import {
-  deleteMemberSignInConfig,
-  getMemberSignInConfig,
-} from '@/api/member/signin/config'
+
+import { deleteSignInConfig, getSignInConfig } from '@/api/member/signin/config'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -67,8 +26,8 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const formData = ref<MemberSignInConfig>() // 详情数据
-const deleting = ref(false) // 删除状态
+const detailData = ref<MemberSignInConfigRespVO>()
+const deleting = ref(false)
 
 /** 返回上一页 */
 function handleBack() {
@@ -82,7 +41,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getMemberSignInConfig(props.id)
+    detailData.value = await getSignInConfig(props.id)
   } finally {
     toast.close()
   }
@@ -110,8 +69,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteMemberSignInConfig(props.id)
+    // 发起删除
+    await deleteSignInConfig(props.id)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('member:signin-config:reload')
     delay(handleBack)
   } finally {
@@ -120,7 +81,47 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="签到规则详情"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 详情内容 -->
+    <view>
+      <wd-cell-group border>
+        <wd-cell title="编号" :value="detailData?.id" />
+        <wd-cell title="签到天数" :value="`第 ${detailData?.day || 0} 天`" />
+        <wd-cell title="奖励积分" :value="detailData?.point" />
+        <wd-cell title="奖励经验" :value="detailData?.experience" />
+        <wd-cell title="开启状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+      </wd-cell-group>
+    </view>
+
+    <!-- 底部操作按钮 -->
+    <view class="yd-detail-footer">
+      <view class="yd-detail-footer-actions">
+        <wd-button
+          v-if="hasAccessByCodes(['point:sign-in-config:update'])"
+          class="flex-1" type="warning" @click="handleEdit"
+        >
+          编辑
+        </wd-button>
+        <wd-button
+          v-if="hasAccessByCodes(['point:sign-in-config:delete'])"
+          class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
+        >
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

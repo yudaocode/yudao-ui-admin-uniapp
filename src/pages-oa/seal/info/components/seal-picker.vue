@@ -1,3 +1,44 @@
+<script lang="ts" setup>
+import type { OaSealRespVO } from '@/api/oa/seal'
+import { ref, watch } from 'vue'
+
+import { getAvailableSealPage } from '@/api/oa/seal/apply'
+
+const props = defineProps<{ selectedId?: number }>()
+const emit = defineEmits<{ select: [item: OaSealRespVO] }>()
+const visible = defineModel<boolean>({ default: false })
+const list = ref<OaSealRespVO[]>([]) // 可申请印章列表
+const pagingRef = ref<ZPagingRef<OaSealRespVO>>()
+const keyword = ref('') // 搜索关键词
+
+watch(visible, (value) => {
+  if (value) {
+    pagingRef.value?.reload()
+  }
+})
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAvailableSealPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索印章 */
+function handleSearch() {
+  pagingRef.value?.reload()
+}
+
+/** 选择印章 */
+function handleSelect(item: OaSealRespVO) {
+  emit('select', item)
+  visible.value = false
+}
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" root-portal custom-style="height: 70vh; border-radius: 24rpx 24rpx 0 0;">
     <view class="h-full flex flex-col">
@@ -16,7 +57,7 @@
                 {{ item.name }}
               </view>
               <view class="mt-4rpx text-24rpx text-[#999]">
-                {{ item.no || '-' }} · {{ item.deptName || '-' }}
+                {{ item.no }} · {{ item.deptName }}
               </view>
             </view>
             <wd-icon v-if="item.id === selectedId" name="check" size="32rpx" color="#1677ff" />
@@ -26,42 +67,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { Seal } from '@/api/oa/seal'
-import { ref, watch } from 'vue'
-import { getAvailableSealPage } from '@/api/oa/seal/apply'
-
-const props = defineProps<{ selectedId?: number }>()
-const emit = defineEmits<{ select: [item: Seal] }>()
-const visible = defineModel<boolean>({ default: false })
-const list = ref<Seal[]>([]) // 可申请印章列表
-const pagingRef = ref<any>() // 分页组件引用
-const keyword = ref('') // 搜索关键词
-
-watch(visible, (value) => {
-  if (value)
-    pagingRef.value?.reload()
-})
-
-/** 查询可申请印章 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAvailableSealPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索印章 */
-function handleSearch() {
-  pagingRef.value?.reload()
-}
-
-/** 选择印章 */
-function handleSelect(item: Seal) {
-  emit('select', item)
-  visible.value = false
-}
-</script>

@@ -1,41 +1,10 @@
-<template>
-  <view class="fc-dict-select">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-select-picker
-      ref="pickerRef"
-      v-model="pickerValue"
-      :title="rule.title || '选择选项'"
-      :columns="options"
-      :type="isMultiple ? 'checkbox' : 'radio'"
-      :show-confirm="isMultiple"
-      :loading="loading"
-      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
-      custom-content-class="fc-custom-select__content"
-      filterable
-      label-key="label"
-      value-key="value"
-      @open="emit('open')"
-      @close="emit('close')"
-      @cancel="emit('cancel')"
-      @confirm="handleConfirm"
-    />
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import { computed, nextTick, ref, watch } from 'vue'
+
 import { useDictStore } from '@/store/dict'
+
 import { getPlaceholder } from '../../core/utils'
 import { loadDictOptions } from './api'
 import { formatSelectedSummary, isMultipleSelect, normalizeSelectValue } from './utils'
@@ -99,6 +68,7 @@ watch(
   () => syncOptions(),
 )
 
+/** 打开字典选择器 */
 async function open() {
   if (props.disabled) {
     return
@@ -107,7 +77,10 @@ async function open() {
     await loadOptions()
   }
   if (loadError.value && !loading.value) {
-    showLoadError(loadError.value)
+    // 字典缓存整体为空说明字典接口失败，不用本地原因覆盖接口返回的失败原因
+    if (!props.rule.props?.dictType || Object.keys(dictStore.dictCache).length > 0) {
+      showLoadError(loadError.value)
+    }
     if (options.value.length === 0) {
       return
     }
@@ -117,6 +90,7 @@ async function open() {
   pickerRef.value?.open()
 }
 
+/** 确认选择 */
 function handleConfirm({ value }: { value: any }) {
   const nextValue = isMultiple.value
     ? Array.isArray(value) ? value : []
@@ -126,6 +100,7 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', nextValue)
 }
 
+/** 加载字典选项 */
 async function loadOptions() {
   const dictType = props.rule.props?.dictType || ''
   if (!dictType) {
@@ -143,7 +118,6 @@ async function loadOptions() {
     console.error('加载字典选项失败:', error)
     options.value = []
     loadError.value = '字典选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }
@@ -159,6 +133,7 @@ function syncOptions() {
   loadError.value = options.value.length === 0 ? '字典选项为空，请稍后重试' : ''
 }
 
+/** 提示无法选择的原因 */
 function showLoadError(message: string) {
   uni.showToast({
     icon: 'none',
@@ -166,6 +141,39 @@ function showLoadError(message: string) {
   })
 }
 </script>
+
+<template>
+  <view class="fc-dict-select">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-select-picker
+      ref="pickerRef"
+      v-model="pickerValue"
+      :title="rule.title || '选择选项'"
+      :columns="options"
+      :type="isMultiple ? 'checkbox' : 'radio'"
+      :show-confirm="isMultiple"
+      :loading="loading"
+      :filter-placeholder="rule.props?.filterPlaceholder || '搜索选项'"
+      custom-content-class="fc-custom-select__content"
+      filterable
+      label-key="label"
+      value-key="value"
+      @open="emit('open')"
+      @close="emit('close')"
+      @cancel="emit('cancel')"
+      @confirm="handleConfirm"
+    />
+  </view>
+</template>
 
 <style lang="scss">
 @use './style.scss';

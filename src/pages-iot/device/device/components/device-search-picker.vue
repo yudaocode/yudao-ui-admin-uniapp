@@ -1,20 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="deviceName"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { Device } from '@/api/iot/device/device'
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+
 import { ref, watch } from 'vue'
+
 import { getSimpleDeviceList } from '@/api/iot/device/device'
 
 const props = withDefaults(defineProps<{
@@ -30,11 +19,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Device | undefined]
+  'change': [item: IotDeviceRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<Device[]>([]) // 设备选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<IotDeviceRespVO[]>([])
 
 /** 加载设备选项 */
 async function loadOptions() {
@@ -54,5 +43,19 @@ function format(value?: number) {
 
 watch(() => [props.deviceType, props.productId], loadOptions, { immediate: true })
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="deviceName"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

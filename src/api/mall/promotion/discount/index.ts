@@ -1,54 +1,73 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 限时折扣商品配置 */
-export interface PromotionDiscountProduct {
-  spuId?: number
-  skuId?: number
-  discountType?: number
-  discountPercent?: number
-  discountPrice?: number
+/** 限时折扣活动分页 Request VO */
+export interface DiscountActivityPageReqVO extends PageParam {
+  name?: string // 活动标题
+  status?: number // 活动状态
+  createTime?: string[] // 创建时间
 }
 
-/** 限时折扣活动 */
-export interface PromotionDiscountActivity {
-  id?: number
-  spuId?: number
-  name?: string
-  status?: number
-  remark?: string
-  startTime?: string | number | Date
-  endTime?: string | number | Date
-  products?: PromotionDiscountProduct[]
-  createTime?: string
+/** 限时折扣活动 Response VO */
+export interface DiscountActivityRespVO {
+  name: string // 活动标题
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
+  remark?: string // 备注
+  id: number // 活动编号
+  status: number // 活动状态
+  createTime: Date // 创建时间
+  products: {
+    spuId: number // 商品 SPU 编号
+    skuId: number // 商品 SKU 编号
+    discountType: number // 优惠类型
+    discountPercent?: number // 折扣百分比
+    discountPrice?: number // 优惠金额
+  }[] // 限时折扣商品
 }
 
-/** 获取限时折扣活动分页列表 */
-export function getPromotionDiscountActivityPage(params: PageParam) {
-  return http.get<PageResult<PromotionDiscountActivity>>('/promotion/discount-activity/page', params)
+/** 限时折扣活动新增/修改 Request VO */
+export interface DiscountActivitySaveReqVO {
+  id?: number // 活动编号
+  name: string // 活动标题
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
+  remark?: string // 备注
+  products: {
+    spuId: number // 商品 SPU 编号
+    skuId: number // 商品 SKU 编号
+    discountType: number // 优惠类型
+    discountPercent?: number // 折扣百分比
+    discountPrice?: number // 优惠金额
+  }[] // 商品列表
 }
 
-/** 获取限时折扣活动详情 */
-export function getPromotionDiscountActivity(id: number) {
-  return http.get<PromotionDiscountActivity>(`/promotion/discount-activity/get?id=${id}`)
+/** 查询限时折扣活动分页 */
+export function getDiscountActivityPage(params: DiscountActivityPageReqVO) {
+  return http.get<PageResult<DiscountActivityRespVO>>('/promotion/discount-activity/page', params)
 }
 
-/** 创建限时折扣活动 */
-export function createPromotionDiscountActivity(data: PromotionDiscountActivity) {
-  return http.post<number>('/promotion/discount-activity/create', data as Record<string, any>)
+/** 查询限时折扣活动 */
+export function getDiscountActivity(id: number) {
+  return http.get<DiscountActivityRespVO>(`/promotion/discount-activity/get?id=${id}`)
+}
+
+/** 新增限时折扣活动 */
+export function createDiscountActivity(data: DiscountActivitySaveReqVO) {
+  return http.post<number>('/promotion/discount-activity/create', data)
 }
 
 /** 更新限时折扣活动 */
-export function updatePromotionDiscountActivity(data: PromotionDiscountActivity) {
-  return http.put<boolean>('/promotion/discount-activity/update', data as Record<string, any>)
+export function updateDiscountActivity(data: DiscountActivitySaveReqVO) {
+  return http.put<boolean>('/promotion/discount-activity/update', data)
 }
 
 /** 关闭限时折扣活动 */
-export function closePromotionDiscountActivity(id: number) {
+export function closeDiscountActivity(id: number) {
   return http.put<boolean>(`/promotion/discount-activity/close?id=${id}`)
 }
 
 /** 删除限时折扣活动 */
-export function deletePromotionDiscountActivity(id: number) {
+export function deleteDiscountActivity(id: number) {
   return http.delete<boolean>(`/promotion/discount-activity/delete?id=${id}`)
 }

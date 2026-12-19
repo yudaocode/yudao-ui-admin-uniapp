@@ -1,8 +1,107 @@
+<!-- 招聘渠道新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmRecruitChannelRespVO, HrmRecruitChannelSaveReqVO } from '@/api/hrm/recruit/channel'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createRecruitChannel,
+  getRecruitChannel,
+  updateRecruitChannel,
+} from '@/api/hrm/recruit/channel'
+import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}招聘渠道`)
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<HrmRecruitChannelSaveReqVO & Pick<HrmRecruitChannelRespVO, 'systemFlag'>>({
+  id: undefined,
+  name: '',
+  sort: 0,
+  remark: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '渠道名称不能为空' }],
+  sort: [{ required: true, message: '显示顺序不能为空' }],
+})
+const formRef = ref<FormInstance>() // 表单组件引用
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/recruit/channel/index')
+}
+
+/** 加载招聘渠道详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getRecruitChannel(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    const data: HrmRecruitChannelSaveReqVO = {
+      id: formData.value.id,
+      name: formData.value.name,
+      sort: formData.value.sort,
+      remark: formData.value.remark,
+    }
+    if (props.id) {
+      await updateRecruitChannel(data)
+      toast.success('修改成功')
+    } else {
+      await createRecruitChannel(data)
+      toast.success('新增成功')
+    }
+    uni.$emit('hrm:recruit:channel:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -44,90 +143,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createRecruitChannel,
-  getRecruitChannel,
-  updateRecruitChannel,
-} from '@/api/hrm/recruit/channel'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑招聘渠道' : '新增招聘渠道')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<RecruitChannel>({ // 表单数据
-  id: undefined,
-  name: '',
-  sort: 0,
-  remark: '',
-})
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '渠道名称不能为空' }],
-  sort: [{ required: true, message: '显示顺序不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/recruit/channel/index')
-}
-
-/** 加载招聘渠道详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getRecruitChannel(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data: RecruitChannel = {
-      id: formData.value.id,
-      name: formData.value.name,
-      sort: formData.value.sort,
-      remark: formData.value.remark,
-    }
-    if (props.id) {
-      await updateRecruitChannel(data)
-      toast.success('修改成功')
-    } else {
-      await createRecruitChannel(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('hrm:recruit:channel:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

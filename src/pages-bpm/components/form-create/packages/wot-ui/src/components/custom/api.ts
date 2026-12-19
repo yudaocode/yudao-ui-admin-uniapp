@@ -1,27 +1,31 @@
 import type { FormCreateOptionItem, NormalizedFormCreateRule } from '../../../../../types/typing'
 import type { CustomSelectOption } from './types'
-import type { Dept } from '@/api/system/dept'
-import type { User } from '@/api/system/user'
+import type { UserSimpleRespVO } from '@/api/system/user'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { getSimpleUserList } from '@/api/system/user'
 import { getDictOptions } from '@/hooks/useDict'
 import { http } from '@/http/http'
+
 import { flattenDeptList } from './utils'
 
+/** 加载用户选项 */
 export async function loadUserOptions(): Promise<CustomSelectOption[]> {
   const users = await getSimpleUserList()
   return users.map(toUserOption).filter(Boolean) as CustomSelectOption[]
 }
 
+/** 加载部门选项，值按 returnType 取编号或名称 */
 export async function loadDeptOptions(returnType: 'id' | 'name' = 'id'): Promise<CustomSelectOption[]> {
   const depts = await getSimpleDeptList()
-  return flattenDeptList(depts as Dept[]).map(dept => toDeptOption(dept, returnType)).filter(Boolean) as CustomSelectOption[]
+  return flattenDeptList(depts).map(dept => toDeptOption(dept, returnType)).filter(Boolean) as CustomSelectOption[]
 }
 
+/** 加载字典选项 */
 export function loadDictOptions(dictType: string, valueType: 'string' | 'number' | 'boolean' = 'string') {
   return getDictOptions(dictType, valueType).map(toCustomOption).filter(Boolean) as CustomSelectOption[]
 }
 
+/** 按规则配置的接口地址加载选项 */
 export async function loadApiSelectOptions(rule: NormalizedFormCreateRule): Promise<CustomSelectOption[]> {
   const url = rule.props?.url
   if (!url) {
@@ -48,13 +52,14 @@ export async function loadApiSelectOptions(rule: NormalizedFormCreateRule): Prom
   })).filter(item => item.value !== undefined && item.value !== null && item.value !== '') as CustomSelectOption[]
 }
 
-function toUserOption(user: User): CustomSelectOption | undefined {
+/** 把用户转换为选项 */
+function toUserOption(user: UserSimpleRespVO): CustomSelectOption | undefined {
   if (user.id === undefined || user.id === null) {
     return undefined
   }
-  const displayLabel = user.nickname || user.username || String(user.id)
+  const displayLabel = user.nickname || String(user.id)
   const deptLabel = user.deptName || '未分配部门'
-  const description = [user.username, user.deptName, user.mobile].filter(Boolean).join(' / ')
+  const description = user.deptName || ''
   return {
     avatar: user.avatar,
     description,
@@ -65,6 +70,7 @@ function toUserOption(user: User): CustomSelectOption | undefined {
   }
 }
 
+/** 把表单选项转换为自定义选择器选项 */
 function toCustomOption(option: FormCreateOptionItem): CustomSelectOption | undefined {
   if (option.value === undefined || option.value === null) {
     return undefined
@@ -79,6 +85,7 @@ function toCustomOption(option: FormCreateOptionItem): CustomSelectOption | unde
   }
 }
 
+/** 把部门转换为选项 */
 function toDeptOption(dept: { id?: number, name: string, path: string, level: number, raw: Record<string, any> }, returnType: 'id' | 'name') {
   const value = returnType === 'name' ? dept.name : dept.id
   if (value === undefined || value === null) {
@@ -95,6 +102,7 @@ function toDeptOption(dept: { id?: number, name: string, path: string, level: nu
   }
 }
 
+/** 解析 JSON 对象，解析失败时返回 undefined */
 function parseJsonObject(value: any) {
   if (!value) {
     return undefined
@@ -109,6 +117,7 @@ function parseJsonObject(value: any) {
   }
 }
 
+/** 取选项字段值，支持 ${key} 模板 */
 function resolveField(item: Record<string, any>, field: string) {
   if (field.includes('${')) {
     return field.replace(/\$\{([^}]+)\}/g, (_, key) => item[key.trim()] ?? '')

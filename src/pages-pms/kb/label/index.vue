@@ -1,6 +1,151 @@
+<!-- 文档标签页 -->
+<script lang="ts" setup>
+import type { PmsKnowledgeDocumentRespVO } from '@/api/pms/kb/content/document'
+import type { PmsKnowledgeDocumentLabelRespVO, PmsKnowledgeDocumentLabelSaveReqVO } from '@/api/pms/kb/content/document/label'
+
+import { onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createKnowledgeDocumentLabel, deleteKnowledgeDocumentLabel, getKnowledgeDocumentLabelList, getKnowledgeDocumentPageByLabel, updateKnowledgeDocumentLabel } from '@/api/pms/kb/content/document/label'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { formatDateTime } from '@/utils/date'
+import { getColorTagStyle } from '@/utils/format'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const labelList = ref<PmsKnowledgeDocumentLabelRespVO[]>([])
+const selectedLabelId = ref<number>()
+const list = ref<PmsKnowledgeDocumentRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PmsKnowledgeDocumentRespVO>>()
+const manageVisible = ref(false)
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formData = ref<PmsKnowledgeDocumentLabelSaveReqVO>({ name: '', color: '#409EFF' })
+
+const colorPresets = [
+  '#409EFF',
+  '#67C23A',
+  '#E6A23C',
+  '#F56C6C',
+  '#909399',
+  '#722ED1',
+  '#13C2C2',
+  '#EB2F96',
+  '#FA8C16',
+  '#1677FF',
+]
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载标签列表 */
+async function getLabelList() {
+  labelList.value = await getKnowledgeDocumentLabelList()
+  if (!labelList.value.some(item => item.id === selectedLabelId.value)) {
+    selectedLabelId.value = labelList.value[0]?.id
+  }
+  pagingRef.value?.reload()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!selectedLabelId.value) {
+    pagingRef.value?.complete([])
+    return
+  }
+  try {
+    const data = await getKnowledgeDocumentPageByLabel({
+      pageNo,
+      pageSize,
+      labelId: selectedLabelId.value,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 选择标签 */
+function handleSelectLabel(id: number) {
+  selectedLabelId.value = id
+  pagingRef.value?.reload()
+}
+
+/** 查看文档详情 */
+function handleDetail(item: PmsKnowledgeDocumentRespVO) {
+  uni.navigateTo({ url: `/pages-pms/kb/library/document/index?id=${item.id}` })
+}
+
+/** 新增标签 */
+function handleForm() {
+  formData.value = { name: '', color: '#409EFF' }
+  formVisible.value = true
+}
+
+/** 编辑标签 */
+function handleEdit(item: PmsKnowledgeDocumentLabelRespVO) {
+  formData.value = { id: item.id, name: item.name, color: item.color }
+  formVisible.value = true
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!formData.value.name?.trim()) {
+    toast.warning('请输入标签名称')
+    return
+  }
+  if (!formData.value.color?.trim()) {
+    toast.warning('请选择标签颜色')
+    return
+  }
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateKnowledgeDocumentLabel({ id: formData.value.id, name: formData.value.name, color: formData.value.color })
+      toast.success('更新成功')
+    } else {
+      await createKnowledgeDocumentLabel({ name: formData.value.name, color: formData.value.color })
+      toast.success('创建成功')
+    }
+    formVisible.value = false
+    await getLabelList()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除标签 */
+async function handleDelete(item: PmsKnowledgeDocumentLabelRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认删除标签“${item.name}”吗？` })
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocumentLabel(item.id)
+  toast.success('删除成功')
+  await getLabelList()
+}
+
+/** 初始化 */
+onMounted(getLabelList)
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="文档标签" placeholder safe-area-inset-top fixed>
       <template #left>
         <view class="flex items-center gap-24rpx pl-4rpx">
@@ -56,8 +201,8 @@
             {{ item.title }}
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text class="min-w-0 flex-1 truncate">{{ item.libraryName }} · {{ item.creatorUserName || '-' }}</text>
-            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.libraryName }} · {{ item.creatorUserName }}</text>
+            <text class="shrink-0 text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) }}</text>
           </view>
         </view>
       </view>
@@ -71,7 +216,7 @@
           <wd-button
             v-if="hasAccessByCodes(['pms:kb:library:update'])"
             size="small" type="primary" variant="plain"
-            @click="handleAdd"
+            @click="handleForm"
           >
             新增标签
           </wd-button>
@@ -150,145 +295,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { KnowledgeDocument } from '@/api/pms/kb/content/document'
-import type { KnowledgeDocumentLabel } from '@/api/pms/kb/content/document/label'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createKnowledgeDocumentLabel, deleteKnowledgeDocumentLabel, getKnowledgeDocumentLabelList, getKnowledgeDocumentPageByLabel, updateKnowledgeDocumentLabel } from '@/api/pms/kb/content/document/label'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { formatDateTime } from '@/utils/date'
-import { getColorTagStyle } from '@/utils/format'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const labelList = ref<KnowledgeDocumentLabel[]>([]) // 标签列表
-const selectedLabelId = ref<number>() // 当前标签编号
-const list = ref<KnowledgeDocument[]>([]) // 文档列表
-const pagingRef = ref<any>() // 分页组件引用
-const manageVisible = ref(false) // 标签管理弹窗显示状态
-const formVisible = ref(false) // 标签表单弹窗显示状态
-const formLoading = ref(false) // 表单提交中
-const formData = ref<Partial<KnowledgeDocumentLabel>>({ name: '', color: '#409EFF' }) // 标签表单数据
-
-const colorPresets = [ // 预设标签颜色
-  '#409EFF',
-  '#67C23A',
-  '#E6A23C',
-  '#F56C6C',
-  '#909399',
-  '#722ED1',
-  '#13C2C2',
-  '#EB2F96',
-  '#FA8C16',
-  '#1677FF',
-]
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询标签列表 */
-async function getLabelList() {
-  labelList.value = await getKnowledgeDocumentLabelList()
-  if (!labelList.value.some(item => item.id === selectedLabelId.value)) {
-    selectedLabelId.value = labelList.value[0]?.id
-  }
-  pagingRef.value?.reload()
-}
-
-/** 查询标签下的文档分页 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!selectedLabelId.value) {
-    pagingRef.value?.complete([])
-    return
-  }
-  try {
-    const data = await getKnowledgeDocumentPageByLabel({
-      pageNo,
-      pageSize,
-      labelId: selectedLabelId.value,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 选择标签 */
-function handleSelectLabel(id: number) {
-  selectedLabelId.value = id
-  pagingRef.value?.reload()
-}
-
-/** 打开文档详情 */
-function handleDetail(item: KnowledgeDocument) {
-  uni.navigateTo({ url: `/pages-pms/kb/library/document/index?id=${item.id}` })
-}
-
-/** 新增标签 */
-function handleAdd() {
-  formData.value = { name: '', color: '#409EFF' }
-  formVisible.value = true
-}
-
-/** 编辑标签 */
-function handleEdit(item: KnowledgeDocumentLabel) {
-  formData.value = { id: item.id, name: item.name, color: item.color }
-  formVisible.value = true
-}
-
-/** 提交标签表单 */
-async function handleSubmit() {
-  if (!formData.value.name?.trim()) {
-    toast.warning('请输入标签名称')
-    return
-  }
-  if (!formData.value.color?.trim()) {
-    toast.warning('请选择标签颜色')
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateKnowledgeDocumentLabel({ id: formData.value.id, name: formData.value.name, color: formData.value.color })
-      toast.success('更新成功')
-    } else {
-      await createKnowledgeDocumentLabel({ name: formData.value.name, color: formData.value.color })
-      toast.success('创建成功')
-    }
-    formVisible.value = false
-    await getLabelList()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除标签 */
-async function handleDelete(item: KnowledgeDocumentLabel) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认删除标签“${item.name}”吗？` })
-  } catch {
-    return
-  }
-  await deleteKnowledgeDocumentLabel(item.id)
-  toast.success('删除成功')
-  await getLabelList()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getLabelList()
-})
-</script>

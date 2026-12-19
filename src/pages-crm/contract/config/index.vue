@@ -1,6 +1,88 @@
+<!-- 合同提醒配置页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CrmContractConfigSaveReqVO } from '@/api/crm/contract/config'
+
+import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getContractConfig, saveContractConfig } from '@/api/crm/contract/config'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { createFormSchema } from '@/utils/wot'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const { hasAccessByCodes } = useAccess()
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const formData = ref<CrmContractConfigSaveReqVO>({
+  notifyEnabled: false,
+})
+const formSchema = createFormSchema({
+  notifyDays: [{ required: model => !!model?.notifyEnabled, message: '提前提醒天数不能为空' }, { validator: value => value === undefined || value === null || value === '' || (Number.isInteger(Number(value)) && Number(value) >= 0), message: '天数必须为非负整数' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 切换提前提醒 */
+function handleNotifyChange() {
+  if (!formData.value.notifyEnabled) {
+    formData.value.notifyDays = undefined
+  }
+}
+
+/** 加载合同提醒配置 */
+async function getConfig() {
+  formLoading.value = true
+  try {
+    const data = await getContractConfig()
+    if (data) {
+      formData.value = {
+        notifyEnabled: false,
+        ...data,
+      }
+    }
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    await saveContractConfig({ ...formData.value })
+    toast.success('保存成功')
+    await getConfig()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getConfig)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="合同提醒配置"
       left-arrow placeholder safe-area-inset-top fixed
@@ -39,81 +121,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ContractConfig } from '@/api/crm/contract/config'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { onMounted, ref } from 'vue'
-import { getContractConfig, saveContractConfig } from '@/api/crm/contract/config'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const { hasAccessByCodes } = useAccess()
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const formData = ref<ContractConfig>({
-  notifyEnabled: false,
-}) // 表单数据
-const formSchema = createFormSchema({
-  notifyDays: [{ required: model => !!model?.notifyEnabled, message: '提前提醒天数不能为空' }, { validator: value => value === undefined || value === null || value === '' || (Number.isInteger(Number(value)) && Number(value) >= 0), message: '天数必须为非负整数' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 切换提前提醒 */
-function handleNotifyChange() {
-  if (!formData.value.notifyEnabled) {
-    formData.value.notifyDays = undefined
-  }
-}
-
-/** 加载配置 */
-async function getConfig() {
-  formLoading.value = true
-  try {
-    const data = await getContractConfig()
-    if (data) {
-      formData.value = {
-        notifyEnabled: false,
-        ...data,
-      }
-    }
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await saveContractConfig({ ...formData.value })
-    toast.success('保存成功')
-    await getConfig()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getConfig()
-})
-</script>

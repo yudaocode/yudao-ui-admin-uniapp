@@ -1,3 +1,80 @@
+<script lang="ts" setup>
+import type { HrmPerformancePlanSaveReqVO } from '@/api/hrm/performance/plan'
+
+import { computed, ref } from 'vue'
+
+import dayjs from 'dayjs'
+
+import { HrmPerformanceCycleType, HrmPerformanceCycleTypeOptions } from '@/utils/constants'
+
+import PlanScopeList from './plan-scope-list.vue'
+
+withDefaults(defineProps<{
+  disabled?: boolean
+}>(), {
+  disabled: false,
+})
+
+const model = defineModel<HrmPerformancePlanSaveReqVO>({ required: true })
+const customDateRange = defineModel<[string | undefined, string | undefined]>('customDateRange', {
+  required: true,
+})
+
+const monthVisible = ref(false)
+const yearVisible = ref(false)
+const startDateVisible = ref(false)
+const endDateVisible = ref(false)
+const monthPickerValue = ref<number | string>(Date.now())
+const yearPickerValue = ref<number | string>(Date.now())
+const startDatePickerValue = ref<number | string>(Date.now())
+const endDatePickerValue = ref<number | string>(Date.now())
+
+const cycleTypeColumns = computed(() =>
+  HrmPerformanceCycleTypeOptions.map(item => ({ label: item.label, value: item.value })),
+)
+const quarterColumns = [
+  { label: '第一季度', value: 1 },
+  { label: '第二季度', value: 2 },
+  { label: '第三季度', value: 3 },
+  { label: '第四季度', value: 4 },
+]
+
+/** 切换周期类型 */
+function handleCycleTypeChange() {
+  model.value.cycle = ''
+  model.value.quarter = model.value.cycleType === HrmPerformanceCycleType.QUARTER ? 1 : undefined
+  customDateRange.value = [undefined, undefined]
+}
+
+/** 选择月份 */
+function handleMonthConfirm({ value }: { value: number | string }) {
+  model.value.cycle = dayjs(value).format('YYYY-MM')
+}
+
+/** 选择年份 */
+function handleYearConfirm({ value }: { value: number | string }) {
+  model.value.cycle = dayjs(value).format('YYYY')
+}
+
+/** 选择开始日期 */
+function handleStartDateConfirm({ value }: { value: number | string }) {
+  customDateRange.value = [dayjs(value).format('YYYY-MM-DD'), customDateRange.value[1]]
+  syncCustomCycle()
+}
+
+/** 选择结束日期 */
+function handleEndDateConfirm({ value }: { value: number | string }) {
+  customDateRange.value = [customDateRange.value[0], dayjs(value).format('YYYY-MM-DD')]
+  syncCustomCycle()
+}
+
+/** 同步自定义周期文案 */
+function syncCustomCycle() {
+  const [start, end] = customDateRange.value
+  model.value.cycle = start && end ? `${start} ~ ${end}` : ''
+}
+</script>
+
 <template>
   <view>
     <wd-cell-group border title="基础设置">
@@ -133,79 +210,3 @@
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PerformancePlan } from '@/api/hrm/performance/plan'
-import dayjs from 'dayjs'
-import { computed, ref } from 'vue'
-import {
-  HrmPerformanceCycleType,
-  HrmPerformanceCycleTypeOptions,
-} from '@/pages-hrm/utils/constants'
-import PlanScopeList from './plan-scope-list.vue'
-
-withDefaults(defineProps<{
-  disabled?: boolean
-}>(), {
-  disabled: false,
-})
-
-const model = defineModel<PerformancePlan>({ required: true })
-const customDateRange = defineModel<[string | undefined, string | undefined]>('customDateRange', {
-  required: true,
-})
-
-const monthVisible = ref(false)
-const yearVisible = ref(false)
-const startDateVisible = ref(false)
-const endDateVisible = ref(false)
-const monthPickerValue = ref<number | string>(Date.now())
-const yearPickerValue = ref<number | string>(Date.now())
-const startDatePickerValue = ref<number | string>(Date.now())
-const endDatePickerValue = ref<number | string>(Date.now())
-
-const cycleTypeColumns = computed(() =>
-  HrmPerformanceCycleTypeOptions.map(item => ({ label: item.label, value: item.value })),
-)
-const quarterColumns = [
-  { label: '第一季度', value: 1 },
-  { label: '第二季度', value: 2 },
-  { label: '第三季度', value: 3 },
-  { label: '第四季度', value: 4 },
-]
-
-/** 切换周期类型 */
-function handleCycleTypeChange() {
-  model.value.cycle = ''
-  model.value.quarter = model.value.cycleType === HrmPerformanceCycleType.QUARTER ? 1 : undefined
-  customDateRange.value = [undefined, undefined]
-}
-
-/** 选择月份 */
-function handleMonthConfirm({ value }: { value: number | string }) {
-  model.value.cycle = dayjs(value).format('YYYY-MM')
-}
-
-/** 选择年份 */
-function handleYearConfirm({ value }: { value: number | string }) {
-  model.value.cycle = dayjs(value).format('YYYY')
-}
-
-/** 选择开始日期 */
-function handleStartDateConfirm({ value }: { value: number | string }) {
-  customDateRange.value = [dayjs(value).format('YYYY-MM-DD'), customDateRange.value[1]]
-  syncCustomCycle()
-}
-
-/** 选择结束日期 */
-function handleEndDateConfirm({ value }: { value: number | string }) {
-  customDateRange.value = [customDateRange.value[0], dayjs(value).format('YYYY-MM-DD')]
-  syncCustomCycle()
-}
-
-/** 同步自定义周期文案 */
-function syncCustomCycle() {
-  const [start, end] = customDateRange.value
-  model.value.cycle = start && end ? `${start} ~ ${end}` : ''
-}
-</script>

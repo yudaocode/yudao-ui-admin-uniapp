@@ -1,6 +1,100 @@
+<!-- 笔记目录管理页 -->
+<script lang="ts" setup>
+import type { OaNoteCategoryRespVO, OaNoteCategorySaveReqVO } from '@/api/oa/note/category'
+import { onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createNoteCategory,
+  deleteNoteCategory,
+  getNoteCategoryList,
+  updateNoteCategory,
+} from '@/api/oa/note/category'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<OaNoteCategoryRespVO[]>([]) // 目录列表
+const formVisible = ref(false) // 目录表单弹窗显示状态
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaNoteCategorySaveReqVO>>({ name: '', sort: 0 }) // 目录表单数据
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询目录列表 */
+async function getList() {
+  list.value = await getNoteCategoryList()
+}
+
+/** 新增目录 */
+function handleForm() {
+  formData.value = { name: '', sort: 0 }
+  formVisible.value = true
+}
+
+/** 编辑目录 */
+function handleEdit(item: OaNoteCategoryRespVO) {
+  formData.value = { id: item.id, name: item.name, sort: item.sort }
+  formVisible.value = true
+}
+
+/** 提交目录表单 */
+async function handleSubmit() {
+  const name = formData.value.name?.trim()
+  if (!name) {
+    toast.warning('目录名称不能为空')
+    return
+  }
+  formLoading.value = true
+  try {
+    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as OaNoteCategorySaveReqVO
+    if (formData.value.id) {
+      await updateNoteCategory(data)
+      toast.success('修改成功')
+    } else {
+      await createNoteCategory(data)
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    await getList()
+    uni.$emit('oa:note-category:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除目录 */
+async function handleDelete(item: OaNoteCategoryRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认删除目录“${item.name}”及目录内的所有笔记吗？` })
+  } catch {
+    return
+  }
+  await deleteNoteCategory(item.id!)
+  toast.success('删除成功')
+  await getList()
+  uni.$emit('oa:note-category:reload')
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="笔记目录"
       left-arrow placeholder safe-area-inset-top fixed
@@ -42,7 +136,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 目录表单弹窗 -->
@@ -76,96 +170,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { NoteCategory } from '@/api/oa/note/category'
-import { onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createNoteCategory,
-  deleteNoteCategory,
-  getNoteCategoryList,
-  updateNoteCategory,
-} from '@/api/oa/note/category'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<NoteCategory[]>([]) // 目录列表
-const formVisible = ref(false) // 目录表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<NoteCategory>>({ name: '', sort: 0 }) // 目录表单数据
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询目录列表 */
-async function getList() {
-  list.value = await getNoteCategoryList()
-}
-
-/** 新增目录 */
-function handleAdd() {
-  formData.value = { name: '', sort: 0 }
-  formVisible.value = true
-}
-
-/** 编辑目录 */
-function handleEdit(item: NoteCategory) {
-  formData.value = { id: item.id, name: item.name, sort: item.sort }
-  formVisible.value = true
-}
-
-/** 提交目录表单 */
-async function handleSubmit() {
-  const name = formData.value.name?.trim()
-  if (!name) {
-    toast.warning('目录名称不能为空')
-    return
-  }
-  formLoading.value = true
-  try {
-    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as NoteCategory
-    if (formData.value.id) {
-      await updateNoteCategory(data)
-      toast.success('修改成功')
-    } else {
-      await createNoteCategory(data)
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    await getList()
-    uni.$emit('oa:note-category:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除目录 */
-async function handleDelete(item: NoteCategory) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认删除目录“${item.name}”及目录内的所有笔记吗？` })
-  } catch {
-    return
-  }
-  await deleteNoteCategory(item.id!)
-  toast.success('删除成功')
-  await getList()
-  uni.$emit('oa:note-category:reload')
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

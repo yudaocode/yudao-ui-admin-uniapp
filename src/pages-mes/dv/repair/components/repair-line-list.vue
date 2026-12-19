@@ -1,3 +1,195 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesDvRepairLineRespVO, MesDvRepairLineSaveReqVO } from '@/api/mes/dv/repair/line'
+import type { MesDvSubjectRespVO } from '@/api/mes/dv/subject'
+
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createRepairLine,
+  deleteRepairLine,
+  getRepairLineListByRepairId,
+  getRepairLinePage,
+  updateRepairLine,
+} from '@/api/mes/dv/repair/line'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { isIdType, parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import SubjectPicker from '../../subject/components/subject-picker.vue'
+
+const props = defineProps<{
+  repairId?: number
+  readonly?: boolean
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesDvRepairLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesDvRepairLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+type MesDvRepairLineFormData = Partial<MesDvRepairLineSaveReqVO & Pick<MesDvRepairLineRespVO, 'subjectName' | 'subjectContent' | 'subjectStandard'>>
+const formData = ref<MesDvRepairLineFormData>(getDefaultFormData())
+const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
+const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
+const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')
+const selectedSubjectText = computed(() => {
+  if (!formData.value.subjectId) {
+    return ''
+  }
+  return formData.value.subjectName || ''
+})
+const formSchema = createFormSchema({
+  malfunction: [{ required: true, message: '故障描述不能为空' }],
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): MesDvRepairLineFormData {
+  return {
+    repairId: props.repairId || 0,
+    subjectId: undefined,
+    malfunction: '',
+    malfunctionUrl: '',
+    description: '',
+    remark: '',
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.repairId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getRepairLinePage({
+      pageNo,
+      pageSize,
+      repairId: props.repairId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新明细列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 打开新增表单 */
+function openCreateForm() {
+  formData.value = getDefaultFormData()
+  formVisible.value = true
+}
+
+/** 打开编辑表单 */
+function openUpdateForm(item: MesDvRepairLineRespVO) {
+  formData.value = { ...item }
+  formVisible.value = true
+}
+
+/** 加载已关联项目编号 */
+async function loadExistingSubjectIds() {
+  const repairId = props.repairId
+  if (!repairId) {
+    existingSubjectIds.value = []
+    return
+  }
+  const lines = await getRepairLineListByRepairId(repairId)
+  const subjectIds = lines
+    .filter(line => line.id !== formData.value.id)
+    .map(line => line.subjectId)
+    .map(parseId)
+    .filter(isIdType)
+  existingSubjectIds.value = Array.from(new Set(subjectIds))
+}
+
+/** 打开项目选择器 */
+async function openSubjectPicker() {
+  await loadExistingSubjectIds()
+  await nextTick()
+  subjectPickerRef.value?.open()
+}
+
+/** 选择维修项目 */
+function handleSubjectConfirm(item: MesDvSubjectRespVO) {
+  formData.value = {
+    ...formData.value,
+    subjectId: item.id,
+    subjectName: item.name,
+    subjectContent: item.content,
+    subjectStandard: item.standard,
+  }
+}
+
+/** 提交明细 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.repairId) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateRepairLine(formData.value as MesDvRepairLineSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createRepairLine(formData.value as MesDvRepairLineSaveReqVO)
+      toast.success('添加成功')
+    }
+    formVisible.value = false
+    reload()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除明细 */
+async function handleDelete(item: MesDvRepairLineRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除「${item.subjectName || item.malfunction || item.id}」吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteRepairLine(item.id)
+  toast.success('删除成功')
+  reload()
+}
+
+watch(
+  () => props.repairId,
+  async () => {
+    await nextTick()
+    reload()
+  },
+  { immediate: true },
+)
+
+/** 监听刷新事件 */
+onMounted(() => {
+  uni.$on('mes:dv:repair:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:dv:repair:reload', reload)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
@@ -43,15 +235,15 @@
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">项目内容：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectContent }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">标准：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.subjectStandard }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">故障描述：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.malfunction || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.malfunction }}</text>
           </view>
           <view v-if="item.malfunctionUrl" class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">故障图片：</text>
@@ -66,11 +258,11 @@
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">维修描述：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.description || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.description }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex gap-16rpx">
             <wd-button class="flex-1" size="small" type="warning" variant="plain" @click="openUpdateForm(item)">
@@ -140,192 +332,3 @@
     @confirm="handleSubjectConfirm"
   />
 </template>
-
-<script lang="ts" setup>
-import { isIdType, parseId } from '@/utils/id'
-
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DvSubject } from '@/api/mes/dv/subject'
-import type { DvRepairLine } from '@/api/mes/dv/repair/line'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import {
-  createRepairLine,
-  deleteRepairLine,
-  getRepairLineListByRepairId,
-  getRepairLinePage,
-  updateRepairLine,
-} from '@/api/mes/dv/repair/line'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-import SubjectPicker from '../../subject/components/subject-picker.vue'
-
-const props = defineProps<{
-  repairId?: number
-  readonly?: boolean
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<DvRepairLine[]>([]) // 明细列表
-const pagingRef = ref<ZPagingRef<DvRepairLine>>() // 分页组件引用
-const formVisible = ref(false) // 明细表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<DvRepairLine>(getDefaultFormData()) // 表单数据
-const subjectPickerRef = ref<InstanceType<typeof SubjectPicker>>() // 项目选择器引用
-const existingSubjectIds = ref<number[]>([]) // 已关联项目编号
-const formTitle = computed(() => formData.value.id ? '编辑明细' : '添加明细')
-const selectedSubjectText = computed(() => {
-  if (!formData.value.subjectId) {
-    return ''
-  }
-  return formData.value.subjectName || ''
-})
-const formSchema = createFormSchema({
-  malfunction: [{ required: true, message: '故障描述不能为空' }],
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): DvRepairLine {
-  return {
-    repairId: props.repairId || 0,
-    subjectId: undefined,
-    malfunction: '',
-    malfunctionUrl: '',
-    description: '',
-    remark: '',
-  }
-}
-
-/** 查询明细列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.repairId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getRepairLinePage({
-      pageNo,
-      pageSize,
-      repairId: props.repairId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新明细列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 打开新增表单 */
-function openCreateForm() {
-  formData.value = getDefaultFormData()
-  formVisible.value = true
-}
-
-/** 打开编辑表单 */
-function openUpdateForm(item: DvRepairLine) {
-  formData.value = { ...item }
-  formVisible.value = true
-}
-
-/** 加载已关联项目编号 */
-async function loadExistingSubjectIds() {
-  const repairId = props.repairId
-  if (!repairId) {
-    existingSubjectIds.value = []
-    return
-  }
-  const lines = await getRepairLineListByRepairId(repairId)
-  const subjectIds = lines
-    .filter(line => line.id !== formData.value.id)
-    .map(line => line.subjectId)
-    .map(parseId)
-    .filter(isIdType)
-  existingSubjectIds.value = Array.from(new Set(subjectIds))
-}
-
-/** 打开项目选择器 */
-async function openSubjectPicker() {
-  await loadExistingSubjectIds()
-  await nextTick()
-  subjectPickerRef.value?.open()
-}
-
-/** 选择维修项目 */
-function handleSubjectConfirm(item: DvSubject) {
-  formData.value = {
-    ...formData.value,
-    subjectId: item.id,
-    subjectName: item.name,
-    subjectContent: item.content,
-    subjectStandard: item.standard,
-  }
-}
-
-/** 提交明细 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.repairId) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateRepairLine(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createRepairLine(formData.value)
-      toast.success('添加成功')
-    }
-    formVisible.value = false
-    reload()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除明细 */
-async function handleDelete(item: DvRepairLine) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除「${item.subjectName || item.malfunction || item.id}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteRepairLine(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 监听维修编号变化 */
-watch(
-  () => props.repairId,
-  async () => {
-    await nextTick()
-    reload()
-  },
-  { immediate: true },
-)
-
-/** 监听刷新事件 */
-onMounted(() => {
-  uni.$on('mes:dv:repair:reload', reload)
-})
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:dv:repair:reload', reload)
-})
-</script>

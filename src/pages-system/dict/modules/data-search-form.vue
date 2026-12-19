@@ -1,0 +1,108 @@
+<script lang="ts" setup>
+import type { DictDataPageReqVO } from '@/api/system/dict/data'
+
+import { computed, reactive, ref, watch } from 'vue'
+
+import { getDictLabel } from '@/hooks/useDict'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import DictTypeSearchPicker from '../type/components/dict-type-search-picker.vue'
+
+const props = defineProps<{
+  dictType?: string
+}>()
+
+const emit = defineEmits<{
+  search: [data: DictDataPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const formData = reactive<DictDataPageReqVO>({
+  dictType: undefined,
+  label: undefined,
+  status: undefined,
+})
+const dictTypePickerRef = ref<InstanceType<typeof DictTypeSearchPicker>>()
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.dictType) {
+    conditions.push(`类型:${dictTypePickerRef.value?.format(formData.dictType) || formData.dictType}`)
+  }
+  if (formData.label) {
+    conditions.push(`标签:${formData.label}`)
+  }
+  if (formData.status !== undefined) {
+    conditions.push(`状态:${getDictLabel(DICT_TYPE.COMMON_STATUS, formData.status)}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索字典数据'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    dictType: formData.dictType || undefined,
+    label: formData.label || undefined,
+    status: formData.status,
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.dictType = undefined
+  formData.label = undefined
+  formData.status = undefined
+  visible.value = false
+  emit('reset')
+}
+
+watch(
+  () => props.dictType,
+  (value) => {
+    formData.dictType = value
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <!-- 搜索框入口 -->
+  <view @click="visible = true">
+    <wd-search :placeholder="placeholder" hide-cancel disabled />
+  </view>
+
+  <!-- 搜索弹窗 -->
+  <wd-popup
+    v-model="visible"
+    position="top"
+    :custom-style="getTopPopupStyle()"
+    :modal-style="getTopPopupModalStyle()"
+    @close="visible = false"
+  >
+    <view class="yd-search-form-container">
+      <DictTypeSearchPicker ref="dictTypePickerRef" v-model="formData.dictType" />
+      <view class="yd-search-form-item">
+        <view class="yd-search-form-label">
+          字典标签
+        </view>
+        <wd-input
+          v-model="formData.label"
+          placeholder="请输入字典标签"
+          clearable
+        />
+      </view>
+      <yd-search-picker v-model="formData.status" label="状态" :dict-type="DICT_TYPE.COMMON_STATUS" all-option />
+      <view class="yd-search-form-actions">
+        <wd-button class="flex-1" variant="plain" @click="handleReset">
+          重置
+        </wd-button>
+        <wd-button class="flex-1" type="primary" @click="handleSearch">
+          搜索
+        </wd-button>
+      </view>
+    </view>
+  </wd-popup>
+</template>

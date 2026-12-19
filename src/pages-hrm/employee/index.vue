@@ -1,124 +1,25 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="员工管理"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索组件 -->
-    <SearchForm @search="handleQuery" @reset="handleReset" />
-
-    <!-- 员工状态 tab -->
-    <view class="bg-white">
-      <!-- Wot 不监听子页签数量变化，移除来源页签时重新初始化 -->
-      <wd-tabs
-        :key="queryParams.surveyType === HrmEmployeeSurveyType.ENTRY ? 'entry' : 'status'"
-        v-model="activeStatus"
-        slidable="always"
-        @change="handleTabChange"
-      >
-        <wd-tab
-          v-for="tab in statusTabs"
-          :key="tab.value"
-          :name="tab.value"
-          :title="`${tab.label}(${tab.count})`"
-        />
-      </wd-tabs>
-    </view>
-
-    <!-- 分页列表 -->
-    <z-paging
-      ref="pagingRef"
-      v-model="list"
-      :fixed="false"
-      class="min-h-0 flex-1"
-      :default-page-size="10"
-      :refresher-enabled="true"
-      :inside-more="true"
-      :loading-more-default-as-loading="true"
-      empty-view-text="暂无员工数据"
-      @query="queryList"
-    >
-      <view class="p-24rpx">
-        <view
-          v-for="item in list"
-          :key="item.id"
-          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          @click="handleDetail(item)"
-        >
-          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
-            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
-              {{ item.name || '-' }}
-            </view>
-            <dict-tag
-              v-if="item.entryStatus != null"
-              :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
-              :value="item.entryStatus"
-            />
-          </view>
-          <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
-            <dict-tag
-              v-if="item.status != null"
-              :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
-              :value="item.status"
-            />
-            <dict-tag
-              v-if="item.type != null"
-              :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
-              :value="item.type"
-            />
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber || '-' }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile || '-' }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName || '-' }}
-          </view>
-          <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName || '-' }}
-          </view>
-          <view class="text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">入职时间：</text>{{ formatDateTime(item.entryTime) || '-' }}
-          </view>
-        </view>
-      </view>
-    </z-paging>
-
-    <!-- 新增按钮 -->
-    <wd-fab
-      v-if="hasAccessByCodes(['hrm:employee:create'])"
-      position="right-bottom"
-      type="primary"
-      :expandable="false"
-      @click="handleAdd"
-    />
-  </view>
-</template>
-
+<!-- 员工列表页 -->
 <script lang="ts" setup>
-import { isPositiveId, parseId } from '@/utils/id'
+import type { HrmEmployeePageReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
 
-import type { Employee } from '@/api/hrm/employee'
 import { onLoad } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
+
+import { isPositiveId, parseId } from '@/utils/id'
 import { getEmployeePage, getEmployeeStatusCount } from '@/api/hrm/employee'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
 import {
+  DICT_TYPE,
   HrmEmployeeStatus,
   HrmEmployeeStatusTab,
   HrmEmployeeSurveyType,
   HrmEmployeeTodoType,
-} from '@/pages-hrm/utils/constants'
-import SearchForm from './components/search-form.vue'
+} from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
 
 defineOptions({
   name: 'HrmEmployee',
@@ -135,16 +36,16 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<Employee[]>([]) // 员工列表
-const pagingRef = ref<any>() // 分页组件引用
+const list = ref<HrmEmployeeRespVO[]>([]) // 员工列表
+const pagingRef = ref<ZPagingRef<HrmEmployeeRespVO>>()
 const statusCounts = ref<Record<number, number>>({}) // 状态统计
 const activeStatus = ref(String(HrmEmployeeStatusTab.FULL_TIME)) // 当前状态页签
 const entryTotal = ref(0) // 本月入职筛选结果总数
-const queryParams = ref<Record<string, any>>({
+const queryParams = ref<HrmEmployeePageReqVO>({
   statusCategory: HrmEmployeeStatusTab.FULL_TIME,
 }) // 查询参数
 
-const statusItems = [ // 员工状态页签
+const statusItems = [
   { status: HrmEmployeeStatusTab.ACTIVE, label: '在职' },
   { status: HrmEmployeeStatusTab.FULL_TIME, label: '全职' },
   { status: HrmEmployeeStatus.INTERN, label: getDictLabel(DICT_TYPE.HRM_EMPLOYEE_STATUS, HrmEmployeeStatus.INTERN) || '实习' },
@@ -158,7 +59,7 @@ const statusItems = [ // 员工状态页签
   { status: HrmEmployeeStatusTab.PENDING_ENTRY, label: '待入职' },
   { status: HrmEmployeeStatusTab.PENDING_LEAVE, label: '待离职' },
   { status: HrmEmployeeStatusTab.LEFT, label: '已离职' },
-]
+] // 员工状态页签
 
 const statusTabs = computed(() => {
   const items = statusItems.map(item => ({
@@ -177,7 +78,7 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 查询员工列表 */
+/** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
     const [data] = await Promise.all([
@@ -210,7 +111,7 @@ function reload() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
+function handleQuery(data?: HrmEmployeePageReqVO) {
   queryParams.value = {
     ...data,
     statusCategory: queryParams.value.statusCategory,
@@ -249,20 +150,20 @@ function handleTabChange({ name }: { name: number | string }) {
   reload()
 }
 
+/** 新增员工 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-hrm/employee/form/index',
+  })
+}
+
 /** 查看员工详情 */
-function handleDetail(item: Employee) {
+function handleDetail(item: HrmEmployeeRespVO) {
   if (!item.id) {
     return
   }
   uni.navigateTo({
     url: `/pages-hrm/employee/detail/index?id=${item.id}`,
-  })
-}
-
-/** 新增员工 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-hrm/employee/form/index',
   })
 }
 
@@ -318,3 +219,105 @@ onLoad((options) => {
   applyHomeFilter(options || {})
 })
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="员工管理"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm @search="handleQuery" @reset="handleReset" />
+
+    <!-- 员工状态 tab -->
+    <view class="bg-white">
+      <!-- Wot 不监听子页签数量变化，移除来源页签时重新初始化 -->
+      <wd-tabs
+        :key="queryParams.surveyType === HrmEmployeeSurveyType.ENTRY ? 'entry' : 'status'"
+        v-model="activeStatus"
+        slidable="always"
+        @change="handleTabChange"
+      >
+        <wd-tab
+          v-for="tab in statusTabs"
+          :key="tab.value"
+          :name="tab.value"
+          :title="`${tab.label}(${tab.count})`"
+        />
+      </wd-tabs>
+    </view>
+
+    <!-- 分页列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      class="min-h-0 flex-1"
+      :default-page-size="10"
+      :refresher-enabled="true"
+      :inside-more="true"
+      :loading-more-default-as-loading="true"
+      empty-view-text="暂无员工数据"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          @click="handleDetail(item)"
+        >
+          <view class="mb-12rpx flex items-start justify-between gap-16rpx">
+            <view class="min-w-0 flex-1 truncate text-32rpx text-[#333] font-semibold">
+              {{ item.name }}
+            </view>
+            <dict-tag
+              v-if="item.entryStatus != null"
+              :type="DICT_TYPE.HRM_EMPLOYEE_ENTRY_STATUS"
+              :value="item.entryStatus"
+            />
+          </view>
+          <view class="mb-12rpx flex items-center gap-12rpx text-28rpx text-[#666]">
+            <dict-tag
+              v-if="item.status != null"
+              :type="DICT_TYPE.HRM_EMPLOYEE_STATUS"
+              :value="item.status"
+            />
+            <dict-tag
+              v-if="item.type != null"
+              :type="DICT_TYPE.HRM_EMPLOYEE_TYPE"
+              :value="item.type"
+            />
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">工号：</text>{{ item.jobNumber }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">手机：</text>{{ item.mobile }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">部门：</text>{{ item.deptName }}
+          </view>
+          <view class="mb-12rpx text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">岗位：</text>{{ item.postName }}
+          </view>
+          <view class="text-28rpx text-[#666]">
+            <text class="mr-8rpx text-[#999]">入职时间：</text>{{ formatDateTime(item.entryTime) }}
+          </view>
+        </view>
+      </view>
+    </z-paging>
+
+    <!-- 新增按钮 -->
+    <wd-fab
+      v-if="hasAccessByCodes(['hrm:employee:create'])"
+      position="right-bottom"
+      type="primary"
+      :expandable="false"
+      @click="handleForm"
+    />
+  </view>
+</template>

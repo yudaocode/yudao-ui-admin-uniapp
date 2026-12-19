@@ -3,13 +3,16 @@ import type {
   AuthLoginReqVO,
   AuthRegisterReqVO,
   AuthSmsLoginReqVO,
-  AuthSocialLoginReq,
+  AuthSocialLoginReqVO,
   ILoginForm,
 } from '@/api/login'
 import type { IAuthLoginRes } from '@/api/types/login'
+
+import { computed, ref } from 'vue' // 修复：导入 computed
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue' // 修复：导入 computed
+
 import {
   login as _login,
   logout as _logout,
@@ -20,6 +23,7 @@ import {
 } from '@/api/login'
 import { isDoubleTokenRes, isSingleTokenRes } from '@/api/types/login'
 import { isDoubleTokenMode } from '@/utils'
+
 import { useDictStore } from './dict'
 import { useUserStore } from './user'
 
@@ -86,8 +90,9 @@ export const useTokenStore = defineStore(
       const now = nowTime.value
       const expireTime = uni.getStorageSync('accessTokenExpireTime')
 
-      if (!expireTime)
+      if (!expireTime) {
         return true
+      }
       return now >= expireTime
     })
 
@@ -95,8 +100,9 @@ export const useTokenStore = defineStore(
      * 判断refreshToken是否过期
      */
     const isRefreshTokenExpired = computed(() => {
-      if (!isDoubleTokenMode)
+      if (!isDoubleTokenMode) {
         return true
+      }
 
       // const now = Date.now()
       // const refreshExpireTime = uni.getStorageSync('refreshTokenExpireTime')
@@ -172,7 +178,7 @@ export const useTokenStore = defineStore(
     }
 
     /** 社交快捷登录 */
-    const socialLogin = async (data: AuthSocialLoginReq) => {
+    const socialLogin = async (data: AuthSocialLoginReqVO) => {
       const res = await _socialLogin(data)
       await _postLogin(res)
       toast.success('登录成功')

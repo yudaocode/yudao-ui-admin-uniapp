@@ -1,18 +1,18 @@
 import { http } from '@/http/http'
 
 /** 计薪配置 */
-export interface SalaryConfig {
+export interface HrmSalaryConfigRespVO {
   id?: number // 配置编号
   cycleStartDay?: number // 计薪周期开始日
   cycleEndDay?: number // 计薪周期结束日
   socialSecurityMonthType?: number // 社保对应月份类型
   startYear?: number // 工资开始年份
   startMonth?: number // 工资开始月份
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 计薪配置创建请求 */
-export interface SalaryConfigCreateReq {
+export interface HrmSalaryConfigCreateReqVO {
   cycleStartDay: number // 计薪周期开始日
   socialSecurityMonthType: number // 社保对应月份类型
   startYear: number // 工资开始年份
@@ -20,21 +20,21 @@ export interface SalaryConfigCreateReq {
 }
 
 /** 计薪配置更新请求 */
-export interface SalaryConfigUpdateReq {
+export interface HrmSalaryConfigUpdateReqVO {
   socialSecurityMonthType: number // 社保对应月份类型
 }
 
 /** 创建计薪配置 */
-export function createSalaryConfig(data: SalaryConfigCreateReq) {
+export function createSalaryConfig(data: HrmSalaryConfigCreateReqVO) {
   return http.post<number>('/hrm/salary/config/create', data)
 }
 
 /** 更新对应社保自然月 */
-export function updateSalaryConfig(data: SalaryConfigUpdateReq) {
+export function updateSalaryConfig(data: HrmSalaryConfigUpdateReqVO) {
   return http.put<boolean>('/hrm/salary/config/update', data)
 }
 
 /** 获得计薪配置 */
 export function getSalaryConfig() {
-  return http.get<SalaryConfig>('/hrm/salary/config/get')
+  return http.get<HrmSalaryConfigRespVO>('/hrm/salary/config/get')
 }

@@ -1,13 +1,155 @@
+<!-- 菜单新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MenuSaveVO } from '@/api/system/menu'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createMenu, getMenu, updateMenu } from '@/api/system/menu'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE, SystemMenuTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+import MenuFormPicker from './modules/menu-form-picker.vue'
+
+const props = defineProps<{
+  id?: string
+  parentId?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}菜单`)
+const formData = ref<MenuSaveVO>({
+  id: undefined,
+  name: '',
+  permission: '',
+  type: SystemMenuTypeEnum.DIR,
+  sort: 0,
+  parentId: parseId(props.parentId) ?? 0,
+  path: '',
+  icon: '',
+  component: '',
+  componentName: '',
+  status: CommonStatusEnum.ENABLE,
+  visible: true,
+  keepAlive: true,
+  alwaysShow: true,
+})
+const formLoading = ref(false)
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '菜单名称不能为空' }],
+  type: [{ required: true, message: '菜单类型不能为空' }],
+  path: [{ required: m => m?.type !== SystemMenuTypeEnum.BUTTON, message: '路由地址不能为空' }],
+  sort: [{ required: true, message: '显示排序不能为空' }],
+  status: [{ required: true, message: '状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-system/menu/index')
+}
+
+/** 切换菜单类型时，清空该类型不需要的字段 */
+function handleTypeChange() {
+  if (formData.value.type === SystemMenuTypeEnum.BUTTON) {
+    formData.value.path = ''
+    formData.value.component = ''
+    formData.value.componentName = ''
+    formData.value.icon = ''
+  } else if (formData.value.type === SystemMenuTypeEnum.DIR) {
+    formData.value.component = ''
+    formData.value.componentName = ''
+    formData.value.permission = ''
+  }
+}
+
+/** 加载菜单详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    formData.value = await getMenu(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  // 校验路由地址
+  if (formData.value.type !== SystemMenuTypeEnum.BUTTON) {
+    const path = formData.value.path
+    const isExternal = /^(?:https?:|mailto:|tel:)/.test(path)
+    if (!isExternal) {
+      if (formData.value.parentId === 0 && path.charAt(0) !== '/') {
+        toast.error('路径必须以 / 开头')
+        return
+      } else if (formData.value.parentId !== 0 && path.charAt(0) === '/') {
+        toast.error('路径不能以 / 开头')
+        return
+      }
+    }
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateMenu(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createMenu(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('system:menu:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -99,7 +241,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -112,130 +254,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { Menu } from '@/api/system/menu'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createMenu, getMenu, updateMenu } from '@/api/system/menu'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE, SystemMenuTypeEnum } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import MenuFormPicker from './components/menu-form-picker.vue'
-
-const props = defineProps<{
-  id?: number | any
-  parentId?: number
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑菜单' : '新增菜单')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Menu>({
-  id: undefined,
-  name: '',
-  permission: '',
-  type: SystemMenuTypeEnum.DIR,
-  sort: 0,
-  parentId: 0,
-  path: '',
-  icon: '',
-  component: '',
-  componentName: '',
-  status: CommonStatusEnum.ENABLE,
-  visible: true,
-  keepAlive: true,
-  alwaysShow: true,
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '菜单名称不能为空' }],
-  type: [{ required: true, message: '菜单类型不能为空' }],
-  path: [{ required: m => m?.type !== SystemMenuTypeEnum.BUTTON, message: '路由地址不能为空' }],
-  sort: [{ required: true, message: '显示排序不能为空' }],
-  status: [{ required: true, message: '状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-system/menu/index')
-}
-
-/** 菜单类型变更： */
-function handleTypeChange() {
-  // 切换类型时，清空不需要的字段
-  if (formData.value.type === SystemMenuTypeEnum.BUTTON) {
-    formData.value.path = ''
-    formData.value.component = ''
-    formData.value.componentName = ''
-    formData.value.icon = ''
-  } else if (formData.value.type === SystemMenuTypeEnum.DIR) {
-    formData.value.component = ''
-    formData.value.componentName = ''
-    formData.value.permission = ''
-  }
-}
-
-/** 加载菜单详情 */
-async function getDetail() {
-  if (!props.id) {
-    // 新增时，设置默认的上级菜单
-    if (props.parentId) {
-      formData.value.parentId = props.parentId
-    }
-    return
-  }
-  formData.value = await getMenu(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  // 路由地址校验
-  if (formData.value.type !== SystemMenuTypeEnum.BUTTON) {
-    const path = formData.value.path
-    const isExternal = /^(?:https?:|mailto:|tel:)/.test(path)
-    if (!isExternal) {
-      if (formData.value.parentId === 0 && path.charAt(0) !== '/') {
-        toast.error('路径必须以 / 开头')
-        return
-      } else if (formData.value.parentId !== 0 && path.charAt(0) === '/') {
-        toast.error('路径不能以 / 开头')
-        return
-      }
-    }
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateMenu(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createMenu(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('system:menu:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

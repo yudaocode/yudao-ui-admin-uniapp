@@ -1,25 +1,7 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { RecruitChannel } from '@/api/hrm/recruit/channel'
+import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { computed, onMounted, ref, watch } from 'vue'
+
 import { getRecruitChannel, getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'
 
 const props = withDefaults(defineProps<{
@@ -43,13 +25,13 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: RecruitChannel | undefined]
+  'change': [item: HrmRecruitChannelRespVO | undefined]
 }>()
 
-const channelList = ref<RecruitChannel[]>([]) // 可选项
-const selectedChannel = ref<RecruitChannel>() // 已停用当前值回显
+const channelList = ref<HrmRecruitChannelRespVO[]>([]) // 可选项
+const selectedChannel = ref<HrmRecruitChannelRespVO>() // 已停用当前值回显
 
-const options = computed(() => { // 排除指定渠道，并补回当前停用值
+const options = computed(() => {
   const list = channelList.value.filter(
     item => item.id != null && !props.excludeIds.includes(item.id),
   )
@@ -62,7 +44,7 @@ const options = computed(() => { // 排除指定渠道，并补回当前停用�
     return list
   }
   return [current, ...list]
-})
+}) // 排除指定渠道，并补回当前停用值
 
 /** 加载招聘渠道选项 */
 async function loadOptions() {
@@ -103,7 +85,24 @@ watch(() => props.modelValue, () => {
 })
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

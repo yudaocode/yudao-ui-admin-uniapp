@@ -1,104 +1,167 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 商品规格属性 */
-export interface ProductSkuProperty {
-  propertyId?: number
-  propertyName?: string
-  valueId?: number
-  valueName?: string
+/** 商品 SPU 分页 Request VO */
+export interface ProductSpuPageReqVO extends PageParam {
+  name?: string // 商品名称
+  tabType?: number // 前端请求的tab类型
+  categoryId?: number // 商品分类编号
+  createTime?: string[] // 创建时间
 }
 
-/** 商品 SKU */
-export interface ProductSku {
-  id?: number
-  name?: string
-  spuId?: number
-  properties?: ProductSkuProperty[]
-  price?: number | string
-  marketPrice?: number | string
-  costPrice?: number | string
-  barCode?: string
-  picUrl?: string
-  stock?: number
-  weight?: number
-  volume?: number
-  firstBrokeragePrice?: number | string
-  secondBrokeragePrice?: number | string
-  salesCount?: number
+/** 商品 SPU Response VO */
+export interface ProductSpuRespVO {
+  id: number // 商品 SPU 编号
+  name: string // 商品名称
+  keyword: string // 关键字
+  introduction: string // 商品简介
+  description: string // 商品详情
+  categoryId: number // 商品分类编号
+  brandId: number // 商品品牌编号
+  picUrl: string // 商品封面图
+  sliderPicUrls: string[] // 商品轮播图
+  sort: number // 排序字段
+  status: number // 商品状态
+  createTime: Date // 商品创建时间
+  specType: boolean // 规格类型
+  price: number // 商品价格
+  marketPrice: number // 市场价，单位使用：分
+  costPrice: number // 成本价，单位使用：分
+  stock: number // 商品库存
+  skus?: ProductSkuRespVO[] // SKU 数组
+  deliveryTypes: number[] // 配送方式数组
+  deliveryTemplateId: number // 物流配置模板编号
+  giveIntegral: number // 赠送积分
+  subCommissionType: boolean // 分销类型
+  salesCount: number // 商品销量
+  virtualSalesCount?: number // 虚拟销量
+  browseCount: number // 浏览量
 }
 
-/** 商品 SPU */
-export interface ProductSpu {
-  id?: number
-  name?: string
-  categoryId?: number
-  keyword?: string
-  picUrl?: string
-  sliderPicUrls?: string[]
-  introduction?: string
-  deliveryTypes?: number[]
-  deliveryTemplateId?: number
-  brandId?: number
-  specType?: boolean
-  subCommissionType?: boolean
-  skus?: ProductSku[]
-  description?: string
-  sort?: number
-  giveIntegral?: number
-  virtualSalesCount?: number
-  price?: number
-  combinationPrice?: number
-  seckillPrice?: number
-  salesCount?: number
-  marketPrice?: number
-  costPrice?: number
-  stock?: number
-  status?: number
-  createTime?: string
+/** 商品 SKU Response VO */
+export interface ProductSkuRespVO {
+  id: number // 主键
+  name: string // 商品 SKU 名字
+  price: number // 销售价格，单位：分
+  marketPrice?: number // 市场价
+  costPrice?: number // 成本价
+  barCode?: string // 条形码
+  picUrl: string // 图片地址
+  stock: number // 库存
+  weight?: number // 商品重量,单位：kg 千克
+  volume?: number // 商品体积,单位：m^3 平米
+  firstBrokeragePrice?: number // 一级分销的佣金，单位：分
+  secondBrokeragePrice?: number // 二级分销的佣金，单位：分
+  properties?: ProductSkuSavePropertyReqVO[] // 属性数组
 }
 
-/** 获取商品 SPU 分页列表 */
-export function getProductSpuPage(params: PageParam) {
-  return http.get<PageResult<ProductSpu>>('/product/spu/page', params)
+/** 商品属性 */
+export interface ProductSkuSavePropertyReqVO {
+  propertyId?: number // 属性编号
+  propertyName?: string // 属性名字
+  valueId?: number // 属性值编号
+  valueName?: string // 属性值名字
 }
 
-/** 获取商品 SPU 详情 */
-export function getProductSpu(id: number) {
-  return http.get<ProductSpu>(`/product/spu/get-detail?id=${id}`)
+/** 商品 SPU 新增/更新 Request VO */
+export interface ProductSpuSaveReqVO {
+  id?: number // 商品编号
+  name: string // 商品名称
+  keyword: string // 关键字
+  introduction: string // 商品简介
+  description: string // 商品详情
+  categoryId: number // 商品分类编号
+  brandId: number // 商品品牌编号
+  picUrl: string // 商品封面图
+  sliderPicUrls?: string[] // 商品轮播图
+  sort: number // 排序字段
+  specType: boolean // 规格类型
+  deliveryTypes: number[] // 配送方式数组
+  deliveryTemplateId?: number // 物流配置模板编号
+  giveIntegral: number // 赠送积分
+  subCommissionType: boolean // 分销类型
+  virtualSalesCount?: number // 虚拟销量
+  salesCount?: number // 商品销量
+  browseCount?: number // 浏览量
+  skus?: ProductSkuSaveReqVO[] // SKU 数组
 }
 
-/** 创建商品 SPU */
-export function createProductSpu(data: ProductSpu) {
-  return http.post<number>('/product/spu/create', data as Record<string, any>)
+/** 商品 SKU 创建/更新 Request VO */
+export interface ProductSkuSaveReqVO {
+  name: string // 商品 SKU 名字
+  price: number // 销售价格，单位：分
+  marketPrice?: number // 市场价
+  costPrice?: number // 成本价
+  barCode?: string // 条形码
+  picUrl: string // 图片地址
+  stock: number // 库存
+  weight?: number // 商品重量,单位：kg 千克
+  volume?: number // 商品体积,单位：m^3 平米
+  firstBrokeragePrice?: number // 一级分销的佣金，单位：分
+  secondBrokeragePrice?: number // 二级分销的佣金，单位：分
+  properties?: ProductSkuSavePropertyReqVO[] // 属性数组
+}
+
+/** 商品 SPU 状态更新 Request VO */
+export interface ProductSpuUpdateStatusReqVO {
+  id: number // 商品编号
+  status: number // 商品状态
+}
+
+/** 商品 SPU 精简 Response VO */
+export interface ProductSpuSimpleRespVO {
+  id: number // 主键
+  name: string // 商品名称
+  price: number // 商品价格，单位使用：分
+  marketPrice: number // 商品市场价，单位使用：分
+  costPrice: number // 商品成本价，单位使用：分
+  stock: number // 商品库存
+  salesCount: number // 商品销量
+  virtualSalesCount: number // 商品虚拟销量
+  browseCount: number // 商品浏览量
+}
+
+/** 查询商品 SPU 分页 */
+export function getSpuPage(params: ProductSpuPageReqVO) {
+  return http.get<PageResult<ProductSpuRespVO>>('/product/spu/page', params)
+}
+
+/** 查询商品 SPU 详情 */
+export function getSpuDetail(id: number) {
+  return http.get<ProductSpuRespVO>(`/product/spu/get-detail?id=${id}`)
+}
+
+/** 新增商品 SPU */
+export function createSpu(data: ProductSpuSaveReqVO) {
+  return http.post<number>('/product/spu/create', data)
 }
 
 /** 更新商品 SPU */
-export function updateProductSpu(data: ProductSpu) {
-  return http.put<boolean>('/product/spu/update', data as Record<string, any>)
+export function updateSpu(data: ProductSpuSaveReqVO) {
+  return http.put<boolean>('/product/spu/update', data)
 }
 
 /** 删除商品 SPU */
-export function deleteProductSpu(id: number) {
+export function deleteSpu(id: number) {
   return http.delete<boolean>(`/product/spu/delete?id=${id}`)
 }
 
 /** 更新商品 SPU 状态 */
-export function updateProductSpuStatus(data: { id: number, status: number }) {
+export function updateSpuStatus(data: ProductSpuUpdateStatusReqVO) {
   return http.put<boolean>('/product/spu/update-status', data)
 }
 
-/** 获取商品状态数量 */
-export function getProductSpuTabsCount(params?: Record<string, any>) {
-  return http.get<Record<string, number>>('/product/spu/get-count', params)
+/** 查询商品 SPU 各 Tab 数量（支持按 name/categoryId/createTime 筛选） */
+export function getSpuCount(params?: ProductSpuPageReqVO) {
+  return http.get<Record<number, number>>('/product/spu/get-count', params)
 }
 
-/** 获取商品 SPU 精简列表 */
-export function getSimpleProductSpuList() {
-  return http.get<ProductSpu[]>('/product/spu/list-all-simple')
+/** 查询商品 SPU 精简列表 */
+export function getSimpleSpuList() {
+  return http.get<ProductSpuSimpleRespVO[]>('/product/spu/list-all-simple')
 }
 
-/** 获取商品 SPU 详情列表 */
-export function getProductSpuDetailList(ids: number[]) {
-  return http.get<ProductSpu[]>(`/product/spu/list?spuIds=${ids.join(',')}`)
+/** 查询商品 SPU 详情列表 */
+export function getSpuList(ids: number[]) {
+  return http.get<ProductSpuRespVO[]>(`/product/spu/list?spuIds=${ids.join(',')}`)
 }

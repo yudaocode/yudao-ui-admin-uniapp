@@ -1,6 +1,123 @@
+<!-- OTA 升级记录列表页 -->
+<script lang="ts" setup>
+import type { IotOtaTaskRecordRespVO } from '@/api/iot/ota/task/record'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { cancelOtaTaskRecord, getOtaTaskRecordPage, getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE, IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{ taskId?: number | any, firmwareId?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<IotOtaTaskRecordRespVO[]>([])
+const pagingRef = ref<ZPagingRef<IotOtaTaskRecordRespVO>>()
+const statistics = ref<Record<string, number>>({}) // 状态统计
+const statusTabIndex = ref(0)
+const cancelingId = ref<number>()
+const statusOptions = computed(() => Object.values(IoTOtaTaskRecordStatusEnum))
+const statusTabs = computed(() => [{ label: '全部', value: -1 }, ...statusOptions.value])
+const currentStatus = computed(() => statusTabs.value[statusTabIndex.value]?.value ?? -1) // 当前状态筛选
+const listSupported = computed(() => !!props.taskId) // 记录分页接口仅支持任务维度
+const inProcessStatuses: number[] = [
+  IoTOtaTaskRecordStatusEnum.PENDING.value,
+  IoTOtaTaskRecordStatusEnum.PUSHED.value,
+  IoTOtaTaskRecordStatusEnum.UPGRADING.value,
+]
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus(props.taskId ? '/pages-iot/ota/task/index' : '/pages-iot/ota/firmware/index')
+}
+
+/** 查询状态统计 */
+async function getStatistics() {
+  statistics.value = await getOtaTaskRecordStatusStatistics(
+    props.firmwareId || undefined,
+    props.taskId || undefined,
+  )
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.taskId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getOtaTaskRecordPage({
+      pageNo,
+      pageSize,
+      taskId: props.taskId || undefined,
+      status: currentStatus.value === -1 ? undefined : currentStatus.value,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 是否允许取消记录 */
+function canCancel(item: IotOtaTaskRecordRespVO) {
+  return !!item.id && hasAccessByCodes(['iot:ota-task-record:cancel']) && inProcessStatuses.includes(Number(item.status))
+}
+
+/** 切换状态 */
+function handleStatus(status: number) {
+  const index = statusTabs.value.findIndex(item => item.value === status)
+  statusTabIndex.value = index === -1 ? 0 : index
+  pagingRef.value?.reload()
+}
+
+/** 状态筛选变更 */
+function handleStatusChange({ index }: { index: number }) {
+  statusTabIndex.value = index
+  pagingRef.value?.reload()
+}
+
+/** 取消升级记录 */
+async function handleCancel(item: IotOtaTaskRecordRespVO) {
+  if (!item.id || cancelingId.value) {
+    return
+  }
+  try {
+    await dialog.confirm({ title: '提示', msg: '确定要取消该设备的升级任务吗？' })
+  } catch {
+    return
+  }
+  cancelingId.value = item.id
+  try {
+    await cancelOtaTaskRecord(item.id)
+    toast.success('取消成功')
+    await getStatistics()
+    pagingRef.value?.reload()
+  } finally {
+    cancelingId.value = undefined
+  }
+}
+
+/** 初始化 */
+onMounted(getStatistics)
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="OTA 记录" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
     <!-- 统计信息 -->
@@ -52,19 +169,19 @@
             <dict-tag :type="DICT_TYPE.IOT_OTA_TASK_RECORD_STATUS" :value="item.status" />
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.currentVersion || item.fromFirmwareVersion || '-' }}
+            <text class="mr-8rpx text-[#999]">当前版本：</text>{{ item.fromFirmwareVersion }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">目标版本：</text>{{ item.firmwareVersion || '-' }}
+            <text class="mr-8rpx text-[#999]">目标固件：</text>{{ item.firmwareId }}
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
             <text class="mr-8rpx text-[#999]">升级进度：</text>{{ item.progress || 0 }}%
           </view>
           <view class="mb-12rpx text-28rpx text-[#666]">
-            <text class="mr-8rpx text-[#999]">状态描述：</text>{{ item.description || '-' }}
+            <text class="mr-8rpx text-[#999]">状态描述：</text>{{ item.description }}
           </view>
           <view class="flex items-center justify-between gap-16rpx">
-            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) || '-' }}</text>
+            <text class="text-24rpx text-[#999]">{{ formatDateTime(item.updateTime) }}</text>
             <wd-button
               v-if="canCancel(item)"
               size="small"
@@ -82,118 +199,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { OtaTaskRecord } from '@/api/iot/ota/task/record'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { cancelOtaTaskRecord, getOtaTaskRecordPage, getOtaTaskRecordStatusStatistics } from '@/api/iot/ota/task/record'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE, IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{ taskId?: number | any, firmwareId?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<OtaTaskRecord[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const statistics = ref<Record<string, number>>({}) // 状态统计
-const statusTabIndex = ref(0) // 当前状态 tab
-const cancelingId = ref<number>() // 取消中的记录编号
-const statusOptions = computed(() => Object.values(IoTOtaTaskRecordStatusEnum))
-const statusTabs = computed(() => [{ label: '全部', value: -1 }, ...statusOptions.value]) // 状态标签
-const currentStatus = computed(() => statusTabs.value[statusTabIndex.value]?.value ?? -1) // 当前状态筛选
-const listSupported = computed(() => !!props.taskId) // 记录分页接口仅支持任务维度
-const inProcessStatuses: number[] = [
-  IoTOtaTaskRecordStatusEnum.PENDING.value,
-  IoTOtaTaskRecordStatusEnum.PUSHED.value,
-  IoTOtaTaskRecordStatusEnum.UPGRADING.value,
-]
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus(props.taskId ? '/pages-iot/ota/task/index' : '/pages-iot/ota/firmware/index')
-}
-
-/** 查询状态统计 */
-async function getStatistics() {
-  statistics.value = await getOtaTaskRecordStatusStatistics(
-    props.firmwareId || undefined,
-    props.taskId || undefined,
-  )
-}
-
-/** 查询升级记录 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.taskId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getOtaTaskRecordPage({
-      pageNo,
-      pageSize,
-      taskId: props.taskId || undefined,
-      status: currentStatus.value === -1 ? undefined : currentStatus.value,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 是否允许取消记录 */
-function canCancel(item: OtaTaskRecord) {
-  return !!item.id && hasAccessByCodes(['iot:ota-task-record:cancel']) && inProcessStatuses.includes(Number(item.status))
-}
-
-/** 切换状态 */
-function handleStatus(status: number) {
-  const index = statusTabs.value.findIndex(item => item.value === status)
-  statusTabIndex.value = index === -1 ? 0 : index
-  pagingRef.value?.reload()
-}
-
-/** 状态筛选变更 */
-function handleStatusChange({ index }: { index: number }) {
-  statusTabIndex.value = index
-  pagingRef.value?.reload()
-}
-
-/** 取消升级记录 */
-async function handleCancel(item: OtaTaskRecord) {
-  if (!item.id || cancelingId.value) {
-    return
-  }
-  try {
-    await dialog.confirm({ title: '提示', msg: '确定要取消该设备的升级任务吗？' })
-  } catch {
-    return
-  }
-  cancelingId.value = item.id
-  try {
-    await cancelOtaTaskRecord(item.id)
-    toast.success('取消成功')
-    await getStatistics()
-    pagingRef.value?.reload()
-  } finally {
-    cancelingId.value = undefined
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getStatistics()
-})
-</script>

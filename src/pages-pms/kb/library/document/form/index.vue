@@ -1,79 +1,32 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="getTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 表单区域 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <wd-form ref="formRef" :model="formData" :schema="formSchema">
-        <wd-cell-group border>
-          <wd-form-item title="文档标题" title-width="220rpx" prop="title">
-            <wd-input
-              v-model="formData.title"
-              clearable
-              placeholder="请输入文档标题"
-              :maxlength="255"
-            />
-          </wd-form-item>
-          <DocumentLabelFormPicker
-            v-if="props.id"
-            v-model="formData.labelIds"
-            prop="labelIds"
-          />
-          <wd-form-item v-if="isFileDocument" title="文件" title-width="220rpx" prop="content">
-            <yd-upload-file
-              v-model="formData.content"
-              :limit="1"
-              :file-size="PmsKnowledgeUploadFileSize"
-              @uploaded="handleFileUploaded"
-            />
-          </wd-form-item>
-          <wd-form-item v-else title="文档内容" title-width="220rpx" prop="content">
-            <wd-textarea
-              v-model="formData.content"
-              placeholder="请输入文档内容"
-              :maxlength="50000"
-              :auto-height="true"
-            />
-          </wd-form-item>
-        </wd-cell-group>
-      </wd-form>
-      <view v-if="!isFileDocument" class="p-24rpx text-24rpx text-[#999]">
-        移动端以纯文本编辑文档内容；富文本格式请在 PC 端编辑
-      </view>
-    </scroll-view>
-
-    <!-- 底部保存按钮 -->
-    <view class="yd-detail-footer">
-      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
-      </wd-button>
-    </view>
-  </view>
-</template>
-
+<!-- 文档新增和编辑表单 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
-
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type {
+  PmsKnowledgeDocumentCreateReqVO,
+  PmsKnowledgeDocumentUpdateReqVO,
+} from '@/api/pms/kb/content/document'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import {
   createKnowledgeDocument,
   getKnowledgeDocument,
   updateKnowledgeDocument,
 } from '@/api/pms/kb/content/document'
+import DocumentLabelFormPicker from '@/pages-pms/kb/label/components/document-label-form-picker.vue'
 import {
   PmsKnowledgeDocumentType,
   PmsKnowledgeRootId,
   PmsKnowledgeUploadFileSize,
-} from '@/pages-pms/kb/utils/constants'
-import DocumentLabelFormPicker from '@/pages-pms/kb/label/components/document-label-form-picker.vue'
+} from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
+/** 文档表单数据（新建提交创建请求，编辑提交修改请求） */
+type DocumentFormData = PmsKnowledgeDocumentCreateReqVO & Pick<PmsKnowledgeDocumentUpdateReqVO, 'id' | 'labelIds'>
 
 const props = defineProps<{
   id?: number | any
@@ -90,51 +43,60 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑文档' : '新建文档')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref({ // 表单数据
-  id: undefined as number | undefined,
+const title = computed(() => `${props.id ? '编辑' : '新建'}文档`)
+const formLoading = ref(false)
+const formData = ref<DocumentFormData>({
+  id: undefined,
   libraryId: parseId(props.libraryId) || 0,
   folderId: parseId(props.folderId) || PmsKnowledgeRootId,
   parentId: parseId(props.parentId) || PmsKnowledgeRootId,
   title: '',
-  type: PmsKnowledgeDocumentType.RICH_TEXT as number,
+  type: PmsKnowledgeDocumentType.RICH_TEXT,
   content: '',
-  labelIds: [] as number[],
-  fileType: undefined as string | undefined,
-  fileSize: undefined as number | undefined,
+  labelIds: [],
+  fileType: undefined,
+  fileSize: undefined,
 })
-const isFileDocument = computed(() => formData.value.type === PmsKnowledgeDocumentType.FILE) // 是否文件类型文档
+const isFileDocument = computed(() => formData.value.type === PmsKnowledgeDocumentType.FILE)
 const formSchema = computed(() => createFormSchema({
   title: [{ required: true, message: '请输入文档标题' }],
   // 富文本文档正文必填，文件文档以文件为内容
   content: [{ required: () => !isFileDocument.value, message: '请输入文档内容' }],
 }))
-const formRef = ref<FormInstance>() // 表单组件引用
+const formRef = ref<FormInstance>()
 
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 加载详情 */
+/** 加载文档详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const document = await getKnowledgeDocument(props.id)
-  formData.value = {
-    ...formData.value,
-    id: document.id,
-    libraryId: document.libraryId,
-    folderId: document.folderId,
-    parentId: document.parentId,
-    title: document.title,
-    type: document.type,
-    content: document.content || '',
-    labelIds: document.labelIds ?? [],
-    fileType: document.fileType,
-    fileSize: document.fileSize,
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const document = await getKnowledgeDocument(id)
+    formData.value = {
+      ...formData.value,
+      id: document.id,
+      libraryId: document.libraryId,
+      folderId: document.folderId,
+      parentId: document.parentId,
+      title: document.title,
+      type: document.type,
+      content: document.content || '',
+      labelIds: document.labelIds ?? [],
+      fileType: document.fileType,
+      fileSize: document.fileSize,
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 
@@ -150,6 +112,7 @@ function handleFileUploaded(value: string, _name?: string, size?: number) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -190,7 +153,62 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-})
+onMounted(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="title"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <wd-form-item title="文档标题" title-width="220rpx" prop="title">
+            <wd-input
+              v-model="formData.title"
+              clearable
+              placeholder="请输入文档标题"
+              :maxlength="255"
+            />
+          </wd-form-item>
+          <DocumentLabelFormPicker
+            v-if="props.id"
+            v-model="formData.labelIds"
+            prop="labelIds"
+          />
+          <wd-form-item v-if="isFileDocument" title="文件" title-width="220rpx" prop="content">
+            <yd-upload-file
+              v-model="formData.content"
+              :max-size="PmsKnowledgeUploadFileSize"
+              @uploaded="handleFileUploaded"
+            />
+          </wd-form-item>
+          <wd-form-item v-else title="文档内容" title-width="220rpx" prop="content">
+            <wd-textarea
+              v-model="formData.content"
+              placeholder="请输入文档内容"
+              :maxlength="50000"
+              :auto-height="true"
+            />
+          </wd-form-item>
+        </wd-cell-group>
+      </wd-form>
+      <view v-if="!isFileDocument" class="p-24rpx text-24rpx text-[#999]">
+        移动端以纯文本编辑文档内容；富文本格式请在 PC 端编辑
+      </view>
+    </scroll-view>
+
+    <!-- 底部操作 -->
+    <view class="yd-detail-footer">
+      <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
+        保存
+      </wd-button>
+    </view>
+  </view>
+</template>

@@ -1,47 +1,22 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="CRM 待办"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 待办分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex">
-        <wd-tab v-for="item in tabs" :key="item.key" :title="getTabTitle(item)" />
-      </wd-tabs>
-    </view>
-
-    <!-- 当前待办列表 -->
-    <CustomerTodayContactList v-if="currentTabKey === 'customerTodayContact'" class="min-h-0 flex-1" />
-    <ClueFollowList v-else-if="currentTabKey === 'clueFollow'" class="min-h-0 flex-1" />
-    <CustomerFollowList v-else-if="currentTabKey === 'customerFollow'" class="min-h-0 flex-1" />
-    <CustomerPutPoolRemindList v-else-if="currentTabKey === 'customerPutPoolRemind'" class="min-h-0 flex-1" />
-    <ContractAuditList v-else-if="currentTabKey === 'contractAudit'" class="min-h-0 flex-1" />
-    <ReceivableAuditList v-else-if="currentTabKey === 'receivableAudit'" class="min-h-0 flex-1" />
-    <ReceivablePlanRemindList v-else-if="currentTabKey === 'receivablePlanRemind'" class="min-h-0 flex-1" />
-    <ContractRemindList v-else-if="currentTabKey === 'contractRemind'" class="min-h-0 flex-1" />
-  </view>
-</template>
-
+<!-- 待办事项页 -->
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
+
 import { getFollowClueCount } from '@/api/crm/clue'
 import { getAuditContractCount, getRemindContractCount } from '@/api/crm/contract'
 import { getFollowCustomerCount, getPutPoolRemindCustomerCount, getTodayContactCustomerCount } from '@/api/crm/customer'
 import { getAuditReceivableCount } from '@/api/crm/receivable'
 import { getReceivablePlanRemindCount } from '@/api/crm/receivable/plan'
 import { navigateBackPlus } from '@/utils'
-import ClueFollowList from './components/clue-follow-list.vue'
-import ContractAuditList from './components/contract-audit-list.vue'
-import ContractRemindList from './components/contract-remind-list.vue'
-import CustomerFollowList from './components/customer-follow-list.vue'
-import CustomerPutPoolRemindList from './components/customer-put-pool-remind-list.vue'
-import CustomerTodayContactList from './components/customer-today-contact-list.vue'
-import ReceivableAuditList from './components/receivable-audit-list.vue'
-import ReceivablePlanRemindList from './components/receivable-plan-remind-list.vue'
+
+import ClueFollowList from './modules/clue-follow-list.vue'
+import ContractAuditList from './modules/contract-audit-list.vue'
+import ContractRemindList from './modules/contract-remind-list.vue'
+import CustomerFollowList from './modules/customer-follow-list.vue'
+import CustomerPutPoolRemindList from './modules/customer-put-pool-remind-list.vue'
+import CustomerTodayContactList from './modules/customer-today-contact-list.vue'
+import ReceivableAuditList from './modules/receivable-audit-list.vue'
+import ReceivablePlanRemindList from './modules/receivable-plan-remind-list.vue'
 
 definePage({
   style: {
@@ -92,7 +67,33 @@ async function loadCounts() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadCounts()
-})
+onMounted(loadCounts)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="CRM 待办"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 待办分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex">
+        <wd-tab v-for="item in tabs" :key="item.key" :title="getTabTitle(item)" />
+      </wd-tabs>
+    </view>
+
+    <!-- 当前待办列表 -->
+    <CustomerTodayContactList v-if="currentTabKey === 'customerTodayContact'" class="min-h-0 flex-1" />
+    <ClueFollowList v-else-if="currentTabKey === 'clueFollow'" class="min-h-0 flex-1" />
+    <CustomerFollowList v-else-if="currentTabKey === 'customerFollow'" class="min-h-0 flex-1" />
+    <CustomerPutPoolRemindList v-else-if="currentTabKey === 'customerPutPoolRemind'" class="min-h-0 flex-1" />
+    <ContractAuditList v-else-if="currentTabKey === 'contractAudit'" class="min-h-0 flex-1" />
+    <ReceivableAuditList v-else-if="currentTabKey === 'receivableAudit'" class="min-h-0 flex-1" />
+    <ReceivablePlanRemindList v-else-if="currentTabKey === 'receivablePlanRemind'" class="min-h-0 flex-1" />
+    <ContractRemindList v-else-if="currentTabKey === 'contractRemind'" class="min-h-0 flex-1" />
+  </view>
+</template>

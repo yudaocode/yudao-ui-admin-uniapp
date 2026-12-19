@@ -1,6 +1,39 @@
+<!-- 站内信管理页 -->
+<script lang="ts" setup>
+import { computed, ref } from 'vue'
+
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+
+import MessageList from './modules/message-list.vue'
+import TemplateList from './modules/template-list.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const tabTypes: string[] = ['template', 'message']
+const tabIndex = ref('0')
+const tabType = computed<string>(() => tabTypes[Number(tabIndex.value)])
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** Tab 切换 */
+function handleTabChange({ name }: { name: string }) {
+  tabIndex.value = name
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="站内信管理"
       left-arrow placeholder safe-area-inset-top fixed
@@ -20,33 +53,3 @@
     <MessageList v-if="tabType === 'message' && hasAccessByCodes(['system:notify-message:query'])" class="min-h-0 flex-1" />
   </view>
 </template>
-
-<script lang="ts" setup>
-import { computed, ref } from 'vue'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import MessageList from './components/message-list.vue'
-import TemplateList from './components/template-list.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const tabTypes: string[] = ['template', 'message']
-const tabIndex = ref('0')
-const tabType = computed<string>(() => tabTypes[Number(tabIndex.value)])
-
-/** Tab 切换 */
-function handleTabChange({ name }: { name: string }) {
-  tabIndex.value = name
-}
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-</script>

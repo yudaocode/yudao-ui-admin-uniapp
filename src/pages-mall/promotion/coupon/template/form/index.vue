@@ -1,13 +1,151 @@
+<!-- 优惠券模板新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { CouponTemplateSaveReqVO } from '@/api/mall/promotion/coupon/coupon-template'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createCouponTemplate, getCouponTemplate, updateCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
+import { getIntDictOptions } from '@/hooks/useDict'
+import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
+import { parseId } from '@/utils/id'
+import { fenToYuan, yuanToFen } from '@/utils/number'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, CouponTemplateTakeTypeEnum, CouponTemplateValidityTypeEnum, DICT_TYPE, PromotionDiscountTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{ id?: number | any }>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}优惠券模板`)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const pickerVisible = ref<Record<string, boolean>>({})
+// status 仅沿用原表单展示，后端 CouponTemplate Save VO 无 status，提交时被忽略
+const formData = ref<Partial<CouponTemplateSaveReqVO> & { status?: number }>({
+  id: undefined,
+  name: '',
+  totalCount: -1,
+  takeLimitCount: 1,
+  takeType: CouponTemplateTakeTypeEnum.USER,
+  usePrice: 0,
+  productScope: PromotionProductScopeEnum.ALL,
+  productScopeValues: [],
+  discountType: PromotionDiscountTypeEnum.PRICE,
+  discountPrice: 0,
+  discountPercent: 0,
+  discountLimitPrice: 0,
+  validityType: CouponTemplateValidityTypeEnum.DATE,
+  validStartTime: undefined,
+  validEndTime: undefined,
+  fixedStartTerm: 0,
+  fixedEndTerm: 7,
+  status: CommonStatusEnum.ENABLE,
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '模板名称不能为空' }],
+  totalCount: [{ required: true, message: '发放数量不能为空' }],
+  takeType: [{ required: true, message: '领取方式不能为空' }],
+  discountType: [{ required: true, message: '优惠类型不能为空' }],
+  validityType: [{ required: true, message: '有效期类型不能为空' }],
+  validStartTime: [{ required: (model: Record<string, any>) => model.validityType === CouponTemplateValidityTypeEnum.DATE, message: '固定开始时间不能为空' }],
+  validEndTime: [{ required: (model: Record<string, any>) => model.validityType === CouponTemplateValidityTypeEnum.DATE, message: '固定结束时间不能为空' }],
+  status: [{ required: true, message: '状态不能为空' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mall/promotion/coupon/template/index')
+}
+
+/** 加载优惠券模板详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getCouponTemplate(id)
+    formData.value = {
+      ...data,
+      productScopeValues: data.productScopeValues || [],
+      usePrice: fenToYuan(data.usePrice),
+      discountPrice: fenToYuan(data.discountPrice),
+      discountLimitPrice: fenToYuan(data.discountLimitPrice),
+    }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  // 非「全部」商品范围时，必须选择至少一个指定商品/分类
+  if (formData.value.productScope !== PromotionProductScopeEnum.ALL && !formData.value.productScopeValues?.length) {
+    toast.warning(formData.value.productScope === PromotionProductScopeEnum.CATEGORY ? '请选择指定分类' : '请选择指定商品')
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const isUserTake = formData.value.takeType === CouponTemplateTakeTypeEnum.USER
+    const data: Partial<CouponTemplateSaveReqVO> = {
+      ...formData.value,
+      // 非「直接领取」（指定发放/新人券）发放数量与每人限领锁 -1（不限）
+      totalCount: isUserTake ? formData.value.totalCount : -1,
+      takeLimitCount: isUserTake ? formData.value.takeLimitCount : -1,
+      usePrice: yuanToFen(formData.value.usePrice),
+      discountPrice: yuanToFen(formData.value.discountPrice),
+      discountLimitPrice: yuanToFen(formData.value.discountLimitPrice),
+    }
+    if (props.id) {
+      await updateCouponTemplate(data as CouponTemplateSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createCouponTemplate(data as CouponTemplateSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mall:promotion-coupon-template:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <scroll-view class="min-h-0 flex-1" scroll-y>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -86,9 +224,9 @@
           </wd-form-item>
           <template v-if="formData.validityType === CouponTemplateValidityTypeEnum.DATE">
             <wd-form-item title="固定开始" title-width="200rpx" prop="validStartTime" is-link placeholder="请选择固定开始时间" :value="formatDateTime(formData.validStartTime)" @click="pickerVisible.validStartTime = true" />
-            <wd-datetime-picker v-model="formData.validStartTime" v-model:visible="pickerVisible.validStartTime" title="请选择固定开始时间" type="datetime" />
+            <wd-datetime-picker v-model:visible="pickerVisible.validStartTime" :model-value="formData.validStartTime ?? ''" title="请选择固定开始时间" type="datetime" @update:model-value="formData.validStartTime = $event === '' ? undefined : $event" />
             <wd-form-item title="固定结束" title-width="200rpx" prop="validEndTime" is-link placeholder="请选择固定结束时间" :value="formatDateTime(formData.validEndTime)" @click="pickerVisible.validEndTime = true" />
-            <wd-datetime-picker v-model="formData.validEndTime" v-model:visible="pickerVisible.validEndTime" title="请选择固定结束时间" type="datetime" />
+            <wd-datetime-picker v-model:visible="pickerVisible.validEndTime" :model-value="formData.validEndTime ?? ''" title="请选择固定结束时间" type="datetime" @update:model-value="formData.validEndTime = $event === '' ? undefined : $event" />
           </template>
           <template v-else-if="formData.validityType === CouponTemplateValidityTypeEnum.TERM">
             <wd-form-item title="领取后生效(天)" title-width="200rpx" prop="fixedStartTerm" center>
@@ -114,7 +252,7 @@
       </wd-form>
     </scroll-view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
         保存
@@ -122,129 +260,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PromotionCouponTemplate } from '@/api/mall/promotion/coupon/coupon-template'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import {
-  createPromotionCouponTemplate,
-  getPromotionCouponTemplate,
-  updatePromotionCouponTemplate,
-} from '@/api/mall/promotion/coupon/coupon-template'
-import { getIntDictOptions } from '@/hooks/useDict'
-import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
-import { fenToYuan, yuanToFen } from '@/utils/format'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, CouponTemplateTakeTypeEnum, CouponTemplateValidityTypeEnum, DICT_TYPE, PromotionDiscountTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{ id?: number | any }>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑优惠券模板' : '新增优惠券模板')
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单组件引用
-const pickerVisible = ref<Record<string, boolean>>({}) // 日期选择器显示状态
-const formData = ref<PromotionCouponTemplate>({
-  id: undefined,
-  name: '',
-  totalCount: -1,
-  takeLimitCount: 1,
-  takeType: CouponTemplateTakeTypeEnum.USER,
-  usePrice: 0,
-  productScope: PromotionProductScopeEnum.ALL,
-  productScopeValues: [],
-  discountType: PromotionDiscountTypeEnum.PRICE,
-  discountPrice: 0,
-  discountPercent: 0,
-  discountLimitPrice: 0,
-  validityType: CouponTemplateValidityTypeEnum.DATE,
-  validStartTime: undefined,
-  validEndTime: undefined,
-  fixedStartTerm: 0,
-  fixedEndTerm: 7,
-  status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '模板名称不能为空' }],
-  totalCount: [{ required: true, message: '发放数量不能为空' }],
-  takeType: [{ required: true, message: '领取方式不能为空' }],
-  discountType: [{ required: true, message: '优惠类型不能为空' }],
-  validityType: [{ required: true, message: '有效期类型不能为空' }],
-  validStartTime: [{ required: (model: Record<string, any>) => model.validityType === CouponTemplateValidityTypeEnum.DATE, message: '固定开始时间不能为空' }],
-  validEndTime: [{ required: (model: Record<string, any>) => model.validityType === CouponTemplateValidityTypeEnum.DATE, message: '固定结束时间不能为空' }],
-  status: [{ required: true, message: '状态不能为空' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mall/promotion/coupon/template/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  const data = await getPromotionCouponTemplate(props.id)
-  formData.value = {
-    ...data,
-    productScopeValues: data.productScopeValues || [],
-    usePrice: fenToYuan(data.usePrice),
-    discountPrice: fenToYuan(data.discountPrice),
-    discountLimitPrice: fenToYuan(data.discountLimitPrice),
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  // 非「全部」商品范围时，必须选择至少一个指定商品/分类
-  if (formData.value.productScope !== PromotionProductScopeEnum.ALL && !formData.value.productScopeValues?.length) {
-    toast.warning(formData.value.productScope === PromotionProductScopeEnum.CATEGORY ? '请选择指定分类' : '请选择指定商品')
-    return
-  }
-  formLoading.value = true
-  try {
-    const isUserTake = formData.value.takeType === CouponTemplateTakeTypeEnum.USER
-    const data: PromotionCouponTemplate = {
-      ...formData.value,
-      // 非「直接领取」（指定发放/新人券）发放数量与每人限领锁 -1（不限）
-      totalCount: isUserTake ? formData.value.totalCount : -1,
-      takeLimitCount: isUserTake ? formData.value.takeLimitCount : -1,
-      usePrice: yuanToFen(formData.value.usePrice),
-      discountPrice: yuanToFen(formData.value.discountPrice),
-      discountLimitPrice: yuanToFen(formData.value.discountLimitPrice),
-    }
-    if (props.id) {
-      await updatePromotionCouponTemplate(data)
-      toast.success('修改成功')
-    } else {
-      await createPromotionCouponTemplate(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('mall:promotion-coupon-template:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

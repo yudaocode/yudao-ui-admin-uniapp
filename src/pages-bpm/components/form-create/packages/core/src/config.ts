@@ -1,5 +1,6 @@
 import type { FormCreateOption } from '../../../types/typing'
 
+/** 获得表单默认配置 */
 export default function getConfig(): FormCreateOption {
   return {
     form: {

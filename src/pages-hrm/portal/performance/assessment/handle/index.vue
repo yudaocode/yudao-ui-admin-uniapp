@@ -1,135 +1,12 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      :title="pageTitle"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <template v-if="accessible">
-      <view v-if="loading && !detail.id" class="py-64rpx text-center text-26rpx text-[#999]">
-        <wd-loading size="32rpx" />
-        <view class="mt-12rpx">
-          正在加载处理信息
-        </view>
-      </view>
-
-      <view v-else class="pb-160rpx">
-        <wd-cell-group border>
-          <wd-cell title="考核名称" :value="detail.name || '-'" />
-          <wd-cell title="被考核人" :value="detail.employeeName || '-'" />
-          <wd-cell title="工号" :value="detail.jobNumber || '-'" />
-          <wd-cell title="当前节点" :value="detail.currentStage?.name || '-'" />
-          <wd-cell title="绩效得分" :value="formatHrmScore(detail.score)" />
-          <wd-cell title="绩效等级" :value="detail.resultLevel || '-'" />
-        </wd-cell-group>
-
-        <template v-if="isAppealMode">
-          <wd-cell-group border>
-            <wd-cell title="申诉原因" :value="detail.appealReason || '-'" />
-            <wd-cell title="申诉时间" :value="formatDateTime(detail.appealSubmitTime) || '-'" />
-          </wd-cell-group>
-          <view v-if="detail.appealFileUrls?.length" class="mx-24rpx mt-24rpx">
-            <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-              申诉附件
-            </view>
-            <view
-              v-for="url in detail.appealFileUrls"
-              :key="url"
-              class="mb-12rpx text-28rpx text-[#1677ff]"
-              @click="openAttachment(url)"
-            >
-              {{ getFileNameFromUrl(url) }}
-            </view>
-          </view>
-        </template>
-
-        <view class="mx-24rpx mt-24rpx">
-          <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
-            绩效指标
-          </view>
-          <view
-            v-for="quota in detail.quotas || []"
-            :key="quota.id || `${quota.dimensionId}-${quota.name}`"
-            class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-          >
-            <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
-              {{ quota.dimensionName || '-' }} / {{ quota.name || '-' }}
-            </view>
-            <view class="mb-8rpx text-26rpx text-[#666]">
-              目标：{{ quota.targetValue || '-' }} · 实际：{{ quota.actualValue || '-' }}
-            </view>
-            <view class="text-26rpx text-[#666]">
-              最终分：{{ formatHrmScore(quota.finalScore) }}
-            </view>
-          </view>
-        </view>
-
-        <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
-            {{ isAppealMode ? '申诉评分节点' : '退回评分节点' }}
-          </view>
-          <view v-if="isAppealMode" class="mb-16rpx text-26rpx text-[#666]">
-            {{ appealReviewStageNames || '-' }}
-          </view>
-          <wd-checkbox-group v-else v-model="reviewStageIds">
-            <wd-checkbox
-              v-for="stage in completedReviewStages"
-              :key="stage.id"
-              :name="stage.id!"
-              shape="square"
-            >
-              {{ stage.name || '评分阶段' }}
-              <text v-if="stage.handlerName">
-                （{{ stage.handlerName }}）
-              </text>
-            </wd-checkbox>
-          </wd-checkbox-group>
-
-          <view class="mb-16rpx mt-24rpx text-28rpx text-[#333] font-semibold">
-            处理意见
-          </view>
-          <wd-textarea
-            v-model="comment"
-            clearable
-            placeholder="请输入处理意见"
-            :maxlength="500"
-            show-word-limit
-          />
-        </view>
-      </view>
-
-      <view class="yd-detail-footer">
-        <view class="yd-detail-footer-actions">
-          <wd-button
-            class="flex-1"
-            type="error"
-            variant="plain"
-            :loading="submitting"
-            @click="submitForm(false)"
-          >
-            驳回
-          </wd-button>
-          <wd-button
-            class="flex-1"
-            type="primary"
-            :loading="submitting"
-            @click="submitForm(true)"
-          >
-            通过
-          </wd-button>
-        </view>
-      </view>
-    </template>
-  </view>
-</template>
-
+<!-- 绩效结果审核和申诉确认页 -->
 <script lang="ts" setup>
 import type { PortalPerformanceAssessment } from '@/api/hrm/portal/performance/assessment'
+
+import { computed, onMounted, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
+
 import {
   getPortalPerformanceAssessment,
   handlePortalPerformanceAssessmentAppeal,
@@ -138,12 +15,12 @@ import {
 import {
   HrmPerformanceAssessmentStageStatus,
   HrmPerformanceConfirmationResult,
-} from '@/pages-hrm/utils/constants'
-import { formatHrmScore } from '@/pages-hrm/utils/format'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
+} from '@/utils/constants'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, openAttachment } from '@/utils/download'
+import { formatDecimal } from '@/utils/number'
 
 const props = defineProps<{
   id?: number | string
@@ -161,7 +38,7 @@ definePage({
 const dialog = useDialog()
 const toast = useToast()
 const accessible = ref(false) // 是否可访问
-const loading = ref(false) // 加载中
+const loading = ref(false)
 const submitting = ref(false) // 提交中
 const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
 const reviewStageIds = ref<number[]>([]) // 评分阶段编号
@@ -246,3 +123,130 @@ onMounted(async () => {
   await getDetail()
 })
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      :title="pageTitle"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <template v-if="accessible">
+      <view v-if="loading && !detail.id" class="py-64rpx text-center text-26rpx text-[#999]">
+        <wd-loading size="32rpx" />
+        <view class="mt-12rpx">
+          正在加载处理信息
+        </view>
+      </view>
+
+      <view v-else class="pb-160rpx">
+        <wd-cell-group border>
+          <wd-cell title="考核名称" :value="detail.name" />
+          <wd-cell title="被考核人" :value="detail.employeeName" />
+          <wd-cell title="工号" :value="detail.jobNumber" />
+          <wd-cell title="当前节点" :value="detail.currentStage?.name" />
+          <wd-cell title="绩效得分" :value="formatDecimal(detail.score)" />
+          <wd-cell title="绩效等级" :value="detail.resultLevel" />
+        </wd-cell-group>
+
+        <template v-if="isAppealMode">
+          <wd-cell-group border>
+            <wd-cell title="申诉原因" :value="detail.appealReason" />
+            <wd-cell title="申诉时间" :value="formatDateTime(detail.appealSubmitTime)" />
+          </wd-cell-group>
+          <view v-if="detail.appealFileUrls?.length" class="mx-24rpx mt-24rpx">
+            <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+              申诉附件
+            </view>
+            <view
+              v-for="url in detail.appealFileUrls"
+              :key="url"
+              class="mb-12rpx text-28rpx text-[#1677ff]"
+              @click="openAttachment(url)"
+            >
+              {{ getFileNameFromUrl(url) }}
+            </view>
+          </view>
+        </template>
+
+        <view class="mx-24rpx mt-24rpx">
+          <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
+            绩效指标
+          </view>
+          <view
+            v-for="quota in detail.quotas || []"
+            :key="quota.id || `${quota.dimensionId}-${quota.name}`"
+            class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
+          >
+            <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
+              {{ quota.dimensionName }} / {{ quota.name }}
+            </view>
+            <view class="mb-8rpx text-26rpx text-[#666]">
+              目标：{{ quota.targetValue }} · 实际：{{ quota.actualValue }}
+            </view>
+            <view class="text-26rpx text-[#666]">
+              最终分：{{ formatDecimal(quota.finalScore) }}
+            </view>
+          </view>
+        </view>
+
+        <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-16rpx text-28rpx text-[#333] font-semibold">
+            {{ isAppealMode ? '申诉评分节点' : '退回评分节点' }}
+          </view>
+          <view v-if="isAppealMode" class="mb-16rpx text-26rpx text-[#666]">
+            {{ appealReviewStageNames }}
+          </view>
+          <wd-checkbox-group v-else v-model="reviewStageIds">
+            <wd-checkbox
+              v-for="stage in completedReviewStages"
+              :key="stage.id"
+              :name="stage.id!"
+              shape="square"
+            >
+              {{ stage.name || '评分阶段' }}
+              <text v-if="stage.handlerName">
+                （{{ stage.handlerName }}）
+              </text>
+            </wd-checkbox>
+          </wd-checkbox-group>
+
+          <view class="mb-16rpx mt-24rpx text-28rpx text-[#333] font-semibold">
+            处理意见
+          </view>
+          <wd-textarea
+            v-model="comment"
+            clearable
+            placeholder="请输入处理意见"
+            :maxlength="500"
+            show-word-limit
+          />
+        </view>
+      </view>
+
+      <view class="yd-detail-footer">
+        <view class="yd-detail-footer-actions">
+          <wd-button
+            class="flex-1"
+            type="error"
+            variant="plain"
+            :loading="submitting"
+            @click="submitForm(false)"
+          >
+            驳回
+          </wd-button>
+          <wd-button
+            class="flex-1"
+            type="primary"
+            :loading="submitting"
+            @click="submitForm(true)"
+          >
+            通过
+          </wd-button>
+        </view>
+      </view>
+    </template>
+  </view>
+</template>

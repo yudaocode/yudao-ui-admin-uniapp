@@ -1,33 +1,13 @@
-<template>
-  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-      招聘动态（{{ recruitRange }}）
-    </view>
-    <view class="grid grid-cols-2 gap-16rpx p-24rpx">
-      <view
-        v-for="item in surveyItems"
-        :key="item.label"
-        class="rounded-12rpx bg-[#f7f8fa] px-12rpx py-24rpx text-center"
-        :class="item.disabled ? 'opacity-80' : 'active:opacity-80'"
-        @click="goRecruitSurvey(item.action)"
-      >
-        <view class="text-36rpx text-[#333] font-semibold">
-          {{ item.value }}
-        </view>
-        <view class="mt-8rpx text-24rpx text-[#999]">
-          {{ item.label }}
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrHomeRecruitSurvey } from '@/api/hrm/home'
-import dayjs from 'dayjs'
+
 import { computed } from 'vue'
+
+import dayjs from 'dayjs'
+
 import { useAccess } from '@/hooks/useAccess'
-import { HrmRecruitCandidateStatus } from '@/pages-hrm/utils/constants'
+import { HrmRecruitCandidateStatus } from '@/utils/constants'
+import { formatDate } from '@/utils/date'
 
 type RecruitAction = 'post' | 'pending-entry' | 'joined'
 
@@ -36,7 +16,7 @@ const props = defineProps<{
 }>()
 
 const { hasAccessByCodes } = useAccess()
-const recruitRange = `${dayjs().subtract(6, 'month').format('YYYY.MM.DD')}-${dayjs().format('YYYY.MM.DD')}`
+const recruitRange = `${formatDate(dayjs().subtract(6, 'month'), 'YYYY.MM.DD')} 至 ${formatDate(dayjs(), 'YYYY.MM.DD')}`
 
 const surveyItems = computed(() => [
   {
@@ -80,3 +60,27 @@ function goRecruitSurvey(action?: RecruitAction) {
   }
 }
 </script>
+
+<template>
+  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+      招聘动态（{{ recruitRange }}）
+    </view>
+    <view class="grid grid-cols-2 gap-16rpx p-24rpx">
+      <view
+        v-for="item in surveyItems"
+        :key="item.label"
+        class="rounded-12rpx bg-[#f7f8fa] px-12rpx py-24rpx text-center"
+        :class="item.disabled ? 'opacity-80' : 'active:opacity-80'"
+        @click="goRecruitSurvey(item.action)"
+      >
+        <view class="text-36rpx text-[#333] font-semibold">
+          {{ item.value }}
+        </view>
+        <view class="mt-8rpx text-24rpx text-[#999]">
+          {{ item.label }}
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

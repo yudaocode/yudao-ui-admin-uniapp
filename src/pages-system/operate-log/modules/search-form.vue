@@ -1,3 +1,74 @@
+<script lang="ts" setup>
+import type { OperateLogPageReqVO } from '@/api/system/operate-log'
+
+import { computed, reactive, ref } from 'vue'
+
+import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
+import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { formatDate, formatDateRange } from '@/utils/date'
+
+const emit = defineEmits<{
+  search: [data: OperateLogPageReqVO]
+  reset: []
+}>()
+
+const visible = ref(false)
+const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>() // 操作人选择器引用，用于回显昵称
+const formData = reactive({
+  userId: undefined as number | undefined,
+  type: undefined as string | undefined,
+  subType: undefined as string | undefined,
+  action: undefined as string | undefined,
+  createTime: [undefined, undefined] as [number | undefined, number | undefined],
+  bizId: undefined as number | undefined,
+})
+
+const placeholder = computed(() => {
+  const conditions: string[] = []
+  if (formData.userId !== undefined) {
+    const nickname = userPickerRef.value?.format(formData.userId)
+    conditions.push(`操作人:${nickname || formData.userId}`)
+  }
+  if (formData.type) {
+    conditions.push(`操作模块:${formData.type}`)
+  }
+  if (formData.subType) {
+    conditions.push(`操作名:${formData.subType}`)
+  }
+  if (formData.action) {
+    conditions.push(`操作内容:${formData.action}`)
+  }
+  if (formData.createTime?.[0] && formData.createTime?.[1]) {
+    conditions.push(`操作时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+  }
+  if (formData.bizId !== undefined) {
+    conditions.push(`业务编号:${formData.bizId}`)
+  }
+  return conditions.length > 0 ? conditions.join(' | ') : '搜索操作日志'
+})
+
+/** 提交搜索条件 */
+function handleSearch() {
+  visible.value = false
+  emit('search', {
+    ...formData,
+    createTime: formatDateRange(formData.createTime),
+  })
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  formData.userId = undefined
+  formData.type = undefined
+  formData.subType = undefined
+  formData.action = undefined
+  formData.createTime = [undefined, undefined]
+  formData.bizId = undefined
+  visible.value = false
+  emit('reset')
+}
+</script>
+
 <template>
   <!-- 搜索框入口 -->
   <view @click="visible = true">
@@ -71,72 +142,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
-import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
-
-const emit = defineEmits<{
-  search: [data: Record<string, any>]
-  reset: []
-}>()
-
-const visible = ref(false) // 搜索弹窗显示状态
-const userPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
-const formData = reactive({
-  userId: undefined as number | undefined,
-  type: undefined as string | undefined,
-  subType: undefined as string | undefined,
-  action: undefined as string | undefined,
-  createTime: [undefined, undefined] as [number | undefined, number | undefined],
-  bizId: undefined as number | undefined,
-}) // 搜索表单数据
-
-/** 搜索条件 placeholder 拼接 */
-const placeholder = computed(() => {
-  const conditions: string[] = []
-  if (formData.userId !== undefined) {
-    const nickname = userPickerRef.value?.format(formData.userId)
-    conditions.push(`操作人:${nickname || formData.userId}`)
-  }
-  if (formData.type) {
-    conditions.push(`操作模块:${formData.type}`)
-  }
-  if (formData.subType) {
-    conditions.push(`操作名:${formData.subType}`)
-  }
-  if (formData.action) {
-    conditions.push(`操作内容:${formData.action}`)
-  }
-  if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`操作时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
-  }
-  if (formData.bizId !== undefined) {
-    conditions.push(`业务编号:${formData.bizId}`)
-  }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索操作日志'
-})
-
-/** 搜索按钮操作 */
-function handleSearch() {
-  visible.value = false
-  emit('search', {
-    ...formData,
-    createTime: formatDateRange(formData.createTime),
-  })
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  formData.userId = undefined
-  formData.type = undefined
-  formData.subType = undefined
-  formData.action = undefined
-  formData.createTime = [undefined, undefined]
-  formData.bizId = undefined
-  visible.value = false
-  emit('reset')
-}
-</script>

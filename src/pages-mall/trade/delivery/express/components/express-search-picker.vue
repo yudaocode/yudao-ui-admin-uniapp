@@ -1,21 +1,9 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { DeliveryExpress } from '@/api/mall/trade/delivery/express'
+import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
+
 import { onMounted, ref } from 'vue'
+
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 
 const props = withDefaults(defineProps<{
@@ -29,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value?: number]
-  'change': [item: DeliveryExpress | undefined]
+  'change': [item: DeliveryExpressSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<DeliveryExpress[]>([]) // 快递公司选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<DeliveryExpressSimpleRespVO[]>([])
 
 /** 更新快递公司 */
 function handleUpdate(value?: number) {
@@ -46,10 +34,25 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value === undefined ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleDeliveryExpressList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

@@ -1,43 +1,66 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 商品品牌 */
-export interface ProductBrand {
-  id?: number
-  name: string
-  picUrl?: string
-  sort?: number
-  description?: string
-  status: number
-  createTime?: string
+/** 商品品牌分页 Request VO */
+export interface ProductBrandPageReqVO extends PageParam {
+  name?: string // 品牌名称
+  status?: number // 状态
+  createTime?: string[] // 创建时间
 }
 
-/** 获取商品品牌分页列表 */
-export function getProductBrandPage(params: PageParam) {
-  return http.get<PageResult<ProductBrand>>('/product/brand/page', params)
+/** 品牌 Response VO */
+export interface ProductBrandRespVO {
+  name: string // 品牌名称
+  picUrl: string // 品牌图片
+  sort: number // 品牌排序
+  description?: string // 品牌描述
+  status: number // 状态
+  id: number // 品牌编号
+  createTime: Date // 创建时间
 }
 
-/** 获取商品品牌详情 */
-export function getProductBrand(id: number) {
-  return http.get<ProductBrand>(`/product/brand/get?id=${id}`)
+/** 商品品牌新增/修改 Request VO */
+export interface ProductBrandSaveReqVO {
+  id?: number // 品牌编号
+  name: string // 品牌名称
+  picUrl: string // 品牌图片
+  sort: number // 品牌排序
+  description?: string // 品牌描述
+  status: number // 状态
 }
 
-/** 创建商品品牌 */
-export function createProductBrand(data: ProductBrand) {
+/** 品牌精简信息 Response VO */
+export interface ProductBrandSimpleRespVO {
+  id: number // 品牌编号
+  name: string // 品牌名称
+}
+
+/** 查询品牌分页 */
+export function getBrandPage(params: ProductBrandPageReqVO) {
+  return http.get<PageResult<ProductBrandRespVO>>('/product/brand/page', params)
+}
+
+/** 查询品牌 */
+export function getBrand(id: number) {
+  return http.get<ProductBrandRespVO>(`/product/brand/get?id=${id}`)
+}
+
+/** 新增品牌 */
+export function createBrand(data: ProductBrandSaveReqVO) {
   return http.post<number>('/product/brand/create', data)
 }
 
-/** 更新商品品牌 */
-export function updateProductBrand(data: ProductBrand) {
+/** 更新品牌 */
+export function updateBrand(data: ProductBrandSaveReqVO) {
   return http.put<boolean>('/product/brand/update', data)
 }
 
-/** 删除商品品牌 */
-export function deleteProductBrand(id: number) {
+/** 删除品牌 */
+export function deleteBrand(id: number) {
   return http.delete<boolean>(`/product/brand/delete?id=${id}`)
 }
 
-/** 获取商品品牌精简列表 */
-export function getSimpleProductBrandList() {
-  return http.get<ProductBrand[]>('/product/brand/list-all-simple')
+/** 查询品牌精简列表 */
+export function getSimpleBrandList() {
+  return http.get<ProductBrandSimpleRespVO[]>('/product/brand/list-all-simple')
 }

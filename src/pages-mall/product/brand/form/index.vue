@@ -1,13 +1,111 @@
+<!-- 商品品牌新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ProductBrandSaveReqVO } from '@/api/mall/product/brand'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createBrand, getBrand, updateBrand } from '@/api/mall/product/brand'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: number | any
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${props.id ? '编辑' : '新增'}品牌`)
+const formLoading = ref(false)
+const formData = ref<Partial<ProductBrandSaveReqVO>>({
+  id: undefined,
+  name: '',
+  picUrl: '',
+  sort: 0,
+  status: CommonStatusEnum.ENABLE,
+  description: '',
+})
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '品牌名称不能为空' }],
+  picUrl: [{ required: true, message: '品牌图片不能为空' }],
+  sort: [{ required: true, message: '品牌排序不能为空' }],
+  status: [{ required: true, message: '品牌状态不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mall/product/brand/index')
+}
+
+/** 加载详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getBrand(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    const data = { ...formData.value } as ProductBrandSaveReqVO
+    if (props.id) {
+      await updateBrand(data as ProductBrandSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createBrand(data as ProductBrandSaveReqVO)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('mall:product-brand:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -38,7 +136,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -51,87 +149,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ProductBrand } from '@/api/mall/product/brand'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createProductBrand, getProductBrand, updateProductBrand } from '@/api/mall/product/brand'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑品牌' : '新增品牌')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<ProductBrand>({
-  id: undefined,
-  name: '',
-  picUrl: '',
-  sort: 0,
-  status: CommonStatusEnum.ENABLE,
-  description: '',
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '品牌名称不能为空' }],
-  picUrl: [{ required: true, message: '品牌图片不能为空' }],
-  sort: [{ required: true, message: '品牌排序不能为空' }],
-  status: [{ required: true, message: '品牌状态不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mall/product/brand/index')
-}
-
-/** 加载详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getProductBrand(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    const data = { ...formData.value }
-    if (props.id) {
-      await updateProductBrand(data)
-      toast.success('修改成功')
-    } else {
-      await createProductBrand(data)
-      toast.success('新增成功')
-    }
-    uni.$emit('mall:product-brand:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>

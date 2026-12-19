@@ -1,3 +1,100 @@
+<script lang="ts" setup>
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
+
+import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { getEmployeeSimpleList } from '@/api/hrm/employee'
+import {
+  addPerformancePlanEmployees,
+  getPerformancePlanUnassignedEmployeeIdList,
+} from '@/api/hrm/performance/assessment'
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const toast = useToast()
+const visible = ref(false) // 弹窗显示状态
+const formLoading = ref(false) // 表单提交状态
+const loading = ref(false) // 可添加员工加载中
+const planId = ref<number>() // 绩效计划编号
+const keyword = ref('') // 本地搜索关键字
+const employeeList = ref<HrmEmployeeRespVO[]>([]) // 可添加员工
+const selectedIds = ref<number[]>([]) // 已选员工编号
+
+const filteredList = computed(() => {
+  const text = keyword.value.trim()
+  if (!text) {
+    return employeeList.value
+  }
+  return employeeList.value.filter(item => [item.name, item.jobNumber, item.mobile].some(field => field?.includes(text)))
+}) // 本地过滤后的员工
+
+/** 打开弹窗 */
+async function open(id: number) {
+  visible.value = true
+  planId.value = id
+  keyword.value = ''
+  selectedIds.value = []
+  loading.value = true
+  try {
+    const unassignedIds = await getPerformancePlanUnassignedEmployeeIdList(id)
+    if (!unassignedIds?.length) {
+      employeeList.value = []
+      return
+    }
+    employeeList.value = await getEmployeeSimpleList(unassignedIds)
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 是否已选 */
+function isSelected(id?: number) {
+  return !!id && selectedIds.value.includes(id)
+}
+
+/** 切换选中 */
+function toggleItem(item: HrmEmployeeRespVO) {
+  if (!item.id) {
+    return
+  }
+  if (isSelected(item.id)) {
+    selectedIds.value = selectedIds.value.filter(id => id !== item.id)
+    return
+  }
+  selectedIds.value = [...selectedIds.value, item.id]
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (!planId.value) {
+    return
+  }
+  if (!selectedIds.value.length) {
+    toast.show('请选择参评员工')
+    return
+  }
+  formLoading.value = true
+  try {
+    await addPerformancePlanEmployees({
+      planId: planId.value,
+      employeeIds: selectedIds.value,
+    })
+    toast.success('参评员工添加成功')
+    visible.value = false
+    emit('success')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -32,10 +129,10 @@
             <wd-checkbox :model-value="isSelected(item.id)" />
             <view class="min-w-0 flex-1">
               <view class="truncate text-30rpx text-[#333] font-semibold">
-                {{ item.name || '-' }}
+                {{ item.name }}
               </view>
               <view class="mt-10rpx truncate text-24rpx text-[#999]">
-                {{ item.deptName || '-' }} · {{ item.jobNumber || '-' }} · {{ item.mobile || '-' }}
+                {{ item.deptName }} · {{ item.jobNumber }} · {{ item.mobile }}
               </view>
             </view>
           </view>
@@ -55,97 +152,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { getEmployeeSimpleList } from '@/api/hrm/employee'
-import {
-  addPerformancePlanEmployees,
-  getPerformancePlanUnassignedEmployeeIdList,
-} from '@/api/hrm/performance/assessment'
-
-const emit = defineEmits<{
-  success: []
-}>()
-
-const toast = useToast()
-const visible = ref(false) // 弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const loading = ref(false) // 可添加员工加载中
-const planId = ref<number>() // 绩效计划编号
-const keyword = ref('') // 本地搜索关键字
-const employeeList = ref<Employee[]>([]) // 可添加员工
-const selectedIds = ref<number[]>([]) // 已选员工编号
-
-const filteredList = computed(() => { // 本地过滤后的员工
-  const text = keyword.value.trim()
-  if (!text) {
-    return employeeList.value
-  }
-  return employeeList.value.filter((item) => {
-    return [item.name, item.jobNumber, item.mobile].some(field => field?.includes(text))
-  })
-})
-
-/** 打开弹窗 */
-async function open(id: number) {
-  visible.value = true
-  planId.value = id
-  keyword.value = ''
-  selectedIds.value = []
-  loading.value = true
-  try {
-    const unassignedIds = await getPerformancePlanUnassignedEmployeeIdList(id)
-    if (!unassignedIds?.length) {
-      employeeList.value = []
-      return
-    }
-    employeeList.value = await getEmployeeSimpleList(unassignedIds)
-  } finally {
-    loading.value = false
-  }
-}
-defineExpose({ open })
-
-/** 是否已选 */
-function isSelected(id?: number) {
-  return !!id && selectedIds.value.includes(id)
-}
-
-/** 切换选中 */
-function toggleItem(item: Employee) {
-  if (!item.id) {
-    return
-  }
-  if (isSelected(item.id)) {
-    selectedIds.value = selectedIds.value.filter(id => id !== item.id)
-    return
-  }
-  selectedIds.value = [...selectedIds.value, item.id]
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  if (!planId.value) {
-    return
-  }
-  if (!selectedIds.value.length) {
-    toast.show('请选择参评员工')
-    return
-  }
-  formLoading.value = true
-  try {
-    await addPerformancePlanEmployees({
-      planId: planId.value,
-      employeeIds: selectedIds.value,
-    })
-    toast.success('参评员工添加成功')
-    visible.value = false
-    emit('success')
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

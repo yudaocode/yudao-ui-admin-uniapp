@@ -1,50 +1,9 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="排行榜"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <!-- 搜索组件 -->
-    <SearchForm
-      :dept-id="filters.deptId"
-      :initial-start-time="defaultStartTime"
-      :initial-end-time="defaultEndTime"
-      :default-dept-id="defaultDeptId"
-      @search="handleQuery"
-      @reset="handleReset"
-      @ready="handleSearchReady"
-    />
-
-    <!-- 排行分类 -->
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
-        <wd-tab v-for="section in sections" :key="section.title" :title="section.title" />
-      </wd-tabs>
-    </view>
-
-    <!-- 排行数据 -->
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <view class="mb-24rpx flex items-center justify-between">
-          <view class="text-26rpx text-[#999]">
-            {{ periodText }}
-          </view>
-          <wd-button size="small" type="primary" variant="plain" :loading="!!loadingMap[activeSection.title]" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-        <StatisticsCard rank :section="activeSection" :rows="sectionData[activeSection.title] || []" />
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- CRM 排行榜页 -->
 <script lang="ts" setup>
-import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, reactive, ref } from 'vue'
+
 import {
   getContactsCountRank,
   getContractCountRank,
@@ -57,13 +16,14 @@ import {
 } from '@/api/crm/statistics/rank'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
-import { formatDate, formatDateRange } from '@/utils/date'
-import SearchForm from '../components/search-form.vue'
+import { formatDate, formatDateRange, getLastNDays } from '@/utils/date'
 import {
   getDefaultDeptId,
   normalizeRows,
-} from '@/pages-statistics/utils/statistics'
+} from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
+
+import SearchForm from './modules/search-form.vue'
 
 definePage({
   style: {
@@ -73,15 +33,13 @@ definePage({
 })
 
 const userStore = useUserStore()
-const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const [defaultStartTime, defaultEndTime] = getLastNDays(7) // 默认近 7 天，截至昨天
 const defaultDeptId = ref(getDefaultDeptId(userStore.userInfo)) // 默认归属部门
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
   deptId: defaultDeptId.value,
-}) // 筛选条件
+})
 const loadingMap = ref<Record<string, boolean>>({}) // 各分类加载状态（每个 tab 自己的 loading）
 const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存（每个 tab 自己的 rows）
 const tabIndex = ref(0) // 当前排行分类下标
@@ -95,7 +53,7 @@ const rankMoneyColumns: StatisticsColumn[] = [
   { prop: 'nickname', label: '员工' },
   { prop: 'deptName', label: '部门' },
   { prop: 'count', label: '金额(元)', type: 'money' },
-] // 金额类排行用金额格式化（保留两位小数，对齐 PC erpPriceTableColumnFormatter）
+] // 金额类排行用金额格式化（保留两位小数）
 const sections = [
   { title: '合同金额排行', columns: rankMoneyColumns, load: getContractPriceRank, chart: rankChart(true) },
   { title: '回款金额排行', columns: rankMoneyColumns, load: getReceivablePriceRank, chart: rankChart(true) },
@@ -106,11 +64,11 @@ const sections = [
   { title: '跟进次数排行', columns: rankColumns, load: getFollowCountRank, chart: rankChart() },
   { title: '跟进客户数排行', columns: rankColumns, load: getFollowCustomerCountRank, chart: rankChart() },
 ] // 排行分类配置
-const activeSection = computed(() => sections[tabIndex.value] || sections[0]) // 当前排行分类
+const activeSection = computed(() => sections[tabIndex.value] || sections[0])
 const queryParams = computed(() => ({
   deptId: filters.deptId,
   times: formatDateRange([filters.startTime, filters.endTime]),
-})) // 查询参数
+}))
 const periodText = computed(() => {
   const times = queryParams.value.times || []
   return times.length === 2 ? `${formatDate(times[0])} 至 ${formatDate(times[1])}` : '默认统计周期'
@@ -141,7 +99,7 @@ function loadData() {
 }
 
 /** 搜索按钮操作 */
-function handleQuery(data: Record<string, any>) {
+function handleQuery(data: { deptId?: number, endTime: number, startTime: number }) {
   filters.startTime = data.startTime
   filters.endTime = data.endTime
   filters.deptId = data.deptId
@@ -185,3 +143,47 @@ function rankChart(money = false): StatisticsSection['chart'] {
   }
 }
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="排行榜"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 搜索 -->
+    <SearchForm
+      :dept-id="filters.deptId"
+      :initial-start-time="defaultStartTime"
+      :initial-end-time="defaultEndTime"
+      :default-dept-id="defaultDeptId"
+      @search="handleQuery"
+      @reset="handleReset"
+      @ready="handleSearchReady"
+    />
+
+    <!-- 排行分类 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" slidable="always" @change="handleTabChange">
+        <wd-tab v-for="section in sections" :key="section.title" :title="section.title" />
+      </wd-tabs>
+    </view>
+
+    <!-- 排行数据 -->
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <view class="mb-24rpx flex items-center justify-between">
+          <view class="text-26rpx text-[#999]">
+            {{ periodText }}
+          </view>
+          <wd-button size="small" type="primary" variant="plain" :loading="!!loadingMap[activeSection.title]" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+        <StatisticsCard rank :section="activeSection" :rows="sectionData[activeSection.title] || []" />
+      </view>
+    </scroll-view>
+  </view>
+</template>

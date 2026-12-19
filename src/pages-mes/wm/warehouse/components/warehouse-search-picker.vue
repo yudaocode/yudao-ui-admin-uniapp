@@ -1,22 +1,10 @@
-<template>
-  <yd-search-picker
-    :model-value="pickerValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { MesWmWarehouseRespVO } from '@/api/mes/wm/warehouse'
 
-import type { WmWarehouse } from '@/api/mes/wm/warehouse'
 import { computed, onMounted, ref, watch } from 'vue'
-import { getWarehouseSimpleList } from '@/api/mes/wm/warehouse'
+
+import { getSimpleWarehouseList } from '@/api/mes/wm/warehouse'
+import { parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -29,10 +17,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WmWarehouse | undefined]
+  'change': [item: MesWmWarehouseRespVO | undefined]
 }>()
 
-const options = ref<WmWarehouse[]>([]) // 仓库选项
+const options = ref<MesWmWarehouseRespVO[]>([])
 const pickerValue = computed(() => props.modelValue)
 
 /** 加载仓库选项 */
@@ -40,7 +28,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getWarehouseSimpleList() || []
+  options.value = await getSimpleWarehouseList() || []
 }
 
 /** 更新仓库编号 */
@@ -58,7 +46,7 @@ function format(id?: number | string) {
   return options.value.find(item => item.id === parseId(id))?.name || String(id)
 }
 
-/** 同步外部绑定值 */
+/** 有绑定值时加载选项，用于回显 */
 watch(
   () => props.modelValue,
   (value) => {
@@ -70,9 +58,21 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="pickerValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

@@ -1,96 +1,127 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** PMS 项目迭代 */
-export interface Iteration {
+/** 项目迭代分页 Request VO */
+export interface PmsIterationPageReqVO extends PageParam {
+  projectId: number // 项目编号
+  name?: string // 迭代名称
+  status?: number // 迭代状态，参见 PmsIterationStatusEnum 枚举
+}
+
+/** 项目迭代新增/修改 Request VO */
+export interface PmsIterationSaveReqVO {
   id?: number // 迭代编号
   projectId: number // 项目编号
   name: string // 迭代名称
   ownerUserId?: number // 负责人用户编号
-  ownerUserName?: string // 负责人姓名
-  status?: number // 迭代状态
-  startTime?: number | string // 开始时间
-  endTime?: number | string // 结束时间
-  finishTime?: number // 完成时间
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   target?: string // 迭代目标
   description?: string // 迭代描述
-  sort?: number // 显示顺序
-  progress?: number // 完成进度百分比
-  createTime?: number // 创建时间
 }
 
-/** PMS 项目迭代开始请求 */
-export interface IterationStartReq {
+/** 项目迭代开始 Request VO */
+export interface PmsIterationStartReqVO {
   id: number // 迭代编号
-  startTime: number // 开始时间
-  endTime: number // 结束时间
+  startTime: Date // 开始时间
+  endTime: Date // 结束时间
 }
 
-/** PMS 迭代概览 */
-export interface IterationOverview {
+/** 项目迭代 Response VO */
+export interface PmsIterationRespVO {
+  id: number // 迭代编号
+  projectId: number // 项目编号
+  name: string // 迭代名称
+  ownerUserId?: number // 负责人用户编号
+  status: number // 迭代状态，参见 PmsIterationStatusEnum 枚举
+  ownerUserName?: string // 负责人姓名
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
+  target?: string // 迭代目标
+  description?: string // 迭代描述
+  finishTime?: Date // 完成时间
+  sort: number // 显示顺序
+  progress: number // 完成进度百分比
+  createTime: Date // 创建时间
+}
+
+/** 迭代概览状态趋势项 Response VO */
+export interface PmsIterationOverviewTrendItemRespVO {
+  date: string // 日期
+  pendingCount: number // 当日未开始工作项数量
+  processingCount: number // 当日进行中工作项数量
+  completedCount: number // 当日已完成工作项数量
+}
+
+/** 迭代概览燃尽图项 Response VO */
+export interface PmsIterationOverviewBurnDownItemRespVO {
+  date: string // 日期
+  idealRemaining: number // 理想剩余工时，单位：小时
+  actualRemaining: number // 实际剩余工时，单位：小时
+}
+
+/** 迭代概览动态项 Response VO */
+export interface PmsIterationOverviewActivityItemRespVO {
+  id: number // 动态编号
+  workItemId: number // 工作项编号
+  workItemSerialNumber: number // 工作项序号
+  workItemName: string // 工作项名称
+  operatorUserId: number // 操作人编号
+  operatorUserName?: string // 操作人昵称
+  content: string // 动态内容
+  createTime: Date // 创建时间
+}
+
+/** 迭代概览 Response VO */
+export interface PmsIterationOverviewRespVO {
   totalCount: number // 工作项总数
   pendingCount: number // 未开始工作项数量
   processingCount: number // 进行中工作项数量
   completedCount: number // 已完成工作项数量
   progress: number // 完成进度百分比
-  typeCountMap: Record<number, number> // 工作项类型数量统计
-  typeStatusCountMap: Record<number, Record<number, number>> // 工作项类型和状态数量统计
-  statusTrends: Array<{
-    date: string
-    pendingCount: number
-    processingCount: number
-    completedCount: number
-  }> // 状态趋势
-  burnDowns: Array<{ date: string, idealRemaining: number, actualRemaining: number }> // 燃尽图数据（单位：小时）
-  recentActivities: Array<{
-    // 最近动态列表
-    id: number // 动态编号
-    workItemId: number // 工作项编号
-    workItemSerialNumber: number // 工作项序号
-    workItemName: string // 工作项名称
-    operatorUserId: number // 操作人编号
-    operatorUserName?: string // 操作人昵称
-    content: string // 动态内容
-    createTime: number // 创建时间
-  }>
+  typeCountMap: Record<number, number> // 工作项类型数量统计，键为工作项类型（参见 PmsWorkItemTypeEnum 枚举）
+  typeStatusCountMap: Record<number, Record<number, number>> // 工作项类型和语义状态数量统计，外层键为工作项类型（参见 PmsWorkItemTypeEnum 枚举），内层键为语义状态（参见 PmsWorkItemStatusTypeEnum 枚举）
+  statusTrends: PmsIterationOverviewTrendItemRespVO[] // 状态趋势
+  burnDowns: PmsIterationOverviewBurnDownItemRespVO[] // 燃尽图数据
+  recentActivities: PmsIterationOverviewActivityItemRespVO[] // 最近动态列表
 }
 
-/** 查询迭代分页 */
-export function getIterationPage(params: PageParam & Record<string, any>) {
-  return http.get<PageResult<Iteration>>('/pms/pm/iteration/page', params)
+/** 查询项目迭代分页 */
+export function getIterationPage(params: PmsIterationPageReqVO) {
+  return http.get<PageResult<PmsIterationRespVO>>('/pms/pm/iteration/page', params)
 }
 
-/** 查询迭代详情 */
+/** 查询项目迭代 */
 export function getIteration(id: number) {
-  return http.get<Iteration>('/pms/pm/iteration/get', { id })
+  return http.get<PmsIterationRespVO>('/pms/pm/iteration/get', { id })
 }
 
-/** 查询迭代概览 */
+/** 查询项目迭代概览 */
 export function getIterationOverview(id: number) {
-  return http.get<IterationOverview>('/pms/pm/iteration/overview', { id })
+  return http.get<PmsIterationOverviewRespVO>('/pms/pm/iteration/overview', { id })
 }
 
-/** 新增迭代 */
-export function createIteration(data: Iteration) {
+/** 新增项目迭代 */
+export function createIteration(data: PmsIterationSaveReqVO) {
   return http.post<number>('/pms/pm/iteration/create', data)
 }
 
-/** 修改迭代 */
-export function updateIteration(data: Iteration) {
+/** 更新项目迭代 */
+export function updateIteration(data: PmsIterationSaveReqVO) {
   return http.put<boolean>('/pms/pm/iteration/update', data)
 }
 
-/** 开始迭代 */
-export function startIteration(data: IterationStartReq) {
+/** 开始项目迭代 */
+export function startIteration(data: PmsIterationStartReqVO) {
   return http.put<boolean>('/pms/pm/iteration/start', data)
 }
 
-/** 完成迭代 */
+/** 完成项目迭代 */
 export function completeIteration(id: number) {
   return http.put<boolean>('/pms/pm/iteration/complete', undefined, { id })
 }
 
-/** 删除迭代 */
+/** 删除项目迭代 */
 export function deleteIteration(id: number) {
   return http.delete<boolean>('/pms/pm/iteration/delete', undefined, { id })
 }

@@ -1,6 +1,23 @@
+<!-- 隐私协议页 -->
+<script lang="ts" setup>
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="隐私协议"
       left-arrow
@@ -141,19 +158,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-</script>

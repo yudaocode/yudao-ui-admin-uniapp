@@ -1,13 +1,125 @@
+<!-- 会议室列表页 -->
+<script lang="ts" setup>
+import type { OaMeetingRoomPageReqVO, OaMeetingRoomRespVO } from '@/api/oa/meetingroom/room'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { deleteMeetingRoom, getMeetingRoomPage } from '@/api/oa/meetingroom/room'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<OaMeetingRoomRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaMeetingRoomRespVO>>()
+const queryParams = ref<OaMeetingRoomPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getMeetingRoomPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: OaMeetingRoomPageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增会议室 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-oa/meetingroom/room/form/index',
+  })
+}
+
+/** 修改会议室 */
+function handleEdit(item: OaMeetingRoomRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/meetingroom/room/form/index?id=${item.id}`,
+  })
+}
+
+/** 会议室预定信息 */
+function handleSchedule(item: OaMeetingRoomRespVO) {
+  uni.navigateTo({
+    url: `/pages-oa/meetingroom/room/schedule/index?roomId=${item.id}&roomName=${encodeURIComponent(item.name)}`,
+  })
+}
+
+/** 删除会议室 */
+async function handleDelete(item: OaMeetingRoomRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确认删除会议室「${item.name}」？`,
+    })
+  } catch {
+    return
+  }
+  await deleteMeetingRoom(item.id)
+  toast.success('删除成功')
+  reload()
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('oa:meeting-room:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('oa:meeting-room:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="会议室信息"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 会议室列表 -->
@@ -51,7 +163,7 @@
                 <text v-if="item.seatCount" class="ml-12rpx">坐席 {{ item.seatCount }}</text>
               </view>
               <view class="line-clamp-1 text-24rpx text-[#999]">
-                {{ item.location || '-' }} · 负责人 {{ item.managerName || '-' }}
+                {{ item.location }} · 负责人 {{ item.managerName }}
               </view>
             </view>
           </view>
@@ -89,115 +201,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MeetingRoom } from '@/api/oa/meetingroom/room'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { deleteMeetingRoom, getMeetingRoomPage } from '@/api/oa/meetingroom/room'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<MeetingRoom[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询会议室列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getMeetingRoomPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增会议室 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-oa/meetingroom/room/form/index',
-  })
-}
-
-/** 修改会议室 */
-function handleEdit(item: MeetingRoom) {
-  uni.navigateTo({
-    url: `/pages-oa/meetingroom/room/form/index?id=${item.id}`,
-  })
-}
-
-/** 会议室预定信息 */
-function handleSchedule(item: MeetingRoom) {
-  uni.navigateTo({
-    url: `/pages-oa/meetingroom/room/schedule/index?roomId=${item.id}&roomName=${encodeURIComponent(item.name)}`,
-  })
-}
-
-/** 删除会议室 */
-async function handleDelete(item: MeetingRoom) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确认删除会议室「${item.name}」？`,
-    })
-  } catch {
-    return
-  }
-  await deleteMeetingRoom(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:meeting-room:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:meeting-room:reload', reload)
-})
-</script>

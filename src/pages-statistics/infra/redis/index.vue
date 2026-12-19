@@ -1,6 +1,187 @@
+<!-- Redis 监控页 -->
+<script lang="ts" setup>
+import type { RedisMonitorRespVO } from '@/api/infra/redis'
+import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
+import { getRedisMonitorInfo } from '@/api/infra/redis'
+import { navigateBackPlus } from '@/utils'
+
+import Card from '../../components/card/card.vue'
+import YdChart from '../../components/yd-chart/yd-chart.vue'
+
+const CHART_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#faad14', '#f5222d', '#2f54eb', '#a0d911', '#bfbfbf']
+const TABS = [
+  { key: 'memory', title: '内存' },
+  { key: 'command', title: '命令统计' },
+  { key: 'info', title: '基本信息' },
+] as const
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const loading = ref(false)
+const monitor = ref<RedisMonitorRespVO>()
+const tabIndex = ref(0)
+
+const activeTab = computed(() => TABS[tabIndex.value].key)
+const info = computed(() => monitor.value?.info ?? {} as Record<string, string>) // Redis info 指标
+const commandStats = computed(() => monitor.value?.commandStats ?? [])
+
+const overviewCards = computed(() => [
+  {
+    label: '客户端数',
+    value: info.value.connected_clients,
+    icon: 'user',
+    color: '#1677ff',
+    bg: '#eaf2ff',
+  },
+  {
+    label: 'Key 数量',
+    value: monitor.value?.dbSize,
+    icon: 'folder',
+    color: '#52c41a',
+    bg: '#e8f8ee',
+  },
+  {
+    label: '每秒指令',
+    value: info.value.instantaneous_ops_per_sec,
+    icon: 'settings',
+    color: '#fa8c16',
+    bg: '#fff3e6',
+  },
+  {
+    label: '运行天数',
+    value: info.value.uptime_in_days,
+    icon: 'clock-circle',
+    color: '#722ed1',
+    bg: '#f3ecfd',
+  },
+]) // 概览卡片（淡色底 + 同色图标）
+
+const memoryStats = computed(() => {
+  const i = info.value
+  return [
+    { label: '已用', value: i.used_memory_human },
+    { label: '峰值', value: i.used_memory_peak_human },
+    { label: '上限', value: !i.maxmemory || i.maxmemory === '0' ? '不限制' : i.maxmemory_human },
+  ]
+}) // 内存三项明细
+
+const infoItems = computed(() => {
+  const i = info.value
+  return [
+    { label: 'Redis 版本', value: i.redis_version },
+    { label: '运行模式', value: i.redis_mode === 'standalone' ? '单机' : (i.redis_mode ? '集群' : '') },
+    { label: '端口', value: i.tcp_port },
+    { label: '使用 CPU', value: i.used_cpu_user_children ? Number.parseFloat(i.used_cpu_user_children).toFixed(2) : '' },
+    { label: 'AOF 是否开启', value: i.aof_enabled === '0' ? '否' : (i.aof_enabled ? '是' : '') },
+    { label: 'RDB 是否成功', value: i.rdb_last_bgsave_status },
+    { label: '网络入口/出口', value: i.instantaneous_input_kbps != null ? `${i.instantaneous_input_kbps}kps / ${i.instantaneous_output_kbps}kps` : '' },
+  ]
+})
+
+const memoryOption = computed(() => {
+  const i = info.value
+  const used = Number(i.used_memory || 0)
+  const max = Number(i.maxmemory || 0)
+  const total = Number(i.total_system_memory || 0)
+  const denom = max > 0 ? max : total
+  const percent = denom > 0 ? Math.min(100, (used / denom) * 100) : 0
+  return {
+    series: [
+      {
+        type: 'gauge',
+        min: 0,
+        max: 100,
+        startAngle: 180,
+        endAngle: 0,
+        center: ['50%', '82%'],
+        radius: '135%',
+        progress: { show: true, width: 16, roundCap: true, itemStyle: { color: '#1677ff' } },
+        axisLine: { lineStyle: { width: 16, color: [[1, '#eef1f6']] } },
+        pointer: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
+        axisLabel: { show: false },
+        title: { show: false },
+        detail: {
+          offsetCenter: [0, '-38%'],
+          fontSize: 40,
+          fontWeight: 'bold',
+          color: '#333',
+          formatter: '{value}%',
+        },
+        data: [{ value: Number(percent.toFixed(1)) }],
+      },
+    ],
+  }
+}) // 内存使用率仪表盘（占配置内存；无上限则占系统内存）
+
+const commandOption = computed(() => {
+  const stats = [...commandStats.value].sort((a, b) => b.calls - a.calls)
+  const TOP = 10
+  const data = stats.slice(0, TOP).map(item => ({ name: item.command, value: item.calls }))
+  const restCalls = stats.slice(TOP).reduce((sum, item) => sum + item.calls, 0)
+  if (restCalls > 0) {
+    data.push({ name: '其他', value: restCalls })
+  }
+  return {
+    color: CHART_COLORS,
+    tooltip: { trigger: 'item', confine: true, formatter: '{b}: {c} ({d}%)' },
+    legend: { bottom: 0, type: 'scroll', textStyle: { color: '#666', fontSize: 11 } },
+    series: [
+      {
+        name: '命令调用',
+        type: 'pie',
+        radius: ['38%', '64%'],
+        center: ['50%', '42%'],
+        label: { show: true, formatter: '{b}\n{d}%', color: '#666', fontSize: 10 },
+        data,
+      },
+    ],
+  }
+}) // 命令统计饼图（TOP 10 + 其他）
+
+const topCommands = computed(() => {
+  const stats = [...commandStats.value].sort((a, b) => b.calls - a.calls).slice(0, 10)
+  const maxCalls = stats[0]?.calls || 1
+  return stats.map(item => ({
+    command: item.command,
+    calls: item.calls,
+    percent: Math.max(2, Math.round((item.calls / maxCalls) * 100)),
+  }))
+}) // 命令调用 TOP 10（带占比条）
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载监控信息 */
+async function loadData() {
+  // 仅首次显 loading，后续静默刷新，避免图表反复隐藏闪烁
+  if (!monitor.value) {
+    loading.value = true
+  }
+  try {
+    monitor.value = await getRedisMonitorInfo()
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 初始化 */
+onShow(loadData)
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar title="Redis 监控" placeholder safe-area-inset-top fixed>
       <template #left>
         <view class="flex items-center gap-26rpx pl-4rpx">
@@ -108,182 +289,3 @@
     </scroll-view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { RedisMonitorInfo } from '@/api/infra/redis'
-import { onShow } from '@dcloudio/uni-app'
-import { computed, ref } from 'vue'
-import { getRedisMonitorInfo } from '@/api/infra/redis'
-import { navigateBackPlus } from '@/utils'
-import Card from '../../components/card/card.vue'
-import YdChart from '../../components/yd-chart/yd-chart.vue'
-
-const CHART_COLORS = ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#faad14', '#f5222d', '#2f54eb', '#a0d911', '#bfbfbf'] // 图表配色
-const TABS = [
-  { key: 'memory', title: '内存' },
-  { key: 'command', title: '命令统计' },
-  { key: 'info', title: '基本信息' },
-] as const
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const loading = ref(false) // 加载状态
-const monitor = ref<RedisMonitorInfo>() // 监控信息
-const tabIndex = ref(0) // 当前 tab 下标
-
-const activeTab = computed(() => TABS[tabIndex.value].key) // 当前 tab
-const info = computed(() => monitor.value?.info ?? {} as Record<string, string>) // Redis info 指标
-const commandStats = computed(() => monitor.value?.commandStats ?? []) // 命令统计
-
-const overviewCards = computed(() => [ // 概览卡片（淡色底 + 同色图标）
-  {
-    label: '客户端数',
-    value: info.value.connected_clients ?? '-',
-    icon: 'user',
-    color: '#1677ff',
-    bg: '#eaf2ff',
-  },
-  {
-    label: 'Key 数量',
-    value: monitor.value?.dbSize ?? '-',
-    icon: 'folder',
-    color: '#52c41a',
-    bg: '#e8f8ee',
-  },
-  {
-    label: '每秒指令',
-    value: info.value.instantaneous_ops_per_sec ?? '-',
-    icon: 'settings',
-    color: '#fa8c16',
-    bg: '#fff3e6',
-  },
-  {
-    label: '运行天数',
-    value: info.value.uptime_in_days ?? '-',
-    icon: 'clock-circle',
-    color: '#722ed1',
-    bg: '#f3ecfd',
-  },
-])
-
-const memoryStats = computed(() => { // 内存三项明细
-  const i = info.value
-  return [
-    { label: '已用', value: i.used_memory_human ?? '-' },
-    { label: '峰值', value: i.used_memory_peak_human ?? '-' },
-    { label: '上限', value: !i.maxmemory || i.maxmemory === '0' ? '不限制' : i.maxmemory_human },
-  ]
-})
-
-const infoItems = computed(() => { // 基本信息明细
-  const i = info.value
-  return [
-    { label: 'Redis 版本', value: i.redis_version ?? '-' },
-    { label: '运行模式', value: i.redis_mode === 'standalone' ? '单机' : (i.redis_mode ? '集群' : '-') },
-    { label: '端口', value: i.tcp_port ?? '-' },
-    { label: '使用 CPU', value: i.used_cpu_user_children ? Number.parseFloat(i.used_cpu_user_children).toFixed(2) : '-' },
-    { label: 'AOF 是否开启', value: i.aof_enabled === '0' ? '否' : (i.aof_enabled ? '是' : '-') },
-    { label: 'RDB 是否成功', value: i.rdb_last_bgsave_status ?? '-' },
-    { label: '网络入口/出口', value: i.instantaneous_input_kbps != null ? `${i.instantaneous_input_kbps}kps / ${i.instantaneous_output_kbps}kps` : '-' },
-  ]
-})
-
-const memoryOption = computed(() => { // 内存使用率仪表盘（占配置内存；无上限则占系统内存）
-  const i = info.value
-  const used = Number(i.used_memory || 0)
-  const max = Number(i.maxmemory || 0)
-  const total = Number(i.total_system_memory || 0)
-  const denom = max > 0 ? max : total
-  const percent = denom > 0 ? Math.min(100, (used / denom) * 100) : 0
-  return {
-    series: [
-      {
-        type: 'gauge',
-        min: 0,
-        max: 100,
-        startAngle: 180,
-        endAngle: 0,
-        center: ['50%', '82%'],
-        radius: '135%',
-        progress: { show: true, width: 16, roundCap: true, itemStyle: { color: '#1677ff' } },
-        axisLine: { lineStyle: { width: 16, color: [[1, '#eef1f6']] } },
-        pointer: { show: false },
-        axisTick: { show: false },
-        splitLine: { show: false },
-        axisLabel: { show: false },
-        title: { show: false },
-        detail: {
-          offsetCenter: [0, '-38%'],
-          fontSize: 40,
-          fontWeight: 'bold',
-          color: '#333',
-          formatter: '{value}%',
-        },
-        data: [{ value: Number(percent.toFixed(1)) }],
-      },
-    ],
-  }
-})
-
-const commandOption = computed(() => { // 命令统计饼图（TOP 10 + 其他）
-  const stats = [...commandStats.value].sort((a, b) => b.calls - a.calls)
-  const TOP = 10
-  const data = stats.slice(0, TOP).map(item => ({ name: item.command, value: item.calls }))
-  const restCalls = stats.slice(TOP).reduce((sum, item) => sum + item.calls, 0)
-  if (restCalls > 0) {
-    data.push({ name: '其他', value: restCalls })
-  }
-  return {
-    color: CHART_COLORS,
-    tooltip: { trigger: 'item', confine: true, formatter: '{b}: {c} ({d}%)' },
-    legend: { bottom: 0, type: 'scroll', textStyle: { color: '#666', fontSize: 11 } },
-    series: [
-      {
-        name: '命令调用',
-        type: 'pie',
-        radius: ['38%', '64%'],
-        center: ['50%', '42%'],
-        label: { show: true, formatter: '{b}\n{d}%', color: '#666', fontSize: 10 },
-        data,
-      },
-    ],
-  }
-})
-
-const topCommands = computed(() => { // 命令调用 TOP 10（带占比条）
-  const stats = [...commandStats.value].sort((a, b) => b.calls - a.calls).slice(0, 10)
-  const maxCalls = stats[0]?.calls || 1
-  return stats.map(item => ({
-    command: item.command,
-    calls: item.calls,
-    percent: Math.max(2, Math.round((item.calls / maxCalls) * 100)),
-  }))
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 加载监控信息 */
-async function loadData() {
-  // 仅首次显 loading，后续静默刷新，避免图表反复隐藏闪烁
-  if (!monitor.value) {
-    loading.value = true
-  }
-  try {
-    monitor.value = await getRedisMonitorInfo()
-  } finally {
-    loading.value = false
-  }
-}
-
-onShow(() => {
-  loadData()
-})
-</script>

@@ -1,98 +1,22 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="会员统计"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 会员累计 -->
-        <SummaryGrid class="mb-24rpx" :items="summaryItems" />
-
-        <!-- 搜索组件 -->
-        <SearchForm
-          class="mb-24rpx"
-          :initial-start-time="defaultStartTime"
-          :initial-end-time="defaultEndTime"
-          @search="handleQuery"
-          @reset="handleReset"
-        />
-
-        <view class="mb-24rpx flex justify-end">
-          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-
-        <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab title="会员概览" />
-          <wd-tab title="终端性别" />
-          <wd-tab title="地域分布" />
-        </wd-tabs>
-
-        <!-- 会员概览 -->
-        <view v-if="activeTab === 0" class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <view class="mb-20rpx flex items-center justify-between">
-            <text class="text-30rpx text-[#333] font-semibold">会员概览</text>
-            <text class="text-26rpx text-[#999]">客单价 ￥{{ atvText }}</text>
-          </view>
-          <view class="mb-20rpx flex gap-16rpx">
-            <view
-              v-for="item in overviewItems"
-              :key="item.label"
-              class="flex-1 rounded-12rpx bg-[#f7f8fa] px-16rpx py-20rpx"
-            >
-              <text class="block text-24rpx text-[#999]">{{ item.label }}</text>
-              <text class="mt-8rpx block text-36rpx text-[#333] font-semibold">{{ item.value }}</text>
-              <text class="mt-4rpx block text-22rpx" :class="item.rate >= 0 ? 'text-[#f5222d]' : 'text-[#52c41a]'">
-                环比 {{ item.rate >= 0 ? '+' : '' }}{{ item.rate }}%
-              </text>
-            </view>
-          </view>
-          <YdChart v-if="funnelOption" :option="funnelOption" height="480rpx" />
-          <wd-empty v-else icon="content" tip="暂无统计数据" />
-        </view>
-
-        <!-- 终端分布 + 性别比例 -->
-        <view v-if="activeTab === 1" class="pt-24rpx">
-          <StatisticsCard :section="terminalSection" :rows="terminalRows" />
-          <StatisticsCard :section="sexSection" :rows="sexRows" />
-        </view>
-
-        <!-- 地域分布（移动端以排行表呈现，不渲染地图） -->
-        <view v-if="activeTab === 2" class="pt-24rpx">
-          <StatisticsCard :section="areaSection" :rows="areaRows" />
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 商城会员统计页 -->
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  getMemberAnalyse,
-  getMemberAreaStatisticsList,
-  getMemberSexStatisticsList,
-  getMemberSummary,
-  getMemberTerminalStatisticsList,
-} from '@/api/mall/statistics'
+
+import { getMemberAnalyse, getMemberAreaStatisticsList, getMemberSexStatisticsList, getMemberSummary, getMemberTerminalStatisticsList } from '@/api/mall/statistics'
 import { getDictLabel } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
-import YdChart from '../../components/yd-chart/yd-chart.vue'
-import SearchForm from '../components/search-form.vue'
-import { fenToYuan } from '@/utils/format'
-import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages-statistics/utils/statistics'
+import { fenToYuan, formatFenToYuan } from '@/utils/number'
+import { buildFunnelOption, calculateRelativeRate, normalizeRows } from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
+
+import YdChart from '../../components/yd-chart/yd-chart.vue'
+import SearchForm from '../components/search-form.vue'
 
 definePage({
   style: {
@@ -102,18 +26,19 @@ definePage({
 })
 
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
-}) // 筛选条件
-const loading = ref(false) // 统计加载状态
+})
+const loading = ref(false)
 const activeTab = ref(0) // 当前分组：0 概览 / 1 终端性别 / 2 地域
 const summary = ref<Record<string, any>>({}) // 会员累计概览（累计值）
 const cache = reactive<Record<string, any>>({}) // 分组数据缓存：key=`分组@时间区间`
 
 const times = computed(() => formatDateRange([filters.startTime, filters.endTime])) // 查询时间区间
+/** 获得分组数据的缓存键 */
 function tabCacheKey(tab: number) {
   return `${tab}@${times.value}`
 }
@@ -121,7 +46,7 @@ const analyse = computed<Record<string, any>>(() => cache[tabCacheKey(0)] ?? {})
 const terminalRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(1)]?.terminal ?? []) // 终端分布（含字典标签）
 const sexRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(1)]?.sex ?? []) // 性别分布（含字典标签）
 const areaRows = computed<Record<string, any>[]>(() => cache[tabCacheKey(2)] ?? []) // 地域分布（已转元）
-const atvText = computed(() => fenToYuan(analyse.value.atv).toFixed(2)) // 客单价（分转元）
+const atvText = computed(() => formatFenToYuan(analyse.value.atv)) // 客单价（分转元）
 const overviewItems = computed(() => {
   const comparison = analyse.value.comparison || {}
   const value = comparison.value || {}
@@ -138,7 +63,7 @@ const summaryItems = computed<SummaryItem[]>(() => [
   { label: '累计充值人数', value: summary.value.rechargeUserCount || 0 },
   { label: '累计充值金额', value: fenToYuan(summary.value.rechargePrice), prefix: '￥' },
   { label: '累计消费金额', value: fenToYuan(summary.value.expensePrice), prefix: '￥' },
-]) // 会员概览卡片
+])
 
 const funnelOption = computed(() => {
   const value = analyse.value
@@ -151,7 +76,7 @@ const funnelOption = computed(() => {
     { name: '下单', value: value.orderUserCount || 0 },
     { name: '成交', value: value.payUserCount || 0 },
   ], '会员漏斗')
-}) // 会员漏斗图配置
+})
 
 const terminalSection: StatisticsSection = {
   title: '终端分布',
@@ -266,7 +191,79 @@ function handleReset() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="会员统计"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 会员累计 -->
+        <SummaryGrid class="mb-24rpx" :items="summaryItems" />
+
+        <!-- 搜索 -->
+        <SearchForm
+          class="mb-24rpx"
+          :initial-start-time="defaultStartTime"
+          :initial-end-time="defaultEndTime"
+          @search="handleQuery"
+          @reset="handleReset"
+        />
+
+        <view class="mb-24rpx flex justify-end">
+          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+
+        <!-- 分组切换 -->
+        <wd-tabs v-model="activeTab" @change="handleTabChange">
+          <wd-tab title="会员概览" />
+          <wd-tab title="终端性别" />
+          <wd-tab title="地域分布" />
+        </wd-tabs>
+
+        <!-- 会员概览 -->
+        <view v-if="activeTab === 0" class="mt-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <view class="mb-20rpx flex items-center justify-between">
+            <text class="text-30rpx text-[#333] font-semibold">会员概览</text>
+            <text class="text-26rpx text-[#999]">客单价 ￥{{ atvText }}</text>
+          </view>
+          <view class="mb-20rpx flex gap-16rpx">
+            <view
+              v-for="item in overviewItems"
+              :key="item.label"
+              class="flex-1 rounded-12rpx bg-[#f7f8fa] px-16rpx py-20rpx"
+            >
+              <text class="block text-24rpx text-[#999]">{{ item.label }}</text>
+              <text class="mt-8rpx block text-36rpx text-[#333] font-semibold">{{ item.value }}</text>
+              <text class="mt-4rpx block text-22rpx" :class="item.rate >= 0 ? 'text-[#f5222d]' : 'text-[#52c41a]'">
+                环比 {{ item.rate >= 0 ? '+' : '' }}{{ item.rate }}%
+              </text>
+            </view>
+          </view>
+          <YdChart v-if="funnelOption" :option="funnelOption" height="480rpx" />
+          <wd-empty v-else icon="content" tip="暂无统计数据" />
+        </view>
+
+        <!-- 终端分布 + 性别比例 -->
+        <view v-if="activeTab === 1" class="pt-24rpx">
+          <StatisticsCard :section="terminalSection" :rows="terminalRows" />
+          <StatisticsCard :section="sexSection" :rows="sexRows" />
+        </view>
+
+        <!-- 地域分布（移动端以排行表呈现，不渲染地图） -->
+        <view v-if="activeTab === 2" class="pt-24rpx">
+          <StatisticsCard :section="areaSection" :rows="areaRows" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>

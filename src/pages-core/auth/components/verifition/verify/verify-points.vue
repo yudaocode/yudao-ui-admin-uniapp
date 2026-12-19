@@ -1,64 +1,13 @@
-<template>
-  <view style="position: relative">
-    <view class="verify-img-out">
-      <view
-        :style="{
-          'width': setSize.imgWidth,
-          'height': setSize.imgHeight,
-          'background-size': `${setSize.imgWidth} ${setSize.imgHeight}`,
-          'margin-bottom': `${pSpace}px`,
-        }" class="verify-img-panel"
-      >
-        <view v-show="showRefresh" class="verify-refresh" style="z-index: 3" @click="refresh">
-          <i class="iconfont icon-refresh" />
-        </view>
-        <img
-          id="image" ref="canvas" :src="`data:image/png;base64,${pointBackImgBase}`"
-          alt="" style="display: block; width: 100%; height: 100%"
-          @click="bindingClick ? canvasClick($event) : undefined"
-        >
-
-        <view
-          v-for="(tempPoint, index) in tempPoints" :key="index" :style="{
-            'background-color': '#1abd6c',
-            'color': '#fff',
-            'z-index': 9999,
-            'width': '20px',
-            'height': '20px',
-            'text-align': 'center',
-            'line-height': '20px',
-            'border-radius': '50%',
-            'position': 'absolute',
-            'top': `${parseInt(tempPoint.y - 10)}px`,
-            'left': `${parseInt(tempPoint.x - 10)}px`,
-          }" class="point-area"
-        >
-          {{ index + 1 }}
-        </view>
-      </view>
-    </view>
-    <!-- 'height': this.barSize.height, -->
-    <view
-      :style="{
-        'width': setSize.imgWidth,
-        'color': barAreaColor,
-        'border-color': barAreaBorderColor,
-        'line-height': barSize.height,
-      }" class="verify-bar-area"
-    >
-      <span class="verify-msg">{{ text }}</span>
-    </view>
-  </view>
-</template>
-
 <script setup type="text/babel" name="VerifyPoints">
 import { getCurrentInstance, nextTick, onMounted, reactive, ref, toRefs } from 'vue'
+
 import { checkCaptcha, getCode } from '@/api/login'
+
 /**
  * VerifyPoints
  * @description 点选
  */
-import { aesEncrypt } from './../utils/ase'
+import { aesEncrypt } from '../utils/aes'
 
 const props = defineProps({
   // 弹出式pop，固定fixed
@@ -120,6 +69,7 @@ const bindingClick = ref(true)
 const imgLeft = ref('')
 const imgTop = ref('')
 
+/** 加载验证码并同步图片尺寸 */
 function init() {
   // 加载页面
   fontPos.splice(0, fontPos.length)
@@ -134,15 +84,10 @@ function init() {
     emit('ready', proxy)
   })
 }
-onMounted(() => {
-  // 禁止拖拽
-  init()
-  proxy.$el.onselectstart = function () {
-    return false
-  }
-})
+
 const canvas = ref(null)
 const instance = getCurrentInstance()
+/** 记录图片点击，点满后提交校验 */
 function canvasClick(e) {
   const query = uni.createSelectorQuery().in(instance.proxy)
   query.select('#image').boundingClientRect((rect) => {
@@ -200,17 +145,21 @@ function canvasClick(e) {
     }
   }).exec()
 }
-// 获取坐标,H5用offsetX,Y,小程序用clientX,Y,pageX,Y,x,y
+
+/** 获取点击位置相对验证图片的坐标 */
 function getMousePos(obj, e) {
   const x = e?.offsetX ? e.offsetX : Math.ceil(e?.detail.clientX || e?.detail.pageX || e?.detail.x || 0) - imgLeft.value
   const y = e?.offsetY ? e.offsetY : Math.ceil(e?.detail.clientY || e?.detail.pageY || e?.detail.y || 0) - imgTop.value
   return { x, y }
 }
-// 创建坐标点
+
+/** 记录点击标记点，返回下一个点击序号 */
 function createPoint(pos) {
   tempPoints.push(Object.assign({}, pos))
   return num.value + 1
 }
+
+/** 刷新验证码 */
 async function refresh() {
   tempPoints.splice(0, tempPoints.length)
   barAreaColor.value = '#000'
@@ -223,7 +172,7 @@ async function refresh() {
   showRefresh.value = true
 }
 
-// 请求背景图片和验证图片
+/** 获取验证码背景图和待点击文字 */
 async function getPictrue() {
   const data = {
     captchaType: captchaType.value,
@@ -239,7 +188,8 @@ async function getPictrue() {
     text.value = res.repMsg
   }
 }
-// 坐标转换函数
+
+/** 将点击位置换算为验证码校验坐标 */
 function pointTransfrom(pointArr, imgSize) {
   const newPointArr = pointArr.map((p) => {
     const x = Math.round((310 * p.x) / Number.parseInt(imgSize.imgWidth))
@@ -248,4 +198,66 @@ function pointTransfrom(pointArr, imgSize) {
   })
   return newPointArr
 }
+
+/** 初始化 */
+onMounted(() => {
+  // 禁止拖拽
+  init()
+  proxy.$el.onselectstart = function () {
+    return false
+  }
+})
 </script>
+
+<template>
+  <view style="position: relative">
+    <view class="verify-img-out">
+      <view
+        :style="{
+          'width': setSize.imgWidth,
+          'height': setSize.imgHeight,
+          'background-size': `${setSize.imgWidth} ${setSize.imgHeight}`,
+          'margin-bottom': `${pSpace}px`,
+        }" class="verify-img-panel"
+      >
+        <view v-show="showRefresh" class="verify-refresh" style="z-index: 3" @click="refresh">
+          <i class="iconfont icon-refresh" />
+        </view>
+        <img
+          id="image" ref="canvas" :src="`data:image/png;base64,${pointBackImgBase}`"
+          alt="" style="display: block; width: 100%; height: 100%"
+          @click="bindingClick ? canvasClick($event) : undefined"
+        >
+
+        <view
+          v-for="(tempPoint, index) in tempPoints" :key="index" :style="{
+            'background-color': '#1abd6c',
+            'color': '#fff',
+            'z-index': 9999,
+            'width': '20px',
+            'height': '20px',
+            'text-align': 'center',
+            'line-height': '20px',
+            'border-radius': '50%',
+            'position': 'absolute',
+            'top': `${parseInt(tempPoint.y - 10)}px`,
+            'left': `${parseInt(tempPoint.x - 10)}px`,
+          }" class="point-area"
+        >
+          {{ index + 1 }}
+        </view>
+      </view>
+    </view>
+    <!-- 'height': this.barSize.height, -->
+    <view
+      :style="{
+        'width': setSize.imgWidth,
+        'color': barAreaColor,
+        'border-color': barAreaBorderColor,
+        'line-height': barSize.height,
+      }" class="verify-bar-area"
+    >
+      <span class="verify-msg">{{ text }}</span>
+    </view>
+  </view>
+</template>

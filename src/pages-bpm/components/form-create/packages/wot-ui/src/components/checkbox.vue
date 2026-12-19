@@ -1,3 +1,25 @@
+<script lang="ts" setup>
+import type { NormalizedFormCreateRule } from '../../../../types/typing'
+
+defineProps<{
+  disabled?: boolean
+  modelValue?: any
+  rule: NormalizedFormCreateRule
+  titleWidth?: string | number
+}>()
+
+const emit = defineEmits<{
+  'update:modelValue': [value: any[]]
+  'change': [value: any[]]
+}>()
+
+/** 回写选中值 */
+function handleChange({ value }: { value: any[] }) {
+  emit('update:modelValue', value)
+  emit('change', value)
+}
+</script>
+
 <template>
   <wd-form-item :title="rule.title" :title-width="titleWidth" :prop="rule.field" center>
     <wd-checkbox-group
@@ -18,24 +40,3 @@
     </wd-checkbox-group>
   </wd-form-item>
 </template>
-
-<script lang="ts" setup>
-import type { NormalizedFormCreateRule } from '../../../../types/typing'
-
-defineProps<{
-  disabled?: boolean
-  modelValue?: any
-  rule: NormalizedFormCreateRule
-  titleWidth?: string | number
-}>()
-
-const emit = defineEmits<{
-  'update:modelValue': [value: any[]]
-  'change': [value: any[]]
-}>()
-
-function handleChange({ value }: { value: any[] }) {
-  emit('update:modelValue', value)
-  emit('change', value)
-}
-</script>

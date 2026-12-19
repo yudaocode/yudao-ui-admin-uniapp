@@ -1,13 +1,111 @@
+<!-- 考勤组列表页 -->
+<script lang="ts" setup>
+import type { HrmAttendanceGroupPageReqVO, HrmAttendanceGroupRespVO } from '@/api/hrm/attendance/group'
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getAttendanceGroupPage } from '@/api/hrm/attendance/group'
+import { useAccess } from '@/hooks/useAccess'
+import {
+  formatAttendanceGroupScope,
+  formatHrmAttendanceWeeks,
+} from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<HrmAttendanceGroupRespVO[]>([])
+const pagingRef = ref<ZPagingRef<HrmAttendanceGroupRespVO>>()
+const queryParams = ref<HrmAttendanceGroupPageReqVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 格式化班次摘要 */
+function formatShifts(item: HrmAttendanceGroupRespVO) {
+  if (!item.shifts?.length) {
+    return ''
+  }
+  return item.shifts
+    .map(shift => `${formatHrmAttendanceWeeks(shift.weeks)} ${shift.startTime}-${shift.endTime}`)
+    .join('；')
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getAttendanceGroupPage({
+      ...queryParams.value,
+      pageNo,
+      pageSize,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 搜索按钮操作 */
+function handleQuery(data?: HrmAttendanceGroupPageReqVO) {
+  queryParams.value = { ...data }
+  reload()
+}
+
+/** 重置按钮操作 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 新增考勤组 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-hrm/attendance/config/group/form/index',
+  })
+}
+
+/** 查看详情 */
+function handleDetail(item: HrmAttendanceGroupRespVO) {
+  uni.navigateTo({
+    url: `/pages-hrm/attendance/config/group/detail/index?id=${item.id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('hrm:attendance:group:reload', reload)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('hrm:attendance:group:reload', reload)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="考勤组设置"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
     <!-- 考勤组列表 -->
@@ -59,102 +157,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { AttendanceGroup } from '@/api/hrm/attendance/group'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getAttendanceGroupPage } from '@/api/hrm/attendance/group'
-import { useAccess } from '@/hooks/useAccess'
-import {
-  formatAttendanceGroupScope,
-  formatHrmAttendanceWeeks,
-} from '@/pages-hrm/utils/format'
-import { navigateBackPlus } from '@/utils'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<AttendanceGroup[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 格式化班次摘要 */
-function formatShifts(item: AttendanceGroup) {
-  if (!item.shifts?.length) {
-    return '-'
-  }
-  return item.shifts
-    .map(shift => `${formatHrmAttendanceWeeks(shift.weeks)} ${shift.startTime}-${shift.endTime}`)
-    .join('；')
-}
-
-/** 查询考勤组列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getAttendanceGroupPage({
-      ...queryParams.value,
-      pageNo,
-      pageSize,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 新增考勤组 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-hrm/attendance/config/group/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: AttendanceGroup) {
-  uni.navigateTo({
-    url: `/pages-hrm/attendance/config/group/detail/index?id=${item.id}`,
-  })
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('hrm:attendance:group:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('hrm:attendance:group:reload', reload)
-})
-</script>

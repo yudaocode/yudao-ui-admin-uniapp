@@ -1,9 +1,28 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** MES 生产流转卡 */
-export interface ProCard {
+/** MES 生产流转卡分页 Request VO */
+export interface MesProCardPageReqVO extends PageParam {
+  code?: string // 流转卡编码
+  workOrderId?: number // 生产工单编号
+  itemId?: number // 产品物料编号
+  batchCode?: string // 批次号
+}
+
+/** MES 生产流转卡新增/修改 Request VO */
+export interface MesProCardSaveReqVO {
   id?: number // 编号
+  code: string // 流转卡编码
+  workOrderId: number // 生产工单编号
+  itemId: number // 产品物料编号
+  batchCode?: string // 批次号
+  transferedQuantity: number // 流转数量
+  remark?: string // 备注
+}
+
+/** MES 生产流转卡 Response VO */
+export interface MesProCardRespVO {
+  id: number // 编号
   code?: string // 流转卡编码
   workOrderId?: number // 生产工单编号
   workOrderCode?: string // 工单编码
@@ -18,26 +37,26 @@ export interface ProCard {
   transferedQuantity?: number // 流转数量
   status?: number // 状态
   remark?: string // 备注
-  createTime?: Date // 创建时间
+  createTime: Date // 创建时间
 }
 
 /** 查询生产流转卡分页 */
-export function getCardPage(params: PageParam) {
-  return http.get<PageResult<ProCard>>('/mes/pro/card/page', params)
+export function getCardPage(params: MesProCardPageReqVO) {
+  return http.get<PageResult<MesProCardRespVO>>('/mes/pro/card/page', params)
 }
 
-/** 查询生产流转卡详情 */
+/** 查询生产流转卡 */
 export function getCard(id: number) {
-  return http.get<ProCard>(`/mes/pro/card/get?id=${id}`)
+  return http.get<MesProCardRespVO>(`/mes/pro/card/get?id=${id}`)
 }
 
 /** 新增生产流转卡 */
-export function createCard(data: ProCard) {
+export function createCard(data: MesProCardSaveReqVO) {
   return http.post<number>('/mes/pro/card/create', data)
 }
 
-/** 修改生产流转卡 */
-export function updateCard(data: ProCard) {
+/** 更新生产流转卡 */
+export function updateCard(data: MesProCardSaveReqVO) {
   return http.put<boolean>('/mes/pro/card/update', data)
 }
 

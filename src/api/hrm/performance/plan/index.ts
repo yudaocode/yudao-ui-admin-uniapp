@@ -40,15 +40,44 @@ export interface PerformanceResultConfig {
   levels: ResultLevel[] // 结果等级列表
 }
 
-/** 绩效计划 */
-export interface PerformancePlan {
+/** 绩效计划保存 Request VO */
+export interface HrmPerformancePlanSaveReqVO {
   id?: number // 绩效计划编号
   name: string // 计划名称
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
   quarter?: number // 季度
-  startTime?: number // 开始时间
-  endTime?: number // 结束时间
+  startTime?: Date | number // 开始时间
+  endTime?: Date | number // 结束时间
+  description?: string // 考核说明
+  scopes?: PerformanceScope[] // 考评范围列表
+  assessmentTemplateId?: number // 考核模板编号
+  assessmentConfig?: AssessmentConfig // 考核配置快照
+  resultTemplateId?: number // 结果模板编号
+  resultConfig?: PerformanceResultConfig // 结果配置快照
+  quotaSettingType?: number // 指标制定方式
+  targetConfirmation?: boolean // 是否开启目标确认
+  targetConfirmationStage?: PerformanceHandlerStage // 目标确认节点
+  reviewStages?: PerformanceReviewStage[] // 评分阶段列表
+  resultAudit?: boolean // 是否开启结果审核
+  resultAuditStages?: PerformanceHandlerStage[] // 结果审核节点列表
+  resultConfirmation?: boolean // 是否开启结果确认
+  appealStages?: PerformanceHandlerStage[] // 申诉确认节点列表
+  appealTimeoutDays?: number // 申诉超期天数
+  appealTimeoutAction?: number // 申诉超期处理动作
+  syncToSalary?: boolean // 是否同步薪资
+  paidForMonth?: string // 计薪月份
+}
+
+/** 绩效计划 Response VO */
+export interface HrmPerformancePlanRespVO {
+  id?: number // 绩效计划编号
+  name: string // 计划名称
+  cycleType?: number // 考核周期类型
+  cycle?: string // 考核周期
+  quarter?: number // 季度
+  startTime?: Date // 开始时间
+  endTime?: Date // 结束时间
   description?: string // 考核说明
   scopes?: PerformanceScope[] // 考评范围列表
   assessmentTemplateId?: number // 考核模板编号
@@ -72,23 +101,30 @@ export interface PerformancePlan {
   stageType?: number // 当前阶段
   status?: number // 计划状态
   operationType?: number // 可操作阶段
-  terminateTime?: Date | string | number // 终止时间
+  terminateTime?: Date // 终止时间
   employeeCount?: number // 参评员工数量
   finishedCount?: number // 已完成人数
   scoringReady?: boolean // 是否可开启评分
   interviewReady?: boolean // 是否可发起面谈
   archiveReady?: boolean // 是否可归档
   stageCountMap?: Record<number, number> // 各阶段员工数量
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
+}
+
+/** HRM 绩效计划分页 Request VO */
+export interface HrmPerformancePlanPageReqVO extends PageParam {
+  name?: string // 绩效计划名称
+  status?: number // 绩效计划状态
+  stageType?: number // 阶段状态
 }
 
 /** 创建绩效计划 */
-export function createPerformancePlan(data: PerformancePlan) {
+export function createPerformancePlan(data: HrmPerformancePlanSaveReqVO) {
   return http.post<number>('/hrm/performance/plan/create', data)
 }
 
 /** 修改绩效计划 */
-export function updatePerformancePlan(data: PerformancePlan) {
+export function updatePerformancePlan(data: HrmPerformancePlanSaveReqVO) {
   return http.put<boolean>('/hrm/performance/plan/update', data)
 }
 
@@ -99,12 +135,12 @@ export function deletePerformancePlan(id: number) {
 
 /** 获得绩效计划详情 */
 export function getPerformancePlan(id: number) {
-  return http.get<PerformancePlan>(`/hrm/performance/plan/get?id=${id}`)
+  return http.get<HrmPerformancePlanRespVO>(`/hrm/performance/plan/get?id=${id}`)
 }
 
 /** 获得绩效计划分页 */
-export function getPerformancePlanPage(params: PageParam) {
-  return http.get<PageResult<PerformancePlan>>('/hrm/performance/plan/page', params)
+export function getPerformancePlanPage(params: HrmPerformancePlanPageReqVO) {
+  return http.get<PageResult<HrmPerformancePlanRespVO>>('/hrm/performance/plan/page', params)
 }
 
 /** 启动绩效计划 */

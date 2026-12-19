@@ -1,22 +1,11 @@
-<template>
-  <yd-search-picker
-    :model-value="pickerValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="warehouseId != null ? placeholder : disabledPlaceholder"
-    all-option
-    @update:model-value="handleUpdate"
-  />
-</template>
-
+<!-- 库区搜索选择器 -->
 <script lang="ts" setup>
-import { parseId } from '@/utils/id'
+import type { MesWmWarehouseLocationRespVO } from '@/api/mes/wm/warehouse/location'
 
-import type { WmWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import { computed, ref, watch } from 'vue'
-import { getWarehouseLocationSimpleList } from '@/api/mes/wm/warehouse/location'
+
+import { parseId } from '@/utils/id'
+import { getSimpleWarehouseLocationList } from '@/api/mes/wm/warehouse/location'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -32,10 +21,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: WmWarehouseLocation | undefined]
+  'change': [item: MesWmWarehouseLocationRespVO | undefined]
 }>()
 
-const options = ref<WmWarehouseLocation[]>([]) // 库区选项
+const options = ref<MesWmWarehouseLocationRespVO[]>([])
 const pickerValue = computed(() => props.modelValue)
 
 /** 加载库区选项 */
@@ -44,7 +33,7 @@ async function loadOptions() {
     options.value = []
     return
   }
-  options.value = await getWarehouseLocationSimpleList(props.warehouseId) || []
+  options.value = await getSimpleWarehouseLocationList(props.warehouseId) || []
 }
 
 /** 更新库区编号 */
@@ -62,14 +51,13 @@ function format(id?: number | string) {
   return options.value.find(item => item.id === parseId(id))?.name || String(id)
 }
 
-/** 同步仓库变化 */
 watch(
   () => props.warehouseId,
   () => loadOptions(),
   { immediate: true },
 )
 
-/** 同步外部绑定值 */
+/** 有绑定值时加载选项，用于回显 */
 watch(
   () => props.modelValue,
   (value) => {
@@ -79,5 +67,19 @@ watch(
   },
 )
 
+/** 供父组件获取选项的显示文本 */
 defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="pickerValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="warehouseId != null ? placeholder : disabledPlaceholder"
+    all-option
+    @update:model-value="handleUpdate"
+  />
+</template>

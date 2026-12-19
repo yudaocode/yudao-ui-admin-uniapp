@@ -1,24 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Warehouse } from '@/api/erp/stock/warehouse'
+import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
+
 import { onMounted, ref } from 'vue'
+
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 
 const props = withDefaults(defineProps<{
@@ -40,10 +24,10 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Warehouse | undefined]
+  'change': [item: ErpWarehouseRespVO | undefined]
 }>()
 
-const options = ref<Warehouse[]>([]) // 仓库选项
+const options = ref<ErpWarehouseRespVO[]>([])
 
 /** 加载仓库选项 */
 async function loadOptions() {
@@ -68,9 +52,24 @@ function handleClear() {
   emit('change', undefined)
 }
 
-/** 同步外部绑定值 */
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

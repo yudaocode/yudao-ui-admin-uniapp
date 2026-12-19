@@ -1,25 +1,9 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue ?? undefined"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :disabled="disabled"
-    :clearable="clearable"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-    @clear="handleClear"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { TmToolType } from '@/api/mes/tm/tool/type'
+import type { MesTmToolTypeRespVO } from '@/api/mes/tm/tool/type'
+
 import { onMounted, ref } from 'vue'
-import { getToolTypeSimpleList } from '@/api/mes/tm/tool/type'
+
+import { getSimpleToolTypeList } from '@/api/mes/tm/tool/type'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -40,17 +24,17 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: TmToolType | undefined]
+  'change': [item: MesTmToolTypeRespVO | undefined]
 }>()
 
-const options = ref<TmToolType[]>([]) // 工具类型选项
+const options = ref<MesTmToolTypeRespVO[]>([])
 
 /** 加载工具类型选项 */
 async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getToolTypeSimpleList() || []
+  options.value = await getSimpleToolTypeList() || []
 }
 
 /** 更新工具类型编号 */
@@ -69,7 +53,23 @@ function handleClear() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadOptions()
-})
+onMounted(loadOptions)
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue ?? undefined"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :disabled="disabled"
+    :clearable="clearable"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+    @clear="handleClear"
+  />
+</template>

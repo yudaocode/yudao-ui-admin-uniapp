@@ -1,13 +1,106 @@
+<!-- SN 码生成表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesWmSnGenerateReqVO } from '@/api/mes/wm/sn'
+
+import { computed, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { generateSnCodes } from '@/api/mes/wm/sn'
+import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { createFormSchema } from '@/utils/wot'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => '生成 SN 码')
+const formLoading = ref(false)
+const formData = ref<{
+  itemId?: number
+  batchCode?: string
+  workOrderId?: number
+  count?: number
+}>({
+  itemId: undefined,
+  batchCode: '',
+  count: 100,
+})
+const formRef = ref<FormInstance>()
+const formSchema = createFormSchema({
+  itemId: [{ required: true, message: '物料不能为空' }],
+  count: [
+    { required: true, message: '生成数量不能为空' },
+    {
+      validator: (value) => {
+        const count = Number(value)
+        return Number.isInteger(count) && count >= 1 && count <= 1000
+      },
+      message: '生成数量必须在 1 到 1000 之间',
+    },
+  ],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-mes/wm/sn/index')
+}
+
+/** 组装提交参数 */
+function buildSubmitData(): MesWmSnGenerateReqVO | undefined {
+  if (!formData.value.itemId || !formData.value.count) {
+    return undefined
+  }
+  const count = Number(formData.value.count)
+  return {
+    itemId: formData.value.itemId,
+    batchCode: formData.value.batchCode || undefined,
+    count,
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+
+  const submitData = buildSubmitData()
+  if (!submitData) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    await generateSnCodes(submitData)
+    toast.success('生成成功')
+    // 通知列表刷新并返回
+    uni.$emit('mes:wm:sn:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 生成表单 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -25,7 +118,7 @@
       </view>
     </view>
 
-    <!-- 底部生成按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
@@ -35,89 +128,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { WmSnGenerate } from '@/api/mes/wm/sn'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
-import { generateSnCodes } from '@/api/mes/wm/sn'
-import { delay, navigateBackPlus } from '@/utils'
-import { createFormSchema } from '@/utils/wot'
-import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => '生成 SN 码')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<{
-  itemId?: number
-  batchCode?: string
-  workOrderId?: number
-  count?: number
-}>({
-  itemId: undefined,
-  batchCode: '',
-  count: 100,
-}) // 表单数据
-const formSchema = createFormSchema({
-  itemId: [{ required: true, message: '物料不能为空' }],
-  count: [
-    { required: true, message: '生成数量不能为空' },
-    {
-      validator: (value) => {
-        const count = Number(value)
-        return Number.isInteger(count) && count >= 1 && count <= 1000
-      },
-      message: '生成数量必须在 1 到 1000 之间',
-    },
-  ],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-mes/wm/sn/index')
-}
-
-/** 组装提交参数 */
-function buildSubmitData(): WmSnGenerate | undefined {
-  if (!formData.value.itemId || !formData.value.count) {
-    return undefined
-  }
-  const count = Number(formData.value.count)
-  return {
-    itemId: formData.value.itemId,
-    batchCode: formData.value.batchCode || undefined,
-    count,
-  }
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  const submitData = buildSubmitData()
-  if (!submitData) {
-    return
-  }
-  formLoading.value = true
-  try {
-    await generateSnCodes(submitData)
-    toast.success('生成成功')
-    uni.$emit('mes:wm:sn:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-</script>

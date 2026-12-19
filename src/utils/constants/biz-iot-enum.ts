@@ -11,8 +11,34 @@ export enum ProductStatusEnum {
   PUBLISHED = 1,
 }
 
-/** IoT 设备编号 - 全部设备 */
-export const IOT_DEVICE_ID_ALL = 0
+/** IoT 产品设备类型枚举 */
+export enum DeviceTypeEnum {
+  DEVICE = 0,
+  GATEWAY_SUB = 1,
+  GATEWAY = 2,
+}
+
+/** IoT 协议类型枚举 */
+export enum ProtocolTypeEnum {
+  TCP = 'tcp',
+  UDP = 'udp',
+  WEBSOCKET = 'websocket',
+  HTTP = 'http',
+  MQTT = 'mqtt',
+  EMQX = 'emqx',
+  COAP = 'coap',
+  MODBUS_TCP_CLIENT = 'modbus_tcp_client',
+  MODBUS_TCP_SERVER = 'modbus_tcp_server',
+  OPC_UA_CLIENT = 'opc_ua_client',
+}
+
+/** IoT 序列化类型枚举 */
+export enum SerializeTypeEnum {
+  JSON = 'json',
+  BINARY = 'binary',
+}
+
+export const IOT_DEVICE_ID_ALL = 0 // IoT 设备编号 - 全部设备
 
 /** IoT 设备选择器 - 全部设备选项 */
 export const IOT_ALL_DEVICE_OPTION = {
@@ -52,6 +78,8 @@ export const IotDeviceMessageMethodEnum = {
   OTA_UPGRADE: { method: 'thing.ota.upgrade', name: 'OTA 固件信息推送', upstream: false },
   OTA_PROGRESS: { method: 'thing.ota.progress', name: 'OTA 升级进度上报', upstream: true },
   SHADOW_UPDATE: { method: 'thing.shadow.update', name: '设备影子更新', upstream: true },
+  RAW_POST: { method: 'thing.raw.post', name: '透传上报', upstream: true },
+  RAW_PUSH: { method: 'thing.raw.push', name: '透传下发', upstream: false },
 } as const
 
 /** IoT 产品物模型访问模式枚举 */
@@ -127,22 +155,20 @@ export const IotRuleSceneActionTypeEnum = {
   ALERT_RECOVER: 101,
 } as const
 
-/** 场景联动触发器类型选项 */
 export const triggerTypeOptions = [ // 触发器类型选项
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE, label: '设备状态变更' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST, label: '设备属性上报' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST, label: '设备事件上报' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_SERVICE_INVOKE, label: '设备服务调用' },
   { value: IotRuleSceneTriggerTypeEnum.TIMER, label: '定时触发' },
-]
+] // 场景联动触发器类型选项
 
-/** 场景联动执行器类型选项 */
 export const actionTypeOptions = [ // 执行器类型选项
   { value: IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET, label: '设备属性设置' },
   { value: IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE, label: '设备服务调用' },
   { value: IotRuleSceneActionTypeEnum.ALERT_TRIGGER, label: '触发告警' },
   { value: IotRuleSceneActionTypeEnum.ALERT_RECOVER, label: '恢复告警' },
-]
+] // 场景联动执行器类型选项
 
 /** 判断是否为设备类触发器 */
 export function isDeviceTrigger(type?: number) {
@@ -180,8 +206,7 @@ export const IotRuleSceneTriggerConditionParameterOperatorEnum = {
   NOT_NULL: { name: '非空', value: 'not null' },
 } as const
 
-/** 操作符选项（场景联动比较条件） */
-export const operatorOptions = Object.values(IotRuleSceneTriggerConditionParameterOperatorEnum).map(item => ({ label: item.name, value: item.value })) // 操作符选项
+export const operatorOptions = Object.values(IotRuleSceneTriggerConditionParameterOperatorEnum).map(item => ({ label: item.name, value: item.value })) // 操作符选项（场景联动比较条件）
 
 /** 场景联动触发条件类型枚举 */
 export const IotRuleSceneTriggerConditionTypeEnum = {
@@ -212,11 +237,10 @@ export const statusOperatorOptions = [ // 设备状态操作符
   { label: IotRuleSceneTriggerConditionParameterOperatorEnum.NOT_EQUALS.name, value: IotRuleSceneTriggerConditionParameterOperatorEnum.NOT_EQUALS.value },
 ]
 
-/** 设备在线状态选项（设备状态变更触发器的比较值） */
 export const deviceStatusOptions = [ // 设备在线状态
   { label: '在线', value: '1' },
   { label: '离线', value: '2' },
-]
+] // 设备在线状态选项（设备状态变更触发器的比较值）
 
 /** 获取数据类型选项 */
 export function getDataTypeOptions() {
@@ -276,18 +300,17 @@ export const ModbusFunctionCodeEnum = {
   READ_INPUT_REGISTERS: 4, // 读输入寄存器
 } as const
 
-/** Modbus 功能码选项 */
 export const ModbusFunctionCodeOptions = [
   { value: 1, label: '01 - 读线圈' },
   { value: 2, label: '02 - 读离散输入' },
   { value: 3, label: '03 - 读保持寄存器' },
   { value: 4, label: '04 - 读输入寄存器' },
-]
+] // Modbus 功能码选项
 
 /** 获取 Modbus 功能码名称 */
 export function getModbusFunctionCodeLabel(code?: number) {
   if (code === undefined || code === null) {
-    return '-'
+    return ''
   }
   return ModbusFunctionCodeOptions.find(item => item.value === code)?.label || String(code)
 }
@@ -304,7 +327,6 @@ export const ModbusRawDataTypeEnum = {
   STRING: 'STRING',
 } as const
 
-/** Modbus 原始数据类型选项 */
 export const ModbusRawDataTypeOptions = [
   { value: 'INT16', label: 'INT16', description: '有符号16位整数', registerCount: 1 },
   { value: 'UINT16', label: 'UINT16', description: '无符号16位整数', registerCount: 1 },
@@ -314,21 +336,19 @@ export const ModbusRawDataTypeOptions = [
   { value: 'DOUBLE', label: 'DOUBLE', description: '64位浮点数', registerCount: 4 },
   { value: 'BOOLEAN', label: 'BOOLEAN', description: '布尔值', registerCount: 1 },
   { value: 'STRING', label: 'STRING', description: '字符串', registerCount: 0 },
-]
+] // Modbus 原始数据类型选项
 
-/** Modbus 字节序选项 - 16位 */
 export const ModbusByteOrder16Options = [
   { value: 'AB', label: 'AB', description: '大端序' },
   { value: 'BA', label: 'BA', description: '小端序' },
-]
+] // Modbus 字节序选项 - 16位
 
-/** Modbus 字节序选项 - 32位 */
 export const ModbusByteOrder32Options = [
   { value: 'ABCD', label: 'ABCD', description: '大端序' },
   { value: 'CDAB', label: 'CDAB', description: '大端字交换' },
   { value: 'DCBA', label: 'DCBA', description: '小端序' },
   { value: 'BADC', label: 'BADC', description: '小端字交换' },
-]
+] // Modbus 字节序选项 - 32位
 
 /** 根据数据类型获取字节序选项 */
 export function getByteOrderOptions(rawDataType?: string) {
@@ -337,6 +357,46 @@ export function getByteOrderOptions(rawDataType?: string) {
   }
   return ModbusByteOrder16Options
 }
+
+/** OPC UA 安全模式：用户名认证只能使用 SignAndEncrypt */
+export const OpcUaSecurityModeEnum = {
+  SIGN_AND_ENCRYPT: 'SignAndEncrypt',
+} as const
+
+/** OPC UA 认证方式枚举 */
+export const OpcUaAuthTypeEnum = {
+  ANONYMOUS: 1, // 匿名：OPC UA Client 已不支持，只用于识别历史数据
+  USERNAME: 2, // 用户名（账号口令保存在网关本地，按凭据别名引用）
+} as const
+
+export const OpcUaAuthTypeOptions = [
+  { value: OpcUaAuthTypeEnum.ANONYMOUS, label: '匿名（不支持）' },
+  { value: OpcUaAuthTypeEnum.USERNAME, label: '用户名（网关本地凭据）' },
+] // OPC UA 认证方式选项
+
+/** OPC UA 采集方式枚举 */
+export const OpcUaCollectModeEnum = {
+  POLL: 1, // Read 轮询
+  SUBSCRIBE: 2, // MonitoredItem 订阅
+} as const
+
+export const OpcUaCollectModeOptions = [
+  { value: OpcUaCollectModeEnum.SUBSCRIBE, label: '订阅（MonitoredItem）' },
+  { value: OpcUaCollectModeEnum.POLL, label: '轮询（Read）' },
+] // OPC UA 采集方式选项
+
+/** 数据流转目的类型 */
+export const IotDataSinkTypeEnum = {
+  HTTP: 1,
+  TCP: 2,
+  WEBSOCKET: 3,
+  MQTT: 10,
+  DATABASE: 20,
+  REDIS_STREAM: 21,
+  ROCKETMQ: 30,
+  RABBITMQ: 31,
+  KAFKA: 32,
+} as const
 
 export const IotRedisDataStructureEnum = { // Redis 数据结构
   STREAM: 1,

@@ -1,0 +1,126 @@
+<!-- 流程抄送页 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+
+import { computed, onMounted, reactive, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { copyTask } from '@/api/bpm/task'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { delay, navigateBackPlus } from '@/utils'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  processInstanceId: string
+  taskId: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const taskId = computed(() => props.taskId)
+const processInstanceId = computed(() => props.processInstanceId)
+const toast = useToast()
+const formLoading = ref(false)
+const formData = reactive({
+  copyUserIds: [] as number[],
+  reason: '',
+})
+const formSchema = createFormSchema({
+  copyUserIds: [{ required: true, message: '抄送人不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus(`/pages-bpm/process-instance/detail/index?id=${processInstanceId.value}&taskId=${taskId.value}`)
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  if (formLoading.value) {
+    return
+  }
+  // 校验表单
+  const { valid } = await formRef.value!.validate()
+  if (!valid) {
+    return
+  }
+
+  formLoading.value = true
+  try {
+    // 提交请求
+    await copyTask({
+      id: taskId.value as string,
+      copyUserIds: formData.copyUserIds,
+      reason: formData.reason,
+    })
+    toast.success('抄送成功')
+    uni.$emit('bpm:processInstance:reload')
+    uni.$emit('bpm:task:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(() => {
+  if (!props.taskId || !props.processInstanceId) {
+    toast.show('参数错误')
+  }
+})
+</script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="抄送任务"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <!-- 表单 -->
+    <view class="p-24rpx">
+      <wd-form ref="formRef" :model="formData" :schema="formSchema">
+        <wd-cell-group border>
+          <UserFormPicker
+            v-model="formData.copyUserIds"
+            label="抄送人："
+            label-width="180rpx"
+            prop="copyUserIds"
+            placeholder="请选择抄送人"
+            type="checkbox"
+          />
+          <wd-form-item prop="reason" title="抄送意见：" title-width="180rpx">
+            <wd-textarea
+              v-model="formData.reason"
+              placeholder="请输入抄送意见"
+              :maxlength="500"
+              show-word-limit
+              clearable
+            />
+          </wd-form-item>
+        </wd-cell-group>
+        <!-- 底部操作 -->
+        <view class="mt-48rpx">
+          <wd-button
+            type="primary"
+            block
+            :loading="formLoading"
+            :disabled="formLoading"
+            @click="handleSubmit"
+          >
+            抄送
+          </wd-button>
+        </view>
+      </wd-form>
+    </view>
+  </view>
+</template>

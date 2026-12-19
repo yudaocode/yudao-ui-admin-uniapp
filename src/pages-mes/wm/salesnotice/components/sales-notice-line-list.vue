@@ -1,3 +1,175 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { MesMdItemRespVO } from '@/api/mes/md/item'
+import type { MesWmSalesNoticeLineRespVO, MesWmSalesNoticeLineSaveReqVO } from '@/api/mes/wm/sales-notice/line'
+
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createSalesNoticeLine,
+  deleteSalesNoticeLine,
+  getSalesNoticeLinePage,
+  updateSalesNoticeLine,
+} from '@/api/mes/wm/sales-notice/line'
+import { DICT_TYPE } from '@/utils/constants'
+import { createFormSchema } from '@/utils/wot'
+
+import ItemPicker from '../../../md/item/components/item-picker.vue'
+
+const props = defineProps<{
+  noticeId?: number
+  readonly?: boolean
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const list = ref<MesWmSalesNoticeLineRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MesWmSalesNoticeLineRespVO>>()
+const formVisible = ref(false)
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+type MesWmSalesNoticeLineFormData = Partial<MesWmSalesNoticeLineSaveReqVO & Pick<MesWmSalesNoticeLineRespVO, 'itemCode' | 'itemName' | 'specification' | 'unitMeasureName'>>
+const formData = ref<MesWmSalesNoticeLineFormData>(getDefaultFormData())
+const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
+const formTitle = computed(() => formData.value.id ? '编辑发货物料' : '添加发货物料')
+const selectedItemText = computed(() => {
+  if (!formData.value.itemId) {
+    return ''
+  }
+  return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
+})
+const formSchema = createFormSchema({
+  itemId: [{ required: true, message: '物料不能为空' }],
+  quantity: [
+    { required: true, message: '发货数量不能为空' },
+    { validator: value => Number(value) > 0 || '发货数量必须大于 0' },
+  ],
+  oqcCheckFlag: [{ required: true, message: '是否检验不能为空' }],
+})
+
+/** 默认表单数据 */
+function getDefaultFormData(): MesWmSalesNoticeLineFormData {
+  return {
+    noticeId: props.noticeId,
+    oqcCheckFlag: true,
+  }
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.noticeId) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const data = await getSalesNoticeLinePage({
+      pageNo,
+      pageSize,
+      noticeId: props.noticeId,
+    })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 打开新增表单 */
+function openCreateForm() {
+  formData.value = getDefaultFormData()
+  formVisible.value = true
+}
+
+/** 打开编辑表单 */
+function openUpdateForm(item: MesWmSalesNoticeLineRespVO) {
+  formData.value = {
+    ...item,
+    oqcCheckFlag: item.oqcCheckFlag ?? true,
+  }
+  formVisible.value = true
+}
+
+/** 打开物料选择器 */
+function openItemPicker() {
+  itemPickerRef.value?.open()
+}
+
+/** 选择物料 */
+function handleItemConfirm(items: MesMdItemRespVO[]) {
+  const item = items[0]
+  if (!item || item.id == null) {
+    return
+  }
+  formData.value = {
+    ...formData.value,
+    itemId: item.id,
+    itemCode: item.code,
+    itemName: item.name,
+    specification: item.specification,
+    unitMeasureName: item.unitMeasureName,
+  }
+}
+
+/** 提交发货物料 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  if (!props.noticeId) {
+    return
+  }
+  formLoading.value = true
+  try {
+    if (formData.value.id) {
+      await updateSalesNoticeLine(formData.value as MesWmSalesNoticeLineSaveReqVO)
+      toast.success('修改成功')
+    } else {
+      await createSalesNoticeLine(formData.value as MesWmSalesNoticeLineSaveReqVO)
+      toast.success('添加成功')
+    }
+    formVisible.value = false
+    reload()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除发货物料 */
+async function handleDelete(item: MesWmSalesNoticeLineRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: `确定要删除「${item.itemCode || item.itemName || item.id}」吗？`,
+    })
+  } catch {
+    return
+  }
+  await deleteSalesNoticeLine(item.id)
+  toast.success('删除成功')
+  reload()
+}
+
+watch(() => props.noticeId, reload)
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('mes:wm:salesnotice:reload', reload)
+})
+
+/** 卸载 */
+onUnmounted(() => {
+  uni.$off('mes:wm:salesnotice:reload', reload)
+})
+</script>
+
 <template>
   <view class="mt-24rpx bg-white">
     <view class="flex items-center justify-between border-b border-b-[#f0f0f0] px-24rpx py-20rpx">
@@ -34,30 +206,30 @@
                 {{ item.itemCode || `物料 #${item.itemId}` }}
               </view>
               <view class="mt-4rpx truncate text-26rpx text-[#666]">
-                {{ item.itemName || '-' }}
+                {{ item.itemName }}
               </view>
             </view>
             <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="String(Boolean(item.oqcCheckFlag))" />
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">规格型号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.specification || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.specification }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">单位：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.unitMeasureName }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">发货数量：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.quantity ?? '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.quantity }}</text>
           </view>
           <view class="mb-8rpx flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">批次号：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.batchCode || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.batchCode }}</text>
           </view>
           <view class="flex text-26rpx text-[#666]">
             <text class="mr-8rpx shrink-0 text-[#999]">备注：</text>
-            <text class="min-w-0 flex-1 truncate">{{ item.remark || '-' }}</text>
+            <text class="min-w-0 flex-1 truncate">{{ item.remark }}</text>
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
             <wd-button size="small" type="warning" variant="plain" @click="openUpdateForm(item)">
@@ -126,171 +298,3 @@
   <!-- 物料选择弹窗 -->
   <ItemPicker ref="itemPickerRef" :multiple="false" @confirm="handleItemConfirm" />
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MdItem } from '@/api/mes/md/item'
-import type { WmSalesNoticeLine } from '@/api/mes/wm/salesnotice/line'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import {
-  createSalesNoticeLine,
-  deleteSalesNoticeLine,
-  getSalesNoticeLinePage,
-  updateSalesNoticeLine,
-} from '@/api/mes/wm/salesnotice/line'
-import { DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-import ItemPicker from '../../../md/item/components/item-picker.vue'
-
-const props = defineProps<{
-  noticeId?: number
-  readonly?: boolean
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const list = ref<WmSalesNoticeLine[]>([]) // 发货物料列表
-const pagingRef = ref<ZPagingRef<WmSalesNoticeLine>>() // 分页组件引用
-const formVisible = ref(false) // 行表单显示状态
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<WmSalesNoticeLine>(getDefaultFormData()) // 表单数据
-const itemPickerRef = ref<InstanceType<typeof ItemPicker>>() // 物料选择器引用
-const formTitle = computed(() => formData.value.id ? '编辑发货物料' : '添加发货物料')
-const selectedItemText = computed(() => {
-  if (!formData.value.itemId) {
-    return ''
-  }
-  return `${formData.value.itemCode || '-'} ${formData.value.itemName || ''}`.trim()
-})
-const formSchema = createFormSchema({
-  itemId: [{ required: true, message: '物料不能为空' }],
-  quantity: [
-    { required: true, message: '发货数量不能为空' },
-    { validator: value => Number(value) > 0 || '发货数量必须大于 0' },
-  ],
-  oqcCheckFlag: [{ required: true, message: '是否检验不能为空' }],
-})
-
-/** 默认表单数据 */
-function getDefaultFormData(): WmSalesNoticeLine {
-  return {
-    noticeId: props.noticeId,
-    oqcCheckFlag: true,
-  }
-}
-
-/** 查询发货物料列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.noticeId) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const data = await getSalesNoticeLinePage({
-      pageNo,
-      pageSize,
-      noticeId: props.noticeId,
-    })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 刷新列表 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 打开新增表单 */
-function openCreateForm() {
-  formData.value = getDefaultFormData()
-  formVisible.value = true
-}
-
-/** 打开编辑表单 */
-function openUpdateForm(item: WmSalesNoticeLine) {
-  formData.value = {
-    ...item,
-    oqcCheckFlag: item.oqcCheckFlag ?? true,
-  }
-  formVisible.value = true
-}
-
-/** 打开物料选择器 */
-function openItemPicker() {
-  itemPickerRef.value?.open()
-}
-
-/** 选择物料 */
-function handleItemConfirm(items: MdItem[]) {
-  const item = items[0]
-  if (!item || item.id == null) {
-    return
-  }
-  formData.value = {
-    ...formData.value,
-    itemId: item.id,
-    itemCode: item.code,
-    itemName: item.name,
-    specification: item.specification,
-    unitMeasureName: item.unitMeasureName,
-  }
-}
-
-/** 提交发货物料 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  if (!props.noticeId) {
-    return
-  }
-  formLoading.value = true
-  try {
-    if (formData.value.id) {
-      await updateSalesNoticeLine(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createSalesNoticeLine(formData.value)
-      toast.success('添加成功')
-    }
-    formVisible.value = false
-    reload()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除发货物料 */
-async function handleDelete(item: WmSalesNoticeLine) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: `确定要删除「${item.itemCode || item.itemName || item.id}」吗？`,
-    })
-  } catch {
-    return
-  }
-  await deleteSalesNoticeLine(item.id)
-  toast.success('删除成功')
-  reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('mes:wm:salesnotice:reload', reload)
-})
-
-/** 监听销售通知编号变化 */
-watch(() => props.noticeId, reload)
-
-/** 卸载 */
-onUnmounted(() => {
-  uni.$off('mes:wm:salesnotice:reload', reload)
-})
-</script>

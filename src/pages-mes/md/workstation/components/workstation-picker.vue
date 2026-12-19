@@ -1,3 +1,166 @@
+<script lang="ts" setup>
+import type { MesMdWorkstationPageReqVO, MesMdWorkstationRespVO } from '@/api/mes/md/workstation'
+
+import { computed, reactive, ref, watch } from 'vue'
+
+import { getWorkstation, getWorkstationPage } from '@/api/mes/md/workstation'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+
+const props = withDefaults(defineProps<{
+  modelValue?: number
+  disabled?: boolean
+  clearable?: boolean
+}>(), {
+  disabled: false,
+  clearable: false,
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  'change': [item: MesMdWorkstationRespVO | undefined]
+  'confirm': [item: MesMdWorkstationRespVO]
+  'clear': []
+}>()
+
+const visible = ref(false)
+const list = ref<MesMdWorkstationRespVO[]>([])
+const selectedItem = ref<MesMdWorkstationRespVO>() // 当前选中工作站
+const selected = ref<MesMdWorkstationRespVO>()
+const pagingRef = ref<ZPagingRef<MesMdWorkstationRespVO>>()
+const pendingSelectedId = ref<number>() // 待回显编号
+const queryParams = reactive<MesMdWorkstationPageReqVO>({
+  code: undefined,
+  name: undefined,
+})
+const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null))
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getWorkstationPage({
+      ...queryParams,
+      pageNo,
+      pageSize,
+      status: CommonStatusEnum.ENABLE,
+    })
+    if (pendingSelectedId.value != null && !selected.value) {
+      const item = data.list.find(item => item.id === pendingSelectedId.value)
+      if (item) {
+        selectedItem.value = item
+        selected.value = item
+        pendingSelectedId.value = undefined
+      }
+    }
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 打开选择器 */
+async function open(currentId?: number) {
+  if (props.disabled) {
+    return
+  }
+  const selectedId = currentId ?? props.modelValue
+  visible.value = true
+  selected.value = selectedItem.value?.id === selectedId ? selectedItem.value : undefined
+  if (selectedId == null) {
+    selectedItem.value = undefined
+  }
+  pendingSelectedId.value = selectedId
+  handleRefresh()
+  if (selectedId != null && !selected.value) {
+    const item = await resolveItemById(selectedId)
+    if (item && pendingSelectedId.value === selectedId && !selected.value) {
+      selectedItem.value = item
+      selected.value = item
+      pendingSelectedId.value = undefined
+    }
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 根据编号加载工作站回显 */
+async function resolveItemById(id?: number) {
+  if (id == null) {
+    return undefined
+  }
+  if (selectedItem.value?.id === id) {
+    return selectedItem.value
+  }
+  try {
+    return await getWorkstation(id)
+  } catch {
+    return undefined
+  }
+}
+
+/** 选择工作站 */
+function handleSelect(item: MesMdWorkstationRespVO) {
+  selected.value = item
+  pendingSelectedId.value = undefined
+}
+
+/** 搜索列表 */
+function handleQuery() {
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  queryParams.code = undefined
+  queryParams.name = undefined
+  handleRefresh()
+}
+
+/** 取消选择 */
+function handleCancel() {
+  pendingSelectedId.value = undefined
+  visible.value = false
+}
+
+/** 清空选择 */
+function handleClear() {
+  selected.value = undefined
+  selectedItem.value = undefined
+  pendingSelectedId.value = undefined
+  emit('update:modelValue', undefined)
+  emit('change', undefined)
+  emit('clear')
+  visible.value = false
+}
+
+/** 确认选择 */
+function handleConfirm() {
+  if (!selected.value) {
+    return
+  }
+  selectedItem.value = selected.value
+  emit('update:modelValue', selected.value.id)
+  emit('change', selected.value)
+  emit('confirm', selected.value)
+  visible.value = false
+}
+
+watch(
+  () => props.modelValue,
+  async (value) => {
+    const item = await resolveItemById(value)
+    if (props.modelValue === value) {
+      selectedItem.value = item
+    }
+  },
+  { immediate: true },
+)
+
+defineExpose({ open, clear: handleClear, selectedItem })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -24,7 +187,7 @@
         </wd-button>
       </view>
 
-      <!-- 搜索区域 -->
+      <!-- 搜索 -->
       <view class="bg-white px-24rpx pb-20rpx">
         <wd-input v-model="queryParams.code" placeholder="工作站编码" clearable />
         <wd-input v-model="queryParams.name" placeholder="工作站名称" clearable class="mt-12rpx" />
@@ -62,18 +225,18 @@
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">
                 <view class="truncate text-30rpx text-[#333] font-semibold">
-                  {{ item.name || '-' }}
+                  {{ item.name }}
                 </view>
                 <view class="mt-4rpx text-24rpx text-[#999]">
-                  {{ item.code || '-' }}
+                  {{ item.code }}
                 </view>
               </view>
               <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="item.status" />
             </view>
             <view class="text-26rpx text-[#666] space-y-6rpx">
-              <view>车间：{{ item.workshopName || '-' }}</view>
-              <view>工序：{{ item.processName || '-' }}</view>
-              <view>地点：{{ item.address || '-' }}</view>
+              <view>车间：{{ item.workshopName }}</view>
+              <view>工序：{{ item.processName }}</view>
+              <view>地点：{{ item.address }}</view>
             </view>
           </view>
         </view>
@@ -81,165 +244,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { MdWorkstation } from '@/api/mes/md/workstation'
-import { computed, reactive, ref, watch } from 'vue'
-import { getWorkstation, getWorkstationPage } from '@/api/mes/md/workstation'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-
-const props = withDefaults(defineProps<{
-  modelValue?: number
-  disabled?: boolean
-  clearable?: boolean
-}>(), {
-  disabled: false,
-  clearable: false,
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  'change': [item: MdWorkstation | undefined]
-  'confirm': [item: MdWorkstation]
-  'clear': []
-}>()
-
-const visible = ref(false) // 弹层显示状态
-const list = ref<MdWorkstation[]>([]) // 工作站列表
-const selectedItem = ref<MdWorkstation>() // 当前选中工作站
-const selected = ref<MdWorkstation>() // 当前选中
-const pagingRef = ref<ZPagingRef<MdWorkstation>>() // 分页组件引用
-const pendingSelectedId = ref<number>() // 待回显编号
-const queryParams = reactive<Record<string, any>>({ // 查询参数
-  code: undefined,
-  name: undefined,
-})
-const canClear = computed(() => Boolean(selected.value || selectedItem.value || props.modelValue != null)) // 是否可清空
-
-/** 查询工作站列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getWorkstationPage({
-      ...queryParams,
-      pageNo,
-      pageSize,
-      status: CommonStatusEnum.ENABLE,
-    })
-    if (pendingSelectedId.value != null && !selected.value) {
-      const item = data.list.find(item => item.id === pendingSelectedId.value)
-      if (item) {
-        selectedItem.value = item
-        selected.value = item
-        pendingSelectedId.value = undefined
-      }
-    }
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 打开选择器 */
-async function open(currentId?: number) {
-  if (props.disabled) {
-    return
-  }
-  const selectedId = currentId ?? props.modelValue
-  visible.value = true
-  selected.value = selectedItem.value?.id === selectedId ? selectedItem.value : undefined
-  if (selectedId == null) {
-    selectedItem.value = undefined
-  }
-  pendingSelectedId.value = selectedId
-  reload()
-  if (selectedId != null && !selected.value) {
-    const item = await resolveItemById(selectedId)
-    if (item && pendingSelectedId.value === selectedId && !selected.value) {
-      selectedItem.value = item
-      selected.value = item
-      pendingSelectedId.value = undefined
-    }
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 根据编号加载工作站回显 */
-async function resolveItemById(id?: number) {
-  if (id == null) {
-    return undefined
-  }
-  if (selectedItem.value?.id === id) {
-    return selectedItem.value
-  }
-  try {
-    return await getWorkstation(id)
-  } catch {
-    return undefined
-  }
-}
-
-/** 选择工作站 */
-function handleSelect(item: MdWorkstation) {
-  selected.value = item
-  pendingSelectedId.value = undefined
-}
-
-/** 搜索按钮操作 */
-function handleQuery() {
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  queryParams.code = undefined
-  queryParams.name = undefined
-  reload()
-}
-
-/** 取消选择 */
-function handleCancel() {
-  pendingSelectedId.value = undefined
-  visible.value = false
-}
-
-/** 清空选择 */
-function handleClear() {
-  selected.value = undefined
-  selectedItem.value = undefined
-  pendingSelectedId.value = undefined
-  emit('update:modelValue', undefined)
-  emit('change', undefined)
-  emit('clear')
-  visible.value = false
-}
-
-/** 确认选择 */
-function handleConfirm() {
-  if (!selected.value) {
-    return
-  }
-  selectedItem.value = selected.value
-  emit('update:modelValue', selected.value.id)
-  emit('change', selected.value)
-  emit('confirm', selected.value)
-  visible.value = false
-}
-
-/** 同步外部绑定值 */
-watch(
-  () => props.modelValue,
-  async (value) => {
-    const item = await resolveItemById(value)
-    if (props.modelValue === value) {
-      selectedItem.value = item
-    }
-  },
-  { immediate: true },
-)
-
-defineExpose({ open, clear: handleClear, selectedItem })
-</script>

@@ -1,17 +1,8 @@
-<template>
-  <yd-search-picker
-    :model-value="modelValue"
-    label="标签"
-    :columns="columns"
-    type="checkbox"
-    placeholder="全部标签"
-    filterable
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { WorkItemLabel } from '@/api/pms/pm/workitem/label'
+import type { PmsWorkItemLabelRespVO } from '@/api/pms/pm/workitem/label'
+
+import { computed, onMounted } from 'vue'
+
 import { getWorkItemLabelList } from '@/api/pms/pm/workitem/label'
 
 defineProps<{
@@ -22,7 +13,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
-const labels = ref<WorkItemLabel[]>([]) // 标签选项来源
+const labels = ref<PmsWorkItemLabelRespVO[]>([]) // 标签选项来源
 
 const columns = computed(() => labels.value.map(item => ({ label: item.name, value: item.id }))) // 标签选项
 
@@ -36,3 +27,15 @@ onMounted(async () => {
   labels.value = await getWorkItemLabelList()
 })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="modelValue"
+    label="标签"
+    :columns="columns"
+    type="checkbox"
+    placeholder="全部标签"
+    filterable
+    @update:model-value="handleUpdate"
+  />
+</template>

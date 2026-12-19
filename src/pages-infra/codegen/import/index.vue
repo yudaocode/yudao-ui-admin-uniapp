@@ -1,6 +1,87 @@
+<!-- 代码生成导入表页 -->
+<script lang="ts" setup>
+import type { DatabaseTableRespVO } from '@/api/infra/codegen'
+
+import { ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createCodegenList, getDatabaseTableList } from '@/api/infra/codegen'
+import { delay, navigateBackPlus } from '@/utils'
+import DataSourcePicker from '@/pages-infra/data-source-config/components/data-source-picker.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dataSourceConfigId = ref<number>() // 选中数据源
+const searchName = ref('') // 表名搜索
+const tables = ref<DatabaseTableRespVO[]>([]) // 可导入的表
+const selected = ref<string[]>([]) // 已选表名
+const loading = ref(false)
+const importing = ref(false)
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-infra/codegen/index')
+}
+
+/** 切换选中 */
+function toggle(name: string) {
+  const index = selected.value.indexOf(name)
+  if (index >= 0) {
+    selected.value.splice(index, 1)
+  } else {
+    selected.value.push(name)
+  }
+}
+
+/** 加载可导入的表 */
+async function getList() {
+  if (dataSourceConfigId.value == null) {
+    return
+  }
+  loading.value = true
+  selected.value = []
+  try {
+    tables.value = await getDatabaseTableList({
+      dataSourceConfigId: dataSourceConfigId.value,
+      name: searchName.value || undefined,
+    })
+  } finally {
+    loading.value = false
+  }
+}
+
+/** 导入选中的表 */
+async function handleImport() {
+  if (!selected.value.length || dataSourceConfigId.value == null) {
+    return
+  }
+  importing.value = true
+  try {
+    // 发起导入
+    await createCodegenList({
+      dataSourceConfigId: dataSourceConfigId.value,
+      tableNames: [...selected.value],
+    })
+    toast.success('导入成功')
+    // 通知列表刷新并返回
+    uni.$emit('infra:codegen:reload')
+    delay(handleBack)
+  } finally {
+    importing.value = false
+  }
+}
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="导入表"
       left-arrow placeholder safe-area-inset-top fixed
@@ -39,7 +120,7 @@
               {{ t.name }}
             </view>
             <view class="mt-4rpx truncate text-24rpx text-[#999]">
-              {{ t.comment || '-' }}
+              {{ t.comment }}
             </view>
           </view>
           <wd-icon v-if="selected.includes(t.name)" name="check" size="36rpx" color="#1677ff" />
@@ -61,78 +142,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { CodegenDbTable } from '@/api/infra/codegen'
-import { ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createCodegenList, getCodegenDbTableList } from '@/api/infra/codegen'
-import { delay, navigateBackPlus } from '@/utils'
-import DataSourcePicker from '@/pages-infra/data-source-config/components/data-source-picker.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dataSourceConfigId = ref<number>() // 选中数据源
-const searchName = ref('') // 表名搜索
-const tables = ref<CodegenDbTable[]>([]) // 可导入的表
-const selected = ref<string[]>([]) // 已选表名
-const loading = ref(false) // 列表加载状态
-const importing = ref(false) // 导入中状态
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-infra/codegen/index')
-}
-
-/** 切换选中 */
-function toggle(name: string) {
-  const index = selected.value.indexOf(name)
-  if (index >= 0) {
-    selected.value.splice(index, 1)
-  } else {
-    selected.value.push(name)
-  }
-}
-
-/** 查询可导入的表 */
-async function getList() {
-  if (dataSourceConfigId.value == null) {
-    return
-  }
-  loading.value = true
-  selected.value = []
-  try {
-    tables.value = await getCodegenDbTableList({
-      dataSourceConfigId: dataSourceConfigId.value,
-      name: searchName.value || undefined,
-    })
-  } finally {
-    loading.value = false
-  }
-}
-
-/** 导入选中的表 */
-async function handleImport() {
-  if (!selected.value.length || dataSourceConfigId.value == null) {
-    return
-  }
-  importing.value = true
-  try {
-    await createCodegenList({
-      dataSourceConfigId: dataSourceConfigId.value,
-      tableNames: [...selected.value],
-    })
-    toast.success('导入成功')
-    uni.$emit('infra:codegen:reload')
-    delay(handleBack)
-  } finally {
-    importing.value = false
-  }
-}
-</script>

@@ -1,3 +1,10 @@
+<script lang="ts" setup>
+import type { OaFileStorageRespVO } from '@/api/oa/file'
+import { formatFileSize } from '@/utils/download'
+
+defineProps<{ storage?: OaFileStorageRespVO }>()
+</script>
+
 <template>
   <view v-if="storage" class="m-24rpx rounded-12rpx bg-white p-24rpx">
     <view class="mb-16rpx text-30rpx text-[#333] font-semibold">
@@ -37,10 +44,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FileStorage } from '@/api/oa/file'
-import { formatFileSize } from '@/utils/download'
-
-defineProps<{ storage?: FileStorage }>()
-</script>

@@ -1,21 +1,10 @@
-<template>
-  <yd-search-picker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :label="label"
-    :columns="options"
-    label-key="name"
-    value-key="id"
-    :placeholder="placeholder"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
+import type { MemberLevelSimpleRespVO } from '@/api/member/level'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
-import type { MemberLevel } from '@/api/member/level'
+
 import { onMounted, ref } from 'vue'
-import { getSimpleMemberLevelList } from '@/api/member/level'
+
+import { getSimpleLevelList } from '@/api/member/level'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -28,11 +17,11 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: MemberLevel | undefined]
+  'change': [item: MemberLevelSimpleRespVO | undefined]
 }>()
 
-const pickerRef = ref<YdSearchPickerExpose>() // 通用搜索选择器
-const options = ref<MemberLevel[]>([]) // 用户等级选项
+const pickerRef = ref<YdSearchPickerExpose>()
+const options = ref<MemberLevelSimpleRespVO[]>([])
 
 /** 更新用户等级编号 */
 function handleUpdate(value?: number) {
@@ -45,10 +34,24 @@ function format(value?: number) {
   return pickerRef.value?.format(value) || (value == null ? '' : String(value))
 }
 
-defineExpose({ format })
-
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleMemberLevelList()
+  options.value = await getSimpleLevelList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
+
+<template>
+  <yd-search-picker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :label="label"
+    :columns="options"
+    label-key="name"
+    value-key="id"
+    :placeholder="placeholder"
+    @update:model-value="handleUpdate"
+  />
+</template>

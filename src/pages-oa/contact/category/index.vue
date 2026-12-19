@@ -1,6 +1,100 @@
+<!-- 联系人分类管理页 -->
+<script lang="ts" setup>
+import type { OaContactCategoryRespVO, OaContactCategorySaveReqVO } from '@/api/oa/contact/category'
+import { onMounted, ref } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import {
+  createContactCategory,
+  deleteContactCategory,
+  getContactCategoryList,
+  updateContactCategory,
+} from '@/api/oa/contact/category'
+import { navigateBackPlus } from '@/utils'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const dialog = useDialog()
+const list = ref<OaContactCategoryRespVO[]>([]) // 分类列表
+const formVisible = ref(false) // 分类表单弹窗显示状态
+const formLoading = ref(false) // 表单提交状态
+const formData = ref<Partial<OaContactCategorySaveReqVO>>({ name: '', sort: 0 }) // 分类表单数据
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 查询分类列表 */
+async function getList() {
+  list.value = await getContactCategoryList()
+}
+
+/** 新增分类 */
+function handleForm() {
+  formData.value = { name: '', sort: 0 }
+  formVisible.value = true
+}
+
+/** 编辑分类 */
+function handleEdit(item: OaContactCategoryRespVO) {
+  formData.value = { id: item.id, name: item.name, sort: item.sort }
+  formVisible.value = true
+}
+
+/** 提交分类表单 */
+async function handleSubmit() {
+  const name = formData.value.name?.trim()
+  if (!name) {
+    toast.warning('分类名称不能为空')
+    return
+  }
+  formLoading.value = true
+  try {
+    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as OaContactCategorySaveReqVO
+    if (formData.value.id) {
+      await updateContactCategory(data)
+      toast.success('修改成功')
+    } else {
+      await createContactCategory(data)
+      toast.success('新增成功')
+    }
+    formVisible.value = false
+    await getList()
+    uni.$emit('oa:contact-category:reload')
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 删除分类 */
+async function handleDelete(item: OaContactCategoryRespVO) {
+  try {
+    await dialog.confirm({ title: '提示', msg: `确认删除分类“${item.name}”吗？分类内的联系人将移至未分类，不会被删除。` })
+  } catch {
+    return
+  }
+  await deleteContactCategory(item.id!)
+  toast.success('删除成功')
+  await getList()
+  uni.$emit('oa:contact-category:reload')
+}
+
+/** 初始化 */
+onMounted(getList)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="联系人分类"
       left-arrow placeholder safe-area-inset-top fixed
@@ -42,7 +136,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
 
     <!-- 分类表单弹窗 -->
@@ -76,96 +170,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { ContactCategory } from '@/api/oa/contact/category'
-import { onMounted, ref } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import {
-  createContactCategory,
-  deleteContactCategory,
-  getContactCategoryList,
-  updateContactCategory,
-} from '@/api/oa/contact/category'
-import { navigateBackPlus } from '@/utils'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const dialog = useDialog()
-const list = ref<ContactCategory[]>([]) // 分类列表
-const formVisible = ref(false) // 分类表单弹窗显示状态
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<Partial<ContactCategory>>({ name: '', sort: 0 }) // 分类表单数据
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询分类列表 */
-async function getList() {
-  list.value = await getContactCategoryList()
-}
-
-/** 新增分类 */
-function handleAdd() {
-  formData.value = { name: '', sort: 0 }
-  formVisible.value = true
-}
-
-/** 编辑分类 */
-function handleEdit(item: ContactCategory) {
-  formData.value = { id: item.id, name: item.name, sort: item.sort }
-  formVisible.value = true
-}
-
-/** 提交分类表单 */
-async function handleSubmit() {
-  const name = formData.value.name?.trim()
-  if (!name) {
-    toast.warning('分类名称不能为空')
-    return
-  }
-  formLoading.value = true
-  try {
-    const data = { id: formData.value.id, name, sort: formData.value.sort ?? 0 } as ContactCategory
-    if (formData.value.id) {
-      await updateContactCategory(data)
-      toast.success('修改成功')
-    } else {
-      await createContactCategory(data)
-      toast.success('新增成功')
-    }
-    formVisible.value = false
-    await getList()
-    uni.$emit('oa:contact-category:reload')
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 删除分类 */
-async function handleDelete(item: ContactCategory) {
-  try {
-    await dialog.confirm({ title: '提示', msg: `确认删除分类“${item.name}”吗？分类内的联系人将移至未分类，不会被删除。` })
-  } catch {
-    return
-  }
-  await deleteContactCategory(item.id!)
-  toast.success('删除成功')
-  await getList()
-  uni.$emit('oa:contact-category:reload')
-}
-
-/** 初始化 */
-onMounted(() => {
-  getList()
-})
-</script>

@@ -1,31 +1,7 @@
-<template>
-  <EmployeePicker
-    ref="pickerRef"
-    :model-value="modelValue"
-    :type="type"
-    :title="label || placeholder"
-    :disabled="disabled"
-    :entry-status="entryStatus"
-    :disabled-ids="disabledIds"
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  >
-    <template #default="{ value }">
-      <wd-form-item
-        :title="label"
-        :title-width="labelWidth"
-        :prop="prop || undefined"
-        :is-link="!disabled"
-        :value="value"
-        :placeholder="placeholder"
-      />
-    </template>
-  </EmployeePicker>
-</template>
-
 <script lang="ts" setup>
-import type { Employee } from '@/api/hrm/employee'
+import type { HrmEmployeeRespVO } from '@/api/hrm/employee'
 import { ref } from 'vue'
+
 import EmployeePicker from './employee-picker.vue'
 
 const props = withDefaults(defineProps<{
@@ -50,7 +26,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | number[] | undefined]
-  'confirm': [employees: Employee[]]
+  'confirm': [employees: HrmEmployeeRespVO[]]
 }>()
 
 const pickerRef = ref<InstanceType<typeof EmployeePicker>>() // 员工选择器
@@ -61,7 +37,7 @@ function handleUpdate(value: number | number[] | undefined) {
 }
 
 /** 确认员工选择 */
-function handleConfirm(employees: Employee[]) {
+function handleConfirm(employees: HrmEmployeeRespVO[]) {
   emit('confirm', employees)
 }
 
@@ -70,5 +46,31 @@ function format(value?: number | number[]) {
   return arguments.length > 0 ? pickerRef.value?.format(value) || '' : pickerRef.value?.format() || ''
 }
 
+/** format 供父组件获取选项的显示文本 */
 defineExpose({ format, open: () => pickerRef.value?.open() })
 </script>
+
+<template>
+  <EmployeePicker
+    ref="pickerRef"
+    :model-value="modelValue"
+    :type="type"
+    :title="label || placeholder"
+    :disabled="disabled"
+    :entry-status="entryStatus"
+    :disabled-ids="disabledIds"
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  >
+    <template #default="{ value }">
+      <wd-form-item
+        :title="label"
+        :title-width="labelWidth"
+        :prop="prop || undefined"
+        :is-link="!disabled"
+        :value="value"
+        :placeholder="placeholder"
+      />
+    </template>
+  </EmployeePicker>
+</template>

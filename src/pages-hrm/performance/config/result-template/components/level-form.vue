@@ -1,3 +1,64 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
+import { computed, ref } from 'vue'
+
+import { createFormSchema } from '@/utils/wot'
+
+const emit = defineEmits<{
+  confirm: [level: ResultLevel]
+}>()
+
+const visible = ref(false) // 弹窗显示
+const editing = ref(false) // 是否编辑
+const formRef = ref<FormInstance>() // 表单引用
+const formData = ref<ResultLevel>(createDefaultLevel())
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '等级名称不能为空' }],
+  minScore: [{ required: true, message: '最低分数不能为空' }],
+  maxScore: [{ required: true, message: '最高分数不能为空' }],
+  coefficient: [{ required: true, message: '绩效系数不能为空' }],
+})
+const title = computed(() => `${editing.value ? '编辑' : '新增'}结果等级`)
+
+/** 打开弹窗 */
+function open(level?: ResultLevel) {
+  editing.value = !!level
+  formData.value = level
+    ? { ...level }
+    : createDefaultLevel()
+  visible.value = true
+}
+
+/** 确认 */
+async function handleConfirm() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  emit('confirm', {
+    name: formData.value.name.trim(),
+    minScore: Number(formData.value.minScore),
+    maxScore: Number(formData.value.maxScore),
+    coefficient: Number(formData.value.coefficient),
+  })
+  visible.value = false
+}
+
+/** 创建默认等级 */
+function createDefaultLevel(): ResultLevel {
+  return {
+    name: '',
+    minScore: 0,
+    maxScore: 0,
+    coefficient: 1,
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -60,61 +121,3 @@
     </view>
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
-import { computed, ref } from 'vue'
-import { createFormSchema } from '@/utils/wot'
-
-const emit = defineEmits<{
-  confirm: [level: ResultLevel]
-}>()
-
-const visible = ref(false) // 弹窗显示
-const editing = ref(false) // 是否编辑
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<ResultLevel>(createDefaultLevel()) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '等级名称不能为空' }],
-  minScore: [{ required: true, message: '最低分数不能为空' }],
-  maxScore: [{ required: true, message: '最高分数不能为空' }],
-  coefficient: [{ required: true, message: '绩效系数不能为空' }],
-})
-const title = computed(() => editing.value ? '编辑结果等级' : '新增结果等级')
-
-/** 打开弹窗 */
-function open(level?: ResultLevel) {
-  editing.value = !!level
-  formData.value = level
-    ? { ...level }
-    : createDefaultLevel()
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 确认 */
-async function handleConfirm() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  emit('confirm', {
-    name: formData.value.name.trim(),
-    minScore: Number(formData.value.minScore),
-    maxScore: Number(formData.value.maxScore),
-    coefficient: Number(formData.value.coefficient),
-  })
-  visible.value = false
-}
-
-/** 创建默认等级 */
-function createDefaultLevel(): ResultLevel {
-  return {
-    name: '',
-    minScore: 0,
-    maxScore: 0,
-    coefficient: 1,
-  }
-}
-</script>

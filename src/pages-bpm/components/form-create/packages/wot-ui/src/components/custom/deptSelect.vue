@@ -1,121 +1,16 @@
-<template>
-  <view class="fc-dept-select-field">
-    <wd-form-item
-      :title="rule.title"
-      :title-width="titleWidth"
-      :prop="rule.field"
-      :value="displayValue"
-      :placeholder="placeholder"
-      :is-link="!disabled"
-      @click="open"
-    />
-
-    <wd-cascader
-      v-if="!isMultiple"
-      v-model="selectedValue"
-      v-model:visible="cascaderVisible"
-      :options="deptOptions"
-      value-key="value"
-      text-key="name"
-      children-key="children"
-      check-strictly
-      :title="rule.title || '选择部门'"
-      @update:model-value="handleSingleChange"
-    />
-
-    <wd-popup
-      v-else
-      v-model="multiVisible"
-      position="bottom"
-      round
-      safe-area-inset-bottom
-      custom-style="height: 78vh; overflow: hidden;"
-    >
-      <view class="fc-dept-select">
-        <view class="fc-dept-select__header">
-          <wd-button size="small" variant="plain" @click="clearMultiValue">
-            清空
-          </wd-button>
-          <text class="fc-dept-select__title">{{ rule.title || '选择部门' }}</text>
-          <wd-icon name="close" size="20px" color="#666" @click="cancelMultiPicker" />
-        </view>
-
-        <wd-search
-          v-model="keyword"
-          :placeholder="rule.props?.filterPlaceholder || '搜索部门'"
-          hide-cancel
-          placeholder-left
-          custom-class="fc-dept-select__search"
-        />
-
-        <view v-if="!keyword.trim()" class="fc-dept-select__breadcrumb">
-          <text
-            v-for="(item, index) in breadcrumbs"
-            :key="index"
-            class="fc-dept-select__breadcrumb-item"
-            @click="activeDept = item.option"
-          >
-            {{ item.name }}
-          </text>
-        </view>
-
-        <scroll-view scroll-y class="fc-dept-select__body">
-          <view v-if="loading" class="fc-dept-select__empty">
-            加载中...
-          </view>
-          <view v-else-if="visibleDeptOptions.length === 0" class="fc-dept-select__empty">
-            暂无部门
-          </view>
-          <template v-else>
-            <view
-              v-for="option in visibleDeptOptions"
-              :key="String(option.value)"
-              class="fc-dept-select__item"
-              :class="{ 'is-selected': isDeptSelected(option), 'is-disabled': option.disabled }"
-            >
-              <view class="fc-dept-select__item-main" @click="toggleDept(option)">
-                <view class="fc-dept-select__check">
-                  <wd-icon v-if="isDeptSelected(option)" name="check" size="14px" color="#fff" />
-                </view>
-                <view class="fc-dept-select__text">
-                  <text class="fc-dept-select__name">{{ option.name }}</text>
-                  <text v-if="keyword.trim() && option.path" class="fc-dept-select__path">
-                    {{ option.path }}
-                  </text>
-                </view>
-              </view>
-              <view
-                v-if="!keyword.trim() && hasChildren(option)"
-                class="fc-dept-select__children"
-                @click.stop="activeDept = option"
-              >
-                <text>下级</text>
-                <wd-icon name="arrow-right" size="14px" color="#999" />
-              </view>
-            </view>
-          </template>
-        </scroll-view>
-
-        <view class="fc-dept-select__footer">
-          <text class="fc-dept-select__count">已选 {{ multiValue.length }} 个部门</text>
-          <wd-button size="small" type="primary" @click="handleMultiConfirm">
-            确定
-          </wd-button>
-        </view>
-      </view>
-    </wd-popup>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { CascaderOption } from '@wot-ui/ui/components/wd-cascader/types'
 import type { NormalizedFormCreateRule } from '../../../../../types/typing'
 import type { CustomSelectOption, CustomSelectValue } from './types'
-import type { Dept } from '@/api/system/dept'
+import type { DeptSimpleRespVO } from '@/api/system/dept'
 import { computed, ref, watch } from 'vue'
+
 import { getSimpleDeptList } from '@/api/system/dept'
+
 import { getPlaceholder } from '../../core/utils'
 import { isMultipleSelect, isSameValue, normalizeSelectValue } from './utils'
+
+type DeptTreeNode = DeptSimpleRespVO & { children?: DeptTreeNode[] } // 精简部门构成的树节点
 
 type DeptOption = CascaderOption & CustomSelectOption & {
   children?: DeptOption[]
@@ -215,6 +110,7 @@ watch(multiVisible, (value) => {
   }
 })
 
+/** 打开部门选择器 */
 async function open() {
   if (props.disabled) {
     return
@@ -239,6 +135,7 @@ async function open() {
   cascaderVisible.value = true
 }
 
+/** 单选确认部门 */
 function handleSingleChange(value: string | number | Array<string | number>) {
   const selected = Array.isArray(value) ? value.at(-1) : value
   const nextValue = selected === '' || selected === undefined ? undefined : selected
@@ -247,6 +144,7 @@ function handleSingleChange(value: string | number | Array<string | number>) {
   emit('confirm', nextValue)
 }
 
+/** 多选确认部门 */
 function handleMultiConfirm() {
   const nextValue = [...multiValue.value]
   emit('update:modelValue', nextValue)
@@ -255,11 +153,13 @@ function handleMultiConfirm() {
   multiVisible.value = false
 }
 
+/** 取消多选 */
 function cancelMultiPicker() {
   emit('cancel')
   multiVisible.value = false
 }
 
+/** 切换部门的选中状态 */
 function toggleDept(option: DeptOption) {
   if (option.disabled) {
     return
@@ -271,10 +171,12 @@ function toggleDept(option: DeptOption) {
   multiValue.value = [...multiValue.value, option.value]
 }
 
+/** 清空多选部门 */
 function clearMultiValue() {
   multiValue.value = []
 }
 
+/** 加载部门选项，复用进行中的请求 */
 async function loadOptions() {
   if (loadPromise) {
     return loadPromise
@@ -285,32 +187,34 @@ async function loadOptions() {
   return loadPromise
 }
 
+/** 请求部门列表并构建部门树 */
 async function doLoadOptions() {
   loading.value = true
   loadError.value = ''
   try {
     const list = await getSimpleDeptList()
-    deptOptions.value = buildDeptTree(list as Dept[])
+    deptOptions.value = buildDeptTree(list)
     flatDeptOptions.value = flattenDeptOptions(deptOptions.value)
   } catch (error) {
     console.error('加载部门选项失败:', error)
     deptOptions.value = []
     flatDeptOptions.value = []
     loadError.value = '部门选项加载失败，请稍后重试'
-    showLoadError(loadError.value)
   } finally {
     loading.value = false
   }
 }
 
-function buildDeptTree(list: Dept[]) {
+/** 构建部门树，兼容已嵌套和扁平的部门列表 */
+function buildDeptTree(list: DeptTreeNode[]) {
   if (list.some(item => Array.isArray(item.children) && item.children.length > 0)) {
     return buildNestedDeptTree(list)
   }
   return buildFlatDeptTree(list)
 }
 
-function buildNestedDeptTree(list: Dept[], parentPath = '', level = 0): DeptOption[] {
+/** 把已嵌套的部门列表转换为部门选项树 */
+function buildNestedDeptTree(list: DeptTreeNode[], parentPath = '', level = 0): DeptOption[] {
   return list
     .map((dept) => {
       const option = toDeptOption(dept, parentPath, level)
@@ -323,9 +227,10 @@ function buildNestedDeptTree(list: Dept[], parentPath = '', level = 0): DeptOpti
     .filter(Boolean) as DeptOption[]
 }
 
-function buildFlatDeptTree(list: Dept[]) {
-  const nodeMap = new Map<number, Dept & { children: Dept[] }>()
-  const roots: Array<Dept & { children: Dept[] }> = []
+/** 按上级部门编号把扁平部门列表组装为部门选项树 */
+function buildFlatDeptTree(list: DeptTreeNode[]) {
+  const nodeMap = new Map<number, DeptTreeNode & { children: DeptTreeNode[] }>()
+  const roots: Array<DeptTreeNode & { children: DeptTreeNode[] }> = []
 
   list.forEach((dept) => {
     if (dept.id === undefined || dept.id === null) {
@@ -347,7 +252,8 @@ function buildFlatDeptTree(list: Dept[]) {
   return buildNestedDeptTree(roots.length ? roots : Array.from(nodeMap.values()))
 }
 
-function toDeptOption(dept: Dept, parentPath: string, level: number): DeptOption | undefined {
+/** 把部门转换为部门选项，值按 returnType 取编号或名称 */
+function toDeptOption(dept: DeptTreeNode, parentPath: string, level: number): DeptOption | undefined {
   const name = dept.name || String(dept.id || '')
   const value = returnType.value === 'name' ? name : dept.id
   if (value === undefined || value === null || value === '') {
@@ -367,18 +273,22 @@ function toDeptOption(dept: Dept, parentPath: string, level: number): DeptOption
   }
 }
 
+/** 展开部门选项树 */
 function flattenDeptOptions(list: DeptOption[]): DeptOption[] {
   return list.flatMap(item => [item, ...flattenDeptOptions(item.children || [])])
 }
 
+/** 判断部门是否有下级部门 */
 function hasChildren(option: DeptOption) {
   return Array.isArray(option.children) && option.children.length > 0
 }
 
+/** 判断部门是否已选中 */
 function isDeptSelected(option: DeptOption) {
   return multiValue.value.some(value => isSameValue(value, option.value))
 }
 
+/** 获得从根部门到目标部门的路径 */
 function findDeptPath(targetValue: CustomSelectValue) {
   const path: DeptOption[] = []
   const findPath = (list: DeptOption[]): boolean => {
@@ -394,6 +304,7 @@ function findDeptPath(targetValue: CustomSelectValue) {
   return path
 }
 
+/** 格式化已选部门的显示文本，多选最多显示两个 */
 function formatDeptSummary(value: any, multiple: boolean) {
   if (multiple) {
     const values = normalizeSelectValue(value, true) as CustomSelectValue[]
@@ -413,11 +324,13 @@ function formatDeptSummary(value: any, multiple: boolean) {
   return option?.path || option?.name || String(nextValue)
 }
 
+/** 获得部门的显示名称 */
 function getDeptLabel(value: CustomSelectValue) {
   const option = findDeptOption(value)
   return option?.displayLabel || option?.name || String(value)
 }
 
+/** 按值、编号或名称查找部门选项 */
 function findDeptOption(value: CustomSelectValue) {
   return flatDeptOptions.value.find(item =>
     isSameValue(item.value, value)
@@ -425,14 +338,114 @@ function findDeptOption(value: CustomSelectValue) {
     || isSameValue(item.name, value),
   )
 }
-
-function showLoadError(message: string) {
-  uni.showToast({
-    icon: 'none',
-    title: message,
-  })
-}
 </script>
+
+<template>
+  <view class="fc-dept-select-field">
+    <wd-form-item
+      :title="rule.title"
+      :title-width="titleWidth"
+      :prop="rule.field"
+      :value="displayValue"
+      :placeholder="placeholder"
+      :is-link="!disabled"
+      @click="open"
+    />
+
+    <wd-cascader
+      v-if="!isMultiple"
+      v-model="selectedValue"
+      v-model:visible="cascaderVisible"
+      :options="deptOptions"
+      value-key="value"
+      text-key="name"
+      children-key="children"
+      check-strictly
+      :title="rule.title || '选择部门'"
+      @update:model-value="handleSingleChange"
+    />
+
+    <wd-popup
+      v-else
+      v-model="multiVisible"
+      position="bottom"
+      round
+      safe-area-inset-bottom
+      custom-style="height: 78vh; overflow: hidden;"
+    >
+      <view class="fc-dept-select">
+        <view class="fc-dept-select__header">
+          <wd-button size="small" variant="plain" @click="clearMultiValue">
+            清空
+          </wd-button>
+          <text class="fc-dept-select__title">{{ rule.title || '选择部门' }}</text>
+          <wd-icon name="close" size="20px" color="#666" @click="cancelMultiPicker" />
+        </view>
+
+        <wd-search
+          v-model="keyword"
+          :placeholder="rule.props?.filterPlaceholder || '搜索部门'"
+          hide-cancel
+          placeholder-left
+          custom-class="fc-dept-select__search"
+        />
+
+        <view v-if="!keyword.trim()" class="fc-dept-select__breadcrumb">
+          <text
+            v-for="(item, index) in breadcrumbs"
+            :key="index"
+            class="fc-dept-select__breadcrumb-item"
+            @click="activeDept = item.option"
+          >
+            {{ item.name }}
+          </text>
+        </view>
+
+        <scroll-view scroll-y class="fc-dept-select__body">
+          <view v-if="loading" class="fc-dept-select__empty">
+            加载中...
+          </view>
+          <view v-else-if="visibleDeptOptions.length === 0" class="fc-dept-select__empty">
+            暂无部门
+          </view>
+          <template v-else>
+            <view
+              v-for="option in visibleDeptOptions"
+              :key="String(option.value)"
+              class="fc-dept-select__item"
+              :class="{ 'is-selected': isDeptSelected(option), 'is-disabled': option.disabled }"
+            >
+              <view class="fc-dept-select__item-main" @click="toggleDept(option)">
+                <view class="fc-dept-select__check">
+                  <wd-icon v-if="isDeptSelected(option)" name="check" size="14px" color="#fff" />
+                </view>
+                <view class="fc-dept-select__text">
+                  <text class="fc-dept-select__name">{{ option.name }}</text>
+                  <text v-if="keyword.trim() && option.path" class="fc-dept-select__path">{{ option.path }}</text>
+                </view>
+              </view>
+              <view
+                v-if="!keyword.trim() && hasChildren(option)"
+                class="fc-dept-select__children"
+                @click.stop="activeDept = option"
+              >
+                <text>下级</text>
+                <wd-icon name="arrow-right" size="14px" color="#999" />
+              </view>
+            </view>
+          </template>
+        </scroll-view>
+
+        <view class="fc-dept-select__footer">
+          <text class="fc-dept-select__count">已选 {{ multiValue.length }} 个部门</text>
+          <wd-button size="small" type="primary" @click="handleMultiConfirm">
+            确定
+          </wd-button>
+        </view>
+      </view>
+    </wd-popup>
+  </view>
+</template>
 
 <style lang="scss">
 @use './style.scss';

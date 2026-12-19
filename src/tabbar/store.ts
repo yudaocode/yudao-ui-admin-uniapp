@@ -1,20 +1,20 @@
 import type { CustomTabBarItem, CustomTabBarItemBadge } from './types'
 import { reactive } from 'vue'
 
+import { useAccess } from '@/hooks/useAccess'
 import { isNeedLoginMode } from '@/router/config'
 import { FG_LOG_ENABLE, judgeIsExcludePath } from '@/router/interceptor'
 import { useTokenStore } from '@/store/token'
-import { useUserStore } from '@/store/user'
+
 import { tabbarList as _tabbarList, customTabbarEnable, selectedTabbarStrategy, TABBAR_STRATEGY_MAP } from './config'
 
 // TODO 1/2: 中间的鼓包tabbarItem的开关
 const BULGE_ENABLE = false
 
-/** tabbarList 里面的 path 从 pages.config.ts 得到 */
 const tabbarList = reactive<CustomTabBarItem[]>(_tabbarList.map(item => ({
   ...item,
   pagePath: item.pagePath.startsWith('/') ? item.pagePath : `/${item.pagePath}`,
-})))
+}))) // tabbarList 里面的 path 从 pages.config.ts 得到
 
 if (customTabbarEnable && BULGE_ENABLE) {
   if (tabbarList.length % 2) {
@@ -25,6 +25,7 @@ if (customTabbarEnable && BULGE_ENABLE) {
   } as CustomTabBarItem)
 }
 
+/** 判断路径是否为 tabbar 页面，'/' 视为首页 */
 export function isPageTabbar(path: string) {
   if (selectedTabbarStrategy === TABBAR_STRATEGY_MAP.NO_TABBAR) {
     return false
@@ -37,6 +38,7 @@ export function isPageTabbar(path: string) {
   return tabbarList.some(item => item.pagePath === _path)
 }
 
+/** 规范化路由路径：去掉查询参数，补齐开头的 / */
 export function normalizeRoutePath(path?: string) {
   if (!path) {
     return ''
@@ -45,12 +47,14 @@ export function normalizeRoutePath(path?: string) {
   return _path.startsWith('/') ? _path : `/${_path}`
 }
 
+/** 获取当前页面的路由路径 */
 function getCurrentPagePath() {
   const pages = getCurrentPages()
   const currentPage = pages[pages.length - 1]
   return normalizeRoutePath(currentPage?.route)
 }
 
+/** 按路径查找 tabbar 下标，'/' 对应首个 */
 function findTabbarIndexByPath(path?: string) {
   const normalizedPath = normalizeRoutePath(path)
   if (normalizedPath === '/') {
@@ -59,17 +63,17 @@ function findTabbarIndexByPath(path?: string) {
   return tabbarList.findIndex(item => item.pagePath === normalizedPath)
 }
 
+/** 判断 tabbar 项是否可见：配置了 roles 时按角色判断 */
 export function isTabbarItemVisible(itemOrIndex?: CustomTabBarItem | number) {
   const item = typeof itemOrIndex === 'number' ? tabbarList[itemOrIndex] : itemOrIndex
   if (!item) {
     return false
   }
-  if (!item.roles?.length) {
+  // 没写 roles 时不做角色判断；显式的 []、空串交给 hasAccessByRoles，按无权限处理
+  if (item.roles === undefined) {
     return true
   }
-  const userStore = useUserStore()
-  const userRoles = new Set(userStore.roles)
-  return item.roles.some(role => userRoles.has(role))
+  return useAccess().hasAccessByRoles(item.roles)
 }
 
 /**
@@ -142,8 +146,9 @@ const tabbarStore = reactive({
   },
   isTabbarItemVisible,
   restorePrevIdx() {
-    if (this.prevIdx === this.curIdx)
+    if (this.prevIdx === this.curIdx) {
       return
+    }
     this.setCurIdx(this.prevIdx)
     this.prevIdx = uni.getStorageSync('app-tabbar-index') || 0
   },

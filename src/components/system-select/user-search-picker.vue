@@ -1,3 +1,59 @@
+<script lang="ts" setup>
+import type { UserSimpleRespVO } from '@/api/system/user'
+import { ref } from 'vue'
+
+import UserPicker from './user-picker.vue'
+
+const props = withDefaults(defineProps<{
+  modelValue?: number
+  label?: string
+  placeholder?: string
+  disabled?: boolean
+  clearable?: boolean
+}>(), {
+  label: '用户',
+  placeholder: '请选择用户',
+  disabled: false,
+  clearable: true,
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: number | undefined]
+  'change': [user: UserSimpleRespVO | undefined]
+  'clear': []
+  'confirm': [users: UserSimpleRespVO[]]
+}>()
+
+const pickerRef = ref<InstanceType<typeof UserPicker>>()
+
+/** 更新用户编号 */
+function handleUpdate(value: number | number[] | undefined) {
+  emit('update:modelValue', Array.isArray(value) ? value[0] : value)
+}
+
+/** 确认用户选择 */
+function handleConfirm(users: UserSimpleRespVO[]) {
+  const user = users[0]
+  emit('change', user)
+  emit('confirm', users)
+}
+
+/** 清空用户 */
+function handleClear() {
+  emit('update:modelValue', undefined)
+  emit('change', undefined)
+  emit('clear')
+}
+
+/** 格式化用户编号 */
+function format(value?: number) {
+  return arguments.length > 0 ? pickerRef.value?.format(value) || '' : pickerRef.value?.format() || ''
+}
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
+</script>
+
 <template>
   <UserPicker
     ref="pickerRef"
@@ -28,57 +84,3 @@
     </template>
   </UserPicker>
 </template>
-
-<script lang="ts" setup>
-import type { User } from '@/api/system/user'
-import { ref } from 'vue'
-import UserPicker from './user-picker.vue'
-
-const props = withDefaults(defineProps<{
-  modelValue?: number
-  label?: string
-  placeholder?: string
-  disabled?: boolean
-  clearable?: boolean
-}>(), {
-  label: '用户',
-  placeholder: '请选择用户',
-  disabled: false,
-  clearable: true,
-})
-
-const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
-  'change': [user: User | undefined]
-  'clear': []
-  'confirm': [users: User[]]
-}>()
-
-const pickerRef = ref<InstanceType<typeof UserPicker>>() // 用户选择器
-
-/** 更新用户编号 */
-function handleUpdate(value: number | number[] | undefined) {
-  emit('update:modelValue', Array.isArray(value) ? value[0] : value)
-}
-
-/** 确认用户选择 */
-function handleConfirm(users: User[]) {
-  const user = users[0]
-  emit('change', user)
-  emit('confirm', users)
-}
-
-/** 清空用户 */
-function handleClear() {
-  emit('update:modelValue', undefined)
-  emit('change', undefined)
-  emit('clear')
-}
-
-/** 格式化用户编号 */
-function format(value?: number) {
-  return arguments.length > 0 ? pickerRef.value?.format(value) || '' : pickerRef.value?.format() || ''
-}
-
-defineExpose({ format })
-</script>

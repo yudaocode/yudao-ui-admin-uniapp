@@ -1,32 +1,9 @@
-<template>
-  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
-    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
-      待办提醒
-    </view>
-    <view class="grid grid-cols-3 gap-16rpx p-24rpx">
-      <view
-        v-for="todo in todoItems"
-        :key="todo.label"
-        class="rounded-12rpx bg-[#f7f8fa] px-12rpx py-24rpx text-center"
-        :class="todo.disabled ? 'opacity-80' : 'active:opacity-80'"
-        @click="goTodo(todo.action)"
-      >
-        <view class="text-36rpx text-[#333] font-semibold">
-          {{ todo.value }}
-        </view>
-        <view class="mt-8rpx text-24rpx text-[#999]">
-          {{ todo.label }}
-        </view>
-      </view>
-    </view>
-  </view>
-</template>
-
 <script lang="ts" setup>
 import type { HrHomeTodoSurvey } from '@/api/hrm/home'
 import { computed } from 'vue'
+
 import { useAccess } from '@/hooks/useAccess'
-import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@/pages-hrm/utils/constants'
+import { HrmEmployeeStatusTab, HrmEmployeeTodoType } from '@/utils/constants'
 
 type TodoAction = 'salary' | 'leave' | 'contract' | 'regular' | 'entry' | 'birthday'
 
@@ -114,3 +91,27 @@ function goTodo(action: TodoAction) {
   })
 }
 </script>
+
+<template>
+  <view class="overflow-hidden rounded-12rpx bg-white shadow-sm">
+    <view class="border-b border-b-[#f0f0f0] px-24rpx py-20rpx text-30rpx text-[#333] font-semibold">
+      待办提醒
+    </view>
+    <view class="grid grid-cols-3 gap-16rpx p-24rpx">
+      <view
+        v-for="todo in todoItems"
+        :key="todo.label"
+        class="rounded-12rpx bg-[#f7f8fa] px-12rpx py-24rpx text-center"
+        :class="todo.disabled ? 'opacity-80' : 'active:opacity-80'"
+        @click="goTodo(todo.action)"
+      >
+        <view class="text-36rpx text-[#333] font-semibold">
+          {{ todo.value }}
+        </view>
+        <view class="mt-8rpx text-24rpx text-[#999]">
+          {{ todo.label }}
+        </view>
+      </view>
+    </view>
+  </view>
+</template>

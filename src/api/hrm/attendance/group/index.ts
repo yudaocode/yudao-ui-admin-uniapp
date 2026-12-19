@@ -30,12 +30,6 @@ export interface AttendanceShift {
   excludeRestTime: boolean // 休息时间是否不计入工作时长
 }
 
-/** 考勤特殊日期配置 */
-export interface AttendanceSpecialDate {
-  type?: number // 日期类型
-  date?: number | string // 特殊日期
-}
-
 /** 考勤扣款规则 */
 export interface AttendanceDeductRule {
   lateMethod: number // 迟到扣款方式
@@ -48,15 +42,37 @@ export interface AttendanceDeductRule {
   misscardDeductMoney: number // 缺卡扣款金额
 }
 
-/** 考勤组 */
-export interface AttendanceGroup {
+/** 考勤组新增/修改 Request VO */
+export interface HrmAttendanceGroupSaveReqVO {
+  id?: number // 考勤组编号
+  name: string // 考勤组名称
+  openWifiCard?: boolean // 是否启用 WiFi 打卡
+  openPointCard?: boolean // 是否启用定位打卡
+  rest?: boolean // 是否法定节假日休息
+  specialDates?: {
+    type?: number // 日期类型
+    date?: Date // 特殊日期
+  }[] // 特殊日期配置数组
+  deptIds?: number[] // 适用部门编号数组
+  employeeIds?: number[] // 适用员工编号数组
+  shifts?: AttendanceShift[] // 班次配置
+  points?: AttendancePoint[] // 打卡地点数组
+  wifis?: AttendanceWifi[] // 打卡 WiFi 数组
+  deductRule?: AttendanceDeductRule // 扣款规则
+}
+
+/** 考勤组 Response VO */
+export interface HrmAttendanceGroupRespVO {
   id?: number // 考勤组编号
   name: string // 考勤组名称
   openWifiCard?: boolean // 是否启用 WiFi 打卡
   openPointCard?: boolean // 是否启用定位打卡
   rest?: boolean // 是否法定节假日休息
   defaultStatus?: boolean // 是否默认考勤组
-  specialDates?: AttendanceSpecialDate[] // 特殊日期配置数组
+  specialDates?: {
+    type?: number // 日期类型
+    date?: Date // 特殊日期
+  }[] // 特殊日期配置数组
   deptIds?: number[] // 适用部门编号数组
   deptNames?: string[] // 适用部门名称数组
   employeeIds?: number[] // 适用员工编号数组
@@ -65,26 +81,32 @@ export interface AttendanceGroup {
   points?: AttendancePoint[] // 打卡地点数组
   wifis?: AttendanceWifi[] // 打卡 WiFi 数组
   deductRule?: AttendanceDeductRule // 扣款规则
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
+}
+
+/** HRM 考勤组分页 Request VO */
+export interface HrmAttendanceGroupPageReqVO extends PageParam {
+  name?: string // 考勤组名称
+  defaultStatus?: boolean // 是否默认考勤组
 }
 
 /** 获得考勤组分页 */
-export function getAttendanceGroupPage(params: PageParam) {
-  return http.get<PageResult<AttendanceGroup>>('/hrm/attendance/group/page', params)
+export function getAttendanceGroupPage(params: HrmAttendanceGroupPageReqVO) {
+  return http.get<PageResult<HrmAttendanceGroupRespVO>>('/hrm/attendance/group/page', params)
 }
 
 /** 获得考勤组详情 */
 export function getAttendanceGroup(id: number) {
-  return http.get<AttendanceGroup>(`/hrm/attendance/group/get?id=${id}`)
+  return http.get<HrmAttendanceGroupRespVO>(`/hrm/attendance/group/get?id=${id}`)
 }
 
 /** 创建考勤组 */
-export function createAttendanceGroup(data: AttendanceGroup) {
+export function createAttendanceGroup(data: HrmAttendanceGroupSaveReqVO) {
   return http.post<number>('/hrm/attendance/group/create', data)
 }
 
 /** 修改考勤组 */
-export function updateAttendanceGroup(data: AttendanceGroup) {
+export function updateAttendanceGroup(data: HrmAttendanceGroupSaveReqVO) {
   return http.put<boolean>('/hrm/attendance/group/update', data)
 }
 

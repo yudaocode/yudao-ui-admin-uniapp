@@ -1,6 +1,99 @@
+<!-- 请假申请表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { HrmAttendanceLeaveCreateReqVO } from '@/api/hrm/portal/attendance/leave'
+import { onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createMyAttendanceLeave } from '@/api/hrm/portal/attendance/leave'
+import { checkHrmPortalAccess } from '@/pages-hrm/utils'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+import { createFormSchema } from '@/utils/wot'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const formLoading = ref(false) // 表单提交状态
+const formRef = ref<FormInstance>() // 表单引用
+const startVisible = ref(false) // 开始时间选择器显隐
+const endVisible = ref(false) // 结束时间选择器显隐
+const formData = ref<Partial<HrmAttendanceLeaveCreateReqVO>>({
+  day: 1,
+  reason: '',
+  remark: '',
+})
+const formSchema = createFormSchema({
+  type: [{ required: true, message: '请选择请假类型' }],
+  startTime: [{ required: true, message: '请选择开始时间' }],
+  endTime: [{
+    required: true,
+    message: '请选择结束时间',
+    validator: () => {
+      if (formData.value.endTime == null) {
+        return Promise.reject(new Error('请选择结束时间'))
+      }
+      if (
+        formData.value.startTime != null
+        && formData.value.endTime <= formData.value.startTime
+      ) {
+        return Promise.reject(new Error('结束时间必须晚于开始时间'))
+      }
+      return Promise.resolve()
+    },
+  }],
+  day: [{ required: true, message: '请输入请假天数' }],
+  reason: [{ required: true, message: '请输入请假事由' }],
+})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-hrm/portal/attendance/report/index')
+}
+
+/** 提交请假申请 */
+async function handleSubmit() {
+  const { valid } = await formRef.value.validate()
+  const { type, startTime, endTime, day, reason, remark } = formData.value
+  if (!valid || type == null || startTime == null || endTime == null || day == null || reason == null) {
+    return
+  }
+  formLoading.value = true
+  try {
+    const data: HrmAttendanceLeaveCreateReqVO = {
+      type,
+      startTime,
+      endTime,
+      day: Number(day),
+      reason,
+      remark: remark || undefined,
+    }
+    await createMyAttendanceLeave(data)
+    toast.success('请假申请已提交')
+    handleBack()
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(async () => {
+  if (!(await checkHrmPortalAccess())) {
+    return
+  }
+})
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="请假申请"
       left-arrow placeholder safe-area-inset-top fixed
@@ -28,7 +121,7 @@
           >
             <view class="w-full" @click="startVisible = true">
               <wd-input
-                :model-value="formatDateTime(formData.startTime) || ''"
+                :model-value="formatDateTime(formData.startTime)"
                 readonly
                 align-right
                 placeholder="请选择开始时间"
@@ -36,10 +129,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="formData.startTime"
             v-model:visible="startVisible"
+            :model-value="formData.startTime ?? ''"
             type="datetime"
             title="开始时间"
+            @update:model-value="formData.startTime = $event === '' ? undefined : $event"
           />
           <wd-form-item
             title="结束时间"
@@ -49,7 +143,7 @@
           >
             <view class="w-full" @click="endVisible = true">
               <wd-input
-                :model-value="formatDateTime(formData.endTime) || ''"
+                :model-value="formatDateTime(formData.endTime)"
                 readonly
                 align-right
                 placeholder="请选择结束时间"
@@ -57,10 +151,11 @@
             </view>
           </wd-form-item>
           <wd-datetime-picker
-            v-model="formData.endTime"
             v-model:visible="endVisible"
+            :model-value="formData.endTime ?? ''"
             type="datetime"
             title="结束时间"
+            @update:model-value="formData.endTime = $event === '' ? undefined : $event"
           />
           <wd-form-item title="请假天数" title-width="200rpx" prop="day">
             <wd-input-number
@@ -103,95 +198,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { PortalAttendanceLeaveCreateReq } from '@/api/hrm/portal/attendance/leave'
-import { onMounted, ref } from 'vue'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createMyAttendanceLeave } from '@/api/hrm/portal/attendance/leave'
-import { checkHrmPortalAccess } from '@/pages-hrm/utils/portal'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { createFormSchema } from '@/utils/wot'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const formLoading = ref(false) // 表单提交状态
-const formRef = ref<FormInstance>() // 表单引用
-const startVisible = ref(false) // 开始时间选择器显隐
-const endVisible = ref(false) // 结束时间选择器显隐
-const formData = ref({ // 表单数据
-  type: undefined as string | undefined,
-  startTime: '' as number | string,
-  endTime: '' as number | string,
-  day: 1,
-  reason: '',
-  remark: '',
-})
-const formSchema = createFormSchema({
-  type: [{ required: true, message: '请选择请假类型' }],
-  startTime: [{ required: true, message: '请选择开始时间' }],
-  endTime: [{
-    required: true,
-    message: '请选择结束时间',
-    validator: () => {
-      if (!formData.value.endTime) {
-        return Promise.reject(new Error('请选择结束时间'))
-      }
-      if (
-        formData.value.startTime
-        && Number(formData.value.endTime) <= Number(formData.value.startTime)
-      ) {
-        return Promise.reject(new Error('结束时间必须晚于开始时间'))
-      }
-      return Promise.resolve()
-    },
-  }],
-  day: [{ required: true, message: '请输入请假天数' }],
-  reason: [{ required: true, message: '请输入请假事由' }],
-})
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-hrm/portal/attendance/report/index')
-}
-
-/** 提交请假申请 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  formLoading.value = true
-  try {
-    const data: PortalAttendanceLeaveCreateReq = {
-      type: formData.value.type!,
-      startTime: Number(formData.value.startTime),
-      endTime: Number(formData.value.endTime),
-      day: Number(formData.value.day),
-      reason: formData.value.reason,
-      remark: formData.value.remark || undefined,
-    }
-    await createMyAttendanceLeave(data)
-    toast.success('请假申请已提交')
-    handleBack()
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(async () => {
-  if (!(await checkHrmPortalAccess())) {
-    return
-  }
-})
-</script>

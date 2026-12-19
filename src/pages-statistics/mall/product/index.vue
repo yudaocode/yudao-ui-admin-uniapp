@@ -1,67 +1,19 @@
-<template>
-  <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
-    <wd-navbar
-      title="商品统计"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    />
-
-    <scroll-view scroll-y class="min-h-0 flex-1">
-      <view class="p-24rpx">
-        <!-- 搜索组件 -->
-        <SearchForm
-          class="mb-24rpx"
-          :initial-start-time="defaultStartTime"
-          :initial-end-time="defaultEndTime"
-          @search="handleQuery"
-          @reset="handleReset"
-        />
-
-        <view class="mb-24rpx flex justify-end">
-          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
-            刷新
-          </wd-button>
-        </view>
-
-        <!-- 商品概况 -->
-        <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
-          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">商品概况</text>
-          <SummaryGrid :items="summaryItems" reference-label="较前一周期" />
-        </view>
-
-        <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab title="商品趋势" />
-          <wd-tab title="商品排行" />
-        </wd-tabs>
-        <view v-if="activeTab === 0" class="pt-24rpx">
-          <StatisticsCard :section="trendSection" :rows="trendRows" />
-        </view>
-        <view v-if="activeTab === 1" class="pt-24rpx">
-          <StatisticsCard rank :section="rankSection" :rows="rankRows" />
-        </view>
-      </view>
-    </scroll-view>
-  </view>
-</template>
-
+<!-- 商城商品统计页 -->
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
-import type { StatisticsSection } from '@/pages-statistics/utils/statistics'
+import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
-import {
-  getProductStatisticsAnalyse,
-  getProductStatisticsList,
-  getProductStatisticsRankPage,
-} from '@/api/mall/statistics'
+
+import { getProductStatisticsAnalyse, getProductStatisticsList, getProductStatisticsRankPage } from '@/api/mall/statistics'
 import { navigateBackPlus } from '@/utils'
 import { formatDateRange } from '@/utils/date'
-import SearchForm from '../components/search-form.vue'
-import { fenToYuan } from '@/utils/format'
-import { normalizeRows } from '@/pages-statistics/utils/statistics'
+import { fenToYuan } from '@/utils/number'
+import { normalizeRows } from '@/pages-statistics/utils'
 import StatisticsCard from '@/pages-statistics/components/card/statistics-card.vue'
 import SummaryGrid from '@/pages-statistics/components/card/summary-grid.vue'
+
+import SearchForm from '../components/search-form.vue'
 
 definePage({
   style: {
@@ -71,17 +23,18 @@ definePage({
 })
 
 const now = new Date()
-const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30 // 默认开始日期
-const defaultEndTime = now.getTime() // 默认结束日期
+const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
+const defaultEndTime = now.getTime()
 const filters = reactive({
   startTime: defaultStartTime,
   endTime: defaultEndTime,
-}) // 筛选条件
-const loading = ref(false) // 统计加载状态
+})
+const loading = ref(false)
 const activeTab = ref(0) // 当前分组：0 趋势 / 1 排行
 const cache = reactive<Record<string, any>>({}) // 数据缓存：key=`分组@时间区间`
 
 const times = computed(() => formatDateRange([filters.startTime, filters.endTime])) // 查询时间区间
+/** 获得数据缓存键 */
 function cacheKey(name: string | number) {
   return `${name}@${times.value}`
 }
@@ -100,7 +53,7 @@ const summaryItems = computed<SummaryItem[]>(() => {
     { label: '退款件数', value: value.afterSaleCount || 0, reference: reference.afterSaleCount },
     { label: '退款金额', value: fenToYuan(value.afterSaleRefundPrice), reference: fenToYuan(reference.afterSaleRefundPrice), prefix: '￥' },
   ]
-}) // 商品概况卡片
+})
 
 const trendSection: StatisticsSection = {
   title: '商品趋势',
@@ -216,7 +169,53 @@ function handleReset() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadData()
-})
+onMounted(loadData)
 </script>
+
+<template>
+  <view class="yd-page-container">
+    <!-- 导航栏 -->
+    <wd-navbar
+      title="商品统计"
+      left-arrow placeholder safe-area-inset-top fixed
+      @click-left="handleBack"
+    />
+
+    <scroll-view scroll-y class="min-h-0 flex-1">
+      <view class="p-24rpx">
+        <!-- 搜索 -->
+        <SearchForm
+          class="mb-24rpx"
+          :initial-start-time="defaultStartTime"
+          :initial-end-time="defaultEndTime"
+          @search="handleQuery"
+          @reset="handleReset"
+        />
+
+        <view class="mb-24rpx flex justify-end">
+          <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
+            刷新
+          </wd-button>
+        </view>
+
+        <!-- 商品概况 -->
+        <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
+          <text class="mb-20rpx block text-30rpx text-[#333] font-semibold">商品概况</text>
+          <SummaryGrid :items="summaryItems" reference-label="较前一周期" />
+        </view>
+
+        <!-- 分组切换 -->
+        <wd-tabs v-model="activeTab" @change="handleTabChange">
+          <wd-tab title="商品趋势" />
+          <wd-tab title="商品排行" />
+        </wd-tabs>
+        <view v-if="activeTab === 0" class="pt-24rpx">
+          <StatisticsCard :section="trendSection" :rows="trendRows" />
+        </view>
+        <view v-if="activeTab === 1" class="pt-24rpx">
+          <StatisticsCard rank :section="rankSection" :rows="rankRows" />
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>

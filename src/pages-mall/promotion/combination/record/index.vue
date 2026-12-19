@@ -1,6 +1,80 @@
+<!-- 拼团记录列表页 -->
+<script lang="ts" setup>
+import type { CombinationRecordPageItemRespVO, CombinationRecordReqPageVO, CombinationRecordSummaryVO } from '@/api/mall/promotion/combination'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getCombinationRecordPage, getCombinationRecordSummary } from '@/api/mall/promotion/combination'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+import SearchForm from './modules/search-form.vue'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const summary = ref<CombinationRecordSummaryVO>({ userCount: 0, successCount: 0, virtualGroupCount: 0 }) // 拼团记录统计
+const list = ref<CombinationRecordPageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<CombinationRecordPageItemRespVO>>()
+const queryParams = ref<CombinationRecordReqPageVO>({})
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载拼团记录统计 */
+async function getSummary() {
+  summary.value = await getCombinationRecordSummary()
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  try {
+    const data = await getCombinationRecordPage({ ...queryParams.value, pageNo, pageSize })
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 搜索列表 */
+function handleQuery(data?: CombinationRecordReqPageVO) {
+  queryParams.value = { ...data }
+  handleRefresh()
+}
+
+/** 重置搜索条件 */
+function handleReset() {
+  handleQuery()
+}
+
+/** 初始化 */
+onMounted(() => {
+  getSummary()
+  uni.$on('mall:promotion-combination-record:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('mall:promotion-combination-record:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
       title="拼团记录"
       left-arrow placeholder safe-area-inset-top fixed
@@ -34,10 +108,10 @@
       </view>
     </view>
 
-    <!-- 搜索组件 -->
+    <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />
 
-    <!-- 分页列表 -->
+    <!-- 列表 -->
     <z-paging
       ref="pagingRef"
       v-model="list"
@@ -68,16 +142,16 @@
                 <dict-tag v-if="item.status != null" class="shrink-0" :type="DICT_TYPE.PROMOTION_COMBINATION_RECORD_STATUS" :value="item.status" />
               </view>
               <view class="mt-6rpx text-26rpx text-[#999]">
-                团长：{{ item.headNickname || '-' }}
+                团长：{{ item.headNickname }}
               </view>
             </view>
           </view>
           <view class="flex items-center justify-between text-26rpx text-[#666]">
-            <text>成团人数：{{ item.userSize ?? '-' }}</text>
-            <text>已参团：{{ item.userCount ?? '-' }}</text>
+            <text>成团人数：{{ item.userSize }}</text>
+            <text>已参团：{{ item.userCount }}</text>
           </view>
           <view class="mt-8rpx flex items-center justify-between text-24rpx text-[#999]">
-            <text>开始：{{ formatDateTime(item.startTime) || '-' }}</text>
+            <text>开始：{{ formatDateTime(item.startTime) }}</text>
             <text>{{ item.virtualGroup ? '虚拟成团' : '' }}</text>
           </view>
         </view>
@@ -85,73 +159,3 @@
     </z-paging>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { PromotionCombinationRecord, PromotionCombinationRecordSummary } from '@/api/mall/promotion/combination'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getPromotionCombinationRecordPage, getPromotionCombinationRecordSummary } from '@/api/mall/promotion/combination'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import SearchForm from './components/search-form.vue'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const summary = ref<PromotionCombinationRecordSummary>({ userCount: 0, successCount: 0, virtualGroupCount: 0 })
-
-async function getSummary() {
-  summary.value = await getPromotionCombinationRecordSummary()
-}
-
-const list = ref<PromotionCombinationRecord[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-const queryParams = ref<Record<string, any>>({}) // 查询参数
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询拼团记录列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  try {
-    const data = await getPromotionCombinationRecordPage({ ...queryParams.value, pageNo, pageSize })
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 搜索按钮操作 */
-function handleQuery(data?: Record<string, any>) {
-  queryParams.value = { ...data }
-  reload()
-}
-
-/** 重置按钮操作 */
-function handleReset() {
-  handleQuery()
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  getSummary()
-  uni.$on('mall:promotion-combination-record:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('mall:promotion-combination-record:reload', reload)
-})
-</script>

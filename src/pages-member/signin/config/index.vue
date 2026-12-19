@@ -1,8 +1,76 @@
+<!-- 签到规则列表页 -->
+<script lang="ts" setup>
+import type { MemberSignInConfigRespVO } from '@/api/member/signin/config'
+
+import { onUnload } from '@dcloudio/uni-app'
+import { onMounted, ref } from 'vue'
+
+import { getSignInConfigList } from '@/api/member/signin/config'
+import { useAccess } from '@/hooks/useAccess'
+import { navigateBackPlus } from '@/utils'
+import { DICT_TYPE } from '@/utils/constants'
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const { hasAccessByCodes } = useAccess()
+const list = ref<MemberSignInConfigRespVO[]>([])
+const pagingRef = ref<ZPagingRef<MemberSignInConfigRespVO>>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus()
+}
+
+/** 加载分页数据 */
+async function queryList() {
+  try {
+    const data = await getSignInConfigList()
+    pagingRef.value?.completeByTotal(data, data.length)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
+/** 新增签到规则 */
+function handleForm() {
+  uni.navigateTo({
+    url: '/pages-member/signin/config/form/index',
+  })
+}
+
+/** 查看签到规则详情 */
+function handleDetail(id: number) {
+  uni.navigateTo({
+    url: `/pages-member/signin/config/detail/index?id=${id}`,
+  })
+}
+
+/** 初始化 */
+onMounted(() => {
+  uni.$on('member:signin-config:reload', handleRefresh)
+})
+
+/** 卸载 */
+onUnload(() => {
+  uni.$off('member:signin-config:reload', handleRefresh)
+})
+</script>
+
 <template>
   <view class="yd-page-container yd-page-container-paging">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      title="签到配置"
+      title="签到规则"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
@@ -17,7 +85,7 @@
       :refresher-enabled="true"
       :inside-more="true"
       :loading-more-default-as-loading="true"
-      empty-view-text="暂无签到配置"
+      empty-view-text="暂无签到规则"
       @query="queryList"
     >
       <view class="p-24rpx">
@@ -25,7 +93,7 @@
           v-for="item in list"
           :key="item.id"
           class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm"
-          @click="handleDetail(item)"
+          @click="handleDetail(item.id)"
         >
           <view class="p-24rpx">
             <view class="mb-16rpx flex items-center justify-between">
@@ -63,72 +131,7 @@
       position="right-bottom"
       type="primary"
       :expandable="false"
-      @click="handleAdd"
+      @click="handleForm"
     />
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { MemberSignInConfig } from '@/api/member/signin/config'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
-import { getMemberSignInConfigList } from '@/api/member/signin/config'
-import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const { hasAccessByCodes } = useAccess()
-const list = ref<MemberSignInConfig[]>([]) // 列表数据
-const pagingRef = ref<any>() // 分页组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus()
-}
-
-/** 查询签到配置列表 */
-async function queryList() {
-  try {
-    const data = await getMemberSignInConfigList()
-    pagingRef.value?.completeByTotal(data, data.length)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 新增签到配置 */
-function handleAdd() {
-  uni.navigateTo({
-    url: '/pages-member/signin/config/form/index',
-  })
-}
-
-/** 查看详情 */
-function handleDetail(item: MemberSignInConfig) {
-  uni.navigateTo({
-    url: `/pages-member/signin/config/detail/index?id=${item.id}`,
-  })
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('member:signin-config:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('member:signin-config:reload', reload)
-})
-</script>

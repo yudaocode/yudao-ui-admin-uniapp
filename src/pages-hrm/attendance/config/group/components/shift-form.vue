@@ -1,3 +1,102 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { AttendanceShift } from '@/api/hrm/attendance/group'
+import { computed, ref } from 'vue'
+
+import { HRM_WEEK_OPTIONS } from '@/utils/constants'
+import { formatHrmAttendanceShiftDuration } from '@/pages-hrm/utils'
+import { createFormSchema } from '@/utils/wot'
+
+type TimeField = keyof Pick<
+  AttendanceShift,
+  | 'startTime'
+  | 'endTime'
+  | 'clockInStartTime'
+  | 'clockInEndTime'
+  | 'clockOutStartTime'
+  | 'clockOutEndTime'
+  | 'restStartTime'
+  | 'restEndTime'
+>
+
+const emit = defineEmits<{
+  confirm: [shift: AttendanceShift]
+}>()
+
+const visible = ref(false) // 弹窗显示
+const editing = ref(false) // 是否编辑
+const formRef = ref<FormInstance>() // 表单引用
+const timeVisible = ref(false) // 时间选择器显隐
+const timePickerValue = ref<string>('') // 时间本地值
+const currentTimeField = ref<TimeField>('startTime') // 当前编辑时间字段
+const formData = ref<AttendanceShift>(createDefaultShift())
+const formSchema = createFormSchema({
+  weeks: [{ required: true, message: '工作日不能为空' }],
+  startTime: [{ required: true, message: '上班时间不能为空' }],
+  endTime: [{ required: true, message: '下班时间不能为空' }],
+  clockInStartTime: [{ required: true, message: '上班打卡开始时间不能为空' }],
+  clockInEndTime: [{ required: true, message: '上班打卡结束时间不能为空' }],
+  clockOutStartTime: [{ required: true, message: '下班打卡开始时间不能为空' }],
+  clockOutEndTime: [{ required: true, message: '下班打卡结束时间不能为空' }],
+  restStartTime: [{ required: true, message: '休息开始时间不能为空' }],
+  restEndTime: [{ required: true, message: '休息结束时间不能为空' }],
+})
+const title = computed(() => `${editing.value ? '编辑' : '新增'}班次`)
+
+/** 打开弹窗 */
+function open(shift?: AttendanceShift) {
+  editing.value = !!shift
+  formData.value = shift
+    ? { ...shift, weeks: [...shift.weeks] }
+    : createDefaultShift()
+  visible.value = true
+}
+
+/** 打开时间选择 */
+function openTimePicker(field: TimeField) {
+  currentTimeField.value = field
+  timePickerValue.value = formData.value[field] || ''
+  timeVisible.value = true
+}
+
+/** 确认时间 */
+function confirmTimePicker() {
+  formData.value[currentTimeField.value] = timePickerValue.value
+}
+
+/** 确认 */
+async function handleConfirm() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  emit('confirm', {
+    ...formData.value,
+    weeks: [...formData.value.weeks].sort(),
+  })
+  visible.value = false
+}
+
+/** 创建默认班次 */
+function createDefaultShift(): AttendanceShift {
+  return {
+    weeks: [1, 2, 3, 4, 5],
+    startTime: '09:00',
+    endTime: '18:00',
+    clockInStartTime: '05:00',
+    clockInEndTime: '17:59',
+    clockOutStartTime: '09:01',
+    clockOutEndTime: '04:59',
+    restStartTime: '12:00',
+    restEndTime: '13:00',
+    excludeRestTime: false,
+  }
+}
+
+/** 供父组件打开表单弹窗 */
+defineExpose({ open })
+</script>
+
 <template>
   <wd-popup
     v-model="visible"
@@ -126,99 +225,3 @@
     />
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AttendanceShift } from '@/api/hrm/attendance/group'
-import { computed, ref } from 'vue'
-import { HRM_WEEK_OPTIONS } from '@/pages-hrm/utils/constants'
-import { formatHrmAttendanceShiftDuration } from '@/pages-hrm/utils/format'
-import { createFormSchema } from '@/utils/wot'
-
-type TimeField = keyof Pick<
-  AttendanceShift,
-  | 'startTime'
-  | 'endTime'
-  | 'clockInStartTime'
-  | 'clockInEndTime'
-  | 'clockOutStartTime'
-  | 'clockOutEndTime'
-  | 'restStartTime'
-  | 'restEndTime'
->
-
-const emit = defineEmits<{
-  confirm: [shift: AttendanceShift]
-}>()
-
-const visible = ref(false) // 弹窗显示
-const editing = ref(false) // 是否编辑
-const formRef = ref<FormInstance>() // 表单引用
-const timeVisible = ref(false) // 时间选择器显隐
-const timePickerValue = ref<string>('') // 时间本地值
-const currentTimeField = ref<TimeField>('startTime') // 当前编辑时间字段
-const formData = ref<AttendanceShift>(createDefaultShift()) // 表单数据
-const formSchema = createFormSchema({
-  weeks: [{ required: true, message: '工作日不能为空' }],
-  startTime: [{ required: true, message: '上班时间不能为空' }],
-  endTime: [{ required: true, message: '下班时间不能为空' }],
-  clockInStartTime: [{ required: true, message: '上班打卡开始时间不能为空' }],
-  clockInEndTime: [{ required: true, message: '上班打卡结束时间不能为空' }],
-  clockOutStartTime: [{ required: true, message: '下班打卡开始时间不能为空' }],
-  clockOutEndTime: [{ required: true, message: '下班打卡结束时间不能为空' }],
-  restStartTime: [{ required: true, message: '休息开始时间不能为空' }],
-  restEndTime: [{ required: true, message: '休息结束时间不能为空' }],
-})
-const title = computed(() => editing.value ? '编辑班次' : '新增班次')
-
-/** 打开弹窗 */
-function open(shift?: AttendanceShift) {
-  editing.value = !!shift
-  formData.value = shift
-    ? { ...shift, weeks: [...shift.weeks] }
-    : createDefaultShift()
-  visible.value = true
-}
-defineExpose({ open })
-
-/** 打开时间选择 */
-function openTimePicker(field: TimeField) {
-  currentTimeField.value = field
-  timePickerValue.value = formData.value[field] || ''
-  timeVisible.value = true
-}
-
-/** 确认时间 */
-function confirmTimePicker() {
-  formData.value[currentTimeField.value] = String(timePickerValue.value || '')
-}
-
-/** 确认 */
-async function handleConfirm() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-  emit('confirm', {
-    ...formData.value,
-    weeks: [...formData.value.weeks].sort(),
-  })
-  visible.value = false
-}
-
-/** 创建默认班次 */
-function createDefaultShift(): AttendanceShift {
-  return {
-    weeks: [1, 2, 3, 4, 5],
-    startTime: '09:00',
-    endTime: '18:00',
-    clockInStartTime: '05:00',
-    clockInEndTime: '17:59',
-    clockOutStartTime: '09:01',
-    clockOutEndTime: '04:59',
-    restStartTime: '12:00',
-    restEndTime: '13:00',
-    excludeRestTime: false,
-  }
-}
-</script>

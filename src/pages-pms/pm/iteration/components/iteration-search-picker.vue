@@ -1,22 +1,12 @@
-<template>
-  <yd-search-picker
-    :model-value="modelValue"
-    label="迭代"
-    :columns="columns"
-    all-option
-    all-label="全部迭代"
-    placeholder="请选择迭代"
-    filterable
-    :before-open="beforeOpen"
-    @update:model-value="handleUpdate"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { Iteration } from '@/api/pms/pm/iteration'
+import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+
+import { computed, watch } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getAllPageItems } from '@/utils/page'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 const props = defineProps<{
   modelValue?: number
@@ -25,11 +15,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
-  'change': [item: Iteration | undefined] // 选中项变化，供父级拼接搜索文案
+  'change': [item: PmsIterationRespVO | undefined] // 选中项变化，供父级拼接搜索文案
 }>()
 
 const toast = useToast()
-const iterations = ref<Iteration[]>([]) // 迭代选项来源
+const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 
 const columns = computed(() => iterations.value.map(item => ({ label: item.name, value: item.id }))) // 迭代选项
 
@@ -47,10 +37,23 @@ function handleUpdate(value: any) {
   emit('change', iterations.value.find(item => item.id === value))
 }
 
-/** 项目变化时刷新迭代选项 */
 watch(() => props.projectId, async (projectId) => {
   iterations.value = projectId
     ? await getAllPageItems((pageNo, pageSize) => getIterationPage({ pageNo, pageSize, projectId }))
     : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-search-picker
+    :model-value="modelValue"
+    label="迭代"
+    :columns="columns"
+    all-option
+    all-label="全部迭代"
+    placeholder="请选择迭代"
+    filterable
+    :before-open="beforeOpen"
+    @update:model-value="handleUpdate"
+  />
+</template>

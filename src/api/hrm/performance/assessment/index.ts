@@ -59,8 +59,8 @@ export interface PerformanceAssessmentStage {
   resultLevel?: string // 阶段结果等级
   comment?: string // 评分说明
   rejectReason?: string // 驳回原因
-  submitTime?: Date | string | number // 提交时间
-  deadlineTime?: Date | string | number // 截止时间
+  submitTime?: Date // 提交时间
+  deadlineTime?: Date // 截止时间
   canHandle?: boolean // 是否可处理
   canScore?: boolean // 是否可评分
   actualValueEditable?: boolean // 是否可录入完成率指标实际值
@@ -109,8 +109,8 @@ export interface PerformanceAssessment {
   name?: string // 绩效计划名称
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
-  startTime?: Date | string | number // 考核开始时间
-  endTime?: Date | string | number // 考核结束时间
+  startTime?: Date // 考核开始时间
+  endTime?: Date // 考核结束时间
   upperLimitScore?: number // 单项评分上限
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -132,30 +132,30 @@ export interface PerformanceAssessment {
   targetConfirmationEmployeeName?: string // 目标确认员工姓名
   targetConfirmationResult?: number // 目标确认结果
   targetConfirmationComment?: string // 目标确认意见
-  targetConfirmationTime?: Date | string | number // 目标确认时间
+  targetConfirmationTime?: Date // 目标确认时间
   canConfirmTarget?: boolean // 是否可确认目标
   selfComment?: string // 自评说明
   reviewerComment?: string // 评分说明
   resultComment?: string // 结果说明
-  resultConfirmationTime?: Date | string | number // 结果确认时间
+  resultConfirmationTime?: Date // 结果确认时间
   resultAuditStatus?: number // 结果审核状态
-  resultAuditTime?: Date | string | number // 结果审核时间
+  resultAuditTime?: Date // 结果审核时间
   resultAuditReason?: string // 结果审核意见
   appealReason?: string // 申诉原因
   appealFileUrls?: string[] // 申诉附件地址列表
   appealReviewStageIds?: number[] // 申诉退回评分阶段编号列表
-  appealSubmitTime?: Date | string | number // 申诉提交时间
+  appealSubmitTime?: Date // 申诉提交时间
   appealStatus?: number // 申诉状态
-  appealTime?: Date | string | number // 申诉完成时间
+  appealTime?: Date // 申诉完成时间
   appealComment?: string // 申诉审批意见
-  archiveTime?: Date | string | number // 归档时间
+  archiveTime?: Date // 归档时间
   dimensions?: PerformanceAssessmentDimension[] // 指标维度列表
   quotas?: PerformanceAssessmentQuota[] // 指标列表
   reviewStages?: PerformanceAssessmentStage[] // 评分阶段列表
   currentReviewStage?: PerformanceAssessmentStage // 当前评分阶段
   stages?: PerformanceAssessmentStage[] // 运行阶段列表
   currentStage?: PerformanceAssessmentStage // 当前待处理阶段
-  createTime?: Date | string | number // 创建时间
+  createTime?: Date // 创建时间
 }
 
 /** 绩效阶段统计 */
@@ -171,13 +171,13 @@ export interface PerformanceLevelCount {
 }
 
 /** 绩效流程记录 */
-export interface PerformanceProcessRecord {
+export interface HrmPerformanceProcessRecordRespVO {
   title?: string // 记录标题
   content?: string // 记录内容
   source?: 'ACTION' | 'BUSINESS' | 'STAGE' // 记录来源
   status?: number // 流程状态
   operatorName?: string // 操作人姓名
-  operateTime?: Date | string | number // 操作时间
+  operateTime?: Date // 操作时间
   fileUrls?: string[] // 附件地址列表
 }
 
@@ -188,7 +188,7 @@ export interface PerformanceArchivePlan {
 }
 
 /** 员工绩效档案 */
-export interface PerformanceArchiveEmployee {
+export interface HrmPerformanceArchiveEmployeeRespVO {
   employeeId: number // 员工编号
   employeeName: string // 员工姓名
   jobNumber?: string // 工号
@@ -203,6 +203,34 @@ export interface PerformanceArchiveEmployee {
   latestScore?: number // 最近绩效评分
   latestResultLevel?: string // 最近绩效等级
   assessmentCount: number // 考核次数
+}
+
+/** HRM 绩效计划员工分页 Request VO */
+export interface HrmPerformanceAssessmentPageReqVO extends PageParam {
+  planId?: number // 绩效计划编号
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+  search?: string // 员工姓名或工号
+  deptId?: number // 部门编号
+  employeeType?: number // 聘用形式
+  employeeStatus?: number // 员工状态
+  status?: number // 考核状态
+  stageType?: number // 阶段状态
+  appealStatus?: number // 申诉状态
+  resultLevel?: string // 结果等级
+  resultLevelEmpty?: boolean // 结果等级是否为空
+}
+
+/** HRM 绩效归档分页 Request VO */
+export interface HrmPerformanceArchivePageReqVO extends PageParam {
+  planId?: number // 绩效计划编号
+  employeeId?: number // 员工编号
+  employeeIds?: number[] // 员工编号列表
+}
+
+/** HRM 员工绩效档案分页 Request VO */
+export interface HrmPerformanceArchiveEmployeePageReqVO extends PageParam {
+  search?: string // 员工姓名或工号，模糊匹配
 }
 
 /** 添加员工绩效考核 */
@@ -222,7 +250,7 @@ export function removePerformancePlanEmployees(data: {
 }
 
 /** 获得员工绩效考核分页 */
-export function getPerformanceAssessmentPage(params: PageParam) {
+export function getPerformanceAssessmentPage(params: HrmPerformanceAssessmentPageReqVO) {
   return http.get<PageResult<PerformanceAssessment>>('/hrm/performance/assessment/page', params)
 }
 
@@ -240,13 +268,13 @@ export function getPerformanceAssessment(id: number) {
 
 /** 获得绩效流程记录列表 */
 export function getPerformanceAssessmentProcessRecordList(id: number) {
-  return http.get<PerformanceProcessRecord[]>('/hrm/performance/assessment/process-record-list', {
+  return http.get<HrmPerformanceProcessRecordRespVO[]>('/hrm/performance/assessment/process-record-list', {
     id,
   })
 }
 
 /** 获得绩效归档分页 */
-export function getPerformanceAssessmentArchivePage(params: PageParam) {
+export function getPerformanceAssessmentArchivePage(params: HrmPerformanceArchivePageReqVO) {
   return http.get<PageResult<PerformanceAssessment>>(
     '/hrm/performance/assessment/archive-page',
     params,
@@ -254,8 +282,8 @@ export function getPerformanceAssessmentArchivePage(params: PageParam) {
 }
 
 /** 获得员工绩效档案分页 */
-export function getPerformanceArchiveEmployeePage(params: PageParam) {
-  return http.get<PageResult<PerformanceArchiveEmployee>>(
+export function getPerformanceArchiveEmployeePage(params: HrmPerformanceArchiveEmployeePageReqVO) {
+  return http.get<PageResult<HrmPerformanceArchiveEmployeeRespVO>>(
     '/hrm/performance/assessment/archive-employee-page',
     params,
   )
@@ -268,7 +296,7 @@ export function getPerformanceAssessmentArchive(id: number) {
 
 /** 获得绩效归档流程记录列表 */
 export function getPerformanceAssessmentArchiveProcessRecordList(id: number) {
-  return http.get<PerformanceProcessRecord[]>(
+  return http.get<HrmPerformanceProcessRecordRespVO[]>(
     '/hrm/performance/assessment/archive-process-record-list',
     { id },
   )

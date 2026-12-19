@@ -1,3 +1,28 @@
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file'
+import { ref } from 'vue'
+
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import UserFormPicker from '@/components/system-select/user-form-picker.vue'
+import { DICT_TYPE, OA_FILE_SUBJECT_TYPE } from '@/utils/constants'
+import { formatDateTime } from '@/utils/date'
+
+defineProps<{ formSchema: Record<string, any>, loading: boolean }>()
+const emit = defineEmits<{ submit: [] }>()
+const visible = defineModel<boolean>({ default: false })
+const formData = defineModel<Partial<OaFilePermissionSaveReqVO & Pick<OaFilePermissionRespVO, 'id'>>>('formData', { default: () => ({}) })
+const expireTimeVisible = ref(false) // 到期时间选择器显示状态
+const formRef = ref<FormInstance>()
+
+/** 校验共享表单 */
+async function validate() {
+  return formRef.value?.validate()
+}
+
+defineExpose({ validate })
+</script>
+
 <template>
   <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0;">
     <view class="bg-white p-24rpx">
@@ -15,7 +40,7 @@
           </wd-form-item>
           <wd-form-item title="到期时间" title-width="180rpx" prop="expireTime">
             <view class="flex items-center justify-end gap-12rpx" @click="expireTimeVisible = true">
-              <text class="text-28rpx" :class="expireTime === '' ? 'text-[#999]' : 'text-[#333]'">{{ expireTime === '' ? '不填则长期有效' : formatDateTime(expireTime) }}</text><text v-if="expireTime !== ''" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="expireTime = ''">清除</text>
+              <text class="text-28rpx" :class="formData.expireTime == null ? 'text-[#999]' : 'text-[#333]'">{{ formData.expireTime == null ? '不填则长期有效' : formatDateTime(formData.expireTime) }}</text><text v-if="formData.expireTime != null" class="shrink-0 text-26rpx text-[#1677ff]" @click.stop="formData.expireTime = undefined">清除</text>
             </view>
           </wd-form-item>
         </wd-cell-group>
@@ -28,31 +53,12 @@
         </wd-button>
       </view>
     </view>
-    <wd-datetime-picker v-model="expireTime" v-model:visible="expireTimeVisible" type="datetime" title="到期时间" />
+    <wd-datetime-picker
+      v-model:visible="expireTimeVisible"
+      :model-value="formData.expireTime ?? ''"
+      type="datetime"
+      title="到期时间"
+      @update:model-value="formData.expireTime = $event === '' ? undefined : $event"
+    />
   </wd-popup>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { FilePermission } from '@/api/oa/file'
-import { ref } from 'vue'
-import { DeptFormPicker, UserFormPicker } from '@/components/system-select'
-import { DICT_TYPE } from '@/utils/constants'
-import { formatDateTime } from '@/utils/date'
-import { OA_FILE_SUBJECT_TYPE } from '../../utils/constants'
-
-defineProps<{ formSchema: Record<string, any>, loading: boolean }>()
-const emit = defineEmits<{ submit: [] }>()
-const visible = defineModel<boolean>({ default: false })
-const formData = defineModel<Partial<FilePermission>>('formData', { default: () => ({}) })
-const expireTime = defineModel<number | ''>('expireTime', { default: '' })
-const expireTimeVisible = ref(false) // 到期时间选择器显示状态
-const formRef = ref<FormInstance>() // 表单引用
-
-/** 校验共享表单 */
-async function validate() {
-  return formRef.value?.validate()
-}
-
-defineExpose({ validate })
-</script>

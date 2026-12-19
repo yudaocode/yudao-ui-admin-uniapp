@@ -1,79 +1,24 @@
-<template>
-  <view class="yd-page-container yd-page-container-paging">
-    <wd-navbar title="客户详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
-    <view class="bg-white">
-      <wd-tabs v-model="tabIndex" shrink @change="handleTabChange">
-        <wd-tab title="基本信息" />
-        <wd-tab title="产品清单" />
-        <wd-tab title="出库记录" />
-      </wd-tabs>
-    </view>
-    <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
-      <wd-cell-group border>
-        <wd-cell title="客户编码" :value="formData?.code || '-'" />
-        <wd-cell title="客户名称" :value="formData?.name || '-'" />
-        <wd-cell title="客户简称" :value="formData?.nickname || '-'" />
-        <wd-cell title="英文名称" :value="formData?.englishName || '-'" />
-        <wd-cell title="客户类型">
-          <dict-tag v-if="formData?.type != null" :type="DICT_TYPE.MES_CLIENT_TYPE" :value="formData.type" /><text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="客户简介" :value="formData?.description || '-'" />
-        <wd-cell title="客户 LOGO">
-          <wd-img v-if="formData?.logo" :src="formData.logo" width="96rpx" height="96rpx" radius="8rpx" mode="aspectFill" enable-preview />
-          <text v-else>-</text>
-        </wd-cell>
-        <wd-cell title="客户地址" :value="formData?.address || '-'" />
-        <wd-cell title="官网地址" :value="formData?.website || '-'" />
-        <wd-cell title="邮箱地址" :value="formData?.email || '-'" />
-        <wd-cell title="客户电话" :value="formData?.telephone || '-'" />
-        <wd-cell title="联系人1" :value="formData?.contact1Name || '-'" />
-        <wd-cell title="联系人1-电话" :value="formData?.contact1Telephone || '-'" />
-        <wd-cell title="联系人1-邮箱" :value="formData?.contact1Email || '-'" />
-        <wd-cell title="联系人2" :value="formData?.contact2Name || '-'" />
-        <wd-cell title="联系人2-电话" :value="formData?.contact2Telephone || '-'" />
-        <wd-cell title="联系人2-邮箱" :value="formData?.contact2Email || '-'" />
-        <wd-cell title="信用代码" :value="formData?.creditCode || '-'" />
-        <wd-cell title="状态">
-          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="formData?.status" />
-        </wd-cell>
-        <wd-cell title="备注" :value="formData?.remark || '-'" />
-        <wd-cell title="创建时间" :value="formatDateTime(formData?.createTime) || '-'" />
-      </wd-cell-group>
-      <view class="h-160rpx" />
-    </scroll-view>
-    <ClientProductSalesLineList v-if="tabType === 'products' && formData?.id" :client-id="formData.id" :show-title="false" />
-    <ClientProductSalesList v-if="tabType === 'sales' && formData?.id" :client-id="formData.id" :show-title="false" />
-    <view
-      v-if="tabType === 'basic' && (hasAccessByCodes(['mes:md-client:update']) || hasAccessByCodes(['mes:md-client:delete']))"
-      class="yd-detail-footer"
-    >
-      <view class="yd-detail-footer-actions">
-        <wd-button v-if="hasAccessByCodes(['mes:md-client:update'])" class="flex-1" type="warning" @click="handleEdit">
-          编辑
-        </wd-button>
-        <wd-button v-if="hasAccessByCodes(['mes:md-client:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
-          删除
-        </wd-button>
-      </view>
-    </view>
-  </view>
-</template>
-
+<!-- 客户详情页 -->
 <script lang="ts" setup>
-import type { MdClient } from '@/api/mes/md/client'
+import type { MesMdClientRespVO } from '@/api/mes/md/client'
+
 import { onShow } from '@dcloudio/uni-app'
+import { computed, ref } from 'vue'
+
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, ref } from 'vue'
+
 import { deleteClient, getClient } from '@/api/mes/md/client'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import ClientProductSalesLineList from '../components/client-product-sales-line-list.vue'
-import ClientProductSalesList from '../components/client-product-sales-list.vue'
+
+import ClientProductSalesLineList from './modules/client-product-sales-line-list.vue'
+import ClientProductSalesList from './modules/client-product-sales-list.vue'
 
 const props = defineProps<{ id?: number | string }>()
+
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -84,11 +29,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<MdClient>() // 详情数据
-const deleting = ref(false) // 删除状态
-const tabTypes = ['basic', 'products', 'sales'] // tab 配置
-const tabIndex = ref(0) // 当前 tab 索引
-const tabType = computed(() => tabTypes[tabIndex.value]) // 当前 tab 类型
+const detailData = ref<MesMdClientRespVO>()
+const deleting = ref(false)
+const tabTypes = ['basic', 'products', 'sales']
+const tabIndex = ref(0)
+const tabType = computed(() => tabTypes[tabIndex.value])
 
 /** 返回上一页 */
 function handleBack() {
@@ -107,7 +52,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getClient(props.id as number)
+    detailData.value = await getClient(props.id as number)
   } finally {
     toast.close()
   }
@@ -133,8 +78,10 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
+    // 发起删除
     await deleteClient(props.id as number)
     toast.success('删除成功')
+    // 通知列表刷新并返回
     uni.$emit('mes:md:client:reload')
     delay(handleBack)
   } finally {
@@ -143,7 +90,74 @@ async function handleDelete() {
 }
 
 /** 初始化 */
-onShow(() => {
-  getDetail()
-})
+onShow(getDetail)
 </script>
+
+<template>
+  <view class="yd-page-container yd-page-container-paging">
+    <!-- 导航栏 -->
+    <wd-navbar title="客户详情" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
+
+    <!-- 标签页 -->
+    <view class="bg-white">
+      <wd-tabs v-model="tabIndex" shrink @change="handleTabChange">
+        <wd-tab title="基本信息" />
+        <wd-tab title="产品清单" />
+        <wd-tab title="出库记录" />
+      </wd-tabs>
+    </view>
+
+    <!-- 基本信息 -->
+    <scroll-view v-if="tabType === 'basic'" class="min-h-0 flex-1" scroll-y scroll-with-animation>
+      <wd-cell-group border>
+        <wd-cell title="客户编码" :value="detailData?.code" />
+        <wd-cell title="客户名称" :value="detailData?.name" />
+        <wd-cell title="客户简称" :value="detailData?.nickname" />
+        <wd-cell title="英文名称" :value="detailData?.englishName" />
+        <wd-cell title="客户类型">
+          <dict-tag :type="DICT_TYPE.MES_CLIENT_TYPE" :value="detailData?.type" />
+        </wd-cell>
+        <wd-cell title="客户简介" :value="detailData?.description" />
+        <wd-cell title="客户 LOGO">
+          <wd-img v-if="detailData?.logo" :src="detailData.logo" width="96rpx" height="96rpx" radius="8rpx" mode="aspectFill" enable-preview />
+        </wd-cell>
+        <wd-cell title="客户地址" :value="detailData?.address" />
+        <wd-cell title="官网地址" :value="detailData?.website" />
+        <wd-cell title="邮箱地址" :value="detailData?.email" />
+        <wd-cell title="客户电话" :value="detailData?.telephone" />
+        <wd-cell title="联系人1" :value="detailData?.contact1Name" />
+        <wd-cell title="联系人1-电话" :value="detailData?.contact1Telephone" />
+        <wd-cell title="联系人1-邮箱" :value="detailData?.contact1Email" />
+        <wd-cell title="联系人2" :value="detailData?.contact2Name" />
+        <wd-cell title="联系人2-电话" :value="detailData?.contact2Telephone" />
+        <wd-cell title="联系人2-邮箱" :value="detailData?.contact2Email" />
+        <wd-cell title="信用代码" :value="detailData?.creditCode" />
+        <wd-cell title="状态">
+          <dict-tag :type="DICT_TYPE.COMMON_STATUS" :value="detailData?.status" />
+        </wd-cell>
+        <wd-cell title="备注" :value="detailData?.remark" />
+        <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+      <view class="h-160rpx" />
+    </scroll-view>
+
+    <!-- 产品清单和出库记录 -->
+    <ClientProductSalesLineList v-if="tabType === 'products' && detailData?.id" :client-id="detailData.id" :show-title="false" />
+    <ClientProductSalesList v-if="tabType === 'sales' && detailData?.id" :client-id="detailData.id" :show-title="false" />
+
+    <!-- 底部操作 -->
+    <view
+      v-if="tabType === 'basic' && (hasAccessByCodes(['mes:md-client:update']) || hasAccessByCodes(['mes:md-client:delete']))"
+      class="yd-detail-footer"
+    >
+      <view class="yd-detail-footer-actions">
+        <wd-button v-if="hasAccessByCodes(['mes:md-client:update'])" class="flex-1" type="warning" @click="handleEdit">
+          编辑
+        </wd-button>
+        <wd-button v-if="hasAccessByCodes(['mes:md-client:delete'])" class="flex-1" type="danger" :loading="deleting" @click="handleDelete">
+          删除
+        </wd-button>
+      </view>
+    </view>
+  </view>
+</template>

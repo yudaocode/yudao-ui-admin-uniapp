@@ -1,22 +1,8 @@
-<template>
-  <yd-form-picker
-    :model-value="modelValue"
-    :label="label"
-    :label-width="labelWidth"
-    :prop="prop"
-    :columns="columns"
-    :placeholder="placeholder"
-    :disabled="disabled"
-    :type="type"
-    :clearable="clearable"
-    filterable
-    @update:model-value="handleUpdate"
-    @confirm="handleConfirm"
-  />
-</template>
-
 <script lang="ts" setup>
-import type { ProjectMember } from '@/api/pms/pm/project/member'
+import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+
+import { computed, ref, watch } from 'vue'
+
 import { getProjectMemberList } from '@/api/pms/pm/project/member'
 
 const props = withDefaults(defineProps<{
@@ -45,8 +31,7 @@ const emit = defineEmits<{
   'change': [value: number | number[] | undefined]
 }>()
 
-const members = ref<ProjectMember[]>([]) // 项目成员选项来源
-
+const members = ref<PmsProjectMemberRespVO[]>([]) // 项目成员选项来源
 const columns = computed(() => members.value.map(item => ({ label: item.nickname, value: item.userId }))) // 项目成员选项
 
 /** 更新选中值 */
@@ -59,8 +44,24 @@ function handleConfirm(value: any) {
   emit('change', value)
 }
 
-/** 项目变化时刷新成员选项 */
 watch(() => props.projectId, async (projectId) => {
   members.value = projectId ? await getProjectMemberList(projectId) : []
 }, { immediate: true })
 </script>
+
+<template>
+  <yd-form-picker
+    :model-value="modelValue"
+    :label="label"
+    :label-width="labelWidth"
+    :prop="prop"
+    :columns="columns"
+    :placeholder="placeholder"
+    :disabled="disabled"
+    :type="type"
+    :clearable="clearable"
+    filterable
+    @update:model-value="handleUpdate"
+    @confirm="handleConfirm"
+  />
+</template>

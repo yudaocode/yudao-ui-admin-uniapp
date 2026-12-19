@@ -1,20 +1,17 @@
 import { http } from '@/http/http'
 
-/** Redis 命令统计 */
-export interface RedisCommandStats {
-  command: string // 命令
-  calls: number // 调用次数
-  usec: number // 消耗时长（微秒）
+/** Redis 监控信息 Response VO */
+export interface RedisMonitorRespVO {
+  info: Record<string, string> // Redis info 指令结果，具体字段，查看 Redis 文档
+  dbSize: number // Redis key 数量
+  commandStats: {
+    command: string // Redis 命令
+    calls: number // 调用次数
+    usec: number // 消耗 CPU 微秒数
+  }[] // CommandStat 数组
 }
 
-/** Redis 监控信息 */
-export interface RedisMonitorInfo {
-  info: Record<string, string> // Redis info 指标集（字段繁多，按需取用）
-  dbSize: number // Key 数量
-  commandStats: RedisCommandStats[] // 命令统计
-}
-
-/** 获取 Redis 监控信息 */
+/** 查询 Redis 监控信息 */
 export function getRedisMonitorInfo() {
-  return http.get<RedisMonitorInfo>('/infra/redis/get-monitor-info')
+  return http.get<RedisMonitorRespVO>('/infra/redis/get-monitor-info')
 }

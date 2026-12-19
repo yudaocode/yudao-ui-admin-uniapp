@@ -1,3 +1,217 @@
+<script lang="ts" setup>
+import type { OaDiscussionReplyPageReqVO, OaDiscussionReplyRespVO, OaDiscussionRespVO } from '@/api/oa/discussion'
+import { computed, nextTick, reactive, ref, toRef } from 'vue'
+
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createDiscussionLike, createDiscussionReply, deleteDiscussionLike, deleteDiscussionReply, getDiscussionReplyPage } from '@/api/oa/discussion'
+import { useUserStore } from '@/store/user'
+import { formatDateTime } from '@/utils/date'
+
+const props = defineProps<{
+  detail: OaDiscussionRespVO
+}>()
+
+const emit = defineEmits<{
+  success: []
+}>()
+
+const dialog = useDialog()
+const toast = useToast()
+const detail = toRef(props, 'detail') // 讨论详情
+const userStore = useUserStore()
+const currentUserId = computed(() => userStore.userInfo?.userId) // 当前用户编号
+const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 是否为超级管理员
+const list = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
+const pagingRef = ref<ZPagingRef<OaDiscussionReplyRespVO> & { pageNo: number }>() // pageNo 为 z-paging 运行时字段，d.ts 未声明
+const composing = ref(false) // 是否展开主回复输入区
+const replyContent = ref('') // 主回复内容
+const inlineContent = ref('') // 楼层内回复内容
+const submitLoading = ref(false) // 回复提交状态
+const replyTarget = ref<OaDiscussionReplyRespVO>() // 被回复对象
+const replyRootId = ref<number>() // 被回复对象所属楼层
+const expandedMap = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
+const replyScope = ref('all') // 回复查看范围
+const replyScopes = [
+  { value: 'all', label: '全部回复' },
+  { value: 'owner', label: '只看楼主' },
+  { value: 'mine', label: '只看我的' },
+] // 回复范围选项
+const sortOrder = ref<'asc' | 'desc'>('asc') // 回复时间排序
+const queryParams = ref<Omit<OaDiscussionReplyPageReqVO, 'discussionId'>>({}) // 回复查询参数
+const likePopupVisible = ref(false) // 点赞人名单弹窗状态
+const currentLikers = ref<string[]>([]) // 当前查看的点赞人名单
+const mainReplyFocus = ref(false) // 主回复输入框聚焦状态
+
+/** 展开并聚焦主回复输入框，供详情页「回复」入口调用 */
+async function focusReply() {
+  composing.value = true
+  await nextTick()
+  mainReplyFocus.value = true
+}
+
+/** 收起主回复输入区，保留未提交的内容 */
+function handleCancelMainReply() {
+  composing.value = false
+  mainReplyFocus.value = false
+}
+
+/** 楼层编号：移动端列表累加分页，按当前展示位置编号，不叠加页偏移 */
+function floorNumber(index: number) {
+  return index + 1
+}
+
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
+  if (!props.detail.id) {
+    pagingRef.value?.completeByTotal([], 0)
+    return
+  }
+  try {
+    const userId = replyScope.value === 'owner'
+      ? detail.value.userId
+      : replyScope.value === 'mine'
+        ? currentUserId.value
+        : undefined
+    const data = await getDiscussionReplyPage({
+      ...queryParams.value,
+      discussionId: props.detail.id,
+      userId,
+      pageNo,
+      pageSize,
+    }, sortOrder.value)
+    pagingRef.value?.completeByTotal(data.list, data.total)
+  } catch {
+    pagingRef.value?.complete(false)
+  }
+}
+
+/** 重新加载 */
+function reload() {
+  pagingRef.value?.reload()
+}
+
+/** 回复查看范围切换 */
+function handleScopeChange(scope: string) {
+  if (replyScope.value === scope) {
+    return
+  }
+  replyScope.value = scope
+  reload()
+}
+
+/** 回复时间排序切换 */
+function handleSortToggle() {
+  sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
+  reload()
+}
+
+/** 展开或收起楼层评论 */
+function toggleExpand(id: number) {
+  expandedMap[id] = !expandedMap[id]
+}
+
+/** 获得楼层内的回复，保持父子关系顺序 */
+function getChildReplies(reply: OaDiscussionReplyRespVO): OaDiscussionReplyRespVO[] {
+  return (reply.children || []).flatMap(child => [child, ...getChildReplies(child)])
+}
+
+/** 设置回复对象 */
+function handleReply(reply: OaDiscussionReplyRespVO) {
+  replyRootId.value = findRootId(reply)
+  inlineContent.value = ''
+  replyTarget.value = reply
+}
+
+/** 定位被回复对象所属楼层 */
+function findRootId(reply: OaDiscussionReplyRespVO) {
+  if (list.value.some(item => item.id === reply.id)) {
+    return reply.id!
+  }
+  const root = list.value.find(item => getChildReplies(item).some(child => child.id === reply.id))
+  return root?.id
+}
+
+/** 取消楼层内回复 */
+function handleCancelReply() {
+  replyTarget.value = undefined
+  replyRootId.value = undefined
+  inlineContent.value = ''
+}
+
+/** 点赞或取消点赞主回复 */
+async function handleReplyLike(reply: OaDiscussionReplyRespVO) {
+  if (reply.liked) {
+    await deleteDiscussionLike(undefined, reply.id)
+  } else {
+    await createDiscussionLike(undefined, reply.id)
+  }
+  reload()
+}
+
+/** 查看点赞人名单 */
+function handleShowLikers(reply: OaDiscussionReplyRespVO) {
+  currentLikers.value = reply.likeUserNames || []
+  likePopupVisible.value = true
+}
+
+/** 发表主回复或楼层内回复 */
+async function submitReply(target?: OaDiscussionReplyRespVO) {
+  if (submitLoading.value) {
+    return
+  }
+  submitLoading.value = true
+  try {
+    await createDiscussionReply({
+      discussionId: detail.value.id!,
+      parentId: target?.id || 0,
+      content: target ? inlineContent.value : replyContent.value,
+    })
+    toast.success('回复成功')
+    if (target) {
+      // 发表成功后展开所属楼层，便于查看刚提交的评论
+      if (replyRootId.value) {
+        expandedMap[replyRootId.value] = true
+      }
+      handleCancelReply()
+    } else {
+      replyContent.value = ''
+      handleCancelMainReply()
+    }
+    reload()
+    emit('success')
+  } finally {
+    submitLoading.value = false
+  }
+}
+
+/** 删除回复及其子回复 */
+async function handleDeleteReply(id: number) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定要删除该回复吗？',
+    })
+  } catch {
+    return
+  }
+  await deleteDiscussionReply(id)
+  toast.success('删除成功')
+  handleCancelReply()
+  // 删空当前页且非首页时回退一页，否则仅刷新已加载页，保留浏览位置
+  if (list.value.length === 1 && (pagingRef.value?.pageNo || 1) > 1) {
+    pagingRef.value?.refreshToPage(pagingRef.value.pageNo - 1)
+  } else {
+    pagingRef.value?.refresh()
+  }
+  emit('success')
+}
+
+/** 提供正文区回复入口 */
+defineExpose({ focusReply })
+</script>
+
 <template>
   <view class="mt-24rpx overflow-hidden rounded-20rpx bg-white">
     <!-- 回复标题和筛选 -->
@@ -206,213 +420,3 @@
     </wd-popup>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { Discussion, DiscussionReply } from '@/api/oa/discussion'
-import { computed, nextTick, reactive, ref, toRef } from 'vue'
-import { useDialog } from '@wot-ui/ui/components/wd-dialog'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { createDiscussionLike, createDiscussionReply, deleteDiscussionLike, deleteDiscussionReply, getDiscussionReplyPage } from '@/api/oa/discussion'
-import { useUserStore } from '@/store/user'
-import { formatDateTime } from '@/utils/date'
-
-const props = defineProps<{
-  detail: Discussion
-}>()
-
-const emit = defineEmits<{
-  success: []
-}>()
-
-const dialog = useDialog()
-const toast = useToast()
-const detail = toRef(props, 'detail') // 讨论详情
-const userStore = useUserStore()
-const currentUserId = computed(() => userStore.userInfo?.userId) // 当前用户编号
-const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 是否为超级管理员
-const list = ref<DiscussionReply[]>([]) // 回复列表
-const pagingRef = ref<any>() // 分页组件引用
-const composing = ref(false) // 是否展开主回复输入区
-const replyContent = ref('') // 主回复内容
-const inlineContent = ref('') // 楼层内回复内容
-const submitLoading = ref(false) // 回复提交状态
-const replyTarget = ref<DiscussionReply>() // 被回复对象
-const replyRootId = ref<number>() // 被回复对象所属楼层
-const expandedMap = reactive<Record<number, boolean>>({}) // 楼层评论展开状态，默认收起
-const replyScope = ref('all') // 回复查看范围
-const replyScopes = [ // 回复范围选项
-  { value: 'all', label: '全部回复' },
-  { value: 'owner', label: '只看楼主' },
-  { value: 'mine', label: '只看我的' },
-]
-const sortOrder = ref<'asc' | 'desc'>('asc') // 回复时间排序
-const queryParams = ref<Record<string, any>>({}) // 回复查询参数
-const likePopupVisible = ref(false) // 点赞人名单弹窗状态
-const currentLikers = ref<string[]>([]) // 当前查看的点赞人名单
-const mainReplyFocus = ref(false) // 主回复输入框聚焦状态
-
-/** 展开并聚焦主回复输入框，供详情页「回复」入口调用 */
-async function focusReply() {
-  composing.value = true
-  await nextTick()
-  mainReplyFocus.value = true
-}
-defineExpose({ focusReply }) // 提供正文区回复入口
-
-/** 收起主回复输入区，保留未提交的内容 */
-function handleCancelMainReply() {
-  composing.value = false
-  mainReplyFocus.value = false
-}
-
-/** 楼层编号：移动端列表累加分页，按当前展示位置编号，不叠加页偏移 */
-function floorNumber(index: number) {
-  return index + 1
-}
-
-/** 查询回复列表 */
-async function queryList(pageNo: number, pageSize: number) {
-  if (!props.detail.id) {
-    pagingRef.value?.completeByTotal([], 0)
-    return
-  }
-  try {
-    const userId = replyScope.value === 'owner'
-      ? detail.value.userId
-      : replyScope.value === 'mine'
-        ? currentUserId.value
-        : undefined
-    const data = await getDiscussionReplyPage({
-      ...queryParams.value,
-      discussionId: props.detail.id,
-      userId,
-      pageNo,
-      pageSize,
-    }, sortOrder.value)
-    pagingRef.value?.completeByTotal(data.list, data.total)
-  } catch {
-    pagingRef.value?.complete(false)
-  }
-}
-
-/** 重新加载 */
-function reload() {
-  pagingRef.value?.reload()
-}
-
-/** 回复查看范围切换 */
-function handleScopeChange(scope: string) {
-  if (replyScope.value === scope) {
-    return
-  }
-  replyScope.value = scope
-  reload()
-}
-
-/** 回复时间排序切换 */
-function handleSortToggle() {
-  sortOrder.value = sortOrder.value === 'asc' ? 'desc' : 'asc'
-  reload()
-}
-
-/** 展开或收起楼层评论 */
-function toggleExpand(id: number) {
-  expandedMap[id] = !expandedMap[id]
-}
-
-/** 获得楼层内的回复，保持父子关系顺序 */
-function getChildReplies(reply: DiscussionReply): DiscussionReply[] {
-  return (reply.children || []).flatMap(child => [child, ...getChildReplies(child)])
-}
-
-/** 设置回复对象 */
-function handleReply(reply: DiscussionReply) {
-  replyRootId.value = findRootId(reply)
-  inlineContent.value = ''
-  replyTarget.value = reply
-}
-
-/** 定位被回复对象所属楼层 */
-function findRootId(reply: DiscussionReply) {
-  if (list.value.some(item => item.id === reply.id)) {
-    return reply.id!
-  }
-  const root = list.value.find(item => getChildReplies(item).some(child => child.id === reply.id))
-  return root?.id
-}
-
-/** 取消楼层内回复 */
-function handleCancelReply() {
-  replyTarget.value = undefined
-  replyRootId.value = undefined
-  inlineContent.value = ''
-}
-
-/** 点赞或取消点赞主回复 */
-async function handleReplyLike(reply: DiscussionReply) {
-  if (reply.liked) {
-    await deleteDiscussionLike(undefined, reply.id)
-  } else {
-    await createDiscussionLike(undefined, reply.id)
-  }
-  reload()
-}
-
-/** 查看点赞人名单 */
-function handleShowLikers(reply: DiscussionReply) {
-  currentLikers.value = reply.likeUserNames || []
-  likePopupVisible.value = true
-}
-
-/** 发表主回复或楼层内回复 */
-async function submitReply(target?: DiscussionReply) {
-  if (submitLoading.value) {
-    return
-  }
-  submitLoading.value = true
-  try {
-    await createDiscussionReply({
-      discussionId: detail.value.id!,
-      parentId: target?.id || 0,
-      content: target ? inlineContent.value : replyContent.value,
-    })
-    toast.success('回复成功')
-    if (target) {
-      // 发表成功后展开所属楼层，便于查看刚提交的评论
-      if (replyRootId.value) {
-        expandedMap[replyRootId.value] = true
-      }
-      handleCancelReply()
-    } else {
-      replyContent.value = ''
-      handleCancelMainReply()
-    }
-    reload()
-    emit('success')
-  } finally {
-    submitLoading.value = false
-  }
-}
-
-/** 删除回复及其子回复 */
-async function handleDeleteReply(id: number) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定要删除该回复吗？',
-    })
-  } catch {
-    return
-  }
-  await deleteDiscussionReply(id)
-  toast.success('删除成功')
-  handleCancelReply()
-  // 删空当前页且非首页时回退一页，否则仅刷新已加载页，保留浏览位置
-  if (list.value.length === 1 && (pagingRef.value?.pageNo || 1) > 1) {
-    pagingRef.value?.refreshToPage(pagingRef.value.pageNo - 1)
-  } else {
-    pagingRef.value?.refresh()
-  }
-  emit('success')
-}
-</script>

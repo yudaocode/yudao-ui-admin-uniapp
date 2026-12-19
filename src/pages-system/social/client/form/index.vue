@@ -1,13 +1,118 @@
+<!-- 三方应用新增和编辑表单 -->
+<script lang="ts" setup>
+import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
+import type { SocialClientSaveReqVO } from '@/api/system/social/client'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
+import { createSocialClient, getSocialClient, updateSocialClient } from '@/api/system/social/client'
+import { getIntDictOptions } from '@/hooks/useDict'
+import { delay, navigateBackPlus } from '@/utils'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
+import { createFormSchema } from '@/utils/wot'
+
+const props = defineProps<{
+  id?: string
+}>()
+
+definePage({
+  style: {
+    navigationBarTitleText: '',
+    navigationStyle: 'custom',
+  },
+})
+
+const toast = useToast()
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}三方应用`)
+const formData = ref<SocialClientSaveReqVO>({
+  id: undefined,
+  name: '',
+  socialType: undefined,
+  userType: undefined,
+  clientId: '',
+  clientSecret: '',
+  agentId: '',
+  publicKey: '',
+  status: CommonStatusEnum.ENABLE,
+})
+const formLoading = ref(false)
+const formSchema = createFormSchema({
+  name: [{ required: true, message: '应用名不能为空' }],
+  socialType: [{ required: true, message: '社交平台不能为空' }],
+  userType: [{ required: true, message: '用户类型不能为空' }],
+  clientId: [{ required: true, message: '应用编号不能为空' }],
+  clientSecret: [{ required: true, message: '应用密钥不能为空' }],
+})
+const formRef = ref<FormInstance>()
+
+/** 返回上一页 */
+function handleBack() {
+  navigateBackPlus('/pages-system/social/index')
+}
+
+/** 加载三方应用详情 */
+async function getDetail() {
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  formData.value.id = id
+  formLoading.value = true
+  try {
+    formData.value = await getSocialClient(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 提交表单 */
+async function handleSubmit() {
+  // 校验表单
+  const { valid } = await formRef.value.validate()
+  if (!valid) {
+    return
+  }
+  formLoading.value = true
+  try {
+    // 提交请求
+    if (formData.value.id) {
+      await updateSocialClient(formData.value)
+      toast.success('修改成功')
+    } else {
+      await createSocialClient(formData.value)
+      toast.success('新增成功')
+    }
+    // 通知列表刷新并返回
+    uni.$emit('system:social-client:reload')
+    delay(handleBack)
+  } finally {
+    formLoading.value = false
+  }
+}
+
+/** 初始化 */
+onMounted(getDetail)
+</script>
+
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 导航栏 -->
     <wd-navbar
-      :title="getTitle"
+      :title="title"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表单 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -79,7 +184,7 @@
       </wd-form>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -92,90 +197,3 @@
     </view>
   </view>
 </template>
-
-<script lang="ts" setup>
-import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SocialClient } from '@/api/system/social/client'
-import { useToast } from '@wot-ui/ui/components/wd-toast'
-import { computed, onMounted, ref } from 'vue'
-import { createSocialClient, getSocialClient, updateSocialClient } from '@/api/system/social/client'
-import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
-import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { createFormSchema } from '@/utils/wot'
-
-const props = defineProps<{
-  id?: number | any
-}>()
-
-definePage({
-  style: {
-    navigationBarTitleText: '',
-    navigationStyle: 'custom',
-  },
-})
-
-const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑三方应用' : '新增三方应用')
-const formLoading = ref(false) // 表单提交状态
-const formData = ref<SocialClient>({
-  id: undefined,
-  name: '',
-  socialType: undefined,
-  userType: undefined,
-  clientId: '',
-  clientSecret: '',
-  agentId: '',
-  publicKey: '',
-  status: CommonStatusEnum.ENABLE,
-}) // 表单数据
-const formSchema = createFormSchema({
-  name: [{ required: true, message: '应用名不能为空' }],
-  socialType: [{ required: true, message: '社交平台不能为空' }],
-  userType: [{ required: true, message: '用户类型不能为空' }],
-  clientId: [{ required: true, message: '应用编号不能为空' }],
-  clientSecret: [{ required: true, message: '应用密钥不能为空' }],
-})
-const formRef = ref<FormInstance>() // 表单组件引用
-
-/** 返回上一页 */
-function handleBack() {
-  navigateBackPlus('/pages-system/social/index')
-}
-
-/** 加载三方应用详情 */
-async function getDetail() {
-  if (!props.id) {
-    return
-  }
-  formData.value = await getSocialClient(props.id)
-}
-
-/** 提交表单 */
-async function handleSubmit() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) {
-    return
-  }
-
-  formLoading.value = true
-  try {
-    if (props.id) {
-      await updateSocialClient(formData.value)
-      toast.success('修改成功')
-    } else {
-      await createSocialClient(formData.value)
-      toast.success('新增成功')
-    }
-    uni.$emit('system:social-client:reload')
-    delay(handleBack)
-  } finally {
-    formLoading.value = false
-  }
-}
-
-/** 初始化 */
-onMounted(() => {
-  getDetail()
-})
-</script>
