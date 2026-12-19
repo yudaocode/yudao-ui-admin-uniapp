@@ -36,7 +36,7 @@ const formSchema = createFormSchema({
   inputTime: [
     {
       validator: (value, model) => {
-        if (!value || !model.outputTime) {
+        if (value === undefined || value === null || model.outputTime === undefined || model.outputTime === null) {
           return true
         }
         return model.inputTime <= model.outputTime || '进入时间不能晚于出工序时间'
