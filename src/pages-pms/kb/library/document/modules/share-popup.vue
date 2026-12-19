@@ -33,10 +33,11 @@ const shareUrl = computed(() => {
   return `${adminWebBaseUrl}/pms/kb/document/share/${encodeURIComponent(share.value.token)}`
 })
 
-/** 获得管理后台地址：读部署配置 VITE_ADMIN_WEB_BASEURL，只接受不带查询串、锚点的 http(s) 绝对地址，未配置或不合法时返回空 */
+/** 获得管理后台地址：读部署配置 VITE_ADMIN_WEB_BASEURL，只接受不带查询串的 http(s) 绝对地址，末尾为 /# 或 /#/ 时按 hash 路由拼接，未配置或不合法时返回空 */
 function getAdminWebBaseUrl(): string {
   const baseUrl = (import.meta.env.VITE_ADMIN_WEB_BASEURL || '').trim()
-  return /^https?:\/\/[^/?#\s]+(?:\/[^?#\s]*)?$/i.test(baseUrl) ? baseUrl.replace(/\/+$/, '') : ''
+  const matched = /^(https?:\/\/[^/?#\s]+(?:\/[^?#\s]*)?)(\/#\/?)?$/i.exec(baseUrl)
+  return matched ? `${matched[1].replace(/\/+$/, '')}${matched[2] ? '/#' : ''}` : ''
 }
 
 /** 打开弹窗 */
