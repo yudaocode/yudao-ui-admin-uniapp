@@ -33,7 +33,7 @@ const periodLabel = computed(() => {
   return startMonth ? formatFmsPeriodLabel(startMonth, endMonth) : ''
 }) // 当前期间展示文案，例如 2025年第01期 至 2025年第03期
 
-/** 按报表周期计算期间范围：月报取当月，季报取所选月份所在季度并钳制到账套启用月与当前月 */
+/** 按报表周期计算期间范围：月报取当月，季报取所选月份所在季度 */
 function buildRange() {
   if (!reportMonth.value) {
     return { startMonth: '', endMonth: '' }
@@ -44,16 +44,12 @@ function buildRange() {
   }
   const quarter = Math.floor(month.month() / 3) + 1
   const quarterStartMonth = month.month((quarter - 1) * 3)
-  let startMonth = quarterStartMonth.format('YYYY-MM')
-  let endMonth = quarterStartMonth.add(2, 'month').format('YYYY-MM')
-  // 季度起止分别钳制到账套启用月与当前月，避免查询未启用或未来期间
-  if (minMonth.value && startMonth < minMonth.value) {
-    startMonth = minMonth.value
+  // 季度起始月不早于账套启用月，后端不允许查询启用前的期间
+  const quarterStart = quarterStartMonth.format('YYYY-MM')
+  return {
+    startMonth: minMonth.value && quarterStart < minMonth.value ? minMonth.value : quarterStart,
+    endMonth: quarterStartMonth.add(2, 'month').format('YYYY-MM'),
   }
-  if (maxMonth.value && endMonth > maxMonth.value) {
-    endMonth = maxMonth.value
-  }
-  return { startMonth, endMonth }
 }
 
 /** 触发查询 */
