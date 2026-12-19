@@ -15,6 +15,7 @@ import {
 import ChannelFormPicker from '@/pages-im/manager/channel/components/channel-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, ImChannelMaterialType } from '@/utils/constants'
+import { isRichTextContent, sanitizeRichText } from '@/utils/format'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -48,6 +49,7 @@ const formSchema = createFormSchema({
   title: [{ required: true, message: '标题不能为空' }],
 })
 const formRef = ref<FormInstance>()
+const contentReadonly = ref(false) // 已有富文本正文只读预览，保存时原样提交
 
 /** 返回上一页 */
 function handleBack() {
@@ -65,6 +67,7 @@ async function getDetail() {
   }
   try {
     formData.value = await getManagerChannelMaterial(id)
+    contentReadonly.value = isRichTextContent(formData.value.content)
   } catch (error) {
     handleBack()
     throw error
@@ -79,11 +82,6 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    if (formData.value.type === ImChannelMaterialType.CONTENT) {
-      formData.value.url = ''
-    } else {
-      formData.value.content = ''
-    }
     if (props.id) {
       await updateManagerChannelMaterial(formData.value)
       toast.success('修改成功')
@@ -112,7 +110,7 @@ onMounted(getDetail)
     />
 
     <!-- 表单区域 -->
-    <view>
+    <view class="pb-160rpx">
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <ChannelFormPicker v-model="formData.channelId" prop="channelId" />
@@ -143,7 +141,21 @@ onMounted(getDetail)
               show-word-limit
             />
           </wd-form-item>
-          <wd-form-item v-if="formData.type === ImChannelMaterialType.CONTENT" title="正文" title-width="180rpx" prop="content">
+          <wd-form-item
+            v-if="formData.type === ImChannelMaterialType.CONTENT && contentReadonly"
+            title="正文"
+            title-width="180rpx"
+            prop="content"
+            layout="vertical"
+          >
+            <view class="rich-text-preview w-full">
+              <rich-text :nodes="sanitizeRichText(formData.content || '')" />
+              <view class="mt-12rpx text-24rpx text-[#999]">
+                富文本正文请在电脑端编辑
+              </view>
+            </view>
+          </wd-form-item>
+          <wd-form-item v-else-if="formData.type === ImChannelMaterialType.CONTENT" title="正文" title-width="180rpx" prop="content">
             <wd-textarea
               v-model="formData.content"
               clearable
@@ -177,3 +189,20 @@ onMounted(getDetail)
     </view>
   </view>
 </template>
+
+<style lang="scss" scoped>
+// 正文图片、表格不超出预览宽度
+.rich-text-preview {
+  overflow-x: hidden;
+  word-break: break-word;
+
+  :deep(img),
+  :deep(table) {
+    max-width: 100%;
+  }
+
+  :deep(img) {
+    height: auto;
+  }
+}
+</style>
