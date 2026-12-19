@@ -10,6 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getUser, updateUser } from '@/api/mp/user'
 import TagFormPicker from '@/pages-mp/tag/components/tag-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -39,14 +40,16 @@ function handleBack() {
 
 /** 加载公众号粉丝详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
   try {
-    formData.value = await getUser(props.id)
+    formData.value = await getUser(id)
     formData.value.tagIds = formData.value.tagIds || []
-  } catch {
-    // 请求层已提示错误，保留默认表单
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

@@ -18,6 +18,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import SceneRulePicker from '@/pages-iot/rule/scene/components/scene-rule-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -76,7 +77,19 @@ function handleBack() {
 
 /** 加载告警配置详情 */
 async function getDetail() {
-  formData.value = await getAlertConfig(props.id as number)
+  if (props.id == null) {
+    return
+  }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getAlertConfig(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 加载场景规则选项 */
@@ -112,9 +125,7 @@ async function handleSubmit() {
 /** 初始化 */
 onMounted(async () => {
   await loadOptions()
-  if (props.id) {
-    await getDetail()
-  }
+  await getDetail()
 })
 </script>
 

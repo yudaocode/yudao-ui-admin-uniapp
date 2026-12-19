@@ -16,6 +16,7 @@ import TagFormPicker from '@/pages-member/tag/components/tag-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -62,13 +63,19 @@ function handleBack() {
 
 /** 加载会员详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  const data = await getUser(props.id)
-  formData.value = {
-    ...data,
-    tagIds: data.tagIds || [],
+  try {
+    const data = await getUser(id)
+    formData.value = {
+      ...data,
+      tagIds: data.tagIds || [],
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

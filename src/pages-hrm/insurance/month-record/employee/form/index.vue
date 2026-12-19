@@ -13,6 +13,7 @@ import {
   updateInsuranceMonthEmployeeRecord,
 } from '@/api/hrm/insurance/month-record/employee'
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
@@ -55,22 +56,28 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  const detail = await getInsuranceMonthEmployeeRecord(props.id)
-  formData.value = {
-    id: detail.id,
-    employeeName: detail.employeeName,
-    jobNumber: detail.jobNumber,
-    schemeId: detail.schemeId,
-    schemeType: detail.schemeType,
-    status: detail.status,
+  try {
+    const detail = await getInsuranceMonthEmployeeRecord(id)
+    formData.value = {
+      id: detail.id,
+      employeeName: detail.employeeName,
+      jobNumber: detail.jobNumber,
+      schemeId: detail.schemeId,
+      schemeType: detail.schemeType,
+      status: detail.status,
+    }
+    projectList.value = [
+      ...(detail.socialSecurityProjectList || []),
+      ...(detail.providentFundProjectList || []),
+    ].map(project => ({ ...project }))
+  } catch (error) {
+    handleBack()
+    throw error
   }
-  projectList.value = [
-    ...(detail.socialSecurityProjectList || []),
-    ...(detail.providentFundProjectList || []),
-  ].map(project => ({ ...project }))
 }
 
 /** 切换参保方案 */

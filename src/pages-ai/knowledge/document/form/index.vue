@@ -1,6 +1,7 @@
 <!-- 知识库文档导入和分段规则修改表单 -->
 <script lang="ts" setup>
 import type { DocumentImportForm } from './modules/types'
+import type { AiKnowledgeDocumentRespVO } from '@/api/ai/knowledge/document'
 import type { AiKnowledgeRespVO } from '@/api/ai/knowledge/knowledge'
 
 import { computed, onMounted, ref } from 'vue'
@@ -75,8 +76,18 @@ function handleComplete() {
 /** 加载文档详情和解析设置 */
 async function initData() {
   // 【修改场景】只改分段规则
-  if (props.id) {
-    const document = await getKnowledgeDocument(parseId(props.id))
+  if (props.id != null) {
+    const id = parseId(props.id)
+    if (!id) {
+      return handleBack()
+    }
+    let document: AiKnowledgeDocumentRespVO
+    try {
+      document = await getKnowledgeDocument(id)
+    } catch (error) {
+      handleBack()
+      throw error
+    }
     Object.assign(formData.value, {
       id: document.id,
       knowledgeId: document.knowledgeId,

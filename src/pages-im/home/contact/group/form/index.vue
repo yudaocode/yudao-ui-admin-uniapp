@@ -80,26 +80,34 @@ function handleMembersConfirm(userIds: number[]) {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const groupId = parseId(props.id) as number
-  const detail = await getGroup(groupId)
-  if (detail.status !== CommonStatusEnum.ENABLE
-    || detail.joinStatus !== CommonStatusEnum.ENABLE
-    || detail.ownerUserId !== userStore.userInfo.userId) {
-    toast.show('当前群聊不可编辑')
-    delay(handleBack)
-    return
+  const groupId = parseId(props.id)
+  if (!groupId) {
+    return handleBack()
   }
-  canEditGroup.value = true
-  formData.value = {
-    id: detail.id,
-    name: detail.name,
-    avatar: detail.avatar || '',
-    notice: detail.notice || '',
-    joinApproval: !!detail.joinApproval,
-    memberUserIds: [],
+  try {
+    const detail = await getGroup(groupId)
+    if (detail.status !== CommonStatusEnum.ENABLE
+      || detail.joinStatus !== CommonStatusEnum.ENABLE
+      || detail.ownerUserId !== userStore.userInfo.userId) {
+      toast.show('当前群聊不可编辑')
+      delay(handleBack)
+      return
+    }
+    canEditGroup.value = true
+    formData.value = {
+      id: detail.id,
+      name: detail.name,
+      avatar: detail.avatar || '',
+      notice: detail.notice || '',
+      joinApproval: !!detail.joinApproval,
+      memberUserIds: [],
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 
@@ -171,10 +179,10 @@ onMounted(async () => {
   if (!await useImRuntimeStore().ensure()) {
     return
   }
-  if (!props.id && props.memberUserIds) {
+  if (props.id == null && props.memberUserIds) {
     formData.value.memberUserIds = lockedMemberUserIds.value
   }
-  if (!props.id) {
+  if (props.id == null) {
     await friendStore.fetchFriendList()
     handleMembersConfirm(formData.value.memberUserIds)
     await nextTick()

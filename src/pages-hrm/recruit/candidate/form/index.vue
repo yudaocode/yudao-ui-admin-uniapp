@@ -15,6 +15,7 @@ import {
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
 import PostFormPicker from '@/pages-hrm/recruit/post/components/post-form-picker.vue'
@@ -75,13 +76,23 @@ function handleBack() {
 
 /** 加载候选人详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getRecruitCandidate(props.id)
-  formData.value = {
-    ...data,
-    resumeUrls: data.resumeUrls ?? [],
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getRecruitCandidate(id)
+    formData.value = {
+      ...data,
+      // TODO @AI：类似这种的不用哈，相信后端。。你也测试下；没问题后，写到 agents md 里；vue3、vben5、admin uniapp 都处理下；
+      resumeUrls: data.resumeUrls ?? [],
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 

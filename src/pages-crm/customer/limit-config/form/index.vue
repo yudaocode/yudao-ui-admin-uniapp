@@ -17,6 +17,7 @@ import { getSimpleDeptList } from '@/api/system/dept'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { LimitConfType } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -62,10 +63,19 @@ async function loadDeptTree() {
 
 /** 加载客户限制配置详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getCustomerLimitConfig(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getCustomerLimitConfig(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
@@ -94,9 +104,11 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadDeptTree()
-  getDetail()
+onMounted(async () => {
+  await Promise.all([
+    loadDeptTree(),
+    getDetail(),
+  ])
 })
 </script>
 

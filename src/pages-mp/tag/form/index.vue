@@ -9,6 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createTag, getTag, updateTag } from '@/api/mp/tag'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -44,13 +45,18 @@ function handleBack() {
 
 /** 加载公众号标签详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
   try {
-    formData.value = await getTag(props.id)
-  } catch {
-    // 请求层已提示错误，保留默认表单
+    formData.value = await getTag(id)
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 
@@ -80,11 +86,11 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  if (!props.id) {
+onMounted(async () => {
+  if (props.id == null) {
     formData.value.accountId = accountId.value
   }
-  getDetail()
+  await getDetail()
 })
 </script>
 

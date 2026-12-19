@@ -15,6 +15,7 @@ import {
 } from '@/api/crm/business/status'
 import { getSimpleDeptList } from '@/api/system/dept'
 import { delay, navigateBackPlus } from '@/utils'
+import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -86,13 +87,22 @@ function validateStatuses() {
 
 /** 加载商机状态组详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getBusinessStatus(props.id)
-  formData.value = {
-    ...data,
-    statuses: data.statuses?.length ? data.statuses : [{ name: '', percent: undefined }],
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    const data = await getBusinessStatus(id)
+    formData.value = {
+      ...data,
+      statuses: data.statuses?.length ? data.statuses : [{ name: '', percent: undefined }],
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 
@@ -122,9 +132,11 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadDeptTree()
-  getDetail()
+onMounted(async () => {
+  await Promise.all([
+    loadDeptTree(),
+    getDetail(),
+  ])
 })
 </script>
 

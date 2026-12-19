@@ -50,10 +50,19 @@ function applyQueryDefaults() {
 
 /** 加载产品分类详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getProductCategory(props.id)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getProductCategory(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
@@ -82,9 +91,9 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
   applyQueryDefaults()
-  getDetail()
+  await getDetail()
 })
 </script>
 
