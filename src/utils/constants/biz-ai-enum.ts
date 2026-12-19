@@ -459,7 +459,7 @@ export enum AiWriteTypeEnum {
   TRANSLATE = 7, // 文本翻译
 }
 
-/** AI 写作选项枚举：字典 ai1_write_format / ai1_write_tone / ai1_write_length / ai1_write_language 的值 1 都是“自动” */
+/** AI 写作选项枚举：字典 ai_write_format / ai_write_tone / ai_write_length / ai_write_language 的值 1 都是“自动” */
 export const AiWriteOptionEnum = {
   AUTO: 1, // 自动
   TONE_PROFESSIONAL: 5, // 语气“专业”，周报默认
@@ -1551,7 +1551,7 @@ export const AiWorkflowNodeTypeLabels: Record<string, string> = {
   [AiWorkflowNodeTypeEnum.END]: '结束',
 }
 
-/** AI 工作流运行状态的枚举，对应字典 ai1_workflow_run_status */
+/** AI 工作流运行状态的枚举，对应字典 ai_workflow_run_status */
 export const AiWorkflowRunStatusEnum = {
   RUNNING: 10, // 运行中
   SUCCESS: 20, // 成功
@@ -1570,7 +1570,7 @@ export function isAiWorkflowWaiting(status?: number) {
   return status === AiWorkflowRunStatusEnum.WAITING
 }
 
-/** AI 工作流节点运行状态的枚举，对应字典 ai1_workflow_node_run_status；没有运行记录的节点按未执行展示 */
+/** AI 工作流节点运行状态的枚举，对应字典 ai_workflow_node_run_status；没有运行记录的节点按未执行展示 */
 export const AiWorkflowNodeRunStatusEnum = {
   RUNNING: 10, // 运行中
   SUCCESS: 20, // 成功
@@ -1582,10 +1582,10 @@ export const AiWorkflowNodeRunStatusEnum = {
 
 // ========== AI 沙箱 ==========
 
-/** AI 沙箱执行后端的枚举，对应后端 AiSandboxBackendTypeEnum、字典 ai1_sandbox_backend_type */
+/** AI 沙箱执行后端的枚举，对应后端 AiSandboxBackendTypeEnum、字典 ai_sandbox_backend_type */
 export const AiSandboxBackendTypeEnum = {
-  RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai1.sandbox.runner-enabled
-  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 主机执行，SFTP 同步工作文件；同受 runner-enabled 开关控制
+  RUNNER_LOCAL: 1, // 本机 Runner：在服务所在主机上直接执行，需部署开启 yudao.ai.sandbox.runner-enabled
+  RUNNER_REMOTE: 2, // 远程 Runner：经 SSH 在远程 Linux 或 Windows 主机执行（自动识别），SFTP 同步工作文件；同受 runner-enabled 开关控制
   DOCKER: 10, // Docker：Linux 容器
 } as const
 
@@ -1595,7 +1595,7 @@ export const AiSandboxSshAuthTypeEnum = {
   PRIVATE_KEY: 'privateKey', // 私钥
 } as const
 
-/** AI 沙箱实例状态的枚举，对应后端 AiSandboxInstanceStatusEnum、字典 ai1_sandbox_instance_status */
+/** AI 沙箱实例状态的枚举，对应后端 AiSandboxInstanceStatusEnum、字典 ai_sandbox_instance_status */
 export const AiSandboxInstanceStatusEnum = {
   INITIALIZING: 1, // 初始化
   ACTIVE: 2, // 使用中
@@ -1604,14 +1604,14 @@ export const AiSandboxInstanceStatusEnum = {
 
 // ========== AI Agent 配置、工具与 Hook ==========
 
-/** AI 敏感词命中动作的枚举，对应后端 AiSensitiveWordActionEnum、字典 ai1_sensitive_word_action */
+/** AI 敏感词命中动作的枚举，对应后端 AiSensitiveWordActionEnum、字典 ai_sensitive_word_action */
 export const AiSensitiveWordActionEnum = {
   BLOCK: 1, // 阻断：用户输入命中时拒绝发送
   REPLACE: 2, // 替换：命中的词替换成替换文本后再发送
   WARN: 3, // 仅告警：只记录日志
 } as const
 
-/** AI Agent 工具选择策略的枚举，对应后端 AiToolChoiceStrategyEnum、字典 ai1_tool_choice_strategy */
+/** AI Agent 工具选择策略的枚举，对应后端 AiToolChoiceStrategyEnum、字典 ai_tool_choice_strategy */
 export const AiToolChoiceStrategyEnum = {
   NONE: 0, // 不使用：要求模型不调用工具
   AUTO: 1, // 自动：由模型决定是否调用工具
@@ -1619,19 +1619,19 @@ export const AiToolChoiceStrategyEnum = {
   SPECIFIC: 3, // 指定工具：要求模型调用指定的工具，达到最大迭代轮数后收尾
 } as const
 
-/** AI Agent 类型的枚举，对应后端 AiAgentModeEnum、字典 ai1_agent_mode */
+/** AI Agent 类型的枚举，对应后端 AiAgentModeEnum、字典 ai_agent_mode */
 export const AiAgentModeEnum = {
   LOCAL: 1, // 本地 ReAct：使用本地的模型、系统指令与挂载的资源
   A2A: 2, // 远端 A2A：把提问转发给远端的 A2A 智能体
 } as const
 
-/** AI Agent 远端 A2A 连接方式的枚举，对应后端 AiA2aTypeEnum、字典 ai1_a2a_type */
+/** AI Agent 远端 A2A 连接方式的枚举，对应后端 AiA2aTypeEnum、字典 ai_a2a_type */
 export const AiA2aTypeEnum = {
   WELLKNOWN: 1, // Well-Known 地址：按「服务地址 + Agent Card 路径」读取 Agent Card
   NACOS: 2, // Nacos 注册中心：按 Agent 名称读取 Agent Card
 } as const
 
-/** AI 脚本类型的枚举，对应后端 AiScriptTypeEnum、字典 ai1_script_type：Hook、工具共用 */
+/** AI 脚本类型的枚举，对应后端 AiScriptTypeEnum、字典 ai_script_type：Hook、工具共用 */
 export const AiScriptTypeEnum = {
   BEAN: 1, // Spring Bean：代码里实现的内置 Hook、内置工具
   GROOVY: 2, // Groovy：与后端同进程执行，需要平台开启 groovy-enabled
@@ -1642,7 +1642,7 @@ export const AI_HOOK_SCRIPT_TYPES: number[] = [AiScriptTypeEnum.BEAN, AiScriptTy
 
 // ========== AI 消息渠道与定时任务 ==========
 
-/** AI 消息渠道类型的枚举，对应后端 AiChannelTypeEnum、字典 ai1_channel_type */
+/** AI 消息渠道类型的枚举，对应后端 AiChannelTypeEnum、字典 ai_channel_type */
 export const AiChannelTypeEnum = {
   FEISHU: 1, // 飞书：群自定义机器人 Webhook
   DING_TALK: 2, // 钉钉：群自定义机器人 Webhook
@@ -1650,13 +1650,13 @@ export const AiChannelTypeEnum = {
   MAIL: 4, // 邮件：SMTP
 } as const
 
-/** AI 定时任务目标类型的枚举，对应后端 AiAutomationTargetTypeEnum、字典 ai1_automation_target_type */
+/** AI 定时任务目标类型的枚举，对应后端 AiAutomationTargetTypeEnum、字典 ai_automation_target_type */
 export const AiAutomationTargetTypeEnum = {
   AGENT: 1, // Agent：新建会话，发送触发输入
   WORKFLOW: 2, // 工作流：正式运行线上版本，触发输入作为开始节点参数
 } as const
 
-/** AI 定时任务执行状态的枚举，对应后端 AiAutomationLogStatusEnum、字典 ai1_automation_log_status */
+/** AI 定时任务执行状态的枚举，对应后端 AiAutomationLogStatusEnum、字典 ai_automation_log_status */
 export const AiAutomationLogStatusEnum = {
   RUNNING: 0, // 执行中
   SUCCESS: 20, // 成功：工作流运行到人工确认节点时也记为成功

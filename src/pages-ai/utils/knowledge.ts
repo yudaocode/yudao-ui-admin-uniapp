@@ -1,4 +1,4 @@
-/** AI 知识库相关的预设与工具；选项文案走字典 ai1_knowledge_ */
+/** AI 知识库相关的预设与工具；选项文案走字典 ai_knowledge_ */
 
 import {
   KnowledgeDedupActionEnum,
