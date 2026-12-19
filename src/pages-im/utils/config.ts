@@ -10,7 +10,7 @@ export const MESSAGE_CHAT_PAGE_SIZE = 30 // 聊天记录每页数量
 
 export const MESSAGE_TIME_TIP_GAP_MS = 10 * 60 * 1000 // 消息时间提示间隔
 
-export const MESSAGE_RECALL_WINDOW_MS = 2 * 60 * 1000 // 消息允许撤回的时间窗口
+export const MESSAGE_RECALL_WINDOW_MS = 5 * 60 * 1000 // 消息允许撤回的时间窗口
 
 export const MESSAGE_PRIVATE_READ_ENABLED = true // 是否启用私聊已读
 
