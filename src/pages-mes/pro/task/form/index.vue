@@ -102,11 +102,17 @@ function calculateEndTime() {
 
 /** 加载生产任务详情 */
 async function getDetail() {
-  if (!props.id) {
-    calculateEndTime()
-    return
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  const detail = await getTask(props.id as number)
+  let detail: MesProTaskRespVO
+  try {
+    detail = await getTask(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   taskDetail.value = detail
   formData.value = {
     ...detail,
@@ -180,7 +186,7 @@ watch(() => formData.value.duration, calculateEndTime)
 
 /** 初始化 */
 onMounted(async () => {
-  if (!props.id) {
+  if (props.id == null) {
     formData.value = getCreateFormData()
     calculateEndTime()
     return

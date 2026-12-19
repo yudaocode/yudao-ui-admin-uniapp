@@ -451,6 +451,9 @@ async function getDetail() {
       status: data.status,
       remark: data.remark || '',
     }
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     loadingDetail.value = false
   }
@@ -515,9 +518,12 @@ watch(
 )
 
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
+  if (props.id != null && !currentId.value) {
+    return handleBack()
+  }
   if (currentId.value) {
-    getDetail()
+    await getDetail()
     return
   }
   resetForm()

@@ -16,6 +16,7 @@ import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProCardStatusEnum } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -63,10 +64,19 @@ function handleBack() {
 
 /** 加载生产流转卡详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getCard(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getCard(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   originalFormData.value = JSON.stringify(formData.value)
 }
 
@@ -116,6 +126,9 @@ async function handleGenerateCode() {
 
 /** 提交表单（create/update 模式） */
 async function submitForm() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {

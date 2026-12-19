@@ -40,6 +40,7 @@ import {
   HrmPerformanceScoreCalculation,
   HrmPerformanceUpperLimitType,
 } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import { formatHrmPerformanceReviewStageName, validateAssessmentConfig } from '@/pages-hrm/utils'
 
@@ -171,6 +172,9 @@ function fillCycleDates() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   if (!formRef.value) {
     return
   }
@@ -338,10 +342,20 @@ function createDefaultFormData(): HrmPerformancePlanSaveReqVO {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  const data = await getPerformancePlan(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  let data: HrmPerformancePlanRespVO
+  try {
+    data = await getPerformancePlan(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   if (
     !viewMode.value
     && data.status !== HrmPerformancePlanStatus.DRAFT

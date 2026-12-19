@@ -20,6 +20,7 @@ import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesProAndonStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import AndonConfigPicker from '../../config/components/andon-config-picker.vue'
@@ -137,10 +138,19 @@ function handleConfigConfirm(item: MesProAndonConfigRespVO) {
 
 /** 加载安灯呼叫记录详情 */
 async function getDetail() {
-  if (!props.id || isCreateMode.value) {
+  if (routeMode.value === 'create') {
     return
   }
-  formData.value = await getAndonRecord(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getAndonRecord(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 新增呼叫 */

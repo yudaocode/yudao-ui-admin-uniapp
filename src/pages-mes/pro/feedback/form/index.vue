@@ -28,6 +28,7 @@ import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProFeedbackStatusEnum, MesProTaskStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import ItemConsumeList from '../components/item-consume-list.vue'
@@ -358,10 +359,17 @@ async function handleReject() {
 
 /** 加载生产报工详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  const detail = await getFeedback(props.id as number)
+  let detail: MesProFeedbackRespVO
+  try {
+    detail = await getFeedback(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value = detail
   await loadCheckFlag(detail.routeId, detail.processId)
   originalFormData.value = JSON.stringify(getSubmitData())
@@ -375,12 +383,12 @@ function initCreate() {
 }
 
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
   formMode.value = routeMode.value
-  if (props.id) {
-    getDetail()
-  } else {
+  if (props.id == null && routeMode.value === 'create') {
     initCreate()
+  } else {
+    await getDetail()
   }
 })
 </script>

@@ -10,6 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getMaterialStock, updateMaterialStockFrozen } from '@/api/mes/wm/material-stock'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | string
@@ -51,10 +52,16 @@ function handleBack() {
 
 /** 加载库存台账详情 */
 async function getDetail() {
-  if (!props.id) {
-    return
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
   }
-  formData.value = await getMaterialStock(props.id as number)
+  try {
+    formData.value = await getMaterialStock(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   frozen.value = formData.value.frozen
 }
 

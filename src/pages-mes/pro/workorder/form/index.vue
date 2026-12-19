@@ -83,15 +83,24 @@ async function getDetail() {
   formData.value = getDefaultFormData()
   parentWorkOrder.value = undefined
   const parentId = parseId(props.parentId)
-  if (parentId && !props.id) {
+  if (parentId && props.id == null) {
     parentWorkOrder.value = await getWorkOrder(parentId)
     await applyChildWorkOrderPreset(parentWorkOrder.value)
     return
   }
-  if (!props.id) {
+  if (props.id == null) {
     return
   }
-  formData.value = await getWorkOrder(props.id as number)
+  const id = parseId(props.id)
+  if (!id) {
+    return handleBack()
+  }
+  try {
+    formData.value = await getWorkOrder(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   savedSnapshot.value = JSON.stringify(formData.value)
 }
 
@@ -172,6 +181,9 @@ function buildSubmitData(): MesProWorkOrderSaveReqVO {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
