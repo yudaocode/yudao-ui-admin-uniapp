@@ -34,22 +34,6 @@ export const AJ_DOCUMENT_TYPES: string[] = [AJ_REPORT_TYPE.EXCEL, AJ_REPORT_TYPE
 /** 报表可见范围：0 全部；1 指定用户、角色（创建人始终可见） */
 export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
 
-/** Excel 报表导出类型 */
-export const AJ_EXCEL_EXPORT_TYPE = {
-  EXCEL: 'excel',
-  PDF: 'pdf',
-  WORD: 'word',
-} as const
-
-/** Excel 查看设置里查询参数的控件类型 */
-export const AJ_EXCEL_PARAM_TYPE = {
-  TEXT: 'text',
-  NUMBER: 'number',
-  DATE: 'date',
-  DATETIME: 'datetime',
-  SELECT: 'select',
-} as const
-
 /** AJ 报表权限码：查看具备 query、design 任一即可；design 只用于在管理后台打开设计器，移动端不编辑设计 */
 export const AJ_PERMISSION = {
   // 文档域：Excel、Word、PDF 共用一组权限

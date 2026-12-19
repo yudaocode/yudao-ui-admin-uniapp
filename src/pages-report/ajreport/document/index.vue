@@ -81,9 +81,9 @@ function handleReset() {
   handleQuery()
 }
 
-/** 预览报表 */
-function handleView(item: AjReportRespVO) {
-  uni.navigateTo({ url: `/pages-report/ajreport/document/viewer/index?reportCode=${encodeURIComponent(item.code)}` })
+/** 预览报表：移动端不提供，提示到电脑端操作 */
+function handleView() {
+  dialog.alert({ title: '提示', msg: '请在电脑端管理后台预览或导出报表' })
 }
 
 /** 在浏览器中打开管理后台的数据报表设计器（Univer） */
@@ -177,7 +177,7 @@ onUnload(() => {
               >
                 设计
               </wd-button>
-              <wd-button size="small" type="primary" @click="handleView(item)">
+              <wd-button size="small" type="primary" @click="handleView">
                 预览
               </wd-button>
             </template>

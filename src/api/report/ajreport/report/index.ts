@@ -1,5 +1,4 @@
 import type { PageParam } from '@/http/types'
-import { http } from '@/http/http'
 
 /** AJ 报表 Response VO（大屏、数据报表、打印模板列表共用） */
 export interface AjReportRespVO {
@@ -50,9 +49,4 @@ export interface AjReportCopyReqVO {
   id: number // 源编号
   name: string // 新名称
   code: string // 新编码
-}
-
-/** 按编码查询报表基本信息：只返回编号、编码、名称、类型、状态；打印模板、无权限、不可见均按不存在拒绝 */
-export function getReportByCode(code: string) {
-  return http.get<AjReportRespVO>('/report/aj/report/get-by-code', { code })
 }
