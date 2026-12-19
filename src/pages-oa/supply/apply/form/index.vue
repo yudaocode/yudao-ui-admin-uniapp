@@ -1,7 +1,7 @@
 <!-- 领用申请新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaSupplyApplySaveReqVO } from '@/api/oa/supply/apply'
+import type { OaSupplyApplyRespVO, OaSupplyApplySaveReqVO } from '@/api/oa/supply/apply'
 import type { OaSupplyItemRespVO } from '@/api/oa/supply/item'
 import { computed, onMounted, ref } from 'vue'
 
@@ -99,7 +99,13 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getSupplyApply(id)
+  let data: OaSupplyApplyRespVO
+  try {
+    data = await getSupplyApply(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   // 只回填可保存字段，单号、状态等只读字段不随保存提交
   formData.value = {
     id: data.id,
@@ -122,6 +128,9 @@ async function getDetail() {
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return

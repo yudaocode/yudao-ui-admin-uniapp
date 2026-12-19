@@ -1,7 +1,7 @@
 <!-- 出差申请新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaTravelApplySaveReqVO } from '@/api/oa/travel/apply'
+import type { OaTravelApplyRespVO, OaTravelApplySaveReqVO } from '@/api/oa/travel/apply'
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -98,7 +98,13 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getTravelApply(id)
+  let data: OaTravelApplyRespVO
+  try {
+    data = await getTravelApply(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value = data
   items.value = (data.items || []).map(row => ({
     departureAreaId: row.departureAreaId,
@@ -112,6 +118,9 @@ async function getDetail() {
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -158,8 +167,13 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  areaTree.value = await getAreaTree()
-  getDetail()
+  try {
+    areaTree.value = await getAreaTree()
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+  await getDetail()
 })
 </script>
 

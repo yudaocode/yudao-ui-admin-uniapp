@@ -1,7 +1,7 @@
 <!-- 工作汇报新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaWorkReportSaveReqVO } from '@/api/oa/workreport'
+import type { OaWorkReportRespVO, OaWorkReportSaveReqVO } from '@/api/oa/workreport'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -112,7 +112,13 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getWorkReport(id)
+  let data: OaWorkReportRespVO
+  try {
+    data = await getWorkReport(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value = data
   periodDate.value = Number(data.startTime)
 }
@@ -147,6 +153,9 @@ function removePlanItem(index: number) {
 
 /** 提交表单：保存草稿，提交由详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return

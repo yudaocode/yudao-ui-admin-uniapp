@@ -1,7 +1,7 @@
 <!-- 费用报销新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { OaReimbursementSaveReqVO } from '@/api/oa/reimbursement'
+import type { OaReimbursementRespVO, OaReimbursementSaveReqVO } from '@/api/oa/reimbursement'
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -97,7 +97,13 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getReimbursement(id)
+  let data: OaReimbursementRespVO
+  try {
+    data = await getReimbursement(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   formData.value = data
   items.value = (data.items || []).map(row => ({
     expenseTime: row.expenseTime,
@@ -110,6 +116,9 @@ async function getDetail() {
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return

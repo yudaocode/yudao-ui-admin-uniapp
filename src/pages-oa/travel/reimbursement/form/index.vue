@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaTravelApplyRespVO } from '@/api/oa/travel/apply'
-import type { OaTravelReimbursementSaveReqVO } from '@/api/oa/travel/reimbursement'
+import type { OaTravelReimbursementRespVO, OaTravelReimbursementSaveReqVO } from '@/api/oa/travel/reimbursement'
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -118,7 +118,13 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getTravelReimbursement(id)
+  let data: OaTravelReimbursementRespVO
+  try {
+    data = await getTravelReimbursement(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
   selectedApplyNo.value = data.travelApplyNo || ''
   formData.value = data
   items.value = (data.items || []).map(row => ({
@@ -133,6 +139,9 @@ async function getDetail() {
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
