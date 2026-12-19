@@ -137,7 +137,7 @@ onUnload(() => {
 
     <!-- 新增虚拟评论按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['product:comment:update'])"
+      v-if="hasAccessByCodes(['product:comment:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"
