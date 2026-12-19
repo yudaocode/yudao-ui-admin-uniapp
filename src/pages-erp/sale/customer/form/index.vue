@@ -48,7 +48,6 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '名称不能为空' }],
   status: [{ required: true, message: '开启状态不能为空' }],
   sort: [{ required: true, message: '排序不能为空' }],
-  mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
   email: [{ type: 'email', message: '请输入正确的电子邮箱' }],
 })
 
