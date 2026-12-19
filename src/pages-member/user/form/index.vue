@@ -4,9 +4,10 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { MemberUserUpdateReqVO } from '@/api/member/user'
 import type { AreaNodeRespVO } from '@/api/system/area'
 
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import dayjs from 'dayjs'
 
 import { getUser, updateUser } from '@/api/member/user'
 import { getAreaTree } from '@/api/system/area'
@@ -55,6 +56,10 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>()
+// TODO @AI：如果要搞这种最大最小，是不是全局 date ts 里搞个噢？因为这种其实是比较通用的哈。vue3、vben 也可以看看噢。
+const BIRTHDAY_MIN_DATE = dayjs('1900-01-01').valueOf() // 生日最早可选日期，组件默认只到 10 年前
+const birthdayMinDate = computed(() => Math.min(BIRTHDAY_MIN_DATE, Number(formData.value.birthday ?? BIRTHDAY_MIN_DATE))) // 包含已有生日，避免未滑动确认时被改写
+const birthdayMaxDate = computed(() => Math.max(dayjs().endOf('day').valueOf(), Number(formData.value.birthday ?? 0))) // 默认截至今天，同样包含已有生日
 
 /** 返回上一页 */
 function handleBack() {
@@ -190,6 +195,8 @@ onMounted(async () => {
             v-model:visible="birthdayVisible"
             :model-value="formData.birthday ?? ''"
             type="date"
+            :min-date="birthdayMinDate"
+            :max-date="birthdayMaxDate"
             @update:model-value="formData.birthday = $event === '' ? undefined : $event"
           />
           <yd-tree-select
