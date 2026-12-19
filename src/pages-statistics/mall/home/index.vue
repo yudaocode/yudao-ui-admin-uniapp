@@ -6,7 +6,9 @@ import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getSpuCount } from '@/api/mall/product/spu'
 import { getMemberAnalyse, getMemberRegisterCountList, getMemberTerminalStatisticsList, getOrderComparison, getOrderCount, getTradeStatisticsList, getUserCountComparison, getWalletRechargePrice } from '@/api/mall/statistics'
+import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
+import { getMenuItemByKey } from '@/pages/index'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
@@ -25,6 +27,9 @@ definePage({
   },
 })
 
+const { hasAccessByCodes } = useAccess()
+const homeAccess = !!getMenuItemByKey('mallHome') // 首页授权：复用工作台商城首页菜单的权限
+
 const now = new Date()
 const defaultStartTime = now.getTime() - 3600 * 1000 * 24 * 30
 const defaultEndTime = now.getTime()
@@ -33,7 +38,13 @@ const filters = reactive({
   endTime: defaultEndTime,
 })
 const loading = ref(false)
-const activeTab = ref(0) // 当前分组：0 会员概览 / 1 会员终端 / 2 交易趋势 / 3 用户统计
+const tabs = [
+  { name: 0, title: '会员概览', permission: 'statistics:member:query' },
+  { name: 1, title: '会员终端', permission: 'statistics:member:query' },
+  { name: 2, title: '交易量趋势', permission: 'statistics:trade:query' },
+  { name: 3, title: '用户统计', permission: 'statistics:member:query' },
+].filter(item => hasAccessByCodes([item.permission])) // 有权限的分组
+const activeTab = ref(tabs[0]?.name) // 当前分组：0 会员概览 / 1 会员终端 / 2 交易趋势 / 3 用户统计
 const orderComparison = ref<Record<string, any>>({ value: {}, reference: {} }) // 交易对照（今日 vs 昨日）
 const userComparison = ref<Record<string, any>>({ value: {}, reference: {} }) // 会员对照（今日 vs 昨日）
 const cache = reactive<Record<string, any>>({}) // 分组数据缓存：key=`分组@时间区间`
@@ -60,22 +71,22 @@ const overviewItems = computed(() => {
 }) // 会员概览：注册/活跃/充值用户数 + 环比
 
 const comparisonItems = computed<SummaryItem[]>(() => [
-  { label: '今日销售额', value: fenToYuan(orderComparison.value.value?.orderPayPrice), reference: fenToYuan(orderComparison.value.reference?.orderPayPrice), prefix: '￥' },
-  { label: '用户访问量', value: Number(userComparison.value.value?.visitUserCount || 0), reference: Number(userComparison.value.reference?.visitUserCount || 0) },
-  { label: '订单量', value: orderComparison.value.value?.orderPayCount || 0, reference: orderComparison.value.reference?.orderPayCount || 0 },
-  { label: '新增用户', value: userComparison.value.value?.registerUserCount || 0, reference: userComparison.value.reference?.registerUserCount || 0 },
-]) // 核心数据卡片：环比展示由 SummaryCard 自行计算
+  { label: '今日销售额', value: fenToYuan(orderComparison.value.value?.orderPayPrice), reference: fenToYuan(orderComparison.value.reference?.orderPayPrice), prefix: '￥', permission: 'statistics:trade:query' },
+  { label: '用户访问量', value: Number(userComparison.value.value?.visitUserCount || 0), reference: Number(userComparison.value.reference?.visitUserCount || 0), permission: 'statistics:member:query' },
+  { label: '订单量', value: orderComparison.value.value?.orderPayCount || 0, reference: orderComparison.value.reference?.orderPayCount || 0, permission: 'statistics:trade:query' },
+  { label: '新增用户', value: userComparison.value.value?.registerUserCount || 0, reference: userComparison.value.reference?.registerUserCount || 0, permission: 'statistics:member:query' },
+].filter(item => hasAccessByCodes([item.permission]))) // 核心数据卡片：环比展示由 SummaryCard 自行计算
 
 const operationCards = ref([
-  { key: 'undelivered', label: '待发货订单', value: '', route: '/pages-mall/trade/order/index' },
-  { key: 'afterSaleApply', label: '退款中订单', value: '', route: '/pages-mall/trade/after-sale/index' },
-  { key: 'pickUp', label: '待核销订单', value: '', route: '/pages-mall/trade/delivery/pick-up-order/index' },
-  { key: 'productForSale', label: '上架商品', value: '', route: '/pages-mall/product/spu/index' },
-  { key: 'productWarehouse', label: '仓库商品', value: '', route: '/pages-mall/product/spu/index' },
-  { key: 'productAlertStock', label: '库存预警', value: '', route: '/pages-mall/product/spu/index' },
-  { key: 'withdrawAuditing', label: '提现待审核', value: '', route: '/pages-mall/trade/brokerage/withdraw/index' },
-  { key: 'rechargePrice', label: '账户充值', value: '', route: '/pages-mall/trade/order/index' },
-]) // 运营数据
+  { key: 'undelivered', label: '待发货订单', value: '', route: '/pages-mall/trade/order/index', permission: 'statistics:trade:query', routePermission: 'trade:order:query' },
+  { key: 'afterSaleApply', label: '退款中订单', value: '', route: '/pages-mall/trade/after-sale/index', permission: 'statistics:trade:query', routePermission: 'trade:after-sale:query' },
+  { key: 'pickUp', label: '待核销订单', value: '', route: '/pages-mall/trade/delivery/pick-up-order/index', permission: 'statistics:trade:query', routePermission: 'trade:order:query' },
+  { key: 'productForSale', label: '上架商品', value: '', route: '/pages-mall/product/spu/index', permission: 'product:spu:query', routePermission: 'product:spu:query' },
+  { key: 'productWarehouse', label: '仓库商品', value: '', route: '/pages-mall/product/spu/index', permission: 'product:spu:query', routePermission: 'product:spu:query' },
+  { key: 'productAlertStock', label: '库存预警', value: '', route: '/pages-mall/product/spu/index', permission: 'product:spu:query', routePermission: 'product:spu:query' },
+  { key: 'withdrawAuditing', label: '提现待审核', value: '', route: '/pages-mall/trade/brokerage/withdraw/index', permission: 'statistics:trade:query', routePermission: 'trade:brokerage-withdraw:query' },
+  { key: 'rechargePrice', label: '账户充值', value: '', route: '/pages-mall/trade/order/index', routePermission: 'trade:order:query' },
+].filter(item => !item.permission || hasAccessByCodes([item.permission]))) // 运营数据：permission 控制展示，routePermission 控制下钻
 
 const terminalSection: StatisticsSection = {
   title: '终端分布',
@@ -140,8 +151,11 @@ function handleBack() {
 }
 
 /** 打开下钻列表 */
-function handleOpen(route: string) {
-  uni.navigateTo({ url: route })
+function handleOpen(item: { route: string, routePermission: string }) {
+  if (!hasAccessByCodes([item.routePermission])) {
+    return
+  }
+  uni.navigateTo({ url: item.route })
 }
 
 /** 更新运营数据 */
@@ -152,13 +166,14 @@ function updateOperationCard(key: string, value: string | number) {
   }
 }
 
-/** 加载仪表盘顶部：核心数据 + 运营数据 */
+/** 加载仪表盘顶部：核心数据 + 运营数据（只请求有权限的统计） */
 async function loadBase() {
+  const tradeAccess = hasAccessByCodes(['statistics:trade:query'])
   const [order, user, orderCount, productCount, paySummary] = await Promise.allSettled([
-    getOrderComparison(),
-    getUserCountComparison(),
-    getOrderCount(),
-    getSpuCount(),
+    tradeAccess ? getOrderComparison() : undefined,
+    hasAccessByCodes(['statistics:member:query']) ? getUserCountComparison() : undefined,
+    tradeAccess ? getOrderCount() : undefined,
+    hasAccessByCodes(['product:spu:query']) ? getSpuCount() : undefined,
     getWalletRechargePrice(),
   ])
   if (order.status === 'fulfilled') {
@@ -167,13 +182,13 @@ async function loadBase() {
   if (user.status === 'fulfilled') {
     userComparison.value = user.value || { value: {}, reference: {} }
   }
-  if (orderCount.status === 'fulfilled') {
+  if (orderCount.status === 'fulfilled' && orderCount.value) {
     updateOperationCard('undelivered', orderCount.value.undelivered || 0)
     updateOperationCard('afterSaleApply', orderCount.value.afterSaleApply || 0)
     updateOperationCard('pickUp', orderCount.value.pickUp || 0)
     updateOperationCard('withdrawAuditing', orderCount.value.auditingWithdraw || 0)
   }
-  if (productCount.status === 'fulfilled') {
+  if (productCount.status === 'fulfilled' && productCount.value) {
     updateOperationCard('productForSale', productCount.value['0'] || 0)
     updateOperationCard('productWarehouse', productCount.value['1'] || 0)
     updateOperationCard('productAlertStock', productCount.value['3'] || 0)
@@ -219,11 +234,11 @@ async function loadTab(tab: number) {
 }
 
 /** 切换分组 */
-async function handleTabChange({ index }: { index: number }) {
-  activeTab.value = index
+async function handleTabChange({ name }: { name: number }) {
+  activeTab.value = name
   loading.value = true
   try {
-    await loadTab(index)
+    await loadTab(name)
   } finally {
     loading.value = false
   }
@@ -231,10 +246,15 @@ async function handleTabChange({ index }: { index: number }) {
 
 /** 搜索 / 刷新：强制刷新当前分组并重载顶部 */
 async function loadData() {
-  delete cache[tabCacheKey(activeTab.value)]
+  const tab = activeTab.value
   loading.value = true
   try {
-    await Promise.all([loadBase(), loadTab(activeTab.value)])
+    if (tab === undefined) {
+      await loadBase()
+      return
+    }
+    delete cache[tabCacheKey(tab)]
+    await Promise.all([loadBase(), loadTab(tab)])
   } finally {
     loading.value = false
   }
@@ -255,7 +275,11 @@ function handleReset() {
 }
 
 /** 初始化 */
-onMounted(loadData)
+onMounted(() => {
+  if (homeAccess) {
+    loadData()
+  }
+})
 </script>
 
 <template>
@@ -267,10 +291,10 @@ onMounted(loadData)
       @click-left="handleBack"
     />
 
-    <scroll-view scroll-y class="min-h-0 flex-1">
+    <scroll-view v-if="homeAccess" scroll-y class="min-h-0 flex-1">
       <view class="p-24rpx">
         <!-- 核心数据：今日销售额 / 访问量 / 订单量 / 新增用户（今日 vs 昨日） -->
-        <SummaryGrid class="mb-24rpx" :items="comparisonItems" reference-label="较昨日" />
+        <SummaryGrid v-if="comparisonItems.length > 0" class="mb-24rpx" :items="comparisonItems" reference-label="较昨日" />
 
         <!-- 运营数据：待办与商品概况，点击下钻至对应列表 -->
         <view class="mb-24rpx rounded-12rpx bg-white p-24rpx shadow-sm">
@@ -280,7 +304,7 @@ onMounted(loadData)
               v-for="item in operationCards"
               :key="item.key"
               class="rounded-8rpx bg-[#f7f8fa] px-20rpx py-18rpx"
-              @click="handleOpen(item.route)"
+              @click="handleOpen(item)"
             >
               <view class="text-24rpx text-[#999]">
                 {{ item.label }}
@@ -293,13 +317,14 @@ onMounted(loadData)
         </view>
 
         <!-- 搜索 -->
-        <SearchForm
-          class="mb-24rpx"
-          :initial-start-time="defaultStartTime"
-          :initial-end-time="defaultEndTime"
-          @search="handleQuery"
-          @reset="handleReset"
-        />
+        <view v-if="tabs.length > 0" class="mb-24rpx">
+          <SearchForm
+            :initial-start-time="defaultStartTime"
+            :initial-end-time="defaultEndTime"
+            @search="handleQuery"
+            @reset="handleReset"
+          />
+        </view>
 
         <view class="mb-24rpx flex justify-end">
           <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadData">
@@ -308,11 +333,8 @@ onMounted(loadData)
         </view>
 
         <!-- 分组切换 -->
-        <wd-tabs v-model="activeTab" @change="handleTabChange">
-          <wd-tab title="会员概览" />
-          <wd-tab title="会员终端" />
-          <wd-tab title="交易量趋势" />
-          <wd-tab title="用户统计" />
+        <wd-tabs v-if="tabs.length > 0" v-model="activeTab" @change="handleTabChange">
+          <wd-tab v-for="tab in tabs" :key="tab.name" :title="tab.title" :name="tab.name" />
         </wd-tabs>
 
         <!-- 会员概览 -->

@@ -15,6 +15,7 @@ const menu: MenuModule = {
           icon: 'dashboard',
           iconColor: '#1677ff',
           url: '/pages-statistics/mall/home/index',
+          permissions: ['statistics:trade:query', 'statistics:member:query', 'product:spu:query'],
         },
         {
           key: 'mallKefu',
