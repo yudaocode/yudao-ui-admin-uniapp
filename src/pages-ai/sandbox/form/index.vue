@@ -351,7 +351,7 @@ onMounted(getDetail)
               v-model="formData.backendConfig.host"
               :maxlength="255"
               clearable
-              placeholder="Linux 主机的域名或 IP"
+              placeholder="Linux 或 Windows 主机的域名或 IP"
               @input="clearLoadedCredential"
             />
           </wd-form-item>
@@ -369,7 +369,7 @@ onMounted(getDetail)
               v-model="formData.backendConfig.username"
               :maxlength="64"
               clearable
-              placeholder="建议使用专用的非 root 用户"
+              placeholder="建议使用专用的非 root、非管理员用户"
               @input="clearLoadedCredential"
             />
           </wd-form-item>
@@ -403,7 +403,7 @@ onMounted(getDetail)
               @input="clearLoadedCredential"
             />
             <view class="mt-8rpx text-22rpx text-[#999] leading-32rpx">
-              连接时校验远程主机的公钥，不一致即拒绝连接。可在远程主机执行 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub 获取
+              连接时校验远程主机的公钥，不一致即拒绝连接。可在远程主机执行 ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub（Windows 为 C:\ProgramData\ssh\ssh_host_ed25519_key.pub）获取。系统自动识别：Linux 用 bash，Windows 需 OpenSSH 服务端与 PowerShell 5.1
             </view>
           </wd-form-item>
         </template>
