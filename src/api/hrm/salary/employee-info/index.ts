@@ -87,7 +87,7 @@ export function getSalaryEmployeeInfoStatusCount(params: Record<string, any>) {
 
 /** 获得员工薪资档案 */
 export function getSalaryEmployeeInfo(employeeId: number) {
-  return http.get<HrmSalaryEmployeeInfoRespVO>('/hrm/salary/employee-info/get', { employeeId })
+  return http.get<HrmSalaryEmployeeInfoRespVO | null>('/hrm/salary/employee-info/get', { employeeId })
 }
 
 /** 获得最早调薪生效日期 */

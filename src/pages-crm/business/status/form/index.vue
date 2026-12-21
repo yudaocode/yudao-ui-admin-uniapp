@@ -14,7 +14,7 @@ import {
   updateBusinessStatus,
 } from '@/api/crm/business/status'
 import { getSimpleDeptList } from '@/api/system/dept'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
@@ -98,6 +98,10 @@ async function getDetail() {
   }
   try {
     const data = await getBusinessStatus(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
     formData.value = {
       ...data,
       statuses: data.statuses?.length ? data.statuses : [{ name: '', percent: undefined }],

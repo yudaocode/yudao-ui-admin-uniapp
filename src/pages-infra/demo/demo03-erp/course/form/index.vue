@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDemo03Course, getDemo03Course, updateDemo03Course } from '@/api/infra/demo/demo03/erp'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -60,6 +60,7 @@ async function getDetail() {
   try {
     const data = await getDemo03Course(id)
     if (!data) {
+      showRecordNotFound()
       return handleBack()
     }
     formData.value = data

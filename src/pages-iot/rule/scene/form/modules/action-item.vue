@@ -117,8 +117,8 @@ watch(() => actionData.value.productId, async (productId) => {
     getThingModelTSLByProductId(productId),
   ])
   deviceOptions.value = [IOT_ALL_DEVICE_OPTION, ...devices]
-  propertyList.value = tslData.properties || []
-  serviceList.value = tslData.services || []
+  propertyList.value = tslData?.properties || []
+  serviceList.value = tslData?.services || []
 }, { immediate: true })
 
 /** 切换执行动作重置相关字段 */

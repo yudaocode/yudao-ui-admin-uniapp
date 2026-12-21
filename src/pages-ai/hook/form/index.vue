@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createHook, getHook, updateHook } from '@/api/ai/hook'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { AI_HOOK_SCRIPT_TYPES, AiScriptTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -98,6 +98,7 @@ async function getDetail() {
   }
   const data = await getHook(id)
   if (!data) {
+    showRecordNotFound()
     return handleBack() // Hook 不存在
   }
   formData.value = data

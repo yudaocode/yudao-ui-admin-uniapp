@@ -94,7 +94,7 @@ export function getInsuranceMonthEmployeeRecordPage(params: HrmInsuranceMonthEmp
 
 /** 查询员工月度社保详情 */
 export function getInsuranceMonthEmployeeRecord(id: number) {
-  return http.get<HrmInsuranceMonthEmployeeRecordRespVO>(`/hrm/insurance/month-employee-record/get?id=${id}`)
+  return http.get<HrmInsuranceMonthEmployeeRecordRespVO | null>(`/hrm/insurance/month-employee-record/get?id=${id}`)
 }
 
 /** 修改员工月度参保项目 */

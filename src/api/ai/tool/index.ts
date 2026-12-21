@@ -78,7 +78,7 @@ export function getTool(id: number) {
 
 /** 查询【我的】工具 */
 export function getToolMy(id: number) {
-  return http.get<AiToolRespVO>(`/ai/tool/get-my?id=${id}`)
+  return http.get<AiToolRespVO | null>(`/ai/tool/get-my?id=${id}`)
 }
 
 /** 查询工具精简列表 */

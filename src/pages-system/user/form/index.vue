@@ -11,7 +11,7 @@ import { createUser, getUser, updateUser } from '@/api/system/user'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import PostFormPicker from '@/pages-system/post/components/post-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -69,7 +69,12 @@ async function getDetail() {
   formData.value.id = id
   formLoading.value = true
   try {
-    formData.value = await getUser(id)
+    const data = await getUser(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

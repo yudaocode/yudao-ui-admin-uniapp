@@ -271,7 +271,7 @@ async function getDetail() {
       thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
       // 透传下发需要按产品协议校验载荷
       if (canRawSend.value) {
-        productData.value = await getProduct(deviceData.value.productId)
+        productData.value = (await getProduct(deviceData.value.productId)) ?? undefined
       }
     }
   } finally {

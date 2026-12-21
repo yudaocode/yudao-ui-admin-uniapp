@@ -67,7 +67,7 @@ async function getDetail() {
     return
   }
   const product = await getProduct(device.productId)
-  if (product.protocolType !== ProtocolTypeEnum.OPC_UA_CLIENT) {
+  if (product?.protocolType !== ProtocolTypeEnum.OPC_UA_CLIENT) {
     return
   }
   isOpcUaDevice.value = true

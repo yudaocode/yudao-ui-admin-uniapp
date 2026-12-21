@@ -108,7 +108,13 @@ async function handleSubmit() {
 onMounted(async () => {
   if (firmwareId) {
     if (!productId) {
-      selectedFirmware.value = await getOtaFirmware(firmwareId)
+      const firmware = await getOtaFirmware(firmwareId)
+      if (!firmware) {
+        toast.warning('固件不存在或已删除')
+        delay(handleBack)
+        return
+      }
+      selectedFirmware.value = firmware
     }
     await loadDeviceOptions(firmwareId)
   }

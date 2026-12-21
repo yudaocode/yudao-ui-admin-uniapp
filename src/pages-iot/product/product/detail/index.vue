@@ -67,7 +67,7 @@ async function getDetail() {
       data.deviceCount = 0 // 设备数量异常不影响产品详情展示
     }
   }
-  detailData.value = data
+  detailData.value = data ?? undefined
 }
 
 /** 编辑产品 */

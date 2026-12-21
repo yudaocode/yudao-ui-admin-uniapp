@@ -9,7 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createSensitiveWordConfig, getSensitiveWordConfig, updateSensitiveWordConfig } from '@/api/ai/safety'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { AiSensitiveWordActionEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { isEmptyValue } from '@/utils/is'
@@ -84,6 +84,7 @@ async function getDetail() {
   }
   const data = await getSensitiveWordConfig(id)
   if (!data) {
+    showRecordNotFound()
     return handleBack() // 配置不存在
   }
   formData.value = data

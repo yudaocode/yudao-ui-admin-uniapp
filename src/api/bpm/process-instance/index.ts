@@ -148,7 +148,7 @@ export function getProcessInstanceCopyPage(params: BpmProcessInstanceCopyPageReq
 
 /** 查询流程实例 */
 export function getProcessInstance(id: string) {
-  return http.get<BpmProcessInstanceRespVO>(`/bpm/process-instance/get?id=${id}`)
+  return http.get<BpmProcessInstanceRespVO | null>(`/bpm/process-instance/get?id=${id}`)
 }
 
 /** 查询审批详情 */

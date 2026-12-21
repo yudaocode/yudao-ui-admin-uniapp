@@ -64,7 +64,7 @@ export function getSalarySlipSendRecordPage(params: HrmSalarySlipSendRecordPageR
 
 /** 获得工资条发放记录详情 */
 export function getSalarySlipSendRecord(id: number) {
-  return http.get<HrmSalarySlipSendRecordRespVO>(`/hrm/salary/slip-send-record/get?id=${id}`)
+  return http.get<HrmSalarySlipSendRecordRespVO | null>(`/hrm/salary/slip-send-record/get?id=${id}`)
 }
 
 /** 发送工资条 */

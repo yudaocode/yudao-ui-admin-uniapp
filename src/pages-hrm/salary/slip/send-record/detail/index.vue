@@ -91,7 +91,7 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  detailData.value = await getSalarySlipSendRecord(props.id)
+  detailData.value = (await getSalarySlipSendRecord(props.id)) ?? {}
   reload()
 }
 

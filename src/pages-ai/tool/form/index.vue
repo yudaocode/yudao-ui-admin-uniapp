@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createToolMy, getToolBeanNameList, getToolMy, testToolMy, updateToolMy } from '@/api/ai/tool'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { AiScriptTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { isRecord } from '@/utils/is'
 import { parseId } from '@/utils/id'
@@ -98,6 +98,7 @@ async function getDetail() {
   }
   const data = await getToolMy(id)
   if (!data) {
+    showRecordNotFound()
     return handleBack() // 工具不存在或不属于当前用户
   }
   // 只回填保存字段，引用 Agent、公开状态等不随表单提交

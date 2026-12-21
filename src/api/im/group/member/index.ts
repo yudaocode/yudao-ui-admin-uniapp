@@ -55,7 +55,7 @@ export function removeGroupMember(data: ImGroupMemberRemoveReqVO) {
 
 /** 查询群成员 */
 export function getGroupMember(groupId: number, userId: number) {
-  return http.get<ImGroupMemberRespVO>('/im/group-member/get', { groupId, userId })
+  return http.get<ImGroupMemberRespVO | null>('/im/group-member/get', { groupId, userId })
 }
 
 /** 查询群成员列表（含已退群成员） */

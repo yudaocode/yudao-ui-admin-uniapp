@@ -74,7 +74,7 @@ export function getUserPage(params: UserPageReqVO) {
 
 /** 查询用户 */
 export function getUser(id: number) {
-  return http.get<UserRespVO>(`/system/user/get?id=${id}`)
+  return http.get<UserRespVO | null>(`/system/user/get?id=${id}`)
 }
 
 /** 新增用户 */
@@ -111,5 +111,5 @@ export function getSimpleUserList() {
 
 /** 查询用户精简信息 */
 export function getSimpleUser(id: number | string) {
-  return http.get<UserSimpleRespVO>(`/system/user/get-simple?id=${id}`)
+  return http.get<UserSimpleRespVO | null>(`/system/user/get-simple?id=${id}`)
 }

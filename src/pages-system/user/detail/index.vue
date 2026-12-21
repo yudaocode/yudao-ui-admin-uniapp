@@ -32,7 +32,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<UserRespVO>()
+const detailData = ref<UserRespVO | null>()
 const deleting = ref(false)
 const moreActionVisible = ref(false)
 const passwordFormVisible = ref(false)

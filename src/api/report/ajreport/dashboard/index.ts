@@ -9,7 +9,7 @@ export function getDashboardPage(params: AjReportPageReqVO) {
 
 /** 查询大屏：基本信息、可见范围、版本号，不含设计内容 */
 export function getDashboard(id: number) {
-  return http.get<AjReportRespVO>(`/report/aj/dashboard/get?id=${id}`)
+  return http.get<AjReportRespVO | null>(`/report/aj/dashboard/get?id=${id}`)
 }
 
 /** 新增大屏 */

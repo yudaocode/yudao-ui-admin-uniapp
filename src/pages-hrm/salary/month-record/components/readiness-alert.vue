@@ -9,7 +9,7 @@ const props = defineProps<{
   monthRecordId?: number
 }>()
 
-const readiness = ref<HrmSalaryPayrollReadinessRespVO>() // 核算准备
+const readiness = ref<HrmSalaryPayrollReadinessRespVO | null>() // 核算准备
 const listVisible = ref(false) // 员工列表弹窗
 const listType = ref<'noSalaryGroup' | 'noSalary'>('noSalaryGroup') // 当前查看类型
 

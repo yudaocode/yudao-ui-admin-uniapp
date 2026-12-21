@@ -28,5 +28,5 @@ export function getProcessDefinitionList(params: { suspensionState: number }) {
 
 /** 查询流程定义 */
 export function getProcessDefinition(id?: string, key?: string) {
-  return http.get<BpmProcessDefinitionRespVO>('/bpm/process-definition/get', { id, key })
+  return http.get<BpmProcessDefinitionRespVO | null>('/bpm/process-definition/get', { id, key })
 }

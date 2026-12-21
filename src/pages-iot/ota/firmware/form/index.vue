@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createOtaFirmware, getOtaFirmware, updateOtaFirmware } from '@/api/iot/ota/firmware'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
@@ -59,7 +59,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getOtaFirmware(id)
+    const data = await getOtaFirmware(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

@@ -24,7 +24,7 @@ export interface HrmEmployeeSalaryCardRespVO {
 
 /** 查询员工工资卡 */
 export function getEmployeeSalaryCard(employeeId: number) {
-  return http.get<HrmEmployeeSalaryCardRespVO>('/hrm/employee/salary-card/get', { employeeId })
+  return http.get<HrmEmployeeSalaryCardRespVO | null>('/hrm/employee/salary-card/get', { employeeId })
 }
 
 /** 保存员工工资卡 */

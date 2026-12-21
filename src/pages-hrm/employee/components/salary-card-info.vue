@@ -24,7 +24,7 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const salaryCard = ref<HrmEmployeeSalaryCardRespVO>()
+const salaryCard = ref<HrmEmployeeSalaryCardRespVO | null>()
 const formRef = ref<InstanceType<typeof SalaryCardForm>>()
 
 /** 加载工资卡 */

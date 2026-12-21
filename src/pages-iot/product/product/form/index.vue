@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createProduct, getProduct, updateProduct } from '@/api/iot/product/product'
 import ProductCategoryFormPicker from '@/pages-iot/product/category/components/product-category-form-picker.vue'
 import { getStringDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DeviceTypeEnum, DICT_TYPE, ProtocolTypeEnum, SerializeTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -74,7 +74,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getProduct(id)
+    const data = await getProduct(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

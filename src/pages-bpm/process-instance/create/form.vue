@@ -251,6 +251,10 @@ onLoad(async (options) => {
   try {
     // 先加载流程定义，拿到表单配置、表单字段和页面标题
     const definition = await getProcessDefinition(id)
+    if (!definition) {
+      toast.show('流程定义不存在')
+      return
+    }
     processName.value = definition.name || '流程表单'
     if (!definition.formFields?.length) {
       toast.show('该流程暂无表单字段')
@@ -304,7 +308,7 @@ onLoad(async (options) => {
 
     <template v-else>
       <!-- 流程表单 -->
-      <view class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
+      <view v-if="initialized" class="mx-24rpx mt-24rpx overflow-hidden rounded-16rpx bg-white">
         <FormCreate
           v-model="detailForm.value"
           v-model:api="fApi"
@@ -339,7 +343,7 @@ onLoad(async (options) => {
     </template>
 
     <!-- 底部操作 -->
-    <view v-if="!loading" class="yd-detail-footer">
+    <view v-if="initialized" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button type="primary" class="flex-1" :loading="submitting" @click="handleSubmit">
           提交

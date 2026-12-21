@@ -17,7 +17,7 @@ import { getVoucherTemplateList, updateVoucherTemplate } from '@/api/fms/config/
 import { getSimpleVoucherTemplateCategoryList } from '@/api/fms/config/voucher-template-category'
 import { useAccess } from '@/hooks/useAccess'
 import { useFmsStore } from '@/store/fms'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -87,6 +87,7 @@ async function getDetail() {
     const list = await getVoucherTemplateList(accountSetId)
     const template = list.find(item => item.id === id)
     if (!template) {
+      showRecordNotFound()
       return handleBack()
     }
     formData.value = {

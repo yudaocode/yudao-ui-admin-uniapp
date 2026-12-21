@@ -85,7 +85,11 @@ async function resolveFirmware(id?: number) {
   try {
     const item = await getOtaFirmware(id)
     if (props.modelValue === id) {
-      selectedFirmware.value = item
+      selectedFirmware.value = item ?? undefined
+      if (!item) {
+        emit('update:modelValue', undefined)
+        emit('change', undefined)
+      }
     }
   } catch {
     if (props.modelValue === id) {

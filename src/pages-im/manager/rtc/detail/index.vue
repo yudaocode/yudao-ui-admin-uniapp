@@ -22,7 +22,7 @@ definePage({
   },
 })
 
-const detailData = ref<ImRtcCallManagerRespVO>()
+const detailData = ref<ImRtcCallManagerRespVO | null>()
 const participants = ref<ImRtcParticipantManagerRespVO[]>([])
 
 /** 返回上一页 */

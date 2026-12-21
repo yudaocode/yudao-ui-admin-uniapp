@@ -169,7 +169,7 @@ export function getThingModelList(params: IotThingModelListReqVO) {
 
 /** 查询产品物模型 TSL */
 export function getThingModelTSLByProductId(productId: number) {
-  return http.get<IotThingModelTSLRespVO>(`/iot/thing-model/get-tsl?productId=${productId}`)
+  return http.get<IotThingModelTSLRespVO | null>(`/iot/thing-model/get-tsl?productId=${productId}`)
 }
 
 /** 查询产品物模型 */

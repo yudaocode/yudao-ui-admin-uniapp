@@ -84,7 +84,7 @@ function handleBack() {
 /** 加载固件详情 */
 async function getDetail() {
   if (props.id && !deleting.value) {
-    detailData.value = await getOtaFirmware(props.id)
+    detailData.value = (await getOtaFirmware(props.id)) ?? undefined
   }
 }
 

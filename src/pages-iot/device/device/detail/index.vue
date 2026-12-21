@@ -91,7 +91,7 @@ async function getDetail() {
   }
   detailData.value = await getDevice(props.id)
   if (detailData.value.productId) {
-    productData.value = await getProduct(parseId(detailData.value.productId) as number)
+    productData.value = (await getProduct(parseId(detailData.value.productId) as number)) ?? undefined
   }
 }
 

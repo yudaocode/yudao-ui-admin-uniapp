@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate, formatHrmInsuranceProjectName } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
+import { navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDisplayPercent, formatYuan } from '@/utils/number'
 
@@ -63,7 +63,12 @@ async function getDetail() {
   if (!props.id) {
     return
   }
-  detailData.value = await getInsuranceMonthEmployeeRecord(props.id)
+  const data = await getInsuranceMonthEmployeeRecord(props.id)
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
+  }
+  detailData.value = data
 }
 
 /** 编辑参保方案 */

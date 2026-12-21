@@ -181,7 +181,7 @@ async function getDetail() {
   }
   deviceData.value = await getDevice(props.deviceId)
   if (deviceData.value.productId) {
-    productData.value = await getProduct(parseId(deviceData.value.productId) as number)
+    productData.value = (await getProduct(parseId(deviceData.value.productId) as number)) ?? undefined
     thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
   }
   modbusConfig.value = await getDeviceModbusConfig(props.deviceId)

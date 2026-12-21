@@ -57,13 +57,13 @@ function handleEnterDept(item: DeptTreeNode) {
 async function handleUserClick(item: UserSimpleRespVO) {
   const userInfo = await getUser(item.id!)
   const actions: Array<{ name: string, value: 'mobile' | 'email' }> = []
-  if (userInfo.mobile) {
+  if (userInfo?.mobile) {
     actions.push({ name: `手机：${userInfo.mobile}`, value: 'mobile' })
   }
-  if (userInfo.email) {
+  if (userInfo?.email) {
     actions.push({ name: `邮箱：${userInfo.email}`, value: 'email' })
   }
-  if (actions.length === 0) {
+  if (!userInfo || actions.length === 0) {
     toast.show('暂无联系方式')
     return
   }

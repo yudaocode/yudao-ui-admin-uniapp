@@ -47,7 +47,7 @@ export function getOtaFirmwarePage(params: IotOtaFirmwarePageReqVO) {
 
 /** 查询 OTA 固件 */
 export function getOtaFirmware(id: number) {
-  return http.get<IotOtaFirmwareRespVO>(`/iot/ota/firmware/get?id=${id}`)
+  return http.get<IotOtaFirmwareRespVO | null>(`/iot/ota/firmware/get?id=${id}`)
 }
 
 /** 新增 OTA 固件 */

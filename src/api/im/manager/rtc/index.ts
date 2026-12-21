@@ -49,7 +49,7 @@ export function getManagerRtcCallPage(params: ImRtcCallManagerPageReqVO) {
 
 /** 查询通话记录 */
 export function getManagerRtcCall(id: number) {
-  return http.get<ImRtcCallManagerRespVO>('/im/manager/rtc/get', { id })
+  return http.get<ImRtcCallManagerRespVO | null>('/im/manager/rtc/get', { id })
 }
 
 /** 查询通话参与者列表 */

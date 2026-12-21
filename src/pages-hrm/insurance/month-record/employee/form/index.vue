@@ -15,7 +15,7 @@ import {
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { navigateBackPlus } from '@/utils'
+import { navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDisplayPercent } from '@/utils/number'
 
@@ -62,6 +62,10 @@ async function getDetail() {
   }
   try {
     const detail = await getInsuranceMonthEmployeeRecord(id)
+    if (!detail) {
+      showRecordNotFound()
+      return handleBack()
+    }
     formData.value = {
       id: detail.id,
       employeeName: detail.employeeName,

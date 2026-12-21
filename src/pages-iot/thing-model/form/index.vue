@@ -132,8 +132,8 @@ async function loadSelectedProduct(productId?: number) {
     formData.value.productKey = undefined
     return
   }
-  selectedProduct.value = await getProduct(productId)
-  formData.value.productKey = selectedProduct.value.productKey
+  selectedProduct.value = (await getProduct(productId)) ?? undefined
+  formData.value.productKey = selectedProduct.value?.productKey
 }
 
 /** 构建提交数据 */

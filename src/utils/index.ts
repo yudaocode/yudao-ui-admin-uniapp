@@ -249,6 +249,11 @@ export function navigateBackPlus(fallbackUrl?: string) {
   }
 }
 
+/** 提示记录不存在，使用全局提示，离开当前页后仍可见 */
+export function showRecordNotFound(title = '记录不存在或已删除') {
+  uni.showToast({ title, icon: 'none' })
+}
+
 /** 延迟执行回调，给成功提示等交互留出展示时间 */
 export function delay(callback: () => void, ms = 500) {
   setTimeout(callback, ms)

@@ -39,7 +39,7 @@ export function getDataSourcePage(params: AjDataSourcePageReqVO) {
 
 /** 查询数据源 */
 export function getDataSource(id: number) {
-  return http.get<AjDataSourceRespVO>(`/report/aj/data-source/get?id=${id}`)
+  return http.get<AjDataSourceRespVO | null>(`/report/aj/data-source/get?id=${id}`)
 }
 
 /** 删除数据源 */

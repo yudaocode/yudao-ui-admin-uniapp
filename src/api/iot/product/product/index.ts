@@ -97,7 +97,7 @@ export function getProductPage(params: IotProductPageReqVO) {
 
 /** 查询产品 */
 export function getProduct(id: number) {
-  return http.get<IotProductRespVO>(`/iot/product/get?id=${id}`)
+  return http.get<IotProductRespVO | null>(`/iot/product/get?id=${id}`)
 }
 
 /** 新增产品 */
@@ -137,5 +137,5 @@ export function debugProductScript(data: IotProductScriptDebugReqVO) {
 
 /** 按产品标识查询产品 */
 export function getProductByKey(productKey: string) {
-  return http.get<IotProductRespVO>('/iot/product/get-by-key', { productKey })
+  return http.get<IotProductRespVO | null>('/iot/product/get-by-key', { productKey })
 }
