@@ -31,7 +31,8 @@ function handleUpdate(value?: number) {
 
 /** 格式化供应商编号 */
 function format(value?: number) {
-  return pickerRef.value?.format(value) || (value == null ? '' : String(value))
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || (currentValue == null ? '' : String(currentValue))
 }
 
 /** 初始化 */

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { ErpProductRespVO } from '@/api/erp/product/product'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref, watch } from 'vue'
 
@@ -27,6 +28,7 @@ const emit = defineEmits<{
   'change': [item: ErpProductRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<ErpProductRespVO[]>([])
 let loadingPromise: Promise<void> | undefined // 加载中的产品请求
 
@@ -71,6 +73,12 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化产品编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 有绑定值时加载选项，用于回显 */
 watch(
   () => props.modelValue,
@@ -84,10 +92,14 @@ watch(
 
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

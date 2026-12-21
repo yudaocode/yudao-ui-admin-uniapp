@@ -31,10 +31,14 @@ const emit = defineEmits<{
 const loadedSubjects = ref<FmsSubjectRespVO[]>([]) // 自行加载的科目列表（未传入 subjects 时用于回显）
 const pickerRef = ref<InstanceType<typeof SubjectPicker>>()
 const subjectList = computed(() => props.subjects || loadedSubjects.value)
-const selectedLabel = computed(() => {
-  const subject = subjectList.value.find(item => item.id === props.modelValue)
+const selectedLabel = computed(() => format(props.modelValue))
+
+/** 格式化会计科目编号 */
+function format(value?: number | null) {
+  const subjectId = arguments.length > 0 ? value : props.modelValue
+  const subject = subjectList.value.find(item => item.id === subjectId)
   return subject ? `${subject.code} ${subject.name}` : ''
-})
+}
 
 /** 打开选择器 */
 function handleOpen() {
@@ -68,6 +72,9 @@ watch(
 
 /** 初始化 */
 onMounted(loadSubjects)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
