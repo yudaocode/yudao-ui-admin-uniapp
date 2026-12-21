@@ -74,11 +74,9 @@ async function handleEnabledChange(item: BrokerageUserRespVO) {
   } catch {
     return
   }
-  try {
-    await updateBrokerageEnabled({ id: parseId(item.id) as number, enabled })
-    item.brokerageEnabled = enabled
-    toast.success('修改成功')
-  } catch {}
+  await updateBrokerageEnabled({ id: parseId(item.id) as number, enabled })
+  item.brokerageEnabled = enabled
+  toast.success('修改成功')
 }
 
 /** 查看分销用户详情 */

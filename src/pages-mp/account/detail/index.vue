@@ -95,9 +95,9 @@ async function handleDelete() {
 /** 更多操作 */
 function handleMoreAction({ item }: { item: { value: string } }) {
   if (item.value === 'qrCode') {
-    handleGenerateQrCode()
+    return handleGenerateQrCode()
   } else if (item.value === 'clearQuota') {
-    handleClearQuota()
+    return handleClearQuota()
   }
 }
 

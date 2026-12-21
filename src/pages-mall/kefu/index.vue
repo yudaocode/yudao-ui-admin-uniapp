@@ -61,7 +61,7 @@ function handleConversationAction({ item }: { item: { value: 'pin' | 'delete' } 
   if (item.value === 'pin') {
     togglePin(actionConversation.value)
   } else {
-    confirmDelete(actionConversation.value)
+    return confirmDelete(actionConversation.value)
   }
 }
 
@@ -73,19 +73,17 @@ async function togglePin(item: KeFuConversationRespVO) {
 }
 
 /** 删除会话（二次确认） */
-function confirmDelete(item: KeFuConversationRespVO) {
-  uni.showModal({
+async function confirmDelete(item: KeFuConversationRespVO) {
+  const { confirm } = await uni.showModal({
     title: '提示',
     content: '确定删除该会话吗？',
-    success: async ({ confirm }) => {
-      if (!confirm) {
-        return
-      }
-      await deleteConversation(item.id!)
-      toast.success('删除成功')
-      await loadConversations()
-    },
   })
+  if (!confirm) {
+    return
+  }
+  await deleteConversation(item.id!)
+  toast.success('删除成功')
+  await loadConversations()
 }
 
 /** 打开会话详情 */
