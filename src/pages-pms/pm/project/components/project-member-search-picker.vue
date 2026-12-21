@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 
 import { computed, ref, watch } from 'vue'
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   'change': [item: PmsProjectMemberRespVO | undefined] // 选中项变化（单选），供父级拼接搜索文案
 }>()
 
+const pickerRef = ref<YdSearchPickerExpose>()
 const members = ref<PmsProjectMemberRespVO[]>([]) // 项目成员选项来源
 const columns = computed(() => members.value.map(item => ({ label: item.nickname, value: item.userId }))) // 项目成员选项
 
@@ -34,13 +36,23 @@ function handleUpdate(value: any) {
   emit('change', members.value.find(item => item.userId === value))
 }
 
+/** 格式化项目成员 */
+function format(value?: number | number[]) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || ''
+}
+
 watch(() => props.projectId, async (projectId) => {
   members.value = projectId ? await getProjectMemberList(projectId) : []
 }, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-search-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :columns="columns"

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 
 import { computed, watch } from 'vue'
 
@@ -19,6 +20,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+const pickerRef = ref<YdSearchPickerExpose>()
 const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 
 const columns = computed(() => iterations.value.map(item => ({ label: item.name, value: item.id }))) // 迭代选项
@@ -37,15 +39,25 @@ function handleUpdate(value: any) {
   emit('change', iterations.value.find(item => item.id === value))
 }
 
+/** 格式化迭代 */
+function format(value?: number) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || ''
+}
+
 watch(() => props.projectId, async (projectId) => {
   iterations.value = projectId
     ? await getAllPageItems((pageNo, pageSize) => getIterationPage({ pageNo, pageSize, projectId }))
     : []
 }, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-search-picker
+    ref="pickerRef"
     :model-value="modelValue"
     label="迭代"
     :columns="columns"

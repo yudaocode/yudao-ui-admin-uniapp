@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { PmsProjectRespVO } from '@/api/pms/pm/project'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -26,6 +27,7 @@ const emit = defineEmits<{
   'change': [item: PmsProjectRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const projects = ref<PmsProjectRespVO[]>([]) // 项目选项来源
 const columns = computed(() => projects.value.map(item => ({ label: item.name, value: item.id }))) // 项目选项
 
@@ -39,14 +41,24 @@ function handleConfirm(value: any) {
   emit('change', projects.value.find(item => item.id === value))
 }
 
+/** 格式化项目编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   projects.value = await getAllPageItems((pageNo, pageSize) => getProjectPage({ pageNo, pageSize }))
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

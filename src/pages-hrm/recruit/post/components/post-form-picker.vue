@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, onMounted, ref, watch } from 'vue'
 
@@ -31,6 +32,7 @@ const emit = defineEmits<{
   'change': [item: HrmRecruitPostRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const postList = ref<HrmRecruitPostRespVO[]>([]) // 可选项
 const selectedPost = ref<HrmRecruitPostRespVO>() // 已停招当前值回显
 
@@ -85,16 +87,26 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化应聘职位编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(() => props.modelValue, () => {
   ensureSelectedPost()
 })
 
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue ?? undefined"
     :label="label"
     :label-width="labelWidth"

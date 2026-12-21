@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { PmsProjectMemberRespVO } from '@/api/pms/pm/project/member'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, ref, watch } from 'vue'
 
@@ -31,6 +32,7 @@ const emit = defineEmits<{
   'change': [value: number | number[] | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const members = ref<PmsProjectMemberRespVO[]>([]) // 项目成员选项来源
 const columns = computed(() => members.value.map(item => ({ label: item.nickname, value: item.userId }))) // 项目成员选项
 
@@ -44,13 +46,23 @@ function handleConfirm(value: any) {
   emit('change', value)
 }
 
+/** 格式化项目成员编号 */
+function format(value?: number | number[] | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(() => props.projectId, async (projectId) => {
   members.value = projectId ? await getProjectMemberList(projectId) : []
 }, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

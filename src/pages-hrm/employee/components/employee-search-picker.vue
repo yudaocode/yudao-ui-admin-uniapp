@@ -51,7 +51,8 @@ function handleClear() {
 
 /** 格式化员工 */
 function format(value?: number | null) {
-  return pickerRef.value?.format(value ?? undefined) || (value == null ? '' : String(value))
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue ?? undefined) || (currentValue == null ? '' : String(currentValue))
 }
 
 /** 供父组件获取选项的显示文本 */

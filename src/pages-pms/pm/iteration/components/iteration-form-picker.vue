@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { PmsIterationRespVO } from '@/api/pms/pm/iteration'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, watch } from 'vue'
 
@@ -30,6 +31,7 @@ const emit = defineEmits<{
   'change': [item: PmsIterationRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const iterations = ref<PmsIterationRespVO[]>([]) // 迭代选项来源
 
 const columns = computed(() => iterations.value.map(item => ({ label: item.name, value: item.id }))) // 迭代选项
@@ -44,15 +46,25 @@ function handleConfirm(value: any) {
   emit('change', iterations.value.find(item => item.id === value))
 }
 
+/** 格式化迭代编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(() => props.projectId, async (projectId) => {
   iterations.value = projectId
     ? await getAllPageItems((pageNo, pageSize) => getIterationPage({ pageNo, pageSize, projectId }))
     : []
 }, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"
