@@ -63,12 +63,17 @@ async function getDetail() {
 
 /** 编辑币别 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-fms/config/currency/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-fms/config/currency/form/index?id=${id}` })
 }
 
 /** 删除币别 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   const accountSetId = fmsStore.accountSet?.id
@@ -85,7 +90,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteCurrency(accountSetId, props.id)
+    await deleteCurrency(accountSetId, id)
     toast.success('删除成功')
     uni.$emit('fms:config:currency:reload')
     delay(handleBack)

@@ -14,6 +14,7 @@ import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -55,12 +56,17 @@ async function getDetail() {
 
 /** 编辑财务指标 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-fms/config/finance-indicator/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-fms/config/finance-indicator/form/index?id=${id}` })
 }
 
 /** 删除财务指标 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   const accountSetId = fmsStore.accountSet?.id
@@ -77,7 +83,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteFinanceIndicator(accountSetId, props.id)
+    await deleteFinanceIndicator(accountSetId, id)
     toast.success('删除成功')
     uni.$emit('fms:config:finance-indicator:reload')
     delay(handleBack)

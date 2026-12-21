@@ -26,14 +26,6 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false)
-const formLoading = ref(false)
-const formRef = ref<FormInstance>()
-const oldOwnerJoinTeam = ref(false)
-const formData = ref<Partial<CrmCustomerTransferReqVO>>({
-  id: 0,
-  newOwnerUserId: undefined,
-  toBizTypes: [],
-})
 const title = computed(() => {
   const titleMap: Record<number, string> = {
     [BizTypeEnum.CRM_BUSINESS]: '商机转移',
@@ -43,6 +35,14 @@ const title = computed(() => {
     [BizTypeEnum.CRM_CUSTOMER]: '客户转移',
   }
   return titleMap[props.bizType] || '转移'
+})
+const formLoading = ref(false)
+const formRef = ref<FormInstance>()
+const oldOwnerJoinTeam = ref(false)
+const formData = ref<Partial<CrmCustomerTransferReqVO>>({
+  id: 0,
+  newOwnerUserId: undefined,
+  toBizTypes: [],
 })
 const permissionLevelOptions = computed(() => getIntDictOptions(DICT_TYPE.CRM_PERMISSION_LEVEL).filter(item => item.value !== PermissionLevelEnum.OWNER))
 const formSchema = createFormSchema({

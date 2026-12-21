@@ -20,6 +20,7 @@ import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, FMS_SUBJECT_PARENT_ID_ROOT, FMS_SUBJECT_STATUS } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -85,7 +86,11 @@ async function getDetail() {
 
 /** 编辑科目 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-fms/config/subject/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-fms/config/subject/form/index?id=${id}` })
 }
 
 /** 新增下级科目 */
@@ -128,7 +133,8 @@ async function handleStatusChange() {
 
 /** 删除科目 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   const accountSetId = fmsStore.accountSet?.id
@@ -145,7 +151,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSubjectList(accountSetId, [props.id])
+    await deleteSubjectList(accountSetId, [id])
     toast.success('删除成功')
     uni.$emit('fms:config:subject:reload')
     delay(handleBack)

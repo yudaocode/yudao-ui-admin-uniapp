@@ -37,8 +37,8 @@ async function open(mode: 'create' | 'update', libraryId: number, parentId = Pms
 
 /** 提交表单 */
 async function handleSubmit() {
-  const title = formData.value.title.trim()
-  if (!title) {
+  const title = formData.value.title
+  if (!title.trim()) {
     toast.warning('请输入文件夹名称')
     return
   }
@@ -70,7 +70,7 @@ defineExpose({ open })
         {{ formData.id ? '编辑文件夹' : '新建文件夹' }}
       </view>
       <wd-input
-        v-model.trim="formData.title"
+        v-model="formData.title"
         label="文件夹名称"
         label-width="180rpx"
         placeholder="请输入文件夹名称"

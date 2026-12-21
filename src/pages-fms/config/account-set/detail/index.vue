@@ -10,6 +10,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatFmsStartTime } from '@/pages-fms/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -55,7 +56,11 @@ async function getDetail() {
 
 /** 编辑账套 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-fms/config/account-set/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-fms/config/account-set/form/index?id=${id}` })
 }
 
 /** 账套成员授权 */

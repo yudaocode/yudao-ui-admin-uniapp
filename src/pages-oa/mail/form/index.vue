@@ -37,6 +37,7 @@ definePage({
 
 const dialog = useDialog()
 const toast = useToast()
+const title = computed(() => formData.value.draftId || props.mode === OA_MAIL_COMPOSE_MODE.DRAFT ? '编辑草稿' : '写信')
 const formLoading = ref(false) // 发送中
 const savingDraft = ref(false) // 存草稿中
 const draftNeedsRefresh = ref(false) // 保存成功后，附件部件路径尚未刷新
@@ -51,7 +52,6 @@ const formData = ref<Partial<OaMailMessageSaveReqVO>>({
   subject: '',
   mode: props.mode || OA_MAIL_COMPOSE_MODE.NEW,
 }) // 表单数据
-const title = computed(() => formData.value.draftId || props.mode === OA_MAIL_COMPOSE_MODE.DRAFT ? '编辑草稿' : '写信')
 
 /** 返回上一页 */
 function handleBack() {

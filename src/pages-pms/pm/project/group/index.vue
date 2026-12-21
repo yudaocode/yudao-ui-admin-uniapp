@@ -112,8 +112,8 @@ function handleEdit(item: PmsProjectGroupRespVO) {
 
 /** 提交分组表单 */
 async function handleSubmit() {
-  const name = formData.value.name?.trim()
-  if (!name) {
+  const name = formData.value.name
+  if (!name?.trim()) {
     toast.warning('分组名称不能为空')
     return
   }
@@ -253,7 +253,7 @@ onUnmounted(() => {
           {{ formData.id ? '编辑分组' : '新增分组' }}
         </view>
         <wd-input
-          v-model.trim="formData.name"
+          v-model="formData.name"
           label="分组名称"
           label-width="160rpx"
           placeholder="请输入分组名称"

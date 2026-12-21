@@ -53,8 +53,8 @@ function handleEdit(item: OaContactCategoryRespVO) {
 
 /** 提交分类表单 */
 async function handleSubmit() {
-  const name = formData.value.name?.trim()
-  if (!name) {
+  const name = formData.value.name
+  if (!name?.trim()) {
     toast.warning('分类名称不能为空')
     return
   }
@@ -147,7 +147,7 @@ onMounted(getList)
           {{ formData.id ? '编辑分类' : '新增分类' }}
         </view>
         <wd-input
-          v-model.trim="formData.name"
+          v-model="formData.name"
           label="分类名称"
           label-width="160rpx"
           placeholder="请输入分类名称"

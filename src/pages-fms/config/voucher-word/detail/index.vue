@@ -62,12 +62,17 @@ async function getDetail() {
 
 /** 编辑凭证字 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-fms/config/voucher-word/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-fms/config/voucher-word/form/index?id=${id}` })
 }
 
 /** 删除凭证字 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   const accountSetId = fmsStore.accountSet?.id
@@ -84,7 +89,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteVoucherWord(accountSetId, props.id)
+    await deleteVoucherWord(accountSetId, id)
     toast.success('删除成功')
     uni.$emit('fms:config:voucher-word:reload')
     delay(handleBack)

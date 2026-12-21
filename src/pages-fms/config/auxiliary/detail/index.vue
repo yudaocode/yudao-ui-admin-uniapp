@@ -71,12 +71,17 @@ async function getDetail() {
 
 /** 编辑类别 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-fms/config/auxiliary/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-fms/config/auxiliary/form/index?id=${id}` })
 }
 
 /** 删除类别 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   const accountSetId = fmsStore.accountSet?.id
@@ -93,7 +98,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteAuxiliaryType(accountSetId, props.id)
+    await deleteAuxiliaryType(accountSetId, id)
     toast.success('删除成功')
     uni.$emit('fms:config:auxiliary:reload')
     delay(handleBack)

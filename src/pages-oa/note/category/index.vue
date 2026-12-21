@@ -53,8 +53,8 @@ function handleEdit(item: OaNoteCategoryRespVO) {
 
 /** 提交目录表单 */
 async function handleSubmit() {
-  const name = formData.value.name?.trim()
-  if (!name) {
+  const name = formData.value.name
+  if (!name?.trim()) {
     toast.warning('目录名称不能为空')
     return
   }
@@ -147,7 +147,7 @@ onMounted(getList)
           {{ formData.id ? '编辑目录' : '新增目录' }}
         </view>
         <wd-input
-          v-model.trim="formData.name"
+          v-model="formData.name"
           label="目录名称"
           label-width="160rpx"
           placeholder="请输入目录名称"

@@ -265,7 +265,7 @@ onMounted(getLabelList)
         </view>
         <wd-cell-group border>
           <wd-cell title="标签名称" title-width="180rpx">
-            <wd-input v-model.trim="formData.name" placeholder="请输入标签名称" :maxlength="255" />
+            <wd-input v-model="formData.name" placeholder="请输入标签名称" :maxlength="255" />
           </wd-cell>
         </wd-cell-group>
         <view class="mt-24rpx">
@@ -281,7 +281,7 @@ onMounted(getLabelList)
               @click="formData.color = color"
             />
           </view>
-          <wd-input v-model.trim="formData.color" placeholder="自定义颜色，如 #409EFF" />
+          <wd-input v-model="formData.color" placeholder="自定义颜色，如 #409EFF" />
         </view>
         <view class="mt-32rpx flex gap-24rpx">
           <wd-button class="flex-1" variant="plain" @click="formVisible = false">

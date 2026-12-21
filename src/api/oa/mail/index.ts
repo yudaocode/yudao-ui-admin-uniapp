@@ -112,7 +112,7 @@ export function getMailAccountList(status?: number) {
   return http.get<OaMailAccountRespVO[]>('/oa/mail-account/list', status !== undefined ? { status } : undefined)
 }
 
-/** 查询当前租户启用邮箱及归属人姓名 */
+/** 查询当前租户邮箱地址精简列表 */
 export function getSimpleMailAccountList() {
   return http.get<OaMailAccountRespVO[]>('/oa/mail-account/simple-list')
 }

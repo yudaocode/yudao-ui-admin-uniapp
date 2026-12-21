@@ -132,7 +132,7 @@ export function deleteFileFavorite(nodeId: number) {
   return http.delete<boolean>(`/oa/file-favorite/delete?nodeId=${nodeId}`)
 }
 
-/** 查询文件共享权限 */
+/** 查询文件共享权限列表 */
 export function getFilePermissionList(nodeId: number) {
   return http.get<OaFilePermissionRespVO[]>(`/oa/file-permission/list?nodeId=${nodeId}`)
 }

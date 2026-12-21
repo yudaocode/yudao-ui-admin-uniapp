@@ -26,6 +26,7 @@ import { useFmsStore } from '@/store/fms'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { getFileNameFromUrl, isImageFile, openAttachment, staticUrl } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -94,7 +95,11 @@ async function getDetail() {
 
 /** 编辑凭证 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-fms/voucher/create/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-fms/voucher/create/index?id=${id}` })
 }
 
 /** 审核或反审核凭证 */
@@ -129,7 +134,8 @@ async function handleReview(approve: boolean) {
 /** 删除凭证 */
 async function handleDelete() {
   const accountSetId = fmsStore.accountSet?.id
-  if (!props.id || !accountSetId) {
+  const id = parseId(props.id)
+  if (!id || !accountSetId) {
     return
   }
   try {
@@ -142,7 +148,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteVoucher(accountSetId, props.id)
+    await deleteVoucher(accountSetId, id)
     toast.success('删除成功')
     uni.$emit('fms:voucher:reload')
     delay(handleBack)

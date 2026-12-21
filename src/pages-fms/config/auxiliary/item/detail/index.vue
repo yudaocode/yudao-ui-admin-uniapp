@@ -75,8 +75,12 @@ async function getDetail() {
 
 /** 编辑项目 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-fms/config/auxiliary/item/form/index?id=${props.id}&auxiliaryTypeId=${props.auxiliaryTypeId}`,
+    url: `/pages-fms/config/auxiliary/item/form/index?id=${id}&auxiliaryTypeId=${props.auxiliaryTypeId}`,
   })
 }
 
@@ -111,7 +115,8 @@ async function handleStatusChange() {
 
 /** 删除项目 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   const accountSetId = fmsStore.accountSet?.id
@@ -128,7 +133,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteAuxiliaryItemList(accountSetId, [props.id])
+    await deleteAuxiliaryItemList(accountSetId, [id])
     toast.success('删除成功')
     uni.$emit('fms:config:auxiliary:reload')
     delay(handleBack)
