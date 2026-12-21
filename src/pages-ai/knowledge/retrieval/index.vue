@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { AiKnowledgeChunkSearchReqVO, AiKnowledgeChunkSearchRespVO } from '@/api/ai/knowledge/chunk'
 import type { AiKnowledgeRespVO, AiKnowledgeSearchConfig } from '@/api/ai/knowledge/knowledge'
-import type { AiModelRespVO } from '@/api/ai/model/model'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 
@@ -11,8 +10,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai/knowledge/chunk'
 import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai/knowledge/knowledge'
-import { getSimpleModelList } from '@/api/ai/model/model'
 import { getDictLabel } from '@/hooks/useDict'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import { getDefaultSearchConfig } from '@/pages-ai/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiModelTypeEnum, DICT_TYPE, KnowledgeRetrievalModeEnum } from '@/utils/constants'
@@ -44,7 +43,6 @@ type CompareMode = 'VECTOR' | 'HYBRID'
 const toast = useToast()
 const dialog = useDialog()
 const knowledge = ref<AiKnowledgeRespVO>()
-const rerankModelList = ref<AiModelRespVO[]>([])
 const loading = ref(false)
 const saving = ref(false)
 const searched = ref(false)
@@ -299,7 +297,6 @@ onMounted(async () => {
     delay(handleBack)
     return
   }
-  rerankModelList.value = await getSimpleModelList(AiModelTypeEnum.RERANK)
   await loadKnowledge()
 })
 </script>
@@ -363,15 +360,13 @@ onMounted(async () => {
               <wd-form-item title="相邻上下文段数" title-width="240rpx">
                 <wd-input-number :model-value="overrides.neighborChunkCount ?? ''" allow-null :update-on-init="false" :min="0" :max="3" :placeholder="String(libConfig.neighborChunkCount ?? '')" @update:model-value="value => setOverride('neighborChunkCount', value)" />
               </wd-form-item>
-              <yd-form-picker
+              <ModelFormPicker
                 v-model="rerankModelId"
                 label="重排模型"
                 label-width="240rpx"
                 placeholder="沿用库配置"
-                :columns="rerankModelList"
-                label-key="name"
-                value-key="id"
                 clearable
+                :model-type="AiModelTypeEnum.RERANK"
               />
               <wd-form-item title="召回候选上限" title-width="240rpx">
                 <wd-input-number :model-value="overrides.recallCandidateCount ?? ''" allow-null :update-on-init="false" :min="1" :max="500" :placeholder="String(libConfig.recallCandidateCount ?? '')" @update:model-value="value => setOverride('recallCandidateCount', value)" />
