@@ -122,7 +122,7 @@ function handleMoreAction({ item }: { item: { value: string } }) {
   } else if (item.value === 'assignRole') {
     roleAssignFormVisible.value = true
   } else if (item.value === 'update-status') {
-    handleUpdateStatus()
+    return handleUpdateStatus()
   }
 }
 

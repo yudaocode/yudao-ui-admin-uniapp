@@ -89,14 +89,13 @@ async function handleRun() {
   } catch {
     return
   }
+  toast.loading('执行中...')
   try {
-    toast.loading('执行中...')
     await triggerJob(id)
-    toast.close()
-    toast.success('执行成功')
-  } catch {
+  } finally {
     toast.close()
   }
+  toast.success('执行成功')
 }
 
 /** 编辑定时任务 */
@@ -140,9 +139,9 @@ async function handleDelete() {
 /** 更多操作 */
 function handleMoreAction({ item }: { item: { value: string } }) {
   if (item.value === 'run') {
-    handleRun()
+    return handleRun()
   } else if (item.value === 'update-status') {
-    handleUpdateStatus()
+    return handleUpdateStatus()
   } else if (item.value === 'view-log') {
     handleViewLog()
   }
@@ -165,18 +164,17 @@ async function handleUpdateStatus() {
     return
   }
 
+  toast.loading(`正在${statusText}中...`)
   try {
-    toast.loading(`正在${statusText}中...`)
     const newStatus = isRunning ? InfraJobStatusEnum.STOP : InfraJobStatusEnum.NORMAL
     await updateJobStatus(id, newStatus)
     // 静默刷新详情，避免 success 被 loading 覆盖
     detailData.value = await getJob(id)
-    toast.close()
-    toast.success(`${statusText}成功`)
-    uni.$emit('infra:job:reload')
-  } catch {
+  } finally {
     toast.close()
   }
+  toast.success(`${statusText}成功`)
+  uni.$emit('infra:job:reload')
 }
 
 /** 查看调度日志 */

@@ -97,15 +97,15 @@ async function handleDelete(item: FileRespVO) {
     return
   }
   // 执行删除
+  toast.loading('删除中...')
   try {
-    toast.loading('删除中...')
     await deleteFile(item.id!)
-    toast.success('删除成功')
-    // 刷新列表
-    handleRefresh()
-  } catch {
+  } finally {
     toast.close()
   }
+  toast.success('删除成功')
+  // 刷新列表
+  handleRefresh()
 }
 
 /** 初始化 */

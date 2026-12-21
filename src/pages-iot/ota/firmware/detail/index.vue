@@ -134,7 +134,7 @@ function handleMoreAction({ item }: { item: { value: string } }) {
     handleEdit()
   }
   if (item.value === 'delete') {
-    handleDelete()
+    return handleDelete()
   }
 }
 

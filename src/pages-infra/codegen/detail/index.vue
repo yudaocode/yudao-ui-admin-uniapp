@@ -92,15 +92,11 @@ async function handleSync() {
   } catch {
     return
   }
-  try {
-    // 发起同步
-    await syncCodegenFromDB(id)
-    await getDetail()
-    toast.success('同步成功')
-    uni.$emit('infra:codegen:reload')
-  } catch {
-    toast.close()
-  }
+  // 发起同步
+  await syncCodegenFromDB(id)
+  await getDetail()
+  toast.success('同步成功')
+  uni.$emit('infra:codegen:reload')
 }
 
 /** 删除代码生成 */

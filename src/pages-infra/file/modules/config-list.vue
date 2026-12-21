@@ -103,15 +103,15 @@ async function handleMaster(item: FileConfigRespVO) {
     return
   }
 
+  toast.loading('设置中...')
   try {
-    toast.loading('设置中...')
     await updateFileConfigMaster(item.id!)
-    toast.success('设置成功')
-    // 刷新列表
-    handleRefresh()
-  } catch {
+  } finally {
     toast.close()
   }
+  toast.success('设置成功')
+  // 刷新列表
+  handleRefresh()
 }
 
 /** 初始化 */
