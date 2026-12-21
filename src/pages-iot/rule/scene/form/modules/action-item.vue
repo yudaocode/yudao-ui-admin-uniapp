@@ -3,6 +3,7 @@ import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleAction } from '@/api/iot/rule/scene'
 import type { ThingModelParam, ThingModelProperty, ThingModelService } from '@/api/iot/thing-model'
+
 import { computed, ref, watch } from 'vue'
 
 import { getDeviceListByProductId } from '@/api/iot/device/device'

@@ -50,6 +50,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const formRef = ref<FormInstance>()
+const title = computed(() => `${formData.value.id ? '设计' : '新增'}工作流`)
 const formData = ref<AiWorkflowSaveReqVO>(createDefaultForm())
 const formLoading = ref(false)
 const loaded = ref(false) // 详情（或复制来源）加载完成
@@ -71,7 +72,6 @@ const validateVisible = ref(false)
 const validateErrors = ref<AiWorkflowValidateRespVO['errors']>([]) // 校验错误：后端完整校验 + 前端基础校验
 let autoSaveTimer: ReturnType<typeof setTimeout> | undefined
 
-const title = computed(() => `${formData.value.id ? '设计' : '新增'}工作流`)
 const dirty = computed(() => loaded.value && getSnapshot() !== savedSnapshot.value) // 有未保存的修改
 const saveStatusText = computed(() => {
   if (!loaded.value) {

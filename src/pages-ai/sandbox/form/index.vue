@@ -48,7 +48,7 @@ function createBackendConfig(): AiSandboxBackendConfig {
 }
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑沙箱配置' : '新增沙箱配置')
+const title = computed(() => `${props.id ? '编辑' : '新增'}沙箱配置`)
 const formLoading = ref(false)
 const formData = ref<AiSandboxConfigSaveReqVO & { backendConfig: AiSandboxBackendConfig }>({
   id: undefined,

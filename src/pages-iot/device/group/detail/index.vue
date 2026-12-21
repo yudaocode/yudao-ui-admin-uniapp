@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -44,12 +45,17 @@ async function getDetail() {
 
 /** 编辑设备分组 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/device/group/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/device/group/form/index?id=${id}` })
 }
 
 /** 删除设备分组 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -59,7 +65,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteDeviceGroup(props.id)
+    await deleteDeviceGroup(id)
     toast.success('删除成功')
     uni.$emit('iot:device-group:reload')
     delay(handleBack)

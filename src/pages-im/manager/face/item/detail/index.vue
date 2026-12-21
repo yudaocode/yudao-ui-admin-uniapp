@@ -52,14 +52,19 @@ async function getDetail() {
 
 /** 编辑表情 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-im/manager/face/item/form/index?id=${props.id}`,
+    url: `/pages-im/manager/face/item/form/index?id=${id}`,
   })
 }
 
 /** 删除表情 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -73,7 +78,7 @@ async function handleDelete() {
   // 发起删除
   deleting.value = true
   try {
-    await deleteManagerFacePackItem(parseId(props.id) as number)
+    await deleteManagerFacePackItem(id)
     toast.success('删除成功')
     uni.$emit('im:manager:face-pack-item:reload')
     delay(handleBack)

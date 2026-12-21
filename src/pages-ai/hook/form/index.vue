@@ -57,18 +57,18 @@ public class DemoHook implements AiAgentHook {
 
 const toast = useToast()
 const dialog = useDialog()
+const title = computed(() => {
+  if (builtin.value) {
+    return '内置 Hook'
+  }
+  return `${props.id ? '编辑' : '新增'} Hook`
+})
 const formLoading = ref(false)
 const formData = ref<Partial<AiHookSaveReqVO>>({
   type: AiScriptTypeEnum.GROOVY,
   status: CommonStatusEnum.ENABLE,
 })
 const builtin = computed(() => formData.value.type === AiScriptTypeEnum.BEAN) // 内置 Hook：只读，只能在列表开启、停用
-const title = computed(() => {
-  if (builtin.value) {
-    return '内置 Hook'
-  }
-  return props.id ? '编辑 Hook' : '新增 Hook'
-})
 const formSchema = createFormSchema({
   name: [{ required: true, message: 'Hook 名称不能为空' }],
   type: [{ required: true, message: '脚本类型不能为空' }],

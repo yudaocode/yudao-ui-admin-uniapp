@@ -84,7 +84,7 @@ export interface IotProductScriptDebugRespVO {
     code?: number // 响应错误码
     msg?: string // 返回结果信息
     data?: any // 响应结果
-  } | null
+  } | null // decode：解析出的消息；为空表示没有业务消息（只记录原始消息）
   standard?: boolean // encode：是否走标准 JSON 下发
   outputHex?: string // encode：下行字节的 HEX
   error?: IotProductScriptDebugError // 失败信息

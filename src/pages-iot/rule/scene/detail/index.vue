@@ -15,6 +15,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, getActionTypeLabel, getTriggerTypeLabel, IotRuleSceneTriggerTypeEnum, operatorOptions } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -64,7 +65,11 @@ async function loadAlertConfigOptions() {
 
 /** 编辑场景联动 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/rule/scene/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/rule/scene/form/index?id=${id}` })
 }
 
 /** 切换状态 */
@@ -92,7 +97,8 @@ async function handleToggleStatus() {
 
 /** 删除场景联动 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || statusLoading.value) {
     return
   }
   try {
@@ -102,7 +108,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSceneRule(props.id as number)
+    await deleteSceneRule(id)
     toast.success('删除成功')
     uni.$emit('iot:scene-rule:reload')
     delay(handleBack)

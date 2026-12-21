@@ -52,14 +52,19 @@ async function getDetail() {
 
 /** 编辑频道 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-im/manager/channel/form/index?id=${props.id}`,
+    url: `/pages-im/manager/channel/form/index?id=${id}`,
   })
 }
 
 /** 删除频道 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -73,7 +78,7 @@ async function handleDelete() {
   // 发起删除
   deleting.value = true
   try {
-    await deleteManagerChannel(parseId(props.id) as number)
+    await deleteManagerChannel(id)
     toast.success('删除成功')
     uni.$emit('im:manager:channel:reload')
     delay(handleBack)

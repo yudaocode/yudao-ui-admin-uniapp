@@ -97,7 +97,11 @@ async function getDetail() {
 
 /** 编辑设备 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/device/device/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/device/device/form/index?id=${id}` })
 }
 
 /** 查看认证信息 */
@@ -204,7 +208,8 @@ function handleCopy(text?: string) {
 
 /** 删除设备 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -214,7 +219,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteDevice(props.id)
+    await deleteDevice(id)
     toast.success('删除成功')
     uni.$emit('iot:device:reload')
     delay(handleBack)

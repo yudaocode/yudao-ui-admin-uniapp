@@ -16,6 +16,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, IoTOtaTaskRecordStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatFileSize } from '@/utils/download'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -103,7 +104,11 @@ function getStatisticsCount(status: number) {
 
 /** 编辑固件 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/ota/firmware/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/ota/firmware/form/index?id=${id}` })
 }
 
 /** 创建升级任务 */
@@ -140,7 +145,8 @@ function handleMoreAction({ item }: { item: { value: string } }) {
 
 /** 删除固件 */
 async function handleDelete() {
-  if (!props.id || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
     return
   }
   try {
@@ -150,7 +156,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteOtaFirmware(props.id)
+    await deleteOtaFirmware(id)
     toast.success('删除成功')
     uni.$emit('iot:ota-firmware:reload')
     delay(handleBack)

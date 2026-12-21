@@ -32,7 +32,7 @@ definePage({
 })
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑定时任务' : '新增定时任务')
+const title = computed(() => `${props.id ? '编辑' : '新增'}定时任务`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiAutomationSaveReqVO>>({
   id: undefined,

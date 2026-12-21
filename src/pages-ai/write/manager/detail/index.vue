@@ -15,6 +15,7 @@ import { formatTokenCount, formatWriteSceneParams } from '@/pages-ai/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -54,7 +55,8 @@ async function getDetail() {
 
 /** 删除写作记录 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -67,7 +69,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteWrite(props.id)
+    await deleteWrite(id)
     toast.success('删除成功')
     uni.$emit('ai1:write:reload')
     delay(handleBack)

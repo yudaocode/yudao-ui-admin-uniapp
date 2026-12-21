@@ -32,7 +32,7 @@ const TEST_ARGUMENTS_PLACEHOLDER = 'JSON 对象，如 {"orderNo":"A001"}；不�
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const title = computed(() => props.id ? '编辑工具' : '新增工具')
+const title = computed(() => `${props.id ? '编辑' : '新增'}工具`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiToolSaveReqVO>>({
   type: AiScriptTypeEnum.JAVASCRIPT,

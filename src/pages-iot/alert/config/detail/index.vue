@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -41,7 +42,11 @@ async function getDetail() {
 
 /** 编辑告警配置 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/alert/config/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/alert/config/form/index?id=${id}` })
 }
 
 /** 格式化接收人 */
@@ -51,7 +56,8 @@ function formatReceiveUserNames(names?: string[]) {
 
 /** 删除告警配置 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -61,7 +67,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteAlertConfig(props.id)
+    await deleteAlertConfig(id)
     toast.success('删除成功')
     uni.$emit('iot:alert-config:reload')
     delay(handleBack)

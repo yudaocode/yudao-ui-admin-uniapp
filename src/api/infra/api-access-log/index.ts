@@ -8,7 +8,7 @@ export interface ApiAccessLogPageReqVO extends PageParam {
   applicationName?: string // 应用名
   requestUrl?: string // 请求地址，模糊匹配
   beginTime?: string[] // 开始时间
-  duration?: number // 执行时长,大于等于，单位：毫秒
+  duration?: number // 执行时长，大于等于，单位：毫秒
   resultCode?: number // 结果码
 }
 

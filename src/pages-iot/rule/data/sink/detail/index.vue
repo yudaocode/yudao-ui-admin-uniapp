@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, IotDataSinkTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -75,12 +76,17 @@ async function getDetail() {
 
 /** 编辑数据目的 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/rule/data/sink/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/rule/data/sink/form/index?id=${id}` })
 }
 
 /** 删除数据目的 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -91,7 +97,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteDataSink(props.id)
+    await deleteDataSink(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('iot:data-sink:reload')

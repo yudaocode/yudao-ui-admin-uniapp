@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -44,12 +45,17 @@ async function getDetail() {
 
 /** 编辑数据流转规则 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/rule/data/rule/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/rule/data/rule/form/index?id=${id}` })
 }
 
 /** 删除数据流转规则 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -60,7 +66,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteDataRule(props.id)
+    await deleteDataRule(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('iot:data-rule:reload')

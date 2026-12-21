@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -44,12 +45,17 @@ async function getDetail() {
 
 /** 编辑产品分类 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/product/category/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/product/category/form/index?id=${id}` })
 }
 
 /** 删除产品分类 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -60,7 +66,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteProductCategory(props.id)
+    await deleteProductCategory(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('iot:product-category:reload')

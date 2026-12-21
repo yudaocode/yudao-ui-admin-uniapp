@@ -24,6 +24,7 @@ import {
   KnowledgeRetrievalModeEnum,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
   id?: number | any
@@ -99,7 +100,11 @@ function handleRetrieval() {
 
 /** 编辑知识库 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-ai/knowledge/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-ai/knowledge/form/index?id=${id}` })
 }
 
 /** 去个人管理 */
@@ -109,7 +114,8 @@ function handleMyKnowledge() {
 
 /** 删除知识库 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   const agentTip = detailData.value?.agentCount ? `被 ${detailData.value.agentCount} 个 Agent 引用，` : ''
@@ -120,7 +126,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteKnowledgeMy(props.id)
+    await deleteKnowledgeMy(id)
     toast.success('删除成功')
     uni.$emit('ai1:knowledge:reload')
     delay(handleBack)

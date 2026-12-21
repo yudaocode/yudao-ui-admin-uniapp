@@ -72,7 +72,11 @@ async function getDetail() {
 
 /** 编辑产品 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-iot/product/product/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-iot/product/product/form/index?id=${id}` })
 }
 
 /** 查看物模型 */
@@ -124,7 +128,8 @@ async function handleToggleStatus() {
 
 /** 删除产品 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value || isPublished.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || statusLoading.value || isPublished.value) {
     return
   }
   try {
@@ -135,7 +140,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteProduct(props.id as number)
+    await deleteProduct(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('iot:product:reload')

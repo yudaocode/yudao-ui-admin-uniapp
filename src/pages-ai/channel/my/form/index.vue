@@ -33,7 +33,7 @@ const WEBHOOK_PLACEHOLDERS: Record<number, string> = {
 } // Webhook 地址的输入提示
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑消息渠道' : '新增消息渠道')
+const title = computed(() => `${props.id ? '编辑' : '新增'}消息渠道`)
 const formLoading = ref(false)
 const formData = ref<AiChannelSaveReqVO>({
   id: undefined,

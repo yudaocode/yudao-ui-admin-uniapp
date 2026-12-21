@@ -52,14 +52,19 @@ async function getDetail() {
 
 /** 编辑敏感词 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-im/manager/sensitive-word/form/index?id=${props.id}`,
+    url: `/pages-im/manager/sensitive-word/form/index?id=${id}`,
   })
 }
 
 /** 删除敏感词 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -73,7 +78,7 @@ async function handleDelete() {
   // 发起删除
   deleting.value = true
   try {
-    await deleteManagerSensitiveWord(parseId(props.id) as number)
+    await deleteManagerSensitiveWord(id)
     toast.success('删除成功')
     uni.$emit('im:manager:sensitive-word:reload')
     delay(handleBack)

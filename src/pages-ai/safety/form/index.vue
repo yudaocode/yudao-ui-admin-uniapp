@@ -30,7 +30,7 @@ const WORD_MAX_COUNT = 5000 // 敏感词的数量上限
 const WORD_MAX_LENGTH = 64 // 单个敏感词的最大长度
 
 const toast = useToast()
-const title = computed(() => props.id ? '编辑敏感词配置' : '新增敏感词配置')
+const title = computed(() => `${props.id ? '编辑' : '新增'}敏感词配置`)
 const formLoading = ref(false)
 const formData = ref<Partial<AiSensitiveWordConfigSaveReqVO>>({
   name: '',
