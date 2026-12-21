@@ -10,7 +10,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createSaleReturn, getSaleReturn, updateSaleReturn } from '@/api/erp/sale/return'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
@@ -87,7 +87,7 @@ function refreshAmount() {
 
 /** 加载仓库选项 */
 async function loadOptions() {
-  const warehouses = await getWarehouseSimpleList()
+  const warehouses = await getSimpleWarehouseList()
   warehouseOptions.value = warehouses || []
 }
 

@@ -33,7 +33,7 @@ export function getProductCategoryList(params?: ErpProductCategoryListReqVO) {
 }
 
 /** 查询产品分类精简列表 */
-export function getProductCategorySimpleList() {
+export function getSimpleProductCategoryList() {
   return http.get<ErpProductCategoryRespVO[]>('/erp/product-category/simple-list')
 }
 

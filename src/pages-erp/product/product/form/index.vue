@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { createProduct, getProduct, updateProduct } from '@/api/erp/product/product'
 import ProductUnitFormPicker from '@/pages-erp/product/unit/components/product-unit-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
@@ -65,7 +65,7 @@ function handleBack() {
 
 /** 加载基础选项 */
 async function loadOptions() {
-  categoryTree.value = handleTree(await getProductCategorySimpleList())
+  categoryTree.value = handleTree(await getSimpleProductCategoryList())
 }
 
 /** 加载产品详情 */

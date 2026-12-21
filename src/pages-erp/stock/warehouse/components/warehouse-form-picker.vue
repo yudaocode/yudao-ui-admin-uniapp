@@ -3,7 +3,7 @@ import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
 import { onMounted, ref } from 'vue'
 
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -34,7 +34,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getWarehouseSimpleList()
+  options.value = await getSimpleWarehouseList()
 }
 
 /** 更新仓库编号 */

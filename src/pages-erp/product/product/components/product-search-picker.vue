@@ -4,7 +4,7 @@ import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -30,7 +30,7 @@ async function loadOptions() {
     return
   }
   if (!loadingPromise) {
-    loadingPromise = getProductSimpleList()
+    loadingPromise = getSimpleProductList()
       .then((data) => {
         options.value = data
       })

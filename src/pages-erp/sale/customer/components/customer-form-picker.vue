@@ -3,7 +3,7 @@ import type { ErpCustomerRespVO } from '@/api/erp/sale/customer'
 
 import { onMounted, ref } from 'vue'
 
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -34,7 +34,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getCustomerSimpleList()
+  options.value = await getSimpleCustomerList()
 }
 
 /** 更新客户编号 */

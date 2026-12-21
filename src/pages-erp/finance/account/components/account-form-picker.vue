@@ -4,7 +4,7 @@ import type { ErpAccountRespVO } from '@/api/erp/finance/account'
 
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { getAccountSimpleList } from '@/api/erp/finance/account'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
 import { parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
@@ -45,7 +45,7 @@ function handleOpen() {
 
 /** 加载结算账户选项 */
 async function loadAccountList() {
-  accountList.value = await getAccountSimpleList()
+  accountList.value = await getSimpleAccountList()
   applyDefaultSelectedAccount()
 }
 

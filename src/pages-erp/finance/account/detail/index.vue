@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number }>()
 
@@ -45,14 +46,19 @@ async function getDetail() {
 
 /** 编辑结算账户 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-erp/finance/account/form/index?id=${props.id}`,
+    url: `/pages-erp/finance/account/form/index?id=${id}`,
   })
 }
 
 /** 删除结算账户 */
 async function handleDelete() {
-  if (!props.id || deleting.value || defaultLoading.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || defaultLoading.value) {
     return
   }
   try {
@@ -66,7 +72,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteAccount(props.id)
+    await deleteAccount(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('erp:account:reload')

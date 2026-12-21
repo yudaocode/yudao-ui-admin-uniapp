@@ -4,7 +4,7 @@ import type { ErpProductPageReqVO } from '@/api/erp/product/product'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 
-import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { handleTree } from '@/utils/tree'
 
@@ -68,7 +68,7 @@ function handleReset() {
 
 /** 初始化 */
 onMounted(async () => {
-  categoryTree.value = handleTree(await getProductCategorySimpleList())
+  categoryTree.value = handleTree(await getSimpleProductCategoryList())
 })
 </script>
 

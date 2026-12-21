@@ -111,7 +111,7 @@ function validate() {
     toast.warning(`请完善调拨明细 ${invalidIndex + 1}`)
     return false
   }
-  const sameWarehouseIndex = items.value.findIndex(item => String(item.fromWarehouseId) === String(item.toWarehouseId))
+  const sameWarehouseIndex = items.value.findIndex(item => item.fromWarehouseId === item.toWarehouseId)
   if (sameWarehouseIndex >= 0) {
     toast.warning(`调拨明细 ${sameWarehouseIndex + 1} 的调出仓库和调入仓库不能相同`)
     return false

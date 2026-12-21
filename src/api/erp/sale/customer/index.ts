@@ -53,7 +53,7 @@ export function getCustomerPage(params: ErpCustomerPageReqVO) {
 }
 
 /** 查询客户精简列表 */
-export function getCustomerSimpleList() {
+export function getSimpleCustomerList() {
   return http.get<ErpCustomerRespVO[]>('/erp/customer/simple-list')
 }
 

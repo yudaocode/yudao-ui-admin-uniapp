@@ -8,7 +8,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import { createPurchaseOrder, getPurchaseOrder, updatePurchaseOrder } from '@/api/erp/purchase/order'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
@@ -78,7 +78,7 @@ function refreshOrderAmount() {
 
 /** 加载基础选项 */
 async function loadOptions() {
-  const products = await getProductSimpleList()
+  const products = await getSimpleProductList()
   productOptions.value = products || []
 }
 

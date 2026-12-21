@@ -3,7 +3,7 @@ import type { ErpSupplierRespVO } from '@/api/erp/purchase/supplier'
 
 import { onMounted, ref } from 'vue'
 
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -34,7 +34,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSupplierSimpleList()
+  options.value = await getSimpleSupplierList()
 }
 
 /** 更新供应商编号 */

@@ -1,9 +1,9 @@
-import { getAccountSimpleList } from '@/api/erp/finance/account'
-import { getProductSimpleList } from '@/api/erp/product/product'
-import { getSupplierSimpleList } from '@/api/erp/purchase/supplier'
-import { getCustomerSimpleList } from '@/api/erp/sale/customer'
+import { getSimpleAccountList } from '@/api/erp/finance/account'
+import { getSimpleProductList } from '@/api/erp/product/product'
+import { getSimpleSupplierList } from '@/api/erp/purchase/supplier'
+import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { getSimpleUserList } from '@/api/system/user'
 import { isFiniteNumberValue, sumNumberValue, toNumber } from '@/utils/number'
 import { isEmptyValue } from '@/utils/is'
@@ -32,12 +32,12 @@ async function loadErpDetailOptions(loader: () => Promise<Record<string, any>[]>
 /** 构建详情补全选项 */
 async function buildErpDetailOptionsMap(): Promise<ErpOptionsMap> {
   const [customers, suppliers, accounts, users, warehouses, products] = await Promise.all([
-    loadErpDetailOptions(getCustomerSimpleList),
-    loadErpDetailOptions(getSupplierSimpleList),
-    loadErpDetailOptions(getAccountSimpleList),
+    loadErpDetailOptions(getSimpleCustomerList),
+    loadErpDetailOptions(getSimpleSupplierList),
+    loadErpDetailOptions(getSimpleAccountList),
     loadErpDetailOptions(getSimpleUserList),
-    loadErpDetailOptions(getWarehouseSimpleList),
-    loadErpDetailOptions(getProductSimpleList),
+    loadErpDetailOptions(getSimpleWarehouseList),
+    loadErpDetailOptions(getSimpleProductList),
   ])
   return {
     customer: customers,

@@ -3,7 +3,7 @@ import type { ErpProductUnitRespVO } from '@/api/erp/product/unit'
 
 import { onMounted, ref } from 'vue'
 
-import { getProductUnitSimpleList } from '@/api/erp/product/unit'
+import { getSimpleProductUnitList } from '@/api/erp/product/unit'
 
 withDefaults(defineProps<{
   modelValue?: number
@@ -29,7 +29,7 @@ const options = ref<ErpProductUnitRespVO[]>([])
 /** 加载产品单位选项 */
 async function loadOptions() {
   try {
-    options.value = await getProductUnitSimpleList()
+    options.value = await getSimpleProductUnitList()
   } catch {
     options.value = []
   }

@@ -12,6 +12,7 @@ import { deleteWarehouse, getWarehouse, updateWarehouseDefaultStatus } from '@/a
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number }>()
@@ -50,12 +51,17 @@ async function getDetail() {
 
 /** 编辑仓库 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-erp/stock/warehouse/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-erp/stock/warehouse/form/index?id=${id}` })
 }
 
 /** 删除仓库 */
 async function handleDelete() {
-  if (!props.id || deleting.value || defaultLoading.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || defaultLoading.value) {
     return
   }
   try {
@@ -66,7 +72,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteWarehouse(props.id)
+    await deleteWarehouse(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('erp:warehouse:reload')

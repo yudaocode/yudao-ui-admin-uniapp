@@ -10,13 +10,14 @@ import { onMounted, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getProductCategorySimpleList } from '@/api/erp/product/category'
+import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { deleteProduct, getProduct } from '@/api/erp/product/product'
-import { getProductUnitSimpleList } from '@/api/erp/product/unit'
+import { getSimpleProductUnitList } from '@/api/erp/product/unit'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDisplayValue } from '@/utils/format'
+import { parseId } from '@/utils/id'
 import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{ id?: number }>()
@@ -68,14 +69,19 @@ async function getDetail() {
 
 /** 编辑产品 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-erp/product/product/form/index?id=${props.id}`,
+    url: `/pages-erp/product/product/form/index?id=${id}`,
   })
 }
 
 /** 删除产品 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -89,7 +95,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteProduct(props.id)
+    await deleteProduct(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('erp:product:reload')
@@ -101,8 +107,8 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(async () => {
-  categoryList.value = await getProductCategorySimpleList()
-  unitList.value = await getProductUnitSimpleList()
+  categoryList.value = await getSimpleProductCategoryList()
+  unitList.value = await getSimpleProductUnitList()
   await getDetail()
   uni.$on('erp:product:reload', getDetail)
 })

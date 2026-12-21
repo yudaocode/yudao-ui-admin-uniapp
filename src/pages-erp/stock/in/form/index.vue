@@ -9,9 +9,9 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getProductSimpleList } from '@/api/erp/product/product'
+import { getSimpleProductList } from '@/api/erp/product/product'
 import { createStockIn, getStockIn, updateStockIn } from '@/api/erp/stock/in'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
 import { roundCount, roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
@@ -75,8 +75,8 @@ function refreshAmount() {
 /** 加载产品和仓库选项 */
 async function loadOptions() {
   const [products, warehouses] = await Promise.all([
-    getProductSimpleList(),
-    getWarehouseSimpleList(),
+    getSimpleProductList(),
+    getSimpleWarehouseList(),
   ])
   productOptions.value = products || []
   warehouseOptions.value = warehouses || []

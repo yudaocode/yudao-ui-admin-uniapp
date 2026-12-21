@@ -10,7 +10,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createPurchaseReturn, getPurchaseReturn, updatePurchaseReturn } from '@/api/erp/purchase/return'
-import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
+import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
 import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
@@ -83,7 +83,7 @@ function refreshAmount() {
 
 /** 加载基础选项 */
 async function loadOptions() {
-  const warehouses = await getWarehouseSimpleList()
+  const warehouses = await getSimpleWarehouseList()
   warehouseOptions.value = warehouses || []
 }
 

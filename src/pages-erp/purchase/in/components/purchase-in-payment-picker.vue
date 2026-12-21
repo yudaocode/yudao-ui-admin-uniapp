@@ -25,13 +25,13 @@ const queryParams = reactive({
 
 /** 判断是否已选择 */
 function isSelected(item: ErpPurchaseInRespVO) {
-  return selectedRows.value.some(row => String(row.id) === String(item.id))
+  return selectedRows.value.some(row => row.id === item.id)
 }
 
 /** 切换选择状态 */
 function toggleSelect(item: ErpPurchaseInRespVO) {
   if (isSelected(item)) {
-    selectedRows.value = selectedRows.value.filter(row => String(row.id) !== String(item.id))
+    selectedRows.value = selectedRows.value.filter(row => row.id !== item.id)
   } else {
     selectedRows.value.push(item)
   }

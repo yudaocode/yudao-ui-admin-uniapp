@@ -28,7 +28,7 @@ export function getProductUnitPage(params: ErpProductUnitPageReqVO) {
 }
 
 /** 查询产品单位精简列表 */
-export function getProductUnitSimpleList() {
+export function getSimpleProductUnitList() {
   return http.get<ErpProductUnitRespVO[]>('/erp/product-unit/simple-list')
 }
 
