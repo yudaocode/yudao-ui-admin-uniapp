@@ -45,7 +45,7 @@ export function getOutsourceIssuePage(params: MesWmOutsourceIssuePageReqVO) {
 
 /** 查询外协发料单 */
 export function getOutsourceIssue(id: number) {
-  return http.get<MesWmOutsourceIssueRespVO>(`/mes/wm/outsource-issue/get?id=${id}`)
+  return http.get<MesWmOutsourceIssueRespVO | null>(`/mes/wm/outsource-issue/get?id=${id}`)
 }
 
 /** 新增外协发料单 */

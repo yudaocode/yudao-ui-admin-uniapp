@@ -22,7 +22,7 @@ import {
 } from '@/api/mes/wm/product-issue'
 import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductIssueStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -101,7 +101,12 @@ async function getDetail() {
   if (!formData.value.id) {
     return
   }
-  formData.value = await getProductIssue(formData.value.id)
+  const data = await getProductIssue(formData.value.id)
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
+  }
+  formData.value = data
 }
 
 /** 打开需求时间选择 */

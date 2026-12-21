@@ -47,7 +47,7 @@ export function getMiscReceiptLinePage(params: MesWmMiscReceiptLinePageReqVO) {
 
 /** 查询杂项入库单行 */
 export function getMiscReceiptLine(id: number) {
-  return http.get<MesWmMiscReceiptLineRespVO>(`/mes/wm/misc-receipt-line/get?id=${id}`)
+  return http.get<MesWmMiscReceiptLineRespVO | null>(`/mes/wm/misc-receipt-line/get?id=${id}`)
 }
 
 /** 查询杂项入库单行列表 */

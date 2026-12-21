@@ -44,7 +44,7 @@ export function getProductReceiptPage(params: MesWmProductReceiptPageReqVO) {
 
 /** 查询产品收货单 */
 export function getProductReceipt(id: number) {
-  return http.get<MesWmProductReceiptRespVO>(`/mes/wm/product-receipt/get?id=${id}`)
+  return http.get<MesWmProductReceiptRespVO | null>(`/mes/wm/product-receipt/get?id=${id}`)
 }
 
 /** 新增产品收货单 */

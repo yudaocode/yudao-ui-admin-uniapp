@@ -20,7 +20,7 @@ import {
   submitReturnSales,
   updateReturnSales,
 } from '@/api/mes/wm/return-sales'
-import { navigateBackPlus } from '@/utils'
+import { navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmReturnSalesStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -110,7 +110,12 @@ async function getDetail() {
   if (!formData.value.id) {
     return
   }
-  formData.value = await getReturnSales(formData.value.id)
+  const data = await getReturnSales(formData.value.id)
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
+  }
+  formData.value = data
 }
 
 /** 打开退货日期选择 */

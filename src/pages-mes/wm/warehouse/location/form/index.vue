@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWarehouseLocation, getWarehouseLocation, updateWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { MesAutoCodeRuleCode } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -64,7 +64,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getWarehouseLocation(id)
+    const data = await getWarehouseLocation(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

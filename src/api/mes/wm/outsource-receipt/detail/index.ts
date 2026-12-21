@@ -43,7 +43,7 @@ export function getOutsourceReceiptDetailListByLineId(lineId: number) {
 
 /** 查询外协入库明细 */
 export function getOutsourceReceiptDetail(id: number) {
-  return http.get<MesWmOutsourceReceiptDetailRespVO>(`/mes/wm/outsource-receipt-detail/get?id=${id}`)
+  return http.get<MesWmOutsourceReceiptDetailRespVO | null>(`/mes/wm/outsource-receipt-detail/get?id=${id}`)
 }
 
 /** 新增外协入库明细 */

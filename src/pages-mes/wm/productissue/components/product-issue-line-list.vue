@@ -266,7 +266,7 @@ async function openUpdateDetailForm(item: MesWmProductIssueLineRespVO, detail: M
   quantityMax.value = undefined
   if (detail.materialStockId) {
     selectedStock.value = await getMaterialStock(detail.materialStockId)
-    quantityMax.value = Number(selectedStock.value.quantity || 0) + Number(detail.quantity || 0)
+    quantityMax.value = Number(selectedStock.value?.quantity || 0) + Number(detail.quantity || 0)
   }
   detailFormVisible.value = true
 }

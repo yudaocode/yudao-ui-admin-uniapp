@@ -75,7 +75,7 @@ export function deletePackage(id: number) {
 
 /** 查询装箱单 */
 export function getPackage(id: number) {
-  return http.get<MesWmPackageRespVO>(`/mes/wm/package/get?id=${id}`)
+  return http.get<MesWmPackageRespVO | null>(`/mes/wm/package/get?id=${id}`)
 }
 
 /** 查询装箱单分页 */

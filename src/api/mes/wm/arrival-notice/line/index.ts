@@ -41,7 +41,7 @@ export function getArrivalNoticeLinePage(params: MesWmArrivalNoticeLinePageReqVO
 
 /** 查询到货通知单行 */
 export function getArrivalNoticeLine(id: number) {
-  return http.get<MesWmArrivalNoticeLineRespVO>(`/mes/wm/arrival-notice-line/get?id=${id}`)
+  return http.get<MesWmArrivalNoticeLineRespVO | null>(`/mes/wm/arrival-notice-line/get?id=${id}`)
 }
 
 /** 新增到货通知单行 */

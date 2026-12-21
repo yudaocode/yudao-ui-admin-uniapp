@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createCheckRecord, getCheckRecord, submitCheckRecord, updateCheckRecord } from '@/api/mes/dv/check-record'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesDvCheckRecordStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -86,7 +86,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getCheckRecord(id)
+    const data = await getCheckRecord(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

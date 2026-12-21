@@ -194,7 +194,7 @@ async function openUpdateLineForm(item: MesWmTransferLineRespVO) {
   lineQuantityMax.value = undefined
   if (item.materialStockId) {
     const stock = await getMaterialStock(item.materialStockId)
-    lineQuantityMax.value = stock.quantity
+    lineQuantityMax.value = stock?.quantity
   }
   lineFormVisible.value = true
 }

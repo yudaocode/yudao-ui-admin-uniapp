@@ -50,7 +50,7 @@ export function getReturnSalesLineListByReturnId(returnId: number) {
 
 /** 查询销售退货单行 */
 export function getReturnSalesLine(id: number) {
-  return http.get<MesWmReturnSalesLineRespVO>(`/mes/wm/return-sales-line/get?id=${id}`)
+  return http.get<MesWmReturnSalesLineRespVO | null>(`/mes/wm/return-sales-line/get?id=${id}`)
 }
 
 /** 新增销售退货单行 */

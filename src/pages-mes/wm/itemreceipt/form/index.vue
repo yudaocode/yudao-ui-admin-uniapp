@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { getArrivalNotice } from '@/api/mes/wm/arrival-notice'
 import { createItemReceipt, finishItemReceipt, getItemReceipt, stockItemReceipt, submitItemReceipt, updateItemReceipt } from '@/api/mes/wm/item-receipt'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum, MesWmItemReceiptStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -98,7 +98,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getItemReceipt(id)
+    const data = await getItemReceipt(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -111,6 +116,9 @@ async function loadNoticePreset() {
     return
   }
   const notice = await getArrivalNotice(routeNoticeId.value)
+  if (!notice) {
+    return
+  }
   handleNoticeConfirm(notice)
   if (!formData.value.name) {
     formData.value.name = notice.name || notice.code

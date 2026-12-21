@@ -11,7 +11,7 @@ import { createMachinery, getMachinery, updateMachinery } from '@/api/mes/dv/mac
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import MachineryTypeFormPicker from '@/pages-mes/dv/machinery/type/components/machinery-type-form-picker.vue'
 import WorkshopFormPicker from '@/pages-mes/md/workstation/workshop/components/workshop-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesDvMachineryStatusEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -66,7 +66,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getMachinery(id)
+    const data = await getMachinery(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

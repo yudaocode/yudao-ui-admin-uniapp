@@ -42,7 +42,7 @@ export function getAndonConfigList() {
 
 /** 查询安灯呼叫配置 */
 export function getAndonConfig(id: number) {
-  return http.get<MesProAndonConfigRespVO>(`/mes/pro/andon-config/get?id=${id}`)
+  return http.get<MesProAndonConfigRespVO | null>(`/mes/pro/andon-config/get?id=${id}`)
 }
 
 /** 新增安灯呼叫配置 */

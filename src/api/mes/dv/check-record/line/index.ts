@@ -44,7 +44,7 @@ export function getCheckRecordLineListByRecordId(recordId: number) {
 
 /** 查询设备点检记录明细 */
 export function getCheckRecordLine(id: number) {
-  return http.get<MesDvCheckRecordLineRespVO>(`/mes/dv/check-record-line/get?id=${id}`)
+  return http.get<MesDvCheckRecordLineRespVO | null>(`/mes/dv/check-record-line/get?id=${id}`)
 }
 
 /** 新增设备点检记录明细 */

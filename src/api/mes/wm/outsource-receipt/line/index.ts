@@ -47,7 +47,7 @@ export function getOutsourceReceiptLinePage(params: MesWmOutsourceReceiptLinePag
 
 /** 查询外协入库单行 */
 export function getOutsourceReceiptLine(id: number) {
-  return http.get<MesWmOutsourceReceiptLineRespVO>(`/mes/wm/outsource-receipt-line/get?id=${id}`)
+  return http.get<MesWmOutsourceReceiptLineRespVO | null>(`/mes/wm/outsource-receipt-line/get?id=${id}`)
 }
 
 /** 新增外协入库单行 */

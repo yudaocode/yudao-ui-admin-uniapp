@@ -111,7 +111,7 @@ async function openUpdateForm(item: MesWmMiscIssueLineRespVO) {
   quantityMax.value = undefined
   if (item.materialStockId) {
     selectedStock.value = await getMaterialStock(item.materialStockId)
-    quantityMax.value = Number(selectedStock.value.quantity || 0) + Number(item.quantity || 0)
+    quantityMax.value = Number(selectedStock.value?.quantity || 0) + Number(item.quantity || 0)
   }
   formVisible.value = true
 }

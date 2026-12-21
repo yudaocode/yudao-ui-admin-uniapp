@@ -42,7 +42,7 @@ export function getMaintenRecordLineListByRecordId(recordId: number) {
 
 /** 查询设备保养记录明细 */
 export function getMaintenRecordLine(id: number) {
-  return http.get<MesDvMaintenRecordLineRespVO>(`/mes/dv/mainten-record-line/get?id=${id}`)
+  return http.get<MesDvMaintenRecordLineRespVO | null>(`/mes/dv/mainten-record-line/get?id=${id}`)
 }
 
 /** 新增设备保养记录明细 */

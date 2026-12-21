@@ -75,7 +75,7 @@ export function getWorkOrderPage(params: MesProWorkOrderPageReqVO) {
 
 /** 查询生产工单 */
 export function getWorkOrder(id: number) {
-  return http.get<MesProWorkOrderRespVO>(`/mes/pro/work-order/get?id=${id}`)
+  return http.get<MesProWorkOrderRespVO | null>(`/mes/pro/work-order/get?id=${id}`)
 }
 
 /** 新增生产工单 */

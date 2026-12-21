@@ -20,7 +20,7 @@ import {
   updateOutsourceReceipt,
 } from '@/api/mes/wm/outsource-receipt'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
@@ -104,7 +104,12 @@ async function getDetail() {
   if (!formData.value.id) {
     return
   }
-  formData.value = await getOutsourceReceipt(formData.value.id)
+  const data = await getOutsourceReceipt(formData.value.id)
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
+  }
+  formData.value = data
 }
 
 /** 打开入库日期选择 */

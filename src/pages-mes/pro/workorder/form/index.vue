@@ -16,7 +16,7 @@ import { getWorkOrderBom } from '@/api/mes/pro/work-order/bom'
 import ClientFormPicker from '@/pages-mes/md/client/components/client-form-picker.vue'
 import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProWorkOrderSourceTypeEnum, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -84,8 +84,13 @@ async function getDetail() {
   parentWorkOrder.value = undefined
   const parentId = parseId(props.parentId)
   if (parentId && props.id == null) {
-    parentWorkOrder.value = await getWorkOrder(parentId)
-    await applyChildWorkOrderPreset(parentWorkOrder.value)
+    const parent = await getWorkOrder(parentId)
+    if (!parent) {
+      showRecordNotFound('上级工单不存在或已删除')
+      return handleBack()
+    }
+    parentWorkOrder.value = parent
+    await applyChildWorkOrderPreset(parent)
     return
   }
   if (props.id == null) {
@@ -96,7 +101,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getWorkOrder(id)
+    const data = await getWorkOrder(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -123,6 +133,9 @@ async function applyChildWorkOrderPreset(parent: MesProWorkOrderRespVO) {
     return
   }
   const bom = await getWorkOrderBom(bomId)
+  if (!bom) {
+    return
+  }
   formData.value = {
     ...formData.value,
     productId: bom.itemId,

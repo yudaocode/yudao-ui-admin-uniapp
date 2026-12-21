@@ -68,7 +68,7 @@ export function getRepairPage(params: MesDvRepairPageReqVO) {
 
 /** 查询维修工单 */
 export function getRepair(id: number) {
-  return http.get<MesDvRepairRespVO>(`/mes/dv/repair/get?id=${id}`)
+  return http.get<MesDvRepairRespVO | null>(`/mes/dv/repair/get?id=${id}`)
 }
 
 /** 新增维修工单 */

@@ -210,7 +210,7 @@ async function openUpdateForm(item: MesWmReturnIssueLineRespVO) {
   lineQuantityMax.value = undefined
   if (item.materialStockId) {
     selectedLineStock.value = await getMaterialStock(item.materialStockId)
-    lineQuantityMax.value = Number(selectedLineStock.value.quantity || 0) + Number(item.quantity || 0)
+    lineQuantityMax.value = Number(selectedLineStock.value?.quantity || 0) + Number(item.quantity || 0)
   }
   formVisible.value = true
 }
@@ -363,7 +363,7 @@ async function openUpdateDetailForm(item: MesWmReturnIssueLineRespVO, detail: Me
   detailQuantityMax.value = undefined
   if (detail.materialStockId) {
     selectedDetailStock.value = await getMaterialStock(detail.materialStockId)
-    detailQuantityMax.value = Number(selectedDetailStock.value.quantity || 0) + Number(detail.quantity || 0)
+    detailQuantityMax.value = Number(selectedDetailStock.value?.quantity || 0) + Number(detail.quantity || 0)
   }
   detailFormVisible.value = true
 }

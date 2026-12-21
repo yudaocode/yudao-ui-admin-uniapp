@@ -50,7 +50,7 @@ export function getCheckRecordPage(params: MesDvCheckRecordPageReqVO) {
 
 /** 查询设备点检记录 */
 export function getCheckRecord(id: number) {
-  return http.get<MesDvCheckRecordRespVO>(`/mes/dv/check-record/get?id=${id}`)
+  return http.get<MesDvCheckRecordRespVO | null>(`/mes/dv/check-record/get?id=${id}`)
 }
 
 /** 新增设备点检记录 */

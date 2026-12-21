@@ -54,7 +54,7 @@ export function getMaterialStockPage(params: MesWmMaterialStockPageReqVO) {
 
 /** 查询库存台账 */
 export function getMaterialStock(id: number) {
-  return http.get<MesWmMaterialStockRespVO>(`/mes/wm/material-stock/get?id=${id}`)
+  return http.get<MesWmMaterialStockRespVO | null>(`/mes/wm/material-stock/get?id=${id}`)
 }
 
 /** 更新库存冻结状态 */

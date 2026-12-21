@@ -54,7 +54,7 @@ export function deletePackageLine(id: number) {
 
 /** 查询装箱明细 */
 export function getPackageLine(id: number) {
-  return http.get<MesWmPackageLineRespVO>(`/mes/wm/package-line/get?id=${id}`)
+  return http.get<MesWmPackageLineRespVO | null>(`/mes/wm/package-line/get?id=${id}`)
 }
 
 /** 查询装箱明细分页 */

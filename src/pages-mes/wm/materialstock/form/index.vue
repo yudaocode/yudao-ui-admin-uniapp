@@ -8,7 +8,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getMaterialStock, updateMaterialStockFrozen } from '@/api/mes/wm/material-stock'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
@@ -57,7 +57,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getMaterialStock(id)
+    const data = await getMaterialStock(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

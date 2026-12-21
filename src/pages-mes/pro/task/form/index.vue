@@ -12,7 +12,7 @@ import dayjs from 'dayjs'
 import { getWorkstation } from '@/api/mes/md/workstation'
 import { createTask, getTask, updateTask } from '@/api/mes/pro/task'
 import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -106,12 +106,16 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  let detail: MesProTaskRespVO
+  let detail: MesProTaskRespVO | null
   try {
     detail = await getTask(id)
   } catch (error) {
     handleBack()
     throw error
+  }
+  if (!detail) {
+    showRecordNotFound()
+    return handleBack()
   }
   taskDetail.value = detail
   formData.value = {

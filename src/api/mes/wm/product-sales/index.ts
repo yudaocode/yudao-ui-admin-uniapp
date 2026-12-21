@@ -64,7 +64,7 @@ export function getProductSalesPage(params: MesWmProductSalesPageReqVO) {
 
 /** 查询销售出库单 */
 export function getProductSales(id: number) {
-  return http.get<MesWmProductSalesRespVO>(`/mes/wm/product-sales/get?id=${id}`)
+  return http.get<MesWmProductSalesRespVO | null>(`/mes/wm/product-sales/get?id=${id}`)
 }
 
 /** 新增销售出库单 */

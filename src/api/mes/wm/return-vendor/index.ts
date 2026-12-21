@@ -49,7 +49,7 @@ export function getReturnVendorPage(params: MesWmReturnVendorPageReqVO) {
 
 /** 查询供应商退货单 */
 export function getReturnVendor(id: number) {
-  return http.get<MesWmReturnVendorRespVO>(`/mes/wm/return-vendor/get?id=${id}`)
+  return http.get<MesWmReturnVendorRespVO | null>(`/mes/wm/return-vendor/get?id=${id}`)
 }
 
 /** 新增供应商退货单 */

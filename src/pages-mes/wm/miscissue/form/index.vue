@@ -16,7 +16,7 @@ import {
   submitMiscIssue,
   updateMiscIssue,
 } from '@/api/mes/wm/misc-issue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmMiscIssueStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -91,7 +91,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getMiscIssue(id)
+    const data = await getMiscIssue(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

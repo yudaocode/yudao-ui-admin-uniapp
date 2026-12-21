@@ -50,7 +50,7 @@ export function getProductIssuePage(params: MesWmProductIssuePageReqVO) {
 
 /** 查询领料出库单 */
 export function getProductIssue(id: number) {
-  return http.get<MesWmProductIssueRespVO>(`/mes/wm/product-issue/get?id=${id}`)
+  return http.get<MesWmProductIssueRespVO | null>(`/mes/wm/product-issue/get?id=${id}`)
 }
 
 /** 新增领料出库单 */

@@ -43,7 +43,7 @@ export function getTransferDetailListByLineId(lineId: number) {
 
 /** 查询调拨明细 */
 export function getTransferDetail(id: number) {
-  return http.get<MesWmTransferDetailRespVO>(`/mes/wm/transfer-detail/get?id=${id}`)
+  return http.get<MesWmTransferDetailRespVO | null>(`/mes/wm/transfer-detail/get?id=${id}`)
 }
 
 /** 新增调拨明细 */

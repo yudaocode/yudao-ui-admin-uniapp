@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createArrivalNotice, getArrivalNotice, submitArrivalNotice, updateArrivalNotice } from '@/api/mes/wm/arrival-notice'
 import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -76,7 +76,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getArrivalNotice(id)
+    const data = await getArrivalNotice(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

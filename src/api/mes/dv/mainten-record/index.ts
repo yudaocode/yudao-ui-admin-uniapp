@@ -49,7 +49,7 @@ export function getMaintenRecordPage(params: MesDvMaintenRecordPageReqVO) {
 
 /** 查询设备保养记录 */
 export function getMaintenRecord(id: number) {
-  return http.get<MesDvMaintenRecordRespVO>(`/mes/dv/mainten-record/get?id=${id}`)
+  return http.get<MesDvMaintenRecordRespVO | null>(`/mes/dv/mainten-record/get?id=${id}`)
 }
 
 /** 新增设备保养记录 */

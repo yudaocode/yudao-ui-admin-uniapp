@@ -17,7 +17,7 @@ import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation
 import ProcessPicker from '@/pages-mes/pro/process/components/process-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
 import { useUserStore } from '@/store/user'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesProAndonStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -146,7 +146,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getAndonRecord(id)
+    const data = await getAndonRecord(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

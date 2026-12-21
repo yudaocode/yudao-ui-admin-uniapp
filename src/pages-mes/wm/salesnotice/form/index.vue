@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createSalesNotice, getSalesNotice, submitSalesNotice, updateSalesNotice } from '@/api/mes/wm/sales-notice'
 import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
+import { navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -89,7 +89,12 @@ async function getDetail() {
   if (!formData.value.id) {
     return
   }
-  formData.value = await getSalesNotice(formData.value.id)
+  const data = await getSalesNotice(formData.value.id)
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
+  }
+  formData.value = data
 }
 
 /** 打开发货日期选择 */

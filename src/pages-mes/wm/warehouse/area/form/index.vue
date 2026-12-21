@@ -12,7 +12,7 @@ import { createWarehouseArea, getWarehouseArea, updateWarehouseArea } from '@/ap
 import { getWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
 import WarehouseLocationFormPicker from '@/pages-mes/wm/warehouse/location/components/warehouse-location-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -97,7 +97,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getWarehouseArea(id)
+    const data = await getWarehouseArea(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -120,7 +125,7 @@ async function applyRouteContext() {
     return
   }
   const location = await getWarehouseLocation(routeLocationId.value)
-  formData.value.warehouseId = location.warehouseId
+  formData.value.warehouseId = location?.warehouseId
 }
 
 /** 提交表单 */

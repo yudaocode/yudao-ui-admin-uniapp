@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWorkshop, getWorkshop, updateWorkshop } from '@/api/mes/md/workstation/workshop'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
@@ -60,7 +60,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getWorkshop(id)
+    const data = await getWorkshop(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

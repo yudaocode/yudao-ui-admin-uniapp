@@ -46,7 +46,7 @@ export function getOutsourceIssueDetailListByLineId(lineId: number) {
 
 /** 查询外协发料单明细 */
 export function getOutsourceIssueDetail(id: number) {
-  return http.get<MesWmOutsourceIssueDetailRespVO>(`/mes/wm/outsource-issue-detail/get?id=${id}`)
+  return http.get<MesWmOutsourceIssueDetailRespVO | null>(`/mes/wm/outsource-issue-detail/get?id=${id}`)
 }
 
 /** 新增外协发料单明细 */

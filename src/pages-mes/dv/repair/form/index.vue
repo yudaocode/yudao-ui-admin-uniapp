@@ -11,7 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { confirmRepair, createRepair, finishRepair, getRepair, submitRepair, updateRepair } from '@/api/mes/dv/repair'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesDvRepairResultEnum, MesDvRepairStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -120,6 +120,10 @@ async function getDetail() {
   }
   try {
     const data = await getRepair(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
     formData.value = data
     acceptedUserName.value = data.acceptedUserNickname || ''
     confirmUserName.value = data.confirmUserNickname || ''

@@ -44,7 +44,7 @@ export function getSimpleWorkshopList() {
 
 /** 查询车间 */
 export function getWorkshop(id: number) {
-  return http.get<MesMdWorkshopRespVO>(`/mes/md-workshop/get?id=${id}`)
+  return http.get<MesMdWorkshopRespVO | null>(`/mes/md-workshop/get?id=${id}`)
 }
 
 /** 新增车间 */

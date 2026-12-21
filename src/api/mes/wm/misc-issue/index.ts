@@ -47,7 +47,7 @@ export function getMiscIssuePage(params: MesWmMiscIssuePageReqVO) {
 
 /** 查询杂项出库单 */
 export function getMiscIssue(id: number) {
-  return http.get<MesWmMiscIssueRespVO>(`/mes/wm/misc-issue/get?id=${id}`)
+  return http.get<MesWmMiscIssueRespVO | null>(`/mes/wm/misc-issue/get?id=${id}`)
 }
 
 /** 新增杂项出库单 */

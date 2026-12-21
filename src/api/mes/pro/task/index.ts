@@ -96,7 +96,7 @@ export function getTaskPage(params: MesProTaskPageReqVO) {
 
 /** 查询生产任务 */
 export function getTask(id: number) {
-  return http.get<MesProTaskRespVO>(`/mes/pro/task/get?id=${id}`)
+  return http.get<MesProTaskRespVO | null>(`/mes/pro/task/get?id=${id}`)
 }
 
 /** 新增生产任务 */

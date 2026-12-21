@@ -61,7 +61,7 @@ export function getStockTakingPage(params: MesWmStockTakingTaskPageReqVO) {
 
 /** 查询盘点任务 */
 export function getStockTaking(id: number) {
-  return http.get<MesWmStockTakingTaskRespVO>(`/mes/wm/stocktaking-task/get?id=${id}`)
+  return http.get<MesWmStockTakingTaskRespVO | null>(`/mes/wm/stocktaking-task/get?id=${id}`)
 }
 
 /** 新增盘点任务 */

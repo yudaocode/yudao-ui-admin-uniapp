@@ -82,7 +82,7 @@ async function getDetail() {
       routeProcessList.value = []
       currentRouteId.value = 0
       // 如果工单有产品编号，则加载该产品的工艺路线工序列表
-      if (detailData.value.productId) {
+      if (detailData.value?.productId) {
         const processes = await getRouteProcessListByProduct(detailData.value.productId)
         const sorted = [...processes].sort((a, b) => a.sort - b.sort)
         routeProcessList.value = sorted

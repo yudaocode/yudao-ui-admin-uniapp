@@ -93,7 +93,7 @@ export function getFeedbackPage(params: MesProFeedbackPageReqVO) {
 
 /** 查询生产报工 */
 export function getFeedback(id: number) {
-  return http.get<MesProFeedbackRespVO>(`/mes/pro/feedback/get?id=${id}`)
+  return http.get<MesProFeedbackRespVO | null>(`/mes/pro/feedback/get?id=${id}`)
 }
 
 /** 新增生产报工 */

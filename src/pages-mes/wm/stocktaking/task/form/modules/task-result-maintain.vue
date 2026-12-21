@@ -8,6 +8,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 
+import { showRecordNotFound } from '@/utils'
 import { parseId } from '@/utils/id'
 import {
   createStockTakingResult,
@@ -123,7 +124,13 @@ async function openUpdateForm(item: MesWmStockTakingTaskResultRespVO) {
   formVisible.value = true
   formLoading.value = true
   try {
-    formData.value = await getStockTakingResult(item.id)
+    const data = await getStockTakingResult(item.id)
+    if (!data) {
+      showRecordNotFound()
+      formVisible.value = false
+      return
+    }
+    formData.value = data
     await loadTaskLineOptions()
   } catch (error) {
     formVisible.value = false

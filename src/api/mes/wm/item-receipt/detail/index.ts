@@ -43,7 +43,7 @@ export function getItemReceiptDetailListByLineId(lineId: number) {
 
 /** 查询采购入库明细 */
 export function getItemReceiptDetail(id: number) {
-  return http.get<MesWmItemReceiptDetailRespVO>(`/mes/wm/item-receipt-detail/get?id=${id}`)
+  return http.get<MesWmItemReceiptDetailRespVO | null>(`/mes/wm/item-receipt-detail/get?id=${id}`)
 }
 
 /** 新增采购入库明细 */

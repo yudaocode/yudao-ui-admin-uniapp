@@ -45,7 +45,7 @@ export function getReturnIssuePage(params: MesWmReturnIssuePageReqVO) {
 
 /** 查询生产退料单 */
 export function getReturnIssue(id: number) {
-  return http.get<MesWmReturnIssueRespVO>(`/mes/wm/return-issue/get?id=${id}`)
+  return http.get<MesWmReturnIssueRespVO | null>(`/mes/wm/return-issue/get?id=${id}`)
 }
 
 /** 新增生产退料单 */

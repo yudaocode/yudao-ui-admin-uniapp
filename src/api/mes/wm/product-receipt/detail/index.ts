@@ -43,7 +43,7 @@ export function getProductReceiptDetailListByLineId(lineId: number) {
 
 /** 查询产品收货单明细 */
 export function getProductReceiptDetail(id: number) {
-  return http.get<MesWmProductReceiptDetailRespVO>(`/mes/wm/product-receipt-detail/get?id=${id}`)
+  return http.get<MesWmProductReceiptDetailRespVO | null>(`/mes/wm/product-receipt-detail/get?id=${id}`)
 }
 
 /** 新增产品收货单明细 */

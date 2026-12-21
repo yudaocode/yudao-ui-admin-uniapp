@@ -54,7 +54,7 @@ export function getWorkOrderBomListByWorkOrderId(workOrderId: number) {
 
 /** 查询工单 BOM */
 export function getWorkOrderBom(id: number) {
-  return http.get<MesProWorkOrderBomRespVO>(`/mes/pro/work-order-bom/get?id=${id}`)
+  return http.get<MesProWorkOrderBomRespVO | null>(`/mes/pro/work-order-bom/get?id=${id}`)
 }
 
 /** 新增工单 BOM */

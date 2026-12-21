@@ -52,7 +52,7 @@ export function getMachineryPage(params: MesDvMachineryPageReqVO) {
 
 /** 查询设备 */
 export function getMachinery(id: number) {
-  return http.get<MesDvMachineryRespVO>(`/mes/dv/machinery/get?id=${id}`)
+  return http.get<MesDvMachineryRespVO | null>(`/mes/dv/machinery/get?id=${id}`)
 }
 
 /** 新增设备 */

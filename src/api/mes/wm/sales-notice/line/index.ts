@@ -42,7 +42,7 @@ export function getSalesNoticeLinePage(params: MesWmSalesNoticeLinePageReqVO) {
 
 /** 查询发货通知单行 */
 export function getSalesNoticeLine(id: number) {
-  return http.get<MesWmSalesNoticeLineRespVO>(`/mes/wm/sales-notice-line/get?id=${id}`)
+  return http.get<MesWmSalesNoticeLineRespVO | null>(`/mes/wm/sales-notice-line/get?id=${id}`)
 }
 
 /** 新增发货通知单行 */

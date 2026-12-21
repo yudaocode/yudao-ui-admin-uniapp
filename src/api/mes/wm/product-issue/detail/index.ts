@@ -47,7 +47,7 @@ export function getProductIssueDetailListByLineId(lineId: number) {
 
 /** 查询领料出库明细 */
 export function getProductIssueDetail(id: number) {
-  return http.get<MesWmProductIssueDetailRespVO>(`/mes/wm/product-issue-detail/get?id=${id}`)
+  return http.get<MesWmProductIssueDetailRespVO | null>(`/mes/wm/product-issue-detail/get?id=${id}`)
 }
 
 /** 新增领料出库明细 */

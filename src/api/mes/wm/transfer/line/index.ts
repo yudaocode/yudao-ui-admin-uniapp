@@ -43,7 +43,7 @@ export function getTransferLineList(transferId: number) {
 
 /** 查询转移单行 */
 export function getTransferLine(id: number) {
-  return http.get<MesWmTransferLineRespVO>(`/mes/wm/transfer-line/get?id=${id}`)
+  return http.get<MesWmTransferLineRespVO | null>(`/mes/wm/transfer-line/get?id=${id}`)
 }
 
 /** 新增转移单行 */

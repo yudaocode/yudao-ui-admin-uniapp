@@ -38,7 +38,7 @@ export function getProductIssueLinePage(params: MesWmProductIssueLinePageReqVO) 
 
 /** 查询领料出库单行 */
 export function getProductIssueLine(id: number) {
-  return http.get<MesWmProductIssueLineRespVO>(`/mes/wm/product-issue-line/get?id=${id}`)
+  return http.get<MesWmProductIssueLineRespVO | null>(`/mes/wm/product-issue-line/get?id=${id}`)
 }
 
 /** 查询领料出库单行列表（按领料单编号） */

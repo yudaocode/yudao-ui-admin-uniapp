@@ -63,7 +63,7 @@ export function getSimpleWarehouseAreaList(locationId?: number) {
 
 /** 查询库位 */
 export function getWarehouseArea(id: number) {
-  return http.get<MesWmWarehouseAreaRespVO>(`/mes/wm/warehouse-area/get?id=${id}`)
+  return http.get<MesWmWarehouseAreaRespVO | null>(`/mes/wm/warehouse-area/get?id=${id}`)
 }
 
 /** 新增库位 */

@@ -42,7 +42,7 @@ export function getProductReceiptLinePage(params: MesWmProductReceiptLinePageReq
 
 /** 查询产品收货单行 */
 export function getProductReceiptLine(id: number) {
-  return http.get<MesWmProductReceiptLineRespVO>(`/mes/wm/product-receipt-line/get?id=${id}`)
+  return http.get<MesWmProductReceiptLineRespVO | null>(`/mes/wm/product-receipt-line/get?id=${id}`)
 }
 
 /** 新增产品收货单行 */

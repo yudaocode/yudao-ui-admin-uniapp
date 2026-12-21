@@ -24,7 +24,7 @@ import {
 } from '@/api/mes/wm/product-sales'
 import { getSalesNotice } from '@/api/mes/wm/sales-notice'
 import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
+import { navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductSalesStatusEnum, MesWmSalesNoticeStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -130,7 +130,12 @@ async function getDetail() {
   if (!formData.value.id) {
     return
   }
-  formData.value = await getProductSales(formData.value.id)
+  const data = await getProductSales(formData.value.id)
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
+  }
+  formData.value = data
 }
 
 /** 按发货通知预填新增表单 */
@@ -143,6 +148,10 @@ async function loadNoticePreset() {
     return
   }
   const notice = await getSalesNotice(currentNoticeId.value)
+  if (!notice) {
+    showRecordNotFound('发货通知单不存在或已删除')
+    return handleBack()
+  }
   if (notice.status !== MesWmSalesNoticeStatusEnum.APPROVED) {
     toast.warning('发货通知单不是待出库状态，无法执行出库')
     handleBack()

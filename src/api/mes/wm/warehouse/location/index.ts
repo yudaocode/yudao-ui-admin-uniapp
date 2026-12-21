@@ -44,7 +44,7 @@ export function getSimpleWarehouseLocationList(warehouseId?: number) {
 
 /** 查询库区 */
 export function getWarehouseLocation(id: number) {
-  return http.get<MesWmWarehouseLocationRespVO>(`/mes/wm/warehouse-location/get?id=${id}`)
+  return http.get<MesWmWarehouseLocationRespVO | null>(`/mes/wm/warehouse-location/get?id=${id}`)
 }
 
 /** 新增库区 */

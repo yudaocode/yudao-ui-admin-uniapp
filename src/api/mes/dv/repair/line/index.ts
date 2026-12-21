@@ -44,7 +44,7 @@ export function getRepairLineListByRepairId(repairId: number) {
 
 /** 查询维修工单行 */
 export function getRepairLine(id: number) {
-  return http.get<MesDvRepairLineRespVO>(`/mes/dv/repair-line/get?id=${id}`)
+  return http.get<MesDvRepairLineRespVO | null>(`/mes/dv/repair-line/get?id=${id}`)
 }
 
 /** 新增维修工单行 */

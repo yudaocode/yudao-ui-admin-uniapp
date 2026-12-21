@@ -159,12 +159,12 @@ async function loadCascadeData() {
   }
   if (formData.value.type === MesWmStockTakingParamTypeEnum.LOCATION) {
     const location = await getWarehouseLocation(formData.value.valueId)
-    locationWarehouseId.value = location.warehouseId
+    locationWarehouseId.value = location?.warehouseId
   }
   if (formData.value.type === MesWmStockTakingParamTypeEnum.AREA) {
     const area = await getWarehouseArea(formData.value.valueId)
-    areaWarehouseId.value = area.warehouseId
-    areaLocationId.value = area.locationId
+    areaWarehouseId.value = area?.warehouseId
+    areaLocationId.value = area?.locationId
   }
 }
 

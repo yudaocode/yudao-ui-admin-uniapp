@@ -16,6 +16,7 @@ import {
   getPackageLinePage,
   updatePackageLine,
 } from '@/api/mes/wm/packages/line'
+import { showRecordNotFound } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import WorkOrderPicker from '@/pages-mes/pro/workorder/components/workorder-picker.vue'
@@ -100,6 +101,11 @@ async function openLineForm(item?: MesWmPackageLineRespVO) {
   lineFormLoading.value = true
   try {
     const detail = await getPackageLine(item.id)
+    if (!detail) {
+      showRecordNotFound()
+      lineFormVisible.value = false
+      return
+    }
     lineFormData.value = detail
   } finally {
     lineFormLoading.value = false
