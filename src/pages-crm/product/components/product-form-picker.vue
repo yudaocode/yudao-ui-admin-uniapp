@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { CrmProductRespVO } from '@/api/crm/product'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
@@ -27,6 +28,7 @@ const emit = defineEmits<{
   'change': [item: CrmProductRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<CrmProductRespVO[]>([])
 
 /** 加载产品选项 */
@@ -49,12 +51,22 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化产品编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue ?? undefined"
     :label="label"
     :label-width="labelWidth"

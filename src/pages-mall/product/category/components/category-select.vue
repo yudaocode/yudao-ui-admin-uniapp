@@ -1,11 +1,13 @@
 <!-- 商品分类选择器：单选，自加载分类列表，回写 categoryId 给父组件 -->
 <script lang="ts" setup>
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { getCategoryList } from '@/api/mall/product/category'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   modelValue?: number // 已选分类编号
   label?: string // 字段标题
   labelWidth?: string // 标题宽度
@@ -24,17 +26,28 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<{ label: string, value: number }[]>([])
+
+/** 格式化商品分类编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
 
 /** 加载商品分类列表（回显需要据此解析名称） */
 onMounted(async () => {
   const list = await getCategoryList({})
   options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

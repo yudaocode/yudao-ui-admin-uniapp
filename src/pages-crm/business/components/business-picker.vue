@@ -48,6 +48,12 @@ function handleConfirm({ value }: { value: any }) {
   emit('confirm', item)
 }
 
+/** 格式化商机 */
+function format(value?: number) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return currentValue == null ? '' : pickerOptions.value.find(option => `${option.id}` === `${currentValue}`)?.name || ''
+}
+
 watch(
   () => props.modelValue,
   value => selectedId.value = value ?? '',
@@ -56,6 +62,9 @@ watch(
 
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

@@ -30,7 +30,8 @@ function handleUpdate(value?: number[]) {
 
 /** 格式化用户标签编号 */
 function format(value?: number[]) {
-  return pickerRef.value?.format(value) || (value?.join('、') || '')
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || (currentValue?.join('、') || '')
 }
 
 /** 初始化 */

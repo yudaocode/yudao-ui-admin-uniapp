@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { CrmReceivablePlanRespVO } from '@/api/crm/receivable/plan'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, ref, watch } from 'vue'
 
@@ -34,6 +35,7 @@ const emit = defineEmits<{
   'change': [item: CrmReceivablePlanRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<CrmReceivablePlanRespVO[]>([])
 
 const pickerOptions = computed<ReceivablePlanOption[]>(() => {
@@ -74,15 +76,25 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化回款计划编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(
   () => [props.customerId, props.contractId] as const,
   value => loadOptions(value),
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue ?? undefined"
     :label="label"
     :label-width="labelWidth"

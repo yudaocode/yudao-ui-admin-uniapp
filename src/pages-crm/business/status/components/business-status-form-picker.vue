@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { CrmBusinessStatusStatusRespVO } from '@/api/crm/business/status'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { ref, watch } from 'vue'
 
@@ -28,6 +29,7 @@ const emit = defineEmits<{
   'change': [item: CrmBusinessStatusStatusRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<CrmBusinessStatusStatusRespVO[]>([])
 let requestId = 0 // 请求序号：切换状态组后只采用最后一次请求的结果
 
@@ -59,15 +61,25 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化商机阶段编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(
   () => props.statusTypeId,
   value => loadOptions(value),
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue ?? undefined"
     :label="label"
     :label-width="labelWidth"

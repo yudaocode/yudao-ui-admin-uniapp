@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { CrmContractRespVO } from '@/api/crm/contract'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, ref, watch } from 'vue'
 
@@ -29,6 +30,7 @@ const emit = defineEmits<{
   'change': [item: CrmContractRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<CrmContractRespVO[]>([])
 let requestId = 0 // 请求序号：切换客户后只采用最后一次请求的结果
 
@@ -62,15 +64,25 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化合同编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(
   () => props.customerId,
   value => loadOptions(value),
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue ?? undefined"
     :label="label"
     :label-width="labelWidth"

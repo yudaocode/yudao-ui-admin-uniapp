@@ -64,12 +64,21 @@ function handleConfirm({ selectedOptions }: { value: any, selectedOptions?: Casc
   emit('update:modelValue', (leaf?.value as number) ?? undefined)
 }
 
+/** 格式化分类路径 */
+function format(value?: number) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return currentValue != null ? (pathTextMap.value[currentValue] || '') : ''
+}
+
 watch(() => props.modelValue, (val) => {
   innerValue.value = val
 })
 
 /** 初始化 */
 onMounted(loadCategories)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

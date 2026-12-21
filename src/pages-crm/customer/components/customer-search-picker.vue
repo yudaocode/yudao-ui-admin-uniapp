@@ -36,7 +36,8 @@ function handleUpdate(value?: number) {
 
 /** 格式化客户 */
 function format(value?: number | null) {
-  return pickerRef.value?.format(value) || (value == null ? '' : String(value))
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || (currentValue == null ? '' : String(currentValue))
 }
 
 /** 初始化 */
