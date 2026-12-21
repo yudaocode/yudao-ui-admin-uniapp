@@ -311,10 +311,12 @@ async function handleWorkItemActionSelect({
       title: '提示',
       msg: `确认将事项“${item.name}”移入回收站吗？`,
     })
-    await recycleWorkItem(item.id)
-    toast.success('已移入回收站')
-    await getPlanningData()
-  } catch {}
+  } catch {
+    return
+  }
+  await recycleWorkItem(item.id)
+  toast.success('已移入回收站')
+  await getPlanningData()
 }
 
 /** 规划工作项到迭代 */
@@ -379,24 +381,30 @@ async function handleIterationActionSelect({
     })
     return
   }
-  try {
-    if (action.name === '完成迭代') {
+  if (action.name === '完成迭代') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认完成迭代“${iteration.name}”吗？`,
       })
-      await completeIteration(iteration.id)
-      toast.success('迭代已完成')
-    } else if (action.name === '删除迭代') {
+    } catch {
+      return
+    }
+    await completeIteration(iteration.id)
+    toast.success('迭代已完成')
+  } else if (action.name === '删除迭代') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认删除迭代“${iteration.name}”吗？`,
       })
-      await deleteIteration(iteration.id)
-      toast.success('删除成功')
+    } catch {
+      return
     }
-    await getPlanningData()
-  } catch {}
+    await deleteIteration(iteration.id)
+    toast.success('删除成功')
+  }
+  await getPlanningData()
 }
 
 /** 打开迭代事项类型选择 */

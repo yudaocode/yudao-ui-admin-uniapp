@@ -281,11 +281,13 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
   }
   try {
     await dialog.confirm({ title: '提示', msg: `确认退出知识库“${library.value.name}”吗？退出后将无法访问私有内容。` })
-    await exitKnowledgeLibrary(libraryId.value)
-    toast.success('已退出知识库')
-    uni.$emit('pms:kb:library:reload')
-    handleBack()
-  } catch {}
+  } catch {
+    return
+  }
+  await exitKnowledgeLibrary(libraryId.value)
+  toast.success('已退出知识库')
+  uni.$emit('pms:kb:library:reload')
+  handleBack()
 }
 
 /** 初始化 */

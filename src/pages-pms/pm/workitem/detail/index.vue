@@ -218,25 +218,31 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
   if (!detailData.value.id) {
     return
   }
-  try {
-    if (action.name === '归档') {
+  if (action.name === '归档') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认归档${workItemTypeName.value}“${detailData.value.name}”吗？`,
       })
-      await archiveWorkItem(detailData.value.id)
-      toast.success('归档成功')
-    } else if (action.name === '移入回收站') {
+    } catch {
+      return
+    }
+    await archiveWorkItem(detailData.value.id)
+    toast.success('归档成功')
+  } else if (action.name === '移入回收站') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认将${workItemTypeName.value}“${detailData.value.name}”移入回收站吗？`,
       })
-      await recycleWorkItem(detailData.value.id)
-      toast.success('已移入回收站')
+    } catch {
+      return
     }
-    uni.$emit('pms:pm:workitem:reload')
-    handleBack()
-  } catch {}
+    await recycleWorkItem(detailData.value.id)
+    toast.success('已移入回收站')
+  }
+  uni.$emit('pms:pm:workitem:reload')
+  handleBack()
 }
 
 /** 协作信息变化后刷新动态并通知列表页 */

@@ -134,11 +134,13 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
       title: '提示',
       msg: `确认退出项目“${detailData.value.name}”吗？退出后将不能访问该项目，需要项目管理员重新邀请才能加入。`,
     })
-    await exitProject(detailData.value.id)
-    toast.success('已退出项目')
-    uni.$emit('pms:pm:project:reload')
-    handleBack()
-  } catch {}
+  } catch {
+    return
+  }
+  await exitProject(detailData.value.id)
+  toast.success('已退出项目')
+  uni.$emit('pms:pm:project:reload')
+  handleBack()
 }
 
 /** 初始化 */

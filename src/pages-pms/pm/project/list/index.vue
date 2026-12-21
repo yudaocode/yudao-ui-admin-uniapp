@@ -193,18 +193,24 @@ async function handleActionSelect({ item: action }: { item: { name: string } }) 
     await handleExit(project)
     return
   }
-  try {
-    if (action.name === '归档项目') {
+  if (action.name === '归档项目') {
+    try {
       await dialog.confirm({ title: '提示', msg: `确认归档项目“${project.name}”吗？` })
-      await archiveProject(project.id)
-      toast.success('项目已归档')
-    } else if (action.name === '移入回收站') {
-      await dialog.confirm({ title: '提示', msg: `确认将项目“${project.name}”移入回收站吗？` })
-      await recycleProject(project.id)
-      toast.success('项目已移入回收站')
+    } catch {
+      return
     }
-    await handleProjectChanged()
-  } catch {}
+    await archiveProject(project.id)
+    toast.success('项目已归档')
+  } else if (action.name === '移入回收站') {
+    try {
+      await dialog.confirm({ title: '提示', msg: `确认将项目“${project.name}”移入回收站吗？` })
+    } catch {
+      return
+    }
+    await recycleProject(project.id)
+    toast.success('项目已移入回收站')
+  }
+  await handleProjectChanged()
 }
 
 /** 移动项目到个人分组 */

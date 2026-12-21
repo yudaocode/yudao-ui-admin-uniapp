@@ -410,38 +410,52 @@ async function handleActionSelect({
     statusVisible.value = true
     return
   }
-  try {
-    if (action.name === '归档') {
+  if (action.name === '归档') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认归档${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”吗？`,
       })
-      await archiveWorkItem(item.id)
-      toast.success('归档成功')
-    } else if (action.name === '移入回收站') {
+    } catch {
+      return
+    }
+    await archiveWorkItem(item.id)
+    toast.success('归档成功')
+  } else if (action.name === '移入回收站') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认将${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”移入回收站吗？`,
       })
-      await recycleWorkItem(item.id)
-      toast.success('已移入回收站')
-    } else if (action.name === '恢复') {
+    } catch {
+      return
+    }
+    await recycleWorkItem(item.id)
+    toast.success('已移入回收站')
+  } else if (action.name === '恢复') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认恢复${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”吗？`,
       })
-      await restoreWorkItem(item.id)
-      toast.success('恢复成功')
-    } else if (action.name === '彻底删除') {
+    } catch {
+      return
+    }
+    await restoreWorkItem(item.id)
+    toast.success('恢复成功')
+  } else if (action.name === '彻底删除') {
+    try {
       await dialog.confirm({
         title: '提示',
         msg: `确认彻底删除${getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, item.type)}“${item.name}”吗？`,
       })
-      await deleteWorkItem(item.id)
-      toast.success('删除成功')
+    } catch {
+      return
     }
-    reload()
-  } catch {}
+    await deleteWorkItem(item.id)
+    toast.success('删除成功')
+  }
+  reload()
 }
 
 /** 变更状态选择 */

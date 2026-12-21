@@ -160,18 +160,24 @@ async function handleActionSelect({ item: action }: { item: { name: string } }) 
     uni.navigateTo({ url: `/pages-pms/kb/library/form/index?id=${item.id}` })
     return
   }
-  try {
-    if (action.name === '删除') {
+  if (action.name === '删除') {
+    try {
       await dialog.confirm({ title: '提示', msg: `确认删除知识库“${item.name}”吗？` })
-      await deleteKnowledgeLibrary(item.id)
-      toast.success('删除成功')
-    } else if (action.name === '退出') {
-      await dialog.confirm({ title: '提示', msg: `确认退出知识库“${item.name}”吗？退出后将无法访问私有内容。` })
-      await exitKnowledgeLibrary(item.id)
-      toast.success('已退出知识库')
+    } catch {
+      return
     }
-    await Promise.all([getGroupList(), pagingRef.value?.reload()])
-  } catch {}
+    await deleteKnowledgeLibrary(item.id)
+    toast.success('删除成功')
+  } else if (action.name === '退出') {
+    try {
+      await dialog.confirm({ title: '提示', msg: `确认退出知识库“${item.name}”吗？退出后将无法访问私有内容。` })
+    } catch {
+      return
+    }
+    await exitKnowledgeLibrary(item.id)
+    toast.success('已退出知识库')
+  }
+  await Promise.all([getGroupList(), pagingRef.value?.reload()])
 }
 
 /** 移动知识库到分组 */

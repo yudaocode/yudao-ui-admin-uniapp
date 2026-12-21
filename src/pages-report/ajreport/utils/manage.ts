@@ -116,7 +116,7 @@ export function useReportManage(domain: AjDomain, dialog: ReturnType<typeof useD
     } else if (item.value === 'share') {
       shareVisible.value = true
     } else if (item.value === 'delete') {
-      handleDelete(row)
+      return handleDelete(row)
     }
   }
 

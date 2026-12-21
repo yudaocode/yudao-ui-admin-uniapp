@@ -133,18 +133,24 @@ async function handleActionSelect({ item: action }: { item: { name: string } }) 
     uni.navigateTo({ url: `/pages-pms/pm/iteration/form/index?id=${item.id}&projectId=${props.projectId}` })
     return
   }
-  try {
-    if (action.name === '完成迭代') {
+  if (action.name === '完成迭代') {
+    try {
       await dialog.confirm({ title: '提示', msg: `确认完成迭代“${item.name}”吗？` })
-      await completeIteration(item.id)
-      toast.success('迭代已完成')
-    } else if (action.name === '删除迭代') {
-      await dialog.confirm({ title: '提示', msg: `确认删除迭代“${item.name}”吗？` })
-      await deleteIteration(item.id)
-      toast.success('删除成功')
+    } catch {
+      return
     }
-    pagingRef.value?.reload()
-  } catch {}
+    await completeIteration(item.id)
+    toast.success('迭代已完成')
+  } else if (action.name === '删除迭代') {
+    try {
+      await dialog.confirm({ title: '提示', msg: `确认删除迭代“${item.name}”吗？` })
+    } catch {
+      return
+    }
+    await deleteIteration(item.id)
+    toast.success('删除成功')
+  }
+  pagingRef.value?.reload()
 }
 
 /** 开始迭代成功 */
