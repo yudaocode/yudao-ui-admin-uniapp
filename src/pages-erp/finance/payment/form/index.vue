@@ -175,7 +175,7 @@ onMounted(getDetail)
           <text class="text-28rpx text-[#333] font-semibold">付款信息</text>
         </view>
         <wd-cell-group border>
-          <AccountFormPicker v-model="formData.accountId" label="付款账户" label-width="220rpx" prop="accountId" placeholder="请选择付款账户" :auto-default="!props.id" />
+          <AccountFormPicker v-model="formData.accountId" label="付款账户" label-width="220rpx" prop="accountId" placeholder="请选择付款账户" :auto-select="props.id == null" />
           <wd-cell title="合计付款" :value="formatYuan(formData.totalPrice)" />
           <wd-form-item title="优惠金额" title-width="220rpx" prop="discountPrice" center>
             <wd-input-number v-model="formData.discountPrice" :min="0" :precision="2" />

@@ -215,7 +215,7 @@ onMounted(async () => {
           </wd-form-item>
           <wd-cell title="收款优惠" :value="formatYuan(formData.discountPrice)" />
           <wd-cell title="优惠后金额" :value="formatYuan(formData.totalPrice)" />
-          <AccountFormPicker v-model="formData.accountId" label="结算账户" label-width="220rpx" placeholder="请选择结算账户" :auto-default="!props.id" />
+          <AccountFormPicker v-model="formData.accountId" label="结算账户" label-width="220rpx" placeholder="请选择结算账户" :auto-select="props.id == null" />
           <wd-form-item title="收取订金" title-width="220rpx" prop="depositPrice" center>
             <wd-input-number v-model="formData.depositPrice" :min="0" :precision="2" />
           </wd-form-item>

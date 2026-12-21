@@ -8,7 +8,7 @@ import { getSimpleAccountList } from '@/api/erp/finance/account'
 import { parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
-  autoDefault?: boolean
+  autoSelect?: boolean // 首次为空且未操作时自动选中默认账户
   disabled?: boolean
   label?: string
   labelWidth?: string
@@ -16,7 +16,7 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   prop?: string
 }>(), {
-  autoDefault: false,
+  autoSelect: false,
   disabled: false,
   label: '结算账户',
   labelWidth: '220rpx',
@@ -34,6 +34,7 @@ const accountList = ref<ErpAccountRespVO[]>([])
 const selectedId = ref<number | string>('') // 当前选中账户编号
 const pickerRef = ref<SelectPickerInstance>()
 const selectedLabel = computed(() => format())
+let autoSelectable = true // 有值、用户确认或已选中默认账户后不再自动选中
 
 /** 打开选择器 */
 function handleOpen() {
@@ -51,11 +52,14 @@ async function loadAccountList() {
 
 /** 应用默认账户 */
 function applyDefaultSelectedAccount() {
-  if (!props.autoDefault || selectedId.value) {
+  if (!props.autoSelect || props.disabled || !autoSelectable || props.modelValue != null) {
     return
   }
-  const defaultAccount = accountList.value.find(item => item.defaultStatus)
+  // 只有唯一默认账户时才选中，多个默认账户留空
+  const defaultAccounts = accountList.value.filter(item => item.defaultStatus)
+  const defaultAccount = defaultAccounts.length === 1 ? defaultAccounts[0] : undefined
   if (defaultAccount?.id) {
+    autoSelectable = false
     selectedId.value = defaultAccount.id
     emit('update:modelValue', defaultAccount.id)
   }
@@ -63,6 +67,7 @@ function applyDefaultSelectedAccount() {
 
 /** 选择确认 */
 function handleConfirm({ value }: { value?: number | string | null }) {
+  autoSelectable = false
   const accountId = value ? parseId(value) : undefined
   const account = accountList.value.find(item => item.id === accountId)
   emit('update:modelValue', accountId)
@@ -79,13 +84,16 @@ function format(value?: number | string) {
 watch(
   () => props.modelValue,
   (value) => {
+    if (value != null) {
+      autoSelectable = false
+    }
     selectedId.value = value ?? ''
   },
   { immediate: true },
 )
 
 watch(
-  () => props.autoDefault,
+  () => props.autoSelect,
   () => {
     applyDefaultSelectedAccount()
   },
