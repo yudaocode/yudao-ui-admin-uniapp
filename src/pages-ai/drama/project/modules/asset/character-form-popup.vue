@@ -23,6 +23,7 @@ import {
   updateDramaCharacter,
 } from '@/api/ai/drama/asset'
 import { getSimpleModelList } from '@/api/ai/model/model'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import { AiDramaAudioTypeEnum, AiDramaStatusEnum, AiModelTypeEnum, DICT_TYPE, isAiDramaRunning } from '@/utils/constants'
 import { uploadFileFromPath } from '@/utils/uploadFile'
 import { createFormSchema } from '@/utils/wot'
@@ -536,14 +537,12 @@ defineExpose({ open })
           <!-- 合成样音 -->
           <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white pb-12rpx">
             <wd-cell-group border>
-              <yd-form-picker
+              <ModelFormPicker
                 v-model="generateForm.modelId"
                 label="语音模型"
                 label-width="180rpx"
                 placeholder="请选择语音模型"
-                :columns="voiceModelList"
-                label-key="name"
-                value-key="id"
+                :options="voiceModelList"
               />
               <wd-form-item title="音色" title-width="180rpx">
                 <wd-input

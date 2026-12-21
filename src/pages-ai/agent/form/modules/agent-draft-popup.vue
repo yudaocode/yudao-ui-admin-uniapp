@@ -7,6 +7,7 @@ import { ref } from 'vue'
 
 import { generateAgentDraft } from '@/api/ai/agent'
 import { getSimpleModelList } from '@/api/ai/model/model'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import { AiModelTypeEnum } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
@@ -101,14 +102,12 @@ defineExpose({ open })
               placeholder="描述这个 Agent 的用途、风格和擅长的领域（1–500 字）"
             />
           </wd-form-item>
-          <yd-form-picker
+          <ModelFormPicker
             v-model="formData.modelId"
             label="生成模型"
             label-width="170rpx"
             prop="modelId"
-            :columns="modelList"
-            label-key="name"
-            value-key="id"
+            :options="modelList"
             filterable
             :disabled="formLoading"
             placeholder="默认对话模型"

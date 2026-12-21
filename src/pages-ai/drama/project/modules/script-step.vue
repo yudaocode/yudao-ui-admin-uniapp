@@ -2,15 +2,14 @@
 import type { AiDramaProjectDetailRespVO } from '@/api/ai/drama/project'
 import type { AiDramaScriptRespVO } from '@/api/ai/drama/script'
 import type { AiDramaStoryboardRespVO } from '@/api/ai/drama/storyboard'
-import type { AiModelRespVO } from '@/api/ai/model/model'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { analyzeDramaAssetList, getDramaScriptList, polishDramaScript, updateDramaScript } from '@/api/ai/drama/script'
 import { getDramaStoryboardList } from '@/api/ai/drama/storyboard'
-import { getSimpleModelList } from '@/api/ai/model/model'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import { AiDramaProjectStatusEnum, AiDramaStepEnum, AiModelTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -40,7 +39,6 @@ const versionVisible = ref(false)
 const version = ref<AiDramaScriptRespVO>() // 只读查看的剧本版本
 const versionStoryboards = ref<AiDramaStoryboardRespVO[]>([]) // 只读查看的剧本版本的镜头
 const versionStoryboardLoading = ref(false)
-const chatModelList = ref<AiModelRespVO[]>([])
 const chatModelId = ref<number>() // 打磨、分析使用的对话模型
 const note = ref('') // 修改意见
 const polishVisible = ref(false) // 是否展开打磨的修改意见
@@ -151,11 +149,6 @@ async function handleAnalyze() {
     analyzing.value = false
   }
 }
-
-/** 初始化 */
-onMounted(async () => {
-  chatModelList.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
-})
 </script>
 
 <template>
@@ -218,14 +211,12 @@ onMounted(async () => {
               placeholder="例如：结尾加一个反转；台词更口语化"
             />
           </wd-form-item>
-          <yd-form-picker
+          <ModelFormPicker
             v-model="chatModelId"
+            :model-type="AiModelTypeEnum.CHAT"
             label="对话模型"
             label-width="180rpx"
             placeholder="默认对话模型"
-            :columns="chatModelList"
-            label-key="name"
-            value-key="id"
             clearable
           />
         </wd-cell-group>
