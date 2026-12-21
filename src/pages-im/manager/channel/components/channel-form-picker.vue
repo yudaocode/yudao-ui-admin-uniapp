@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { ImChannelRespVO } from '@/api/im/manager/channel'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   modelValue?: number
   label?: string
   labelWidth?: string
@@ -27,6 +28,7 @@ const emit = defineEmits<{
   'change': [item: ImChannelRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<ImChannelRespVO[]>([])
 
 /** 加载频道选项 */
@@ -60,12 +62,22 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化频道编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

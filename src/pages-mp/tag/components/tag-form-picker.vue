@@ -27,12 +27,16 @@ const pickerRef = ref<SelectPickerInstance>()
 const loadedTagList = ref<MpTagSimpleRespVO[]>([])
 const tagList = computed(() => props.options ?? loadedTagList.value)
 
-const selectedLabel = computed(() =>
-  (props.modelValue || [])
+const selectedLabel = computed(() => format(props.modelValue))
+
+/** 格式化标签编号 */
+function format(value?: number[] | null) {
+  const tagIds = arguments.length > 0 ? value : props.modelValue
+  return (tagIds ?? [])
     .map(id => tagList.value.find(tag => tag.tagId === id)?.name)
     .filter(Boolean)
-    .join('、'),
-)
+    .join('、')
+}
 
 /** 选择变化：归一为数字编号回传 */
 function handleChange(value: Array<boolean | number | string>) {
@@ -68,6 +72,9 @@ watch(
   },
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

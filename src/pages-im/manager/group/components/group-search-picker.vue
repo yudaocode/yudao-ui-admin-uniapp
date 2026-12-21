@@ -96,7 +96,11 @@ async function loadSelected() {
 
 /** 格式化群编号 */
 function format(value?: number) {
-  return !value || value === props.modelValue ? displayValue.value : `群 ${value}`
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  if (currentValue == null) {
+    return ''
+  }
+  return currentValue === props.modelValue ? displayValue.value : `群 ${currentValue}`
 }
 
 watch(() => props.modelValue, loadSelected)

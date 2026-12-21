@@ -30,7 +30,8 @@ function handleUpdate(value?: any) {
 
 /** 格式化 Agent 名称：供搜索占位文案使用；不在列表中时回退为编号 */
 function format(value?: number) {
-  return pickerRef.value?.format(value) || (value ? `#${value}` : '')
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || (currentValue == null ? '' : `#${currentValue}`)
 }
 
 /** 初始化 */

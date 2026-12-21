@@ -71,7 +71,11 @@ async function loadSelected(id?: number) {
 
 /** 格式化表情包 */
 function format(value?: number) {
-  return !value || value === props.modelValue ? displayValue.value : `表情包 ${value}`
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  if (currentValue == null) {
+    return ''
+  }
+  return currentValue === props.modelValue ? displayValue.value : `表情包 ${currentValue}`
 }
 
 watch(() => props.modelValue, loadSelected, { immediate: true })

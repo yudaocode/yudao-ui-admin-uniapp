@@ -1,12 +1,13 @@
 <!-- AI 消息渠道选择：当前用户可用的渠道（自己的、已启用的） -->
 <script lang="ts" setup>
 import type { AiChannelRespVO } from '@/api/ai/channel'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
 import { getSimpleChannelList } from '@/api/ai/channel'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   modelValue?: number
   label?: string
   labelWidth?: string
@@ -27,16 +28,27 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<AiChannelRespVO[]>([])
+
+/** 格式化消息渠道编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
 
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleChannelList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

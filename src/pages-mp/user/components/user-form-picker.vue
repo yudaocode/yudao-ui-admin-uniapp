@@ -74,10 +74,14 @@ async function resolveUser(id?: number) {
 
 /** 格式化用户编号 */
 function format(value?: number) {
-  if (selectedUser.value?.id === value) {
-    return selectedUser.value.nickname || selectedUser.value.openid || String(value)
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  if (currentValue == null) {
+    return ''
   }
-  return value == null ? '' : String(value)
+  if (selectedUser.value?.id === currentValue) {
+    return selectedUser.value.nickname || selectedUser.value.openid || String(currentValue)
+  }
+  return String(currentValue)
 }
 
 watch(

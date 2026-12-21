@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AiModelRespVO } from '@/api/ai/model/model'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, ref, watch } from 'vue'
 
@@ -33,6 +34,7 @@ const emit = defineEmits<{
   'change': [item: AiModelRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const loadedOptions = ref<AiModelRespVO[]>([])
 const pickerOptions = computed(() => {
   let options = props.options ?? loadedOptions.value
@@ -68,11 +70,21 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化模型编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(() => props.modelType, loadOptions, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

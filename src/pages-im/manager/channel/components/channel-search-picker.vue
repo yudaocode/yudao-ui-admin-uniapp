@@ -6,7 +6,7 @@ import { onMounted, ref } from 'vue'
 
 import { getSimpleChannelList } from '@/api/im/manager/channel'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   modelValue?: number
   label?: string
   placeholder?: string
@@ -40,7 +40,8 @@ function handleUpdate(value?: number) {
 
 /** 格式化频道 */
 function format(value?: number) {
-  return pickerRef.value?.format(value) || (value === undefined ? '' : String(value))
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || (currentValue == null ? '' : String(currentValue))
 }
 
 /** 初始化 */

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AiToolRespVO } from '@/api/ai/tool'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -29,6 +30,7 @@ const emit = defineEmits<{
   'change': [items: AiToolRespVO[]]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const list = ref<AiToolRespVO[]>([]) // 当前用户可用的工具：本人的，或已公开且启用的
 const columns = computed(() => list.value.map(item => ({
   label: `${item.name}（${item.code}）`,
@@ -42,14 +44,24 @@ function handleUpdate(value?: number | number[]) {
   emit('change', list.value.filter(item => ids.includes(item.id)))
 }
 
+/** 格式化工具编号 */
+function format(value?: number | number[] | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleToolList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="props.modelValue"
     :label="label"
     :label-width="labelWidth"

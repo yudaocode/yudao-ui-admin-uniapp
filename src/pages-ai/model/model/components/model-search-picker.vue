@@ -6,7 +6,7 @@ import { onMounted, ref } from 'vue'
 import { getSimpleModelList } from '@/api/ai/model/model'
 import { AiModelTypeEnum } from '@/utils/constants'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   modelValue?: number
   label?: string
 }>(), {
@@ -26,7 +26,8 @@ function handleUpdate(value?: number) {
 
 /** 格式化模型名称：供搜索占位文案使用；不在列表中时返回空串 */
 function format(value?: number) {
-  return list.value.find(item => item.id === value)?.name || ''
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return list.value.find(item => item.id === currentValue)?.name || ''
 }
 
 /** 初始化 */

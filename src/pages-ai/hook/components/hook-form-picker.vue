@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AiHookRespVO } from '@/api/ai/hook'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -28,6 +29,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number[]]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const loaded = ref(false) // 是否已加载列表：加载前不判断已选的 Hook 是否可用
 const list = ref<AiHookRespVO[]>([]) // 已开启的 Hook
 const selectedIds = computed(() => props.modelValue ?? [])
@@ -50,15 +52,25 @@ function handleUpdate(value?: number[]) {
   emit('update:modelValue', value ?? [])
 }
 
+/** 格式化 Hook 编号 */
+function format(value?: number[] | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleHookList()
   loaded.value = true
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="selectedIds"
     :label="label"
     :label-width="labelWidth"

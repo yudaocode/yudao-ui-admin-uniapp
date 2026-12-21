@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AiKnowledgeRespVO } from '@/api/ai/knowledge/knowledge'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
@@ -31,6 +32,7 @@ const emit = defineEmits<{
   'change': [items: AiKnowledgeRespVO[]]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<AiKnowledgeRespVO[]>([])
 
 /** 更新知识库 */
@@ -40,14 +42,24 @@ function handleUpdate(value?: number | number[]) {
   emit('change', options.value.filter(item => item.id != null && ids.includes(item.id)))
 }
 
+/** 格式化知识库编号 */
+function format(value?: number | number[] | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   options.value = await getSimpleKnowledgeList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"
