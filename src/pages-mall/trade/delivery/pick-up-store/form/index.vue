@@ -11,7 +11,7 @@ import { parseId } from '@/utils/id'
 import { createDeliveryPickUpStore, getDeliveryPickUpStore, updateDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
 import { getAreaTree } from '@/api/system/area'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { isMobile } from '@/utils/validator'
@@ -78,6 +78,10 @@ async function getDetail() {
   }
   try {
     const data = await getDeliveryPickUpStore(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
     formData.value = { ...data }
   } catch (error) {
     handleBack()

@@ -117,7 +117,7 @@ export function getAfterSalePage(params: AfterSalePageReqVO) {
 
 /** 查询售后订单详情 */
 export function getAfterSaleDetail(id: number) {
-  return http.get<AfterSaleDetailRespVO>(`/trade/after-sale/get-detail?id=${id}`)
+  return http.get<AfterSaleDetailRespVO | null>(`/trade/after-sale/get-detail?id=${id}`)
 }
 
 /** 同意售后 */

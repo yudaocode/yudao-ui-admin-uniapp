@@ -46,7 +46,13 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await getDeliveryPickUpStore(parseId(props.id) as number)
+    const data = await getDeliveryPickUpStore(parseId(props.id) as number)
+    if (!data) {
+      detailData.value = {}
+      bindStaffIds.value = []
+      return
+    }
+    detailData.value = data
     // 详情 get 返回 verifyUsers（用户对象），取 id 回显已绑定核销员
     bindStaffIds.value = (detailData.value.verifyUsers || []).map(u => parseId(u.id) as number).filter(Boolean)
   } finally {
@@ -137,7 +143,7 @@ onUnload(() => {
     </wd-cell-group>
 
     <!-- 底部操作 -->
-    <view v-if="hasAccessByCodes(['trade:delivery:pick-up-store:update', 'trade:delivery:pick-up-store:delete'])" class="yd-detail-footer">
+    <view v-if="detailData.id && hasAccessByCodes(['trade:delivery:pick-up-store:update', 'trade:delivery:pick-up-store:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button v-if="hasAccessByCodes(['trade:delivery:pick-up-store:update'])" class="flex-1" type="warning" @click="handleEdit">
           编辑

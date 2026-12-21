@@ -58,7 +58,7 @@ const tabs: { key: string, title: string }[] = [
 ]
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const detailData = ref<MemberUserRespVO>()
+const detailData = ref<MemberUserRespVO | null>()
 const walletData = ref<PayWalletRespVO>()
 const tabIndex = ref('0')
 const loadedTabs = ref(new Set<string>(['basic'])) // 已加载过的分类；懒加载，避免打开详情即并发全部列表请求

@@ -128,7 +128,7 @@ export function getSpuPage(params: ProductSpuPageReqVO) {
 
 /** 查询商品 SPU 详情 */
 export function getSpuDetail(id: number) {
-  return http.get<ProductSpuRespVO>(`/product/spu/get-detail?id=${id}`)
+  return http.get<ProductSpuRespVO | null>(`/product/spu/get-detail?id=${id}`)
 }
 
 /** 新增商品 SPU */

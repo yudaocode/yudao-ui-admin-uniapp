@@ -33,7 +33,7 @@ type AfterSaleDetail = AfterSaleDetailRespVO & {
   createTime?: string
   properties?: { propertyName?: string, valueName?: string }[]
 }
-const detailData = ref<AfterSaleDetail>()
+const detailData = ref<AfterSaleDetail | null>()
 const rejectVisible = ref(false)
 const rejectReason = ref('')
 const rejectAction = ref<'disagree' | 'refuse'>('disagree') // 拒绝弹窗对应动作：拒绝售后 / 拒绝收货

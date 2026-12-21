@@ -65,7 +65,7 @@ async function handleSpuConfirm(spu?: ProductSpuSimpleRespVO) {
   try {
     toast.loading('加载规格...')
     const detail = await getSpuDetail(spu.id)
-    skuList.value = detail.skus || []
+    skuList.value = detail?.skus || []
   } finally {
     toast.close()
   }

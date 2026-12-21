@@ -122,7 +122,7 @@ export function getOrder(id: number, sync?: boolean) {
 
 /** 查询支付订单详情 */
 export function getOrderDetail(id: number) {
-  return http.get<PayOrderDetailsRespVO>(`/pay/order/get-detail?id=${id}`)
+  return http.get<PayOrderDetailsRespVO | null>(`/pay/order/get-detail?id=${id}`)
 }
 
 /** 提交支付订单 */

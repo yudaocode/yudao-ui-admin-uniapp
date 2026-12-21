@@ -14,7 +14,7 @@ import { getAreaTree } from '@/api/system/area'
 import { getIntDictOptions } from '@/hooks/useDict'
 import GroupFormPicker from '@/pages-member/group/components/group-form-picker.vue'
 import TagFormPicker from '@/pages-member/tag/components/tag-form-picker.vue'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -74,6 +74,10 @@ async function getDetail() {
   }
   try {
     const data = await getUser(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
     formData.value = {
       ...data,
       tagIds: data.tagIds || [],

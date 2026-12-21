@@ -50,7 +50,12 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await getPointActivity(props.id)
+    const data = await getPointActivity(props.id)
+    if (!data) {
+      detailData.value = {}
+      return
+    }
+    detailData.value = data
   } finally {
     toast.close()
   }
@@ -144,7 +149,7 @@ onUnload(() => {
     </scroll-view>
 
     <!-- 底部操作 -->
-    <view v-if="hasAccessByCodes(['promotion:point-activity:update', 'promotion:point-activity:delete', 'promotion:point-activity:close'])" class="yd-detail-footer">
+    <view v-if="detailData.id && hasAccessByCodes(['promotion:point-activity:update', 'promotion:point-activity:delete', 'promotion:point-activity:close'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button v-if="hasAccessByCodes(['promotion:point-activity:update'])" class="flex-1" type="warning" @click="handleEdit">
           编辑

@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createPointActivity, getPointActivity, updatePointActivity } from '@/api/mall/promotion/point'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/number'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -68,12 +68,16 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  let data: PointActivityRespVO
+  let data: PointActivityRespVO | null
   try {
     data = await getPointActivity(id)
   } catch (error) {
     handleBack()
     throw error
+  }
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
   }
   formData.value = { ...data }
   if (data.products?.length) {

@@ -56,6 +56,10 @@ async function loadUser() {
   loading.value = true
   try {
     const user = await getUser(props.userId)
+    if (!user) {
+      handleClose()
+      return
+    }
     const wallet = await getWallet({ userId: user.id || 0 })
     formData.value = {
       id: user.id,

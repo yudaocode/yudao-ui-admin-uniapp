@@ -67,7 +67,12 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await getSpuDetail(props.id)
+    const data = await getSpuDetail(props.id)
+    if (!data) {
+      detailData.value = {}
+      return
+    }
+    detailData.value = data
   } finally {
     toast.close()
   }
@@ -280,7 +285,7 @@ onUnload(() => {
     </scroll-view>
 
     <!-- 底部操作 -->
-    <view v-if="hasAccessByCodes(['product:spu:update', 'product:spu:delete'])" class="yd-detail-footer">
+    <view v-if="detailData.id && hasAccessByCodes(['product:spu:update', 'product:spu:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button v-if="hasAccessByCodes(['product:spu:update'])" class="flex-1" type="warning" @click="handleEdit">
           编辑

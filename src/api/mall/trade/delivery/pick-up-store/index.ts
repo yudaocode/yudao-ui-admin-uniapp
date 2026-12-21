@@ -70,7 +70,7 @@ export function getDeliveryPickUpStorePage(params: DeliveryPickUpStorePageReqVO)
 
 /** 查询自提门店 */
 export function getDeliveryPickUpStore(id: number) {
-  return http.get<DeliveryPickUpStoreRespVO>(`/trade/delivery/pick-up-store/get?id=${id}`)
+  return http.get<DeliveryPickUpStoreRespVO | null>(`/trade/delivery/pick-up-store/get?id=${id}`)
 }
 
 /** 查询自提门店精简列表 */

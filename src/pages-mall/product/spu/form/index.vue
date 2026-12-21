@@ -9,7 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DeliveryTypeEnum, DICT_TYPE } from '@/utils/constants'
 import BrandSelect from '@/pages-mall/product/brand/components/brand-select.vue'
 import CategorySelect from '@/pages-mall/product/category/components/category-select.vue'
@@ -132,6 +132,10 @@ async function loadDetail() {
   formData.value.id = id
   try {
     const data = await getSpuDetail(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
     formData.value = {
       ...data,
       sliderPicUrls: data.sliderPicUrls || [],

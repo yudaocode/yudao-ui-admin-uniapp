@@ -49,6 +49,10 @@ async function loadUser() {
   loading.value = true
   try {
     const user = await getUser(props.userId)
+    if (!user) {
+      handleClose()
+      return
+    }
     formData.value = {
       id: user.id,
       nickname: user.nickname,

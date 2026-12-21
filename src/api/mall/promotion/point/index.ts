@@ -66,7 +66,7 @@ export function getPointActivityPage(params: PointActivityPageReqVO) {
 
 /** 查询积分商城活动 */
 export function getPointActivity(id: number) {
-  return http.get<PointActivityRespVO>(`/promotion/point-activity/get?id=${id}`)
+  return http.get<PointActivityRespVO | null>(`/promotion/point-activity/get?id=${id}`)
 }
 
 /** 新增积分商城活动 */

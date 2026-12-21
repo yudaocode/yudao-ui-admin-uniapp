@@ -38,7 +38,11 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await getOrderDetail(props.id)
+    const data = await getOrderDetail(props.id)
+    if (!data) {
+      return
+    }
+    detailData.value = data
   } finally {
     toast.close()
   }

@@ -29,7 +29,7 @@ export function getConversationList() {
 
 /** 查询客服会话 */
 export function getConversation(id: number) {
-  return http.get<KeFuConversationRespVO>(`/promotion/kefu-conversation/get?id=${id}`)
+  return http.get<KeFuConversationRespVO | null>(`/promotion/kefu-conversation/get?id=${id}`)
 }
 
 /** 置顶/取消置顶客服会话 */

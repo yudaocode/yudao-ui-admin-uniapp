@@ -49,7 +49,7 @@ export function getDiscountActivityPage(params: DiscountActivityPageReqVO) {
 
 /** 查询限时折扣活动 */
 export function getDiscountActivity(id: number) {
-  return http.get<DiscountActivityRespVO>(`/promotion/discount-activity/get?id=${id}`)
+  return http.get<DiscountActivityRespVO | null>(`/promotion/discount-activity/get?id=${id}`)
 }
 
 /** 新增限时折扣活动 */

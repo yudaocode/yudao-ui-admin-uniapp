@@ -248,7 +248,7 @@ export function getOrderSummary(params: TradeOrderPageReqVO) {
 
 /** 查询交易订单详情 */
 export function getOrderDetail(id: number) {
-  return http.get<TradeOrderDetailRespVO>(`/trade/order/get-detail?id=${id}`)
+  return http.get<TradeOrderDetailRespVO | null>(`/trade/order/get-detail?id=${id}`)
 }
 
 /** 查询交易订单的物流轨迹列表 */

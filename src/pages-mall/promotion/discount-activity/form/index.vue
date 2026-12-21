@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createDiscountActivity, getDiscountActivity, updateDiscountActivity } from '@/api/mall/promotion/discount'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { basisPointsToPercent, fenToYuan, percentToBasisPoints, yuanToFen } from '@/utils/number'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -76,12 +76,16 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  let data: DiscountActivityRespVO
+  let data: DiscountActivityRespVO | null
   try {
     data = await getDiscountActivity(id)
   } catch (error) {
     handleBack()
     throw error
+  }
+  if (!data) {
+    showRecordNotFound()
+    return handleBack()
   }
   formData.value = {
     ...data,

@@ -32,7 +32,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const detailId = computed(() => props.id != null && props.id !== '' ? props.id : undefined) // 订单编号（路由透传）
-const detailData = ref<TradeOrderDetailRespVO>()
+const detailData = ref<TradeOrderDetailRespVO | null>()
 const expressTracks = ref<Record<string, any>[]>([])
 const areaTree = ref<any[]>([]) // 地区树（修改地址用）
 const submitting = ref(false)
@@ -69,7 +69,7 @@ async function loadDetail() {
     return
   }
   detailData.value = await getOrderDetail(detailId.value)
-  expressTracks.value = detailData.value.logisticsId ? await getOrderExpressTrackList(detailId.value) : []
+  expressTracks.value = detailData.value?.logisticsId ? await getOrderExpressTrackList(detailId.value) : []
 }
 
 /** 提交后统一处理：成功提示 + 通知列表刷新 + 重载详情 */

@@ -68,6 +68,9 @@ async function loadSpuDetail(spuId: number, products?: Record<string, any>[]) {
   toast.loading('加载商品...')
   try {
     const detail = await getSpuDetail(spuId)
+    if (!detail) {
+      return
+    }
     spu.value = detail
     let skus = detail.skus || []
     if (props.single && skus.length) {
