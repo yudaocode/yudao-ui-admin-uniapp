@@ -165,14 +165,16 @@ async function handleConfirmResult() {
       title: '提示',
       msg: '确认当前绩效结果？确认后将进入后续流程。',
     })
-    await confirmPortalPerformanceAssessmentResult({
-      assessmentId: detailData.value.id,
-      pass: 1,
-      comment: '结果确认',
-    })
-    toast.success('绩效结果已确认')
-    await getDetail()
-  } catch {}
+  } catch {
+    return
+  }
+  await confirmPortalPerformanceAssessmentResult({
+    assessmentId: detailData.value.id,
+    pass: 1,
+    comment: '结果确认',
+  })
+  toast.success('绩效结果已确认')
+  await getDetail()
 }
 
 /** 提交申诉 */

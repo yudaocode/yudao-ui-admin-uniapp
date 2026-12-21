@@ -92,7 +92,7 @@ function handleCreate() {
     firstMonthFormRef.value?.open()
     return
   }
-  handleCreateNext()
+  return handleCreateNext()
 }
 
 /** 首月社保表创建成功 */

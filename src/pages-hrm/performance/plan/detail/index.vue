@@ -309,10 +309,9 @@ async function handleDelete() {
 /** 更多操作选择 */
 function handleActionSelect({ item }: { item: { key: string } }) {
   if (item.key === 'delete') {
-    handleDelete()
-    return
+    return handleDelete()
   }
-  handleAction(item.key as 'interview' | 'archive' | 'terminate')
+  return handleAction(item.key as 'interview' | 'archive' | 'terminate')
 }
 
 /** 初始化 */

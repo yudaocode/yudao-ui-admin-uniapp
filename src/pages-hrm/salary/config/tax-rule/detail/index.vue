@@ -78,7 +78,7 @@ async function handleDelete() {
     toast.success('删除成功')
     uni.$emit('hrm:salary:tax-rule:reload')
     delay(handleBack)
-  } catch {
+  } finally {
     deleting.value = false
   }
 }

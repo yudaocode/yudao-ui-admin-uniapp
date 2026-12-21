@@ -80,25 +80,23 @@ function handleProgress(item: BpmOALeaveRespVO) {
 }
 
 /** 取消请假 */
-function handleCancel(item: BpmOALeaveRespVO) {
-  uni.showModal({
+async function handleCancel(item: BpmOALeaveRespVO) {
+  const res = await uni.showModal({
     title: '取消流程',
     editable: true,
     placeholderText: '请输入取消原因',
-    success: async (res) => {
-      if (!res.confirm) {
-        return
-      }
-      const reason = res.content?.trim()
-      if (!reason) {
-        toast.show('请输入取消原因')
-        return
-      }
-      await cancelProcessInstanceByStartUser(String(item.processInstanceId), reason)
-      toast.success('取消成功')
-      handleRefresh()
-    },
   })
+  if (!res.confirm) {
+    return
+  }
+  const reason = res.content?.trim()
+  if (!reason) {
+    toast.show('请输入取消原因')
+    return
+  }
+  await cancelProcessInstanceByStartUser(String(item.processInstanceId), reason)
+  toast.success('取消成功')
+  handleRefresh()
 }
 
 /** 重新发起请假 */

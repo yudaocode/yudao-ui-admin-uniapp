@@ -276,8 +276,7 @@ function handleMoreSelect({ index }: { index: number }) {
       openNodeForm('move', row)
       break
     case 'recycle':
-      handleRecycle(row)
-      break
+      return handleRecycle(row)
   }
 }
 

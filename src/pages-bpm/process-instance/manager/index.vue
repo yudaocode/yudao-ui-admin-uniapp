@@ -73,27 +73,25 @@ function handleTaskDetail(row: BpmProcessInstanceRespVO, task: { id: string, nam
 }
 
 /** 取消流程实例 */
-function handleCancel(item: BpmProcessInstanceRespVO) {
-  uni.showModal({
+async function handleCancel(item: BpmProcessInstanceRespVO) {
+  const res = await uni.showModal({
     title: '取消流程',
     editable: true,
     placeholderText: '请输入取消原因',
-    success: async (res) => {
-      if (!res.confirm) {
-        return
-      }
-      const reason = res.content?.trim()
-      if (!reason) {
-        toast.error('请输入取消原因')
-        return
-      }
-      await cancelProcessInstanceByAdmin(item.id, reason)
-      toast.success('取消成功')
-      // 刷新流程列表，并通知任务列表（待办/已办可能随之变化）
-      handleRefresh()
-      uni.$emit('bpm:task:reload')
-    },
   })
+  if (!res.confirm) {
+    return
+  }
+  const reason = res.content?.trim()
+  if (!reason) {
+    toast.error('请输入取消原因')
+    return
+  }
+  await cancelProcessInstanceByAdmin(item.id, reason)
+  toast.success('取消成功')
+  // 刷新流程列表，并通知任务列表（待办/已办可能随之变化）
+  handleRefresh()
+  uni.$emit('bpm:task:reload')
 }
 
 /** 初始化 */

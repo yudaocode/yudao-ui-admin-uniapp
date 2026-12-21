@@ -284,11 +284,10 @@ function handleActionSelect({ item }: { item: { value: string } }) {
     return
   }
   if (item.value === 'createNext') {
-    handleCreateNext()
-    return
+    return handleCreateNext()
   }
   if (item.value === 'delete') {
-    handleDelete()
+    return handleDelete()
   }
 }
 

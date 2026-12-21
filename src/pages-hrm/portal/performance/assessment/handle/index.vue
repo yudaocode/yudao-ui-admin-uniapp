@@ -78,7 +78,11 @@ async function submitForm(pass: boolean) {
       title: '提示',
       msg: `确认${pass ? '通过' : '驳回'}当前${pageTitle.value}？`,
     })
-    submitting.value = true
+  } catch {
+    return
+  }
+  submitting.value = true
+  try {
     const data = {
       assessmentId: detail.value.id,
       stageId: detail.value.currentStage.id,
@@ -93,7 +97,6 @@ async function submitForm(pass: boolean) {
     }
     toast.success(`${pageTitle.value}处理成功`)
     navigateBackPlus()
-  } catch {
   } finally {
     submitting.value = false
   }

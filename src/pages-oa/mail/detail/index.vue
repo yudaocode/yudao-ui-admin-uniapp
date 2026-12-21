@@ -90,7 +90,7 @@ function handleMoreAction({ item }: { item: { value: string } }) {
   } else if (item.value === 'read') {
     handleRead()
   } else if (item.value === 'delete') {
-    handleDelete()
+    return handleDelete()
   }
 }
 

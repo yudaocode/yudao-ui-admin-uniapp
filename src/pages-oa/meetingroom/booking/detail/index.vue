@@ -106,7 +106,7 @@ function handleDelete() {
   if (!id) {
     return
   }
-  confirmThen('确定要删除该会议室预定吗？', async () => {
+  return confirmThen('确定要删除该会议室预定吗？', async () => {
     await deleteMeetingRoomBooking(id)
     delay(handleBack)
   }, '删除成功')
@@ -118,7 +118,7 @@ function handleSubmitApply() {
   if (!id) {
     return
   }
-  confirmThen('确定要提交审批吗？', async () => {
+  return confirmThen('确定要提交审批吗？', async () => {
     await submitMeetingRoomBooking(id)
     delay(handleBack)
   }, '提交成功')
@@ -130,7 +130,7 @@ function handleCancel() {
   if (!id) {
     return
   }
-  confirmThen('确定要取消该会议室预定吗？', () => cancelMeetingRoomBooking(id), '取消成功')
+  return confirmThen('确定要取消该会议室预定吗？', () => cancelMeetingRoomBooking(id), '取消成功')
 }
 
 /** 开始使用 */
@@ -139,7 +139,7 @@ function handleStart() {
   if (!id) {
     return
   }
-  confirmThen('确定要开始使用该会议室吗？', () => startMeetingRoomBooking(id), '已开始使用')
+  return confirmThen('确定要开始使用该会议室吗？', () => startMeetingRoomBooking(id), '已开始使用')
 }
 
 /** 完成使用 */
@@ -148,7 +148,7 @@ function handleFinish() {
   if (!id) {
     return
   }
-  confirmThen('确定要完成使用该会议室吗？', () => finishMeetingRoomBooking(id), '已完成使用')
+  return confirmThen('确定要完成使用该会议室吗？', () => finishMeetingRoomBooking(id), '已完成使用')
 }
 
 /** 查看审批进度 */

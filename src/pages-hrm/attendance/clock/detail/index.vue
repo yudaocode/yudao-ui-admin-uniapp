@@ -77,7 +77,7 @@ async function handleDelete() {
     toast.success('删除成功')
     uni.$emit('hrm:attendance:clock:reload')
     delay(handleBack)
-  } catch {
+  } finally {
     deleting.value = false
   }
 }

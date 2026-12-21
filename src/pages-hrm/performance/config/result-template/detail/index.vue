@@ -80,7 +80,7 @@ async function handleDelete() {
     toast.success('删除成功')
     uni.$emit('hrm:performance:result-template:reload')
     delay(handleBack)
-  } catch {
+  } finally {
     deleting.value = false
   }
 }

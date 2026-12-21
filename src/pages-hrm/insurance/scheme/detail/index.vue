@@ -132,7 +132,7 @@ async function handleDelete() {
     toast.success('删除成功')
     uni.$emit('hrm:insurance:scheme:reload')
     delay(handleBack)
-  } catch {
+  } finally {
     deleting.value = false
   }
 }
