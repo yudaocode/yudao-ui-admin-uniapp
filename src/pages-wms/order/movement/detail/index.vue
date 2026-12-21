@@ -39,7 +39,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<WmsMovementOrderRespVO>()
+const detailData = ref<WmsMovementOrderRespVO | null>()
 const deleting = ref(false)
 const actionLoading = ref(false)
 const moreActionVisible = ref(false)

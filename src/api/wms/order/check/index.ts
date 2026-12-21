@@ -69,7 +69,7 @@ export function getCheckOrderPage(params: WmsCheckOrderPageReqVO) {
 
 /** 查询盘库单 */
 export function getCheckOrder(id: number) {
-  return http.get<WmsCheckOrderRespVO>(`/wms/check-order/get?id=${id}`)
+  return http.get<WmsCheckOrderRespVO | null>(`/wms/check-order/get?id=${id}`)
 }
 
 /** 新增盘库单 */

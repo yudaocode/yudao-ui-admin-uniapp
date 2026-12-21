@@ -74,7 +74,7 @@ export function getReceiptOrderPage(params: WmsReceiptOrderPageReqVO) {
 
 /** 查询入库单 */
 export function getReceiptOrder(id: number) {
-  return http.get<WmsReceiptOrderRespVO>(`/wms/receipt-order/get?id=${id}`)
+  return http.get<WmsReceiptOrderRespVO | null>(`/wms/receipt-order/get?id=${id}`)
 }
 
 /** 新增入库单 */

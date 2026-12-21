@@ -68,7 +68,7 @@ export function getMovementOrderPage(params: WmsMovementOrderPageReqVO) {
 
 /** 查询移库单 */
 export function getMovementOrder(id: number) {
-  return http.get<WmsMovementOrderRespVO>(`/wms/movement-order/get?id=${id}`)
+  return http.get<WmsMovementOrderRespVO | null>(`/wms/movement-order/get?id=${id}`)
 }
 
 /** 新增移库单 */

@@ -21,7 +21,7 @@ import {
   PRICE_PRECISION,
   QUANTITY_PRECISION,
 } from '@/pages-wms/utils'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -89,6 +89,10 @@ async function getDetail() {
   }
   try {
     const order = await getMovementOrder(id)
+    if (!order) {
+      showRecordNotFound()
+      return handleBack()
+    }
     formData.value = {
       ...order,
       details: normalizeDetails(order.details || []),

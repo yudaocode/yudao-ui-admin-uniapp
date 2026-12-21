@@ -35,7 +35,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<WmsCheckOrderRespVO>()
+const detailData = ref<WmsCheckOrderRespVO | null>()
 const deleting = ref(false)
 const actionLoading = ref(false)
 const moreActionVisible = ref(false)
@@ -67,7 +67,7 @@ async function getDetail() {
 }
 
 /** 获取单据盈亏金额 */
-function getOrderDifferencePrice(order?: WmsCheckOrderRespVO) {
+function getOrderDifferencePrice(order?: WmsCheckOrderRespVO | null) {
   return roundPrice(Number(order?.actualPrice || 0) - Number(order?.totalPrice || 0))
 }
 

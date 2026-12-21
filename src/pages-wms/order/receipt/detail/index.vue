@@ -39,7 +39,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<WmsReceiptOrderRespVO>()
+const detailData = ref<WmsReceiptOrderRespVO | null>()
 const deleting = ref(false)
 const actionLoading = ref(false)
 const moreActionVisible = ref(false)
