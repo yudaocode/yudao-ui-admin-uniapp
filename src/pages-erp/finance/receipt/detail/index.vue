@@ -15,9 +15,10 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum, ErpBizType } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 import { formatYuan } from '@/utils/number'
 
-const props = defineProps<{ id?: number }>()
+const props = defineProps<{ id?: number | string }>()
 
 definePage({
   style: {
@@ -56,12 +57,13 @@ function getBizTypeName(value?: number) {
 
 /** 加载收款单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
     return
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await buildErpDocumentDetail(await getFinanceReceipt(props.id), 'finance-receipt')
+    detailData.value = await buildErpDocumentDetail(await getFinanceReceipt(id), 'finance-receipt')
   } finally {
     toast.close()
   }
@@ -69,7 +71,11 @@ async function getDetail() {
 
 /** 编辑收款单 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-erp/finance/receipt/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-erp/finance/receipt/form/index?id=${id}` })
 }
 
 /** 打开附件 */
@@ -81,7 +87,8 @@ function handleOpenFile() {
 
 /** 删除收款单 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || statusLoading.value) {
     return
   }
   try {
@@ -92,7 +99,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteFinanceReceipt([props.id])
+    await deleteFinanceReceipt([id])
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('erp:finance-receipt:reload')
@@ -104,7 +111,8 @@ async function handleDelete() {
 
 /** 审批或反审批收款单 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || statusLoading.value || deleting.value) {
     return
   }
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
@@ -115,7 +123,7 @@ async function handleUpdateStatus(status: number) {
   }
   statusLoading.value = true
   try {
-    await updateFinanceReceiptStatus(props.id, status)
+    await updateFinanceReceiptStatus(id, status)
     toast.success(`${actionName}成功`)
     uni.$emit('erp:finance-receipt:reload')
     await getDetail()

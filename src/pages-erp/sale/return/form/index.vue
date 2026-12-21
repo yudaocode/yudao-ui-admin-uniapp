@@ -27,7 +27,7 @@ import SaleOrderReturnPicker from './modules/sale-order-return-picker.vue'
 /** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpSaleReturnSaveReqVO 发送 */
 type SaleReturnFormData = Omit<ErpSaleReturnSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
-const props = defineProps<{ id?: number }>()
+const props = defineProps<{ id?: number | string }>()
 
 definePage({
   style: {

@@ -26,7 +26,7 @@ import PurchaseOrderInPicker from './modules/purchase-order-in-picker.vue'
 /** 表单数据：提交字段 + 页面展示/汇总字段，明细含前端计算字段，提交时按 ErpPurchaseInSaveReqVO 发送 */
 type PurchaseInFormData = Omit<ErpPurchaseInSaveReqVO, 'items'> & Record<string, any> & { items: Record<string, any>[] }
 
-const props = defineProps<{ id?: number }>()
+const props = defineProps<{ id?: number | string }>()
 definePage({
   style: {
     navigationBarTitleText: '',

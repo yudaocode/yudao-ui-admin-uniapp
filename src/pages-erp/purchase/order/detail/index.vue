@@ -15,9 +15,10 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 import { formatCount, formatPercent, formatYuan } from '@/utils/number'
 
-const props = defineProps<{ id?: number }>()
+const props = defineProps<{ id?: number | string }>()
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -44,12 +45,13 @@ function handleBack() {
 
 /** 加载采购订单详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
     return
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await buildErpDocumentDetail(await getPurchaseOrder(props.id), 'purchase-order')
+    detailData.value = await buildErpDocumentDetail(await getPurchaseOrder(id), 'purchase-order')
   } finally {
     toast.close()
   }
@@ -57,7 +59,11 @@ async function getDetail() {
 
 /** 编辑采购订单 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-erp/purchase/order/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-erp/purchase/order/form/index?id=${id}` })
 }
 
 /** 打开附件 */
@@ -69,7 +75,8 @@ function handleOpenFile() {
 
 /** 删除采购订单 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || statusLoading.value) {
     return
   }
   try {
@@ -83,7 +90,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deletePurchaseOrder([props.id])
+    await deletePurchaseOrder([id])
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('erp:purchase-order:reload')
@@ -95,7 +102,8 @@ async function handleDelete() {
 
 /** 审批或反审批采购订单 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || statusLoading.value || deleting.value) {
     return
   }
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
@@ -109,7 +117,7 @@ async function handleUpdateStatus(status: number) {
   }
   statusLoading.value = true
   try {
-    await updatePurchaseOrderStatus(props.id, status)
+    await updatePurchaseOrderStatus(id, status)
     toast.success(`${actionName}成功`)
     uni.$emit('erp:purchase-order:reload')
     await getDetail()

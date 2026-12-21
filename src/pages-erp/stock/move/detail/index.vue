@@ -15,9 +15,10 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, ErpAuditStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { openAttachment } from '@/utils/download'
+import { parseId } from '@/utils/id'
 import { formatCount, formatYuan } from '@/utils/number'
 
-const props = defineProps<{ id?: number }>()
+const props = defineProps<{ id?: number | string }>()
 definePage({
   style: {
     navigationBarTitleText: '',
@@ -44,12 +45,13 @@ function handleBack() {
 
 /** 加载库存调拨详情 */
 async function getDetail() {
-  if (!props.id || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value) {
     return
   }
   try {
     toast.loading('加载中...')
-    detailData.value = await buildErpDocumentDetail(await getStockMove(props.id), 'stock-move')
+    detailData.value = await buildErpDocumentDetail(await getStockMove(id), 'stock-move')
   } finally {
     toast.close()
   }
@@ -57,7 +59,11 @@ async function getDetail() {
 
 /** 编辑库存调拨 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-erp/stock/move/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-erp/stock/move/form/index?id=${id}` })
 }
 
 /** 打开附件 */
@@ -69,7 +75,8 @@ function handleOpenFile() {
 
 /** 删除库存调拨 */
 async function handleDelete() {
-  if (!props.id || deleting.value || statusLoading.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || statusLoading.value) {
     return
   }
   try {
@@ -80,7 +87,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteStockMove([props.id])
+    await deleteStockMove([id])
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('erp:stock-move:reload')
@@ -92,7 +99,8 @@ async function handleDelete() {
 
 /** 审批或反审批库存调拨 */
 async function handleUpdateStatus(status: number) {
-  if (!props.id || statusLoading.value || deleting.value) {
+  const id = parseId(props.id)
+  if (!id || statusLoading.value || deleting.value) {
     return
   }
   const actionName = status === ErpAuditStatusEnum.AUDITED ? '审批' : '反审批'
@@ -103,7 +111,7 @@ async function handleUpdateStatus(status: number) {
   }
   statusLoading.value = true
   try {
-    await updateStockMoveStatus(props.id, status)
+    await updateStockMoveStatus(id, status)
     toast.success(`${actionName}成功`)
     uni.$emit('erp:stock-move:reload')
     await getDetail()
