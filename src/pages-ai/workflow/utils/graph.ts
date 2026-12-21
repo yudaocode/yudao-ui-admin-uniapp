@@ -272,10 +272,14 @@ export function parseWorkflowGraph(text?: string): { graph?: WorkflowGraph, erro
   try {
     const graph = JSON.parse(text || '{}')
     if (!graph || typeof graph !== 'object' || Array.isArray(graph)) {
-      return { error: '工作流编排必须是 JSON 对象' }
+      return {
+        error: '工作流编排必须是 JSON 对象',
+      }
     }
     if ((graph.nodes != null && !Array.isArray(graph.nodes)) || (graph.edges != null && !Array.isArray(graph.edges))) {
-      return { error: '编排中的 nodes、edges 必须是数组' }
+      return {
+        error: '编排中的 nodes、edges 必须是数组',
+      }
     }
     return { graph }
   } catch {

@@ -173,20 +173,35 @@ function inBothCompareLists(chunkId: number) {
 /** 每列的状态标签 */
 function getCompareState(column: CompareColumn): { text: string, type: 'default' | 'danger' | 'warning' | 'success' } {
   if (column.status === 'idle') {
-    return { text: '未运行', type: 'default' }
+    return {
+      text: '未运行',
+      type: 'default',
+    }
   }
   if (column.status === 'loading') {
-    return { text: '检索中', type: 'default' }
+    return {
+      text: '检索中',
+      type: 'default',
+    }
   }
   if (column.status === 'error') {
-    return { text: '失败', type: 'danger' }
+    return {
+      text: '失败',
+      type: 'danger',
+    }
   }
   const count = column.resp?.list?.length || 0
   if (column.resp?.degraded) {
-    return { text: `已降级 · ${count} 条`, type: 'warning' }
+    return {
+      text: `已降级 · ${count} 条`,
+      type: 'warning',
+    }
   }
   if (count === 0) {
-    return { text: '无命中', type: 'default' }
+    return {
+      text: '无命中',
+      type: 'default',
+    }
   }
   return { text: `${count} 条`, type: 'success' }
 }

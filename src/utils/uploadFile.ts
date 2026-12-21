@@ -29,7 +29,9 @@ async function readFile(filePath: string): Promise<{ buffer: ArrayBuffer, mime?:
   // 微信小程序 / App：通过文件系统从路径读取
   if (uni.getFileSystemManager) {
     const buffer = uni.getFileSystemManager().readFileSync(filePath) as ArrayBuffer
-    return { buffer }
+    return {
+      buffer,
+    }
   }
   // H5：从 blob / 临时 URL 拉取二进制，并顺带拿到真实 MIME
   const response = await fetch(filePath)

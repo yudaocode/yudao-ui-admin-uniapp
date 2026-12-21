@@ -167,13 +167,23 @@ function buildCalendarParams(): Record<string, any> | undefined {
     if (!selectedCalendarType.value) {
       return undefined
     }
-    return { queryType: 'TYPE', calendarType: selectedCalendarType.value, startDay, endDay }
+    return {
+      queryType: 'TYPE',
+      calendarType: selectedCalendarType.value,
+      startDay,
+      endDay,
+    }
   }
   if (activeTab.value === 'team') {
     if (!selectedTeamId.value) {
       return undefined
     }
-    return { queryType: 'TEAM', teamId: selectedTeamId.value, startDay, endDay }
+    return {
+      queryType: 'TEAM',
+      teamId: selectedTeamId.value,
+      startDay,
+      endDay,
+    }
   }
   if (!selectedUserId.value) {
     return undefined

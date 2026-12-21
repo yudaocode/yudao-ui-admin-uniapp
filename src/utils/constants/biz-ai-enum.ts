@@ -59,7 +59,7 @@ export interface AiReasoningPreset {
   levels: [string, Record<string, unknown>][] // 档位及思考参数，从低到高
 }
 
-export const AI_REASONING_PRESETS: AiReasoningPreset[] = [ // 只覆盖已核对过官方文档的厂商和型号；保存前仍需按厂商文档核对
+export const AI_REASONING_PRESETS: AiReasoningPreset[] = [
   {
     key: 'deepseek',
     name: 'DeepSeek · 默认 high',
@@ -142,7 +142,7 @@ export const AI_REASONING_PRESETS: AiReasoningPreset[] = [ // 只覆盖已核对
       ['high', { reasoning: { effort: 'high' } }],
     ],
   },
-]
+] // 只覆盖已核对过官方文档的厂商和型号；保存前仍需按厂商文档核对
 
 /** AI MCP 传输方式枚举 */
 export const AiMcpTransportEnum = {
@@ -150,10 +150,10 @@ export const AiMcpTransportEnum = {
   STDIO: 'stdio', // 本地进程（stdio）
 } as const
 
-export const AI_MCP_TRANSPORT_OPTIONS = [ // AI MCP 传输方式选项
+export const AI_MCP_TRANSPORT_OPTIONS = [
   { label: '远程（Streamable HTTP）', value: AiMcpTransportEnum.HTTP },
   { label: '本地进程（stdio）', value: AiMcpTransportEnum.STDIO },
-]
+] // AI MCP 传输方式选项
 
 /** AI 会话消息生成状态枚举 */
 export const AiSessionMessageStatusEnum = {
@@ -469,14 +469,14 @@ export const AI_WRITE_XHS_STYLES = ['种草', '测评', '攻略', '日常分享'
 export const AI_WRITE_REWRITE_MODES = ['润色', '改写', '精简', '扩写'] // 润色 / 改写方式
 export const AI_WRITE_TRANSLATE_DOMAINS = ['通用', '技术', '法律', '医学', '商务', '文学'] // 翻译领域
 
-export const AI_WRITE_ORIGINAL_LABELS: Partial<Record<AiWriteTypeEnum, string>> = { // 各场景“原文”输入框的标题：没有配置的场景不显示原文
+export const AI_WRITE_ORIGINAL_LABELS: Partial<Record<AiWriteTypeEnum, string>> = {
   [AiWriteTypeEnum.REPLY]: '原文',
   [AiWriteTypeEnum.WEEKLY_REPORT]: '本周完成事项（每行一条）',
   [AiWriteTypeEnum.REWRITE]: '原文',
   [AiWriteTypeEnum.TRANSLATE]: '原文',
-}
+} // 各场景“原文”输入框的标题：没有配置的场景不显示原文
 
-export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = { // 各场景“要求”输入框的标题
+export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = {
   [AiWriteTypeEnum.WRITING]: '写作主题',
   [AiWriteTypeEnum.REPLY]: '回复要点',
   [AiWriteTypeEnum.GENERAL]: '写作要求',
@@ -484,7 +484,7 @@ export const AI_WRITE_PROMPT_LABELS: Record<AiWriteTypeEnum, string> = { // 各�
   [AiWriteTypeEnum.XIAOHONGSHU]: '主题 / 产品',
   [AiWriteTypeEnum.REWRITE]: '补充要求',
   [AiWriteTypeEnum.TRANSLATE]: '术语 / 补充说明',
-}
+} // 各场景“要求”输入框的标题
 
 export const ImageHotWords = ['中国旗袍', '古装美女', '卡通头像', '机甲战士', '童话小屋', '中国长城'] // 图片热词
 
@@ -528,13 +528,13 @@ export interface ImageModelCapability {
 const IMAGE_PROMPT_MAX = 1200 // 提示词长度上限
 const IMAGE_ACCEPT = ['png', 'jpg', 'jpeg'] // 参考图格式
 
-const TONG_YI_PIXEL: Pick<ImageModelCapability, 'sizeMode' | 'sizes' | 'custom'> = { // 通义万相的像素尺寸
+const TONG_YI_PIXEL: Pick<ImageModelCapability, 'sizeMode' | 'sizes' | 'custom'> = {
   sizeMode: 'pixel',
   sizes: ['1024x1024', '1280x720', '720x1280', '1152x768'],
   custom: { min: 512, max: 1440, step: 8 },
-}
+} // 通义万相的像素尺寸
 
-const SEEDREAM_BASE: Omit<ImageModelCapability, 'tiers' | 'promptMax' | 'reference'> = { // Seedream 的公共能力
+const SEEDREAM_BASE: Omit<ImageModelCapability, 'tiers' | 'promptMax' | 'reference'> = {
   sizeMode: 'tier',
   negativePrompt: false,
   fixed: [
@@ -549,9 +549,9 @@ const SEEDREAM_BASE: Omit<ImageModelCapability, 'tiers' | 'promptMax' | 'referen
     '需要文字时明确“生成文字”，写清位置、风格、材质，文字用引号包裹',
     '编辑时一次只做一件事，多实体时写明“对谁做什么”',
   ],
-}
+} // Seedream 的公共能力
 
-const STABILITY_ADVANCED: ImageAdvancedField[] = [ // Stability 的高级参数
+const STABILITY_ADVANCED: ImageAdvancedField[] = [
   { key: 'seed', label: '随机种子', min: 0, max: 4294967295, default: 0 },
   { key: 'steps', label: '推理步数', min: 10, max: 50, default: 30 },
   { key: 'cfgScale', label: '引导系数', min: 0, max: 35, step: 0.5, precision: 1, default: 7 },
@@ -575,7 +575,7 @@ const STABILITY_ADVANCED: ImageAdvancedField[] = [ // Stability 的高级参数
     default: 'NONE',
     options: ['NONE', 'FAST_BLUE', 'FAST_GREEN', 'SIMPLE', 'SLOW', 'SLOWER', 'SLOWEST'].map(value => ({ value, label: value })),
   },
-]
+] // Stability 的高级参数
 
 /** 已登记模型的能力：键 = `${platform}:${model}`，只做精确匹配 */
 export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelCapability> = {
@@ -658,21 +658,21 @@ export const IMAGE_MODEL_CAPABILITIES: Record<string, ImageModelCapability> = {
   },
 }
 
-const IMAGE_FALLBACK_CAPABILITY: ImageModelCapability = { // 未登记模型的保守能力：仅文生图、无参考图
+const IMAGE_FALLBACK_CAPABILITY: ImageModelCapability = {
   sizeMode: 'fixed',
   sizes: ['1024x1024'],
   promptMax: IMAGE_PROMPT_MAX,
   negativePrompt: false,
   reference: { max: 0 },
-}
+} // 未登记模型的保守能力：仅文生图、无参考图
 
-const IMAGE_PLATFORM_FALLBACK: Record<string, ImageModelCapability | null> = { // 未登记的模型标识：按平台保守能力；ByteDance 不可选
+const IMAGE_PLATFORM_FALLBACK: Record<string, ImageModelCapability | null> = {
   [AiPlatformEnum.OPENAI]: IMAGE_FALLBACK_CAPABILITY,
   [AiPlatformEnum.ALIBABA]: IMAGE_FALLBACK_CAPABILITY,
   [AiPlatformEnum.SILICONFLOW]: IMAGE_FALLBACK_CAPABILITY,
   [AiPlatformEnum.STABILITYAI]: IMAGE_FALLBACK_CAPABILITY,
   [AiPlatformEnum.BYTEDANCE]: null,
-}
+} // 未登记的模型标识：按平台保守能力；ByteDance 不可选
 
 export const DOU_BAO_UNREGISTERED = '未登记的豆包图片模型：只有登记的 Seedream 版本可用' // 未登记的豆包模型的不可用说明
 
@@ -1128,7 +1128,10 @@ export function getVideoModelCapability(platform?: string, model?: string, mode?
   // 1. 字节跳动：即梦视频 3.0、方舟 Seedance；数字人口播、动作模仿没有可选参数
   if (platform === AiPlatformEnum.BYTEDANCE) {
     if (!isVideoModelOfType(AiVideoTypeEnum.GENERATE, platform, name)) {
-      return { ...base, promptRequired: false }
+      return {
+        ...base,
+        promptRequired: false,
+      }
     }
     return name.startsWith('jimeng_')
       ? getJimengVideoCapability(base, name, mode)
@@ -1234,7 +1237,13 @@ function getKlingVideoCapability(base: VideoModelCapability, name: string, mode?
   const { TEXT, IMAGE, FIRST_LAST } = AiVideoModeEnum
   const modes = [TEXT, IMAGE, FIRST_LAST]
   if (/^kling-v\d/.test(name)) {
-    return { ...base, modes, ratios: ['16:9', '9:16', '1:1'], durations: [5, 10], fields: ['negativePrompt', 'quality'] }
+    return {
+      ...base,
+      modes,
+      ratios: ['16:9', '9:16', '1:1'],
+      durations: [5, 10],
+      fields: ['negativePrompt', 'quality'],
+    }
   }
   const v26 = name === 'kling-2.6'
   let ratios: string[] = []
@@ -1277,13 +1286,27 @@ function getHailuoVideoCapability(base: VideoModelCapability, name: string, mode
   const capability = { ...base, fields: ['promptExtend'] }
   // S2V-01 主体参考：不支持指定分辨率、时长
   if (name.startsWith('S2V')) {
-    return { ...capability, modes: [REFERENCE], maxReferenceImages: 1 }
+    return {
+      ...capability,
+      modes: [REFERENCE],
+      maxReferenceImages: 1,
+    }
   }
   if (name.startsWith('T2V-01')) {
-    return { ...capability, modes: [TEXT], resolutions: ['720P'], durations: [6] }
+    return {
+      ...capability,
+      modes: [TEXT],
+      resolutions: ['720P'],
+      durations: [6],
+    }
   }
   if (name.startsWith('I2V-01')) {
-    return { ...capability, modes: [IMAGE], resolutions: ['720P'], durations: [6] }
+    return {
+      ...capability,
+      modes: [IMAGE],
+      resolutions: ['720P'],
+      durations: [6],
+    }
   }
   let modes: string[] = [TEXT, IMAGE]
   if (name.includes('Fast')) {
@@ -1341,18 +1364,43 @@ function getTongYiWanVideoCapability(base: VideoModelCapability, name: string): 
     durations = [5, 4, 3]
   }
   if (name.startsWith('wan2.7-t2v')) {
-    return { ...base, modes: [TEXT], resolutions: ['720P', '1080P'], ratios: ['16:9', '9:16', '1:1', '4:3', '3:4'], durations, fields }
+    return {
+      ...base,
+      modes: [TEXT],
+      resolutions: ['720P', '1080P'],
+      ratios: ['16:9', '9:16', '1:1', '4:3', '3:4'],
+      durations,
+      fields,
+    }
   }
   if (name.startsWith('wan2.7-i2v')) {
-    return { ...base, modes: [IMAGE, FIRST_LAST], resolutions: ['720P', '1080P'], durations, fields }
+    return {
+      ...base,
+      modes: [IMAGE, FIRST_LAST],
+      resolutions: ['720P', '1080P'],
+      durations,
+      fields,
+    }
   }
   const sizes = VIDEO_WAN_LEGACY_T2V_SIZES[name]
   if (sizes) {
-    return { ...base, modes: [TEXT], sizes, durations, fields: [...fields, 'size'] }
+    return {
+      ...base,
+      modes: [TEXT],
+      sizes,
+      durations,
+      fields: [...fields, 'size'],
+    }
   }
   const resolutions = VIDEO_WAN_LEGACY_I2V_RESOLUTIONS[name]
   if (resolutions) {
-    return { ...base, modes: [IMAGE], resolutions, durations, fields }
+    return {
+      ...base,
+      modes: [IMAGE],
+      resolutions,
+      durations,
+      fields,
+    }
   }
   return base
 }

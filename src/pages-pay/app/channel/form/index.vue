@@ -60,10 +60,14 @@ function handleBack() {
 /** 获取渠道的默认配置 */
 function getDefaultConfig(code?: string) {
   if (code === PayChannelEnum.WALLET.code) {
-    return { name: 'wallet-conf' }
+    return {
+      name: 'wallet-conf',
+    }
   }
   if (code === PayChannelEnum.MOCK.code) {
-    return { name: 'mock-conf' }
+    return {
+      name: 'mock-conf',
+    }
   }
   return {}
 }

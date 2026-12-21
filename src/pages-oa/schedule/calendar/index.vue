@@ -112,7 +112,10 @@ function getDayClass(cell: DayCell) {
 function getPriorityStyle(priority: number) {
   const dict = getDictObj(DICT_TYPE.OA_PRIORITY, priority)
   if (dict?.cssClass && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(dict.cssClass)) {
-    return { backgroundColor: dict.cssClass, color: '#fff' }
+    return {
+      backgroundColor: dict.cssClass,
+      color: '#fff',
+    }
   }
   const color = PRIORITY_COLOR_MAP[dict?.colorType || 'primary'] || PRIORITY_COLOR_MAP.primary
   return { backgroundColor: color!.bg, color: color!.text }

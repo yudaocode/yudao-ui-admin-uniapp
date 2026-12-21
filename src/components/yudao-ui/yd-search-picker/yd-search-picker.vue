@@ -3,6 +3,7 @@ import type { YdSearchPickerExpose } from './types'
 import type { PickerInstance } from '@wot-ui/ui/components/wd-picker/types'
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { WotPickerValue } from '@/utils/wot'
+
 import { computed, ref } from 'vue'
 
 import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
@@ -146,7 +147,10 @@ function isWotPickerValue(value: unknown): value is WotPickerValue {
 /** 按 Wot 单列规则归一选项 */
 function normalizeColumn(item: unknown) {
   if (isWotPickerValue(item)) {
-    return { [props.labelKey]: String(item), [props.valueKey]: item }
+    return {
+      [props.labelKey]: String(item),
+      [props.valueKey]: item,
+    }
   }
   if (Array.isArray(item)) {
     throw new TypeError('yd-search-picker 仅支持一维 columns')

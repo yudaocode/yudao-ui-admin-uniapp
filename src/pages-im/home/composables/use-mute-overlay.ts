@@ -1,4 +1,5 @@
 import type { ComputedRef } from 'vue'
+
 import { computed, onScopeDispose, ref } from 'vue'
 
 import { useUserStore } from '@/store/user'
@@ -54,15 +55,24 @@ export function useMuteOverlay(): ComputedRef<MuteOverlayInfo | null> {
     }
     const member = group.members?.find(item => item.userId === userStore.userInfo.userId)
     if (isGroupQuit(group)) {
-      return { text: '你已退出群聊，仅可查看历史消息', icon: 'logout' }
+      return {
+        text: '你已退出群聊，仅可查看历史消息',
+        icon: 'logout',
+      }
     }
     if (group.banned) {
-      return { text: '该群已被管理员封禁，无法发送消息', icon: 'warning' }
+      return {
+        text: '该群已被管理员封禁，无法发送消息',
+        icon: 'warning',
+      }
     }
     const canManage = userStore.userInfo.userId === group.ownerUserId
       || member?.role === ImGroupMemberRole.ADMIN
     if (group.mutedAll && group.membersLoaded && !canManage) {
-      return { text: '全群禁言中，暂时无法发送消息', icon: 'mic-off' }
+      return {
+        text: '全群禁言中，暂时无法发送消息',
+        icon: 'mic-off',
+      }
     }
     if (member?.muteEndTime && toTimestamp(member.muteEndTime) > sharedNow.value) {
       return {

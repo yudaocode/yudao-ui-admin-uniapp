@@ -84,7 +84,10 @@ function recoverPendingMessage(message: MessageDO): MessageDO {
   }
   const payload = parseMessage<Record<string, any>>(message.content)
   if (!payload?._uploadPending) {
-    return { ...message, status: ImMessageStatus.FAILED }
+    return {
+      ...message,
+      status: ImMessageStatus.FAILED,
+    }
   }
   const { url: _localUrl, coverUrl: _localCoverUrl, ...persistedPayload } = payload
   return {

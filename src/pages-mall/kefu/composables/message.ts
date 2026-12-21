@@ -25,7 +25,9 @@ export function parseKefuContent(content: any): Record<string, any> {
   }
   const text = content.trim()
   if (!text.startsWith('{')) {
-    return { text }
+    return {
+      text,
+    }
   }
   try {
     return JSON.parse(text)
@@ -50,11 +52,22 @@ export function parseKefuMessage(item: Record<string, any>): KefuParsedMessage {
   }
   // 商品消息：spuName/picUrl/price(分)
   if (item.contentType === KeFuMessageContentTypeEnum.PRODUCT) {
-    return { ...base, kind: 'product', title: payload.spuName, price: formatDisplayMoney(payload.price) }
+    return {
+      ...base,
+      kind: 'product',
+      title: payload.spuName,
+      price: formatDisplayMoney(payload.price),
+    }
   }
   // 订单消息：no/payPrice(分)/productCount
   if (item.contentType === KeFuMessageContentTypeEnum.ORDER) {
-    return { ...base, kind: 'order', orderNo: payload.no, payPrice: formatDisplayMoney(payload.payPrice), productCount: payload.productCount }
+    return {
+      ...base,
+      kind: 'order',
+      orderNo: payload.no,
+      payPrice: formatDisplayMoney(payload.payPrice),
+      productCount: payload.productCount,
+    }
   }
   return {
     ...base,

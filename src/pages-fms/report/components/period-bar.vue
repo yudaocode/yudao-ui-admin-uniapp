@@ -36,11 +36,17 @@ const periodLabel = computed(() => {
 /** 按报表周期计算期间范围：月报取当月，季报取所选月份所在季度 */
 function buildRange() {
   if (!reportMonth.value) {
-    return { startMonth: '', endMonth: '' }
+    return {
+      startMonth: '',
+      endMonth: '',
+    }
   }
   const month = dayjs(`${reportMonth.value}-01`)
   if (periodType.value === 'month') {
-    return { startMonth: month.format('YYYY-MM'), endMonth: month.format('YYYY-MM') }
+    return {
+      startMonth: month.format('YYYY-MM'),
+      endMonth: month.format('YYYY-MM'),
+    }
   }
   const quarter = Math.floor(month.month() / 3) + 1
   const quarterStartMonth = month.month((quarter - 1) * 3)

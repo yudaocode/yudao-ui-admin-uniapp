@@ -54,7 +54,10 @@ export function setMenuLayout(layout: MenuLayout) {
 /** 解析菜单项：onlyPc 落地为「仅 PC 提示页」跳转地址 */
 function resolveItem(item: MenuItem): MenuItem {
   if (item.onlyPc) {
-    return { ...item, url: ONLY_PC_PAGE }
+    return {
+      ...item,
+      url: ONLY_PC_PAGE,
+    }
   }
   return item
 }

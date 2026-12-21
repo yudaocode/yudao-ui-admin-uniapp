@@ -28,7 +28,10 @@ const KRASOVSKY_EE = 0.006693421622965943 // 克拉索夫斯基椭球第一偏�
 /** WGS84 转 GCJ02，中国范围外不偏移 */
 export function wgs84ToGcj02(longitude: number, latitude: number): MapCoordinate {
   if (isOutsideChina(longitude, latitude)) {
-    return { longitude, latitude }
+    return {
+      longitude,
+      latitude,
+    }
   }
   const latitudeOffset = transformLatitude(longitude - 105, latitude - 35)
   const longitudeOffset = transformLongitude(longitude - 105, latitude - 35)
@@ -50,7 +53,10 @@ export function wgs84ToGcj02(longitude: number, latitude: number): MapCoordinate
 /** GCJ02 转 BD09，中国大陆范围外不偏移 */
 export function gcj02ToBd09(longitude: number, latitude: number): MapCoordinate {
   if (isOutsideChina(longitude, latitude)) {
-    return { longitude, latitude }
+    return {
+      longitude,
+      latitude,
+    }
   }
   const z = Math.hypot(longitude, latitude) + 2e-5 * Math.sin(latitude * X_PI)
   const theta = Math.atan2(latitude, longitude) + 3e-6 * Math.cos(longitude * X_PI)
@@ -63,7 +69,10 @@ export function gcj02ToBd09(longitude: number, latitude: number): MapCoordinate 
 /** BD09 转 GCJ02：先按公式近似反算，再用正算结果迭代校正；中国大陆范围外不偏移 */
 export function bd09ToGcj02(longitude: number, latitude: number): MapCoordinate {
   if (isOutsideChina(longitude, latitude)) {
-    return { longitude, latitude }
+    return {
+      longitude,
+      latitude,
+    }
   }
   const x = longitude - 0.0065
   const y = latitude - 0.006

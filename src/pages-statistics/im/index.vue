@@ -64,7 +64,10 @@ const activeTab = computed(() => TABS[tabIndex.value].key)
 /** 计算环比 */
 function calcRatio(today: number, yesterday: number) {
   if (!yesterday) {
-    return { label: '无昨日数据', cls: 'text-[#bbb]' }
+    return {
+      label: '无昨日数据',
+      cls: 'text-[#bbb]',
+    }
   }
   const diff = today - yesterday
   return {

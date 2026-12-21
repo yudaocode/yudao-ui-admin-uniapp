@@ -125,7 +125,10 @@ async function applyFieldPermission() {
 /** 校验当前流程表单 */
 async function validate() {
   if (!normalFormApi.value) {
-    return { valid: true, errors: [] }
+    return {
+      valid: true,
+      errors: [],
+    }
   }
   return normalFormApi.value.validate()
 }
