@@ -7,6 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getUser } from '@/api/member/user'
 import { getWallet, updateWalletBalance } from '@/api/pay/wallet/balance'
+import { showRecordNotFound } from '@/utils'
 import { formatDisplayMoney, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -57,6 +58,7 @@ async function loadUser() {
   try {
     const user = await getUser(props.userId)
     if (!user) {
+      showRecordNotFound()
       handleClose()
       return
     }

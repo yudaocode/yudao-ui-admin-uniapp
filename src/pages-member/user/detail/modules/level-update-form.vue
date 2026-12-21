@@ -7,6 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getUser, updateUserLevel } from '@/api/member/user'
 import LevelFormPicker from '@/pages-member/level/components/level-form-picker.vue'
+import { showRecordNotFound } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -50,6 +51,7 @@ async function loadUser() {
   try {
     const user = await getUser(props.userId)
     if (!user) {
+      showRecordNotFound()
       handleClose()
       return
     }
