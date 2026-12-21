@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getEmployeeSimpleList } from '@/api/hrm/employee'
+import { getSimpleEmployeeList } from '@/api/hrm/employee'
 import {
   addPerformancePlanEmployees,
   getPerformancePlanUnassignedEmployeeIdList,
@@ -45,7 +45,7 @@ async function open(id: number) {
       employeeList.value = []
       return
     }
-    employeeList.value = await getEmployeeSimpleList(unassignedIds)
+    employeeList.value = await getSimpleEmployeeList(unassignedIds)
   } finally {
     loading.value = false
   }

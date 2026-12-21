@@ -124,7 +124,8 @@ async function getMonthRecord() {
 
 /** 删除最新月度社保表 */
 async function handleDelete() {
-  if (!props.id || !canDelete.value) {
+  const id = parseId(props.id)
+  if (!id || !canDelete.value) {
     return
   }
   try {
@@ -137,7 +138,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteInsuranceMonthRecord(props.id)
+    await deleteInsuranceMonthRecord(id)
     toast.success('删除成功')
     uni.$emit('hrm:insurance:month-record:reload')
     navigateBackPlus('/pages-hrm/insurance/month-record/index')

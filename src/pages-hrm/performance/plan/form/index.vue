@@ -17,8 +17,8 @@ import { computed, onMounted, ref } from 'vue'
 import dayjs from 'dayjs'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getPerformanceAssessmentTemplateSimpleList } from '@/api/hrm/performance/config/assessment-template'
-import { getPerformanceResultTemplateSimpleList } from '@/api/hrm/performance/config/result-template'
+import { getSimplePerformanceAssessmentTemplateList } from '@/api/hrm/performance/config/assessment-template'
+import { getSimplePerformanceResultTemplateList } from '@/api/hrm/performance/config/result-template'
 import {
   createPerformancePlan,
   getPerformancePlan,
@@ -63,6 +63,12 @@ definePage({
 
 const toast = useToast()
 const formRef = ref<FormInstance>() // 表单引用
+const title = computed(() => {
+  if (!props.id) {
+    return '新增 KPI 考核'
+  }
+  return `${viewMode.value ? '查看' : '编辑'} KPI 考核`
+})
 const formLoading = ref(false) // 表单提交状态
 const formData = ref<HrmPerformancePlanSaveReqVO & Pick<HrmPerformancePlanRespVO, 'status'>>(createDefaultFormData())
 const assessmentTemplates = ref<HrmPerformanceAssessmentTemplateRespVO[]>([]) // 考核模板
@@ -70,12 +76,6 @@ const resultTemplates = ref<HrmPerformanceResultTemplateRespVO[]>([]) // 结果�
 const customDateRange = ref<[string | undefined, string | undefined]>([undefined, undefined]) // 自定义日期
 
 const viewMode = computed(() => props.type === 'view') // 查看模式
-const title = computed(() => {
-  if (!props.id) {
-    return '新增 KPI 考核'
-  }
-  return `${viewMode.value ? '查看' : '编辑'} KPI 考核`
-})
 const planEditable = computed(() => !viewMode.value
   && (!formData.value.status
     || formData.value.status === HrmPerformancePlanStatus.DRAFT
@@ -413,8 +413,8 @@ onMounted(async () => {
   formLoading.value = true
   try {
     const [assessmentList, resultList] = await Promise.all([
-      getPerformanceAssessmentTemplateSimpleList(),
-      getPerformanceResultTemplateSimpleList({ status: CommonStatusEnum.ENABLE }),
+      getSimplePerformanceAssessmentTemplateList(),
+      getSimplePerformanceResultTemplateList({ status: CommonStatusEnum.ENABLE }),
     ])
     assessmentTemplates.value = assessmentList || []
     resultTemplates.value = resultList || []

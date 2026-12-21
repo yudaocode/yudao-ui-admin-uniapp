@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import ChannelDeleteForm from '../components/channel-delete-form.vue'
 
@@ -54,8 +55,12 @@ async function getDetail() {
 
 /** 编辑招聘渠道 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-hrm/recruit/channel/form/index?id=${props.id}`,
+    url: `/pages-hrm/recruit/channel/form/index?id=${id}`,
   })
 }
 

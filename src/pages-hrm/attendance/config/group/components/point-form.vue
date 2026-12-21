@@ -14,6 +14,7 @@ const emit = defineEmits<{
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
+const title = computed(() => `${editing.value ? '编辑' : '新增'}打卡地址`)
 const formData = ref<AttendancePoint>(createDefaultPoint())
 const radiusColumns = HRM_ATTENDANCE_POINT_RADIUS_OPTIONS.map(radius => ({
   label: `${radius} 米`,
@@ -26,7 +27,6 @@ const formSchema = createFormSchema({
   latitude: [{ required: true, message: '纬度不能为空' }],
   radius: [{ required: true, message: '打卡范围不能为空' }],
 })
-const title = computed(() => `${editing.value ? '编辑' : '新增'}打卡地址`)
 
 /** 打开弹窗 */
 function open(point?: AttendancePoint) {

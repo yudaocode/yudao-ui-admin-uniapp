@@ -84,15 +84,23 @@ async function getDetail() {
 
 /** 编辑部门（跳转系统部门管理） */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-system/dept/form/index?id=${props.id}`,
+    url: `/pages-system/dept/form/index?id=${id}`,
   })
 }
 
 /** 删除部门（跳转系统部门详情） */
 function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-system/dept/detail/index?id=${props.id}`,
+    url: `/pages-system/dept/detail/index?id=${id}`,
   })
 }
 

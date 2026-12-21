@@ -214,8 +214,12 @@ function handleAssessmentDetail(item: PerformanceAssessment) {
 
 /** 编辑 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-hrm/performance/plan/form/index?id=${props.id}`,
+    url: `/pages-hrm/performance/plan/form/index?id=${id}`,
   })
 }
 
@@ -289,7 +293,8 @@ async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' |
 
 /** 删除绩效计划 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -300,7 +305,7 @@ async function handleDelete() {
   } catch {
     return
   }
-  await deletePerformancePlan(props.id as number)
+  await deletePerformancePlan(id)
   toast.success('删除成功')
   uni.$emit('hrm-performance-plan-refresh')
   handleBack()

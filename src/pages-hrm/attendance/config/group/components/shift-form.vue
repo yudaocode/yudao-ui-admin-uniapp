@@ -30,6 +30,7 @@ const formRef = ref<FormInstance>() // 表单引用
 const timeVisible = ref(false) // 时间选择器显隐
 const timePickerValue = ref<string>('') // 时间本地值
 const currentTimeField = ref<TimeField>('startTime') // 当前编辑时间字段
+const title = computed(() => `${editing.value ? '编辑' : '新增'}班次`)
 const formData = ref<AttendanceShift>(createDefaultShift())
 const formSchema = createFormSchema({
   weeks: [{ required: true, message: '工作日不能为空' }],
@@ -42,7 +43,6 @@ const formSchema = createFormSchema({
   restStartTime: [{ required: true, message: '休息开始时间不能为空' }],
   restEndTime: [{ required: true, message: '休息结束时间不能为空' }],
 })
-const title = computed(() => `${editing.value ? '编辑' : '新增'}班次`)
 
 /** 打开弹窗 */
 function open(shift?: AttendanceShift) {

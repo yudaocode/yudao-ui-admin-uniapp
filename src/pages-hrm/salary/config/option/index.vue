@@ -45,14 +45,12 @@ const activeTab = computed(() => tabs[tabIndex.value]?.key || 'enterprise') // �
 const addSheetVisible = ref(false) // 添加弹层
 const currentCategory = ref<SalaryOption>() // 当前添加分类
 
-const enterpriseOptionList = computed(() => {
-  return list.value
-    .filter(item => !item.systemFlag)
-    .map(item => ({
-      ...item,
-      children: item.enabled ? (item.children || []).filter(child => child.enabled) : [],
-    }))
-}) // 企业可选项
+const enterpriseOptionList = computed(() => list.value
+  .filter(item => !item.systemFlag)
+  .map(item => ({
+    ...item,
+    children: item.enabled ? (item.children || []).filter(child => child.enabled) : [],
+  }))) // 企业可选项
 const systemOptionList = computed(() => list.value.filter(item => item.systemFlag)) // 系统默认项
 const activeList = computed(() => activeTab.value === 'enterprise' ? enterpriseOptionList.value : systemOptionList.value) // 当前工资项树
 

@@ -18,13 +18,13 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false) // 弹窗
+const title = computed(() => formData.value.id ? '修改联系人' : '新增联系人')
 const formLoading = ref(false) // 提交中
 const formRef = ref<FormInstance>()
 const formData = ref<HrmEmployeeContactSaveReqVO>({ sort: 1 })
 const formSchema = createFormSchema({
   name: [{ required: true, message: '联系人不能为空' }],
 })
-const title = computed(() => formData.value.id ? '修改联系人' : '新增联系人')
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeContactRespVO) {

@@ -9,6 +9,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate, formatHrmInsuranceProjectName } from '@/pages-hrm/utils'
 import { navigateBackPlus, showRecordNotFound } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 import { formatDisplayPercent, formatYuan } from '@/utils/number'
 
 const props = defineProps<{
@@ -29,15 +30,13 @@ const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
   providentFundProjectList: [],
 })
 
-const projects = computed(() => {
-  return [
-    ...(detailData.value.socialSecurityProjectList || []),
-    ...(detailData.value.providentFundProjectList || []),
-  ].map(project => ({
-    ...project,
-    totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0),
-  }))
-})
+const projects = computed(() => [
+  ...(detailData.value.socialSecurityProjectList || []),
+  ...(detailData.value.providentFundProjectList || []),
+].map(project => ({
+  ...project,
+  totalAmount: Number(project.personalAmount || 0) + Number(project.corporateAmount || 0),
+})))
 
 const projectSummary = computed(() => projects.value.reduce(
   (summary, project) => ({
@@ -73,11 +72,12 @@ async function getDetail() {
 
 /** 编辑参保方案 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   uni.navigateTo({
-    url: `/pages-hrm/insurance/month-record/employee/form/index?id=${props.id}`,
+    url: `/pages-hrm/insurance/month-record/employee/form/index?id=${id}`,
   })
 }
 

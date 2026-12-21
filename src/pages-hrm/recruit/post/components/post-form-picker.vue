@@ -3,7 +3,7 @@ import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { getRecruitPost, getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
+import { getRecruitPost, getSimpleRecruitPostList } from '@/api/hrm/recruit/post'
 
 interface RecruitPostOption extends HrmRecruitPostRespVO {
   pickerLabel: string
@@ -53,7 +53,7 @@ const options = computed<RecruitPostOption[]>(() => {
 
 /** 加载招聘职位选项 */
 async function loadOptions() {
-  postList.value = await getRecruitPostSimpleList()
+  postList.value = await getSimpleRecruitPostList()
   await ensureSelectedPost()
 }
 

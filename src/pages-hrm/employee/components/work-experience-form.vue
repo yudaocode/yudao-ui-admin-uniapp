@@ -16,6 +16,7 @@ import { createFormSchema } from '@/utils/wot'
 const emit = defineEmits<{ success: [] }>()
 const toast = useToast()
 const visible = ref(false)
+const title = computed(() => formData.value.id ? '修改工作经历' : '新增工作经历')
 const formLoading = ref(false)
 const startVisible = ref(false)
 const endVisible = ref(false)
@@ -25,7 +26,6 @@ const formSchema = createFormSchema({
   workUnit: [{ required: true, message: '工作单位不能为空' }],
   postName: [{ required: true, message: '职务不能为空' }],
 })
-const title = computed(() => formData.value.id ? '修改工作经历' : '新增工作经历')
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeWorkExperienceRespVO) {

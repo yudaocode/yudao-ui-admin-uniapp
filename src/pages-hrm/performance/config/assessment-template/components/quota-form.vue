@@ -20,6 +20,7 @@ const emit = defineEmits<{
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
+const title = computed(() => `${editing.value ? '编辑' : '新增'}考核指标`)
 const formData = ref<AssessmentQuota>(createDefaultQuota())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '指标名称不能为空' }],
@@ -31,7 +32,6 @@ const formSchema = createFormSchema({
       || isValidTargetValue(String(value)) || '完成率指标的默认目标值必须是大于 0 的数字',
   }],
 })
-const title = computed(() => `${editing.value ? '编辑' : '新增'}考核指标`)
 const scoreTypeColumns = [
   { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
   { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },

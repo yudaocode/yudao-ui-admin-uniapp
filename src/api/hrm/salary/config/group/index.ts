@@ -57,6 +57,6 @@ export function getSalaryGroupPage(params: HrmSalaryGroupPageReqVO) {
 }
 
 /** 查询薪资组精简列表 */
-export function getSalaryGroupSimpleList() {
+export function getSimpleSalaryGroupList() {
   return http.get<HrmSalaryGroupRespVO[]>('/hrm/salary/group/simple-list')
 }

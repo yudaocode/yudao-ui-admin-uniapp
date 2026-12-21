@@ -164,8 +164,12 @@ async function getDetail() {
 
 /** 编辑员工 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-hrm/employee/form/index?id=${props.id}`,
+    url: `/pages-hrm/employee/form/index?id=${id}`,
   })
 }
 
@@ -244,7 +248,8 @@ async function handleCancelQuit() {
 
 /** 删除员工 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -257,7 +262,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteEmployee(props.id)
+    await deleteEmployee(id)
     toast.success('删除成功')
     handleBack()
   } finally {

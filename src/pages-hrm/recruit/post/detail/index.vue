@@ -70,8 +70,12 @@ async function getDetail() {
 
 /** 编辑招聘职位 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-hrm/recruit/post/form/index?id=${props.id}`,
+    url: `/pages-hrm/recruit/post/form/index?id=${id}`,
   })
 }
 

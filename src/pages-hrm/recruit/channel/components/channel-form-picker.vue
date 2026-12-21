@@ -3,7 +3,7 @@ import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 
 import { computed, onMounted, ref, watch } from 'vue'
 
-import { getRecruitChannel, getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'
+import { getRecruitChannel, getSimpleRecruitChannelList } from '@/api/hrm/recruit/channel'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -49,7 +49,7 @@ const options = computed(() => {
 
 /** 加载招聘渠道选项 */
 async function loadOptions() {
-  channelList.value = await getRecruitChannelSimpleList()
+  channelList.value = await getSimpleRecruitChannelList()
   await ensureSelectedChannel()
 }
 

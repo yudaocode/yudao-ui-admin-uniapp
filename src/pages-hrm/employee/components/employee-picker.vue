@@ -3,7 +3,7 @@ import type { HrmEmployeePageReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee
 
 import { computed, ref, watch } from 'vue'
 
-import { getEmployeeSimpleList, getEmployeeSimplePage } from '@/api/hrm/employee'
+import { getEmployeeSimplePage, getSimpleEmployeeList } from '@/api/hrm/employee'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | number[]
@@ -144,7 +144,7 @@ async function resolveSelected(value?: number | number[]) {
   ) {
     return
   }
-  selectedEmployees.value = await getEmployeeSimpleList(ids)
+  selectedEmployees.value = await getSimpleEmployeeList(ids)
 }
 
 /** 格式化员工编号 */

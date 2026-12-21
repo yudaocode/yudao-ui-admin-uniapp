@@ -29,7 +29,7 @@ export interface HrmEmployeeArchiveFieldConfigSaveReqVO {
   fields: HrmEmployeeFieldConfigSaveReqVO[] // 字段配置列表
 }
 
-/** 查询新建员工字段配置 */
+/** 查询新建员工字段配置列表 */
 export function getEmployeeCreateFieldConfigList(entryStatus: number) {
   return http.get<HrmEmployeeFieldConfigRespVO[]>('/hrm/employee/config/create-field/list', { entryStatus })
 }
@@ -39,7 +39,7 @@ export function saveEmployeeCreateFieldConfig(data: HrmEmployeeCreateFieldConfig
   return http.put<boolean>('/hrm/employee/config/create-field/save', data)
 }
 
-/** 查询员工档案字段配置 */
+/** 查询员工档案字段配置列表 */
 export function getEmployeeArchiveFieldConfigList() {
   return http.get<HrmEmployeeFieldConfigRespVO[]>('/hrm/employee/config/archive-field/list')
 }

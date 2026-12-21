@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmAttendanceClockSource, HrmAttendanceClockType } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -52,14 +53,19 @@ async function getDetail() {
 
 /** 编辑打卡记录 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-hrm/attendance/clock/form/index?id=${props.id}`,
+    url: `/pages-hrm/attendance/clock/form/index?id=${id}`,
   })
 }
 
 /** 删除打卡记录 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -73,7 +79,7 @@ async function handleDelete() {
 
   deleting.value = true
   try {
-    await deleteAttendanceClock(props.id)
+    await deleteAttendanceClock(id)
     toast.success('删除成功')
     uni.$emit('hrm:attendance:clock:reload')
     delay(handleBack)

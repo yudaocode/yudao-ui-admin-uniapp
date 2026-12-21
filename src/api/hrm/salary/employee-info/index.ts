@@ -75,7 +75,7 @@ export interface HrmSalaryEmployeeInfoPageReqVO extends PageParam {
   statusCategory?: number // 员工状态页签
 }
 
-/** 获得员工薪资档案分页 */
+/** 查询员工薪资信息分页 */
 export function getSalaryEmployeeInfoPage(params: HrmSalaryEmployeeInfoPageReqVO) {
   return http.get<PageResult<HrmSalaryEmployeeInfoRespVO>>('/hrm/salary/employee-info/page', params)
 }
@@ -85,7 +85,7 @@ export function getSalaryEmployeeInfoStatusCount(params: Record<string, any>) {
   return http.get<SalaryEmployeeStatusCount[]>('/hrm/salary/employee-info/status-count', params)
 }
 
-/** 获得员工薪资档案 */
+/** 查询员工薪资信息 */
 export function getSalaryEmployeeInfo(employeeId: number) {
   return http.get<HrmSalaryEmployeeInfoRespVO | null>('/hrm/salary/employee-info/get', { employeeId })
 }
@@ -95,7 +95,7 @@ export function getSalaryAdjustmentMinEffectDate() {
   return http.get<string>('/hrm/salary/employee-info/get-adjustment-min-effect-date')
 }
 
-/** 修改员工薪资档案 */
+/** 更新员工薪资信息 */
 export function updateSalaryEmployeeInfo(data: HrmSalaryEmployeeInfoUpdateReqVO) {
   return http.put<number>('/hrm/salary/employee-info/update', data)
 }

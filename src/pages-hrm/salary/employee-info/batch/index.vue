@@ -11,7 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { isIdType, parseId } from '@/utils/id'
 import { getSimpleDeptList } from '@/api/system/dept'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import {
   getSalaryAdjustmentMinEffectDate,
   updateSalaryEmployeeInfoList,
@@ -86,7 +86,7 @@ async function loadSimpleData() {
   formLoading.value = true
   try {
     const [options, departments, adjustmentMinEffectDate] = await Promise.all([
-      getSalaryOptionSimpleList(true),
+      getSimpleSalaryOptionList(true),
       getSimpleDeptList(),
       getSalaryAdjustmentMinEffectDate(),
     ])

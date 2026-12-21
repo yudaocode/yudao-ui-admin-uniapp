@@ -4,7 +4,7 @@ import type { HrmRecruitPostRespVO } from '@/api/hrm/recruit/post'
 
 import { onMounted, ref } from 'vue'
 
-import { getRecruitPostSimpleList } from '@/api/hrm/recruit/post'
+import { getSimpleRecruitPostList } from '@/api/hrm/recruit/post'
 
 interface RecruitPostOption extends HrmRecruitPostRespVO {
   pickerLabel: string
@@ -29,7 +29,7 @@ const options = ref<RecruitPostOption[]>([]) // 职位选项
 
 /** 加载招聘职位选项 */
 async function loadOptions() {
-  const list = await getRecruitPostSimpleList()
+  const list = await getSimpleRecruitPostList()
   options.value = list.filter(item => item.id != null).map(item => ({
     ...item,
     pickerLabel: item.deptName ? `${item.postName}（${item.deptName}）` : item.postName,

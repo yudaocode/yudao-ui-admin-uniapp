@@ -13,7 +13,7 @@ import {
   getSalaryChangeTemplate,
   updateSalaryChangeTemplate,
 } from '@/api/hrm/salary/config/change-template'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -75,7 +75,7 @@ function syncOptionsFromCodes() {
 
 /** 加载可调薪项 */
 async function loadOptions(selectAll: boolean) {
-  optionList.value = await getSalaryOptionSimpleList(true)
+  optionList.value = await getSimpleSalaryOptionList(true)
   if (selectAll) {
     selectedCodes.value = optionList.value.map(item => item.code)
     syncOptionsFromCodes()

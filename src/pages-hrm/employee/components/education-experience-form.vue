@@ -20,6 +20,7 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false)
+const title = computed(() => formData.value.id ? '修改教育经历' : '新增教育经历')
 const formLoading = ref(false)
 const admissionVisible = ref(false)
 const graduationVisible = ref(false)
@@ -35,7 +36,6 @@ const formSchema = createFormSchema({
   major: [{ required: true, message: '专业不能为空' }],
   firstDegree: [{ required: true, message: '是否第一学历不能为空' }],
 })
-const title = computed(() => formData.value.id ? '修改教育经历' : '新增教育经历')
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeEducationExperienceRespVO) {

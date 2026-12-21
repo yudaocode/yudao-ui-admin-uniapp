@@ -59,6 +59,6 @@ export function getPerformanceAssessmentTemplatePage(params: HrmPerformanceAsses
 }
 
 /** 查询绩效考核模板精简列表 */
-export function getPerformanceAssessmentTemplateSimpleList() {
+export function getSimplePerformanceAssessmentTemplateList() {
   return http.get<HrmPerformanceAssessmentTemplateRespVO[]>('/hrm/performance/assessment-template/simple-list')
 }

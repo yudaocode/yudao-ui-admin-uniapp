@@ -16,6 +16,7 @@ import { createFormSchema } from '@/utils/wot'
 const emit = defineEmits<{ success: [] }>()
 const toast = useToast()
 const visible = ref(false)
+const title = computed(() => formData.value.id ? '修改证书' : '新增证书')
 const formLoading = ref(false)
 const startVisible = ref(false)
 const endVisible = ref(false)
@@ -25,7 +26,6 @@ const formData = ref<HrmEmployeeCertificateSaveReqVO>({ sort: 1 })
 const formSchema = createFormSchema({
   name: [{ required: true, message: '证书名称不能为空' }],
 })
-const title = computed(() => formData.value.id ? '修改证书' : '新增证书')
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeCertificateRespVO) {

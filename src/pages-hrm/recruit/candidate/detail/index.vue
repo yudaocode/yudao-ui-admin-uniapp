@@ -186,12 +186,17 @@ async function getInterviewList() {
 
 /** 编辑 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-hrm/recruit/candidate/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-hrm/recruit/candidate/form/index?id=${id}` })
 }
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -201,7 +206,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteRecruitCandidate(props.id)
+    await deleteRecruitCandidate(id)
     toast.success('删除成功')
     uni.$emit('hrm:recruit:candidate:reload')
     delay(handleBack)

@@ -57,12 +57,12 @@ export interface HrmSalarySlipSendEmployeeReqVO extends PageParam {
   sent?: boolean // 是否已发送
 }
 
-/** 获得工资条发放记录分页 */
+/** 查询工资条发放记录分页 */
 export function getSalarySlipSendRecordPage(params: HrmSalarySlipSendRecordPageReqVO) {
   return http.get<PageResult<HrmSalarySlipSendRecordRespVO>>('/hrm/salary/slip-send-record/page', params)
 }
 
-/** 获得工资条发放记录详情 */
+/** 查询工资条发放记录 */
 export function getSalarySlipSendRecord(id: number) {
   return http.get<HrmSalarySlipSendRecordRespVO | null>(`/hrm/salary/slip-send-record/get?id=${id}`)
 }

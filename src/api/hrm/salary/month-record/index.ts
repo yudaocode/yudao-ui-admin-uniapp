@@ -72,12 +72,12 @@ export function deleteSalaryMonthRecord(id: number) {
   return http.delete<boolean>(`/hrm/salary/month-record/delete?id=${id}`)
 }
 
-/** 获得月度工资表分页 */
+/** 查询月度工资表分页 */
 export function getSalaryMonthRecordPage(params: HrmSalaryMonthRecordPageReqVO) {
   return http.get<PageResult<HrmSalaryMonthRecordRespVO>>('/hrm/salary/month-record/page', params)
 }
 
-/** 获得月度工资表详情 */
+/** 查询月度工资表 */
 export function getSalaryMonthRecord(id: number) {
   return http.get<HrmSalaryMonthRecordRespVO>(`/hrm/salary/month-record/get?id=${id}`)
 }

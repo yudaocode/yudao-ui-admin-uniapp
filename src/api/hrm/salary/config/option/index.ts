@@ -63,6 +63,6 @@ export function getSalaryOptionList() {
 }
 
 /** 查询工资表薪资项精简列表 */
-export function getSalaryOptionSimpleList(adjustable?: boolean) {
+export function getSimpleSalaryOptionList(adjustable?: boolean) {
   return http.get<SalaryOption[]>('/hrm/salary/option/simple-list', { adjustable })
 }

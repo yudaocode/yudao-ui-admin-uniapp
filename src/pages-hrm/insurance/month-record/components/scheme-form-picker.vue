@@ -3,7 +3,7 @@ import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
 
 import { onMounted, ref, watch } from 'vue'
 
-import { getInsuranceScheme, getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'
+import { getInsuranceScheme, getSimpleInsuranceSchemeList } from '@/api/hrm/insurance/scheme'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -48,7 +48,7 @@ function refreshOptions() {
 
 /** 加载社保方案选项 */
 async function loadOptions() {
-  schemeList.value = await getInsuranceSchemeSimpleList()
+  schemeList.value = await getSimpleInsuranceSchemeList()
   await ensureSelectedScheme()
   refreshOptions()
 }

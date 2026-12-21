@@ -16,6 +16,7 @@ import { createFormSchema } from '@/utils/wot'
 const emit = defineEmits<{ success: [] }>()
 const toast = useToast()
 const visible = ref(false)
+const title = computed(() => formData.value.id ? '修改培训经历' : '新增培训经历')
 const formLoading = ref(false)
 const startVisible = ref(false)
 const endVisible = ref(false)
@@ -24,7 +25,6 @@ const formData = ref<HrmEmployeeTrainingExperienceSaveReqVO>({ sort: 1 })
 const formSchema = createFormSchema({
   course: [{ required: true, message: '培训课程不能为空' }],
 })
-const title = computed(() => formData.value.id ? '修改培训经历' : '新增培训经历')
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeTrainingExperienceRespVO) {

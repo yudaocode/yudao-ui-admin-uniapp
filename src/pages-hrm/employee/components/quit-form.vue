@@ -23,14 +23,6 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false) // 弹窗显示
-const formLoading = ref(false) // 提交状态
-const employee = ref<HrmEmployeeRespVO>() // 当前员工
-const planQuitVisible = ref(false) // 计划离职时间选择
-const applyQuitVisible = ref(false) // 申请离职日期选择
-const salarySettlementVisible = ref(false) // 薪资结算日期选择
-const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<HrmEmployeeQuitReqVO>({})
-
 const title = computed(() => // 弹窗标题
   employee.value?.entryStatus === HrmEmployeeEntryStatus.LEFT ? '修改离职信息' : '办理离职')
 
@@ -38,6 +30,13 @@ const quitTypeColumns = HrmEmployeeQuitTypeOptions.map(item => ({
   label: item.label,
   value: item.value,
 }))
+const formLoading = ref(false) // 提交状态
+const employee = ref<HrmEmployeeRespVO>() // 当前员工
+const planQuitVisible = ref(false) // 计划离职时间选择
+const applyQuitVisible = ref(false) // 申请离职日期选择
+const salarySettlementVisible = ref(false) // 薪资结算日期选择
+const formRef = ref<FormInstance>() // 表单引用
+const formData = ref<HrmEmployeeQuitReqVO>({})
 
 const quitReasonColumns = computed(() =>
   HrmEmployeeQuitReasonOptions

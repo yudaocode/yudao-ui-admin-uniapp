@@ -14,6 +14,7 @@ const macPattern = /^(?:[0-9a-f]{2}(?::[0-9a-f]{2}){5}|[0-9a-f]{2}(?:-[0-9a-f]{2
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
+const title = computed(() => `${editing.value ? '编辑' : '新增'}打卡 WiFi`)
 const formData = ref<AttendanceWifi>(createDefaultWifi())
 const formSchema = createFormSchema({
   ssid: [{ required: true, message: 'WiFi 名称不能为空' }],
@@ -22,7 +23,6 @@ const formSchema = createFormSchema({
     { pattern: macPattern, message: 'MAC 地址格式不正确' },
   ],
 })
-const title = computed(() => `${editing.value ? '编辑' : '新增'}打卡 WiFi`)
 
 /** 打开弹窗 */
 function open(wifi?: AttendanceWifi) {

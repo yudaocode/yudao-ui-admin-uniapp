@@ -16,6 +16,7 @@ const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
 const dateVisible = ref(false) // 日期选择器显隐
+const title = computed(() => `${editing.value ? '编辑' : '新增'}特殊日期`)
 const formData = ref<NonNullable<HrmAttendanceGroupSaveReqVO['specialDates']>[number]>(createDefaultSpecialDate())
 const typeColumns = [
   { label: '上班', value: HrmAttendanceHolidayType.WORK },
@@ -25,7 +26,6 @@ const formSchema = createFormSchema({
   type: [{ required: true, message: '特殊日期类型不能为空' }],
   date: [{ required: true, message: '日期不能为空' }],
 })
-const title = computed(() => `${editing.value ? '编辑' : '新增'}特殊日期`)
 
 /** 打开弹窗 */
 function open(specialDate?: NonNullable<HrmAttendanceGroupSaveReqVO['specialDates']>[number]) {

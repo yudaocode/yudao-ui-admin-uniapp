@@ -13,6 +13,7 @@ const emit = defineEmits<{
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
+const title = computed(() => `${editing.value ? '编辑' : '新增'}结果等级`)
 const formData = ref<ResultLevel>(createDefaultLevel())
 const formSchema = createFormSchema({
   name: [{ required: true, message: '等级名称不能为空' }],
@@ -20,7 +21,6 @@ const formSchema = createFormSchema({
   maxScore: [{ required: true, message: '最高分数不能为空' }],
   coefficient: [{ required: true, message: '绩效系数不能为空' }],
 })
-const title = computed(() => `${editing.value ? '编辑' : '新增'}结果等级`)
 
 /** 打开弹窗 */
 function open(level?: ResultLevel) {

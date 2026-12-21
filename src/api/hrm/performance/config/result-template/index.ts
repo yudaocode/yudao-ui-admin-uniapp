@@ -66,6 +66,6 @@ export function getPerformanceResultTemplatePage(params: HrmPerformanceResultTem
 }
 
 /** 查询绩效结果模板精简列表 */
-export function getPerformanceResultTemplateSimpleList(params?: { status?: number }) {
+export function getSimplePerformanceResultTemplateList(params?: { status?: number }) {
   return http.get<HrmPerformanceResultTemplateRespVO[]>('/hrm/performance/result-template/simple-list', params)
 }

@@ -207,7 +207,7 @@ export function getEmployeeSimplePage(params: HrmEmployeePageReqVO) {
 }
 
 /** 查询指定员工精简列表（回显用） */
-export function getEmployeeSimpleList(ids: number[]) {
+export function getSimpleEmployeeList(ids: number[]) {
   return http.get<HrmEmployeeRespVO[]>('/hrm/employee/simple-list', { ids: ids.join(',') })
 }
 

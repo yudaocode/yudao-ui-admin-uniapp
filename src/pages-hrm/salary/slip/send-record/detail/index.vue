@@ -18,6 +18,7 @@ import { executeBatch, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatYuan } from '@/utils/number'
 
 import SearchSlipForm from '../components/search-slip-form.vue'
@@ -97,7 +98,8 @@ async function getDetail() {
 
 /** 删除发放记录 */
 async function handleDelete() {
-  if (!props.id || !hasAccessByCodes(['hrm:salary:slip:delete'])) {
+  const id = parseId(props.id)
+  if (!id || !hasAccessByCodes(['hrm:salary:slip:delete'])) {
     return
   }
   try {
@@ -110,7 +112,7 @@ async function handleDelete() {
   }
   deleting.value = true
   try {
-    await deleteSalarySlipSendRecord(props.id)
+    await deleteSalarySlipSendRecord(id)
     toast.success('删除成功')
     navigateBackPlus('/pages-hrm/salary/slip/send-record/index')
   } finally {

@@ -13,7 +13,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { parseId } from '@/utils/id'
 import { getSalaryChangeRecord } from '@/api/hrm/salary/change-record'
 import { getSalaryChangeTemplateList } from '@/api/hrm/salary/config/change-template'
-import { getSalaryOptionSimpleList } from '@/api/hrm/salary/config/option'
+import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
 import {
   getSalaryAdjustmentMinEffectDate,
   getSalaryEmployeeInfo,
@@ -45,6 +45,12 @@ definePage({
 
 const toast = useToast()
 const formRef = ref<FormInstance>() // 表单引用
+const title = computed(() => {
+  if (props.recordId) {
+    return '编辑定薪调薪记录'
+  }
+  return formData.value.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪'
+}) // 页面标题
 const formLoading = ref(false) // 表单提交状态
 const salaryOptionList = ref<SalaryOption[]>([]) // 薪资项列表
 const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 调薪模板列表
@@ -68,13 +74,6 @@ const formSchema = createFormSchema({
     message: '生效日期不能为空',
   }],
 })
-
-const title = computed(() => {
-  if (props.recordId) {
-    return '编辑定薪调薪记录'
-  }
-  return formData.value.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪'
-}) // 页面标题
 
 const templateColumns = computed(() => // 调薪模板选项
   salaryTemplateList.value.map(item => ({
@@ -215,7 +214,7 @@ function applySelectedTemplate(syncDraft = true) {
 /** 加载薪资项和调薪模板 */
 async function loadSimpleData() {
   const [options, templates, adjustmentMinEffectDate] = await Promise.all([
-    getSalaryOptionSimpleList(true),
+    getSimpleSalaryOptionList(true),
     getSalaryChangeTemplateList(),
     getSalaryAdjustmentMinEffectDate(),
   ])

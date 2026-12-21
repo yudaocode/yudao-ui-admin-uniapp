@@ -16,6 +16,7 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
+const title = computed(() => batchMode.value ? '批量淘汰候选人' : '淘汰候选人')
 const formLoading = ref(false) // 表单提交状态
 const batchMode = ref(false) // 是否批量淘汰
 const candidateIds = ref<number[]>([]) // 候选人编号数组
@@ -29,7 +30,6 @@ const formSchema = createFormSchema({
   eliminate: [{ required: true, message: '淘汰原因不能为空' }, { max: 255, message: '淘汰原因不能超过255字' }],
 })
 const formRef = ref<FormInstance>() // 表单引用
-const title = computed(() => batchMode.value ? '批量淘汰候选人' : '淘汰候选人')
 const candidateLabel = computed(() =>
   batchMode.value ? `已选择 ${candidateIds.value.length} 人` : candidateName.value,
 )

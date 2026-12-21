@@ -57,6 +57,18 @@ definePage({
 
 const toast = useToast()
 const formRef = ref<FormInstance>() // 表单引用
+const title = computed(() => {
+  if (formMode.value === 'confirm') {
+    return '确认入职'
+  }
+  if (formMode.value === 'rehire') {
+    return '办理再入职'
+  }
+  if (formMode.value === 'candidate') {
+    return '候选人转员工'
+  }
+  return `${props.id ? '编辑' : '新增'}员工`
+})
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
 const entryTimeVisible = ref(false) // 入职时间选择
@@ -68,19 +80,6 @@ const formMode = computed(() => {
   }
   return props.id ? 'update' : 'create'
 }) // 表单模式
-
-const title = computed(() => {
-  if (formMode.value === 'confirm') {
-    return '确认入职'
-  }
-  if (formMode.value === 'rehire') {
-    return '办理再入职'
-  }
-  if (formMode.value === 'candidate') {
-    return '候选人转员工'
-  }
-  return props.id ? '编辑员工' : '新增员工'
-})
 
 const formData = ref<HrmEmployeeSaveReqVO>(createDefaultFormData())
 

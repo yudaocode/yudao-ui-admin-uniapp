@@ -97,7 +97,7 @@ export function getInsuranceMonthEmployeeRecord(id: number) {
   return http.get<HrmInsuranceMonthEmployeeRecordRespVO | null>(`/hrm/insurance/month-employee-record/get?id=${id}`)
 }
 
-/** 修改员工月度参保项目 */
+/** 更新员工月度参保项目 */
 export function updateInsuranceMonthEmployeeRecord(data: HrmInsuranceMonthEmployeeRecordUpdateReqVO) {
   return http.put<boolean>('/hrm/insurance/month-employee-record/update', data)
 }

@@ -19,6 +19,7 @@ import {
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
@@ -70,14 +71,19 @@ async function getDetail() {
 
 /** 编辑 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-hrm/attendance/config/group/form/index?id=${props.id}`,
+    url: `/pages-hrm/attendance/config/group/form/index?id=${id}`,
   })
 }
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -91,7 +97,7 @@ async function handleDelete() {
 
   deleting.value = true
   try {
-    await deleteAttendanceGroup(props.id)
+    await deleteAttendanceGroup(id)
     toast.success('删除成功')
     uni.$emit('hrm:attendance:group:reload')
     delay(handleBack)

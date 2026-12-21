@@ -81,15 +81,13 @@ const actionItems = computed(() => {
   return items
 }) // 更多菜单：底部已展示的在线编辑/核算不再重复
 
-const showFooter = computed(() => {
-  return !!record.value.id && (
-    (isWritable.value && (
-      hasAccessByCodes(['hrm:salary:month-record:update'])
-      || hasAccessByCodes(['hrm:salary:month-record:compute'])
-    ))
-    || actionItems.value.length > 0
-  )
-}) // 是否展示底部操作
+const showFooter = computed(() => !!record.value.id && (
+  (isWritable.value && (
+    hasAccessByCodes(['hrm:salary:month-record:update'])
+    || hasAccessByCodes(['hrm:salary:month-record:compute'])
+  ))
+  || actionItems.value.length > 0
+)) // 是否展示底部操作
 
 /** 返回上一页 */
 function handleBack() {

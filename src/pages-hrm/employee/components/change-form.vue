@@ -32,6 +32,7 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false) // 弹窗显示
+const title = computed(() => titleMap[changeType.value] || '办理异动')
 const formLoading = ref(false) // 提交状态
 const changeType = ref<number>(HrmEmployeeChangeType.TRANSFER) // 异动类型
 const employee = ref<HrmEmployeeRespVO>() // 当前员工
@@ -47,7 +48,6 @@ const titleMap: Record<number, string> = {
   [HrmEmployeeChangeType.FULL_TIME]: '转为全职',
 }
 
-const title = computed(() => titleMap[changeType.value] || '办理异动')
 const showProbation = computed(() => changeType.value === HrmEmployeeChangeType.FULL_TIME)
 const optionalPlaceholder = computed(() => {
   if (

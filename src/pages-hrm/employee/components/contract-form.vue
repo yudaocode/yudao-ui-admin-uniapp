@@ -23,6 +23,7 @@ import {
 const emit = defineEmits<{ success: [] }>()
 const toast = useToast()
 const visible = ref(false)
+const title = computed(() => formData.value.id ? '修改合同' : '新增合同')
 const formLoading = ref(false)
 const startVisible = ref(false)
 const endVisible = ref(false)
@@ -42,7 +43,6 @@ const formSchema = createFormSchema({
   startTime: [{ required: true, message: '开始日期不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
-const title = computed(() => formData.value.id ? '修改合同' : '新增合同')
 
 /** 打开弹窗 */
 function open(employeeId: number, row?: HrmEmployeeContractRespVO) {

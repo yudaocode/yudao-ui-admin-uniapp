@@ -49,7 +49,7 @@ export function getRecruitChannel(id: number) {
 }
 
 /** 查询招聘渠道精简列表 */
-export function getRecruitChannelSimpleList() {
+export function getSimpleRecruitChannelList() {
   return http.get<HrmRecruitChannelRespVO[]>('/hrm/recruit/channel/simple-list')
 }
 
