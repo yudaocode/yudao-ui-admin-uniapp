@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { FriendLite } from '../../../types'
+
 import { computed, nextTick, ref, watch } from 'vue'
 
 import { storeToRefs } from 'pinia'

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils'
+
 import { computed } from 'vue'
 
 import ImAvatar from '@/pages-im/components/im-avatar.vue'

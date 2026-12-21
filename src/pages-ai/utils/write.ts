@@ -7,7 +7,7 @@ export interface AiWriteExample extends Partial<Omit<AiWriteGenerateReqVO, 'type
   data?: string // 预览区示例正文
 }
 
-export const WRITE_EXAMPLE: Record<AiWriteTypeEnum, AiWriteExample> = { // 写作点击示例时的数据：按写作场景
+export const WRITE_EXAMPLE: Record<AiWriteTypeEnum, AiWriteExample> = {
   [AiWriteTypeEnum.WRITING]: {
     prompt: 'vue',
     data: 'Vue.js 是一种用于构建用户界面的渐进式 JavaScript 框架。它的核心库只关注视图层，易于上手，同时也便于与其他库或已有项目整合。\n\nVue.js 的特点包括：\n- 响应式的数据绑定：Vue.js 会自动将数据与 DOM 同步，使得状态管理变得更加简单。\n- 组件化：Vue.js 允许开发者通过小型、独立和通常可复用的组件构建大型应用。\n- 虚拟 DOM：Vue.js 使用虚拟 DOM 实现快速渲染，提高了性能。\n\n总的来说，Vue.js 是一个灵活、高效的前端框架，适合从小型项目到大型企业级应用的开发。',
@@ -42,4 +42,4 @@ export const WRITE_EXAMPLE: Record<AiWriteTypeEnum, AiWriteExample> = { // 写�
       preserveFormat: true,
     },
   },
-}
+} // 写作点击示例时的数据：按写作场景

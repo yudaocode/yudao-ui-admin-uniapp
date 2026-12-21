@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { NotifyMessageRespVO } from '@/api/system/notify/message'
+
 import { ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'

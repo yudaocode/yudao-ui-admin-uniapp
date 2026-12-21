@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, ref, watch } from 'vue'
 
 import {

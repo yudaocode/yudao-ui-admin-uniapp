@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmRecruitPostPageReqVO } from '@/api/hrm/recruit/post'
 import type { AreaNodeRespVO } from '@/api/system/area'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getAreaTree } from '@/api/system/area'

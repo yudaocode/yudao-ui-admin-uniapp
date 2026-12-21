@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmRecruitCandidatePageReqVO } from '@/api/hrm/recruit/candidate'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel } from '@/hooks/useDict'

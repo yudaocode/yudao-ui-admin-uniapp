@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { CardMessage } from '@/pages-im/utils'
 import type { GroupCardPreviewOptions } from '../../../composables/use-message-content-actions'
+
 import { ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { OaNotePageReqVO } from '@/api/oa/note'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'

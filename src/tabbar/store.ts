@@ -1,4 +1,5 @@
 import type { CustomTabBarItem, CustomTabBarItemBadge } from './types'
+
 import { reactive } from 'vue'
 
 import { useAccess } from '@/hooks/useAccess'

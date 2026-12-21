@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
+
 import { ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'

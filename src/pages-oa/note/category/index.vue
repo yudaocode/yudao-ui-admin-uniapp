@@ -1,6 +1,7 @@
 <!-- 笔记目录管理页 -->
 <script lang="ts" setup>
 import type { OaNoteCategoryRespVO, OaNoteCategorySaveReqVO } from '@/api/oa/note/category'
+
 import { onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'

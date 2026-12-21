@@ -1,6 +1,7 @@
 <!-- MES 工作台页 -->
 <script lang="ts" setup>
 import type { MesHomeProductionTrendRespVO, MesHomeSummaryRespVO, MesHomeWorkOrderStatusRespVO } from '@/api/mes/home'
+
 import { computed, onMounted, ref } from 'vue'
 
 import { getHomeSummary, getProductionTrend, getWorkOrderStatusDistribution } from '@/api/mes/home'

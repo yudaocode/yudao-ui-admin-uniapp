@@ -1,6 +1,7 @@
 <!-- WMS 首页 -->
 <script lang="ts" setup>
 import type { WmsHomeInventorySummaryRespVO, WmsHomeOrderSummaryRespVO, WmsHomeOrderTrendRespVO } from '@/api/wms/home'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getInventorySummary, getOrderSummary, getOrderTrend } from '@/api/wms/home'

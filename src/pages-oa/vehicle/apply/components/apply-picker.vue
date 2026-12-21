@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { OaVehicleApplyRespVO } from '@/api/oa/vehicle/apply'
+
 import { ref, watch } from 'vue'
 
 import { getVehicleApplyPage } from '@/api/oa/vehicle/apply'

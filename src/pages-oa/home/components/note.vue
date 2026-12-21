@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { OaNoteRespVO } from '@/api/oa/note'
+
 import { onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'

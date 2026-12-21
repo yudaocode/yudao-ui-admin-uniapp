@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { FriendRequest } from '../../../types'
+
 import { ref } from 'vue'
 
 import { storeToRefs } from 'pinia'

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { MenuItem } from '../index'
+
 import { useMenuNavigate } from '../index'
 
 defineOptions({

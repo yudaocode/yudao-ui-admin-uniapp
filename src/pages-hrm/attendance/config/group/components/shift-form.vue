@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AttendanceShift } from '@/api/hrm/attendance/group'
+
 import { computed, ref } from 'vue'
 
 import { HRM_WEEK_OPTIONS } from '@/utils/constants'

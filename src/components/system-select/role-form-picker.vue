@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { RoleRespVO } from '@/api/system/role'
+
 import { onMounted, ref } from 'vue'
 
 import { getSimpleRoleList } from '@/api/system/role'

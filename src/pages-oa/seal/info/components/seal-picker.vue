@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { OaSealRespVO } from '@/api/oa/seal'
+
 import { ref, watch } from 'vue'
 
 import { getAvailableSealPage } from '@/api/oa/seal/apply'

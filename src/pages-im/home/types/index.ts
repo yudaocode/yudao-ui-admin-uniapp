@@ -120,7 +120,7 @@ export interface Conversation {
   } // 输入框草稿
 }
 
-// 消息数据结构
+/** 消息数据结构 */
 export interface Message {
   // ========== 后端字段（ImPrivateMessageNotification / ImGroupMessageNotification） ==========
   id?: number // 服务端消息编号，发送中为空

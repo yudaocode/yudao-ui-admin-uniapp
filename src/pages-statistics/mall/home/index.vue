@@ -2,6 +2,7 @@
 <script lang="ts" setup>
 import type { SummaryItem } from '@/pages-statistics/components/card/summary-grid.vue'
 import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getSpuCount } from '@/api/mall/product/spu'

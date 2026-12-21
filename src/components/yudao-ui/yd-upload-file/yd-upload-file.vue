@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { UploadFileType } from '@wot-ui/ui/components/wd-upload/types'
+
 import { computed } from 'vue'
 
 // 文件上传：maxNumber 为 1 时绑定单个地址，否则按绑定值形态回写地址数组或逗号分隔的字符串

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { SummaryItem } from './summary-grid.vue'
+
 import { computed } from 'vue'
 
 import { calculateRelativeRate } from '@/pages-statistics/utils'

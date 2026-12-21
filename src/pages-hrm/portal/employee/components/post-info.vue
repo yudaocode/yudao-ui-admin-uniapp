@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { HrmEmployeeQuitInfoRespVO } from '@/api/hrm/employee/quit-info'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
+
 import { onMounted, ref } from 'vue'
 
 import { getPortalEmployeeQuitInfo } from '@/api/hrm/portal/employee/quit-info'

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { CardMessage } from '@/pages-im/utils'
+
 import { computed } from 'vue'
 
 import { ImConversationType } from '@/utils/constants'

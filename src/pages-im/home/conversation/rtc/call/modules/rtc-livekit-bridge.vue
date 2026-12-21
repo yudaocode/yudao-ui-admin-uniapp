@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { RtcLiveKitBridgeEvent, RtcLiveKitBridgeState } from '../../../../composables/use-livekit-app-room'
+
 import { computed, defineComponent, inject } from 'vue'
 
 import { RTC_LIVEKIT_BRIDGE_KEY } from '../../../../composables/use-livekit-app-room'

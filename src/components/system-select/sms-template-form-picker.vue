@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { SmsTemplateSimpleRespVO } from '@/api/system/sms/template'
 import type { YdFormPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
 
 import { getSimpleSmsTemplateList } from '@/api/system/sms/template'

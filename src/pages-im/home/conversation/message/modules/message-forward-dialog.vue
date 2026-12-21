@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils'
 import type { Message } from '../../../types'
+
 import { computed, onUnmounted, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'

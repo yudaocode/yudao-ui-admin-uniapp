@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { MailTemplateSimpleRespVO } from '@/api/system/mail/template'
 import type { YdFormPickerExpose } from '@/components/yudao-ui'
+
 import { onMounted, ref } from 'vue'
 
 import { getSimpleMailTemplateList } from '@/api/system/mail/template'

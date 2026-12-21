@@ -1,6 +1,7 @@
 <!-- CRM 客户画像统计页 -->
 <script lang="ts" setup>
 import type { StatisticsColumn, StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import {

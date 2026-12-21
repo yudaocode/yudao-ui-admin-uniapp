@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmInsuranceEmployeeInfoRespVO } from '@/api/hrm/insurance/employee-info'
+
 import { onMounted, ref, watch } from 'vue'
 
 import { getInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'

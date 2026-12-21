@@ -155,7 +155,7 @@ export const IotRuleSceneActionTypeEnum = {
   ALERT_RECOVER: 101,
 } as const
 
-export const triggerTypeOptions = [ // 触发器类型选项
+export const triggerTypeOptions = [
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_STATE_UPDATE, label: '设备状态变更' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_PROPERTY_POST, label: '设备属性上报' },
   { value: IotRuleSceneTriggerTypeEnum.DEVICE_EVENT_POST, label: '设备事件上报' },
@@ -163,7 +163,7 @@ export const triggerTypeOptions = [ // 触发器类型选项
   { value: IotRuleSceneTriggerTypeEnum.TIMER, label: '定时触发' },
 ] // 场景联动触发器类型选项
 
-export const actionTypeOptions = [ // 执行器类型选项
+export const actionTypeOptions = [
   { value: IotRuleSceneActionTypeEnum.DEVICE_PROPERTY_SET, label: '设备属性设置' },
   { value: IotRuleSceneActionTypeEnum.DEVICE_SERVICE_INVOKE, label: '设备服务调用' },
   { value: IotRuleSceneActionTypeEnum.ALERT_TRIGGER, label: '触发告警' },
@@ -215,11 +215,11 @@ export const IotRuleSceneTriggerConditionTypeEnum = {
   CURRENT_TIME: 3,
 } as const
 
-export const conditionTypeOptions = [ // 触发条件类型选项
+export const conditionTypeOptions = [
   { value: IotRuleSceneTriggerConditionTypeEnum.DEVICE_STATUS, label: '设备状态' },
   { value: IotRuleSceneTriggerConditionTypeEnum.DEVICE_PROPERTY, label: '设备属性' },
   { value: IotRuleSceneTriggerConditionTypeEnum.CURRENT_TIME, label: '当前时间' },
-]
+] // 触发条件类型选项
 
 /** 场景联动触发时间操作符枚举 */
 export const IotRuleSceneTriggerTimeOperatorEnum = {
@@ -232,12 +232,12 @@ export const IotRuleSceneTriggerTimeOperatorEnum = {
 
 export const timeOperatorOptions = Object.values(IotRuleSceneTriggerTimeOperatorEnum).map(item => ({ label: item.name, value: item.value })) // 当前时间操作符
 
-export const statusOperatorOptions = [ // 设备状态操作符
+export const statusOperatorOptions = [
   { label: IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.name, value: IotRuleSceneTriggerConditionParameterOperatorEnum.EQUALS.value },
   { label: IotRuleSceneTriggerConditionParameterOperatorEnum.NOT_EQUALS.name, value: IotRuleSceneTriggerConditionParameterOperatorEnum.NOT_EQUALS.value },
-]
+] // 设备状态操作符
 
-export const deviceStatusOptions = [ // 设备在线状态
+export const deviceStatusOptions = [
   { label: '在线', value: '1' },
   { label: '离线', value: '2' },
 ] // 设备在线状态选项（设备状态变更触发器的比较值）
@@ -407,11 +407,11 @@ export const IotRedisDataStructureEnum = { // Redis 数据结构
   STRING: 6,
 } as const
 
-export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [ // Redis 数据结构选项
+export const IOT_REDIS_DATA_STRUCTURE_OPTIONS = [
   { label: 'Stream', value: IotRedisDataStructureEnum.STREAM },
   { label: 'Hash', value: IotRedisDataStructureEnum.HASH },
   { label: 'List', value: IotRedisDataStructureEnum.LIST },
   { label: 'Set', value: IotRedisDataStructureEnum.SET },
   { label: 'ZSet', value: IotRedisDataStructureEnum.ZSET },
   { label: 'String', value: IotRedisDataStructureEnum.STRING },
-]
+] // Redis 数据结构选项

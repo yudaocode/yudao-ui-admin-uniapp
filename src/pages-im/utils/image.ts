@@ -1,4 +1,5 @@
 import type { ImageMessage } from './message'
+
 import { parseMessage } from './message'
 
 /** 获取图片消息地址 */

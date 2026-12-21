@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { GroupMember, Message } from '../../../types'
 import type { FileMessage, TextMessage } from '@/pages-im/utils'
+
 import { computed, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'

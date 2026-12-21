@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { PerformanceScope } from '@/api/hrm/performance/plan'
 import type { DeptSimpleRespVO } from '@/api/system/dept'
+
 import { computed, onMounted, ref } from 'vue'
 
 import { getSimpleDeptList } from '@/api/system/dept'

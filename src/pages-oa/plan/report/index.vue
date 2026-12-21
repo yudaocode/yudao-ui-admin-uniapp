@@ -23,11 +23,11 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
-const tabs = [ // 计划类型页签，对应日 / 周 / 月统计周期
+const tabs = [
   { title: '日计划', type: OA_PLAN_TYPE.DAY },
   { title: '周计划', type: OA_PLAN_TYPE.WEEK },
   { title: '月计划', type: OA_PLAN_TYPE.MONTH },
-]
+] // 计划类型页签，对应日 / 周 / 月统计周期
 const tabIndex = ref(0) // 当前类型页签下标
 const periodDate = ref<number>(Date.now()) // 统计日期，周期内任意一天
 const periodPickerVisible = ref(false) // 周期日期选择器显示状态

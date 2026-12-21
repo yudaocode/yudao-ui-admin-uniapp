@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmInsuranceSchemeRespVO } from '@/api/hrm/insurance/scheme'
+
 import { onMounted, ref, watch } from 'vue'
 
 import { getInsuranceScheme, getInsuranceSchemeSimpleList } from '@/api/hrm/insurance/scheme'

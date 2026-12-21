@@ -1,6 +1,7 @@
 <!-- HRM 团队工作台页 -->
 <script lang="ts" setup>
 import type { HrmHomeCalendarItemRespVO, HrmTeamHomeStatisticsRespVO } from '@/api/hrm/home'
+
 import { onMounted, ref } from 'vue'
 
 import { getTeamHomeCalendar, getTeamHomeStatisticsSummary } from '@/api/hrm/home'

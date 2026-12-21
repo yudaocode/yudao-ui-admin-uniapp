@@ -1,5 +1,6 @@
 import type { ComputedRef, Ref } from 'vue'
 import type { GroupMember } from '../types'
+
 import { computed } from 'vue'
 
 import { getMemberDisplayName, getSenderAvatar, getSenderDisplayName } from '@/pages-im/utils'

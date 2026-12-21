@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
+
 import { computed, ref, watch } from 'vue'
 
 import { getDeviceListByProductId } from '@/api/iot/device/device'

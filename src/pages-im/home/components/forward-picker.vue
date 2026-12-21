@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { ConversationDO } from '@/pages-im/utils'
+
 import { computed, ref, watch } from 'vue'
 
 import { storeToRefs } from 'pinia'

@@ -14,10 +14,10 @@ interface ConversationWriteState {
   tails: Map<string, Promise<void>> // 各会话写入尾部
 }
 
-let writeState: ConversationWriteState = { // 当前运行时的会话写状态
+let writeState: ConversationWriteState = {
   barrierTail: Promise.resolve(),
   tails: new Map(),
-}
+} // 当前运行时的会话写状态
 const terminatedRelations = new Set<string>() // 本次运行已终止的群关系
 
 /** 同一会话串行执行消息与会话终态写入 */

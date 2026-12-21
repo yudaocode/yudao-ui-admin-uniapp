@@ -20,28 +20,28 @@ export function isKnowledgeDocumentUnfinished(document: { processStatus?: number
     || isKnowledgeDocumentProcessing(document)
 }
 
-export const KnowledgeImportResultOptions: Record<number, { label: string, type: 'success' | 'danger' | 'default' | 'warning' }> = { // 导入预览处理结果的展示
+export const KnowledgeImportResultOptions: Record<number, { label: string, type: 'success' | 'danger' | 'default' | 'warning' }> = {
   0: { label: '正常导入', type: 'success' },
   1: { label: '拒绝（重复）', type: 'danger' },
   2: { label: '跳过（重复）', type: 'default' },
   3: { label: '覆盖旧文档', type: 'warning' },
   4: { label: '不导入', type: 'danger' },
-}
+} // 导入预览处理结果的展示
 
-export const KnowledgeDelimiterPresets = [ // 分隔符预设
+export const KnowledgeDelimiterPresets = [
   { label: '换行', value: '\n' },
   { label: '双换行', value: '\n\n' },
   { label: '句号', value: '。' },
   { label: '分号', value: '；' },
   { label: '英文句点', value: '. ' },
   { label: '---', value: '---' },
-]
+] // 分隔符预设
 
-export const KnowledgeRegexPresets = [ // 正则预设（RE2 语法，不含反向引用和前后断言）
+export const KnowledgeRegexPresets = [
   { label: 'Markdown 标题', value: '(?m)^#{1,6} ' },
   { label: '第 N 章节条', value: '(?m)^第[一二三四五六七八九十百0-9]+[章节条]' },
   { label: '数字编号', value: '(?m)^\\d+\\.\\s' },
-]
+] // 正则预设（RE2 语法，不含反向引用和前后断言）
 
 export const KnowledgeSupportedFileTypes = ['TXT', 'MARKDOWN', 'MDX', 'PDF', 'HTML', 'XLSX', 'XLS', 'DOC', 'DOCX', 'CSV', 'EML', 'MSG', 'PPTX', 'XML', 'EPUB', 'PPT', 'MD', 'HTM'] // 文档支持的文件类型
 

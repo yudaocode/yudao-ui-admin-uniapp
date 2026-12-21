@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { BrokerageUserPageReqVO } from '@/api/mall/trade/brokerage/user'
+
 import { computed, reactive, ref } from 'vue'
 
 import { parseId } from '@/utils/id'

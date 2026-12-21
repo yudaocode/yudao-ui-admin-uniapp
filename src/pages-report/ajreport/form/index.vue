@@ -125,11 +125,11 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const specified = formData.value.viewScope === AJ_VIEW_SCOPE.SPECIFIED
-    const data: AjReportSaveReqVO = { // 可见范围选「全部」时不带用户、角色
+    const data: AjReportSaveReqVO = {
       ...formData.value,
       viewUserIds: specified ? formData.value.viewUserIds : [],
       viewRoleIds: specified ? formData.value.viewRoleIds : [],
-    }
+    } // 可见范围选「全部」时不带用户、角色
     if (props.id) {
       await API[domain.value].update(data)
       toast.success('修改成功')

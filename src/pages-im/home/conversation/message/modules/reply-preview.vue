@@ -10,6 +10,7 @@ import type {
   VideoMessage,
 } from '@/pages-im/utils'
 import type { QuoteMessage } from '../../../types'
+
 import { computed } from 'vue'
 
 import { getImageUrl, getMessageSummary, parseMessage } from '@/pages-im/utils'

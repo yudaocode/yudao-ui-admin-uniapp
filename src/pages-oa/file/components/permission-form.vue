@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaFilePermissionRespVO, OaFilePermissionSaveReqVO } from '@/api/oa/file'
+
 import { ref } from 'vue'
 
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'

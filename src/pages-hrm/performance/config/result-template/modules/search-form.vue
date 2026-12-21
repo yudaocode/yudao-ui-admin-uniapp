@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmPerformanceResultTemplatePageReqVO } from '@/api/hrm/performance/config/result-template'
+
 import { computed, reactive, ref } from 'vue'
 
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'

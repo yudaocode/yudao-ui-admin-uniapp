@@ -1,6 +1,7 @@
 <!-- IM 频道素材详情页 -->
 <script lang="ts" setup>
 import type { ImChannelMaterialRespVO } from '@/api/im/channel/material'
+
 import { onMounted, ref } from 'vue'
 
 import { getChannelMaterial } from '@/api/im/channel/material'

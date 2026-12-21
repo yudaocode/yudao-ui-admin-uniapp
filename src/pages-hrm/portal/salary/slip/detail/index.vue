@@ -1,6 +1,7 @@
 <!-- 工资条详情页 -->
 <script lang="ts" setup>
 import type { HrmPortalSalarySlipRespVO, SalarySlipOption } from '@/api/hrm/portal/salary/slip'
+
 import { onMounted, ref } from 'vue'
 
 import { getSalarySlip, markSalarySlipRead } from '@/api/hrm/portal/salary/slip'

@@ -3,6 +3,7 @@
 import type { CrmProductRespVO } from '@/api/crm/product'
 import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
 import type { StatisticsSection } from '@/pages-statistics/utils'
+
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getProductCategoryList } from '@/api/crm/product/category'

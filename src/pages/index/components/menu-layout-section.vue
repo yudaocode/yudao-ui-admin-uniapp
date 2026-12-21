@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { MenuGroup, MenuItem } from '../index'
+
 import MenuFavorite from './menu-favorite.vue'
 import MenuGrid from './menu-grid.vue'
 import MenuRecent from './menu-recent.vue'

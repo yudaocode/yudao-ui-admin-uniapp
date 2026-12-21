@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { Group } from '../../../../types'
+
 import { computed } from 'vue'
 
 import { getGroupDisplayName } from '@/pages-im/utils'

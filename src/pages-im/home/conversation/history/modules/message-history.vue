@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { GroupMember, Message } from '../../../types'
+
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { getGroupMessageList } from '@/api/im/message/group'

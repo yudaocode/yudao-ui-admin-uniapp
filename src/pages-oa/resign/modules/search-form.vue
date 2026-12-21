@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { OaResignApplyPageReqVO } from '@/api/oa/resign'
+
 import { reactive, ref } from 'vue'
 
 import { getIntDictOptions } from '@/hooks/useDict'

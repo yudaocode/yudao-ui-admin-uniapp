@@ -1,6 +1,7 @@
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
+
 import { computed, ref, watch } from 'vue'
 
 import { getThingModelList } from '@/api/iot/thing-model'

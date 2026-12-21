@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
+
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { getRecruitChannel, getRecruitChannelSimpleList } from '@/api/hrm/recruit/channel'

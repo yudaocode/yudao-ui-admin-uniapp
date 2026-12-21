@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../../types'
+
 import { computed, onUnmounted, ref } from 'vue'
 
 import ImAvatar from '@/pages-im/components/im-avatar.vue'

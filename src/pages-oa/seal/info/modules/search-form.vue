@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { OaSealPageReqVO } from '@/api/oa/seal'
+
 import { reactive, ref } from 'vue'
 
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'

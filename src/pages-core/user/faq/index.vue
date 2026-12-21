@@ -1,6 +1,7 @@
 <!-- 常见问题页 -->
 <script lang="ts" setup>
 import type { FaqItem } from './data'
+
 import { ref } from 'vue'
 
 import { navigateBackPlus } from '@/utils'

@@ -6,6 +6,7 @@ import type { EmployeeEducationExperience } from '@/api/hrm/portal/employee/educ
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import type { EmployeeTrainingExperience } from '@/api/hrm/portal/employee/training-experience'
 import type { EmployeeWorkExperience } from '@/api/hrm/portal/employee/work-experience'
+
 import { computed, onMounted, ref } from 'vue'
 
 import { getPortalEmployeeCertificateList } from '@/api/hrm/portal/employee/certificate'

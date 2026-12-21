@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { Message } from '../../../types'
+
 import { computed, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'

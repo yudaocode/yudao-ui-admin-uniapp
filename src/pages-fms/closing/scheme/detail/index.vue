@@ -41,13 +41,13 @@ function handleBack() {
 
 /** 格式化方案类型 */
 function formatClosingType(value?: number): string {
-  const labels: Record<number, string> = { // 方案类型文案，常量文件暂无类型选项
+  const labels: Record<number, string> = {
     [FMS_CLOSING_TYPE.REGULAR]: '常规结账',
     [FMS_CLOSING_TYPE.PROFIT_LOSS]: '结转损益',
     [FMS_CLOSING_TYPE.UNPAID_VAT]: '结转未交增值税',
     [FMS_CLOSING_TYPE.LOCAL_TAX]: '计提地方税金',
     [FMS_CLOSING_TYPE.INCOME_TAX]: '计提所得税',
-  }
+  } // 方案类型文案，常量文件暂无类型选项
   return (value && labels[value]) || ''
 }
 

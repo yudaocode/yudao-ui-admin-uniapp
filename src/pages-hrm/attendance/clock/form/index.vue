@@ -42,14 +42,14 @@ const timeVisible = ref(false) // 打卡时间选择器显隐
 const formData = ref<Omit<HrmAttendanceClockSaveReqVO, 'clockTime'> & {
   attendanceDate?: Date | number
   clockTime?: string
-}>({ // 表单数据；attendanceDate 为打卡日期，clockTime 为 HH:mm 打卡时间
+}>({
   id: undefined,
   employeeId: undefined,
   type: HrmAttendanceClockType.ON_DUTY,
   attendanceDate: Date.now(),
   clockTime: '',
   remark: '',
-})
+}) // 表单数据；attendanceDate 为打卡日期，clockTime 为 HH:mm 打卡时间
 const formSchema = createFormSchema({
   employeeId: [{ required: true, message: '员工不能为空' }],
   type: [{ required: true, message: '打卡类型不能为空' }],

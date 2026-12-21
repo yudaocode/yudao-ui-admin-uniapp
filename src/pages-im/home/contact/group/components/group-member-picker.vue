@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { GroupMember } from '../../../types'
+
 import { computed, nextTick, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { OaAnnouncementRespVO } from '@/api/oa/announcement'
+
 import { onMounted, ref } from 'vue'
 
 import { getReceivedAnnouncementPage } from '@/api/oa/announcement'

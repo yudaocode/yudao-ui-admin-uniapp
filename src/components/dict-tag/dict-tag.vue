@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
+
 import { computed } from 'vue'
 
 import { getDictOptions } from '@/hooks/useDict'

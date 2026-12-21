@@ -44,7 +44,7 @@ const serverUrl = computed(() => {
   return `${wsUrl}/infra/ws?token=${token}`
 })
 
-// 消息相关状态
+/** 消息相关状态 */
 interface Message {
   text: string
   time: number

@@ -201,7 +201,7 @@ export function isRtcCallTip(type: number): boolean {
   return type === ImContentType.RTC_CALL_START || type === ImContentType.RTC_CALL_END
 }
 
-const IM_NORMAL_MESSAGE_TYPES: number[] = [ // 用户主动发送、需要计入未读的普通消息类型
+const IM_NORMAL_MESSAGE_TYPES: number[] = [
   ImContentType.TEXT,
   ImContentType.IMAGE,
   ImContentType.VOICE,
@@ -211,7 +211,7 @@ const IM_NORMAL_MESSAGE_TYPES: number[] = [ // 用户主动发送、需要计入
   ImContentType.CARD,
   ImContentType.FACE,
   ImContentType.MATERIAL,
-]
+] // 用户主动发送、需要计入未读的普通消息类型
 
 /** 判断是否普通消息 */
 export function isNormalMessage(type: number): boolean {

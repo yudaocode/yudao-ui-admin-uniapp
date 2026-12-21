@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { MenuItem } from '../index'
+
 import MenuGrid from './menu-grid.vue'
 
 defineOptions({

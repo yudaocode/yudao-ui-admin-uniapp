@@ -72,15 +72,15 @@ const PUSHER_PERMISSION_CODES = new Set([10001, 10002, -1301, -1302]) // live-pu
 const PUSHER_DISCONNECTED_CODE = -1307 // live-pusher 网络断开且内部重连已耗尽；其它推流中断由接通后推流丢失时限兜底
 const REMOTE_STATES = new Set<MpGatewayRemoteState>(['ready', 'starting', 'waiting', 'overflow', 'capacity', 'failed']) // 可识别的远端状态
 
-const CREATE_FAILED_MESSAGES: Record<number, string> = { // 创建网关会话失败提示
+const CREATE_FAILED_MESSAGES: Record<number, string> = {
   401: '通话凭证无效，请重新发起通话',
   403: '通话凭证无效，请重新发起通话',
   429: '小程序通话名额已满，请稍后再试',
-}
-const CREATE_CONFLICT_MESSAGES = { // 创建网关会话 409 按错误码提示
+} // 创建网关会话失败提示
+const CREATE_CONFLICT_MESSAGES = {
   session_busy: '本账号在该通话已有小程序接入或资源未释放，请先结束另一端；持续出现请联系管理员',
   session_closed: '小程序通话会话创建时已被网关关闭，请重新发起通话',
-}
+} // 创建网关会话 409 按错误码提示
 
 /** 读取创建会话 409 的错误码；只接受网关定义的取值 */
 function parseConflictCode(data: unknown): keyof typeof CREATE_CONFLICT_MESSAGES | undefined {
