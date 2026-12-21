@@ -60,17 +60,17 @@ export interface OaOfficialDocSendPageReqVO extends PageParam {
   status?: number // 流程状态
 }
 
-/** 获得公文发文分页 */
+/** 查询公文发文分页 */
 export function getOfficialDocSendPage(params: OaOfficialDocSendPageReqVO) {
   return http.get<PageResult<OaOfficialDocSendRespVO>>('/oa/officialdoc-send/page', params)
 }
 
-/** 获得公文发文详情 */
+/** 查询公文发文详情 */
 export function getOfficialDocSend(id: number) {
   return http.get<OaOfficialDocSendRespVO>('/oa/officialdoc-send/get', { id })
 }
 
-/** 创建公文发文 */
+/** 新增公文发文 */
 export function createOfficialDocSend(data: OaOfficialDocSendSaveReqVO) {
   return http.post<number>('/oa/officialdoc-send/create', data)
 }

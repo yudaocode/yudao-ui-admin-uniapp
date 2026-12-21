@@ -90,22 +90,22 @@ export interface HrmAttendanceGroupPageReqVO extends PageParam {
   defaultStatus?: boolean // 是否默认考勤组
 }
 
-/** 获得考勤组分页 */
+/** 查询考勤组分页 */
 export function getAttendanceGroupPage(params: HrmAttendanceGroupPageReqVO) {
   return http.get<PageResult<HrmAttendanceGroupRespVO>>('/hrm/attendance/group/page', params)
 }
 
-/** 获得考勤组详情 */
+/** 查询考勤组详情 */
 export function getAttendanceGroup(id: number) {
   return http.get<HrmAttendanceGroupRespVO>(`/hrm/attendance/group/get?id=${id}`)
 }
 
-/** 创建考勤组 */
+/** 新增考勤组 */
 export function createAttendanceGroup(data: HrmAttendanceGroupSaveReqVO) {
   return http.post<number>('/hrm/attendance/group/create', data)
 }
 
-/** 修改考勤组 */
+/** 更新考勤组 */
 export function updateAttendanceGroup(data: HrmAttendanceGroupSaveReqVO) {
   return http.put<boolean>('/hrm/attendance/group/update', data)
 }

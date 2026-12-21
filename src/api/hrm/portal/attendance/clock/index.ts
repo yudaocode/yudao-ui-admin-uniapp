@@ -69,7 +69,7 @@ export function createMyAttendanceClock(data: HrmPortalAttendanceClockCreateReqV
   return http.post<number>('/hrm/portal/attendance/clock/create', data)
 }
 
-/** 获得我的考勤记录列表 */
+/** 查询我的考勤记录列表 */
 export function getMyAttendanceClockList(params?: { year?: number, month?: number }) {
   return http.get<HrmAttendanceClockRespVO[]>('/hrm/portal/attendance/clock/list', params)
 }

@@ -32,12 +32,12 @@ export interface HrmPortalInsuranceRecordRespVO {
   projects?: PortalInsuranceSchemeProject[] // 社保项目列表，仅详情返回
 }
 
-/** 获得我的社保记录列表 */
+/** 查询我的社保记录列表 */
 export function getPortalInsuranceRecordList(params?: { year?: number }) {
   return http.get<HrmPortalInsuranceRecordRespVO[]>('/hrm/portal/insurance/record/list', params)
 }
 
-/** 获得我的社保记录详情 */
+/** 查询我的社保记录详情 */
 export function getPortalInsuranceRecord(id: number) {
   return http.get<HrmPortalInsuranceRecordRespVO>('/hrm/portal/insurance/record/get', { id })
 }

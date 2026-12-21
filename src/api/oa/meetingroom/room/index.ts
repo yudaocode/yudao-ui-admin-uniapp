@@ -53,7 +53,7 @@ export interface OaMeetingRoomPageReqVO extends PageParam {
   managerName?: string // 负责人姓名
 }
 
-/** 创建会议室 */
+/** 新增会议室 */
 export function createMeetingRoom(data: OaMeetingRoomSaveReqVO) {
   return http.post<number>('/oa/meeting-room/create', data)
 }
@@ -68,12 +68,12 @@ export function deleteMeetingRoom(id: number) {
   return http.delete<boolean>(`/oa/meeting-room/delete?id=${id}`)
 }
 
-/** 获得会议室详情 */
+/** 查询会议室详情 */
 export function getMeetingRoom(id: number) {
   return http.get<OaMeetingRoomRespVO>('/oa/meeting-room/get', { id })
 }
 
-/** 获得会议室分页 */
+/** 查询会议室分页 */
 export function getMeetingRoomPage(params: OaMeetingRoomPageReqVO) {
   return http.get<PageResult<OaMeetingRoomRespVO>>('/oa/meeting-room/page', params)
 }

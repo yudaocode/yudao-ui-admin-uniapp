@@ -86,7 +86,7 @@ export function createAttendanceClock(data: HrmAttendanceClockSaveReqVO) {
   return http.post<number>('/hrm/attendance/clock/create', data)
 }
 
-/** 修改考勤打卡 */
+/** 更新考勤打卡 */
 export function updateAttendanceClock(data: HrmAttendanceClockSaveReqVO) {
   return http.put<boolean>('/hrm/attendance/clock/update', data)
 }

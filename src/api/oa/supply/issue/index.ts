@@ -50,7 +50,7 @@ export interface OaSupplyIssuePageReqVO extends PageParam {
   createTime?: string[] // 申请时间范围
 }
 
-/** 获得用品领用发放分页 */
+/** 查询用品领用发放分页 */
 export function getSupplyIssuePage(params: OaSupplyIssuePageReqVO) {
   return http.get<PageResult<OaSupplyIssueRespVO>>('/oa/supply-issue/page', params)
 }

@@ -52,17 +52,17 @@ export interface OaReimbursementPageReqVO extends PageParam {
   status?: number // 审批状态
 }
 
-/** 获得本人费用报销分页 */
+/** 查询本人费用报销分页 */
 export function getReimbursementPage(params: OaReimbursementPageReqVO) {
   return http.get<PageResult<OaReimbursementRespVO>>('/oa/reimbursement/page', params)
 }
 
-/** 获得费用报销详情 */
+/** 查询费用报销详情 */
 export function getReimbursement(id: number) {
   return http.get<OaReimbursementRespVO>('/oa/reimbursement/get', { id })
 }
 
-/** 创建费用报销草稿 */
+/** 新增费用报销草稿 */
 export function createReimbursement(data: OaReimbursementSaveReqVO) {
   return http.post<number>('/oa/reimbursement/create', data)
 }

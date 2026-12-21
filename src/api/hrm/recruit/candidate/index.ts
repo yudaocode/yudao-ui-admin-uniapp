@@ -141,7 +141,7 @@ export function createRecruitCandidate(data: HrmRecruitCandidateSaveReqVO) {
   return http.post<number>('/hrm/recruit/candidate/create', data)
 }
 
-/** 修改招聘候选人 */
+/** 更新招聘候选人 */
 export function updateRecruitCandidate(data: HrmRecruitCandidateSaveReqVO) {
   return http.put<boolean>('/hrm/recruit/candidate/update', data)
 }

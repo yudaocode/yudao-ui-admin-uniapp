@@ -41,7 +41,7 @@ export function createEmployeeWorkExperience(data: HrmEmployeeWorkExperienceSave
   return http.post<number>('/hrm/employee/work-experience/create', data)
 }
 
-/** 修改员工工作经历 */
+/** 更新员工工作经历 */
 export function updateEmployeeWorkExperience(data: HrmEmployeeWorkExperienceSaveReqVO) {
   return http.put<boolean>('/hrm/employee/work-experience/update', data)
 }

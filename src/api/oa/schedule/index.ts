@@ -64,7 +64,7 @@ export function updateScheduleReadStatus(id: number) {
   return http.put<boolean>(`/oa/schedule/update-read-status?id=${id}`)
 }
 
-/** 创建日程 */
+/** 新增日程 */
 export function createSchedule(data: OaScheduleSaveReqVO) {
   return http.post<number>('/oa/schedule/create', data)
 }

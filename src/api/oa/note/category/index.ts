@@ -25,7 +25,7 @@ export function getSimpleNoteCategoryList() {
   return http.get<OaNoteCategoryRespVO[]>('/oa/note-category/simple-list')
 }
 
-/** 创建笔记目录 */
+/** 新增笔记目录 */
 export function createNoteCategory(data: OaNoteCategorySaveReqVO) {
   return http.post<number>('/oa/note-category/create', data)
 }

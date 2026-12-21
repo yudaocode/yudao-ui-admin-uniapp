@@ -61,17 +61,17 @@ export interface OaOfficialDocReceivePageReqVO extends PageParam {
   status?: number // 流程状态
 }
 
-/** 获得公文收文分页 */
+/** 查询公文收文分页 */
 export function getOfficialDocReceivePage(params: OaOfficialDocReceivePageReqVO) {
   return http.get<PageResult<OaOfficialDocReceiveRespVO>>('/oa/officialdoc-receive/page', params)
 }
 
-/** 获得公文收文详情 */
+/** 查询公文收文详情 */
 export function getOfficialDocReceive(id: number) {
   return http.get<OaOfficialDocReceiveRespVO>('/oa/officialdoc-receive/get', { id })
 }
 
-/** 创建公文收文 */
+/** 新增公文收文 */
 export function createOfficialDocReceive(data: OaOfficialDocReceiveSaveReqVO) {
   return http.post<number>('/oa/officialdoc-receive/create', data)
 }

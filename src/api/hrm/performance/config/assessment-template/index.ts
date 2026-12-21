@@ -26,12 +26,12 @@ export interface HrmPerformanceAssessmentTemplatePageReqVO extends PageParam {
   name?: string // 模板名称，模糊匹配
 }
 
-/** 创建绩效考核模板 */
+/** 新增绩效考核模板 */
 export function createPerformanceAssessmentTemplate(data: HrmPerformanceAssessmentTemplateSaveReqVO) {
   return http.post<number>('/hrm/performance/assessment-template/create', data)
 }
 
-/** 修改绩效考核模板 */
+/** 更新绩效考核模板 */
 export function updatePerformanceAssessmentTemplate(data: HrmPerformanceAssessmentTemplateSaveReqVO) {
   return http.put<boolean>('/hrm/performance/assessment-template/update', data)
 }
@@ -48,17 +48,17 @@ export function deletePerformanceAssessmentTemplateList(ids: number[]) {
   })
 }
 
-/** 获得绩效考核模板详情 */
+/** 查询绩效考核模板详情 */
 export function getPerformanceAssessmentTemplate(id: number) {
   return http.get<HrmPerformanceAssessmentTemplateRespVO>(`/hrm/performance/assessment-template/get?id=${id}`)
 }
 
-/** 获得绩效考核模板分页 */
+/** 查询绩效考核模板分页 */
 export function getPerformanceAssessmentTemplatePage(params: HrmPerformanceAssessmentTemplatePageReqVO) {
   return http.get<PageResult<HrmPerformanceAssessmentTemplateRespVO>>('/hrm/performance/assessment-template/page', params)
 }
 
-/** 获得绩效考核模板精简列表 */
+/** 查询绩效考核模板精简列表 */
 export function getPerformanceAssessmentTemplateSimpleList() {
   return http.get<HrmPerformanceAssessmentTemplateRespVO[]>('/hrm/performance/assessment-template/simple-list')
 }

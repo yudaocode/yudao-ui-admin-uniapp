@@ -22,22 +22,22 @@ export interface HrmAttendanceHolidayPageReqVO extends PageParam {
   type?: number // 节假日类型
 }
 
-/** 获得考勤节假日分页 */
+/** 查询考勤节假日分页 */
 export function getAttendanceHolidayPage(params: HrmAttendanceHolidayPageReqVO) {
   return http.get<PageResult<HrmAttendanceHolidayRespVO>>('/hrm/attendance/holiday/page', params)
 }
 
-/** 获得考勤节假日详情 */
+/** 查询考勤节假日详情 */
 export function getAttendanceHoliday(id: number) {
   return http.get<HrmAttendanceHolidayRespVO>(`/hrm/attendance/holiday/get?id=${id}`)
 }
 
-/** 创建考勤节假日 */
+/** 新增考勤节假日 */
 export function createAttendanceHoliday(data: HrmAttendanceHolidaySaveReqVO) {
   return http.post<number>('/hrm/attendance/holiday/create', data)
 }
 
-/** 修改考勤节假日 */
+/** 更新考勤节假日 */
 export function updateAttendanceHoliday(data: HrmAttendanceHolidaySaveReqVO) {
   return http.put<boolean>('/hrm/attendance/holiday/update', data)
 }

@@ -41,7 +41,7 @@ export function createEmployeeCertificate(data: HrmEmployeeCertificateSaveReqVO)
   return http.post<number>('/hrm/employee/certificate/create', data)
 }
 
-/** 修改员工证书 */
+/** 更新员工证书 */
 export function updateEmployeeCertificate(data: HrmEmployeeCertificateSaveReqVO) {
   return http.put<boolean>('/hrm/employee/certificate/update', data)
 }

@@ -36,22 +36,22 @@ export interface OaOfficialDocTemplatePageReqVO extends PageParam {
   status?: number // 状态
 }
 
-/** 获得套红模板分页 */
+/** 查询套红模板分页 */
 export function getOfficialDocTemplatePage(params: OaOfficialDocTemplatePageReqVO) {
   return http.get<PageResult<OaOfficialDocTemplateRespVO>>('/oa/officialdoc-template/page', params)
 }
 
-/** 获得套红模板精简列表 */
+/** 查询套红模板精简列表 */
 export function getSimpleOfficialDocTemplateList() {
   return http.get<OaOfficialDocTemplateRespVO[]>('/oa/officialdoc-template/simple-list')
 }
 
-/** 获得套红模板详情 */
+/** 查询套红模板详情 */
 export function getOfficialDocTemplate(id: number) {
   return http.get<OaOfficialDocTemplateRespVO>('/oa/officialdoc-template/get', { id })
 }
 
-/** 创建套红模板 */
+/** 新增套红模板 */
 export function createOfficialDocTemplate(data: OaOfficialDocTemplateSaveReqVO) {
   return http.post<number>('/oa/officialdoc-template/create', data)
 }

@@ -41,7 +41,7 @@ export function createEmployeeTrainingExperience(data: HrmEmployeeTrainingExperi
   return http.post<number>('/hrm/employee/training-experience/create', data)
 }
 
-/** 修改员工培训经历 */
+/** 更新员工培训经历 */
 export function updateEmployeeTrainingExperience(data: HrmEmployeeTrainingExperienceSaveReqVO) {
   return http.put<boolean>('/hrm/employee/training-experience/update', data)
 }

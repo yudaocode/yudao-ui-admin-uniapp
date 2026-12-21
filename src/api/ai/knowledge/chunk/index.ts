@@ -185,7 +185,11 @@ export async function searchKnowledgeChunkForCompare(data: AiKnowledgeChunkSearc
   } catch (error: any) {
     // 业务错误（code 非 0，且不是 401）转成失败结果，避免并行请求各自弹出全局错误
     if (error && typeof error.code === 'number' && error.code !== 0 && error.code !== 401) {
-      return { failed: true, code: error.code, msg: error.msg || '检索失败' }
+      return {
+        failed: true,
+        code: error.code,
+        msg: error.msg || '检索失败',
+      }
     }
     throw error
   }

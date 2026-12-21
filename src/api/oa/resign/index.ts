@@ -34,7 +34,7 @@ export interface OaResignApplyPageReqVO extends PageParam {
   status?: number // 审批状态
 }
 
-/** 创建离职申请草稿 */
+/** 新增离职申请草稿 */
 export function createResignApply(data: OaResignApplySaveReqVO) {
   return http.post<number>('/oa/resign-apply/create', data)
 }
@@ -49,12 +49,12 @@ export function submitResignApply(id: number) {
   return http.post<boolean>('/oa/resign-apply/submit', { id })
 }
 
-/** 获得本人离职申请分页 */
+/** 查询本人离职申请分页 */
 export function getResignApplyPage(params: OaResignApplyPageReqVO) {
   return http.get<PageResult<OaResignApplyRespVO>>('/oa/resign-apply/page', params)
 }
 
-/** 获得离职申请详情 */
+/** 查询离职申请详情 */
 export function getResignApply(id: number) {
   return http.get<OaResignApplyRespVO>('/oa/resign-apply/get', { id })
 }

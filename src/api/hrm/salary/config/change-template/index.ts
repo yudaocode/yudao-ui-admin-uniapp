@@ -23,22 +23,22 @@ export interface HrmSalaryChangeTemplateRespVO {
   createTime?: Date // 创建时间
 }
 
-/** 获得调薪模板列表 */
+/** 查询调薪模板列表 */
 export function getSalaryChangeTemplateList() {
   return http.get<HrmSalaryChangeTemplateRespVO[]>('/hrm/salary/change-template/list')
 }
 
-/** 获得调薪模板 */
+/** 查询调薪模板 */
 export function getSalaryChangeTemplate(id: number) {
   return http.get<HrmSalaryChangeTemplateRespVO>(`/hrm/salary/change-template/get?id=${id}`)
 }
 
-/** 创建调薪模板 */
+/** 新增调薪模板 */
 export function createSalaryChangeTemplate(data: HrmSalaryChangeTemplateSaveReqVO) {
   return http.post<number>('/hrm/salary/change-template/create', data)
 }
 
-/** 修改调薪模板 */
+/** 更新调薪模板 */
 export function updateSalaryChangeTemplate(data: HrmSalaryChangeTemplateSaveReqVO) {
   return http.put<boolean>('/hrm/salary/change-template/update', data)
 }

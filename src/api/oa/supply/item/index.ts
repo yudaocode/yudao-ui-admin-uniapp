@@ -50,7 +50,7 @@ export interface OaSupplyItemPageReqVO extends PageParam {
   status?: number // 状态
 }
 
-/** 获得办公用品分页 */
+/** 查询办公用品分页 */
 export function getSupplyItemPage(params: OaSupplyItemPageReqVO) {
   return http.get<PageResult<OaSupplyItemRespVO>>('/oa/supply-item/page', params)
 }
@@ -60,12 +60,12 @@ export function getSupplyItemSelectPage(params: Record<string, any>) {
   return http.get<PageResult<OaSupplyItemRespVO>>('/oa/supply-item/select-page', params)
 }
 
-/** 获得办公用品详情 */
+/** 查询办公用品详情 */
 export function getSupplyItem(id: number) {
   return http.get<OaSupplyItemRespVO>('/oa/supply-item/get', { id })
 }
 
-/** 创建办公用品 */
+/** 新增办公用品 */
 export function createSupplyItem(data: OaSupplyItemSaveReqVO) {
   return http.post<number>('/oa/supply-item/create', data)
 }

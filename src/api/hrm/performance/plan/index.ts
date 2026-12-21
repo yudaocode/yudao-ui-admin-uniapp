@@ -118,12 +118,12 @@ export interface HrmPerformancePlanPageReqVO extends PageParam {
   stageType?: number // 阶段状态
 }
 
-/** 创建绩效计划 */
+/** 新增绩效计划 */
 export function createPerformancePlan(data: HrmPerformancePlanSaveReqVO) {
   return http.post<number>('/hrm/performance/plan/create', data)
 }
 
-/** 修改绩效计划 */
+/** 更新绩效计划 */
 export function updatePerformancePlan(data: HrmPerformancePlanSaveReqVO) {
   return http.put<boolean>('/hrm/performance/plan/update', data)
 }
@@ -133,12 +133,12 @@ export function deletePerformancePlan(id: number) {
   return http.delete<boolean>(`/hrm/performance/plan/delete?id=${id}`)
 }
 
-/** 获得绩效计划详情 */
+/** 查询绩效计划详情 */
 export function getPerformancePlan(id: number) {
   return http.get<HrmPerformancePlanRespVO>(`/hrm/performance/plan/get?id=${id}`)
 }
 
-/** 获得绩效计划分页 */
+/** 查询绩效计划分页 */
 export function getPerformancePlanPage(params: HrmPerformancePlanPageReqVO) {
   return http.get<PageResult<HrmPerformancePlanRespVO>>('/hrm/performance/plan/page', params)
 }

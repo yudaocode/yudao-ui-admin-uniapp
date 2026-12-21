@@ -37,7 +37,7 @@ export interface OaLeaveApplyPageReqVO extends PageParam {
   status?: number // 审批状态
 }
 
-/** 创建请假申请草稿 */
+/** 新增请假申请草稿 */
 export function createLeaveApply(data: OaLeaveApplySaveReqVO) {
   return http.post<number>('/oa/leave-apply/create', data)
 }
@@ -52,12 +52,12 @@ export function submitLeaveApply(id: number) {
   return http.post<boolean>('/oa/leave-apply/submit', { id })
 }
 
-/** 获得本人请假申请分页 */
+/** 查询本人请假申请分页 */
 export function getLeaveApplyPage(params: OaLeaveApplyPageReqVO) {
   return http.get<PageResult<OaLeaveApplyRespVO>>('/oa/leave-apply/page', params)
 }
 
-/** 获得请假申请详情 */
+/** 查询请假申请详情 */
 export function getLeaveApply(id: number) {
   return http.get<OaLeaveApplyRespVO>('/oa/leave-apply/get', { id })
 }

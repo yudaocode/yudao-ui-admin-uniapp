@@ -24,7 +24,7 @@ export interface HrmSalaryConfigUpdateReqVO {
   socialSecurityMonthType: number // 社保对应月份类型
 }
 
-/** 创建计薪配置 */
+/** 新增计薪配置 */
 export function createSalaryConfig(data: HrmSalaryConfigCreateReqVO) {
   return http.post<number>('/hrm/salary/config/create', data)
 }
@@ -34,7 +34,7 @@ export function updateSalaryConfig(data: HrmSalaryConfigUpdateReqVO) {
   return http.put<boolean>('/hrm/salary/config/update', data)
 }
 
-/** 获得计薪配置 */
+/** 查询计薪配置 */
 export function getSalaryConfig() {
   return http.get<HrmSalaryConfigRespVO>('/hrm/salary/config/get')
 }

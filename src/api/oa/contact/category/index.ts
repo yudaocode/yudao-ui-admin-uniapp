@@ -25,7 +25,7 @@ export function getSimpleContactCategoryList() {
   return http.get<OaContactCategoryRespVO[]>('/oa/contact-category/simple-list')
 }
 
-/** 创建联系人分类 */
+/** 新增联系人分类 */
 export function createContactCategory(data: OaContactCategorySaveReqVO) {
   return http.post<number>('/oa/contact-category/create', data)
 }

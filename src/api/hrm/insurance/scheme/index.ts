@@ -56,12 +56,12 @@ export interface HrmInsuranceSchemeRespVO {
   createTime: Date // 创建时间
 }
 
-/** 创建社保方案 */
+/** 新增社保方案 */
 export function createInsuranceScheme(data: HrmInsuranceSchemeSaveReqVO) {
   return http.post<number>('/hrm/insurance/scheme/create', data)
 }
 
-/** 修改社保方案 */
+/** 更新社保方案 */
 export function updateInsuranceScheme(data: HrmInsuranceSchemeSaveReqVO) {
   return http.put<boolean>('/hrm/insurance/scheme/update', data)
 }

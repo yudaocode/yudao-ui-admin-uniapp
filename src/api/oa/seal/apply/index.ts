@@ -74,12 +74,12 @@ export interface OaSealApplyPageReqVO extends PageParam {
   urgent?: boolean // 紧急
 }
 
-/** 获得本人用印申请分页 */
+/** 查询本人用印申请分页 */
 export function getSealApplyPage(params: OaSealApplyPageReqVO) {
   return http.get<PageResult<OaSealApplyRespVO>>('/oa/seal-apply/page', params)
 }
 
-/** 获得用印申请详情 */
+/** 查询用印申请详情 */
 export function getSealApply(id: number) {
   return http.get<OaSealApplyRespVO>('/oa/seal-apply/get', { id })
 }
@@ -89,7 +89,7 @@ export function getAvailableSealPage(params: Record<string, any>) {
   return http.get<PageResult<OaSealRespVO>>('/oa/seal-apply/seal-page', params)
 }
 
-/** 创建用印申请草稿 */
+/** 新增用印申请草稿 */
 export function createSealApply(data: OaSealApplySaveReqVO) {
   return http.post<number>('/oa/seal-apply/create', data)
 }

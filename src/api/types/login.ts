@@ -1,4 +1,4 @@
-// 认证模式类型
+/** 认证模式类型 */
 export type AuthMode = 'single' | 'double'
 
 // 单Token响应类型

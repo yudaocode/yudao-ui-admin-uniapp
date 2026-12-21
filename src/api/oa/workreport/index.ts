@@ -102,7 +102,7 @@ export function getWorkReportStatistics(params: Record<string, any>) {
   return http.get<OaWorkReportStatisticsRespVO>('/oa/work-report/statistics', params)
 }
 
-/** 创建工作汇报草稿 */
+/** 新增工作汇报草稿 */
 export function createWorkReport(data: OaWorkReportSaveReqVO) {
   return http.post<number>('/oa/work-report/create', data)
 }

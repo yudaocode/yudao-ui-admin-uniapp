@@ -80,7 +80,7 @@ export function getContact(id: number) {
   return http.get<OaContactRespVO>(`/oa/contact/get?id=${id}`)
 }
 
-/** 创建联系人 */
+/** 新增联系人 */
 export function createContact(data: OaContactSaveReqVO) {
   return http.post<number>('/oa/contact/create', data)
 }

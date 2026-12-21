@@ -121,7 +121,7 @@ export function sendSmsCode(data: AuthSmsSendReqVO) {
   return http.post<boolean>('/system/auth/send-sms-code', data)
 }
 
-/** 获取租户简单列表 */
+/** 查询租户精简列表 */
 export function getTenantSimpleList() {
   return http.get<TenantRespVO[]>('/system/tenant/simple-list')
 }

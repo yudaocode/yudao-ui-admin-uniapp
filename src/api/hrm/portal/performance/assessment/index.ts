@@ -141,7 +141,7 @@ export interface HrmPortalPerformanceTaskPageReqVO extends PageParam {
   stageStatus: number // 阶段处理状态
 }
 
-/** 获得我的绩效分页 */
+/** 查询我的绩效分页 */
 export function getPortalPerformanceAssessmentPage(
   params: HrmPortalPerformanceAssessmentPageReqVO,
 ) {
@@ -159,7 +159,7 @@ export function getPortalPerformanceAssessmentTaskCount(search?: string) {
   )
 }
 
-/** 获得我的绩效参评详情 */
+/** 查询我的绩效参评详情 */
 export function getPortalPerformanceAssessment(id: number, stageId?: number) {
   return http.get<PortalPerformanceAssessment>(
     '/hrm/portal/performance/assessment/get',

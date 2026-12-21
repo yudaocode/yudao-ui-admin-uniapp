@@ -56,17 +56,17 @@ export interface OaSealPageReqVO extends PageParam {
   disableTime?: string[] // 停用时间范围
 }
 
-/** 获得印章分页 */
+/** 查询印章分页 */
 export function getSealPage(params: OaSealPageReqVO) {
   return http.get<PageResult<OaSealRespVO>>('/oa/seal/page', params)
 }
 
-/** 获得印章详情 */
+/** 查询印章详情 */
 export function getSeal(id: number) {
   return http.get<OaSealRespVO>('/oa/seal/get', { id })
 }
 
-/** 创建印章 */
+/** 新增印章 */
 export function createSeal(data: OaSealSaveReqVO) {
   return http.post<number>('/oa/seal/create', data)
 }

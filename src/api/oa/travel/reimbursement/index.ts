@@ -59,17 +59,17 @@ export interface OaTravelReimbursementPageReqVO extends PageParam {
   payStatus?: boolean // 支付状态
 }
 
-/** 获得本人出差报销分页 */
+/** 查询本人出差报销分页 */
 export function getTravelReimbursementPage(params: OaTravelReimbursementPageReqVO) {
   return http.get<PageResult<OaTravelReimbursementRespVO>>('/oa/travel-reimbursement/page', params)
 }
 
-/** 获得出差报销详情 */
+/** 查询出差报销详情 */
 export function getTravelReimbursement(id: number) {
   return http.get<OaTravelReimbursementRespVO>('/oa/travel-reimbursement/get', { id })
 }
 
-/** 创建出差报销草稿 */
+/** 新增出差报销草稿 */
 export function createTravelReimbursement(data: OaTravelReimbursementSaveReqVO) {
   return http.post<number>('/oa/travel-reimbursement/create', data)
 }

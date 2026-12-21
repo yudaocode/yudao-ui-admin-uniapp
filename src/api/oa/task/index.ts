@@ -84,7 +84,7 @@ export function getTask(id: number) {
   return http.get<OaTaskRespVO>(`/oa/task/get?id=${id}`)
 }
 
-/** 创建任务 */
+/** 新增任务 */
 export function createTask(data: OaTaskSaveReqVO) {
   return http.post<number>('/oa/task/create', data)
 }

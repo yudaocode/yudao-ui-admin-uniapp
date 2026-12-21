@@ -16,7 +16,7 @@ export interface EmployeeCertificate {
   createTime?: Date // 创建时间
 }
 
-/** 获得当前员工的证书列表 */
+/** 查询当前员工的证书列表 */
 export function getPortalEmployeeCertificateList() {
   return http.get<EmployeeCertificate[]>('/hrm/portal/employee/certificate/list')
 }

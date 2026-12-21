@@ -21,12 +21,12 @@ export interface HrmSalarySlipTemplateRespVO {
   createTime?: Date // 创建时间
 }
 
-/** 获得工资条模板列表 */
+/** 查询工资条模板列表 */
 export function getSalarySlipTemplateList() {
   return http.get<HrmSalarySlipTemplateRespVO[]>('/hrm/salary/slip-template/list')
 }
 
-/** 获得工资条模板详情 */
+/** 查询工资条模板详情 */
 export function getSalarySlipTemplate(id: number) {
   return http.get<HrmSalarySlipTemplateRespVO>(`/hrm/salary/slip-template/get?id=${id}`)
 }

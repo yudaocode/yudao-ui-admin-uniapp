@@ -43,7 +43,7 @@ export interface OaRegularApplyPageReqVO extends PageParam {
   status?: number // 审批状态
 }
 
-/** 创建转正申请草稿 */
+/** 新增转正申请草稿 */
 export function createRegularApply(data: OaRegularApplySaveReqVO) {
   return http.post<number>('/oa/regular-apply/create', data)
 }
@@ -58,12 +58,12 @@ export function submitRegularApply(id: number) {
   return http.post<boolean>('/oa/regular-apply/submit', { id })
 }
 
-/** 获得本人转正申请分页 */
+/** 查询本人转正申请分页 */
 export function getRegularApplyPage(params: OaRegularApplyPageReqVO) {
   return http.get<PageResult<OaRegularApplyRespVO>>('/oa/regular-apply/page', params)
 }
 
-/** 获得转正申请详情 */
+/** 查询转正申请详情 */
 export function getRegularApply(id: number) {
   return http.get<OaRegularApplyRespVO>('/oa/regular-apply/get', { id })
 }

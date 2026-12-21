@@ -249,7 +249,7 @@ export function removePerformancePlanEmployees(data: {
   return http.delete<boolean>('/hrm/performance/assessment/delete-list', data)
 }
 
-/** 获得员工绩效考核分页 */
+/** 查询员工绩效考核分页 */
 export function getPerformanceAssessmentPage(params: HrmPerformanceAssessmentPageReqVO) {
   return http.get<PageResult<PerformanceAssessment>>('/hrm/performance/assessment/page', params)
 }
@@ -261,7 +261,7 @@ export function getPerformancePlanUnassignedEmployeeIdList(planId: number) {
   })
 }
 
-/** 获得员工绩效考核详情 */
+/** 查询员工绩效考核详情 */
 export function getPerformanceAssessment(id: number) {
   return http.get<PerformanceAssessment>(`/hrm/performance/assessment/get?id=${id}`)
 }

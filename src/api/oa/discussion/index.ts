@@ -99,7 +99,7 @@ export function getDiscussion(id: number, visit = false) {
   return http.get<OaDiscussionRespVO>(`/oa/discussion/get?id=${id}&visit=${visit}`)
 }
 
-/** 创建讨论 */
+/** 新增讨论 */
 export function createDiscussion(data: OaDiscussionSaveReqVO) {
   return http.post<number>('/oa/discussion/create', data)
 }

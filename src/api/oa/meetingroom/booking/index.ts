@@ -60,17 +60,17 @@ export interface OaMeetingRoomBookingPageReqVO extends PageParam {
   createTime?: string[] // 创建时间范围
 }
 
-/** 获得本人会议室预定分页 */
+/** 查询本人会议室预定分页 */
 export function getMeetingRoomBookingPage(params: OaMeetingRoomBookingPageReqVO) {
   return http.get<PageResult<OaMeetingRoomBookingRespVO>>('/oa/meeting-room-booking/page', params)
 }
 
-/** 获得会议室预定详情 */
+/** 查询会议室预定详情 */
 export function getMeetingRoomBooking(id: number) {
   return http.get<OaMeetingRoomBookingRespVO>('/oa/meeting-room-booking/get', { id })
 }
 
-/** 创建会议室预定草稿 */
+/** 新增会议室预定草稿 */
 export function createMeetingRoomBooking(data: OaMeetingRoomBookingSaveReqVO) {
   return http.post<number>('/oa/meeting-room-booking/create', data)
 }

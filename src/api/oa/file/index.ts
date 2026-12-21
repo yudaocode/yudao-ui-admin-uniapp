@@ -82,7 +82,7 @@ export function getFileDirectoryList() {
   return http.get<OaFileNodeRespVO[]>('/oa/file-node/directory-list')
 }
 
-/** 创建云盘文件或目录 */
+/** 新增云盘文件或目录 */
 export function createFileNode(data: OaFileNodeSaveReqVO) {
   return http.post<number>('/oa/file-node/create', data)
 }

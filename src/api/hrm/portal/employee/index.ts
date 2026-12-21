@@ -60,12 +60,12 @@ export function getEmployeeBindStatus() {
   return http.get<boolean>('/hrm/portal/employee/get-bind-status')
 }
 
-/** 获得当前员工档案 */
+/** 查询当前员工档案 */
 export function getPortalEmployee() {
   return http.get<HrmPortalEmployeeRespVO>('/hrm/portal/employee/get')
 }
 
-/** 修改当前员工档案 */
+/** 更新当前员工档案 */
 export function updatePortalEmployee(data: HrmPortalEmployeeUpdateReqVO) {
   return http.put<boolean>('/hrm/portal/employee/update', data)
 }

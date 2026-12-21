@@ -51,17 +51,17 @@ export interface OaVehicleReturnPageReqVO extends PageParam {
   createTime?: string[] // 创建时间范围
 }
 
-/** 获得本人还车申请分页 */
+/** 查询本人还车申请分页 */
 export function getVehicleReturnPage(params: OaVehicleReturnPageReqVO) {
   return http.get<PageResult<OaVehicleReturnRespVO>>('/oa/vehicle-return/page', params)
 }
 
-/** 获得还车申请详情 */
+/** 查询还车申请详情 */
 export function getVehicleReturn(id: number) {
   return http.get<OaVehicleReturnRespVO>('/oa/vehicle-return/get', { id })
 }
 
-/** 创建还车申请草稿 */
+/** 新增还车申请草稿 */
 export function createVehicleReturn(data: OaVehicleReturnSaveReqVO) {
   return http.post<number>('/oa/vehicle-return/create', data)
 }

@@ -90,7 +90,7 @@ export function getGroup(id: number | string) {
   return http.get<ImGroupRespVO>('/im/group/get', { id })
 }
 
-/** 创建群 */
+/** 新增群 */
 export function createGroup(data: ImGroupCreateReqVO) {
   return http.post<ImGroupRespVO>('/im/group/create', data)
 }

@@ -58,7 +58,7 @@ export function createRecruitChannel(data: HrmRecruitChannelSaveReqVO) {
   return http.post<number>('/hrm/recruit/channel/create', data)
 }
 
-/** 修改招聘渠道 */
+/** 更新招聘渠道 */
 export function updateRecruitChannel(data: HrmRecruitChannelSaveReqVO) {
   return http.put<boolean>('/hrm/recruit/channel/update', data)
 }

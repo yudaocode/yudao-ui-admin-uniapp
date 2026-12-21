@@ -24,12 +24,12 @@ export interface HrmSalaryTaxRuleRespVO {
   createTime?: Date // 创建时间
 }
 
-/** 创建计税规则 */
+/** 新增计税规则 */
 export function createSalaryTaxRule(data: HrmSalaryTaxRuleSaveReqVO) {
   return http.post<number>('/hrm/salary/tax-rule/create', data)
 }
 
-/** 修改计税规则 */
+/** 更新计税规则 */
 export function updateSalaryTaxRule(data: HrmSalaryTaxRuleSaveReqVO) {
   return http.put<boolean>('/hrm/salary/tax-rule/update', data)
 }
@@ -39,12 +39,12 @@ export function deleteSalaryTaxRule(id: number) {
   return http.delete<boolean>(`/hrm/salary/tax-rule/delete?id=${id}`)
 }
 
-/** 获得计税规则详情 */
+/** 查询计税规则详情 */
 export function getSalaryTaxRule(id: number) {
   return http.get<HrmSalaryTaxRuleRespVO>(`/hrm/salary/tax-rule/get?id=${id}`)
 }
 
-/** 获得计税规则列表 */
+/** 查询计税规则列表 */
 export function getSalaryTaxRuleList() {
   return http.get<HrmSalaryTaxRuleRespVO[]>('/hrm/salary/tax-rule/list')
 }

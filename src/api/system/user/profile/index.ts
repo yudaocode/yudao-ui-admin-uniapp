@@ -32,12 +32,12 @@ export interface UserProfileUpdatePasswordReqVO {
   newPassword: string
 }
 
-/** 获取登录用户个人信息 */
+/** 查询登录用户个人信息 */
 export function getUserProfile() {
   return http.get<UserProfileRespVO>('/system/user/profile/get')
 }
 
-/** 修改用户个人信息 */
+/** 更新用户个人信息 */
 export function updateUserProfile(data: UserProfileUpdateReqVO) {
   return http.put<boolean>('/system/user/profile/update', data)
 }

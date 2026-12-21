@@ -16,7 +16,7 @@ export interface EmployeeTrainingExperience {
   createTime?: Date // 创建时间
 }
 
-/** 获得当前员工的培训经历列表 */
+/** 查询当前员工的培训经历列表 */
 export function getPortalEmployeeTrainingExperienceList() {
   return http.get<EmployeeTrainingExperience[]>('/hrm/portal/employee/training-experience/list')
 }

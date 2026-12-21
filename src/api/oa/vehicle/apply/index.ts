@@ -49,12 +49,12 @@ export interface OaVehicleApplyPageReqVO extends PageParam {
   createTime?: string[] // 创建时间范围
 }
 
-/** 获得本人用车申请分页 */
+/** 查询本人用车申请分页 */
 export function getVehicleApplyPage(params: OaVehicleApplyPageReqVO) {
   return http.get<PageResult<OaVehicleApplyRespVO>>('/oa/vehicle-apply/page', params)
 }
 
-/** 获得用车申请详情 */
+/** 查询用车申请详情 */
 export function getVehicleApply(id: number) {
   return http.get<OaVehicleApplyRespVO>('/oa/vehicle-apply/get', { id })
 }
@@ -64,7 +64,7 @@ export function getAvailableVehiclePage(params: Record<string, any>) {
   return http.get<PageResult<{ id: number, no: string, name?: string, status?: number }>>('/oa/vehicle-apply/vehicle-page', params)
 }
 
-/** 创建用车申请草稿 */
+/** 新增用车申请草稿 */
 export function createVehicleApply(data: OaVehicleApplySaveReqVO) {
   return http.post<number>('/oa/vehicle-apply/create', data)
 }

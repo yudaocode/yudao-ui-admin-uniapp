@@ -56,7 +56,7 @@ export function getAnnouncement(id: number) {
   return http.get<OaAnnouncementRespVO>(`/oa/announcement/get?id=${id}`)
 }
 
-/** 创建公告 */
+/** 新增公告 */
 export function createAnnouncement(data: OaAnnouncementSaveReqVO) {
   return http.post<number>('/oa/announcement/create', data)
 }

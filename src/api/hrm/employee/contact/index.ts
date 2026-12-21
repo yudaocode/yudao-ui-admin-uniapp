@@ -37,7 +37,7 @@ export function createEmployeeContact(data: HrmEmployeeContactSaveReqVO) {
   return http.post<number>('/hrm/employee/contact/create', data)
 }
 
-/** 修改员工联系人 */
+/** 更新员工联系人 */
 export function updateEmployeeContact(data: HrmEmployeeContactSaveReqVO) {
   return http.put<boolean>('/hrm/employee/contact/update', data)
 }

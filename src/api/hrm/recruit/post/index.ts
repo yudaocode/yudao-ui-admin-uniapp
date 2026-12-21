@@ -94,7 +94,7 @@ export function getRecruitPost(id: number) {
   return http.get<HrmRecruitPostRespVO>(`/hrm/recruit/post/get?id=${id}`)
 }
 
-/** 获得招聘职位精简列表 */
+/** 查询招聘职位精简列表 */
 export function getRecruitPostSimpleList() {
   return http.get<HrmRecruitPostRespVO[]>('/hrm/recruit/post/simple-list')
 }
@@ -109,7 +109,7 @@ export function createRecruitPost(data: HrmRecruitPostSaveReqVO) {
   return http.post<number>('/hrm/recruit/post/create', data)
 }
 
-/** 修改招聘职位 */
+/** 更新招聘职位 */
 export function updateRecruitPost(data: HrmRecruitPostSaveReqVO) {
   return http.put<boolean>('/hrm/recruit/post/update', data)
 }

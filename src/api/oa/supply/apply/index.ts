@@ -44,17 +44,17 @@ export interface OaSupplyApplyPageReqVO extends PageParam {
   createTime?: string[] // 创建时间范围
 }
 
-/** 获得本人用品领用申请分页 */
+/** 查询本人用品领用申请分页 */
 export function getSupplyApplyPage(params: OaSupplyApplyPageReqVO) {
   return http.get<PageResult<OaSupplyApplyRespVO>>('/oa/supply-apply/page', params)
 }
 
-/** 获得用品领用申请详情 */
+/** 查询用品领用申请详情 */
 export function getSupplyApply(id: number) {
   return http.get<OaSupplyApplyRespVO>('/oa/supply-apply/get', { id })
 }
 
-/** 创建用品领用申请草稿 */
+/** 新增用品领用申请草稿 */
 export function createSupplyApply(data: OaSupplyApplySaveReqVO) {
   return http.post<number>('/oa/supply-apply/create', data)
 }

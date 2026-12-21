@@ -52,7 +52,7 @@ export function updateSalaryMonthEmployeeRecordList(data: HrmSalaryMonthEmployee
   return http.put<boolean>('/hrm/salary/month-employee-record/update-list', data)
 }
 
-/** 获得员工月度工资分页 */
+/** 查询员工月度工资分页 */
 export function getSalaryMonthEmployeeRecordPage(params: HrmSalaryMonthEmployeeRecordPageReqVO) {
   return http.get<PageResult<HrmSalaryMonthEmployeeRecordRespVO>>(
     '/hrm/salary/month-employee-record/page',
@@ -68,7 +68,7 @@ export function getSalaryEmployeeMonthRecordPage(params: HrmSalaryEmployeeMonthR
   )
 }
 
-/** 获得员工月度工资列表 */
+/** 查询员工月度工资列表 */
 export function getSalaryMonthEmployeeRecordList(params: {
   monthRecordId: number
   employeeId?: number

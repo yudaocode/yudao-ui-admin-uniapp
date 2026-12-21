@@ -31,12 +31,12 @@ export interface HrmSalaryGroupPageReqVO extends PageParam {
   taxRuleId?: number // 计税规则编号
 }
 
-/** 创建薪资组 */
+/** 新增薪资组 */
 export function createSalaryGroup(data: HrmSalaryGroupSaveReqVO) {
   return http.post<number>('/hrm/salary/group/create', data)
 }
 
-/** 修改薪资组 */
+/** 更新薪资组 */
 export function updateSalaryGroup(data: HrmSalaryGroupSaveReqVO) {
   return http.put<boolean>('/hrm/salary/group/update', data)
 }
@@ -46,17 +46,17 @@ export function deleteSalaryGroup(id: number) {
   return http.delete<boolean>(`/hrm/salary/group/delete?id=${id}`)
 }
 
-/** 获得薪资组详情 */
+/** 查询薪资组详情 */
 export function getSalaryGroup(id: number) {
   return http.get<HrmSalaryGroupRespVO>(`/hrm/salary/group/get?id=${id}`)
 }
 
-/** 获得薪资组分页 */
+/** 查询薪资组分页 */
 export function getSalaryGroupPage(params: HrmSalaryGroupPageReqVO) {
   return http.get<PageResult<HrmSalaryGroupRespVO>>('/hrm/salary/group/page', params)
 }
 
-/** 获得薪资组精简列表 */
+/** 查询薪资组精简列表 */
 export function getSalaryGroupSimpleList() {
   return http.get<HrmSalaryGroupRespVO[]>('/hrm/salary/group/simple-list')
 }

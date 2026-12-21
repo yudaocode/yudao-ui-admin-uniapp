@@ -59,12 +59,12 @@ export interface OaTravelApplyPageReqVO extends PageParam {
   reimburseStatus?: boolean // 报销状态
 }
 
-/** 获得本人出差申请分页 */
+/** 查询本人出差申请分页 */
 export function getTravelApplyPage(params: OaTravelApplyPageReqVO) {
   return http.get<PageResult<OaTravelApplyRespVO>>('/oa/travel-apply/page', params)
 }
 
-/** 获得出差申请详情 */
+/** 查询出差申请详情 */
 export function getTravelApply(id: number) {
   return http.get<OaTravelApplyRespVO>('/oa/travel-apply/get', { id })
 }
@@ -74,7 +74,7 @@ export function getApprovedTravelApplyList() {
   return http.get<OaTravelApplyRespVO[]>('/oa/travel-apply/approved-list')
 }
 
-/** 创建出差申请草稿 */
+/** 新增出差申请草稿 */
 export function createTravelApply(data: OaTravelApplySaveReqVO) {
   return http.post<number>('/oa/travel-apply/create', data)
 }

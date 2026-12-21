@@ -57,7 +57,7 @@ export interface OaVehiclePageReqVO extends PageParam {
   inspectionExpireTime?: string[] // 年检到期时间范围
 }
 
-/** 创建车辆 */
+/** 新增车辆 */
 export function createVehicle(data: OaVehicleSaveReqVO) {
   return http.post<number>('/oa/vehicle/create', data)
 }
@@ -72,12 +72,12 @@ export function deleteVehicle(id: number) {
   return http.delete<boolean>(`/oa/vehicle/delete?id=${id}`)
 }
 
-/** 获得车辆 */
+/** 查询车辆 */
 export function getVehicle(id: number) {
   return http.get<OaVehicleRespVO>('/oa/vehicle/get', { id })
 }
 
-/** 获得车辆分页 */
+/** 查询车辆分页 */
 export function getVehiclePage(params: OaVehiclePageReqVO) {
   return http.get<PageResult<OaVehicleRespVO>>('/oa/vehicle/page', params)
 }

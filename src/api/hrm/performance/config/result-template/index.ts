@@ -33,12 +33,12 @@ export interface HrmPerformanceResultTemplatePageReqVO extends PageParam {
   name?: string // 结果模板名称，模糊匹配
 }
 
-/** 创建绩效结果模板 */
+/** 新增绩效结果模板 */
 export function createPerformanceResultTemplate(data: HrmPerformanceResultTemplateSaveReqVO) {
   return http.post<number>('/hrm/performance/result-template/create', data)
 }
 
-/** 修改绩效结果模板 */
+/** 更新绩效结果模板 */
 export function updatePerformanceResultTemplate(data: HrmPerformanceResultTemplateSaveReqVO) {
   return http.put<boolean>('/hrm/performance/result-template/update', data)
 }
@@ -55,17 +55,17 @@ export function deletePerformanceResultTemplateList(ids: number[]) {
   })
 }
 
-/** 获得绩效结果模板详情 */
+/** 查询绩效结果模板详情 */
 export function getPerformanceResultTemplate(id: number) {
   return http.get<HrmPerformanceResultTemplateRespVO>(`/hrm/performance/result-template/get?id=${id}`)
 }
 
-/** 获得绩效结果模板分页 */
+/** 查询绩效结果模板分页 */
 export function getPerformanceResultTemplatePage(params: HrmPerformanceResultTemplatePageReqVO) {
   return http.get<PageResult<HrmPerformanceResultTemplateRespVO>>('/hrm/performance/result-template/page', params)
 }
 
-/** 获得绩效结果模板精简列表 */
+/** 查询绩效结果模板精简列表 */
 export function getPerformanceResultTemplateSimpleList(params?: { status?: number }) {
   return http.get<HrmPerformanceResultTemplateRespVO[]>('/hrm/performance/result-template/simple-list', params)
 }

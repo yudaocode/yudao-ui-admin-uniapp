@@ -83,7 +83,7 @@ export function getPlan(id: number) {
   return http.get<OaPlanRespVO>(`/oa/plan/get?id=${id}`)
 }
 
-/** 创建工作计划 */
+/** 新增工作计划 */
 export function createPlan(data: OaPlanSaveReqVO) {
   return http.post<number>('/oa/plan/create', data)
 }

@@ -17,7 +17,7 @@ export interface HrmOperateLogPageReqVO extends PageParam {
   bizId: number // 业务编号
 }
 
-/** 获得 HRM 操作日志分页 */
+/** 查询 HRM 操作日志分页 */
 export function getHrmOperateLogPage(params: HrmOperateLogPageReqVO) {
   return http.get<PageResult<HrmOperateLogRespVO>>('/hrm/operate-log/page', params)
 }

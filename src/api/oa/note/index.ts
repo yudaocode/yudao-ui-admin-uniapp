@@ -55,7 +55,7 @@ export function getNote(id: number) {
   return http.get<OaNoteRespVO>(`/oa/note/get?id=${id}`)
 }
 
-/** 创建笔记 */
+/** 新增笔记 */
 export function createNote(data: OaNoteSaveReqVO) {
   return http.post<number>('/oa/note/create', data)
 }

@@ -35,7 +35,7 @@ export interface OaOvertimeApplyPageReqVO extends PageParam {
   status?: number // 审批状态
 }
 
-/** 创建加班申请草稿 */
+/** 新增加班申请草稿 */
 export function createOvertimeApply(data: OaOvertimeApplySaveReqVO) {
   return http.post<number>('/oa/overtime-apply/create', data)
 }
@@ -50,12 +50,12 @@ export function submitOvertimeApply(id: number) {
   return http.post<boolean>('/oa/overtime-apply/submit', { id })
 }
 
-/** 获得本人加班申请分页 */
+/** 查询本人加班申请分页 */
 export function getOvertimeApplyPage(params: OaOvertimeApplyPageReqVO) {
   return http.get<PageResult<OaOvertimeApplyRespVO>>('/oa/overtime-apply/page', params)
 }
 
-/** 获得加班申请详情 */
+/** 查询加班申请详情 */
 export function getOvertimeApply(id: number) {
   return http.get<OaOvertimeApplyRespVO>('/oa/overtime-apply/get', { id })
 }

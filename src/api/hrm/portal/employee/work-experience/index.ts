@@ -16,7 +16,7 @@ export interface EmployeeWorkExperience {
   createTime?: Date // 创建时间
 }
 
-/** 获得当前员工的工作经历列表 */
+/** 查询当前员工的工作经历列表 */
 export function getPortalEmployeeWorkExperienceList() {
   return http.get<EmployeeWorkExperience[]>('/hrm/portal/employee/work-experience/list')
 }

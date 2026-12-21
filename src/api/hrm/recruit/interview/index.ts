@@ -57,7 +57,7 @@ export function createRecruitInterview(data: HrmRecruitInterviewSaveReqVO) {
   return http.post<number>('/hrm/recruit/interview/create', data)
 }
 
-/** 修改招聘面试 */
+/** 更新招聘面试 */
 export function updateRecruitInterview(data: HrmRecruitInterviewSaveReqVO) {
   return http.put<boolean>('/hrm/recruit/interview/update', data)
 }
