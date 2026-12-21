@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteDraft, getDraftPage } from '@/api/mp/draft'
 import { submitFreePublish } from '@/api/mp/free-publish'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -147,7 +147,7 @@ onUnload(() => {
     />
 
     <!-- 公众号选择 -->
-    <AccountPicker v-model="accountId" @change="handleAccountChange" />
+    <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
 
     <!-- 草稿列表 -->
     <z-paging

@@ -8,7 +8,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteMenu, getMenuList, saveMenu } from '@/api/mp/menu'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import MediaPreview from '@/pages-mp/components/media-preview.vue'
 import NewsCard from '@/pages-mp/components/news-card.vue'
@@ -472,7 +472,7 @@ async function handleRemoveActive() {
     />
 
     <!-- 公众号选择 -->
-    <AccountPicker v-model="accountId" @change="handleAccountChange" />
+    <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
 
     <!-- 操作按钮 -->
     <view class="bg-white p-24rpx">

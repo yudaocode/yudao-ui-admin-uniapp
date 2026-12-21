@@ -19,7 +19,7 @@ import {
 } from '@/api/mp/statistics'
 import { navigateBackPlus } from '@/utils'
 import { formatDate, formatDateTime } from '@/utils/date'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 
 import YdChart from '../components/yd-chart/yd-chart.vue'
 
@@ -321,7 +321,7 @@ function handleTabChange({ index }: { index: number }) {
       <view class="p-24rpx">
         <!-- 查询条件 -->
         <view class="mb-24rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
-          <AccountPicker v-model="accountId" @change="handleAccountChange" />
+          <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
           <wd-cell
             title="开始日期"
             is-link

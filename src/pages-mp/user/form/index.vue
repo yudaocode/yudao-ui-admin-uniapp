@@ -32,6 +32,7 @@ const formData = ref<Partial<MpUserUpdateReqVO>>({
   tagIds: [],
 })
 const formRef = ref<FormInstance>()
+const accountId = ref<number>() // 粉丝所属公众号，标签只能从该公众号选择
 
 /** 返回上一页 */
 function handleBack() {
@@ -45,7 +46,9 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getUser(id)
+    const data = await getUser(id)
+    accountId.value = data.accountId
+    formData.value = data
     formData.value.tagIds = formData.value.tagIds || []
   } catch (error) {
     handleBack()
@@ -100,7 +103,7 @@ onMounted(getDetail)
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
             <wd-input v-model="formData.remark" clearable placeholder="请输入备注" />
           </wd-form-item>
-          <TagFormPicker v-model="formData.tagIds" />
+          <TagFormPicker v-model="formData.tagIds" :account-id="accountId" />
         </wd-cell-group>
       </wd-form>
     </view>

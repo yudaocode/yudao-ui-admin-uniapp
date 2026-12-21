@@ -7,7 +7,6 @@ export {}
 
 declare module 'vue' {
   export interface GlobalComponents {
-    AccountPicker: typeof import('./../components/mp-select/account-picker.vue')['default']
     AccountSetGuide: typeof import('./../components/fms-account-set/account-set-guide.vue')['default']
     AccountSetSwitch: typeof import('./../components/fms-account-set/account-set-switch.vue')['default']
     BaiduMap: typeof import('./../components/yudao-ui/yd-map/baidu-map.vue')['default']
@@ -19,6 +18,7 @@ declare module 'vue' {
     DictTag: typeof import('./../components/dict-tag/dict-tag.vue')['default']
     HomeCalendar: typeof import('./../components/hrm-calendar/home-calendar.vue')['default']
     MailTemplateFormPicker: typeof import('./../components/system-select/mail-template-form-picker.vue')['default']
+    MpAccountPicker: typeof import('./../components/mp-select/mp-account-picker.vue')['default']
     NotifyTemplateFormPicker: typeof import('./../components/system-select/notify-template-form-picker.vue')['default']
     PersonalNoteForm: typeof import('./../components/hrm-calendar/personal-note-form.vue')['default']
     ProcessDefinitionSearchPicker: typeof import('./../components/bpm-select/process-definition-search-picker.vue')['default']

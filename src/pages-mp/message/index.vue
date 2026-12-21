@@ -5,7 +5,7 @@ import type { MpMessagePageReqVO, MpMessageRespVO } from '@/api/mp/message'
 import { ref } from 'vue'
 
 import { getMessagePage } from '@/api/mp/message'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -94,7 +94,7 @@ function handleOpenChat(item: MpMessageRespVO) {
     />
 
     <!-- 公众号选择 -->
-    <AccountPicker v-model="accountId" @change="handleAccountChange" />
+    <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
 
     <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />

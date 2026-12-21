@@ -11,7 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleTagList } from '@/api/mp/tag'
 import { getUserPage, syncUser } from '@/api/mp/user'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -49,6 +49,7 @@ function getTagName(tagId: number) {
 /** 公众号切换 */
 function handleAccountChange(id: number) {
   accountId.value = id
+  loadTagList(id)
   handleRefresh()
 }
 
@@ -87,10 +88,11 @@ function handleReset() {
   handleQuery()
 }
 
-/** 加载标签列表 */
-async function loadTagList() {
+/** 加载当前公众号的标签列表 */
+async function loadTagList(id: number) {
+  tagList.value = []
   try {
-    tagList.value = await getSimpleTagList()
+    tagList.value = await getSimpleTagList(id)
   } catch {
     // 标签只是辅助展示，失败时保留编号
     tagList.value = []
@@ -128,7 +130,6 @@ async function handleSync() {
 
 /** 初始化 */
 onMounted(() => {
-  loadTagList()
   uni.$on('mp:user:reload', handleRefresh)
 })
 
@@ -148,7 +149,7 @@ onUnload(() => {
     />
 
     <!-- 公众号选择 -->
-    <AccountPicker v-model="accountId" @change="handleAccountChange" />
+    <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
 
     <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />

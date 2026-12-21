@@ -9,7 +9,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteTag, getTagPage, syncTag } from '@/api/mp/tag'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -139,7 +139,7 @@ onUnload(() => {
     />
 
     <!-- 公众号选择 -->
-    <AccountPicker v-model="accountId" @change="handleAccountChange" />
+    <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
 
     <!-- 同步标签 -->
     <view v-if="hasAccessByCodes(['mp:tag:sync'])" class="flex justify-end bg-white px-24rpx py-16rpx">

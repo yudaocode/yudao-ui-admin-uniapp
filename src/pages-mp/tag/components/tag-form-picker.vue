@@ -1,15 +1,17 @@
-<!-- 公众号粉丝标签选择：自拉标签列表 + 多选回填 -->
+<!-- 公众号粉丝标签选择：按公众号加载标签列表 + 多选回填 -->
 <script lang="ts" setup>
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { MpTagSimpleRespVO } from '@/api/mp/tag'
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { getSimpleTagList } from '@/api/mp/tag'
 import { isIdType, parseId } from '@/utils/id'
 
 const props = withDefaults(defineProps<{
-  modelValue?: number[] // 选中的标签编号
+  modelValue?: number[] // 选中的公众号平台标签编号（tagId）
+  accountId?: number // 公众号账号编号，未传时不加载标签
+  options?: MpTagSimpleRespVO[] // 父级已加载的同账号标签，传入（含空数组）时不再请求
   label?: string // 字段标题
   titleWidth?: string // 标题宽度
   placeholder?: string // 未选择占位
@@ -22,7 +24,8 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: number[]] }>()
 
 const pickerRef = ref<SelectPickerInstance>()
-const tagList = ref<MpTagSimpleRespVO[]>([])
+const loadedTagList = ref<MpTagSimpleRespVO[]>([])
+const tagList = computed(() => props.options ?? loadedTagList.value)
 
 const selectedLabel = computed(() =>
   (props.modelValue || [])
@@ -42,13 +45,29 @@ function handleOpen() {
 }
 
 /** 加载标签列表（失败时保留已选编号） */
-onMounted(async () => {
-  try {
-    tagList.value = await getSimpleTagList()
-  } catch {
-    tagList.value = []
+async function loadTagList() {
+  loadedTagList.value = []
+  if (props.options || !props.accountId) {
+    return
   }
-})
+  try {
+    loadedTagList.value = await getSimpleTagList(props.accountId)
+  } catch {
+    loadedTagList.value = []
+  }
+}
+
+/** 公众号变化时清除旧账号的已选标签，并重新加载标签 */
+watch(
+  () => props.accountId,
+  (accountId, oldAccountId) => {
+    if (oldAccountId && accountId !== oldAccountId && props.modelValue?.length) {
+      emit('update:modelValue', [])
+    }
+    loadTagList()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

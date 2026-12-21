@@ -8,7 +8,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deletePermanentMaterial, getMaterialPage } from '@/api/mp/material'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import MediaPreview from '@/pages-mp/components/media-preview.vue'
 import { useMaterialUpload } from '@/pages-mp/utils'
@@ -164,7 +164,7 @@ async function handleDelete(item: MpMaterialRespVO) {
     />
 
     <!-- 公众号选择 -->
-    <AccountPicker v-model="accountId" @change="handleAccountChange" />
+    <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
 
     <!-- 类型切换 -->
     <view class="bg-white">

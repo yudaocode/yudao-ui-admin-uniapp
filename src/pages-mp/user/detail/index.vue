@@ -54,12 +54,15 @@ async function getDetail() {
   } finally {
     toast.close()
   }
+  if (detailData.value?.accountId) {
+    await loadTagList(detailData.value.accountId)
+  }
 }
 
-/** 加载标签列表 */
-async function loadTagList() {
+/** 加载粉丝所属公众号的标签列表 */
+async function loadTagList(accountId: number) {
   try {
-    tagList.value = await getSimpleTagList()
+    tagList.value = await getSimpleTagList(accountId)
   } catch {
     // 标签只是辅助展示，失败时保留编号
     tagList.value = []
@@ -76,10 +79,7 @@ function handleEdit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  loadTagList()
-  getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>

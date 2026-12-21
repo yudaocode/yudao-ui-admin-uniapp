@@ -11,17 +11,19 @@ import { parseId } from '@/utils/id'
 import { getSimpleAccountList } from '@/api/mp/account'
 
 const props = withDefaults(defineProps<{
-  modelValue?: number | string
+  modelValue?: number // 公众号账号编号
   label?: string
   placeholder?: string
+  autoSelect?: boolean // 首次加载且无值时自动选中第一个公众号
 }>(), {
   label: '公众号',
   placeholder: '请选择公众号',
+  autoSelect: false,
 })
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: number | undefined): void
-  (e: 'change', id: number, name: string): void
+  'update:modelValue': [value: number]
+  'change': [id: number, name: string]
 }>()
 
 const toast = useToast()
@@ -54,7 +56,7 @@ async function loadAccountList() {
     toast.show('请先配置公众号账号')
     return
   }
-  if (!selectedId.value) {
+  if (props.autoSelect && !selectedId.value) {
     const first = accountList.value[0]
     selectedId.value = first.id
     emit('update:modelValue', first.id)

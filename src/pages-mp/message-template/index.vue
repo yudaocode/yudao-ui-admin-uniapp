@@ -8,7 +8,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteMessageTemplate, getMessageTemplateList, syncMessageTemplate } from '@/api/mp/message-template'
-import AccountPicker from '@/components/mp-select/account-picker.vue'
+import MpAccountPicker from '@/components/mp-select/mp-account-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -115,7 +115,7 @@ async function handleDelete(item: MpMessageTemplateRespVO) {
     />
 
     <!-- 公众号选择 -->
-    <AccountPicker v-model="accountId" @change="handleAccountChange" />
+    <MpAccountPicker v-model="accountId" auto-select @change="handleAccountChange" />
 
     <!-- 同步模板 -->
     <view v-if="hasAccessByCodes(['mp:message-template:sync'])" class="flex justify-end bg-white px-24rpx py-16rpx">

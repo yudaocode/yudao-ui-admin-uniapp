@@ -60,8 +60,9 @@ export function getTagPage(params: MpTagPageReqVO) {
 }
 
 /** 查询公众号标签精简列表 */
-export function getSimpleTagList() {
-  return http.get<MpTagSimpleRespVO[]>('/mp/tag/list-all-simple')
+// TODO @AI：对齐下，前后端的 url 都改下；
+export function getSimpleTagList(accountId: number) {
+  return http.get<MpTagSimpleRespVO[]>('/mp/tag/list-all-simple', { accountId })
 }
 
 /** 同步公众号标签 */
