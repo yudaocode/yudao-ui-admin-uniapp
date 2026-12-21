@@ -19,15 +19,7 @@ const postList = ref<PostSimpleRespVO[]>([])
 const selectedIds = ref<number[]>([]) // 已选岗位编号
 const pickerRef = ref<SelectPickerInstance>()
 
-const selectedLabel = computed(() => {
-  if (selectedIds.value.length === 0) {
-    return ''
-  }
-  return selectedIds.value
-    .map(id => postList.value.find(post => post.id === id)?.name)
-    .filter(Boolean)
-    .join('、')
-})
+const selectedLabel = computed(() => format(selectedIds.value))
 
 watch(
   () => props.modelValue,
@@ -52,8 +44,20 @@ function handleChange(value: Array<boolean | number | string>) {
   emit('update:modelValue', value.map(parseId).filter(isIdType))
 }
 
+/** 格式化岗位编号 */
+function format(value?: number[] | null) {
+  const postIds = arguments.length > 0 ? value : props.modelValue
+  return (postIds ?? [])
+    .map(id => postList.value.find(post => post.id === id)?.name)
+    .filter(Boolean)
+    .join('、')
+}
+
 /** 初始化 */
 onMounted(loadPostList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

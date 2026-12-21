@@ -78,8 +78,17 @@ function handleOpen() {
   pickerRef.value?.open()
 }
 
+/** 格式化公众号账号 */
+function format(value?: number) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return currentValue == null ? '' : accountList.value.find(item => item.id === currentValue)?.name || ''
+}
+
 /** 初始化 */
 onMounted(loadAccountList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

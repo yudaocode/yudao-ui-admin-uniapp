@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { RoleRespVO } from '@/api/system/role'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
 import { getSimpleRoleList } from '@/api/system/role'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   modelValue?: number | null
   label?: string
   labelWidth?: string
@@ -27,6 +28,7 @@ const emit = defineEmits<{
   'change': [item: RoleRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<RoleRespVO[]>([])
 
 /** 加载角色选项 */
@@ -56,12 +58,22 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化角色编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue ?? undefined"
     :label="label"
     :label-width="labelWidth"

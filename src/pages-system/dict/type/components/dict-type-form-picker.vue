@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { DictTypeSimpleRespVO } from '@/api/system/dict/type'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   'change': [item: DictTypeSimpleRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<DictTypeSimpleRespVO[]>([])
 
 /** 加载字典类型选项 */
@@ -45,12 +47,22 @@ function handleConfirm(value?: string) {
   emit('change', options.value.find(item => item.type === value))
 }
 
+/** 格式化字典类型 */
+function format(value?: string | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

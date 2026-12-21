@@ -31,7 +31,8 @@ function handleUpdate(value?: string) {
 
 /** 格式化字典类型 */
 function format(value?: string) {
-  return pickerRef.value?.format(value) || value || ''
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) || currentValue || ''
 }
 
 /** 初始化 */

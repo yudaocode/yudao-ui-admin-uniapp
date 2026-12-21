@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { TenantPackageSimpleRespVO } from '@/api/system/tenant/package'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
@@ -25,6 +26,7 @@ const emit = defineEmits<{
   'change': [item: TenantPackageSimpleRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<TenantPackageSimpleRespVO[]>([])
 let loadingPromise: Promise<void> | undefined // 加载中的套餐请求
 
@@ -51,12 +53,22 @@ function handleUpdate(value?: number) {
   emit('change', options.value.find(item => item.id === value))
 }
 
+/** 格式化租户套餐编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

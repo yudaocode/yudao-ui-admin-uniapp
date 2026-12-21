@@ -99,10 +99,23 @@ function findFirstDeptId(departments: DeptOption[]): number | undefined {
   return undefined
 }
 
+/** 格式化部门编号 */
+function format(value?: number | null) {
+  const deptId = arguments.length > 0 ? value : props.modelValue
+  if (deptId == null) {
+    return ''
+  }
+  if (props.showRoot && deptId === 0) {
+    return '顶级部门'
+  }
+  return deptList.value.find(dept => dept.id === deptId)?.name || String(deptId)
+}
+
 /** 初始化 */
 onMounted(loadDeptList)
 
-defineExpose({ getFirstDeptId })
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ format, getFirstDeptId })
 </script>
 
 <template>

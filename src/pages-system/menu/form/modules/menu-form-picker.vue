@@ -59,8 +59,23 @@ async function loadMenuList() {
   menuList.value = list.filter(item => item.type !== SystemMenuTypeEnum.BUTTON)
 }
 
+/** 格式化菜单编号 */
+function format(value?: number | null) {
+  const menuId = arguments.length > 0 ? value : selectedValue.value
+  if (menuId == null) {
+    return ''
+  }
+  if (menuId === 0) {
+    return '主类目'
+  }
+  return menuList.value.find(item => item.id === menuId)?.name || String(menuId)
+}
+
 /** 初始化 */
 onMounted(loadMenuList)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

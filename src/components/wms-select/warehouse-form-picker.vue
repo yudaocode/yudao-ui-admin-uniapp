@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { WmsWarehouseRespVO } from '@/api/wms/md/warehouse'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
@@ -28,6 +29,7 @@ const emit = defineEmits<{
   'change': [item: WmsWarehouseRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<WmsWarehouseRespVO[]>([])
 
 /** 加载仓库选项 */
@@ -56,12 +58,22 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化仓库编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"
