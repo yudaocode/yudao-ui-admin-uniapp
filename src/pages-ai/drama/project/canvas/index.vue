@@ -537,7 +537,7 @@ function handleMore({ item }: { item: { value: string } }) {
   if (item.value === 'compose') {
     handleCompose()
   } else if (item.value === 'reload') {
-    handleReload()
+    return handleReload()
   } else {
     handleBackToSteps()
   }

@@ -198,7 +198,7 @@ function handleActionSelect({ item }: { item: { value: string } }) {
   if (item.value === 'open') {
     handleOpen(file)
   } else if (item.value === 'delete') {
-    handleDelete([file.path])
+    return handleDelete([file.path])
   }
 }
 

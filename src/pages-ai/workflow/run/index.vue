@@ -96,7 +96,6 @@ async function handleStop(item: AiWorkflowRunRespVO) {
   try {
     await stopWorkflowRun(item.id)
     toast.success('已停止')
-  } catch {
   } finally {
     handleRefresh()
   }

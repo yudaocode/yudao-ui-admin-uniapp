@@ -130,9 +130,9 @@ function handleAction({ item }: { item: { value: string } }) {
   if (item.value === 'edit') {
     uni.navigateTo({ url: `/pages-ai/knowledge/form/index?id=${row.id}` })
   } else if (item.value === 'rebuild') {
-    handleRebuildIndex(row)
+    return handleRebuildIndex(row)
   } else if (item.value === 'delete') {
-    handleDelete(row)
+    return handleDelete(row)
   }
 }
 

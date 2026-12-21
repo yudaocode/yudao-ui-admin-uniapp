@@ -165,14 +165,11 @@ function handleAction({ item }: { item: { value: string } }) {
       imagesRef.value?.open(row)
       break
     case 'reparse':
-      handleReparse(row)
-      break
+      return handleReparse(row)
     case 'rechunk':
-      handleRechunk(row)
-      break
+      return handleRechunk(row)
     case 'delete':
-      handleDelete(row)
-      break
+      return handleDelete(row)
   }
 }
 

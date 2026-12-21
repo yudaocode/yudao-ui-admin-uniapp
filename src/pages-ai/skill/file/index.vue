@@ -185,7 +185,7 @@ function handleAction({ item }: { item: { value: string } }) {
   } else if (item.value === 'move') {
     moveVisible.value = true
   } else if (item.value === 'delete') {
-    handleDelete(node)
+    return handleDelete(node)
   }
 }
 

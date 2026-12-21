@@ -123,14 +123,11 @@ function handleMoreSelect({ item }: { item: { key: string } }) {
       uni.navigateTo({ url: `/pages-ai/workflow/form/index?copyId=${data.id}` })
       break
     case 'public':
-      handlePublicStatus(true)
-      break
+      return handlePublicStatus(true)
     case 'private':
-      handlePublicStatus(false)
-      break
+      return handlePublicStatus(false)
     case 'delete':
-      handleDelete()
-      break
+      return handleDelete()
   }
 }
 

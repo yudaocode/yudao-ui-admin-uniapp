@@ -282,7 +282,7 @@ function handleSessionAction({ item }: { item: { value: string } }) {
   } else if (item.value === 'rename') {
     handleSessionRename(session)
   } else if (item.value === 'delete') {
-    handleSessionDelete(session)
+    return handleSessionDelete(session)
   }
 }
 
@@ -342,7 +342,7 @@ function handleMenuSelect({ item }: { item: { value: string } }) {
   } else if (item.value === 'pin' && activeSession.value) {
     handleSessionPin(activeSession.value)
   } else if (item.value === 'delete' && activeSession.value) {
-    handleSessionDelete(activeSession.value)
+    return handleSessionDelete(activeSession.value)
   }
 }
 

@@ -113,11 +113,11 @@ function handleMoreSelect({ item }: { item: Action }) {
     return
   }
   if (item.value === 'delete') {
-    handleDelete(image)
+    return handleDelete(image)
   } else if (item.value === 'inpaint') {
     emit('inpaint', image)
   } else if (item.button) {
-    handleAction(image, item.button)
+    return handleAction(image, item.button)
   }
 }
 

@@ -615,13 +615,13 @@ function handleMore({ item }: { item: { value: string } }) {
   } else if (value === 'guides') {
     guides.value = !guides.value
   } else if (value === 'clear') {
-    handleReplace(emptyDirector())
+    return handleReplace(emptyDirector())
   } else if (value === 'export') {
     handleExport()
   } else if (value === 'import') {
     handleImport()
   } else if (value === 'sample' || value === 'performance' || value === 'battle') {
-    handleReplace(value === 'performance' ? performanceDirector() : value === 'battle' ? battleDirector() : sampleDirector())
+    return handleReplace(value === 'performance' ? performanceDirector() : value === 'battle' ? battleDirector() : sampleDirector())
   }
 }
 
