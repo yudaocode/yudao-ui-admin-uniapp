@@ -1,4 +1,6 @@
 <script lang="ts" setup>
+import type { AiAgentRespVO } from '@/api/ai/agent'
+import type { AiKnowledgeRespVO } from '@/api/ai/knowledge/knowledge'
 import type { AiModelRespVO } from '@/api/ai/model/model'
 import type { WorkflowGraphNode } from '@/pages-ai/workflow/utils'
 
@@ -6,6 +8,9 @@ import { computed, inject, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { getSimpleModelList } from '@/api/ai/model/model'
+import AgentFormPicker from '@/pages-ai/agent/components/agent-form-picker.vue'
+import KnowledgeFormPicker from '@/pages-ai/knowledge/components/knowledge-form-picker.vue'
 import {
   getGraphNodeLabel,
   getNodeTypeTitle,
@@ -17,7 +22,7 @@ import {
   WORKFLOW_REF_PLACEHOLDER,
   WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA,
 } from '@/pages-ai/workflow/utils'
-import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { formatJson } from '@/utils/format'
 import { toFiniteNumber } from '@/utils/number'
 
@@ -30,10 +35,8 @@ const props = withDefaults(defineProps<{
   modelValue: boolean
   node?: WorkflowGraphNode // 编辑中的节点
   references?: Array<{ label: string, value: string }> // 可插入的上游引用
-  models?: AiModelRespVO[] // 对话模型
 }>(), {
   references: () => [],
-  models: () => [],
 })
 const emit = defineEmits<{
   'update:modelValue': [value: boolean]
@@ -49,20 +52,51 @@ let applyRef: ((value: string) => void) | undefined // 选中引用后的写入�
 const jsonVisible = ref(false) // 配置 JSON 是否展开
 const configText = ref('') // 配置 JSON 文本
 const configDirty = ref(false) // 配置 JSON 已修改未应用
+const models = ref<AiModelRespVO[]>([]) // 对话模型：首次编辑大模型、意图识别节点时加载
+const modelsLoaded = ref(false)
 
 const config = computed(() => props.node?.data?.config || {})
 const intents = computed<Array<{ id?: string, name?: string, description?: string }>>(() => Array.isArray(config.value.intents) ? config.value.intents : [])
 const structuredError = computed(() => config.value.structuredOutput?.enabled ? validateWorkflowStructuredSchema(config.value.structuredOutput.schema) : undefined)
 const hasForm = computed(() => !!props.node && WORKFLOW_FORM_NODE_TYPES.includes(props.node.type))
 const refActions = computed(() => props.references.map(item => ({ name: item.value, description: item.label })))
+const needModels = computed(() => props.node?.type === AiWorkflowNodeTypeEnum.LLM || props.node?.type === AiWorkflowNodeTypeEnum.INTENT)
 const modelColumns = computed(() => {
-  const columns = props.models.map(model => ({ label: model.name || String(model.id), value: model.id }))
+  const columns = models.value.map(model => ({ label: model.name || String(model.id), value: model.id }))
   const modelId = config.value.modelId
   if (modelId != null && !columns.some(item => item.value === modelId)) {
-    columns.unshift({ label: `模型 #${modelId}（不在可用列表）`, value: modelId })
+    columns.unshift({ label: modelsLoaded.value ? `模型 #${modelId}（不在可用列表）` : `模型 #${modelId}`, value: modelId })
   }
   return columns
 }) // 模型选项；已选模型不在列表时保留编号
+
+/** 加载对话模型选项：只加载一次 */
+async function loadModels() {
+  if (modelsLoaded.value) {
+    return
+  }
+  try {
+    models.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
+  } finally {
+    modelsLoaded.value = true
+  }
+}
+
+/** 选择模型：名称只用于节点卡片的摘要 */
+function handleModelChange(value?: number) {
+  setConfig('modelId', value)
+  editor?.setResourceName('models', value, models.value.find(model => model.id === value)?.name)
+}
+
+/** 选择知识库：名称只用于节点卡片的摘要 */
+function handleKnowledgeChange(items: AiKnowledgeRespVO[]) {
+  editor?.setResourceName('knowledges', items[0]?.id, items[0]?.name)
+}
+
+/** 选择 Agent：名称只用于节点卡片的摘要 */
+function handleAgentChange(item?: AiAgentRespVO) {
+  editor?.setResourceName('agents', item?.id, item?.name)
+}
 
 /** 开关结构化输出：首次开启时带出默认 Schema */
 function handleStructuredEnabled(value: boolean | string | number) {
@@ -165,6 +199,13 @@ watch(visible, (value) => {
   }
 })
 
+/** 打开大模型、意图识别节点时加载模型选项 */
+watch(() => props.modelValue && needModels.value, async (value) => {
+  if (value) {
+    await loadModels()
+  }
+}, { immediate: true })
+
 /** 切换节点或结构化编辑后，未修改的配置 JSON 跟随更新 */
 watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], () => {
   if (!configDirty.value) {
@@ -238,7 +279,7 @@ watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], ()
             :columns="modelColumns"
             filterable
             placeholder="请选择对话模型"
-            @update:model-value="value => setConfig('modelId', value)"
+            @update:model-value="handleModelChange"
           />
           <wd-form-item title="温度" title-width="170rpx">
             <wd-input-number :model-value="config.temperature ?? ''" allow-null :min="0" :max="2" :step="0.1" :precision="1" placeholder="空则用模型配置" @update:model-value="value => setConfig('temperature', toFiniteNumber(value))" />
@@ -292,7 +333,7 @@ watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], ()
               :columns="modelColumns"
               filterable
               placeholder="请选择对话模型"
-              @update:model-value="value => setConfig('modelId', value)"
+              @update:model-value="handleModelChange"
             />
             <wd-form-item title="识别内容" title-width="170rpx">
               <wd-textarea :model-value="config.query ?? ''" :placeholder="WORKFLOW_REF_PLACEHOLDER" auto-height @update:model-value="value => setConfig('query', value)" />
@@ -356,6 +397,33 @@ watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], ()
         empty-text="至少需要一个输出"
         @pick-ref="index => pickItemRef('outputs', index)"
       />
+
+      <!-- 知识检索、Agent：选择资源，其余配置在 JSON 中编辑 -->
+      <template v-else-if="node.type === AiWorkflowNodeTypeEnum.KNOWLEDGE || node.type === AiWorkflowNodeTypeEnum.AGENT">
+        <view class="mt-24rpx overflow-hidden rounded-12rpx">
+          <wd-cell-group border>
+            <KnowledgeFormPicker
+              v-if="node.type === AiWorkflowNodeTypeEnum.KNOWLEDGE"
+              :model-value="config.knowledgeId"
+              label-width="170rpx"
+              filterable
+              @update:model-value="value => setConfig('knowledgeId', value)"
+              @change="handleKnowledgeChange"
+            />
+            <AgentFormPicker
+              v-else
+              :model-value="config.agentId"
+              label-width="170rpx"
+              filterable
+              @update:model-value="value => setConfig('agentId', value)"
+              @change="handleAgentChange"
+            />
+          </wd-cell-group>
+        </view>
+        <view class="mt-16rpx rounded-12rpx bg-[#fffbe6] p-20rpx text-24rpx text-[#ad6800] leading-36rpx">
+          其余配置请在下方 JSON 中编辑，未修改的字段原样保留
+        </view>
+      </template>
 
       <!-- 其余节点：表单在 PC 端编辑，移动端编辑配置 JSON -->
       <view v-else class="mt-16rpx rounded-12rpx bg-[#fffbe6] p-20rpx text-24rpx text-[#ad6800] leading-36rpx">

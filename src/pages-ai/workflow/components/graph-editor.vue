@@ -1,14 +1,13 @@
 <script lang="ts" setup>
 import type { TagType } from '@wot-ui/ui/components/wd-tag/types'
-import type { AiModelRespVO } from '@/api/ai/model/model'
+import type { AiWorkflowResourceNames } from '@/api/ai/workflow'
 import type { WorkflowGraph, WorkflowGraphEdge, WorkflowGraphEditorContext, WorkflowGraphNode } from '@/pages-ai/workflow/utils'
 
-import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
+import { computed, provide, reactive, ref, watch } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getSimpleModelList } from '@/api/ai/model/model'
 import {
   addGraphEdge,
   addGraphNode,
@@ -39,13 +38,14 @@ import {
   WORKFLOW_GRAPH_EDITOR_KEY,
   WORKFLOW_NODE_TYPE_LABELS,
 } from '@/pages-ai/workflow/utils'
-import { AiModelTypeEnum, AiWorkflowNodeTypeEnum } from '@/utils/constants'
+import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 
 import GraphNodeLibrary from './graph-node-library.vue'
 import GraphNodePopup from './graph-node-popup.vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: string // 图 JSON
+  resourceNames?: AiWorkflowResourceNames // 后端随图返回的引用资源名称，只用于摘要显示
   readonly?: boolean // 只读概览
   debuggable?: boolean // 是否显示单节点试跑入口
 }>(), {
@@ -62,7 +62,7 @@ const toast = useToast() // 沿用页面的 toast，由页面内的全局 wd-toa
 const dialog = useDialog('workflowGraph') // 独立的确认弹窗：useDialog 需要后代 wd-dialog，见模板末尾
 const graph = ref<WorkflowGraph>() // 解析后的图，结构编辑就地修改
 const parseError = ref('')
-const models = ref<AiModelRespVO[]>([]) // 对话模型
+const pickedNames = ref<AiWorkflowResourceNames>({}) // 编辑时从选择器选中的资源名称，只用于摘要显示
 const edgeListVisible = ref(false)
 const addVisible = ref(false) // 节点类型选择
 const addAnchorId = ref<string>() // 接在该节点之后
@@ -119,6 +119,7 @@ function load(text?: string) {
   parseError.value = result.error || ''
   graph.value = result.graph
   baseline = result.graph ? stringifyWorkflowGraph(result.graph) : ''
+  pickedNames.value = {} // 切换图后以后端随图返回的名称为准
   resetHistory()
 }
 
@@ -143,6 +144,11 @@ function handleDuplicateNode(node: WorkflowGraphNode) {
 /** 单节点试跑：开始、循环、人工确认不支持 */
 function isDebuggable(node: WorkflowGraphNode) {
   return props.debuggable && !WORKFLOW_DEBUG_UNSUPPORTED_NODE_TYPES.includes(node.type)
+}
+
+/** 获取引用资源的名称：编辑时选中的优先，其次为后端随图返回的 */
+function getResourceName(key: keyof AiWorkflowResourceNames, id: unknown) {
+  return pickedNames.value[key]?.[String(id)] ?? props.resourceNames?.[key]?.[String(id)]
 }
 
 /** 获取节点名称 */
@@ -351,6 +357,11 @@ provide(WORKFLOW_GRAPH_EDITOR_KEY, {
     getConfigList(node, key).splice(index, 1)
     removeStaleRouteEdges(graph.value!, nodeId) // 删除分支、意图后，删除该出口的连线
   }),
+  setResourceName: (key, id, name) => {
+    if (id != null && name) {
+      pickedNames.value[key] = { ...pickedNames.value[key], [String(id)]: name }
+    }
+  },
 } satisfies WorkflowGraphEditorContext)
 
 /** 切换连线起点时重选出口：条件节点默认第一个未连线的出口 */
@@ -382,13 +393,6 @@ watch(graph, (value) => {
   lastEmitted = text
   emit('update:modelValue', text)
 }, { deep: true })
-
-/** 初始化 */
-onMounted(async () => {
-  if (!props.readonly) {
-    models.value = await getSimpleModelList(AiModelTypeEnum.CHAT)
-  }
-})
 </script>
 
 <template>
@@ -472,7 +476,7 @@ onMounted(async () => {
         <view v-if="!WORKFLOW_NODE_TYPE_LABELS[item.node.type]" class="mt-8rpx text-24rpx text-[#f5222d]">
           节点类型不受支持，运行会失败
         </view>
-        <view v-for="line in legacy ? [] : getGraphNodeSummary(item.node)" :key="line" class="mt-8rpx break-all text-24rpx text-[#666]">
+        <view v-for="line in legacy ? [] : getGraphNodeSummary(item.node, getResourceName)" :key="line" class="mt-8rpx break-all text-24rpx text-[#666]">
           {{ line }}
         </view>
 
@@ -593,7 +597,7 @@ onMounted(async () => {
     </wd-popup>
 
     <!-- 节点编辑 -->
-    <GraphNodePopup v-model="nodeVisible" :node="editingNode" :references="references" :models="models" />
+    <GraphNodePopup v-model="nodeVisible" :node="editingNode" :references="references" />
 
     <!-- 确认弹窗 -->
     <wd-dialog selector="workflowGraph" />

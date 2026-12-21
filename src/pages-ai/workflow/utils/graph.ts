@@ -1,4 +1,5 @@
 import type { InjectionKey } from 'vue'
+import type { AiWorkflowResourceNames } from '@/api/ai/workflow'
 
 import {
   AiMusicGenerateModeEnum,
@@ -796,14 +797,36 @@ export function getGraphReferences(graph: WorkflowGraph, nodeId: string): Array<
   return result
 }
 
-/** 节点卡片上的配置摘要 */
-export function getGraphNodeSummary(node: WorkflowGraphNode): string[] {
+/**
+ * 节点卡片上的配置摘要
+ *
+ * @param getName 获取引用资源的名称；查不到时显示类型 + 编号
+ */
+export function getGraphNodeSummary(
+  node: WorkflowGraphNode,
+  getName?: (key: keyof AiWorkflowResourceNames, id: unknown) => string | undefined,
+): string[] {
   const config = node.data?.config
   if (!config || typeof config !== 'object' || Array.isArray(config)) {
     return ['缺少 data.config，请在配置 JSON 中补齐']
   }
+  const resource = (key: keyof AiWorkflowResourceNames, label: string, id: unknown) => getName?.(key, id) || `${label} #${id}`
+  const resources = [
+    ...(config.modelId ? [resource('models', '模型', config.modelId)] : []),
+    ...(config.knowledgeId ? [resource('knowledges', '知识库', config.knowledgeId)] : []),
+    ...(config.agentId ? [resource('agents', 'Agent', config.agentId)] : []),
+  ] // 大模型、意图识别、多媒体节点的模型，知识检索的知识库，Agent 节点的 Agent
+  return [...resources, ...getGraphNodeConfigSummary(node.type, config, resource)]
+}
+
+/** 节点配置摘要：模型、知识库、Agent 之外的部分 */
+function getGraphNodeConfigSummary(
+  type: string,
+  config: Record<string, any>,
+  resource: (key: keyof AiWorkflowResourceNames, label: string, id: unknown) => string,
+): string[] {
   const text = (value: unknown, max = 40) => String(value ?? '').slice(0, max)
-  switch (node.type) {
+  switch (type) {
     case AiWorkflowNodeTypeEnum.START: {
       const names = getNames(config.parameters)
       return [names.length > 0 ? `参数：${names.join('、')}` : '无参数']
@@ -826,13 +849,13 @@ export function getGraphNodeSummary(node: WorkflowGraphNode): string[] {
     case AiWorkflowNodeTypeEnum.HTTP:
       return [`${config.method || 'GET'} ${config.url || '未填写 URL'}`]
     case AiWorkflowNodeTypeEnum.MCP:
-      return [config.mcpId ? `MCP #${config.mcpId}：${config.toolName || '未选择工具'}` : '未选择 MCP 服务']
+      return [config.mcpId ? `${resource('mcps', 'MCP', config.mcpId)}：${config.toolName || '未选择工具'}` : '未选择 MCP 服务']
     case AiWorkflowNodeTypeEnum.TOOL:
-      return [config.toolId ? `工具 #${config.toolId}` : '未选择工具']
+      return [config.toolId ? resource('tools', '工具', config.toolId) : '未选择工具']
     case AiWorkflowNodeTypeEnum.CHANNEL:
-      return [config.channelId ? `渠道 #${config.channelId}：${text(config.title || config.content || '未填写内容')}` : '未选择消息渠道']
+      return [config.channelId ? `${resource('channels', '渠道', config.channelId)}：${text(config.title || config.content || '未填写内容')}` : '未选择消息渠道']
     default:
-      return WORKFLOW_FORM_NODE_TYPES.includes(node.type) ? [] : ['配置请在 JSON 中编辑']
+      return WORKFLOW_FORM_NODE_TYPES.includes(type) ? [] : ['配置请在 JSON 中编辑']
   }
 }
 
@@ -948,6 +971,7 @@ export interface WorkflowGraphEditorContext {
   addItem: (nodeId: string, key: string, item: Record<string, any>) => void // 向 data.config 的列表追加一项
   setItem: (nodeId: string, key: string, index: number, field: string, value: unknown) => void // 修改列表项的单个字段
   removeItem: (nodeId: string, key: string, index: number) => void // 删除列表项
+  setResourceName: (key: keyof AiWorkflowResourceNames, id: unknown, name?: string) => void // 记录选中资源的名称，只用于摘要显示，不写入图
 }
 
 export const WORKFLOW_GRAPH_EDITOR_KEY: InjectionKey<WorkflowGraphEditorContext> = Symbol('workflowGraphEditor')

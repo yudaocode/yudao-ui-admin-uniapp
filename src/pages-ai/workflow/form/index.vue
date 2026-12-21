@@ -1,7 +1,7 @@
 <!-- 工作流新增和设计表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { AiWorkflowSaveReqVO, AiWorkflowValidateRespVO } from '@/api/ai/workflow'
+import type { AiWorkflowResourceNames, AiWorkflowSaveReqVO, AiWorkflowValidateRespVO } from '@/api/ai/workflow'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -15,6 +15,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import {
   createDefaultWorkflowGraph,
   parseWorkflowGraph,
+  pickWorkflowResourceNames,
   stringifyWorkflowGraph,
   validateWorkflowGraph,
   WORKFLOW_COPY_NAME_SUFFIX,
@@ -57,6 +58,7 @@ const loaded = ref(false) // 详情（或复制来源）加载完成
 const version = ref<number | null>() // 线上版本号；为空表示还没有发布
 const draftChanged = ref(false) // 草稿是否有未发布的修改
 const loadedGraph = ref('') // 最近一次加载或保存的草稿，用于判断草稿是否有未发布的修改
+const resourceNames = ref<AiWorkflowResourceNames>() // 加载的编排中引用资源的名称，只用于节点摘要显示，不提交
 const savedSnapshot = ref('') // 最近一次保存（或加载完成）时的表单快照
 const savedTime = ref<number>() // 最近一次保存成功的时间
 const savedAuto = ref(false) // 最近一次保存是否为自动保存
@@ -176,11 +178,13 @@ async function getDetail() {
       version.value = data.version
       draftChanged.value = !!data.draftChanged
       loadedGraph.value = data.graph || ''
+      resourceNames.value = pickWorkflowResourceNames(data)
     } else if (copyId) {
       const data = await getWorkflow(copyId, true)
       formData.value.name = data.name.slice(0, WORKFLOW_NAME_MAX_LENGTH - WORKFLOW_COPY_NAME_SUFFIX.length) + WORKFLOW_COPY_NAME_SUFFIX
       formData.value.remark = data.remark
       formData.value.graph = data.graph || ''
+      resourceNames.value = pickWorkflowResourceNames(data)
     }
   } catch {
     navigateBackPlus('/pages-ai/workflow/index')
@@ -375,12 +379,13 @@ function handleMoreSelect({ item }: { item: { key: string } }) {
 }
 
 /** 已把版本恢复为草稿：按恢复后的草稿重新加载编排 */
-function handleRestored(data: { workflowId: number, version: number, graph: string }) {
+function handleRestored(data: { workflowId: number, version: number, graph: string, resourceNames?: AiWorkflowResourceNames }) {
   if (data.workflowId !== formData.value.id) {
     return
   }
   cancelAutoSave()
   formData.value.graph = data.graph
+  resourceNames.value = data.resourceNames
   loadedGraph.value = data.graph
   draftChanged.value = data.version !== version.value
   savedSnapshot.value = getSnapshot()
@@ -460,6 +465,7 @@ onUnload(() => {
           <view v-show="graphMode === GRAPH_MODES[0]" class="bg-[#f5f6f7]">
             <GraphEditor
               v-model="formData.graph"
+              :resource-names="resourceNames"
               :debuggable="hasAccessByCodes(['ai:workflow:test'])"
               @debug-node="handleDebugNode"
             />

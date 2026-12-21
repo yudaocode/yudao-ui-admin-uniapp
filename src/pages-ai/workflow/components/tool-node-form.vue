@@ -52,12 +52,13 @@ function handleToolChange(value?: number) {
     return
   }
   const current: WorkflowNameValue[] = Array.isArray(config.value.arguments) ? config.value.arguments : []
-  const schema = tools.value.find(tool => tool.id === value)?.inputSchema
+  const tool = tools.value.find(item => item.id === value)
   setConfig('toolId', value)
-  setConfig('arguments', getWorkflowSchemaArguments(schema).map(item => ({
+  setConfig('arguments', getWorkflowSchemaArguments(tool?.inputSchema).map(item => ({
     name: item.name,
     value: current.find(argument => argument.name === item.name)?.value || '',
   })))
+  editor?.setResourceName('tools', value, tool?.name)
 }
 
 /** 初始化 */

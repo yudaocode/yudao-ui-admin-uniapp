@@ -44,6 +44,12 @@ function setConfig(key: string, value: unknown) {
   editor?.setConfig(props.node.id, key, value)
 }
 
+/** 选择渠道：名称只用于节点卡片的摘要 */
+function handleChannelChange(value?: number) {
+  setConfig('channelId', value)
+  editor?.setResourceName('channels', value, channels.value.find(channel => channel.id === value)?.name)
+}
+
 /** 初始化 */
 onMounted(async () => {
   try {
@@ -66,7 +72,7 @@ onMounted(async () => {
           :columns="channelColumns"
           filterable
           placeholder="请选择消息渠道"
-          @update:model-value="value => setConfig('channelId', value)"
+          @update:model-value="handleChannelChange"
         />
         <wd-form-item title="标题" title-width="170rpx">
           <wd-input :model-value="config.title ?? ''" :placeholder="TITLE_PLACEHOLDER" :maxlength="200" @update:model-value="value => setConfig('title', value)" />

@@ -59,6 +59,7 @@ function handleMcpChange(value?: number) {
   setConfig('mcpId', value)
   setConfig('toolName', undefined)
   setConfig('arguments', [])
+  editor?.setResourceName('mcps', value, mcps.value.find(mcp => mcp.id === value)?.name)
 }
 
 /** 切换工具：按入参结构重建入参，保留同名入参已填写的值 */

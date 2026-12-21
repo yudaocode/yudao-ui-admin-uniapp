@@ -9,6 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getWorkflowVersionList, restoreWorkflowVersion } from '@/api/ai/workflow'
 import { useAccess } from '@/hooks/useAccess'
+import { pickWorkflowResourceNames } from '@/pages-ai/workflow/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -41,6 +42,7 @@ const previewVisible = ref(false)
 const title = computed(() => props.name ? `版本：${props.name}` : '版本')
 const onlineVersion = computed(() => parseId(props.onlineVersion))
 const canRestore = computed(() => props.restorable === '1' && hasAccessByCodes(['ai:workflow:update']))
+const currentResourceNames = computed(() => pickWorkflowResourceNames(current.value)) // 预览版本引用资源的名称
 
 /** 返回上一页 */
 function handleBack() {
@@ -86,7 +88,7 @@ async function handleRestore() {
     await restoreWorkflowVersion(item.id)
     toast.success(`已把 v${item.version} 恢复为草稿`)
     previewVisible.value = false
-    uni.$emit('ai1:workflow:restored', { workflowId: item.workflowId, version: item.version, graph: item.graph })
+    uni.$emit('ai1:workflow:restored', { workflowId: item.workflowId, version: item.version, graph: item.graph, resourceNames: pickWorkflowResourceNames(item) })
     uni.$emit('ai1:workflow:reload')
   } finally {
     restoring.value = false
@@ -151,7 +153,7 @@ onMounted(getList)
           {{ current.remark }}
         </view>
         <view class="mt-12rpx bg-[#f5f6f7]">
-          <GraphEditor :model-value="current.graph" readonly />
+          <GraphEditor :model-value="current.graph" :resource-names="currentResourceNames" readonly />
         </view>
         <view v-if="canRestore" class="mt-24rpx px-24rpx">
           <wd-button block type="primary" :loading="restoring" @click="handleRestore">

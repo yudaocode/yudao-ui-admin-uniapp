@@ -1,3 +1,5 @@
+import type { AiWorkflowResourceNames } from '@/api/ai/workflow'
+
 import { CommonStatusEnum } from '@/utils/constants'
 
 export const WORKFLOW_PUBLISHED_OPTIONS = [
@@ -24,4 +26,16 @@ export function isWorkflowRunnable(workflow?: { status?: number, version?: numbe
 /** 运行类型：有版本号为正式运行，否则为草稿调试 */
 export function getWorkflowRunTypeLabel(version?: number | null) {
   return version ? `正式运行 v${version}` : '草稿调试'
+}
+
+/** 从工作流详情或版本响应中只取引用资源的名称，供画布摘要显示 */
+export function pickWorkflowResourceNames(data?: AiWorkflowResourceNames): AiWorkflowResourceNames {
+  return {
+    models: data?.models,
+    agents: data?.agents,
+    knowledges: data?.knowledges,
+    mcps: data?.mcps,
+    tools: data?.tools,
+    channels: data?.channels,
+  }
 }

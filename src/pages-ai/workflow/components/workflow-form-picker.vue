@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { AiWorkflowRespVO } from '@/api/ai/workflow'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -20,6 +21,7 @@ const emit = defineEmits<{
   'update:modelValue': [value?: number]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const list = ref<AiWorkflowRespVO[]>([]) // 可以正式运行的工作流：启用、已发布，且本人的或已公开的
 const columns = computed(() => {
   const result = list.value.map(item => ({ label: `${item.name} v${item.version}`, value: item.id }))
@@ -29,15 +31,25 @@ const columns = computed(() => {
   return result
 }) // 选项；已选的工作流不在列表时保留编号
 
+/** 格式化工作流编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleWorkflowList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <!-- AI 工作流选择器 -->
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

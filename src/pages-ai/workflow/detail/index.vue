@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteWorkflow, getWorkflow, updateWorkflowPublicStatus } from '@/api/ai/workflow'
 import { useAccess } from '@/hooks/useAccess'
-import { isWorkflowRunnable } from '@/pages-ai/workflow/utils'
+import { isWorkflowRunnable, pickWorkflowResourceNames } from '@/pages-ai/workflow/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -41,6 +41,7 @@ const runVisible = ref(false)
 const moreVisible = ref(false)
 
 const isManager = computed(() => props.scene === 'manager')
+const resourceNames = computed(() => pickWorkflowResourceNames(detailData.value)) // 编排中引用资源的名称
 const moreActions = computed(() => {
   const data = detailData.value
   if (!data) {
@@ -240,7 +241,7 @@ onUnload(() => {
         <wd-cell title="备注" :value="detailData?.remark" />
         <wd-cell title="编排概览" />
         <view class="bg-[#f5f6f7]">
-          <GraphEditor :model-value="detailData?.graph" readonly />
+          <GraphEditor :model-value="detailData?.graph" :resource-names="resourceNames" readonly />
         </view>
         <wd-cell title="编排 JSON">
           <view class="whitespace-pre-wrap break-all text-26rpx text-[#666]">
