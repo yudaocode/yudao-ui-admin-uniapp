@@ -220,10 +220,14 @@ async function handleStockIssue() {
   try {
     const quantityMatch = await checkProductIssueQuantity(formData.value.id)
     if (!quantityMatch) {
-      await dialog.confirm({
-        title: '提示',
-        msg: '领料数量与拣货数量不一致，确认执行拣货？',
-      })
+      try {
+        await dialog.confirm({
+          title: '提示',
+          msg: '领料数量与拣货数量不一致，确认执行拣货？',
+        })
+      } catch {
+        return
+      }
     }
     await stockProductIssue(formData.value.id)
     toast.success('拣货成功')

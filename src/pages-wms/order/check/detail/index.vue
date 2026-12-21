@@ -128,9 +128,9 @@ function handleMoreAction({ item }: { item: { value: string } }) {
     return
   }
   if (item.value === 'delete') {
-    handleDelete()
+    return handleDelete()
   } else if (item.value === 'cancel') {
-    handleCancel()
+    return handleCancel()
   }
 }
 

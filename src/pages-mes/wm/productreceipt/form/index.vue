@@ -225,10 +225,14 @@ async function handleStockReceipt() {
   try {
     const quantityMatch = await checkProductReceiptQuantity(formData.value.id)
     if (!quantityMatch) {
-      await dialog.confirm({
-        title: '提示',
-        msg: '明细数量与行收货数量不一致，确认执行上架？',
-      })
+      try {
+        await dialog.confirm({
+          title: '提示',
+          msg: '明细数量与行收货数量不一致，确认执行上架？',
+        })
+      } catch {
+        return
+      }
     }
     await stockProductReceipt(formData.value.id)
     toast.success('上架成功')

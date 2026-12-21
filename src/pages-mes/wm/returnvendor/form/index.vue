@@ -203,23 +203,26 @@ async function handleStockReturnVendor() {
   stockLoading.value = true
   try {
     const quantityMatch = await checkReturnVendorQuantity(formData.value.id)
-    if (!quantityMatch) {
-      await dialog.confirm({
-        title: '提示',
-        msg: '退货数量与拣货数量不一致，确认执行拣货？',
-      })
-    } else {
-      await dialog.confirm({
-        title: '提示',
-        msg: '确认执行拣货？执行后供应商退货单将进入待执行退货状态。',
-      })
+    try {
+      if (!quantityMatch) {
+        await dialog.confirm({
+          title: '提示',
+          msg: '退货数量与拣货数量不一致，确认执行拣货？',
+        })
+      } else {
+        await dialog.confirm({
+          title: '提示',
+          msg: '确认执行拣货？执行后供应商退货单将进入待执行退货状态。',
+        })
+      }
+    } catch {
+      return
     }
     await stockReturnVendor(formData.value.id)
     toast.success('拣货成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:returnvendor:reload')
     delay(handleBack)
-  } catch {
   } finally {
     stockLoading.value = false
   }
