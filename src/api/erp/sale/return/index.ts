@@ -98,7 +98,7 @@ export function getSaleReturnPage(params: ErpSaleReturnPageReqVO) {
 
 /** 查询销售退货 */
 export function getSaleReturn(id: number) {
-  return http.get<ErpSaleReturnRespVO>(`/erp/sale-return/get?id=${id}`)
+  return http.get<ErpSaleReturnRespVO | null>(`/erp/sale-return/get?id=${id}`)
 }
 
 /** 新增销售退货 */

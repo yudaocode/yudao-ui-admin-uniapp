@@ -73,7 +73,7 @@ export function getStockOutPage(params: ErpStockOutPageReqVO) {
 
 /** 查询其它出库单 */
 export function getStockOut(id: number) {
-  return http.get<ErpStockOutRespVO>(`/erp/stock-out/get?id=${id}`)
+  return http.get<ErpStockOutRespVO | null>(`/erp/stock-out/get?id=${id}`)
 }
 
 /** 新增其它出库单 */

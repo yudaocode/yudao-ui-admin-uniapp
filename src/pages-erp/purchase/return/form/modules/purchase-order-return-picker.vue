@@ -79,6 +79,10 @@ async function handleConfirm() {
     return
   }
   const detail = await getPurchaseOrder(currentOrder.value.id)
+  if (!detail) {
+    handleRefresh()
+    return
+  }
   emit('success', detail)
   visible.value = false
 }

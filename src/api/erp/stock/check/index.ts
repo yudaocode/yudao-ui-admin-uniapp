@@ -72,7 +72,7 @@ export function getStockCheckPage(params: ErpStockCheckPageReqVO) {
 
 /** 查询库存盘点单 */
 export function getStockCheck(id: number) {
-  return http.get<ErpStockCheckRespVO>(`/erp/stock-check/get?id=${id}`)
+  return http.get<ErpStockCheckRespVO | null>(`/erp/stock-check/get?id=${id}`)
 }
 
 /** 新增库存盘点单 */

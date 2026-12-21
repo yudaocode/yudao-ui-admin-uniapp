@@ -14,7 +14,7 @@ import { createStockOut, getStockOut, updateStockOut } from '@/api/erp/stock/out
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
 import { roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatCount, formatYuan, toNumber } from '@/utils/number'
@@ -93,7 +93,12 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getStockOut(id)
+    const data = await getStockOut(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
     refreshAmount()
   } catch (error) {
     handleBack()

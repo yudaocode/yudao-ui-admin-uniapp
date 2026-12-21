@@ -14,7 +14,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
 import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
@@ -97,7 +97,12 @@ async function getDetail() {
   formData.value.id = id
   try {
     toast.loading('加载中...')
-    formData.value = await getSaleOrder(id)
+    const data = await getSaleOrder(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

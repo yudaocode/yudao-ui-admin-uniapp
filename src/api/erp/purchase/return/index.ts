@@ -96,7 +96,7 @@ export function getPurchaseReturnPage(params: ErpPurchaseReturnPageReqVO) {
 
 /** 查询采购退货 */
 export function getPurchaseReturn(id: number) {
-  return http.get<ErpPurchaseReturnRespVO>(`/erp/purchase-return/get?id=${id}`)
+  return http.get<ErpPurchaseReturnRespVO | null>(`/erp/purchase-return/get?id=${id}`)
 }
 
 /** 新增采购退货 */

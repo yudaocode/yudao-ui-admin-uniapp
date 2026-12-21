@@ -77,7 +77,7 @@ export function getFinanceReceiptPage(params: ErpFinanceReceiptPageReqVO) {
 
 /** 查询收款单 */
 export function getFinanceReceipt(id: number) {
-  return http.get<ErpFinanceReceiptRespVO>(`/erp/finance-receipt/get?id=${id}`)
+  return http.get<ErpFinanceReceiptRespVO | null>(`/erp/finance-receipt/get?id=${id}`)
 }
 
 /** 新增收款单 */

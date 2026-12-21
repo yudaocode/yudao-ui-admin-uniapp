@@ -13,7 +13,7 @@ import { createPurchaseOrder, getPurchaseOrder, updatePurchaseOrder } from '@/ap
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
 import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
@@ -94,7 +94,12 @@ async function getDetail() {
   formData.value.id = id
   try {
     toast.loading('加载中...')
-    formData.value = await getPurchaseOrder(id)
+    const data = await getPurchaseOrder(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error

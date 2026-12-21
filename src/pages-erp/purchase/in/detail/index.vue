@@ -226,7 +226,7 @@ onUnload(() => {
     </scroll-view>
 
     <!-- 底部操作 -->
-    <view v-if="canUpdate || canUpdateStatus || canDelete" class="yd-detail-footer">
+    <view v-if="detailData?.id && (canUpdate || canUpdateStatus || canDelete)" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="canUpdate"

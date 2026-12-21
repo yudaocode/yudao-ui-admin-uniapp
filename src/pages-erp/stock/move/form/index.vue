@@ -13,7 +13,7 @@ import { getProductSimpleList } from '@/api/erp/product/product'
 import { createStockMove, getStockMove, updateStockMove } from '@/api/erp/stock/move'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import { roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatCount, formatYuan, toNumber } from '@/utils/number'
@@ -91,7 +91,12 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getStockMove(id)
+    const data = await getStockMove(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
     refreshAmount()
   } catch (error) {
     handleBack()

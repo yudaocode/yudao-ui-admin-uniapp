@@ -92,7 +92,7 @@ export function getPurchaseOrderPage(params: ErpPurchaseOrderPageReqVO) {
 
 /** 查询采购订单 */
 export function getPurchaseOrder(id: number) {
-  return http.get<ErpPurchaseOrderRespVO>(`/erp/purchase-order/get?id=${id}`)
+  return http.get<ErpPurchaseOrderRespVO | null>(`/erp/purchase-order/get?id=${id}`)
 }
 
 /** 新增采购订单 */

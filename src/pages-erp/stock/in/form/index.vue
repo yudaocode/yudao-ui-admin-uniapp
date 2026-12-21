@@ -14,7 +14,7 @@ import { createStockIn, getStockIn, updateStockIn } from '@/api/erp/stock/in'
 import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
 import { roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatCount, formatYuan, toNumber } from '@/utils/number'
@@ -93,7 +93,12 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getStockIn(id)
+    const data = await getStockIn(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
     refreshAmount()
   } catch (error) {
     handleBack()

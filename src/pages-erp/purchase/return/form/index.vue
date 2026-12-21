@@ -14,7 +14,7 @@ import { getWarehouseSimpleList } from '@/api/erp/stock/warehouse'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
 import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
@@ -98,7 +98,12 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getPurchaseReturn(id)
+    const data = await getPurchaseReturn(id)
+    if (!data) {
+      showRecordNotFound()
+      return handleBack()
+    }
+    formData.value = data
     refreshAmount()
   } catch (error) {
     handleBack()

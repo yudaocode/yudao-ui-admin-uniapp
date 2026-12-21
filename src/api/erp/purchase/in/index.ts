@@ -96,7 +96,7 @@ export function getPurchaseInPage(params: ErpPurchaseInPageReqVO) {
 
 /** 查询采购入库 */
 export function getPurchaseIn(id: number) {
-  return http.get<ErpPurchaseInRespVO>(`/erp/purchase-in/get?id=${id}`)
+  return http.get<ErpPurchaseInRespVO | null>(`/erp/purchase-in/get?id=${id}`)
 }
 
 /** 新增采购入库 */

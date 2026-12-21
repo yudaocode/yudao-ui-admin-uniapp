@@ -94,7 +94,7 @@ export function getSaleOrderPage(params: ErpSaleOrderPageReqVO) {
 
 /** 查询销售订单 */
 export function getSaleOrder(id: number) {
-  return http.get<ErpSaleOrderRespVO>(`/erp/sale-order/get?id=${id}`)
+  return http.get<ErpSaleOrderRespVO | null>(`/erp/sale-order/get?id=${id}`)
 }
 
 /** 新增销售订单 */
