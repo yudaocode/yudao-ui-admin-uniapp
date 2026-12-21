@@ -9,6 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteCouponTemplate, getCouponTemplate, updateCouponTemplateStatus } from '@/api/mall/promotion/coupon/coupon-template'
 import { useAccess } from '@/hooks/useAccess'
+import { parseId } from '@/utils/id'
 import { formatDisplayMoney } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, CouponTemplateValidityTypeEnum, DICT_TYPE, PromotionDiscountTypeEnum } from '@/utils/constants'
@@ -50,7 +51,11 @@ async function getDetail() {
 
 /** 编辑优惠券模板 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/promotion/coupon/template/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/promotion/coupon/template/form/index?id=${id}` })
 }
 
 /** 启用 / 禁用 */
@@ -73,6 +78,10 @@ async function handleStatus(status: number) {
 
 /** 删除优惠券模板 */
 async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该优惠券模板吗？' })
   } catch {
@@ -81,7 +90,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteCouponTemplate(props.id)
+    await deleteCouponTemplate(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:promotion-coupon-template:reload')

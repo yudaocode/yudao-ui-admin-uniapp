@@ -78,7 +78,11 @@ async function getDetail() {
 
 /** 编辑满减送活动 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/promotion/reward-activity/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/promotion/reward-activity/form/index?id=${id}` })
 }
 
 /** 关闭活动 */
@@ -101,6 +105,10 @@ async function handleClose() {
 
 /** 删除满减送活动 */
 async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该满减送活动吗？' })
   } catch {
@@ -109,7 +117,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteRewardActivity(props.id)
+    await deleteRewardActivity(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:promotion-reward-activity:reload')

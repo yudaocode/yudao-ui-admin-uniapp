@@ -14,6 +14,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import SpuSkuView from '@/pages-mall/promotion/components/spu-sku-view.vue'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -57,7 +58,11 @@ async function getDetail() {
 
 /** 编辑秒杀活动 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/promotion/seckill/activity/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/promotion/seckill/activity/form/index?id=${id}` })
 }
 
 /** 关闭活动 */
@@ -80,6 +85,10 @@ async function handleClose() {
 
 /** 删除秒杀活动 */
 async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该秒杀活动吗？' })
   } catch {
@@ -88,7 +97,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteSeckillActivity(props.id)
+    await deleteSeckillActivity(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:promotion-seckill-activity:reload')

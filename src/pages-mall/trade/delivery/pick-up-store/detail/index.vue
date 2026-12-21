@@ -62,12 +62,17 @@ async function getDetail() {
 
 /** 编辑 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/trade/delivery/pick-up-store/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/trade/delivery/pick-up-store/form/index?id=${id}` })
 }
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -78,7 +83,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteDeliveryPickUpStore(parseId(props.id) as number)
+    await deleteDeliveryPickUpStore(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:delivery-pick-up-store:reload')

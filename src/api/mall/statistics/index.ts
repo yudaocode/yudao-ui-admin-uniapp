@@ -212,7 +212,7 @@ export function getTradeStatisticsAnalyse(params: TradeTrendReqVO) {
   return http.get<DataComparisonRespVO<TradeTrendSummaryRespVO>>('/statistics/trade/analyse', params)
 }
 
-/** 查询交易状况明细 */
+/** 查询交易状况明细列表 */
 export function getTradeStatisticsList(params: TradeTrendReqVO) {
   return http.get<TradeTrendSummaryRespVO[]>('/statistics/trade/list', params)
 }
@@ -227,7 +227,7 @@ export function getProductStatisticsAnalyse(params: ProductStatisticsReqVO) {
   return http.get<DataComparisonRespVO<ProductStatisticsRespVO>>('/statistics/product/analyse', params)
 }
 
-/** 查询商品统计明细（日期维度） */
+/** 查询商品统计明细列表（日期维度） */
 export function getProductStatisticsList(params: ProductStatisticsReqVO) {
   return http.get<ProductStatisticsRespVO[]>('/statistics/product/list', params)
 }

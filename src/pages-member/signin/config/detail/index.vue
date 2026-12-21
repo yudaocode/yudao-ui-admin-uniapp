@@ -11,6 +11,7 @@ import { deleteSignInConfig, getSignInConfig } from '@/api/member/signin/config'
 import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -49,14 +50,19 @@ async function getDetail() {
 
 /** 编辑签到规则 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-member/signin/config/form/index?id=${props.id}`,
+    url: `/pages-member/signin/config/form/index?id=${id}`,
   })
 }
 
 /** 删除签到规则 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -70,7 +76,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteSignInConfig(props.id)
+    await deleteSignInConfig(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('member:signin-config:reload')

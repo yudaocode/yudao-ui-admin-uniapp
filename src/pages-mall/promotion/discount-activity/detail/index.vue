@@ -16,6 +16,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import SpuSkuView from '@/pages-mall/promotion/components/spu-sku-view.vue'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -64,7 +65,11 @@ async function getDetail() {
 
 /** 编辑限时折扣活动 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/promotion/discount-activity/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/promotion/discount-activity/form/index?id=${id}` })
 }
 
 /** 关闭活动 */
@@ -90,7 +95,8 @@ async function handleClose() {
 
 /** 删除限时折扣活动 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -101,7 +107,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteDiscountActivity(props.id)
+    await deleteDiscountActivity(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:promotion-discount-activity:reload')

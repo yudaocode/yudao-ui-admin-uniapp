@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { formatJson } from '@/utils/format'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -51,12 +52,17 @@ async function getDetail() {
 
 /** 编辑装修页面 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/promotion/diy/page/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/promotion/diy/page/form/index?id=${id}` })
 }
 
 /** 删除装修页面 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -67,7 +73,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteDiyPage(props.id)
+    await deleteDiyPage(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:promotion-diy-page:reload')

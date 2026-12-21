@@ -12,6 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | any }>()
 
@@ -49,7 +50,11 @@ async function getDetail() {
 
 /** 编辑秒杀时段 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/promotion/seckill/config/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/promotion/seckill/config/form/index?id=${id}` })
 }
 
 /** 切换状态 */
@@ -73,6 +78,10 @@ async function handleToggle() {
 
 /** 删除秒杀时段 */
 async function handleDelete() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   try {
     await dialog.confirm({ title: '提示', msg: '确定要删除该秒杀时段吗？' })
   } catch {
@@ -81,7 +90,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteSeckillConfig(props.id)
+    await deleteSeckillConfig(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:promotion-seckill-config:reload')

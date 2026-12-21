@@ -12,6 +12,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -50,14 +51,19 @@ async function getDetail() {
 
 /** 编辑用户分组 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-member/group/form/index?id=${props.id}`,
+    url: `/pages-member/group/form/index?id=${id}`,
   })
 }
 
 /** 删除用户分组 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -71,7 +77,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteGroup(props.id)
+    await deleteGroup(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('member:group:reload')

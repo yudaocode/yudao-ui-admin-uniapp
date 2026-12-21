@@ -93,7 +93,7 @@ export interface BargainRecordPageItemRespVO {
   helpCount: number // 帮砍次数
   nickname?: string // 用户昵称
   avatar: string // 用户头像
-  activity?: BargainActivityRespVO
+  activity?: BargainActivityRespVO // 砍价活动
 }
 
 /** 砍价助力分页 Request VO */

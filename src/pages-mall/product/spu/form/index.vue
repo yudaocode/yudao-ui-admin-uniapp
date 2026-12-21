@@ -30,10 +30,10 @@ definePage({
 
 const toast = useToast()
 const formRef = ref<FormInstance>()
+const title = computed(() => `${formData.value.id ? '编辑' : '新增'}商品`)
 const formLoading = ref(false)
 const activeTab = ref(0) // 当前分组 tab 下标
 const SPU_FORM_TABS = ['基础设置', '价格库存', '物流设置', '商品详情', '其它设置']
-const title = computed(() => `${formData.value.id ? '编辑' : '新增'}商品`)
 const formData = ref<Partial<ProductSpuSaveReqVO>>({
   name: '',
   categoryId: undefined,

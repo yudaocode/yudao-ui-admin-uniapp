@@ -9,6 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteCoupon, getCoupon } from '@/api/mall/promotion/coupon/coupon'
 import { useAccess } from '@/hooks/useAccess'
+import { parseId } from '@/utils/id'
 import { formatDisplayMoney } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -49,7 +50,8 @@ async function getDetail() {
 
 /** 删除（回收）优惠券 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -60,7 +62,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteCoupon(props.id)
+    await deleteCoupon(id)
     toast.success('回收成功')
     // 通知列表刷新并返回
     uni.$emit('mall:promotion-coupon:reload')

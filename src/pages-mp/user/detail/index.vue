@@ -12,6 +12,7 @@ import { getUser } from '@/api/mp/user'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{
   id?: number | any
@@ -67,10 +68,11 @@ async function loadTagList() {
 
 /** 编辑公众号粉丝 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mp/user/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mp/user/form/index?id=${id}` })
 }
 
 /** 初始化 */

@@ -114,8 +114,12 @@ async function getDetail() {
 
 /** 编辑会员 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-member/user/form/index?id=${props.id}`,
+    url: `/pages-member/user/form/index?id=${id}`,
   })
 }
 

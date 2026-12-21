@@ -80,7 +80,11 @@ async function getDetail() {
 
 /** 编辑 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mall/product/spu/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mall/product/spu/form/index?id=${id}` })
 }
 
 /** 加入回收站 / 恢复到仓库 */
@@ -107,7 +111,8 @@ async function handleStatusChange(status: number) {
 
 /** 删除 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -118,7 +123,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteSpu(props.id)
+    await deleteSpu(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mall:product-spu:reload')
