@@ -163,11 +163,13 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
   }
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除文件夹“${folder.value.title}”及其全部内容吗？` })
-    await deleteKnowledgeFolder(folder.value.id)
-    toast.success('删除成功')
-    uni.$emit('pms:kb:content:reload')
-    handleBack()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeFolder(folder.value.id)
+  toast.success('删除成功')
+  uni.$emit('pms:kb:content:reload')
+  handleBack()
 }
 
 /** 新建命令选择 */

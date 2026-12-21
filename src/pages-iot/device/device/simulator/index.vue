@@ -307,21 +307,21 @@ onMounted(getDetail)
     <!-- 指令类型 -->
     <view v-if="tabType !== 'raw'" class="p-24rpx pb-0">
       <wd-radio-group v-if="tabType === 'upstream'" v-model="upstreamMethod" type="button">
-        <wd-radio :name="IotDeviceMessageMethodEnum.PROPERTY_POST.method" :value="IotDeviceMessageMethodEnum.PROPERTY_POST.method">
+        <wd-radio :value="IotDeviceMessageMethodEnum.PROPERTY_POST.method">
           属性上报
         </wd-radio>
-        <wd-radio :name="IotDeviceMessageMethodEnum.EVENT_POST.method" :value="IotDeviceMessageMethodEnum.EVENT_POST.method">
+        <wd-radio :value="IotDeviceMessageMethodEnum.EVENT_POST.method">
           事件上报
         </wd-radio>
-        <wd-radio :name="IotDeviceMessageMethodEnum.STATE_UPDATE.method" :value="IotDeviceMessageMethodEnum.STATE_UPDATE.method">
+        <wd-radio :value="IotDeviceMessageMethodEnum.STATE_UPDATE.method">
           状态变更
         </wd-radio>
       </wd-radio-group>
       <wd-radio-group v-else v-model="downstreamMethod" type="button">
-        <wd-radio :name="IotDeviceMessageMethodEnum.PROPERTY_SET.method" :value="IotDeviceMessageMethodEnum.PROPERTY_SET.method">
+        <wd-radio :value="IotDeviceMessageMethodEnum.PROPERTY_SET.method">
           属性设置
         </wd-radio>
-        <wd-radio :name="IotDeviceMessageMethodEnum.SERVICE_INVOKE.method" :value="IotDeviceMessageMethodEnum.SERVICE_INVOKE.method">
+        <wd-radio :value="IotDeviceMessageMethodEnum.SERVICE_INVOKE.method">
           服务调用
         </wd-radio>
       </wd-radio-group>

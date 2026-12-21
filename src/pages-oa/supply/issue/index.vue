@@ -1,8 +1,8 @@
 <!-- 领用发放列表页 -->
 <script lang="ts" setup>
 import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/supply/issue'
-import { onUnload } from '@dcloudio/uni-app'
-import { onMounted, ref } from 'vue'
+
+import { ref } from 'vue'
 
 import { getSupplyIssuePage } from '@/api/oa/supply/issue'
 import { useAccess } from '@/hooks/useAccess'
@@ -73,16 +73,6 @@ function handleIssue(item: OaSupplyIssueRespVO) {
 function handleReturn(item: OaSupplyIssueRespVO) {
   returnFormRef.value?.open(item)
 }
-
-/** 初始化 */
-onMounted(() => {
-  uni.$on('oa:supply-issue:reload', reload)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:supply-issue:reload', reload)
-})
 </script>
 
 <template>

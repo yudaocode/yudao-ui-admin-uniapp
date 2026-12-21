@@ -326,7 +326,6 @@ onMounted(getDetail)
               <wd-radio
                 v-for="dict in getIntDictOptions(DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM)"
                 :key="dict.value"
-                :name="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
@@ -338,7 +337,6 @@ onMounted(getDetail)
               <wd-radio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
-                :name="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
@@ -360,7 +358,6 @@ onMounted(getDetail)
                 <wd-radio
                   v-for="item in requestMethodOptions"
                   :key="item.value"
-                  :name="item.value"
                   :value="item.value"
                 >
                   {{ item.label }}
@@ -444,7 +441,6 @@ onMounted(getDetail)
                 <wd-radio
                   v-for="item in dataFormatOptions"
                   :key="item.value"
-                  :name="item.value"
                   :value="item.value"
                 >
                   {{ item.label }}
@@ -492,7 +488,6 @@ onMounted(getDetail)
                 <wd-radio
                   v-for="item in webSocketDataFormatOptions"
                   :key="item.value"
-                  :name="item.value"
                   :value="item.value"
                 >
                   {{ item.label }}

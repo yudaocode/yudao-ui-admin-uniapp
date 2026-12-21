@@ -33,7 +33,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
   quitTeam: []
-  canQuitChange: [boolean]
+  canQuitChange: [canQuit: boolean]
 }>()
 
 const dialog = useDialog()

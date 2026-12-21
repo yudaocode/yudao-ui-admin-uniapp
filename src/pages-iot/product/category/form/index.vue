@@ -115,7 +115,6 @@ onMounted(getDetail)
               <wd-radio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
-                :name="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}

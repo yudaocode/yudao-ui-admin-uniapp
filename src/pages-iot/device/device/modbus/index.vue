@@ -508,14 +508,14 @@ onMounted(getDetail)
               <template v-if="isServer">
                 <wd-form-item title="工作模式" title-width="200rpx" center prop="mode">
                   <wd-radio-group v-model="configFormData.mode" type="button">
-                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_MODE)" :key="dict.value" :name="dict.value" :value="dict.value">
+                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_MODE)" :key="dict.value" :value="dict.value">
                       {{ dict.label }}
                     </wd-radio>
                   </wd-radio-group>
                 </wd-form-item>
                 <wd-form-item title="帧格式" title-width="200rpx" center prop="frameFormat">
                   <wd-radio-group v-model="configFormData.frameFormat" type="button">
-                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT)" :key="dict.value" :name="dict.value" :value="dict.value">
+                    <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.IOT_MODBUS_FRAME_FORMAT)" :key="dict.value" :value="dict.value">
                       {{ dict.label }}
                     </wd-radio>
                   </wd-radio-group>
@@ -523,7 +523,7 @@ onMounted(getDetail)
               </template>
               <wd-form-item title="状态" title-width="200rpx" center prop="status">
                 <wd-radio-group v-model="configFormData.status" type="button">
-                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :name="dict.value" :value="dict.value">
+                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :value="dict.value">
                     {{ dict.label }}
                   </wd-radio>
                 </wd-radio-group>
@@ -598,7 +598,7 @@ onMounted(getDetail)
               </wd-form-item>
               <wd-form-item title="状态" title-width="200rpx" center prop="status">
                 <wd-radio-group v-model="pointFormData.status" type="button">
-                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :name="dict.value" :value="dict.value">
+                  <wd-radio v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)" :key="dict.value" :value="dict.value">
                     {{ dict.label }}
                   </wd-radio>
                 </wd-radio-group>

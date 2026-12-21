@@ -98,14 +98,12 @@ function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('hrm:dept:reload', getDetail)
   uni.$on('system:dept:reload', getDetail)
   getDetail()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('hrm:dept:reload', getDetail)
   uni.$off('system:dept:reload', getDetail)
 })
 </script>

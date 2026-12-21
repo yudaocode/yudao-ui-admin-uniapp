@@ -274,11 +274,13 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
       title: '提示',
       msg: `确认删除迭代“${detailData.value.name}”吗？`,
     })
-    await deleteIteration(detailData.value.id)
-    toast.success('删除成功')
-    uni.$emit('pms:pm:iteration:reload') // 通知返回栈上的迭代列表刷新
-    handleBack()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteIteration(detailData.value.id)
+  toast.success('删除成功')
+  uni.$emit('pms:pm:iteration:reload') // 通知返回栈上的迭代列表刷新
+  handleBack()
 }
 
 /** 完成迭代 */
@@ -291,10 +293,12 @@ async function handleComplete() {
       title: '提示',
       msg: `确认完成迭代“${detailData.value.name}”吗？`,
     })
-    await completeIteration(detailData.value.id)
-    toast.success('迭代已完成')
-    await refreshIteration()
-  } catch {}
+  } catch {
+    return
+  }
+  await completeIteration(detailData.value.id)
+  toast.success('迭代已完成')
+  await refreshIteration()
 }
 
 /** 刷新迭代详情和概览 */

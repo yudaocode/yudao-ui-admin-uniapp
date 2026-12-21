@@ -146,7 +146,6 @@ onMounted(async () => {
               <wd-radio
                 v-for="dict in getIntDictOptions(DICT_TYPE.IOT_ALERT_LEVEL)"
                 :key="dict.value"
-                :name="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
@@ -158,7 +157,6 @@ onMounted(async () => {
               <wd-radio
                 v-for="dict in getIntDictOptions(DICT_TYPE.COMMON_STATUS)"
                 :key="dict.value"
-                :name="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}

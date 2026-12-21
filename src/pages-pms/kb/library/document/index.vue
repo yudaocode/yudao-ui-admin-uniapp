@@ -177,11 +177,13 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
   }
   try {
     await dialog.confirm({ title: '提示', msg: `确认删除文档“${document.value.title}”及其子文档吗？` })
-    await deleteKnowledgeDocument(document.value.id)
-    toast.success('删除成功')
-    uni.$emit('pms:kb:content:reload')
-    handleBack()
-  } catch {}
+  } catch {
+    return
+  }
+  await deleteKnowledgeDocument(document.value.id)
+  toast.success('删除成功')
+  uni.$emit('pms:kb:content:reload')
+  handleBack()
 }
 
 /** 初始化 */

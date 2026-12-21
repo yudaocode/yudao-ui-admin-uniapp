@@ -463,7 +463,7 @@ onUnmounted(() => {
                       v-model="item.value"
                       type="button"
                     >
-                      <wd-radio v-for="dict in getStringDictOptions(item.valueSpecification || '')" :key="dict.value" :name="dict.value">
+                      <wd-radio v-for="dict in getStringDictOptions(item.valueSpecification || '')" :key="dict.value" :value="dict.value">
                         {{ dict.label }}
                       </wd-radio>
                     </wd-radio-group>

@@ -1,6 +1,6 @@
 <!-- 产品分类树表页 -->
 <script lang="ts" setup>
-import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
+import type { CrmProductCategoryListReqVO, CrmProductCategoryRespVO } from '@/api/crm/product/category'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -21,39 +21,32 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false)
-const flatList = ref<CrmProductCategoryRespVO[]>([]) // 完整扁平分类列表
 const list = ref<CrmProductCategoryRespVO[]>([])
+const queryParams = ref<CrmProductCategoryListReqVO>({})
 const currentParentId = ref(0)
 const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 const searchVisible = ref(false)
 const searchName = ref('')
-const queryName = ref('') // 已生效的搜索条件
 
 const currentList = computed(() => {
-  // 搜索态：扁平展示所有名称匹配的分类
-  if (queryName.value) {
-    return flatList.value.filter(item => item.name?.includes(queryName.value))
-  }
-  // 浏览态：按层级下钻
   if (currentParentId.value === 0) {
-    return list.value.filter(item => (item.parentId ?? 0) === 0)
+    return list.value
   }
   return findChildren(list.value, currentParentId.value)
 }) // 当前层级展示的分类列表
 
 /** 返回上一层级或上一页 */
 function handleBack() {
-  if (queryName.value || !breadcrumbRef.value?.back()) {
+  if (!breadcrumbRef.value?.back()) {
     navigateBackPlus()
   }
 }
 
-/** 刷新列表：无分页，一次性返回全部，前端构树 */
+/** 刷新列表 */
 async function handleRefresh() {
   loading.value = true
   try {
-    const data = await getProductCategoryList()
-    flatList.value = data
+    const data = await getProductCategoryList(queryParams.value)
     list.value = handleTree(data)
   } finally {
     loading.value = false
@@ -62,18 +55,17 @@ async function handleRefresh() {
 
 /** 提交搜索条件 */
 function handleSearch() {
-  queryName.value = searchName.value
+  queryParams.value = { name: searchName.value || undefined }
   searchVisible.value = false
   // 重置层级与面包屑
   currentParentId.value = 0
+  handleRefresh()
 }
 
 /** 重置搜索条件 */
 function handleReset() {
   searchName.value = ''
-  queryName.value = ''
-  searchVisible.value = false
-  currentParentId.value = 0
+  handleSearch()
 }
 
 /** 新增产品分类 */
@@ -140,8 +132,8 @@ onUnload(() => {
       </view>
     </wd-popup>
 
-    <!-- 面包屑导航（浏览态下钻显示） -->
-    <Breadcrumb v-if="!queryName" ref="breadcrumbRef" v-model="currentParentId" />
+    <!-- 面包屑导航 -->
+    <Breadcrumb ref="breadcrumbRef" v-model="currentParentId" />
 
     <!-- 产品分类列表 -->
     <view class="p-24rpx">
@@ -160,9 +152,9 @@ onUnload(() => {
                 {{ item.name }}
               </view>
             </view>
-            <!-- 子分类入口（浏览态且有子级时展示） -->
+            <!-- 子分类入口（有子级时展示） -->
             <view
-              v-if="!queryName && item.children && item.children.length > 0"
+              v-if="item.children && item.children.length > 0"
               class="flex shrink-0 items-center"
               @click.stop="handleEnterChildren(item)"
             >

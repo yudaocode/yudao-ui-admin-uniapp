@@ -181,13 +181,11 @@ function handleDetail(item: DeptTreeNode) {
 onMounted(async () => {
   userList.value = await getSimpleUserList()
   await getList()
-  uni.$on('hrm:dept:reload', getList)
   uni.$on('system:dept:reload', getList)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('hrm:dept:reload', getList)
   uni.$off('system:dept:reload', getList)
 })
 </script>

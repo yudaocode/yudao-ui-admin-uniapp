@@ -277,7 +277,6 @@ onMounted(async () => {
               <wd-radio
                 v-for="dict in getIntDictOptions(DICT_TYPE.IOT_THING_MODEL_TYPE)"
                 :key="dict.value"
-                :name="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
@@ -307,7 +306,6 @@ onMounted(async () => {
                 <wd-radio
                   v-for="opt in accessModeOptions"
                   :key="opt.value"
-                  :name="opt.value"
                   :value="opt.value"
                 >
                   {{ opt.label }}
@@ -322,7 +320,6 @@ onMounted(async () => {
               <wd-radio
                 v-for="opt in callTypeOptions"
                 :key="opt.value"
-                :name="opt.value"
                 :value="opt.value"
               >
                 {{ opt.label }}
@@ -336,7 +333,6 @@ onMounted(async () => {
               <wd-radio
                 v-for="opt in eventTypeOptions"
                 :key="opt.value"
-                :name="opt.value"
                 :value="opt.value"
               >
                 {{ opt.label }}

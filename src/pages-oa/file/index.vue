@@ -1,7 +1,6 @@
 <!-- 企业云盘页 -->
 <script lang="ts" setup>
 import type { OaFileNodePageReqVO, OaFileNodeRespVO, OaFileStorageRespVO } from '@/api/oa/file'
-import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
@@ -337,12 +336,6 @@ async function handleDelete(row: OaFileNodeRespVO) {
 /** 初始化 */
 onMounted(() => {
   getStorage()
-  uni.$on('oa:file:reload', handleSuccess)
-})
-
-/** 卸载 */
-onUnload(() => {
-  uni.$off('oa:file:reload', handleSuccess)
 })
 </script>
 

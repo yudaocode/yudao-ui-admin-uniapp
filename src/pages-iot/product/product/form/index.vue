@@ -181,7 +181,6 @@ onMounted(getDetail)
               <wd-radio
                 v-for="dict in getStringDictOptions(DICT_TYPE.IOT_SERIALIZE_TYPE)"
                 :key="dict.value"
-                :name="dict.value"
                 :value="dict.value"
               >
                 {{ dict.label }}
