@@ -15,6 +15,7 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE, MesProWorkOrderStatusEnum, MesProWorkOrderTypeEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import WorkOrderBomList from '../components/workorder-bom-list.vue'
 import WorkOrderItemList from '../components/workorder-item-list.vue'
@@ -85,10 +86,11 @@ async function getDetail() {
 
 /** 编辑生产工单 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/pro/workorder/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/pro/workorder/form/index?id=${id}` })
 }
 
 /** 新增子工单 */
@@ -158,7 +160,8 @@ async function handleCancel() {
 
 /** 删除生产工单 */
 async function handleDelete() {
-  if (!props.id || !detailData.value?.id) {
+  const id = parseId(props.id)
+  if (!id || !detailData.value?.id) {
     return
   }
   try {
@@ -172,7 +175,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteWorkOrder(props.id as number)
+    await deleteWorkOrder(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:pro:workorder:reload')

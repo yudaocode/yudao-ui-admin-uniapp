@@ -57,13 +57,11 @@ const formSchema = createFormSchema({
 })
 const canLoadMore = computed(() => loadFailed.value || pageNo.value * PAGE_SIZE < total.value)
 
-const itemDisplay = computed(() => {
-  return selectedItem.value
-    ? `${selectedItem.value.name}（${selectedItem.value.code}）`
-    : formData.value.itemName
-      ? `${formData.value.itemName}（${formData.value.itemCode || ''}）`
-      : ''
-})
+const itemDisplay = computed(() => selectedItem.value
+  ? `${selectedItem.value.name}（${selectedItem.value.code}）`
+  : formData.value.itemName
+    ? `${formData.value.itemName}（${formData.value.itemCode || ''}）`
+    : '')
 
 /** 重置产品关联分页 */
 function resetList() {

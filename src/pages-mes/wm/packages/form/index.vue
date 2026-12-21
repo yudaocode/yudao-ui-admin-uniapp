@@ -46,7 +46,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '完成装箱单'
   }
-  return formData.value.id ? '编辑装箱单' : '新增装箱单'
+  return `${formData.value.id ? '编辑' : '新增'}装箱单`
 })
 const formLoading = ref(false)
 const finishLoading = ref(false)

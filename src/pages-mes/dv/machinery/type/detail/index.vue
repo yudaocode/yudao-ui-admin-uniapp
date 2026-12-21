@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -67,15 +68,17 @@ function handleAddChild() {
 
 /** 编辑设备类型 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/dv/machinery/type/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/dv/machinery/type/form/index?id=${id}` })
 }
 
 /** 删除设备类型 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -86,7 +89,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteMachineryType(props.id as number)
+    await deleteMachineryType(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:dv:machinery-type:reload')

@@ -14,6 +14,7 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE, MesProCardStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import CardProcessList from '../components/card-process-list.vue'
 
@@ -75,10 +76,11 @@ function handleBarcode() {
 
 /** 编辑生产流转卡 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/pro/card/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/pro/card/form/index?id=${id}` })
 }
 
 /** 完成流转卡 */

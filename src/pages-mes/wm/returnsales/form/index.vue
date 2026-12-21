@@ -56,7 +56,7 @@ const title = computed(() => {
   if (currentMode.value === 'cancel') {
     return '取消销售退货'
   }
-  return formData.value.id ? '编辑销售退货' : '新增销售退货'
+  return `${formData.value.id ? '编辑' : '新增'}销售退货`
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)

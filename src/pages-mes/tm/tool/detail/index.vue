@@ -14,6 +14,7 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE, MesMaintenTypeEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -51,7 +52,11 @@ async function getDetail() {
 
 /** 编辑工具 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mes/tm/tool/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mes/tm/tool/form/index?id=${id}` })
 }
 
 /** 查看条码 */
@@ -80,7 +85,8 @@ function formatNextMainten(data?: MesTmToolRespVO) {
 
 /** 删除工具 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -91,7 +97,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteTool(props.id as number)
+    await deleteTool(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:tm:tool:reload')

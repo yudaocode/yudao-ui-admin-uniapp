@@ -43,7 +43,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '执行出库'
   }
-  return formData.value.id ? '编辑发货通知' : '新增发货通知'
+  return `${formData.value.id ? '编辑' : '新增'}发货通知`
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)

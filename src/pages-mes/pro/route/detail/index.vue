@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import RouteProcessList from '../components/route-process-list.vue'
 import RouteProductList from '../components/route-product-list.vue'
@@ -62,11 +63,12 @@ async function getDetail() {
 
 /** 编辑工艺路线 */
 function handleEdit() {
-  if (!props.id || !isDisabled.value) {
+  const id = parseId(props.id)
+  if (!id || !isDisabled.value) {
     toast.warning('仅停用状态可以编辑')
     return
   }
-  uni.navigateTo({ url: `/pages-mes/pro/route/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/pro/route/form/index?id=${id}` })
 }
 
 /** 启用或停用工艺路线 */
@@ -92,7 +94,8 @@ async function handleStatusChange() {
 
 /** 删除工艺路线 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) {
+  const id = parseId(props.id)
+  if (!id || !detailData.value) {
     return
   }
   if (!isDisabled.value) {
@@ -107,7 +110,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteRoute(props.id as number)
+    await deleteRoute(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:pro:route:reload')

@@ -19,6 +19,7 @@ import { formatQuantity, getLossClass, multiplyPrice, roundPrice } from '@/pages
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, WmsOrderDeleteStatusList, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatYuan } from '@/utils/number'
 
 const props = defineProps<{
@@ -91,14 +92,19 @@ function getDifferencePrice(detail: WmsCheckOrderDetailRespVO) {
 
 /** 编辑盘库单 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-wms/order/check/form/index?id=${props.id}`,
+    url: `/pages-wms/order/check/form/index?id=${id}`,
   })
 }
 
 /** 删除盘库单 */
 async function handleDelete() {
-  if (!props.id || deleting.value || actionLoading.value) {
+  const id = parseId(props.id)
+  if (!id || deleting.value || actionLoading.value) {
     return
   }
   try {
@@ -112,7 +118,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteCheckOrder(props.id)
+    await deleteCheckOrder(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('wms:check-order:reload')

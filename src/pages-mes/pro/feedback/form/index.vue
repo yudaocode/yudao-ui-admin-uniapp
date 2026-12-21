@@ -51,6 +51,15 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const userStore = useUserStore()
+const title = computed(() => {
+  const titles: Record<FormMode, string> = {
+    create: '新增生产报工',
+    update: '编辑生产报工',
+    submit: '提交生产报工',
+    approve: '审批生产报工',
+  }
+  return titles[formMode.value]
+})
 const formLoading = ref(false)
 const codeLoading = ref(false)
 const formRef = ref<FormInstance>()
@@ -81,15 +90,6 @@ const formSchema = createFormSchema({
   feedbackUserId: [{ required: true, message: '报工人不能为空' }],
   feedbackTime: [{ required: true, message: '报工时间不能为空' }],
   approveUserId: [{ required: true, message: '审核人不能为空' }],
-})
-const title = computed(() => {
-  const titles: Record<FormMode, string> = {
-    create: '新增生产报工',
-    update: '编辑生产报工',
-    submit: '提交生产报工',
-    approve: '审批生产报工',
-  }
-  return titles[formMode.value]
 })
 const isEditable = computed(() =>
   formMode.value === 'create'

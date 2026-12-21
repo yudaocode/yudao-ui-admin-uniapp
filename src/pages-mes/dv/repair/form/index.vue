@@ -38,7 +38,6 @@ const dialog = useDialog()
 const toast = useToast()
 const formMode = ref<RepairFormMode>('create')
 type MesDvRepairFormData = Partial<MesDvRepairSaveReqVO & Pick<MesDvRepairRespVO, 'status' | 'machineryCode' | 'machineryName' | 'machineryBrand' | 'machinerySpecification'>>
-const formData = ref<MesDvRepairFormData>(getDefaultFormData())
 const title = computed(() => {
   const titles: Record<RepairFormMode, string> = {
     create: '新增维修工单',
@@ -48,6 +47,7 @@ const title = computed(() => {
   }
   return titles[formMode.value]
 })
+const formData = ref<MesDvRepairFormData>(getDefaultFormData())
 const isEditable = computed(() => formMode.value === 'create' || formMode.value === 'update')
 const isConfirm = computed(() => formMode.value === 'confirm')
 const isFinish = computed(() => formMode.value === 'finish')

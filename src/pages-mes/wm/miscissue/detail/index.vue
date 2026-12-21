@@ -83,8 +83,12 @@ async function getDetail() {
 
 /** 编辑其他出库 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-mes/wm/miscissue/form/index?id=${props.id}`,
+    url: `/pages-mes/wm/miscissue/form/index?id=${id}`,
   })
 }
 
@@ -97,7 +101,8 @@ function handleFinish() {
 
 /** 删除其他出库 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) {
+  const id = parseId(props.id)
+  if (!id || !detailData.value) {
     return
   }
   try {
@@ -111,7 +116,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteMiscIssue(props.id as number)
+    await deleteMiscIssue(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:miscissue:reload')

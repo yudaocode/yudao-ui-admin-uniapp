@@ -55,13 +55,11 @@ const formSchema = createFormSchema({
 })
 const canLoadMore = computed(() => loadFailed.value || pageNo.value * PAGE_SIZE < total.value)
 
-const indicatorDisplay = computed(() => {
-  return selectedIndicator.value
-    ? `${selectedIndicator.value.name}（${selectedIndicator.value.code}）`
-    : formData.value.indicatorName
-      ? `${formData.value.indicatorName}（${formData.value.indicatorCode || ''}）`
-      : ''
-})
+const indicatorDisplay = computed(() => selectedIndicator.value
+  ? `${selectedIndicator.value.name}（${selectedIndicator.value.code}）`
+  : formData.value.indicatorName
+    ? `${formData.value.indicatorName}（${formData.value.indicatorCode || ''}）`
+    : '')
 
 const unitDisplay = computed(() => selectedUnit.value?.name || formData.value.unitMeasureName || '')
 

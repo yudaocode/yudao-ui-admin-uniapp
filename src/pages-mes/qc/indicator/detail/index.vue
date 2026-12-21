@@ -15,6 +15,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesQcResultValueTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | string }>()
 definePage({
@@ -69,15 +70,17 @@ function formatResultSpecification() {
 
 /** 编辑质检指标 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/qc/indicator/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/qc/indicator/form/index?id=${id}` })
 }
 
 /** 删除质检指标 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -91,7 +94,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteIndicator(props.id as number)
+    await deleteIndicator(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:qc:indicator:reload')

@@ -14,6 +14,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesQcStatusEnum, MesQcTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatDisplayValue } from '@/utils/format'
+import { parseId } from '@/utils/id'
 import { formatDisplayPercent } from '@/utils/number'
 
 import QcLineList from '../../components/qc-line-list.vue'
@@ -60,10 +61,11 @@ async function getDetail() {
 
 /** 编辑来料检验单 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/qc/iqc/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/qc/iqc/form/index?id=${id}` })
 }
 
 /** 完成来料检验单 */
@@ -94,7 +96,8 @@ async function handleFinish() {
 
 /** 删除来料检验单 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) {
+  const id = parseId(props.id)
+  if (!id || !detailData.value) {
     return
   }
   try {
@@ -108,7 +111,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteIqc(props.id as number)
+    await deleteIqc(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:qc:iqc:reload')

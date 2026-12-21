@@ -15,6 +15,7 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -81,12 +82,17 @@ function handleLocation() {
 
 /** 编辑仓库 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mes/wm/warehouse/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mes/wm/warehouse/form/index?id=${id}` })
 }
 
 /** 删除仓库 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -97,7 +103,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteWarehouse(props.id as number)
+    await deleteWarehouse(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:warehouse:reload')

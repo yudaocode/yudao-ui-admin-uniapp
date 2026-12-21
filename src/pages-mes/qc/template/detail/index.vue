@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import TemplateIndicatorList from '../components/template-indicator-list.vue'
 import TemplateItemList from '../components/template-item-list.vue'
@@ -60,15 +61,17 @@ async function getDetail() {
 
 /** 编辑质检方案 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/qc/template/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/qc/template/form/index?id=${id}` })
 }
 
 /** 删除质检方案 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -82,7 +85,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteTemplate(props.id as number)
+    await deleteTemplate(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:qc:template:reload')

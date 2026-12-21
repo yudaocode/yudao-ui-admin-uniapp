@@ -52,7 +52,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '完成退货'
   }
-  return formData.value.id ? '编辑采购退货' : '新增采购退货'
+  return `${formData.value.id ? '编辑' : '新增'}采购退货`
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)

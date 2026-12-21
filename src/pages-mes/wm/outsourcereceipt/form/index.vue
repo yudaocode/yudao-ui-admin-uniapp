@@ -58,7 +58,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '完成外协入库'
   }
-  return formData.value.id ? '编辑外协入库' : '新增外协入库'
+  return `${formData.value.id ? '编辑' : '新增'}外协入库`
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)

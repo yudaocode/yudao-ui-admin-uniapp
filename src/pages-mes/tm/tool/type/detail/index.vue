@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesMaintenTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -49,7 +50,11 @@ async function getDetail() {
 
 /** 编辑工具类型 */
 function handleEdit() {
-  uni.navigateTo({ url: `/pages-mes/tm/tool/type/form/index?id=${props.id}` })
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
+  uni.navigateTo({ url: `/pages-mes/tm/tool/type/form/index?id=${id}` })
 }
 
 /** 格式化保养周期 */
@@ -68,7 +73,8 @@ function formatMaintenPeriod(data?: MesTmToolTypeRespVO) {
 
 /** 删除工具类型 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -79,7 +85,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteToolType(props.id as number)
+    await deleteToolType(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:tm:tool-type:reload')

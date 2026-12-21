@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import AutoCodePartList from './modules/auto-code-part-list.vue'
 
@@ -53,23 +54,25 @@ async function getDetail() {
 
 /** 编辑编码规则 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   uni.navigateTo({
-    url: `/pages-mes/md/autocode/form/index?id=${props.id}`,
+    url: `/pages-mes/md/autocode/form/index?id=${id}`,
   })
 }
 
 /** 删除编码规则 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
     await dialog.confirm({
       title: '提示',
-      msg: `确定要删除编码规则「${detailData.value?.code || props.id}」吗？`,
+      msg: `确定要删除编码规则「${detailData.value?.code || id}」吗？`,
     })
   } catch {
     return
@@ -77,7 +80,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteAutoCodeRule(props.id as number)
+    await deleteAutoCodeRule(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:md:autocode:reload')

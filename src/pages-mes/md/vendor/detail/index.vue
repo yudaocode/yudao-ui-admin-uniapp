@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import VendorItemReceiptLineList from './modules/vendor-item-receipt-line-list.vue'
 import VendorItemReceiptList from './modules/vendor-item-receipt-list.vue'
@@ -60,15 +61,17 @@ async function getDetail() {
 
 /** 编辑供应商 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/md/vendor/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/md/vendor/form/index?id=${id}` })
 }
 
 /** 删除供应商 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -79,7 +82,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteVendor(props.id as number)
+    await deleteVendor(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:md:vendor:reload')

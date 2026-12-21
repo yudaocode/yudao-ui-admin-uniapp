@@ -55,21 +55,23 @@ async function getDetail() {
 
 /** 编辑排班计划 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/cal/plan/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/cal/plan/form/index?id=${id}` })
 }
 
 /** 删除排班计划 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
     await dialog.confirm({
       title: '删除确认',
-      msg: `确定要删除「${detailData.value?.name || detailData.value?.code || props.id}」排班计划吗？删除后会级联清理班次和计划班组关联。`,
+      msg: `确定要删除「${detailData.value?.name || detailData.value?.code || id}」排班计划吗？删除后会级联清理班次和计划班组关联。`,
     })
   } catch {
     return
@@ -77,7 +79,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deletePlan(props.id as number)
+    await deletePlan(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:cal:plan:reload')

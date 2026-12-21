@@ -13,6 +13,7 @@ import { useAccess } from '@/hooks/useAccess'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesWmItemReceiptStatusEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import ItemReceiptLineList from '../components/item-receipt-line-list.vue'
 
@@ -90,11 +91,12 @@ async function getDetail() {
 
 /** 编辑采购入库 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   uni.navigateTo({
-    url: `/pages-mes/wm/itemreceipt/form/index?id=${props.id}`,
+    url: `/pages-mes/wm/itemreceipt/form/index?id=${id}`,
   })
 }
 
@@ -120,7 +122,8 @@ function handleFinish() {
 
 /** 删除采购入库 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) {
+  const id = parseId(props.id)
+  if (!id || !detailData.value) {
     return
   }
   try {
@@ -134,7 +137,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteItemReceipt(props.id as number)
+    await deleteItemReceipt(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:itemreceipt:reload')

@@ -14,6 +14,7 @@ import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesProFeedbackStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 
 import ItemConsumeList from '../components/item-consume-list.vue'
 import ProductProduceList from '../components/product-produce-list.vue'
@@ -86,11 +87,12 @@ async function getDetail() {
 
 /** 编辑生产报工 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   uni.navigateTo({
-    url: `/pages-mes/pro/feedback/form/index?id=${props.id}&mode=update`,
+    url: `/pages-mes/pro/feedback/form/index?id=${id}&mode=update`,
   })
 }
 
@@ -130,7 +132,8 @@ function handleApprove() {
 
 /** 删除生产报工 */
 async function handleDelete() {
-  if (!props.id || !detailData.value?.id) {
+  const id = parseId(props.id)
+  if (!id || !detailData.value?.id) {
     return
   }
   try {
@@ -144,7 +147,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteFeedback(props.id as number)
+    await deleteFeedback(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:pro:feedback:reload')

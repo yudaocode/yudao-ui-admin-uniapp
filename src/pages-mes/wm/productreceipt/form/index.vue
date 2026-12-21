@@ -50,7 +50,7 @@ const title = computed(() => {
   if (routeMode.value === 'finish') {
     return '执行入库'
   }
-  return props.id ? '编辑产品入库' : '新增产品入库'
+  return `${props.id ? '编辑' : '新增'}产品入库`
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)

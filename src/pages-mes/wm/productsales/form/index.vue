@@ -68,7 +68,7 @@ const title = computed(() => {
   if (currentMode.value === 'cancel') {
     return '取消销售出库'
   }
-  return formData.value.id ? '编辑销售出库' : '新增销售出库'
+  return `${formData.value.id ? '编辑' : '新增'}销售出库`
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)

@@ -38,12 +38,12 @@ definePage({
 const toast = useToast()
 const formRef = ref<FormInstance>()
 const workstationPickerRef = ref<InstanceType<typeof WorkstationPicker>>()
+const title = computed(() => readonly.value ? '生产任务详情' : `${props.id ? '编辑' : '新增'}生产任务`)
 const formLoading = ref(false)
 const taskDetail = ref<MesProTaskRespVO>() // 编辑详情
 const selectedWorkstation = ref<MesMdWorkstationRespVO>()
 const dateVisible = reactive({ startTime: false })
 const readonly = computed(() => String(props.readonly) === 'true')
-const title = computed(() => readonly.value ? '生产任务详情' : `${props.id ? '编辑' : '新增'}生产任务`)
 const formData = ref<Partial<MesProTaskSaveReqVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   workstationId: [{ required: true, message: '工作站不能为空' }],

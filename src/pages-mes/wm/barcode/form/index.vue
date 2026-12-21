@@ -70,6 +70,7 @@ interface BarcodeFormData {
 
 const toast = useToast()
 const currentId = computed(() => props.id ? parseId(props.id) : undefined) // 当前条码编号
+const title = computed(() => `${currentId.value ? '编辑' : '新增'}条码`)
 const formLoading = ref(false)
 const loadingDetail = ref(false)
 const formRef = ref<FormInstance>()
@@ -105,7 +106,6 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
   remark: [{ max: 200, message: '备注长度不能超过 200 个字符' }],
 })
-const title = computed(() => `${currentId.value ? '编辑' : '新增'}条码`)
 const supportedBizTypes: number[] = [
   BarcodeBizTypeEnum.ITEM,
   BarcodeBizTypeEnum.VENDOR,

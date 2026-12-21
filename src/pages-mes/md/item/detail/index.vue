@@ -14,6 +14,7 @@ import BarcodeDetailPopup from '@/pages-mes/wm/barcode/components/barcode-detail
 import { delay, navigateBackPlus } from '@/utils'
 import { BarcodeBizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { parseId } from '@/utils/id'
 import { formatDecimalValue } from '@/utils/number'
 
 import ItemBatchConfigSection from './modules/item-batch-config-section.vue'
@@ -97,15 +98,17 @@ function handleBarcode() {
 
 /** 编辑物料产品 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/md/item/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/md/item/form/index?id=${id}` })
 }
 
 /** 删除物料产品 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
@@ -116,7 +119,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteItem(props.id as number)
+    await deleteItem(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:md:item:reload')

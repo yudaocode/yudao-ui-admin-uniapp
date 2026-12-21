@@ -57,7 +57,7 @@ const title = computed(() => {
   if (currentMode.value === 'finish') {
     return '完成领料出库'
   }
-  return formData.value.id ? '编辑生产领料' : '新增生产领料'
+  return `${formData.value.id ? '编辑' : '新增'}生产领料`
 })
 const formLoading = ref(false)
 const submitLoading = ref(false)

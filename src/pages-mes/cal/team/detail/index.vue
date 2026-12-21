@@ -52,21 +52,23 @@ async function getDetail() {
 
 /** 编辑班组 */
 function handleEdit() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
-  uni.navigateTo({ url: `/pages-mes/cal/team/form/index?id=${props.id}` })
+  uni.navigateTo({ url: `/pages-mes/cal/team/form/index?id=${id}` })
 }
 
 /** 删除班组 */
 async function handleDelete() {
-  if (!props.id) {
+  const id = parseId(props.id)
+  if (!id) {
     return
   }
   try {
     await dialog.confirm({
       title: '删除确认',
-      msg: `确定要删除「${detailData.value?.name || detailData.value?.code || props.id}」班组吗？删除后会级联清理班组成员和排班记录。`,
+      msg: `确定要删除「${detailData.value?.name || detailData.value?.code || id}」班组吗？删除后会级联清理班组成员和排班记录。`,
     })
   } catch {
     return
@@ -74,7 +76,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteTeam(props.id as number)
+    await deleteTeam(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:cal:team:reload')

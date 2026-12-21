@@ -45,6 +45,7 @@ definePage({
 const toast = useToast()
 const dialog = useDialog()
 const userStore = useUserStore()
+const title = computed(() => isCreateMode.value ? '新增安灯呼叫' : '处置安灯呼叫')
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const dateVisible = ref<Record<string, boolean>>({})
@@ -58,7 +59,6 @@ const processPickerRef = ref<InstanceType<typeof ProcessPicker>>()
 const configPickerRef = ref<InstanceType<typeof AndonConfigPicker>>()
 const isCreateMode = computed(() => routeMode.value === 'create' || !props.id)
 const isUpdateMode = computed(() => routeMode.value === 'update' && !!props.id)
-const title = computed(() => isCreateMode.value ? '新增安灯呼叫' : '处置安灯呼叫')
 const selectedWorkstationText = computed(() => {
   if (selectedWorkstation.value) {
     return `${selectedWorkstation.value.code || ''} / ${selectedWorkstation.value.name || ''}`

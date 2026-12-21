@@ -91,8 +91,12 @@ async function getDetail() {
 
 /** 编辑产品入库 */
 function handleEdit() {
+  const id = parseId(props.id)
+  if (!id) {
+    return
+  }
   uni.navigateTo({
-    url: `/pages-mes/wm/productreceipt/form/index?id=${props.id}`,
+    url: `/pages-mes/wm/productreceipt/form/index?id=${id}`,
   })
 }
 
@@ -112,7 +116,8 @@ function handleFinish() {
 
 /** 删除产品入库 */
 async function handleDelete() {
-  if (!props.id || !detailData.value) {
+  const id = parseId(props.id)
+  if (!id || !detailData.value) {
     return
   }
   try {
@@ -126,7 +131,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     // 发起删除
-    await deleteProductReceipt(props.id as number)
+    await deleteProductReceipt(id)
     toast.success('删除成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:productreceipt:reload')
