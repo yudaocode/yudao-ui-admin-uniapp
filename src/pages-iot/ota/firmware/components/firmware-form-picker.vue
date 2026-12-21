@@ -100,10 +100,14 @@ async function resolveFirmware(id?: number) {
 
 /** 格式化固件编号 */
 function format(value?: number) {
-  if (selectedFirmware.value?.id === value) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  if (currentValue == null) {
+    return ''
+  }
+  if (selectedFirmware.value?.id === currentValue) {
     return [selectedFirmware.value.version, selectedFirmware.value.name].filter(Boolean).join(' / ')
   }
-  return value == null ? '' : String(value)
+  return String(currentValue)
 }
 
 watch(

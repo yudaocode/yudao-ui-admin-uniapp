@@ -59,13 +59,14 @@ function handleChange(item?: MesProWorkOrderRespVO) {
 
 /** 格式化工单编号 */
 function format(id?: number | string) {
-  if (id == null || id === '') {
+  const currentId = arguments.length > 0 ? id : props.modelValue
+  if (currentId == null || currentId === '') {
     return ''
   }
-  if (selectedItem.value?.id === parseId(id)) {
-    return selectedItem.value.code || selectedItem.value.name || String(id)
+  if (selectedItem.value?.id === parseId(currentId)) {
+    return selectedItem.value.code || selectedItem.value.name || String(currentId)
   }
-  return String(id)
+  return String(currentId)
 }
 
 /** 清空工单 */

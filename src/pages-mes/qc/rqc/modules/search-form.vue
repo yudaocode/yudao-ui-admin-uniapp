@@ -16,6 +16,7 @@ const emit = defineEmits<{
 
 const visible = ref(false)
 const itemSearchPickerRef = ref<InstanceType<typeof ItemSearchPicker>>()
+const inspectorPickerRef = ref<InstanceType<typeof UserSearchPicker>>()
 const formData = reactive<MesQcRqcPageReqVO>({
   code: '',
   sourceDocType: undefined,
@@ -50,7 +51,7 @@ const placeholder = computed(() => {
     conditions.push(`结果:${getDictLabel(DICT_TYPE.MES_QC_CHECK_RESULT, formData.checkResult) || formData.checkResult}`)
   }
   if (formData.inspectorUserId != null) {
-    conditions.push(`人员:${formData.inspectorUserId}`)
+    conditions.push(`人员:${inspectorPickerRef.value?.format(formData.inspectorUserId) || formData.inspectorUserId}`)
   }
   return conditions.length > 0 ? conditions.join(' | ') : '搜索退货检验单（RQC）'
 })
@@ -119,7 +120,7 @@ function handleReset() {
         <wd-input v-model="formData.batchCode" placeholder="请输入批次号" clearable />
       </view>
       <yd-search-picker v-model="formData.checkResult" label="检测结果" :dict-type="DICT_TYPE.MES_QC_CHECK_RESULT" all-option />
-      <UserSearchPicker v-model="formData.inspectorUserId" label="检测人员" placeholder="请选择检测人员" />
+      <UserSearchPicker ref="inspectorPickerRef" v-model="formData.inspectorUserId" label="检测人员" placeholder="请选择检测人员" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置

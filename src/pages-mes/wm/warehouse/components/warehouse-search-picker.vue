@@ -40,10 +40,11 @@ function handleUpdate(value?: number) {
 
 /** 格式化仓库编号 */
 function format(id?: number | string) {
-  if (id == null || id === '') {
+  const currentId = arguments.length > 0 ? id : props.modelValue
+  if (currentId == null || currentId === '') {
     return ''
   }
-  return options.value.find(item => item.id === parseId(id))?.name || String(id)
+  return options.value.find(item => item.id === parseId(currentId))?.name || String(currentId)
 }
 
 /** 有绑定值时加载选项，用于回显 */

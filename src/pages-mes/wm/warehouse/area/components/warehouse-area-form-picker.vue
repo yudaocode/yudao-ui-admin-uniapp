@@ -1,6 +1,7 @@
 <!-- 库位表单选择器 -->
 <script lang="ts" setup>
 import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { ref, watch } from 'vue'
 
@@ -32,6 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<MesWmWarehouseAreaRespVO[]>([])
 const loading = ref(false)
 
@@ -84,15 +86,25 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化库位编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 watch(
   () => props.locationId,
   () => loadOptions(),
   { immediate: true },
 )
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue ?? undefined"
     :label="label"
     :label-width="labelWidth"

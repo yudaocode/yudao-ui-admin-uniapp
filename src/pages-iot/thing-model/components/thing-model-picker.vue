@@ -98,7 +98,19 @@ function handleConfirm({ value }: { value: PickerValue }) {
   emit('update:modelValue', value === '' ? undefined : value)
 }
 
+/** 格式化物模型 */
+function format(value?: number | number[] | string) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  if (Array.isArray(currentValue)) {
+    return currentValue.map(item => findLabel(item)).filter(Boolean).join('、')
+  }
+  return findLabel(currentValue)
+}
+
 watch(() => [props.productId, props.thingModelType], loadOptions, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

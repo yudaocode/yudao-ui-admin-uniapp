@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import type { MesCalTeamRespVO } from '@/api/mes/cal/team'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
@@ -29,6 +30,7 @@ const emit = defineEmits<{
   'change': [item: MesCalTeamRespVO | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<MesCalTeamRespVO[]>([])
 const loaded = ref(false) // 是否已加载班组
 let loadingPromise: Promise<MesCalTeamRespVO[]> | undefined
@@ -71,14 +73,22 @@ function handleClear() {
   emit('change', undefined)
 }
 
+/** 格式化班组编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
 
-defineExpose({ getFirstId })
+/** format 供父组件获取选项的显示文本 */
+defineExpose({ getFirstId, format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

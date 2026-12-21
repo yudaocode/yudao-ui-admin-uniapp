@@ -41,7 +41,8 @@ function handleUpdate(value?: number | string) {
 
 /** 格式化商品分类编号 */
 function format(value?: number) {
-  return value == null ? '' : list.value.find(item => item.id === value)?.name || String(value)
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return currentValue == null ? '' : list.value.find(item => item.id === currentValue)?.name || String(currentValue)
 }
 
 /** 初始化 */

@@ -96,10 +96,14 @@ async function resolvePlan(id?: number) {
 
 /** 格式化盘点方案 */
 function format(value?: number) {
-  if (selectedPlan.value?.id === value) {
-    return selectedPlan.value.name || selectedPlan.value.code || String(value)
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  if (currentValue == null) {
+    return ''
   }
-  return value == null ? '' : String(value)
+  if (selectedPlan.value?.id === currentValue) {
+    return selectedPlan.value.name || selectedPlan.value.code || String(currentValue)
+  }
+  return String(currentValue)
 }
 
 watch(

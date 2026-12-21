@@ -49,10 +49,25 @@ function handleUpdate(value?: number | string) {
   emit('update:modelValue', value == null ? (props.showRoot ? 0 : undefined) : parseId(value) as number)
 }
 
+/** 格式化商品分类编号 */
+function format(value?: number | null) {
+  const categoryId = arguments.length > 0 ? value : selectedValue.value
+  if (categoryId == null) {
+    return ''
+  }
+  if (props.showRoot && categoryId === 0) {
+    return '顶级分类'
+  }
+  return list.value.find(item => item.id === categoryId)?.name || String(categoryId)
+}
+
 /** 初始化 */
 onMounted(async () => {
   list.value = await getSimpleItemCategoryList()
 })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>

@@ -1,11 +1,12 @@
 <script lang="ts" setup>
 import type { IotProductCategoryRespVO } from '@/api/iot/product/category'
+import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
 import { getSimpleProductCategoryList } from '@/api/iot/product/category'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   modelValue?: number
   label?: string
   labelWidth?: string
@@ -24,6 +25,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: number | undefined]
 }>()
 
+const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<IotProductCategoryRespVO[]>([])
 
 /** 加载产品分类选项 */
@@ -47,12 +49,22 @@ function handleUpdate(value?: number) {
   emit('update:modelValue', value)
 }
 
+/** 格式化产品分类编号 */
+function format(value?: number | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  return pickerRef.value?.format(currentValue) ?? ''
+}
+
 /** 初始化 */
 onMounted(loadOptions)
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
   <yd-form-picker
+    ref="pickerRef"
     :model-value="modelValue"
     :label="label"
     :label-width="labelWidth"

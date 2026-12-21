@@ -35,12 +35,7 @@ const deviceOptions = ref<IotDeviceRespVO[]>([])
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
 const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? deviceOptions.value)
-const selectedLabel = computed(() => {
-  if (Array.isArray(selectedValue.value)) {
-    return selectedValue.value.map(value => findLabel(value)).filter(Boolean).join('、')
-  }
-  return findLabel(selectedValue.value)
-})
+const selectedLabel = computed(() => format(selectedValue.value))
 
 watch(
   () => [props.modelValue, props.type] as const,
@@ -68,6 +63,15 @@ function findLabel(value: number | string | undefined) {
   return resolvedColumns.value.find(item => String(item.id) === String(value))?.deviceName || String(value)
 }
 
+/** 格式化设备编号 */
+function format(value?: PickerValue | null) {
+  const currentValue = arguments.length > 0 ? value : props.modelValue
+  if (Array.isArray(currentValue)) {
+    return currentValue.map(item => findLabel(item)).filter(Boolean).join('、')
+  }
+  return currentValue == null ? '' : findLabel(currentValue)
+}
+
 /** 打开选择器 */
 function handleOpen() {
   if (props.disabled) {
@@ -82,6 +86,9 @@ function handleConfirm({ value }: { value: PickerValue }) {
 }
 
 watch(() => [props.deviceType, props.productId], loadOptions, { immediate: true })
+
+/** 供父组件获取选项的显示文本 */
+defineExpose({ format })
 </script>
 
 <template>
