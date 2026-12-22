@@ -1572,33 +1572,6 @@ export const AiWorkflowNodeTypeEnum = {
   END: 'end', // 结束
 } as const
 
-/** AI 工作流节点类型的名称；节点类型与画布、代码结构绑定，不做成字典 */
-export const AiWorkflowNodeTypeLabels: Record<string, string> = {
-  [AiWorkflowNodeTypeEnum.START]: '开始',
-  [AiWorkflowNodeTypeEnum.TEMPLATE]: '内容模板',
-  [AiWorkflowNodeTypeEnum.LLM]: '大模型',
-  [AiWorkflowNodeTypeEnum.KNOWLEDGE]: '知识检索',
-  [AiWorkflowNodeTypeEnum.CONDITION]: '条件分支',
-  [AiWorkflowNodeTypeEnum.HTTP]: 'HTTP 请求',
-  [AiWorkflowNodeTypeEnum.CODE]: 'JS 代码',
-  [AiWorkflowNodeTypeEnum.AGENT]: 'Agent',
-  [AiWorkflowNodeTypeEnum.SEARCH]: '联网搜索',
-  [AiWorkflowNodeTypeEnum.LOOP]: '循环',
-  [AiWorkflowNodeTypeEnum.CONFIRM]: '人工确认',
-  [AiWorkflowNodeTypeEnum.IMAGE]: '生图',
-  [AiWorkflowNodeTypeEnum.OCR]: '文字识别',
-  [AiWorkflowNodeTypeEnum.ASR]: '语音识别',
-  [AiWorkflowNodeTypeEnum.SPEECH]: '语音合成',
-  [AiWorkflowNodeTypeEnum.VIDEO]: '生成视频',
-  [AiWorkflowNodeTypeEnum.MUSIC]: '生成音乐',
-  [AiWorkflowNodeTypeEnum.MINDMAP]: '思维导图',
-  [AiWorkflowNodeTypeEnum.MCP]: 'MCP 调用',
-  [AiWorkflowNodeTypeEnum.TOOL]: '工具执行',
-  [AiWorkflowNodeTypeEnum.INTENT]: '意图识别',
-  [AiWorkflowNodeTypeEnum.CHANNEL]: '渠道消息',
-  [AiWorkflowNodeTypeEnum.END]: '结束',
-}
-
 /** AI 工作流运行状态的枚举，对应字典 ai_workflow_run_status */
 export const AiWorkflowRunStatusEnum = {
   RUNNING: 10, // 运行中

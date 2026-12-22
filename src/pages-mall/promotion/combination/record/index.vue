@@ -1,6 +1,6 @@
 <!-- 拼团记录列表页 -->
 <script lang="ts" setup>
-import type { CombinationRecordPageItemRespVO, CombinationRecordReqPageVO, CombinationRecordSummaryVO } from '@/api/mall/promotion/combination'
+import type { CombinationRecordPageItemRespVO, CombinationRecordPageReqVO, CombinationRecordSummaryRespVO } from '@/api/mall/promotion/combination'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -19,10 +19,10 @@ definePage({
   },
 })
 
-const summary = ref<CombinationRecordSummaryVO>({ userCount: 0, successCount: 0, virtualGroupCount: 0 }) // 拼团记录统计
+const summary = ref<CombinationRecordSummaryRespVO>({ userCount: 0, successCount: 0, virtualGroupCount: 0 }) // 拼团记录统计
 const list = ref<CombinationRecordPageItemRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CombinationRecordPageItemRespVO>>()
-const queryParams = ref<Partial<CombinationRecordReqPageVO>>({})
+const queryParams = ref<Partial<CombinationRecordPageReqVO>>({})
 
 /** 返回上一页 */
 function handleBack() {
@@ -50,7 +50,7 @@ function handleRefresh() {
 }
 
 /** 搜索列表 */
-function handleQuery(data?: CombinationRecordReqPageVO) {
+function handleQuery(data?: CombinationRecordPageReqVO) {
   queryParams.value = { ...data }
   handleRefresh()
 }

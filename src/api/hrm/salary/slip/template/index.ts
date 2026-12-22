@@ -26,7 +26,7 @@ export function getSalarySlipTemplateList() {
   return http.get<HrmSalarySlipTemplateRespVO[]>('/hrm/salary/slip-template/list')
 }
 
-/** 查询工资条模板详情 */
+/** 查询工资条模板 */
 export function getSalarySlipTemplate(id: number) {
   return http.get<HrmSalarySlipTemplateRespVO>(`/hrm/salary/slip-template/get?id=${id}`)
 }

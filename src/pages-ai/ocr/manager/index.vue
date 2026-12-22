@@ -67,12 +67,12 @@ function handleDetail(item: AiOcrRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:ocr:reload', handleRefresh)
+  uni.$on('ai:ocr:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:ocr:reload', handleRefresh)
+  uni.$off('ai:ocr:reload', handleRefresh)
 })
 </script>
 

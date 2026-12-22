@@ -45,12 +45,6 @@ function handleBack() {
   navigateBackPlus()
 }
 
-/** 期间筛选查询 */
-function handleQuery(value: { startMonth: string, endMonth: string }) {
-  Object.assign(queryParams, value)
-  handleRefresh()
-}
-
 /** 刷新现金流量表 */
 async function handleRefresh() {
   const accountSetId = fmsStore.accountSet?.id
@@ -64,6 +58,12 @@ async function handleRefresh() {
   } finally {
     loading.value = false
   }
+}
+
+/** 期间筛选查询 */
+function handleQuery(value: { startMonth: string, endMonth: string }) {
+  Object.assign(queryParams, value)
+  handleRefresh()
 }
 
 /** 初始化 */

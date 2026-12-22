@@ -250,13 +250,13 @@ onMounted(() => {
     toast.error('知识库 ID 不存在，无法查看文档列表')
     return
   }
-  uni.$on('ai1:knowledge-document:reload', handleRefresh)
+  uni.$on('ai:knowledge-document:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
   clearTimeout(pollingTimer)
-  uni.$off('ai1:knowledge-document:reload', handleRefresh)
+  uni.$off('ai:knowledge-document:reload', handleRefresh)
 })
 </script>
 

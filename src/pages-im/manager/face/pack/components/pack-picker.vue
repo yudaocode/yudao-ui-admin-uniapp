@@ -63,7 +63,7 @@ function handleReset() {
   queryParams.value = {
     name: '',
   }
-  pagingRef.value?.reload()
+  handleQuery()
 }
 
 /** 取消 */

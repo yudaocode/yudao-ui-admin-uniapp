@@ -65,11 +65,19 @@ function handlePrompt(item: AiPptRespVO) {
   })
 }
 
-/** 继续生成 */
-async function handleResume(item: AiPptRespVO) {
-  await resumePptMy(item.id)
-  toast.success('已继续生成')
-  Object.assign(item, await getPptMy(item.id))
+/** 删除 */
+async function handleDelete(item: AiPptRespVO) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定删除该 PPT 吗？图片文件不随任务删除。',
+    })
+  } catch {
+    return
+  }
+  await deletePptMy(item.id)
+  toast.success('删除成功')
+  listRef.value?.reload()
 }
 
 /** 选择导出格式 */
@@ -94,19 +102,11 @@ async function handleExport({ item }: { item: { value: string } }) {
   }
 }
 
-/** 删除 */
-async function handleDelete(item: AiPptRespVO) {
-  try {
-    await dialog.confirm({
-      title: '提示',
-      msg: '确定删除该 PPT 吗？图片文件不随任务删除。',
-    })
-  } catch {
-    return
-  }
-  await deletePptMy(item.id)
-  toast.success('删除成功')
-  listRef.value?.reload()
+/** 继续生成 */
+async function handleResume(item: AiPptRespVO) {
+  await resumePptMy(item.id)
+  toast.success('已继续生成')
+  Object.assign(item, await getPptMy(item.id))
 }
 </script>
 

@@ -154,9 +154,7 @@ function handleReset() {
   formData.raw = undefined
   formData.identifier = undefined
   formData.times = [undefined, undefined]
-  visible.value = false
-  queryParams.value = {}
-  pagingRef.value?.reload()
+  handleSearch()
 }
 
 watch(autoRefresh, (value) => {

@@ -3,7 +3,7 @@
 import type { HrmAttendanceHolidayRespVO } from '@/api/hrm/attendance/holiday'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -29,14 +29,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmAttendanceHolidayRespVO>({
+const detailData = ref<Partial<HrmAttendanceHolidayRespVO>>({
   type: HrmAttendanceHolidayType.REST,
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => hasAccessByCodes([
-  'hrm:attendance:holiday:update',
-  'hrm:attendance:holiday:delete',
-])) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {
@@ -125,7 +121,7 @@ onUnload(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['hrm:attendance:holiday:update', 'hrm:attendance:holiday:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['hrm:attendance:holiday:update'])"

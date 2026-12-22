@@ -1,6 +1,6 @@
 <!-- 员工工资编辑表单 -->
 <script lang="ts" setup>
-import type { SalaryOption } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 
 import { computed, onMounted, ref } from 'vue'
@@ -35,7 +35,7 @@ definePage({
 const toast = useToast()
 const formLoading = ref(false) // 表单提交状态
 const formData = ref<Partial<HrmSalaryMonthEmployeeRecordRespVO>>({}) // 员工工资
-const leafOptions = ref<SalaryOption[]>([]) // 叶子薪资项
+const leafOptions = ref<HrmSalaryOptionRespVO[]>([]) // 叶子薪资项
 
 const editableOptions = computed(() => leafOptions.value.filter(option => !HRM_SALARY_COMPUTED_OPTION_CODES.has(option.code))) // 可编辑薪资项
 

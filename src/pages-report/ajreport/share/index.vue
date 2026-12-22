@@ -60,6 +60,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AjSharePageReqVO) {
   queryParams.value = { ...data }
@@ -69,11 +74,6 @@ function handleQuery(data?: AjSharePageReqVO) {
 /** 重置搜索条件 */
 function handleReset() {
   handleQuery()
-}
-
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
 }
 
 /** 是否已过期：永久有效（有效天数 0）不过期 */

@@ -10,7 +10,7 @@ export interface HrmPerformanceAssessmentTemplateSaveReqVO extends AssessmentCon
 
 /** 绩效考核模板 Response VO */
 export interface HrmPerformanceAssessmentTemplateRespVO extends AssessmentConfig {
-  id?: number // 模板编号
+  id: number // 模板编号
   illustrate?: string // 模板说明
   dimensionCount?: number // 维度数量
   quotaCount?: number // 指标数量
@@ -48,7 +48,7 @@ export function deletePerformanceAssessmentTemplateList(ids: number[]) {
   })
 }
 
-/** 查询绩效考核模板详情 */
+/** 查询绩效考核模板 */
 export function getPerformanceAssessmentTemplate(id: number) {
   return http.get<HrmPerformanceAssessmentTemplateRespVO>(`/hrm/performance/assessment-template/get?id=${id}`)
 }

@@ -17,7 +17,7 @@ export interface HrmEmployeeTrainingExperienceSaveReqVO {
 
 /** 员工培训经历 Response VO */
 export interface HrmEmployeeTrainingExperienceRespVO {
-  id?: number // 培训经历编号
+  id: number // 培训经历编号
   employeeId?: number // 员工编号
   course?: string // 培训课程
   organizationName?: string // 培训机构名称

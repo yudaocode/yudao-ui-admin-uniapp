@@ -35,6 +35,7 @@ export interface OaTravelReimbursementRespVO {
   status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   remark?: string // 备注
+  creator?: string // 申请人编号
   creatorName?: string // 申请人姓名
   deptId?: number // 申请部门编号
   deptName?: string // 申请部门

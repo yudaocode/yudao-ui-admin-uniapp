@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import type { HrmPerformanceArchivePageReqVO, PerformanceArchivePlan } from '@/api/hrm/performance/assessment'
+import type { HrmPerformanceArchivePageReqVO } from '@/api/hrm/performance/assessment'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 
@@ -12,7 +13,7 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false) // 搜索弹窗显示状态
-const planList = ref<PerformanceArchivePlan[]>([]) // 归档计划列表
+const planList = ref<HrmPerformancePlanRespVO[]>([]) // 归档计划列表
 const formData = reactive({
   planId: undefined as number | undefined,
 }) // 搜索表单数据

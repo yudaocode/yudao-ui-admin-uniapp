@@ -47,7 +47,7 @@ export function getSimpleManagerChannelMaterialList(channelId: number) {
 
 /** 查询素材 */
 export function getManagerChannelMaterial(id: number) {
-  return http.get<ImChannelMaterialRespVO>('/im/manager/channel-material/get', { id })
+  return http.get<ImChannelMaterialRespVO | null>('/im/manager/channel-material/get', { id })
 }
 
 /** 新增素材 */

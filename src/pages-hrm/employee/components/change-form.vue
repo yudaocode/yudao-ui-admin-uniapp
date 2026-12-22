@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { EmployeeTransferReq, HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO } from '@/api/hrm/employee'
+import type { HrmEmployeeConvertToFullTimeReqVO, HrmEmployeeRespVO, HrmEmployeeTransferReqVO } from '@/api/hrm/employee'
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 
 import { computed, ref } from 'vue'
@@ -35,10 +35,10 @@ const visible = ref(false) // 弹窗显示
 const title = computed(() => titleMap[changeType.value] || '办理异动')
 const formLoading = ref(false) // 提交状态
 const changeType = ref<number>(HrmEmployeeChangeType.TRANSFER) // 异动类型
-const employee = ref<HrmEmployeeRespVO>() // 当前员工
+const employee = ref<Partial<HrmEmployeeRespVO>>() // 当前员工
 const effectTimeVisible = ref(false) // 生效日期选择
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<EmployeeTransferReq & { probation?: number }>({})
+const formData = ref<HrmEmployeeTransferReqVO & { probation?: number }>({})
 
 const titleMap: Record<number, string> = {
   [HrmEmployeeChangeType.REGULAR]: '办理转正',
@@ -80,7 +80,7 @@ const formSchema = createFormSchema({
 })
 
 /** 打开弹窗 */
-function open(row: HrmEmployeeRespVO, type: number) {
+function open(row: Partial<HrmEmployeeRespVO>, type: number) {
   visible.value = true
   employee.value = row
   changeType.value = type

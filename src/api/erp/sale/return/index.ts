@@ -116,7 +116,7 @@ export function updateSaleReturnStatus(id: number, status: number) {
   return http.put<boolean>('/erp/sale-return/update-status', undefined, { id, status })
 }
 
-/** 删除销售退货 */
+/** 批量删除销售退货 */
 export function deleteSaleReturn(ids: number[]) {
   return http.delete<boolean>('/erp/sale-return/delete', undefined, { ids: ids.join(',') })
 }

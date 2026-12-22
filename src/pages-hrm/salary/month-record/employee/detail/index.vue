@@ -1,6 +1,6 @@
 <!-- 员工工资明细页 -->
 <script lang="ts" setup>
-import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
@@ -39,7 +39,7 @@ const displayOptions = computed(() => {
   const values = detailData.value.optionValues || []
   return values
     .filter(item => item.code != null && optionNameMap.value[item.code] !== undefined)
-    .map((item: SalaryOptionValue) => ({
+    .map((item: HrmSalaryOptionValueVO) => ({
       code: item.code,
       name: optionNameMap.value[item.code!] || item.name,
       value: item.value,

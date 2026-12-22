@@ -101,7 +101,7 @@ export function getBusinessListByCustomer(customerId: number) {
 
 /** 查询商机 */
 export function getBusiness(id: number) {
-  return http.get<CrmBusinessRespVO>(`/crm/business/get?id=${id}`)
+  return http.get<CrmBusinessRespVO | null>(`/crm/business/get?id=${id}`)
 }
 
 /** 查询商机精简列表 */

@@ -3,7 +3,7 @@
 import type { HrmPerformanceResultTemplateRespVO } from '@/api/hrm/performance/config/result-template'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -31,15 +31,11 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmPerformanceResultTemplateRespVO>({
+const detailData = ref<Partial<HrmPerformanceResultTemplateRespVO>>({
   name: '',
   levels: [],
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => hasAccessByCodes([
-  'hrm:performance:result-template:update',
-  'hrm:performance:result-template:delete',
-])) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {
@@ -154,7 +150,7 @@ onUnload(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['hrm:performance:result-template:update', 'hrm:performance:result-template:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['hrm:performance:result-template:update'])"

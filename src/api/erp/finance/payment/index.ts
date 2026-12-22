@@ -95,7 +95,7 @@ export function updateFinancePaymentStatus(id: number, status: number) {
   return http.put<boolean>('/erp/finance-payment/update-status', undefined, { id, status })
 }
 
-/** 删除付款单 */
+/** 批量删除付款单 */
 export function deleteFinancePayment(ids: number[]) {
   return http.delete<boolean>('/erp/finance-payment/delete', undefined, { ids: ids.join(',') })
 }

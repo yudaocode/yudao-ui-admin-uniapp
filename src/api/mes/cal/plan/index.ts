@@ -50,7 +50,7 @@ export function getPlanPage(params: MesCalPlanPageReqVO) {
 
 /** 查询排班计划 */
 export function getPlan(id: number) {
-  return http.get<MesCalPlanRespVO>(`/mes/cal/plan/get?id=${id}`)
+  return http.get<MesCalPlanRespVO | null>(`/mes/cal/plan/get?id=${id}`)
 }
 
 /** 新增排班计划 */

@@ -29,7 +29,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmAttendanceClockRespVO>({
+const detailData = ref<Partial<HrmAttendanceClockRespVO>>({
   type: HrmAttendanceClockType.ON_DUTY,
 })
 const deleting = ref(false) // 删除中

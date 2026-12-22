@@ -6,7 +6,7 @@ import { ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { issueSupplyItem } from '@/api/oa/supply/issue'
+import { issueSupplyApplyItem } from '@/api/oa/supply/issue'
 import { createFormSchema } from '@/utils/wot'
 
 const emit = defineEmits<{
@@ -46,7 +46,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await issueSupplyItem({
+    await issueSupplyApplyItem({
       id: item.value.id,
       issuedQuantity,
       issueRemark: issueRemark || undefined,

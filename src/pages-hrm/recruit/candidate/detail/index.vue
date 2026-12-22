@@ -54,7 +54,7 @@ const tabs = [
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<HrmRecruitCandidateRespVO>({
+const detailData = ref<Partial<HrmRecruitCandidateRespVO>>({
   name: '',
   mobile: '',
   resumeUrls: [],

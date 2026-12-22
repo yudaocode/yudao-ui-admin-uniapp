@@ -54,7 +54,7 @@ export function getRewardActivityPage(params: RewardActivityPageReqVO) {
 
 /** 查询满减送活动 */
 export function getRewardActivity(id: number) {
-  return http.get<RewardActivityRespVO>(`/promotion/reward-activity/get?id=${id}`)
+  return http.get<RewardActivityRespVO | null>(`/promotion/reward-activity/get?id=${id}`)
 }
 
 /** 新增满减送活动 */

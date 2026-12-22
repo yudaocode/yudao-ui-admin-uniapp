@@ -10,7 +10,7 @@ import { AUTH_THIRD_LOGIN_NOT_BIND_CODE } from '@/api/login'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { redirectAfterLogin } from '@/utils'
-import { SystemUserSocialTypeEnum } from '@/utils/constants/biz-system-enum'
+import { SystemUserSocialTypeEnum } from '@/utils/constants'
 import {
   clearSocialLoginContext,
   startH5SocialAuth,

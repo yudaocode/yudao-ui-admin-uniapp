@@ -61,7 +61,7 @@ export function getEmployeeBindStatus() {
 }
 
 /** 查询当前员工档案 */
-export function getPortalEmployee() {
+export function getEmployee() {
   return http.get<HrmPortalEmployeeRespVO>('/hrm/portal/employee/get')
 }
 

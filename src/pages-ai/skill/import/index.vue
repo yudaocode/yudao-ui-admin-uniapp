@@ -107,7 +107,7 @@ async function handleZipChange(path: string, name: string, size: number) {
 
 /** 导入成功：通知列表刷新并返回 */
 function handleSuccess() {
-  uni.$emit('ai1:skill:reload')
+  uni.$emit('ai:skill:reload')
   delay(handleBack)
 }
 
@@ -145,7 +145,7 @@ async function submitGit() {
       token: form.token || undefined,
       overwrite: form.overwrite,
     })
-    uni.$emit('ai1:skill:reload')
+    uni.$emit('ai:skill:reload')
     // 有没导入的文件时，列出来让用户知道
     if (result.skippedCount > 0) {
       const paths = result.skippedPaths || []

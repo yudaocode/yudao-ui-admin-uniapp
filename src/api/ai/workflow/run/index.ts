@@ -11,10 +11,10 @@ export interface AiWorkflowRunPageReqVO extends PageParam {
 
 /** AI 工作流节点运行摘要 Response VO：没有记录的节点即未执行 */
 export interface AiWorkflowRunNodeSummaryRespVO {
-  nodeKey: string // 图中的节点编号
-  iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1。循环体内的节点每轮一条
-  status: number // 节点状态，参见 AiWorkflowNodeRunStatusEnum 枚举
-  errorMessage?: string | null // 失败、取消原因
+  nodeKey: string // 节点编号
+  iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1
+  status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举
+  errorMessage?: string | null // 失败 / 取消原因
   retryCount?: number // 已重试次数
   startTime: Date // 开始时间
   endTime?: Date | null // 结束时间；运行中为空
@@ -23,17 +23,17 @@ export interface AiWorkflowRunNodeSummaryRespVO {
 
 /** AI 工作流节点运行 Response VO：解析引用后的输入与输出 */
 export interface AiWorkflowNodeRunRespVO {
-  nodeKey: string // 图中的节点编号
+  nodeKey: string // 节点编号
   iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1
-  status: number // 节点状态，参见 AiWorkflowNodeRunStatusEnum 枚举
-  errorMessage?: string | null // 失败、取消原因
+  status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举
+  errorMessage?: string | null // 失败 / 取消原因
   retryCount?: number // 已重试次数
   startTime: Date // 开始时间
   endTime?: Date | null // 结束时间；运行中为空
   duration?: number | null // 耗时，单位：毫秒；运行中为空
-  nodeName?: string // 快照中节点 data.name
-  nodeType: string // 快照中节点 type，参见 AiWorkflowNodeTypeEnum 枚举
-  inputs?: Record<string, unknown> | null // 输入，完整保存
+  nodeName?: string | null // 节点名称，取自本次运行的图
+  nodeType: string // 节点类型，参见 AiWorkflowNodeTypeEnum 枚举；取自本次运行的图
+  inputs?: Record<string, unknown> | null // 解析引用后的输入，完整保存
   outputs?: Record<string, unknown> | null // 输出，完整保存
 }
 

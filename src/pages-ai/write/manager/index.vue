@@ -77,13 +77,13 @@ function getUserName(userId?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  uni.$on('ai1:write:reload', handleRefresh)
+  uni.$on('ai:write:reload', handleRefresh)
   userList.value = await getSimpleUserList().catch(() => [])
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:write:reload', handleRefresh)
+  uni.$off('ai:write:reload', handleRefresh)
 })
 </script>
 

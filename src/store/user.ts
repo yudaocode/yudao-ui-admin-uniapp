@@ -1,4 +1,4 @@
-import type { AuthPermissionInfo, IUserInfoRes } from '@/api/types/login'
+import type { AuthPermissionInfoRespVO, IUserInfoRes } from '@/api/types/login'
 
 import { ref } from 'vue'
 
@@ -33,17 +33,17 @@ export const useUserStore = defineStore(
     const menuOwner = ref('') // 常用、最近菜单所属账号（登录租户编号:用户编号），为空表示尚未归属，不交给任何账号
 
     /** 设置用户信息 */
-    const setUserInfo = (val: AuthPermissionInfo) => {
+    const setUserInfo = (val: AuthPermissionInfoRespVO) => {
       // console.log('设置用户信息', val)
-      // 若头像为空 则使用默认头像
-      if (!val.user.avatar) {
-        val.user.avatar = userInfoState.avatar
+      userInfo.value = {
+        ...val.user,
+        userId: val.user.id, // 兼容：后端返回的用户 id 字段为 id
+        avatar: val.user.avatar || userInfoState.avatar, // 若头像为空 则使用默认头像
       }
-      userInfo.value = val.user
       roles.value = val.roles
       permissions.value = val.permissions
       // 归属不一致（含未记录归属的旧数据）时不沿用常用、最近菜单；访问租户只切换数据上下文，不影响归属
-      const owner = `${tenantId.value ?? ''}:${val.user.userId}`
+      const owner = `${tenantId.value ?? ''}:${val.user.id}`
       if (menuOwner.value !== owner) {
         favoriteMenus.value = []
         recentMenus.value = []
@@ -88,12 +88,15 @@ export const useUserStore = defineStore(
       recentMenus.value = list.slice(0, MAX_RECENT_MENUS)
     }
 
-    /** 获取用户信息 */
+    /**
+     * 获取用户信息
+     * @returns 权限信息；用户不存在时为 null，由调用方退出登录
+     */
     const fetchUserInfo = async () => {
       const res = await getAuthPermissionInfo()
-      // 兼容：后端返回的用户 id 字段为 id
-      res.user.userId = res.user.id
-      setUserInfo(res)
+      if (res) {
+        setUserInfo(res)
+      }
       return res
     }
 

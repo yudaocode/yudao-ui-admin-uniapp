@@ -13,7 +13,7 @@ import ChannelFormPicker from './channel-form-picker.vue'
 
 const props = defineProps<{
   modelValue: boolean
-  channel?: HrmRecruitChannelRespVO
+  channel?: Partial<HrmRecruitChannelRespVO>
 }>()
 
 const emit = defineEmits<{

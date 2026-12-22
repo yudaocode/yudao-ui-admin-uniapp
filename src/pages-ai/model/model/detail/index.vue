@@ -108,7 +108,7 @@ async function handleDelete() {
   try {
     await deleteModel(id)
     toast.success('删除成功')
-    uni.$emit('ai1:model:reload')
+    uni.$emit('ai:model:reload')
     delay(handleBack)
   } finally {
     deleting.value = false
@@ -117,7 +117,7 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:model:reload', getDetail)
+  uni.$on('ai:model:reload', getDetail)
   getDetail()
   getSimpleModelProviderList().then((data) => {
     providerList.value = data
@@ -126,7 +126,7 @@ onMounted(() => {
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:model:reload', getDetail)
+  uni.$off('ai:model:reload', getDetail)
 })
 </script>
 

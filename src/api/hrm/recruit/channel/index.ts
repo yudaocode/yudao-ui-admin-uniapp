@@ -11,7 +11,7 @@ export interface HrmRecruitChannelSaveReqVO {
 
 /** 招聘渠道 Response VO */
 export interface HrmRecruitChannelRespVO {
-  id?: number // 招聘渠道编号
+  id: number // 招聘渠道编号
   systemFlag?: boolean // 是否系统内置
   status?: number // 状态
   name: string // 渠道名称
@@ -45,7 +45,7 @@ export function getRecruitChannelPage(params: HrmRecruitChannelPageReqVO) {
 
 /** 查询招聘渠道详情 */
 export function getRecruitChannel(id: number) {
-  return http.get<HrmRecruitChannelRespVO>(`/hrm/recruit/channel/get?id=${id}`)
+  return http.get<HrmRecruitChannelRespVO | null>(`/hrm/recruit/channel/get?id=${id}`)
 }
 
 /** 查询招聘渠道精简列表 */

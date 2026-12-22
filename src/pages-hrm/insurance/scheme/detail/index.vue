@@ -40,10 +40,6 @@ const detailData = ref<Partial<HrmInsuranceSchemeRespVO>>({
   name: '',
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => hasAccessByCodes([
-  'hrm:insurance:scheme:update',
-  'hrm:insurance:scheme:delete',
-])) // 底部操作区
 const householdTypeLabel = computed(() => detailData.value.householdType) // 可选参保方案展示
 const projectSections = computed(() => {
   const projects = detailData.value.projectList || []
@@ -236,7 +232,7 @@ onUnload(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['hrm:insurance:scheme:update', 'hrm:insurance:scheme:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['hrm:insurance:scheme:update'])"

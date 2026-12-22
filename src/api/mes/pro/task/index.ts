@@ -33,7 +33,7 @@ export interface MesProTaskSaveReqVO {
 }
 
 /** 甘特图数据项 Response VO */
-export interface GanttDataRespVO {
+export interface MesProGanttDataRespVO {
   id: string // 节点 ID（MesBizTypeConstants + '_' + 原始 ID）
   originalId?: number // 原始业务 ID（工单编号或任务编号，用于编辑回写）
   type?: number // 节点类型
@@ -116,5 +116,5 @@ export function deleteTask(id: number) {
 
 /** 查询甘特图任务列表 */
 export function getGanttTaskList(params: MesProWorkOrderPageReqVO) {
-  return http.get<GanttDataRespVO[]>('/mes/pro/task/gantt-list', params)
+  return http.get<MesProGanttDataRespVO[]>('/mes/pro/task/gantt-list', params)
 }

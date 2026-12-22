@@ -37,7 +37,7 @@ export function deleteTag(id: number) {
 
 /** 查询会员标签 */
 export function getMemberTag(id: number) {
-  return http.get<MemberTagRespVO>(`/member/tag/get?id=${id}`)
+  return http.get<MemberTagRespVO | null>(`/member/tag/get?id=${id}`)
 }
 
 /** 查询会员标签精简列表 */

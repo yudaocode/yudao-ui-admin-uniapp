@@ -151,7 +151,7 @@ async function handlePublicStatus(publicStatus: boolean) {
   }
   await updateWorkflowPublicStatus(data.id, publicStatus)
   toast.success(isManager.value ? '已下架' : publicStatus ? '已公开到广场' : '已取消公开')
-  uni.$emit('ai1:workflow:reload')
+  uni.$emit('ai:workflow:reload')
   await getDetail()
 }
 
@@ -173,7 +173,7 @@ async function handleDelete() {
   try {
     await deleteWorkflow(id)
     toast.success('删除成功')
-    uni.$emit('ai1:workflow:reload')
+    uni.$emit('ai:workflow:reload')
     delay(handleBack)
   } finally {
     deleting.value = false
@@ -194,13 +194,13 @@ function formatGraph(graph?: string) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:workflow:reload', getDetail)
+  uni.$on('ai:workflow:reload', getDetail)
   getDetail()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:workflow:reload', getDetail)
+  uni.$off('ai:workflow:reload', getDetail)
 })
 </script>
 

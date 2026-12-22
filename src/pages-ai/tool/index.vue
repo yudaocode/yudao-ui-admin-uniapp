@@ -95,12 +95,12 @@ function handleMarket() {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:tool:reload', handleRefresh)
+  uni.$on('ai:tool:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:tool:reload', handleRefresh)
+  uni.$off('ai:tool:reload', handleRefresh)
 })
 </script>
 

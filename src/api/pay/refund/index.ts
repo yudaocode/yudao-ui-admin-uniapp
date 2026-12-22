@@ -13,8 +13,8 @@ export interface PayRefundPageReqVO extends PageParam {
   createTime?: string[] // 创建时间
 }
 
-/** 退款订单分页查询 Response VO */
-export interface PayRefundPageItemRespVO {
+/** 退款订单 Response VO */
+export interface PayRefundRespVO {
   id: number // 支付退款编号
   no: string // 外部退款号
   appId: number // 应用编号
@@ -71,7 +71,7 @@ export interface PayRefundDetailsRespVO {
 
 /** 查询退款订单分页 */
 export function getRefundPage(params: PayRefundPageReqVO) {
-  return http.get<PageResult<PayRefundPageItemRespVO>>('/pay/refund/page', params)
+  return http.get<PageResult<PayRefundRespVO>>('/pay/refund/page', params)
 }
 
 /** 查询退款订单 */

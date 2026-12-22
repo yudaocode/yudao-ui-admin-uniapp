@@ -42,7 +42,7 @@ export function getSimpleProcessList() {
 
 /** 查询生产工序 */
 export function getProcess(id: number) {
-  return http.get<MesProProcessRespVO>(`/mes/pro/process/get?id=${id}`)
+  return http.get<MesProProcessRespVO | null>(`/mes/pro/process/get?id=${id}`)
 }
 
 /** 新增生产工序 */

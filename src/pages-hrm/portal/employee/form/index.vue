@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getPortalEmployee, updateEmployee } from '@/api/hrm/portal/employee'
+import { getEmployee, updateEmployee } from '@/api/hrm/portal/employee'
 import { getEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
 import { createFormSchema } from '@/utils/wot'
 import { navigateBackPlus } from '@/utils'
@@ -53,7 +53,7 @@ function handleBack() {
 /** 加载可编辑字段与当前档案 */
 async function getDetail() {
   const [employee, fields] = await Promise.all([
-    getPortalEmployee(),
+    getEmployee(),
     getEmployeeFieldConfigList(),
   ])
   editableFields.value = new Set(

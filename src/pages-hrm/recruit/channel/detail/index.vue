@@ -31,7 +31,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmRecruitChannelRespVO>({
+const detailData = ref<Partial<HrmRecruitChannelRespVO>>({
   name: '',
   sort: 0,
 })

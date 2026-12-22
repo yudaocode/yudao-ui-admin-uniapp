@@ -45,7 +45,7 @@ export function getSimpleUnitMeasureList() {
 
 /** 查询计量单位 */
 export function getUnitMeasure(id: number) {
-  return http.get<MesMdUnitMeasureRespVO>(`/mes/md/unit-measure/get?id=${id}`)
+  return http.get<MesMdUnitMeasureRespVO | null>(`/mes/md/unit-measure/get?id=${id}`)
 }
 
 /** 新增计量单位 */

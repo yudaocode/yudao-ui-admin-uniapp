@@ -59,7 +59,7 @@ export function getSimpleSupplierList() {
 
 /** 查询供应商 */
 export function getSupplier(id: number) {
-  return http.get<ErpSupplierRespVO>(`/erp/supplier/get?id=${id}`)
+  return http.get<ErpSupplierRespVO | null>(`/erp/supplier/get?id=${id}`)
 }
 
 /** 新增供应商 */

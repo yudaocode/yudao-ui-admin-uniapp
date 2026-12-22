@@ -118,7 +118,7 @@ async function handlePublicStatus() {
     await updateMusic({ id: detailData.value.id, publicStatus })
     detailData.value.publicStatus = publicStatus
     toast.success('更新成功')
-    uni.$emit('ai1:music:reload')
+    uni.$emit('ai:music:reload')
   } finally {
     updating.value = false
   }

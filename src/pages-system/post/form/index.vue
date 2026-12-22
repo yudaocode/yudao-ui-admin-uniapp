@@ -36,8 +36,8 @@ const formData = ref<PostSaveReqVO>({
 })
 const formLoading = ref(false)
 const formSchema = createFormSchema({
-  name: [{ required: true, message: '岗位名称不能为空' }],
-  code: [{ required: true, message: '岗位编码不能为空' }],
+  name: [{ required: true, message: '岗位名称不能为空' }, { max: 50, message: '岗位名称长度不能超过 50 个字符' }],
+  code: [{ required: true, message: '岗位编码不能为空' }, { max: 64, message: '岗位编码长度不能超过 64 个字符' }],
   sort: [{ required: true, message: '显示顺序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
   remark: [{ max: 200, message: '备注长度不能超过 200 个字符' }],

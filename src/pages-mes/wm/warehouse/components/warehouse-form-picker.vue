@@ -36,7 +36,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleWarehouseList() || []
+  options.value = await getSimpleWarehouseList()
 }
 
 /** 更新仓库编号 */

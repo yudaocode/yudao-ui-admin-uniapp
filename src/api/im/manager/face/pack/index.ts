@@ -34,7 +34,7 @@ export function getManagerFacePackPage(params: ImFacePackPageReqVO) {
 
 /** 查询表情包 */
 export function getManagerFacePack(id: number) {
-  return http.get<ImFacePackRespVO>('/im/manager/face-pack/get', { id })
+  return http.get<ImFacePackRespVO | null>('/im/manager/face-pack/get', { id })
 }
 
 /** 新增表情包 */

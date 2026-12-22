@@ -46,8 +46,8 @@ const formData = ref<DictDataSaveReqVO>({
 const formLoading = ref(false)
 const formSchema = createFormSchema({
   dictType: [{ required: true, message: '字典类型不能为空' }],
-  label: [{ required: true, message: '数据标签不能为空' }],
-  value: [{ required: true, message: '数据键值不能为空' }],
+  label: [{ required: true, message: '数据标签不能为空' }, { max: 100, message: '数据标签长度不能超过 100 个字符' }],
+  value: [{ required: true, message: '数据键值不能为空' }, { max: 100, message: '数据键值长度不能超过 100 个字符' }],
   sort: [{ required: true, message: '显示排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })

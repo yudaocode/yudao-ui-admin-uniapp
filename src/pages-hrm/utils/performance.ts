@@ -171,17 +171,17 @@ export function validateResultLevels(levels?: ResultLevel[]) {
 }
 
 /** 判断绩效评分是否合法 */
-export function isValidPerformanceScore(score: number) {
+function isValidPerformanceScore(score: number) {
   return Number.isFinite(score) && score >= 0 && score <= 100 && hasAtMostTwoDecimals(score)
 }
 
 /** 判断绩效系数是否合法 */
-export function isValidPerformanceCoefficient(coefficient: number) {
+function isValidPerformanceCoefficient(coefficient: number) {
   return Number.isFinite(coefficient) && coefficient >= 0 && hasAtMostTwoDecimals(coefficient)
 }
 
 /** 判断两个数值是否相等，避免浮点数计算误差 */
-export function isSameNumber(left: number, right: number) {
+function isSameNumber(left: number, right: number) {
   return Math.abs(left - right) < 0.000001
 }
 

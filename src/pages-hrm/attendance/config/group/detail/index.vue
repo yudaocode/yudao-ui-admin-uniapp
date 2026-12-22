@@ -36,7 +36,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmAttendanceGroupRespVO>({
+const detailData = ref<Partial<HrmAttendanceGroupRespVO>>({
   name: '',
 })
 const deleting = ref(false) // 删除中

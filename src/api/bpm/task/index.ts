@@ -1,4 +1,4 @@
-import type { BpmProcessInstanceRespVO, UserSimpleRespVO } from '@/api/bpm/process-instance'
+import type { BpmProcessInstanceSummary, UserSimpleRespVO } from '@/api/bpm/process-instance'
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
@@ -9,6 +9,16 @@ export interface BpmTaskPageReqVO extends PageParam {
   processDefinitionKey?: string // 流程定义的标识
   status?: number // 审批状态，参见 BpmTaskStatusEnum 枚举
   createTime?: string[] // 创建时间
+}
+
+/** 流程任务所属的流程实例 */
+export interface BpmTaskProcessInstance {
+  id: string // 流程实例编号
+  name: string // 流程实例名称
+  createTime: Date // 提交时间
+  processDefinitionId: string // 流程定义的编号
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
+  startUser?: UserSimpleRespVO // 发起人的用户信息
 }
 
 /** 流程任务的操作按钮设置 */
@@ -26,20 +36,25 @@ export interface BpmTaskRespVO {
   endTime?: Date // 结束时间
   durationInMillis?: number // 持续时间
   reason?: string // 审批理由
+  signPicUrl?: string // 签名
+  attachments?: string[] // 审批附件
   assigneeUser?: UserSimpleRespVO // 审核的用户信息
   ownerUser?: UserSimpleRespVO // 负责人的用户信息
   taskDefinitionKey?: string // 任务定义的标识
   processInstanceId?: string // 所属流程实例编号
-  processInstance: BpmProcessInstanceRespVO // 所属流程实例
+  processInstance: BpmTaskProcessInstance // 所属流程实例
+  parentTaskId?: string // 父任务编号
   reasonRequire?: boolean // 是否填写审批意见
   signEnable?: boolean // 是否需要签名
   formId?: number // 表单编号
+  formName?: string // 表单名字
   formConf?: string // 表单的配置，JSON 字符串
   formFields?: string[] // 表单项的数组
   formVariables?: Record<string, any> // 提交的表单值
   buttonsSetting?: Record<number, BpmTaskOperationButtonSetting> // 操作按钮设置值
   children?: BpmTaskRespVO[] // 子任务列表（由加签生成）
   revisionId?: string // 退回修改的批次编号
+  nodeType?: number // 节点类型，参见 BpmSimpleModelNodeTypeEnum 枚举
 }
 
 /** 通过流程任务 Request VO */

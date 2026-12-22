@@ -34,7 +34,7 @@ export function getWalletRechargePackagePage(params: WalletRechargePackagePageRe
 
 /** 查询钱包充值套餐 */
 export function getWalletRechargePackage(id: number) {
-  return http.get<WalletRechargePackageRespVO>(`/pay/wallet-recharge-package/get?id=${id}`)
+  return http.get<WalletRechargePackageRespVO | null>(`/pay/wallet-recharge-package/get?id=${id}`)
 }
 
 /** 新增钱包充值套餐 */

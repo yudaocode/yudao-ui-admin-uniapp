@@ -109,12 +109,12 @@ async function handleDelete(item: AiHookRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:hook:reload', handleRefresh)
+  uni.$on('ai:hook:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:hook:reload', handleRefresh)
+  uni.$off('ai:hook:reload', handleRefresh)
 })
 </script>
 

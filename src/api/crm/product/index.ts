@@ -52,7 +52,7 @@ export function getSimpleProductList() {
 
 /** 查询产品 */
 export function getProduct(id: number) {
-  return http.get<CrmProductRespVO>(`/crm/product/get?id=${id}`)
+  return http.get<CrmProductRespVO | null>(`/crm/product/get?id=${id}`)
 }
 
 /** 新增产品 */

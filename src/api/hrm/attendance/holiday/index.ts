@@ -10,7 +10,7 @@ export interface HrmAttendanceHolidaySaveReqVO {
 
 /** 考勤节假日 Response VO */
 export interface HrmAttendanceHolidayRespVO {
-  id?: number // 节假日编号
+  id: number // 节假日编号
   date?: Date // 日期
   type: number // 日期类型
   createTime?: Date // 创建时间
@@ -27,9 +27,9 @@ export function getAttendanceHolidayPage(params: HrmAttendanceHolidayPageReqVO) 
   return http.get<PageResult<HrmAttendanceHolidayRespVO>>('/hrm/attendance/holiday/page', params)
 }
 
-/** 查询考勤节假日详情 */
+/** 查询考勤节假日 */
 export function getAttendanceHoliday(id: number) {
-  return http.get<HrmAttendanceHolidayRespVO>(`/hrm/attendance/holiday/get?id=${id}`)
+  return http.get<HrmAttendanceHolidayRespVO | null>(`/hrm/attendance/holiday/get?id=${id}`)
 }
 
 /** 新增考勤节假日 */

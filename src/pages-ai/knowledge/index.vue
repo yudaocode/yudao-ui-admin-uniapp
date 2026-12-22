@@ -163,13 +163,13 @@ async function handleDelete(row: AiKnowledgeRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:knowledge:reload', handleRefresh)
+  uni.$on('ai:knowledge:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
   clearTimeout(indexPollingTimer)
-  uni.$off('ai1:knowledge:reload', handleRefresh)
+  uni.$off('ai:knowledge:reload', handleRefresh)
 })
 </script>
 

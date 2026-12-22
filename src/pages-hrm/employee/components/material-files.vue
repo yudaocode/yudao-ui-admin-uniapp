@@ -22,7 +22,6 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const list = ref<HrmEmployeeFileRespVO[]>([])
 const fileGroups = HrmEmployeeFileGroups
-const canUpdate = computed(() => hasAccessByCodes(['hrm:employee:update']))
 const dialogVisible = ref(false)
 const dialogTitle = ref('')
 const selectedType = ref<number>()
@@ -107,7 +106,7 @@ defineExpose({ getList })
           <text class="shrink-0 text-26rpx text-[#999]">{{ getUrls(option.value).length }}</text>
         </view>
         <view v-if="!getUrls(option.value).length" class="text-26rpx text-[#999]">
-          {{ canUpdate ? '点击管理附件' : '暂无附件' }}
+          {{ hasAccessByCodes(['hrm:employee:update']) ? '点击管理附件' : '暂无附件' }}
         </view>
         <view
           v-for="(url, index) in getUrls(option.value)"
@@ -139,11 +138,11 @@ defineExpose({ getList })
         </view>
         <yd-upload-file
           v-model="dialogFileUrls"
-          :disabled="!canUpdate"
+          :disabled="!hasAccessByCodes(['hrm:employee:update'])"
           :max-number="20"
           :max-size="20"
         />
-        <view v-if="canUpdate" class="mt-32rpx">
+        <view v-if="hasAccessByCodes(['hrm:employee:update'])" class="mt-32rpx">
           <wd-button type="primary" block :loading="saving" @click="saveFiles">
             保存
           </wd-button>

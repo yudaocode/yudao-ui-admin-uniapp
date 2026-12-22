@@ -27,7 +27,7 @@ const formSchema = createFormSchema({
 })
 
 /** 打开弹窗 */
-function open(row: HrmInsuranceEmployeeInfoRespVO) {
+function open(row: Partial<HrmInsuranceEmployeeInfoRespVO>) {
   visible.value = true
   formData.value = {
     ...row,

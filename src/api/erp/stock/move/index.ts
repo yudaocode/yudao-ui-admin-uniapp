@@ -90,7 +90,7 @@ export function updateStockMoveStatus(id: number, status: number) {
   return http.put<boolean>('/erp/stock-move/update-status', undefined, { id, status })
 }
 
-/** 删除库存调拨单 */
+/** 批量删除库存调拨单 */
 export function deleteStockMove(ids: number[]) {
   return http.delete<boolean>('/erp/stock-move/delete', undefined, { ids: ids.join(',') })
 }

@@ -30,7 +30,7 @@ export interface IotDeviceSaveReqVO {
 
 /** IoT 设备 Response VO */
 export interface IotDeviceRespVO {
-  id?: number // 设备编号
+  id: number // 设备编号
   deviceName: string // 设备名称
   nickname?: string // 设备备注名称
   serialNumber?: string // 设备序列号
@@ -74,7 +74,7 @@ export interface IotDeviceAuthInfoRespVO {
 /** IoT 设备属性 Response VO */
 export interface IotDevicePropertyRespVO {
   identifier: string // 属性标识符
-  value: any // 属性值
+  value: unknown // 属性值
   updateTime?: number // 更新时间
 }
 
@@ -116,15 +116,15 @@ export interface IotDeviceMessageRespVO {
   identifier?: string // 标识符
   requestId?: string // 请求编号
   method?: string // 请求方法，参见 IotDeviceMessageMethodEnum 枚举
-  params?: any // 请求参数
-  data?: any // 响应结果
+  params?: unknown // 请求参数
+  data?: unknown // 响应结果
   code?: number // 响应错误码
   msg?: string // 响应提示
   raw?: string // 与设备实际收发的原始字节（Base64）；为空表示没有原始帧
 }
 
 /** IoT 设备消息对 Response VO */
-export interface IotDeviceMessageRespPairVO {
+export interface IotDeviceMessagePairRespVO {
   request?: IotDeviceMessageRespVO // 请求消息
   reply?: IotDeviceMessageRespVO // 响应消息
 }
@@ -133,7 +133,7 @@ export interface IotDeviceMessageRespPairVO {
 export interface IotDeviceMessageSendReqVO {
   deviceId: number // 设备编号
   method: string // 请求方法，参见 IotDeviceMessageMethodEnum 枚举
-  params?: any // 请求参数
+  params?: unknown // 请求参数
 }
 
 /** 查询设备分页 */
@@ -143,7 +143,7 @@ export function getDevicePage(params: IotDevicePageReqVO) {
 
 /** 查询设备 */
 export function getDevice(id: number) {
-  return http.get<IotDeviceRespVO>(`/iot/device/get?id=${id}`)
+  return http.get<IotDeviceRespVO | null>(`/iot/device/get?id=${id}`)
 }
 
 /** 新增设备 */
@@ -203,7 +203,7 @@ export function getDeviceMessagePage(params: IotDeviceMessagePageReqVO) {
 
 /** 查询设备消息对分页 */
 export function getDeviceMessagePairPage(params: IotDeviceMessagePageReqVO) {
-  return http.get<PageResult<IotDeviceMessageRespPairVO>>('/iot/device/message/pair-page', params)
+  return http.get<PageResult<IotDeviceMessagePairRespVO>>('/iot/device/message/pair-page', params)
 }
 
 /** 发送设备消息 */

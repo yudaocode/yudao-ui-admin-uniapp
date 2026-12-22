@@ -144,12 +144,6 @@ export const PmsKnowledgeContentLevel = {
   UPLOAD_DOWNLOAD: 5,
 } as const
 
-/** PMS 知识内容协作者身份类型 */
-export const PmsKnowledgeContentIdentityType = {
-  USER: 'user',
-  DEPT: 'dept',
-} as const
-
 /** PMS 知识库分组类型 */
 export const PmsKnowledgeGroupType = {
   ALL: 1,

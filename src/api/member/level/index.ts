@@ -55,7 +55,7 @@ export function deleteLevel(id: number) {
 
 /** 查询会员等级 */
 export function getLevel(id: number) {
-  return http.get<MemberLevelRespVO>(`/member/level/get?id=${id}`)
+  return http.get<MemberLevelRespVO | null>(`/member/level/get?id=${id}`)
 }
 
 /** 查询会员等级精简列表，只包含被开启的会员等级 */

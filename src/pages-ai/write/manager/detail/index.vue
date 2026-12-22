@@ -71,7 +71,7 @@ async function handleDelete() {
   try {
     await deleteWrite(id)
     toast.success('删除成功')
-    uni.$emit('ai1:write:reload')
+    uni.$emit('ai:write:reload')
     delay(handleBack)
   } finally {
     deleting.value = false

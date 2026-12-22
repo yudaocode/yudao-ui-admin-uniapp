@@ -162,7 +162,7 @@ async function handleSubmit() {
       toast.success('新增成功')
     }
     // 通知列表刷新并返回
-    uni.$emit('pay-channel:reload')
+    uni.$emit('pay:channel:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

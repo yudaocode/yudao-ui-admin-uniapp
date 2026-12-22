@@ -40,7 +40,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<HrmRecruitPostRespVO>({
+const detailData = ref<Partial<HrmRecruitPostRespVO>>({
   postName: '',
 }) // 详情数据
 const tabIndex = ref(0) // 当前 tab 下标
@@ -53,7 +53,6 @@ const tabs = [
 
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'basic')
 const isRecruiting = computed(() => detailData.value.status === HrmRecruitPostStatus.RECRUITING)
-const hasFooter = computed(() => hasAccessByCodes(['hrm:recruit:post:update'])) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {
@@ -239,7 +238,7 @@ onUnload(() => {
     />
 
     <!-- 底部操作 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['hrm:recruit:post:update'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['hrm:recruit:post:update'])"

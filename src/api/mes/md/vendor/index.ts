@@ -70,7 +70,7 @@ export function getVendorPage(params: MesMdVendorPageReqVO) {
 
 /** 查询供应商 */
 export function getVendor(id: number) {
-  return http.get<MesMdVendorRespVO>(`/mes/md-vendor/get?id=${id}`)
+  return http.get<MesMdVendorRespVO | null>(`/mes/md-vendor/get?id=${id}`)
 }
 
 /** 新增供应商 */

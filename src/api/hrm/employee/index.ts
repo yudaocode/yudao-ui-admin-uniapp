@@ -40,9 +40,12 @@ export interface HrmEmployeeSaveReqVO {
   remark?: string // 备注
 }
 
+/** 员工确认入职请求 */
+export type HrmEmployeeConfirmEntryReqVO = HrmEmployeeSaveReqVO
+
 /** 员工档案 Response VO */
 export interface HrmEmployeeRespVO {
-  id?: number // 员工编号
+  id: number // 员工编号
   name: string // 员工姓名
   jobNumber?: string // 工号
   userId?: number // 后台用户编号
@@ -92,7 +95,7 @@ export interface HrmEmployeeRespVO {
 }
 
 /** 员工状态数量 */
-export interface EmployeeStatusCount {
+export interface HrmEmployeeStatusCountRespVO {
   status: number // 状态页签
   count: number // 数量
 }
@@ -113,40 +116,66 @@ export interface HrmEmployeeRehireReqVO extends HrmEmployeeSaveReqVO {
 /** 员工转正请求 */
 export interface HrmEmployeeRegularReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   newDeptId?: number // 新部门编号；未填写表示不变
   newPostName?: string // 新岗位名称；未填写表示不变
   newPostLevel?: string // 新职级；未填写表示不变
   newWorkAddress?: string // 新工作地点；未填写表示不变
   newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
-/** 员工调岗 / 晋升 / 降级请求 */
-export interface EmployeeTransferReq {
+/** 员工调岗请求 */
+export interface HrmEmployeeTransferReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   newDeptId?: number // 新部门编号
-  newPostName?: string // 新岗位
-  newPostLevel?: string // 新岗位职级
+  newPostName?: string // 新岗位名称
+  newPostLevel?: string // 新职级
   newWorkAddress?: string // 新工作地点
   newLeaderEmployeeId?: number // 新直属上级员工编号
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
+  remark?: string // 备注
+}
+
+/** 员工晋升请求 */
+export interface HrmEmployeePromoteReqVO {
+  employeeId?: number // 员工编号
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
+  newDeptId?: number // 新部门编号
+  newPostName?: string // 新岗位名称
+  newPostLevel?: string // 新职级
+  newWorkAddress?: string // 新工作地点
+  newLeaderEmployeeId?: number // 新直属上级员工编号
+  effectTime?: Date | number // 生效日期
+  remark?: string // 备注
+}
+
+/** 员工降级请求 */
+export interface HrmEmployeeDemoteReqVO {
+  employeeId?: number // 员工编号
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
+  newDeptId?: number // 新部门编号
+  newPostName?: string // 新岗位名称
+  newPostLevel?: string // 新职级
+  newWorkAddress?: string // 新工作地点
+  newLeaderEmployeeId?: number // 新直属上级员工编号
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
 /** 员工转为全职请求 */
 export interface HrmEmployeeConvertToFullTimeReqVO {
   employeeId?: number // 员工编号
-  reason?: number // 异动原因
+  reason?: number // 异动原因，参见 HrmEmployeeChangeReasonEnum 枚举
   probation?: number // 试用期，单位月
   newDeptId?: number // 新部门编号；未填写表示不变
   newPostName?: string // 新岗位名称；未填写表示不变
   newPostLevel?: string // 新职级；未填写表示不变
   newWorkAddress?: string // 新工作地点；未填写表示不变
   newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
-  effectTime?: Date | number // 生效时间
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
 }
 
@@ -198,7 +227,7 @@ export function getEmployeePage(params: HrmEmployeePageReqVO) {
 
 /** 查询员工档案详情 */
 export function getEmployee(id: number) {
-  return http.get<HrmEmployeeRespVO>(`/hrm/employee/get?id=${id}`)
+  return http.get<HrmEmployeeRespVO | null>(`/hrm/employee/get?id=${id}`)
 }
 
 /** 查询员工精简分页（选择器用） */
@@ -212,8 +241,8 @@ export function getSimpleEmployeeList(ids: number[]) {
 }
 
 /** 查询员工状态数量 */
-export function getEmployeeStatusCount(params: Record<string, any>) {
-  return http.get<EmployeeStatusCount[]>('/hrm/employee/status-count', params)
+export function getEmployeeStatusCount(params: HrmEmployeePageReqVO) {
+  return http.get<HrmEmployeeStatusCountRespVO[]>('/hrm/employee/status-count', params)
 }
 
 /** 查询员工部门统计 */
@@ -232,7 +261,7 @@ export function updateEmployee(data: HrmEmployeeSaveReqVO) {
 }
 
 /** 确认员工入职 */
-export function confirmEmployeeEntry(data: HrmEmployeeSaveReqVO) {
+export function confirmEmployeeEntry(data: HrmEmployeeConfirmEntryReqVO) {
   return http.put<boolean>('/hrm/employee/confirm-entry', data)
 }
 
@@ -247,17 +276,17 @@ export function regularEmployee(data: HrmEmployeeRegularReqVO) {
 }
 
 /** 办理员工调岗 */
-export function transferEmployee(data: EmployeeTransferReq) {
+export function transferEmployee(data: HrmEmployeeTransferReqVO) {
   return http.post<boolean>('/hrm/employee/transfer', data)
 }
 
 /** 办理员工晋升 */
-export function promoteEmployee(data: EmployeeTransferReq) {
+export function promoteEmployee(data: HrmEmployeePromoteReqVO) {
   return http.post<boolean>('/hrm/employee/promote', data)
 }
 
 /** 办理员工降级 */
-export function demoteEmployee(data: EmployeeTransferReq) {
+export function demoteEmployee(data: HrmEmployeeDemoteReqVO) {
   return http.post<boolean>('/hrm/employee/demote', data)
 }
 

@@ -130,12 +130,12 @@ async function handleDelete(item: AiAutomationRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:automation:reload', handleRefresh)
+  uni.$on('ai:automation:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:automation:reload', handleRefresh)
+  uni.$off('ai:automation:reload', handleRefresh)
 })
 </script>
 

@@ -1,9 +1,9 @@
 <!-- 绩效评分页 -->
 <script lang="ts" setup>
 import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
   HrmPortalPerformanceScorePreviewRespVO,
-  PerformanceAssessmentQuota,
-  PortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -43,7 +43,7 @@ const toast = useToast()
 const accessible = ref(false) // 是否可访问
 const loading = ref(false)
 const submitting = ref(false) // 提交中
-const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const stageComment = ref('') // 阶段评语
 const scorePreview = ref<HrmPortalPerformanceScorePreviewRespVO>() // 分数预览
 let previewTimer: ReturnType<typeof setTimeout> | undefined
@@ -75,7 +75,7 @@ function handleBack() {
 }
 
 /** 判断指标是否已填写完整：手工指标需评分，录入阶段的完成率指标需合法实际值 */
-function isQuotaFilled(quota: PerformanceAssessmentQuota) {
+function isQuotaFilled(quota: HrmPerformanceAssessmentQuotaRespVO) {
   if (isCompletionRateQuota(quota.scoreType)) {
     return !actualValueEditable.value || isValidActualValue(quota.actualValue)
   }

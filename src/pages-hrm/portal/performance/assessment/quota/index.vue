@@ -1,8 +1,8 @@
 <!-- 制定绩效指标页 -->
 <script lang="ts" setup>
 import type {
-  PerformanceAssessmentQuota,
-  PortalPerformanceAssessment,
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
 } from '@/api/hrm/portal/performance/assessment'
 
 import { computed, onMounted, ref } from 'vue'
@@ -28,7 +28,7 @@ interface DimensionGroup {
   name: string
   weight: number
   allowEdit?: boolean
-  quotas: PerformanceAssessmentQuota[]
+  quotas: HrmPerformanceAssessmentQuotaRespVO[]
 }
 
 const props = defineProps<{
@@ -46,7 +46,7 @@ const toast = useToast()
 const accessible = ref(false) // 是否可访问
 const loading = ref(false)
 const submitting = ref(false) // 提交中
-const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const scoreTypeOptions = [
   { label: '直接输入', value: HrmPerformanceQuotaScoreType.DIRECT_INPUT },
   { label: '完成率', value: HrmPerformanceQuotaScoreType.COMPLETION_RATE },
@@ -111,7 +111,7 @@ function addQuota(group: DimensionGroup) {
 }
 
 /** 删除指标 */
-function removeQuota(quota: PerformanceAssessmentQuota) {
+function removeQuota(quota: HrmPerformanceAssessmentQuotaRespVO) {
   const index = detail.value.quotas?.indexOf(quota) ?? -1
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1)

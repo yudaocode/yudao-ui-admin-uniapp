@@ -82,7 +82,7 @@ function handleReset() {
     openid: '',
     nickname: '',
   }
-  pagingRef.value?.reload()
+  handleQuery()
 }
 
 /** 取消 */

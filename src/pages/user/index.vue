@@ -112,8 +112,17 @@ async function handleLogout() {
 
 /** 初始化 */
 onMounted(async () => {
+  // 用户不存在时个人资料接口会报错，需先查询权限信息
+  const permissionInfo = await userStore.fetchUserInfo()
+  if (!permissionInfo) {
+    await tokenStore.logout()
+    toast.error('用户信息不存在，请重新登录')
+    setTimeout(() => {
+      uni.reLaunch({ url: LOGIN_PAGE })
+    }, 500)
+    return
+  }
   userProfile.value = await getUserProfile()
-  await userStore.fetchUserInfo()
 })
 </script>
 

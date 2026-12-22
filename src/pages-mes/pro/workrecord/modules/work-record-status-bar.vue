@@ -14,7 +14,7 @@ import {
 } from '@/api/mes/pro/workrecord'
 import { useAccess } from '@/hooks/useAccess'
 import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation-picker.vue'
-import { MesProWorkRecordTypeEnum } from '@/utils/constants/biz-mes-enum'
+import { MesProWorkRecordTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
 const emit = defineEmits<{

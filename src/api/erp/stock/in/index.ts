@@ -91,7 +91,7 @@ export function updateStockInStatus(id: number, status: number) {
   return http.put<boolean>('/erp/stock-in/update-status', undefined, { id, status })
 }
 
-/** 删除其它入库单 */
+/** 批量删除其它入库单 */
 export function deleteStockIn(ids: number[]) {
   return http.delete<boolean>('/erp/stock-in/delete', undefined, { ids: ids.join(',') })
 }

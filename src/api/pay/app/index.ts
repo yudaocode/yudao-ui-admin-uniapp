@@ -38,17 +38,30 @@ export interface PayAppRespVO {
   refundNotifyUrl: string // 退款结果的回调地址
   transferNotifyUrl?: string // 转账结果的回调地址
   createTime: Date // 创建时间
-  channelCodes?: string[] // 已配置的支付渠道编码，仅分页返回
+}
+
+/** 支付应用分页项 Response VO */
+export interface PayAppPageItemRespVO {
+  id: number // 应用编号
+  appKey: string // 应用标识
+  name: string // 应用名
+  status: number // 开启状态，参见 CommonStatusEnum 枚举
+  remark?: string // 备注
+  orderNotifyUrl: string // 支付结果的回调地址
+  refundNotifyUrl: string // 退款结果的回调地址
+  transferNotifyUrl?: string // 转账结果的回调地址
+  createTime: Date // 创建时间
+  channelCodes?: string[] // 已配置的支付渠道编码
 }
 
 /** 查询支付应用分页 */
 export function getAppPage(params: PayAppPageReqVO) {
-  return http.get<PageResult<PayAppRespVO>>('/pay/app/page', params)
+  return http.get<PageResult<PayAppPageItemRespVO>>('/pay/app/page', params)
 }
 
 /** 查询支付应用 */
 export function getApp(id: number) {
-  return http.get<PayAppRespVO>(`/pay/app/get?id=${id}`)
+  return http.get<PayAppRespVO | null>(`/pay/app/get?id=${id}`)
 }
 
 /** 新增支付应用 */

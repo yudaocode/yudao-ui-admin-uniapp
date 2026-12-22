@@ -34,7 +34,7 @@ export function getSimpleItemBrandList() {
 
 /** 查询商品品牌 */
 export function getItemBrand(id: number) {
-  return http.get<WmsItemBrandRespVO>(`/wms/item-brand/get?id=${id}`)
+  return http.get<WmsItemBrandRespVO | null>(`/wms/item-brand/get?id=${id}`)
 }
 
 /** 新增商品品牌 */

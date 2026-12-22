@@ -1,5 +1,5 @@
 import type { DecimalValue } from '@/utils/number'
-import { formatCount, formatDecimal, formatYuan, sumNumberValue, toFiniteNumber } from '@/utils/number'
+import { formatCount, formatDecimal, sumNumberValue, toFiniteNumber } from '@/utils/number'
 
 export type InputNumberValue = number | string | undefined
 
@@ -49,24 +49,9 @@ export function dividePrice(totalPrice?: DecimalValue, quantity?: DecimalValue) 
   return roundPrice(totalPriceValue / quantityValue)
 }
 
-/** 汇总数量 */
-export function sumQuantity<T>(list: T[], getter: (item: T) => DecimalValue) {
-  return sumNumberValue(list, getter)
-}
-
 /** 汇总金额 */
 export function sumPrice<T>(list: T[], getter: (item: T) => DecimalValue) {
   return sumNumberValue(list, getter)
-}
-
-/** 格式化汇总数量 */
-export function formatSumQuantity<T>(list: T[], getter: (item: T) => DecimalValue) {
-  return formatQuantity(sumQuantity(list, getter))
-}
-
-/** 格式化汇总金额 */
-export function formatSumPrice<T>(list: T[], getter: (item: T) => DecimalValue) {
-  return formatYuan(sumPrice(list, getter), PRICE_PRECISION)
 }
 
 /** 格式化重量 */
@@ -75,7 +60,7 @@ export function formatWeight(value?: number | string | null) {
 }
 
 /** 格式化长宽高 */
-export function formatDimension(value?: number | string | null) {
+function formatDimension(value?: number | string | null) {
   return formatDecimal(value, DIMENSION_PRECISION)
 }
 

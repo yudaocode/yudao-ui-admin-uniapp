@@ -1,9 +1,9 @@
 <!-- 员工考核详情页 -->
 <script lang="ts" setup>
 import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentRespVO,
   HrmPerformanceProcessRecordRespVO,
-  PerformanceAssessment,
-  PerformanceAssessmentQuota,
   PerformanceAssessmentStage,
 } from '@/api/hrm/performance/assessment'
 
@@ -60,7 +60,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<PerformanceAssessment>({}) // 考核详情
+const detailData = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 考核详情
 const processRecordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
 const tabIndex = ref(0) // 当前 tab
 const deleting = ref(false) // 删除中
@@ -115,7 +115,7 @@ async function handleDelete() {
   try {
     await deletePerformanceArchiveRecords([props.id as number])
     toast.success('删除成功')
-    uni.$emit('hrm-performance-archive-refresh')
+    uni.$emit('hrm:performance-archive:reload')
     handleBack()
   } finally {
     deleting.value = false
@@ -123,7 +123,7 @@ async function handleDelete() {
 }
 
 /** 构建指标评分明细 */
-function buildQuotaScoreRows(quota: PerformanceAssessmentQuota): PerformanceScoreRow[] {
+function buildQuotaScoreRows(quota: HrmPerformanceAssessmentQuotaRespVO): PerformanceScoreRow[] {
   const scoreStages = (detailData.value.reviewStages || []).filter(stage =>
     stage.quotaScoreList?.some(score => score.assessmentQuotaId === quota.id),
   )
@@ -138,7 +138,7 @@ function buildQuotaScoreRows(quota: PerformanceAssessmentQuota): PerformanceScor
 
 /** 构建一行指标评分 */
 function buildScoreRow(
-  quota: PerformanceAssessmentQuota,
+  quota: HrmPerformanceAssessmentQuotaRespVO,
   stage?: PerformanceAssessmentStage,
   score?: number,
   comment?: string,

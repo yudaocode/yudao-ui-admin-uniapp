@@ -70,6 +70,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表：新增、编辑、复制、删除后 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AjReportPageReqVO) {
   queryParams.value = { ...data }
@@ -89,11 +94,6 @@ function handleView() {
 /** 在浏览器中打开管理后台的数据报表设计器（Univer） */
 function handleDesign(item: AjReportRespVO) {
   openAdminWeb(buildDocumentDesignerUrl(item.type, item.code), '报表设计器', AJ_DESIGNER_REASON)
-}
-
-/** 刷新列表：新增、编辑、复制、删除后 */
-function handleRefresh() {
-  pagingRef.value?.reload()
 }
 
 /** 初始化 */

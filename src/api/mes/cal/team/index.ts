@@ -34,7 +34,7 @@ export function getTeamPage(params: MesCalTeamPageReqVO) {
 
 /** 查询班组 */
 export function getTeam(id: number) {
-  return http.get<MesCalTeamRespVO>(`/mes/cal/team/get?id=${id}`)
+  return http.get<MesCalTeamRespVO | null>(`/mes/cal/team/get?id=${id}`)
 }
 
 /** 新增班组 */

@@ -43,7 +43,7 @@ export function getSimpleToolTypeList() {
 
 /** 查询工具类型 */
 export function getToolType(id: number) {
-  return http.get<MesTmToolTypeRespVO>(`/mes/tm/tool-type/get?id=${id}`)
+  return http.get<MesTmToolTypeRespVO | null>(`/mes/tm/tool-type/get?id=${id}`)
 }
 
 /** 新增工具类型 */

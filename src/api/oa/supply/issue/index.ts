@@ -51,16 +51,16 @@ export interface OaSupplyIssuePageReqVO extends PageParam {
 }
 
 /** 查询用品领用发放分页 */
-export function getSupplyIssuePage(params: OaSupplyIssuePageReqVO) {
+export function getSupplyApplyItemPage(params: OaSupplyIssuePageReqVO) {
   return http.get<PageResult<OaSupplyIssueRespVO>>('/oa/supply-issue/page', params)
 }
 
 /** 用品发放 */
-export function issueSupplyItem(data: OaSupplyIssueReqVO) {
+export function issueSupplyApplyItem(data: OaSupplyIssueReqVO) {
   return http.put<boolean>('/oa/supply-issue/issue', data)
 }
 
 /** 用品归还 */
-export function returnSupplyItem(data: OaSupplyReturnReqVO) {
+export function returnSupplyApplyItem(data: OaSupplyReturnReqVO) {
   return http.put<boolean>('/oa/supply-issue/return', data)
 }

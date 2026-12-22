@@ -1,4 +1,4 @@
-import { getSocialAuthRedirect } from '@/api/login'
+import { socialAuthRedirect } from '@/api/login'
 import { SOCIAL_LOGIN_PAGE } from '@/router/config'
 import { isPositiveId } from '@/utils/id'
 
@@ -56,7 +56,7 @@ export async function startH5SocialAuth(options: StartH5SocialAuthOptions) {
   ].filter(Boolean).join('&')
   callbackUrl.search = encodeURIComponent(contextQuery) // 整体编码兼容钉钉回调参数丢失
   callbackUrl.hash = SOCIAL_LOGIN_PAGE
-  const authUrl = await getSocialAuthRedirect(options.socialType, callbackUrl.toString())
+  const authUrl = await socialAuthRedirect(options.socialType, callbackUrl.toString())
   const state = new URL(authUrl).searchParams.get('state')
   if (!state) {
     return false

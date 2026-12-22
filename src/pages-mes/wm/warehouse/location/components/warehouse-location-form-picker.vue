@@ -47,7 +47,7 @@ async function loadOptions() {
   }
   loading.value = true
   try {
-    const list = await getSimpleWarehouseLocationList(warehouseId) || []
+    const list = await getSimpleWarehouseLocationList(warehouseId)
     if (warehouseId === props.warehouseId) {
       options.value = list
     }

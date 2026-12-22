@@ -1,5 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import { http } from '@/http/http'
 
 /** 员工月度工资 */
@@ -21,13 +21,13 @@ export interface HrmSalaryMonthEmployeeRecordRespVO {
   personalTax?: number // 个人所得税
   realPaySalary?: number // 实发工资
   performanceCoefficient?: number // 绩效系数
-  optionValues?: SalaryOptionValue[] // 薪资项值列表
+  optionValues?: HrmSalaryOptionValueVO[] // 薪资项值列表
 }
 
 /** 批量修改员工月度工资请求 */
 export interface HrmSalaryMonthEmployeeRecordUpdateReqVO {
   id: number // 员工月度工资记录编号
-  optionValues: SalaryOptionValue[] // 薪资项值列表
+  optionValues: HrmSalaryOptionValueVO[] // 薪资项值列表
 }
 
 /** HRM 员工工资表分页 Request VO */
@@ -37,14 +37,14 @@ export interface HrmSalaryMonthEmployeeRecordPageReqVO extends PageParam {
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
   deptId?: number // 部门编号
-  employeeChangeType?: number // 员工异动类型
+  employeeChangeType?: number // 员工异动类型，参见 HrmSalaryEmployeeChangeTypeEnum 枚举
   employeeIds?: number[] // 员工编号列表
 }
 
 /** HRM 员工月度工资分页 Request VO */
 export interface HrmSalaryEmployeeMonthRecordPageReqVO extends PageParam {
   employeeId: number // 员工编号
-  monthRecordStatus?: number // 月度工资表状态
+  monthRecordStatus?: number // 月度工资表状态，参见 HrmSalaryMonthRecordStatusEnum 枚举
 }
 
 /** 批量修改员工月度工资 */
@@ -72,12 +72,10 @@ export function getSalaryEmployeeMonthRecordPage(params: HrmSalaryEmployeeMonthR
 export function getSalaryMonthEmployeeRecordList(params: {
   monthRecordId: number
   employeeId?: number
-  employeeIds?: number[]
   employeeName?: string
   jobNumber?: string
   deptId?: number
   employeeChangeType?: number
-  salarySlipSent?: boolean
 }) {
   return http.get<HrmSalaryMonthEmployeeRecordRespVO[]>('/hrm/salary/month-employee-record/list', params)
 }

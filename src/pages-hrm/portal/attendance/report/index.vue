@@ -1,8 +1,7 @@
 <!-- 员工端考勤报表页 -->
 <script lang="ts" setup>
-import type { HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
-import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
 
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
@@ -45,7 +44,7 @@ const loading = ref(false) // 月度详情加载中
 const leaveLoading = ref(false) // 请假列表加载中
 const selectedMonth = ref(Date.now()) // 选中月份
 const monthVisible = ref(false) // 月份选择器显隐
-const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
+const monthDetail = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
 const leaveList = ref<HrmAttendanceLeaveRespVO[]>([]) // 请假申请列表
 const tabIndex = ref(0) // 当前 tab
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选

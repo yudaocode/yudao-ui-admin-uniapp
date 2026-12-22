@@ -40,7 +40,7 @@ export function getBannerPage(params: BannerPageReqVO) {
 
 /** 查询 Banner */
 export function getBanner(id: number) {
-  return http.get<BannerRespVO>(`/promotion/banner/get?id=${id}`)
+  return http.get<BannerRespVO | null>(`/promotion/banner/get?id=${id}`)
 }
 
 /** 新增 Banner */

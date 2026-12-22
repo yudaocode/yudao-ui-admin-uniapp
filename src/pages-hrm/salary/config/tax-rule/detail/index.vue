@@ -3,7 +3,7 @@
 import type { HrmSalaryTaxRuleRespVO } from '@/api/hrm/salary/config/tax-rule'
 
 import { onUnload } from '@dcloudio/uni-app'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
@@ -30,14 +30,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmSalaryTaxRuleRespVO>({
+const detailData = ref<Partial<HrmSalaryTaxRuleRespVO>>({
   name: '',
 })
 const deleting = ref(false) // 删除中
-const hasFooter = computed(() => hasAccessByCodes([
-  'hrm:salary:tax-rule:update',
-  'hrm:salary:tax-rule:delete',
-])) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {
@@ -143,7 +139,7 @@ onUnload(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['hrm:salary:tax-rule:update', 'hrm:salary:tax-rule:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['hrm:salary:tax-rule:update'])"

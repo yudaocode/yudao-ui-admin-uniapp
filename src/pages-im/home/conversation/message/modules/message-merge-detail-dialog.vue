@@ -79,7 +79,7 @@ defineExpose({ open })
             <ImAvatar :src="item.senderAvatar" :name="item.senderNickname" :round="false" size="72rpx" />
             <view class="min-w-0 flex flex-1 flex-col" :class="item.senderId === selfUserId ? 'items-end' : ''">
               <view class="mb-8rpx flex items-center justify-between gap-16rpx text-24rpx text-[#999]">
-                <text class="truncate">{{ item.senderNickname || '' }}</text>
+                <text class="truncate">{{ item.senderNickname }}</text>
                 <text class="shrink-0">{{ formatMergeItemTime(item.sendTime) }}</text>
               </view>
               <view class="inline-block">

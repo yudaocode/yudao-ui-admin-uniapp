@@ -112,12 +112,12 @@ function handleChat(item: AiAgentRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:agent:reload', handleRefresh)
+  uni.$on('ai:agent:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:agent:reload', handleRefresh)
+  uni.$off('ai:agent:reload', handleRefresh)
 })
 </script>
 

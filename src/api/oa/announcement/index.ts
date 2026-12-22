@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** OA 公告 Response VO */
 export interface OaAnnouncementRespVO {
-  id?: number // 公告编号
+  id: number // 公告编号
   publisherUserId?: number // 发布人用户编号
   publisherUserName?: string // 发布人用户昵称
   publisherDeptId?: number // 发布人部门编号

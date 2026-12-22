@@ -68,8 +68,7 @@ function handleBack() {
 
 /** 完成：刷新文档列表后返回 */
 function handleComplete() {
-  uni.$emit('ai1:knowledge-document:reload')
-  uni.$emit('ai1:knowledge-document:detail-reload')
+  uni.$emit('ai:knowledge-document:reload')
   handleBack()
 }
 

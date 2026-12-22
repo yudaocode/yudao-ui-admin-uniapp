@@ -4,7 +4,7 @@ import type { OaSupplyIssuePageReqVO, OaSupplyIssueRespVO } from '@/api/oa/suppl
 
 import { ref } from 'vue'
 
-import { getSupplyIssuePage } from '@/api/oa/supply/issue'
+import { getSupplyApplyItemPage } from '@/api/oa/supply/issue'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -37,7 +37,7 @@ function handleBack() {
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getSupplyIssuePage({
+    const data = await getSupplyApplyItemPage({
       ...queryParams.value,
       pageNo,
       pageSize,

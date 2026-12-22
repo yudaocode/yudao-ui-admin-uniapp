@@ -1,7 +1,7 @@
 <!-- 公众号账号新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { MpAccountCreateReqVO } from '@/api/mp/account'
+import type { MpAccountCreateReqVO, MpAccountUpdateReqVO } from '@/api/mp/account'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -26,7 +26,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}公众号账号`)
 const formLoading = ref(false)
-const formData = ref<MpAccountCreateReqVO>({
+const formData = ref<MpAccountCreateReqVO & Partial<Pick<MpAccountUpdateReqVO, 'id'>>>({
   name: '',
   account: '',
   appId: '',
@@ -59,7 +59,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getAccount(id)
+    const data = await getAccount(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -68,6 +73,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -76,8 +84,8 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
-      await updateAccount({ ...formData.value, id: props.id })
+    if (formData.value.id) {
+      await updateAccount(formData.value as MpAccountUpdateReqVO)
       toast.success('修改成功')
     } else {
       await createAccount(formData.value)

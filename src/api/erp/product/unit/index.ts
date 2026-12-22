@@ -34,7 +34,7 @@ export function getSimpleProductUnitList() {
 
 /** 查询产品单位 */
 export function getProductUnit(id: number) {
-  return http.get<ErpProductUnitRespVO>(`/erp/product-unit/get?id=${id}`)
+  return http.get<ErpProductUnitRespVO | null>(`/erp/product-unit/get?id=${id}`)
 }
 
 /** 新增产品单位 */

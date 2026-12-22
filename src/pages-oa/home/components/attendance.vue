@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { Attendance } from '@/api/oa/attendance'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -14,7 +14,7 @@ const loadError = ref(false) // 加载失败时显示重试入口
 const loading = ref(false) // 防止重复加载
 
 const toast = useToast()
-const attendance = ref<Attendance>() // 今日最近打卡
+const attendance = ref<OaAttendanceRespVO>() // 今日最近打卡
 const clockLoading = ref(false) // 打卡提交中
 
 const attendanceText = computed(() => {

@@ -75,7 +75,7 @@ async function handlePublicStatus() {
     await updateDramaProjectPublicStatus({ id: project.id, publicStatus })
     project.publicStatus = publicStatus
     toast.success('更新成功')
-    uni.$emit('ai1:drama:reload')
+    uni.$emit('ai:drama:reload')
   } finally {
     updating.value = false
   }

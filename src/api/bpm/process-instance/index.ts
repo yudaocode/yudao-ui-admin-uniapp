@@ -32,6 +32,13 @@ export interface BpmProcessInstancePageReqVO extends PageParam {
 export interface BpmProcessInstanceTask {
   id: string // 任务编号
   name: string // 任务名称
+  assigneeUser?: UserSimpleRespVO // 任务分配人
+}
+
+/** 流程摘要项 */
+export interface BpmProcessInstanceSummary {
+  key: string // 表单字段标题
+  value: string // 表单字段值
 }
 
 /** 流程实例 Response VO */
@@ -41,18 +48,16 @@ export interface BpmProcessInstanceRespVO {
   status: number // 流程实例的状态，参见 BpmProcessInstanceStatusEnum 枚举
   category?: string // 流程分类
   categoryName?: string // 流程分类名称
-  createTime?: Date // 创建时间，仅任务列表的 processInstance 返回
   startTime?: Date // 发起时间
   endTime?: Date // 结束时间
+  durationInMillis?: number // 持续时间
   startUser?: UserSimpleRespVO // 发起流程的用户
   businessKey?: string // 业务的唯一标识
   formVariables?: Record<string, any> // 提交的表单值
+  processDefinitionId: string // 流程定义的编号
   processDefinition?: BpmProcessDefinitionRespVO // 流程定义
   tasks?: BpmProcessInstanceTask[] // 当前审批中的任务
-  summary?: {
-    key: string
-    value: string
-  }[] // 流程摘要
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
 }
 
 /** 审批详情 Request VO */
@@ -78,14 +83,14 @@ export interface BpmApprovalDetailRespVO {
 
 /** 审批详情的活动节点 */
 export interface BpmApprovalDetailActivityNode {
-  candidateStrategy?: BpmCandidateStrategyEnum // 候选人策略
+  candidateStrategy?: BpmCandidateStrategyEnum // 候选人策略，参见 BpmTaskCandidateStrategyEnum 枚举
   candidateUsers?: UserSimpleRespVO[] // 候选人用户列表
   endTime?: Date // 节点结束时间
   id: string // 节点编号
   name: string // 节点名称
-  nodeType: BpmNodeTypeEnum // 节点类型
+  nodeType: BpmNodeTypeEnum // 节点类型，参见 BpmSimpleModelNodeTypeEnum 枚举
   startTime?: Date // 节点开始时间
-  status: number // 节点状态
+  status: number // 节点状态，参见 BpmTaskStatusEnum 枚举
   processInstanceId?: string // 子流程的流程实例编号
   tasks: BpmApprovalDetailActivityNodeTask[] // 审批任务列表
 }
@@ -93,12 +98,12 @@ export interface BpmApprovalDetailActivityNode {
 /** 审批详情的活动节点任务 */
 export interface BpmApprovalDetailActivityNodeTask {
   id: string // 任务编号
-  assigneeUser: UserSimpleRespVO // 任务处理人
+  assigneeUser: UserSimpleRespVO // 任务分配人
   ownerUser: UserSimpleRespVO // 任务所属人
   reason: string // 审批意见
   attachments?: string[] // 附件
   signPicUrl: string // 签名照片
-  status: number // 任务状态
+  status: number // 任务状态，参见 BpmTaskStatusEnum 枚举
   revisionTargetNode?: string // 退回修改的目标节点
   revisionTargetNodeName?: string // 退回修改的目标节点名称
   revisionAssigneeUser?: UserSimpleRespVO // 退回修改的处理人
@@ -115,12 +120,15 @@ export interface BpmProcessInstanceCopyRespVO {
   id: number // 抄送主键
   processInstanceId: string // 流程实例编号
   processInstanceName: string // 流程实例的名称
+  processInstanceStartTime: Date // 流程实例的发起时间
+  activityId: string // 流程活动的编号
+  activityName: string // 流程活动的名字
+  taskId?: string // 流程任务的编号
+  reason?: string // 抄送意见
   startUser: UserSimpleRespVO // 发起人
+  createUser?: UserSimpleRespVO // 抄送人
   createTime: Date // 抄送时间
-  summary?: {
-    key: string
-    value: string
-  }[] // 流程摘要
+  summary?: BpmProcessInstanceSummary[] // 流程摘要
 }
 
 /** 流程实例的创建 Request VO */

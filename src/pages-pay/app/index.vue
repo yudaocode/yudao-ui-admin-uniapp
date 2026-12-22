@@ -1,6 +1,6 @@
 <!-- 支付应用列表页 -->
 <script lang="ts" setup>
-import type { PayAppPageReqVO, PayAppRespVO } from '@/api/pay/app'
+import type { PayAppPageItemRespVO, PayAppPageReqVO } from '@/api/pay/app'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -21,8 +21,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const list = ref<PayAppRespVO[]>([])
-const pagingRef = ref<ZPagingRef<PayAppRespVO>>()
+const list = ref<PayAppPageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayAppPageItemRespVO>>()
 const queryParams = ref<PayAppPageReqVO>({})
 
 /** 返回上一页 */

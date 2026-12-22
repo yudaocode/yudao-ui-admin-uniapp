@@ -38,8 +38,8 @@ const formData = ref<DictTypeSaveReqVO>({
 })
 const formLoading = ref(false)
 const formSchema = createFormSchema({
-  name: [{ required: true, message: '字典名称不能为空' }],
-  type: [{ required: true, message: '字典类型不能为空' }],
+  name: [{ required: true, message: '字典名称不能为空' }, { max: 100, message: '字典名称长度不能超过 100 个字符' }],
+  type: [{ required: true, message: '字典类型不能为空' }, { max: 100, message: '字典类型长度不能超过 100 个字符' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>()

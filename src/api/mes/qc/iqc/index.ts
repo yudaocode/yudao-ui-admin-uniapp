@@ -79,7 +79,7 @@ export function getIqcPage(params: MesQcIqcPageReqVO) {
 
 /** 查询来料检验单 */
 export function getIqc(id: number) {
-  return http.get<MesQcIqcRespVO>(`/mes/qc/iqc/get?id=${id}`)
+  return http.get<MesQcIqcRespVO | null>(`/mes/qc/iqc/get?id=${id}`)
 }
 
 /** 新增来料检验单 */

@@ -168,7 +168,7 @@ export function getDataSinkPage(params: IotDataSinkPageReqVO) {
 
 /** 查询数据目的 */
 export function getDataSink(id: number) {
-  return http.get<IotDataSinkRespVO>(`/iot/data-sink/get?id=${id}`)
+  return http.get<IotDataSinkRespVO | null>(`/iot/data-sink/get?id=${id}`)
 }
 
 /** 新增数据目的 */

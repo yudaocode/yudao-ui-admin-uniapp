@@ -1,9 +1,9 @@
 import type { PageParam, PageResult } from '@/http/types'
 import type {
+  HrmPerformanceAssessmentQuotaRespVO,
+  HrmPerformanceAssessmentQuotaScoreRespVO,
+  HrmPerformanceAssessmentRespVO,
   HrmPerformanceProcessRecordRespVO,
-  PerformanceAssessment,
-  PerformanceAssessmentQuota,
-  PerformanceAssessmentQuotaScore,
 } from '@/api/hrm/performance/assessment'
 import { http } from '@/http/http'
 
@@ -46,9 +46,6 @@ export interface HrmPortalPerformanceTaskCountRespVO {
   appealCompletedCount: number // 已处理申诉数量
 }
 
-/** 员工端员工绩效考核详情 */
-export type PortalPerformanceAssessment = PerformanceAssessment
-
 /** 员工端绩效确认请求 */
 export interface HrmPortalPerformanceConfirmReqVO {
   assessmentId: number // 员工绩效考核编号
@@ -80,7 +77,7 @@ export interface HrmPortalPerformanceHandleStageReqVO {
 }
 
 /** 员工端绩效指标保存 */
-export interface PortalPerformanceAssessmentQuotaSave {
+export interface HrmPortalPerformanceQuotaSaveReqVO {
   id?: number // 指标编号
   dimensionId?: number // 绩效维度编号
   name?: string // 指标名称
@@ -104,13 +101,13 @@ export interface HrmPortalPerformanceScoreReqVO {
   comment?: string // 说明
   selfComment?: string // 自评说明
   reviewerComment?: string // 评分人说明
-  quotas: PortalPerformanceAssessmentQuotaSave[] // 指标列表
+  quotas: HrmPortalPerformanceQuotaSaveReqVO[] // 指标列表
 }
 
 /** 员工端绩效指标填写请求 */
 export interface HrmPortalPerformanceFillQuotaReqVO {
   assessmentId: number // 员工绩效考核编号
-  quotas: PortalPerformanceAssessmentQuotaSave[] // 指标列表
+  quotas: HrmPortalPerformanceQuotaSaveReqVO[] // 指标列表
 }
 
 /** 员工端绩效评分预览 */
@@ -119,7 +116,7 @@ export interface HrmPortalPerformanceScorePreviewRespVO {
   stageResultLevel?: string // 阶段结果等级
   cumulativeScore?: number // 当前累计得分
   cumulativeResultLevel?: string // 当前累计结果等级；全部评分阶段完成时返回
-  quotaScores?: PerformanceAssessmentQuotaScore[] // 本阶段指标得分，完成率指标由后端计算
+  quotaScores?: HrmPerformanceAssessmentQuotaScoreRespVO[] // 本阶段指标得分，完成率指标由后端计算
 }
 
 /** 员工端绩效评分驳回请求 */
@@ -161,7 +158,7 @@ export function getPerformanceAssessmentTaskCount(search?: string) {
 
 /** 查询我的绩效参评详情 */
 export function getPerformanceAssessment(id: number, stageId?: number) {
-  return http.get<PortalPerformanceAssessment>(
+  return http.get<HrmPerformanceAssessmentRespVO>(
     '/hrm/portal/performance/assessment/get',
     { id, stageId },
   )
@@ -177,7 +174,7 @@ export function getPerformanceAssessmentProcessRecordList(id: number, stageId?: 
 
 /** 获得我的绩效指标填写任务分页 */
 export function getPerformanceAssessmentFillQuotaTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
-  return http.get<PageResult<PortalPerformanceAssessment>>(
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>(
     '/hrm/portal/performance/assessment/fill-quota-task-page',
     params,
   )
@@ -185,7 +182,7 @@ export function getPerformanceAssessmentFillQuotaTaskPage(params: HrmPortalPerfo
 
 /** 获得我的绩效目标确认任务分页 */
 export function getPerformanceAssessmentTargetConfirmationTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
-  return http.get<PageResult<PortalPerformanceAssessment>>(
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>(
     '/hrm/portal/performance/assessment/target-confirmation-task-page',
     params,
   )
@@ -193,7 +190,7 @@ export function getPerformanceAssessmentTargetConfirmationTaskPage(params: HrmPo
 
 /** 获得我的绩效评分任务分页 */
 export function getPerformanceAssessmentReviewTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
-  return http.get<PageResult<PortalPerformanceAssessment>>(
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>(
     '/hrm/portal/performance/assessment/review-task-page',
     params,
   )
@@ -201,7 +198,7 @@ export function getPerformanceAssessmentReviewTaskPage(params: HrmPortalPerforma
 
 /** 获得我的绩效结果审核任务分页 */
 export function getPerformanceAssessmentResultAuditTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
-  return http.get<PageResult<PortalPerformanceAssessment>>(
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>(
     '/hrm/portal/performance/assessment/result-audit-task-page',
     params,
   )
@@ -209,7 +206,7 @@ export function getPerformanceAssessmentResultAuditTaskPage(params: HrmPortalPer
 
 /** 获得我的绩效结果确认任务分页 */
 export function getPerformanceAssessmentResultConfirmationTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
-  return http.get<PageResult<PortalPerformanceAssessment>>(
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>(
     '/hrm/portal/performance/assessment/result-confirmation-task-page',
     params,
   )
@@ -217,7 +214,7 @@ export function getPerformanceAssessmentResultConfirmationTaskPage(params: HrmPo
 
 /** 获得我的绩效申诉处理任务分页 */
 export function getPerformanceAssessmentAppealTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
-  return http.get<PageResult<PortalPerformanceAssessment>>(
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>(
     '/hrm/portal/performance/assessment/appeal-task-page',
     params,
   )
@@ -278,4 +275,4 @@ export function handlePerformanceAssessmentAppeal(data: HrmPortalPerformanceHand
   return http.put<boolean>('/hrm/portal/performance/assessment/handle-appeal', data)
 }
 
-export type { HrmPerformanceProcessRecordRespVO, PerformanceAssessmentQuota }
+export type { HrmPerformanceAssessmentQuotaRespVO, HrmPerformanceAssessmentRespVO, HrmPerformanceProcessRecordRespVO }

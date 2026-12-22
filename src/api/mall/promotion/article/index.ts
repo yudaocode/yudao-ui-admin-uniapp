@@ -54,7 +54,7 @@ export function getArticlePage(params: ArticlePageReqVO) {
 
 /** 查询文章 */
 export function getArticle(id: number) {
-  return http.get<ArticleRespVO>(`/promotion/article/get?id=${id}`)
+  return http.get<ArticleRespVO | null>(`/promotion/article/get?id=${id}`)
 }
 
 /** 新增文章 */

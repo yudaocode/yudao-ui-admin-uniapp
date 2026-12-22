@@ -1,9 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type {
-  AssessmentConfig,
-  PerformanceLevelCount,
-  PerformanceStageCount,
-} from '@/api/hrm/performance/assessment'
+import type { AssessmentConfig } from '@/api/hrm/performance/assessment'
 import type { ResultLevel } from '@/api/hrm/performance/config/result-template'
 import { http } from '@/http/http'
 
@@ -71,7 +67,7 @@ export interface HrmPerformancePlanSaveReqVO {
 
 /** 绩效计划 Response VO */
 export interface HrmPerformancePlanRespVO {
-  id?: number // 编号
+  id: number // 编号
   name: string // 计划名称
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
@@ -111,6 +107,18 @@ export interface HrmPerformancePlanRespVO {
   createTime?: Date // 创建时间
 }
 
+/** 绩效阶段统计 */
+export interface HrmPerformancePlanStageCountRespVO {
+  stageType?: number // 阶段状态
+  count?: number // 员工数量
+}
+
+/** 绩效等级统计 */
+export interface HrmPerformancePlanResultLevelCountRespVO {
+  levelName?: string // 结果等级
+  count?: number // 员工数量
+}
+
 /** HRM 绩效计划分页 Request VO */
 export interface HrmPerformancePlanPageReqVO extends PageParam {
   name?: string // 绩效计划名称
@@ -133,7 +141,7 @@ export function deletePerformancePlan(id: number) {
   return http.delete<boolean>(`/hrm/performance/plan/delete?id=${id}`)
 }
 
-/** 查询绩效计划详情 */
+/** 查询绩效计划 */
 export function getPerformancePlan(id: number) {
   return http.get<HrmPerformancePlanRespVO>(`/hrm/performance/plan/get?id=${id}`)
 }
@@ -175,10 +183,10 @@ export function getPerformancePlanStatusCount(params: Record<string, any>) {
 
 /** 获得绩效计划阶段统计 */
 export function getPerformancePlanStageCount(planId: number) {
-  return http.get<PerformanceStageCount[]>(`/hrm/performance/plan/stage-count?planId=${planId}`)
+  return http.get<HrmPerformancePlanStageCountRespVO[]>(`/hrm/performance/plan/stage-count?planId=${planId}`)
 }
 
 /** 获得绩效计划等级统计 */
 export function getPerformancePlanLevelCount(planId: number) {
-  return http.get<PerformanceLevelCount[]>(`/hrm/performance/plan/level-count?planId=${planId}`)
+  return http.get<HrmPerformancePlanResultLevelCountRespVO[]>(`/hrm/performance/plan/level-count?planId=${planId}`)
 }

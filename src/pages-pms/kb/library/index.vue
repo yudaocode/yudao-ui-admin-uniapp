@@ -91,6 +91,12 @@ async function getGroupList() {
   groupList.value = await getKnowledgeGroupList()
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  getGroupList()
+  pagingRef.value?.reload()
+}
+
 /** 切换分组 */
 function handleGroupChange() {
   pagingRef.value?.reload()
@@ -105,8 +111,7 @@ function handleQuery() {
 /** 重置搜索条件 */
 function handleReset() {
   queryName.value = undefined
-  searchVisible.value = false
-  pagingRef.value?.reload()
+  handleQuery()
 }
 
 /** 查看知识库详情 */
@@ -190,12 +195,6 @@ async function handleGroupSelect({ index }: { index: number }) {
   await moveKnowledgeLibraryToGroup(item.id, group.id)
   toast.success('移动成功')
   await Promise.all([getGroupList(), pagingRef.value?.reload()])
-}
-
-/** 刷新列表 */
-function handleRefresh() {
-  getGroupList()
-  pagingRef.value?.reload()
 }
 
 /** 初始化 */

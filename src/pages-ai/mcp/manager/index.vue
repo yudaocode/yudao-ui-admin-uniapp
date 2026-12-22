@@ -50,6 +50,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AiMcpPageReqVO) {
   queryParams.value = { ...data }
@@ -59,11 +64,6 @@ function handleQuery(data?: AiMcpPageReqVO) {
 /** 重置搜索条件 */
 function handleReset() {
   handleQuery()
-}
-
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
 }
 
 /** 预览：只读查看摘要与工具，不测试连接 */
@@ -89,12 +89,12 @@ async function handlePublicStatus(item: AiMcpRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:mcp:reload', handleRefresh)
+  uni.$on('ai:mcp:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:mcp:reload', handleRefresh)
+  uni.$off('ai:mcp:reload', handleRefresh)
 })
 </script>
 

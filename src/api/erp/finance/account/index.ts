@@ -42,7 +42,7 @@ export function getSimpleAccountList() {
 
 /** 查询结算账户 */
 export function getAccount(id: number) {
-  return http.get<ErpAccountRespVO>(`/erp/account/get?id=${id}`)
+  return http.get<ErpAccountRespVO | null>(`/erp/account/get?id=${id}`)
 }
 
 /** 新增结算账户 */

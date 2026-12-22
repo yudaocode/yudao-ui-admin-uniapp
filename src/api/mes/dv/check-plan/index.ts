@@ -46,7 +46,7 @@ export function getCheckPlanPage(params: MesDvCheckPlanPageReqVO) {
 
 /** 查询点检保养方案 */
 export function getCheckPlan(id: number) {
-  return http.get<MesDvCheckPlanRespVO>(`/mes/dv/check-plan/get?id=${id}`)
+  return http.get<MesDvCheckPlanRespVO | null>(`/mes/dv/check-plan/get?id=${id}`)
 }
 
 /** 新增点检保养方案 */

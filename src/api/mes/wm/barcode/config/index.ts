@@ -44,7 +44,7 @@ export function getBarcodeConfigPage(params: MesWmBarcodeConfigPageReqVO) {
 
 /** 查询条码配置 */
 export function getBarcodeConfig(id: number) {
-  return http.get<MesWmBarcodeConfigRespVO>(`/mes/wm/barcode-config/get?id=${id}`)
+  return http.get<MesWmBarcodeConfigRespVO | null>(`/mes/wm/barcode-config/get?id=${id}`)
 }
 
 /** 新增条码配置 */

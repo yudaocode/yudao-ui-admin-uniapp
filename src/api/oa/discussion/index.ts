@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** OA 投票选项 Response VO */
 export interface OaVoteOptionRespVO {
-  id?: number // 投票选项编号
+  id: number // 投票选项编号
   title: string // 选项标题
   color?: string // 选项颜色
   sort: number // 显示顺序
@@ -22,7 +22,7 @@ export interface OaVoteOptionSaveReqVO {
 /** OA 讨论新增/修改 Request VO */
 export interface OaDiscussionSaveReqVO {
   id?: number // 讨论编号
-  type: number // 讨论类型
+  type: number // 讨论类型，参见 OaDiscussionTypeEnum 枚举
   title: string // 标题
   content?: string // 内容
   fileUrls: string[] // 附件地址列表
@@ -73,7 +73,7 @@ export interface OaDiscussionReplyRespVO {
 /** OA 讨论分页 Request VO */
 export interface OaDiscussionPageReqVO extends PageParam {
   title?: string // 标题
-  type?: number // 讨论类型
+  type?: number // 讨论类型，参见 OaDiscussionTypeEnum 枚举
   userId?: number // 发布人用户编号
   createTime?: string[] // 创建时间范围
 }
@@ -124,7 +124,7 @@ export function getDiscussionReplyPage(params: OaDiscussionReplyPageReqVO, sortO
   })
 }
 
-/** 创建讨论回复，parentId 为 0 表示主回复 */
+/** 新增讨论回复，parentId 为 0 表示主回复 */
 export function createDiscussionReply(data: { discussionId: number, parentId?: number, content: string }) {
   return http.post<number>('/oa/discussion-reply/create', data)
 }

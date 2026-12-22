@@ -16,7 +16,7 @@ export interface HrmSalaryChangeTemplateSaveReqVO {
 
 /** 调薪模板 Response VO */
 export interface HrmSalaryChangeTemplateRespVO {
-  id?: number // 调薪模板编号
+  id: number // 调薪模板编号
   name: string // 模板名称
   defaultStatus: boolean // 是否默认模板
   options: HrmSalaryChangeOptionVO[] // 调薪项配置
@@ -30,7 +30,7 @@ export function getSalaryChangeTemplateList() {
 
 /** 查询调薪模板 */
 export function getSalaryChangeTemplate(id: number) {
-  return http.get<HrmSalaryChangeTemplateRespVO>(`/hrm/salary/change-template/get?id=${id}`)
+  return http.get<HrmSalaryChangeTemplateRespVO | null>(`/hrm/salary/change-template/get?id=${id}`)
 }
 
 /** 新增调薪模板 */

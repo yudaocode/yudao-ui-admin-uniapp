@@ -1,6 +1,6 @@
 <!-- 团队考勤列表页 -->
 <script lang="ts" setup>
-import type { Attendance, OaAttendancePageReqVO } from '@/api/oa/attendance'
+import type { OaAttendancePageReqVO, OaAttendanceRespVO } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
 
@@ -18,8 +18,8 @@ definePage({
   },
 })
 
-const list = ref<Attendance[]>([])
-const pagingRef = ref<ZPagingRef<Attendance>>()
+const list = ref<OaAttendanceRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaAttendanceRespVO>>()
 const queryParams = ref<OaAttendancePageReqVO>({})
 
 /** 返回上一页 */
@@ -58,7 +58,7 @@ function reload() {
 }
 
 /** 查看详情 */
-function handleDetail(item: Attendance) {
+function handleDetail(item: OaAttendanceRespVO) {
   uni.navigateTo({
     url: `/pages-oa/attendance/detail/index?id=${item.id}`,
   })

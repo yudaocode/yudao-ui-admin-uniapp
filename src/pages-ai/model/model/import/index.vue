@@ -85,7 +85,7 @@ async function handleSubmit() {
   try {
     const count = await importModelList({ providerId, models })
     toast.success(`成功导入 ${count} 个模型`)
-    uni.$emit('ai1:model:reload')
+    uni.$emit('ai:model:reload')
     delay(handleBack)
   } finally {
     submitLoading.value = false

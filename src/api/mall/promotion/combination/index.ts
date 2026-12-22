@@ -82,7 +82,7 @@ export interface CombinationProductSaveReqVO {
 }
 
 /** 拼团记录分页 Request VO */
-export interface CombinationRecordReqPageVO extends PageParam {
+export interface CombinationRecordPageReqVO extends PageParam {
   status?: number // 活动状态
   headId?: number // 团长编号
   createTime?: string[] // 创建时间
@@ -112,7 +112,7 @@ export interface CombinationRecordPageItemRespVO {
 }
 
 /** 拼团记录信息统计 Response VO */
-export interface CombinationRecordSummaryVO {
+export interface CombinationRecordSummaryRespVO {
   userCount: number // 所有拼团记录
   successCount: number // 成团记录
   virtualGroupCount: number // 虚拟成团记录
@@ -154,11 +154,11 @@ export function getCombinationActivityListByIds(ids: number[]) {
 }
 
 /** 查询拼团记录分页 */
-export function getCombinationRecordPage(params: CombinationRecordReqPageVO) {
+export function getCombinationRecordPage(params: CombinationRecordPageReqVO) {
   return http.get<PageResult<CombinationRecordPageItemRespVO>>('/promotion/combination-record/page', params)
 }
 
 /** 查询拼团记录概要 */
 export function getCombinationRecordSummary() {
-  return http.get<CombinationRecordSummaryVO>('/promotion/combination-record/get-summary')
+  return http.get<CombinationRecordSummaryRespVO>('/promotion/combination-record/get-summary')
 }

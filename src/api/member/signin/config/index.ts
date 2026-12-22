@@ -36,7 +36,7 @@ export function deleteSignInConfig(id: number) {
 
 /** 查询签到规则 */
 export function getSignInConfig(id: number) {
-  return http.get<MemberSignInConfigRespVO>(`/member/sign-in/config/get?id=${id}`)
+  return http.get<MemberSignInConfigRespVO | null>(`/member/sign-in/config/get?id=${id}`)
 }
 
 /** 查询签到规则列表 */

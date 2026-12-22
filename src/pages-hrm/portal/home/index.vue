@@ -6,7 +6,7 @@ import type { HrmPortalSalarySlipUnreadSummaryRespVO } from '@/api/hrm/portal/sa
 
 import { onMounted, ref } from 'vue'
 
-import { getPortalEmployee } from '@/api/hrm/portal/employee'
+import { getEmployee } from '@/api/hrm/portal/employee'
 import { getEmployeeHomeCalendar } from '@/api/hrm/portal/home/calendar'
 import { getUnreadSalarySlipSummary } from '@/api/hrm/portal/salary/slip'
 import { checkHrmPortalAccess } from '@/pages-hrm/utils'
@@ -44,7 +44,7 @@ async function refreshAll() {
   loading.value = true
   try {
     const [employeeData, salarySummary] = await Promise.all([
-      getPortalEmployee(),
+      getEmployee(),
       getUnreadSalarySlipSummary(),
       calendarRef.value?.refresh(),
     ])

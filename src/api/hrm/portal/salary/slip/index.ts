@@ -4,11 +4,11 @@ import { http } from '@/http/http'
 export interface SalarySlipOption {
   name: string // 薪资项名称
   type?: number // 薪资项类型
-  code?: number // 薪资项编码
-  value?: number // 薪资项金额
+  code?: number // 编码
+  value?: number // 值
   remark?: string // 备注
   sort?: number // 排序
-  children?: SalarySlipOption[] // 子薪资项
+  children?: SalarySlipOption[] // 子工资条项
 }
 
 /** 员工端工资条 */

@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ErpSaleOrderRespVO } from '@/api/erp/sale/order'
-import type { ErpSaleOutSaveReqVO } from '@/api/erp/sale/out'
+import type { ErpSaleOutRespVO, ErpSaleOutSaveReqVO } from '@/api/erp/sale/out'
 import type { ErpWarehouseRespVO } from '@/api/erp/stock/warehouse'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -15,7 +15,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
 import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
@@ -102,20 +102,23 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
+  let data: ErpSaleOutRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getSaleOut(id)
-    if (!data) {
-      showRecordNotFound()
-      return handleBack()
+    data = await getSaleOut(id)
+    if (data) {
+      formData.value = data
+      refreshAmount()
     }
-    formData.value = data
-    refreshAmount()
   } catch (error) {
     handleBack()
     throw error
   } finally {
     toast.close()
+  }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
 }
 
@@ -151,6 +154,9 @@ function handleSaleOrderChange(order: ErpSaleOrderRespVO) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || !itemEditorRef.value?.validate()) {
@@ -161,7 +167,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateSaleOut(formData.value as ErpSaleOutSaveReqVO)
       toast.success('修改成功')
     } else {

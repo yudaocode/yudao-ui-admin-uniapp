@@ -42,7 +42,7 @@ export function getBrandPage(params: ProductBrandPageReqVO) {
 
 /** 查询品牌 */
 export function getBrand(id: number) {
-  return http.get<ProductBrandRespVO>(`/product/brand/get?id=${id}`)
+  return http.get<ProductBrandRespVO | null>(`/product/brand/get?id=${id}`)
 }
 
 /** 新增品牌 */

@@ -50,7 +50,7 @@ export function getWorkstationPage(params: MesMdWorkstationPageReqVO) {
 
 /** 查询工作站 */
 export function getWorkstation(id: number) {
-  return http.get<MesMdWorkstationRespVO>(`/mes/md-workstation/get?id=${id}`)
+  return http.get<MesMdWorkstationRespVO | null>(`/mes/md-workstation/get?id=${id}`)
 }
 
 /** 新增工作站 */

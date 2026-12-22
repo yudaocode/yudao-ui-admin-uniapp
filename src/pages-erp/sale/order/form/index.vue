@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { ErpProductRespVO } from '@/api/erp/product/product'
-import type { ErpSaleOrderSaveReqVO } from '@/api/erp/sale/order'
+import type { ErpSaleOrderRespVO, ErpSaleOrderSaveReqVO } from '@/api/erp/sale/order'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
@@ -14,7 +14,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import CustomerFormPicker from '@/pages-erp/sale/customer/components/customer-form-picker.vue'
 import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
@@ -95,20 +95,21 @@ async function getDetail() {
     return handleBack()
   }
   formData.value.id = id
+  let data: ErpSaleOrderRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getSaleOrder(id)
-    if (!data) {
-      showRecordNotFound()
-      return handleBack()
-    }
-    formData.value = data
+    data = await getSaleOrder(id)
   } catch (error) {
     handleBack()
     throw error
   } finally {
     toast.close()
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  formData.value = data
   refreshOrderAmount()
 }
 

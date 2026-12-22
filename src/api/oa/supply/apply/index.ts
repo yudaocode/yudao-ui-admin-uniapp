@@ -27,6 +27,7 @@ export interface OaSupplyApplyRespVO {
   reason?: string // 申请事由
   fileUrls?: string[] // 附件地址列表
   remark?: string // 备注
+  creator?: string // 申请人编号
   creatorName?: string // 申请人
   deptId?: number // 申请部门编号
   deptName?: string // 申请部门

@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** OA 笔记 Response VO */
 export interface OaNoteRespVO {
-  id?: number // 笔记编号
+  id: number // 笔记编号
   creatorUserId?: number // 创建人用户编号
   creatorUserName?: string // 创建人用户昵称
   categoryId?: number // 目录编号

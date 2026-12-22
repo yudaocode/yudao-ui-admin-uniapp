@@ -49,9 +49,6 @@ const copySchema = createFormSchema({
   ],
 })
 const copyFormRef = ref<FormInstance>()
-const canTest = computed(() => hasAccessByCodes([AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PERMISSION.UPDATE]))
-const canCopy = computed(() => hasAccessByCodes([AJ_DATA_SET_PERMISSION.COPY]))
-const canDelete = computed(() => hasAccessByCodes([AJ_DATA_SET_PERMISSION.DELETE]))
 const queryText = computed(() => formatJsonText(detailData.value?.query))
 const previewRows = computed(() => (testResult.value?.list ?? []).slice(0, PREVIEW_ROWS)) // 测试结果的展示行
 /** 测试预览标题：移动端测试不传分页，后端 total 只在分页时有值，行数按实际返回的 list 计 */
@@ -89,18 +86,18 @@ async function getDetail() {
   if (!id) {
     return
   }
+  let detail: AjDataSetRespVO | null
   try {
     toast.loading('加载中...')
-    const detail = await getDataSet(id)
-    if (!detail) {
-      toast.show('数据集不存在')
-      delay(handleBack)
-      return
-    }
-    detailData.value = detail
+    detail = await getDataSet(id)
   } finally {
     toast.close()
   }
+  if (!detail) {
+    toast.warning('数据集不存在')
+    return delay(handleBack)
+  }
+  detailData.value = detail
 }
 
 /** 测试预览：带编号提交已保存的查询、参数和转换，脚本未改动时不要求脚本权限 */
@@ -262,15 +259,42 @@ onMounted(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="canTest || canCopy || canDelete" class="yd-detail-footer">
+    <view
+      v-if="
+        hasAccessByCodes([AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PERMISSION.UPDATE])
+          || hasAccessByCodes([AJ_DATA_SET_PERMISSION.COPY])
+          || hasAccessByCodes([AJ_DATA_SET_PERMISSION.DELETE])
+      "
+      class="yd-detail-footer"
+    >
       <view class="yd-detail-footer-actions">
-        <wd-button v-if="canTest" class="flex-1" type="primary" :loading="testing" :disabled="!detailData" @click="handleTest">
+        <wd-button
+          v-if="hasAccessByCodes([AJ_DATA_SET_PERMISSION.CREATE, AJ_DATA_SET_PERMISSION.UPDATE])"
+          class="flex-1"
+          type="primary"
+          :loading="testing"
+          :disabled="!detailData"
+          @click="handleTest"
+        >
           测试预览
         </wd-button>
-        <wd-button v-if="canCopy" class="flex-1" type="warning" :disabled="!detailData" @click="openCopy">
+        <wd-button
+          v-if="hasAccessByCodes([AJ_DATA_SET_PERMISSION.COPY])"
+          class="flex-1"
+          type="warning"
+          :disabled="!detailData"
+          @click="openCopy"
+        >
           复制
         </wd-button>
-        <wd-button v-if="canDelete" class="flex-1" type="danger" :loading="deleting" :disabled="!detailData" @click="handleDelete">
+        <wd-button
+          v-if="hasAccessByCodes([AJ_DATA_SET_PERMISSION.DELETE])"
+          class="flex-1"
+          type="danger"
+          :loading="deleting"
+          :disabled="!detailData"
+          @click="handleDelete"
+        >
           删除
         </wd-button>
       </view>

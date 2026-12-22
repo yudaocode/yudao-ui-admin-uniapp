@@ -51,12 +51,18 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
+  let data: MesQcIqcRespVO | null
   try {
     toast.loading('加载中...')
-    detailData.value = await getIqc(props.id as number)
+    data = await getIqc(props.id as number)
   } finally {
     toast.close()
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
 }
 
 /** 编辑来料检验单 */

@@ -24,8 +24,8 @@ export interface OaTaskLogRespVO {
 /** OA 任务新增/修改 Request VO */
 export interface OaTaskSaveReqVO {
   id?: number // 任务编号
-  type: number // 任务类型
-  status: number // 总体状态
+  type: number // 任务类型，参见 OaTaskTypeEnum 枚举
+  status: number // 任务状态，参见 OaTaskStatusEnum 枚举
   title: string // 标题
   description: string // 任务描述
   comment?: string // 任务评价
@@ -62,8 +62,8 @@ export interface OaTaskRespVO {
 /** OA 任务分页 Request VO */
 export interface OaTaskPageReqVO extends PageParam {
   title?: string // 标题
-  type?: number // 任务类型
-  status?: number // 任务状态
+  type?: number // 任务类型，参见 OaTaskTypeEnum 枚举
+  status?: number // 任务状态，参见 OaTaskStatusEnum 枚举
   canceled?: boolean // 是否取消
   publisherUserId?: number // 发布人用户编号
   publishTime?: string[] // 发布时间范围

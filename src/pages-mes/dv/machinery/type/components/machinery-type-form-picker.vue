@@ -36,7 +36,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleMachineryTypeList() || []
+  options.value = await getSimpleMachineryTypeList()
 }
 
 /** 更新设备类型编号 */

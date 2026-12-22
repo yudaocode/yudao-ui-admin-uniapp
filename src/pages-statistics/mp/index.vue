@@ -9,6 +9,7 @@ import type {
 
 import { computed, reactive, ref } from 'vue'
 
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 import dayjs from 'dayjs'
 
 import {
@@ -32,6 +33,7 @@ definePage({
   },
 })
 
+const toast = useToast()
 const accountId = ref<number>()
 const loading = ref(false)
 const tabIndex = ref(0) // 当前统计分类下标
@@ -232,7 +234,7 @@ function validateDateRange() {
   const start = dayjs(dateRange.value[0])
   const end = dayjs(dateRange.value[1])
   if (end.diff(start, 'day') >= 7) {
-    uni.showToast({ icon: 'none', title: '时间间隔需在 7 天以内' })
+    toast.warning('时间间隔需在 7 天以内')
     return false
   }
   return true

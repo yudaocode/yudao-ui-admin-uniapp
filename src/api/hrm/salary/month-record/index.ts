@@ -1,5 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { SalaryOption, SalaryOptionValue } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO, HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import { http } from '@/http/http'
 
 /** 月度工资表 */
@@ -19,7 +19,7 @@ export interface HrmSalaryMonthRecordRespVO {
   corporateInsuranceAmount?: number // 公司社保金额
   corporateProvidentFundAmount?: number // 公司公积金金额
   status?: number // 工资表状态
-  optionHeaders?: SalaryOption[] // 薪资项表头
+  optionHeaders?: HrmSalaryOptionRespVO[] // 薪资项表头
   createTime?: Date // 创建时间
 }
 
@@ -38,28 +38,28 @@ export interface SalaryPayrollReadinessEmployee {
 
 /** 薪资核算就绪状态 */
 export interface HrmSalaryPayrollReadinessRespVO {
-  monthRecordId?: number // 月度工资表编号
-  title?: string // 工资表标题
+  monthRecordId?: number // 工资表编号
+  title?: string // 标题
   year?: number // 年份
   month?: number // 月份
-  startTime?: Date // 计薪开始时间
-  endTime?: Date // 计薪结束时间
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   socialSecurityYearMonth?: string // 社保年月
-  payrollEmployeeCount?: number // 计薪人数
-  salaryEmployeeCount?: number // 已定薪人数
-  noSalaryEmployeeCount?: number // 未定薪人数
-  noSalaryGroupEmployeeCount?: number // 未分配薪资组人数
-  changeEmployeeCount?: number // 异动人数
-  changeTypeCountMap?: Record<number, number> // 异动类型数量
-  noSalaryEmployees?: SalaryPayrollReadinessEmployee[] // 未定薪员工
-  noSalaryGroupEmployees?: SalaryPayrollReadinessEmployee[] // 未分配薪资组员工
+  payrollEmployeeCount?: number // 计薪员工人数
+  salaryEmployeeCount?: number // 已定薪员工人数
+  noSalaryEmployeeCount?: number // 未定薪员工人数
+  noSalaryGroupEmployeeCount?: number // 未分配薪资组员工人数
+  changeEmployeeCount?: number // 异动员工人数
+  changeTypeCountMap?: Record<number, number> // 变更类型数量映射
+  noSalaryEmployees?: SalaryPayrollReadinessEmployee[] // 未定薪员工列表
+  noSalaryGroupEmployees?: SalaryPayrollReadinessEmployee[] // 未分配薪资组员工列表
 }
 
 /** HRM 月度工资表分页 Request VO */
 export interface HrmSalaryMonthRecordPageReqVO extends PageParam {
   year?: number // 年份
   month?: number // 月份
-  status?: number // 核算状态
+  status?: number // 核算状态，参见 HrmSalaryMonthRecordStatusEnum 枚举
 }
 
 /** 创建下月工资表 */
@@ -96,5 +96,5 @@ export function getSalaryPayrollReadiness(monthRecordId?: number) {
 
 /** 获得月度工资薪资项汇总 */
 export function getSalaryMonthOptionSummary(params: Record<string, any>) {
-  return http.get<SalaryOptionValue[]>('/hrm/salary/month-record/option-summary', params)
+  return http.get<HrmSalaryOptionValueVO[]>('/hrm/salary/month-record/option-summary', params)
 }

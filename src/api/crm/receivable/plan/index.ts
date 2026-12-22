@@ -61,7 +61,7 @@ export function getReceivablePlanPageByCustomer(params: CrmReceivablePlanPageReq
 
 /** 查询回款计划 */
 export function getReceivablePlan(id: number) {
-  return http.get<CrmReceivablePlanRespVO>(`/crm/receivable-plan/get?id=${id}`)
+  return http.get<CrmReceivablePlanRespVO | null>(`/crm/receivable-plan/get?id=${id}`)
 }
 
 /** 查询回款计划精简列表 */

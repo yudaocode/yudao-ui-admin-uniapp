@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { CombinationRecordReqPageVO } from '@/api/mall/promotion/combination'
+import type { CombinationRecordPageReqVO } from '@/api/mall/promotion/combination'
 
 import { computed, reactive, ref } from 'vue'
 
@@ -9,7 +9,7 @@ import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
 const emit = defineEmits<{
-  search: [data: CombinationRecordReqPageVO]
+  search: [data: CombinationRecordPageReqVO]
   reset: []
 }>()
 

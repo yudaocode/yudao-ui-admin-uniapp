@@ -1,9 +1,9 @@
 <!-- 我的 KPI 考核任务列表页 -->
 <script lang="ts" setup>
 import type {
+  HrmPerformanceAssessmentRespVO,
   HrmPortalPerformanceTaskCountRespVO,
   HrmPortalPerformanceTaskPageReqVO,
-  PortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 
 import { onShow } from '@dcloudio/uni-app'
@@ -37,8 +37,8 @@ definePage({
 })
 
 const accessible = ref(false) // 是否可访问
-const list = ref<PortalPerformanceAssessment[]>([]) // 任务列表
-const pagingRef = ref<ZPagingRef<PortalPerformanceAssessment>>()
+const list = ref<HrmPerformanceAssessmentRespVO[]>([]) // 任务列表
+const pagingRef = ref<ZPagingRef<HrmPerformanceAssessmentRespVO>>()
 const mainTabIndex = ref(0) // 主阶段页签下标
 const activeStatus = ref<number>(HrmPerformanceAssessmentStageStatus.PENDING) // 当前状态
 const queryParams = ref<Omit<HrmPortalPerformanceTaskPageReqVO, 'stageStatus'>>({}) // 阶段处理状态查询时注入
@@ -137,7 +137,7 @@ function handleBack() {
 }
 
 /** 当前阶段展示文案 */
-function currentStageName(item: PortalPerformanceAssessment) {
+function currentStageName(item: HrmPerformanceAssessmentRespVO) {
   if (activeTab.value === HrmPerformanceStageType.OTHER_SCORE) {
     return item.currentReviewStage?.name || '待评分'
   }
@@ -223,7 +223,7 @@ function handleStatusChange(status: number) {
 }
 
 /** 打开详情 */
-function handleDetail(item: PortalPerformanceAssessment) {
+function handleDetail(item: HrmPerformanceAssessmentRespVO) {
   if (!item.id) {
     return
   }

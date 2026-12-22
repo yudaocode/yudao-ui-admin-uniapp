@@ -12,7 +12,7 @@ export interface HrmSalaryGroupSaveReqVO {
 
 /** 薪资组 Response VO */
 export interface HrmSalaryGroupRespVO {
-  id?: number // 薪资组编号
+  id: number // 薪资组编号
   name: string // 薪资组名称
   salaryStandard?: number // 月计薪标准
   changeRule?: string // 转正、调薪月规则
@@ -46,7 +46,7 @@ export function deleteSalaryGroup(id: number) {
   return http.delete<boolean>(`/hrm/salary/group/delete?id=${id}`)
 }
 
-/** 查询薪资组详情 */
+/** 查询薪资组 */
 export function getSalaryGroup(id: number) {
   return http.get<HrmSalaryGroupRespVO>(`/hrm/salary/group/get?id=${id}`)
 }

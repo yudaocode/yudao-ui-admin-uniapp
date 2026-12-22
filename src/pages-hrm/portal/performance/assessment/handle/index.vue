@@ -1,6 +1,6 @@
 <!-- 绩效结果审核和申诉确认页 -->
 <script lang="ts" setup>
-import type { PortalPerformanceAssessment } from '@/api/hrm/portal/performance/assessment'
+import type { HrmPerformanceAssessmentRespVO } from '@/api/hrm/portal/performance/assessment'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -40,7 +40,7 @@ const toast = useToast()
 const accessible = ref(false) // 是否可访问
 const loading = ref(false)
 const submitting = ref(false) // 提交中
-const detail = ref<PortalPerformanceAssessment>({}) // 详情数据
+const detail = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 详情数据
 const reviewStageIds = ref<number[]>([]) // 评分阶段编号
 const comment = ref('') // 处理意见
 

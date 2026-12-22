@@ -89,12 +89,12 @@ async function handlePublicStatus(item: AiVideoRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:video:reload', handleRefresh)
+  uni.$on('ai:video:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:video:reload', handleRefresh)
+  uni.$off('ai:video:reload', handleRefresh)
 })
 </script>
 

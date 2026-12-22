@@ -15,8 +15,7 @@ import {
   updateAutoCodePart,
 } from '@/api/mes/md/auto-code/part'
 import { getBoolDictOptions } from '@/hooks/useDict'
-import { DICT_TYPE } from '@/utils/constants'
-import { MesAutoCodePartTypeEnum } from '@/utils/constants/biz-mes-enum'
+import { DICT_TYPE, MesAutoCodePartTypeEnum } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 

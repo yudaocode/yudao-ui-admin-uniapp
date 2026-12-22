@@ -47,20 +47,22 @@ function handleBack() {
 
 /** 加载限时折扣活动详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (!props.id || deleting.value) {
     return
   }
+  let data: DiscountActivityRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getDiscountActivity(props.id)
-    if (!data) {
-      detailData.value = {}
-      return
-    }
-    detailData.value = data
+    data = await getDiscountActivity(props.id)
   } finally {
     toast.close()
   }
+  if (!data) {
+    detailData.value = {}
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
 }
 
 /** 编辑限时折扣活动 */

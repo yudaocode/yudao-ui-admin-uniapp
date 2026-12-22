@@ -61,7 +61,7 @@ export function deleteAccount(id: number) {
 
 /** 查询公众号账号 */
 export function getAccount(id: number) {
-  return http.get<MpAccountRespVO>(`/mp/account/get?id=${id}`)
+  return http.get<MpAccountRespVO | null>(`/mp/account/get?id=${id}`)
 }
 
 /** 查询公众号账号分页 */

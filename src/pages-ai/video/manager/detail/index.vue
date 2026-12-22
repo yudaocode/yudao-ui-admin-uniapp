@@ -70,7 +70,7 @@ async function handlePublicStatus() {
     await updateVideo({ id: detailData.value.id, publicStatus })
     detailData.value.publicStatus = publicStatus
     toast.success('更新成功')
-    uni.$emit('ai1:video:reload')
+    uni.$emit('ai:video:reload')
   } finally {
     updating.value = false
   }

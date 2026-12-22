@@ -1,7 +1,7 @@
 <!-- 付款单新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ErpFinancePaymentSaveReqVO } from '@/api/erp/finance/payment'
+import type { ErpFinancePaymentRespVO, ErpFinancePaymentSaveReqVO } from '@/api/erp/finance/payment'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
@@ -12,7 +12,7 @@ import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import AccountFormPicker from '@/pages-erp/finance/account/components/account-form-picker.vue'
 import SupplierFormPicker from '@/pages-erp/purchase/supplier/components/supplier-form-picker.vue'
 import { roundPrice } from '@/pages-erp/utils'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
@@ -82,25 +82,31 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
+  let data: ErpFinancePaymentRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getFinancePayment(id)
-    if (!data) {
-      showRecordNotFound()
-      return handleBack()
+    data = await getFinancePayment(id)
+    if (data) {
+      formData.value = data
+      refreshAmount()
     }
-    formData.value = data
-    refreshAmount()
   } catch (error) {
     handleBack()
     throw error
   } finally {
     toast.close()
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || !itemEditorRef.value?.validate()) {
@@ -111,7 +117,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateFinancePayment(formData.value as ErpFinancePaymentSaveReqVO)
       toast.success('修改成功')
     } else {

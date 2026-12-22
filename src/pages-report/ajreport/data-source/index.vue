@@ -40,6 +40,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表：重置时不带条件 */
 function handleQuery(data?: AjDataSourcePageReqVO) {
   queryParams.value = { ...data }
@@ -49,11 +54,6 @@ function handleQuery(data?: AjDataSourcePageReqVO) {
 /** 查看数据源详情 */
 function handleDetail(item: AjDataSourceRespVO) {
   uni.navigateTo({ url: `/pages-report/ajreport/data-source/detail/index?id=${item.id}` })
-}
-
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
 }
 
 /** 初始化 */

@@ -1,11 +1,11 @@
 <script lang="ts" setup>
+import type { HrmEmployeeCertificateRespVO } from '@/api/hrm/employee/certificate'
 import type { HrmEmployeeFieldConfigRespVO } from '@/api/hrm/employee/config'
 import type { HrmEmployeeContactRespVO } from '@/api/hrm/employee/contact'
-import type { EmployeeCertificate } from '@/api/hrm/portal/employee/certificate'
-import type { EmployeeEducationExperience } from '@/api/hrm/portal/employee/education-experience'
+import type { HrmEmployeeEducationExperienceRespVO } from '@/api/hrm/employee/education-experience'
+import type { HrmEmployeeTrainingExperienceRespVO } from '@/api/hrm/employee/training-experience'
+import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
 import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
-import type { EmployeeTrainingExperience } from '@/api/hrm/portal/employee/training-experience'
-import type { EmployeeWorkExperience } from '@/api/hrm/portal/employee/work-experience'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -23,10 +23,10 @@ const props = defineProps<{
   fieldConfigList: HrmEmployeeFieldConfigRespVO[]
 }>()
 
-const educationExperienceList = ref<EmployeeEducationExperience[]>([]) // 教育经历列表
-const workExperienceList = ref<EmployeeWorkExperience[]>([]) // 工作经历列表
-const certificateList = ref<EmployeeCertificate[]>([]) // 证书列表
-const trainingExperienceList = ref<EmployeeTrainingExperience[]>([]) // 培训经历列表
+const educationExperienceList = ref<HrmEmployeeEducationExperienceRespVO[]>([]) // 教育经历列表
+const workExperienceList = ref<HrmEmployeeWorkExperienceRespVO[]>([]) // 工作经历列表
+const certificateList = ref<HrmEmployeeCertificateRespVO[]>([]) // 证书列表
+const trainingExperienceList = ref<HrmEmployeeTrainingExperienceRespVO[]>([]) // 培训经历列表
 const contactList = ref<HrmEmployeeContactRespVO[]>([]) // 联系人列表
 
 const hasEditableFields = computed(() => props.fieldConfigList.some(field => field.editable)) // 是否存在可编辑字段

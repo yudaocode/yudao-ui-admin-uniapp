@@ -59,7 +59,7 @@ export function getSimpleCustomerList() {
 
 /** 查询客户 */
 export function getCustomer(id: number) {
-  return http.get<ErpCustomerRespVO>(`/erp/customer/get?id=${id}`)
+  return http.get<ErpCustomerRespVO | null>(`/erp/customer/get?id=${id}`)
 }
 
 /** 新增客户 */

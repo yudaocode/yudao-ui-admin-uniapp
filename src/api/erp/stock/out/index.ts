@@ -91,7 +91,7 @@ export function updateStockOutStatus(id: number, status: number) {
   return http.put<boolean>('/erp/stock-out/update-status', undefined, { id, status })
 }
 
-/** 删除其它出库单 */
+/** 批量删除其它出库单 */
 export function deleteStockOut(ids: number[]) {
   return http.delete<boolean>('/erp/stock-out/delete', undefined, { ids: ids.join(',') })
 }

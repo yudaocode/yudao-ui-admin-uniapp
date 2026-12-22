@@ -33,7 +33,7 @@ async function loadOptions() {
     options.value = []
     return
   }
-  options.value = await getSimpleWarehouseLocationList(props.warehouseId) || []
+  options.value = await getSimpleWarehouseLocationList(props.warehouseId)
 }
 
 /** 更新库区编号 */

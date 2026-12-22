@@ -22,7 +22,7 @@ export interface HrmRecruitCandidateSaveReqVO {
 
 /** 招聘候选人 Response VO */
 export interface HrmRecruitCandidateRespVO {
-  id?: number // 候选人编号
+  id: number // 候选人编号
   name: string // 候选人姓名
   mobile: string // 手机号码
   sex?: number // 性别
@@ -64,10 +64,10 @@ export interface HrmRecruitCandidateRespVO {
   updateTime?: Date // 更新时间
 }
 
-/** 招聘候选人状态统计 */
-export interface RecruitCandidateStatusCount {
-  status: number // 候选人状态
-  count: number // 候选人数量
+/** 招聘状态统计 */
+export interface HrmRecruitStatusCountRespVO {
+  status: number // 状态
+  count: number // 数量
 }
 
 /** 招聘候选人状态修改 */
@@ -128,12 +128,12 @@ export function getRecruitCandidatePage(params: HrmRecruitCandidatePageReqVO) {
 
 /** 查询招聘候选人详情 */
 export function getRecruitCandidate(id: number) {
-  return http.get<HrmRecruitCandidateRespVO>(`/hrm/recruit/candidate/get?id=${id}`)
+  return http.get<HrmRecruitCandidateRespVO | null>(`/hrm/recruit/candidate/get?id=${id}`)
 }
 
 /** 获得招聘候选人状态统计 */
 export function getRecruitCandidateStatusCount(params: Record<string, any>) {
-  return http.get<RecruitCandidateStatusCount[]>('/hrm/recruit/candidate/status-count', params)
+  return http.get<HrmRecruitStatusCountRespVO[]>('/hrm/recruit/candidate/status-count', params)
 }
 
 /** 获得待清理的招聘候选人编号 */

@@ -45,7 +45,7 @@ export function getAutoCodeRulePage(params: MesMdAutoCodeRulePageReqVO) {
 
 /** 查询编码规则 */
 export function getAutoCodeRule(id: number) {
-  return http.get<MesMdAutoCodeRuleRespVO>(`/mes/md/auto-code-rule/get?id=${id}`)
+  return http.get<MesMdAutoCodeRuleRespVO | null>(`/mes/md/auto-code-rule/get?id=${id}`)
 }
 
 /** 新增编码规则 */

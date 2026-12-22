@@ -1,6 +1,6 @@
 <!-- 工资表设置页 -->
 <script lang="ts" setup>
-import type { SalaryOption } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
@@ -35,7 +35,7 @@ const loading = ref(true) // 列表加载中
 const syncing = ref(false) // 同步中
 const switchingId = ref<number>() // 切换状态中的项
 const deletingId = ref<number>() // 删除中的项
-const list = ref<SalaryOption[]>([]) // 工资项树
+const list = ref<HrmSalaryOptionRespVO[]>([]) // 工资项树
 const tabIndex = ref(0) // 当前页签
 const tabs = [
   { key: 'enterprise', title: '企业可选项' },
@@ -43,7 +43,7 @@ const tabs = [
 ] // 页签配置
 const activeTab = computed(() => tabs[tabIndex.value]?.key || 'enterprise') // 当前页签 key
 const addSheetVisible = ref(false) // 添加弹层
-const currentCategory = ref<SalaryOption>() // 当前添加分类
+const currentCategory = ref<HrmSalaryOptionRespVO>() // 当前添加分类
 
 const enterpriseOptionList = computed(() => list.value
   .filter(item => !item.systemFlag)
@@ -75,22 +75,22 @@ const addActions = computed(() => {
 }) // 添加薪资项操作
 
 /** 是否为工资项分类 */
-function isCategory(option: SalaryOption) {
+function isCategory(option: HrmSalaryOptionRespVO) {
   return !option.parentCode
 }
 
 /** 是否为可选分类 */
-function isOptionalCategory(option: SalaryOption) {
+function isOptionalCategory(option: HrmSalaryOptionRespVO) {
   return isCategory(option) && !!option.templateId && !option.systemFlag
 }
 
 /** 是否为企业可选薪资项 */
-function isEnterpriseOption(option: SalaryOption) {
+function isEnterpriseOption(option: HrmSalaryOptionRespVO) {
   return !isCategory(option) && !option.systemFlag
 }
 
 /** 是否为系统标准薪资项 */
-function isSystemStandardOption(option: SalaryOption) {
+function isSystemStandardOption(option: HrmSalaryOptionRespVO) {
   return !isCategory(option) && !!option.templateId && option.systemFlag
 }
 
@@ -111,7 +111,7 @@ async function getList() {
 }
 
 /** 打开添加薪资项弹层 */
-function openAddSheet(category: SalaryOption) {
+function openAddSheet(category: HrmSalaryOptionRespVO) {
   currentCategory.value = category
   addSheetVisible.value = true
 }
@@ -139,7 +139,7 @@ async function handleAddSelect({ item }: { item: { name: string, value: string }
 }
 
 /** 更新薪资项启用状态 */
-async function handleUpdateEnabled(option: SalaryOption, enabled: boolean) {
+async function handleUpdateEnabled(option: HrmSalaryOptionRespVO, enabled: boolean) {
   switchingId.value = option.id
   try {
     await updateSalaryOptionEnabled(option.id, enabled)
@@ -153,7 +153,7 @@ async function handleUpdateEnabled(option: SalaryOption, enabled: boolean) {
 }
 
 /** 更新薪资项显示状态 */
-async function handleUpdateVisible(option: SalaryOption, visible: boolean) {
+async function handleUpdateVisible(option: HrmSalaryOptionRespVO, visible: boolean) {
   switchingId.value = option.id
   try {
     await updateSalaryOptionVisible(option.id, visible)
@@ -182,7 +182,7 @@ async function handleSync() {
 }
 
 /** 删除企业可选薪资项 */
-async function handleDelete(option: SalaryOption) {
+async function handleDelete(option: HrmSalaryOptionRespVO) {
   try {
     await dialog.confirm({
       title: '提示',

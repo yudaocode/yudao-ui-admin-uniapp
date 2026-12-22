@@ -51,7 +51,7 @@ export function deleteTag(id: number) {
 
 /** 查询公众号标签 */
 export function getTag(id: number) {
-  return http.get<MpTagRespVO>(`/mp/tag/get?id=${id}`)
+  return http.get<MpTagRespVO | null>(`/mp/tag/get?id=${id}`)
 }
 
 /** 查询公众号标签分页 */

@@ -32,7 +32,7 @@ export function getManagerSensitiveWordPage(params: ImSensitiveWordPageReqVO) {
 
 /** 查询敏感词 */
 export function getManagerSensitiveWord(id: number) {
-  return http.get<ImSensitiveWordRespVO>('/im/manager/sensitive-word/get', { id })
+  return http.get<ImSensitiveWordRespVO | null>('/im/manager/sensitive-word/get', { id })
 }
 
 /** 新增敏感词 */

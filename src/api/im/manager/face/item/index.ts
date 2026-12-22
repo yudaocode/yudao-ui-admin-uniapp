@@ -40,7 +40,7 @@ export function getManagerFacePackItemPage(params: ImFacePackItemPageReqVO) {
 
 /** 查询表情 */
 export function getManagerFacePackItem(id: number) {
-  return http.get<ImFacePackItemRespVO>('/im/manager/face-pack-item/get', { id })
+  return http.get<ImFacePackItemRespVO | null>('/im/manager/face-pack-item/get', { id })
 }
 
 /** 新增表情 */

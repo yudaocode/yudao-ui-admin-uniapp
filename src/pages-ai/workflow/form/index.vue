@@ -277,7 +277,7 @@ async function saveWorkflow(auto = false) {
     savedAuto.value = auto
     saveFailed.value = false
     autoSaveSkipped.value = undefined
-    uni.$emit('ai1:workflow:reload')
+    uni.$emit('ai:workflow:reload')
     return true
   } catch {
     saveFailed.value = auto
@@ -352,7 +352,7 @@ async function handlePublish() {
 function handlePublished(value: number) {
   version.value = value
   draftChanged.value = false
-  uni.$emit('ai1:workflow:reload')
+  uni.$emit('ai:workflow:reload')
 }
 
 /** 选择「更多」操作 */

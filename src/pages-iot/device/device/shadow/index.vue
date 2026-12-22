@@ -93,7 +93,7 @@ async function loadThingModelList() {
     return
   }
   const device = await getDevice(props.deviceId)
-  if (device.productId) {
+  if (device?.productId) {
     thingModelList.value = await getThingModelList({ productId: device.productId })
   }
 }

@@ -1,6 +1,6 @@
 <!-- 生产排产甘特图编辑页 -->
 <script lang="ts" setup>
-import type { GanttDataRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
+import type { MesProGanttDataRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
@@ -29,7 +29,7 @@ const dialog = useDialog()
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false)
 const formLoading = ref(false)
-const ganttTasks = ref<GanttDataRespVO[]>([])
+const ganttTasks = ref<MesProGanttDataRespVO[]>([])
 const pendingChanges = ref(new Map<number, MesProTaskSaveReqVO>())
 const needReloadOnShow = ref(false) // 从任务表单返回后刷新
 const pendingCount = computed(() => pendingChanges.value.size)
@@ -144,7 +144,7 @@ async function handleRefresh() {
 }
 
 /** 编辑任务 */
-async function handleEdit(item: GanttDataRespVO) {
+async function handleEdit(item: MesProGanttDataRespVO) {
   if (item.type !== BarcodeBizTypeEnum.TASK || !item.originalId) {
     return
   }

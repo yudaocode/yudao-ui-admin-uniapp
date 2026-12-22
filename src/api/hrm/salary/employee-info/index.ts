@@ -1,5 +1,6 @@
 import type { PageParam, PageResult } from '@/http/types'
-import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
+import type { HrmEmployeeStatusCountRespVO } from '@/api/hrm/employee'
+import type { HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import { http } from '@/http/http'
 
 /** 员工薪资档案 */
@@ -22,8 +23,8 @@ export interface HrmSalaryEmployeeInfoRespVO {
   probationSalary?: number // 试用期工资
   regularSalary?: number // 正式工资
   remark?: string // 备注
-  salaryOptions?: SalaryOptionValue[] // 薪资项列表
-  probationSalaryOptions?: SalaryOptionValue[] // 试用期薪资项列表
+  salaryOptions?: HrmSalaryOptionValueVO[] // 薪资项列表
+  probationSalaryOptions?: HrmSalaryOptionValueVO[] // 试用期薪资项列表
   createTime?: Date // 创建时间
 }
 
@@ -31,35 +32,29 @@ export interface HrmSalaryEmployeeInfoRespVO {
 export interface HrmSalaryEmployeeInfoUpdateReqVO {
   id?: number // 定薪/调薪记录编号；编辑待生效或已取消记录时传入
   employeeId?: number // 员工编号
-  recordType?: number // 记录类型
+  recordType?: number // 记录类型，参见 HrmSalaryChangeRecordTypeEnum 枚举
   changeReason?: number // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
   effectTime?: Date | number // 生效日期
   remark?: string // 备注
-  salaryOptions?: SalaryOptionValue[] // 薪资项列表
-  probationSalaryOptions?: SalaryOptionValue[] // 试用期薪资项列表
+  salaryOptions?: HrmSalaryOptionValueVO[] // 薪资项列表
+  probationSalaryOptions?: HrmSalaryOptionValueVO[] // 试用期薪资项列表
 }
 
 /** 员工薪资档案批量更新请求 */
 export interface HrmSalaryEmployeeInfoUpdateListReqVO {
   employeeIds: number[] // 员工编号列表
-  deptIds: number[] // 部门编号数组
+  deptIds: number[] // 部门编号列表
   type: number // 调薪方式，参见 HrmSalaryBatchAdjustTypeEnum 枚举
   changeReason?: number // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
   effectTime?: Date | number // 生效日期
   remark?: string // 备注
-  salaryOptions: SalaryOptionValue[] // 薪资项列表
+  salaryOptions: HrmSalaryOptionValueVO[] // 薪资项列表
 }
 
 /** 员工薪资档案批量更新响应 */
 export interface HrmSalaryEmployeeInfoUpdateListRespVO {
-  successEmployeeIds: number[] // 成功员工编号数组
+  successEmployeeIds: number[] // 成功员工编号列表
   failureEmployeeReasons: Record<number, string> // 失败员工及原因
-}
-
-/** 员工状态数量 */
-export interface SalaryEmployeeStatusCount {
-  status: number // 状态页签
-  count: number // 数量
 }
 
 /** HRM 员工薪资信息分页 Request VO */
@@ -82,7 +77,7 @@ export function getSalaryEmployeeInfoPage(params: HrmSalaryEmployeeInfoPageReqVO
 
 /** 获得员工薪资档案状态数量 */
 export function getSalaryEmployeeInfoStatusCount(params: Record<string, any>) {
-  return http.get<SalaryEmployeeStatusCount[]>('/hrm/salary/employee-info/status-count', params)
+  return http.get<HrmEmployeeStatusCountRespVO[]>('/hrm/salary/employee-info/status-count', params)
 }
 
 /** 查询员工薪资信息 */

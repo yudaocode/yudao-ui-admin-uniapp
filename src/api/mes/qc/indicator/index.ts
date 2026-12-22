@@ -41,7 +41,7 @@ export function getIndicatorPage(params: MesQcIndicatorPageReqVO) {
 
 /** 查询质检指标 */
 export function getIndicator(id: number) {
-  return http.get<MesQcIndicatorRespVO>(`/mes/qc/indicator/get?id=${id}`)
+  return http.get<MesQcIndicatorRespVO | null>(`/mes/qc/indicator/get?id=${id}`)
 }
 
 /** 新增质检指标 */

@@ -6,12 +6,14 @@ import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getDevice } from '@/api/iot/device/device'
 import { getDeviceOpcUaConfig } from '@/api/iot/device/opcua/config'
 import { getDeviceOpcUaPointPage } from '@/api/iot/device/opcua/point'
 import { getProduct } from '@/api/iot/product/product'
 import { useAccess } from '@/hooks/useAccess'
-import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
+import { delay, getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, getIotOptionLabel, OpcUaAuthTypeEnum, OpcUaAuthTypeOptions, OpcUaCollectModeOptions, OpcUaSecurityModeEnum, ProtocolTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 
@@ -25,6 +27,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
+const toast = useToast()
 const isOpcUaDevice = ref(false) // 权限和产品协议校验通过后才加载配置和点位
 const opcUaConfig = ref<IotDeviceOpcUaConfigRespVO | null>() // 连接配置
 const pointList = ref<IotDeviceOpcUaPointRespVO[]>([])
@@ -63,6 +66,11 @@ async function getDetail() {
     return
   }
   const device = await getDevice(deviceId)
+  if (!device) {
+    toast.warning('设备不存在或已删除')
+    // 设备已不存在，无上一页时回到设备列表，不进入该设备详情
+    return delay(() => navigateBackPlus('/pages-iot/device/device/index'))
+  }
   if (!device.productId) {
     return
   }
@@ -108,9 +116,7 @@ function handleSearch() {
 function handleReset() {
   formData.nodeId = undefined
   formData.collectMode = undefined
-  visible.value = false
-  queryParams.value = {}
-  pagingRef.value?.reload()
+  handleSearch()
 }
 
 /** 初始化 */

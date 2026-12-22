@@ -3,7 +3,7 @@
 import type {
   HrmPerformanceArchiveEmployeeRespVO,
   HrmPerformanceArchivePageReqVO,
-  PerformanceAssessment,
+  HrmPerformanceAssessmentRespVO,
 } from '@/api/hrm/performance/assessment'
 
 import { onUnload } from '@dcloudio/uni-app'
@@ -38,11 +38,10 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const list = ref<PerformanceAssessment[]>([]) // 归档考核列表
-const pagingRef = ref<ZPagingRef<PerformanceAssessment>>()
+const list = ref<HrmPerformanceAssessmentRespVO[]>([]) // 归档考核列表
+const pagingRef = ref<ZPagingRef<HrmPerformanceAssessmentRespVO>>()
 const queryParams = ref<HrmPerformanceArchivePageReqVO>({})
 const selectedIds = ref<number[]>([]) // 选中的考核编号
-const canSelect = computed(() => hasAccessByCodes(['hrm:performance:archive:delete'])) // 可批量删除
 const employee = ref<HrmPerformanceArchiveEmployeeRespVO>({
   employeeId: parseId(props.employeeId) || 0,
   employeeName: '',
@@ -55,25 +54,8 @@ function handleBack() {
   navigateBackPlus('/pages-hrm/performance/assessment/index')
 }
 
-/** 是否已选中 */
-function isSelected(id?: number) {
-  return id != null && selectedIds.value.includes(id)
-}
-
-/** 切换选中 */
-function toggleSelect(id?: number) {
-  if (id == null) {
-    return
-  }
-  if (isSelected(id)) {
-    selectedIds.value = selectedIds.value.filter(item => item !== id)
-    return
-  }
-  selectedIds.value = [...selectedIds.value, id]
-}
-
 /** 同步员工摘要 */
-function syncEmployee(rows: PerformanceAssessment[], count: number) {
+function syncEmployee(rows: HrmPerformanceAssessmentRespVO[], count: number) {
   const assessment = rows[0]
   if (!assessment) {
     employee.value.assessmentCount = count
@@ -117,6 +99,11 @@ function reload() {
   pagingRef.value?.reload()
 }
 
+/** 列表刷新 */
+function handleRefresh() {
+  reload()
+}
+
 /** 搜索按钮操作 */
 function handleQuery(data?: HrmPerformanceArchivePageReqVO) {
   queryParams.value = { ...data }
@@ -129,7 +116,7 @@ function handleReset() {
 }
 
 /** 打开单次考核详情 */
-function handleAssessmentDetail(item: PerformanceAssessment) {
+function handleAssessmentDetail(item: HrmPerformanceAssessmentRespVO) {
   if (!item.id || !props.employeeId) {
     return
   }
@@ -155,7 +142,7 @@ async function handleDelete(ids: number[]) {
   await deletePerformanceArchiveRecords(validIds)
   toast.success('删除成功')
   selectedIds.value = []
-  uni.$emit('hrm-performance-archive-refresh')
+  uni.$emit('hrm:performance-archive:reload')
   try {
     const data = await getPerformanceAssessmentArchivePage({
       ...queryParams.value,
@@ -173,19 +160,31 @@ async function handleDelete(ids: number[]) {
   reload()
 }
 
-/** 列表刷新 */
-function handleRefresh() {
-  reload()
+/** 是否已选中 */
+function isSelected(id?: number) {
+  return id != null && selectedIds.value.includes(id)
+}
+
+/** 切换选中 */
+function toggleSelect(id?: number) {
+  if (id == null) {
+    return
+  }
+  if (isSelected(id)) {
+    selectedIds.value = selectedIds.value.filter(item => item !== id)
+    return
+  }
+  selectedIds.value = [...selectedIds.value, id]
 }
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('hrm-performance-archive-refresh', handleRefresh)
+  uni.$on('hrm:performance-archive:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('hrm-performance-archive-refresh', handleRefresh)
+  uni.$off('hrm:performance-archive:reload', handleRefresh)
 })
 </script>
 
@@ -237,7 +236,7 @@ onUnload(() => {
       empty-view-text="暂无归档考核"
       @query="queryList"
     >
-      <view class="p-24rpx" :class="canSelect ? 'pb-160rpx' : ''">
+      <view class="p-24rpx" :class="hasAccessByCodes(['hrm:performance:archive:delete']) ? 'pb-160rpx' : ''">
         <view
           v-for="item in list"
           :key="item.id"
@@ -245,7 +244,7 @@ onUnload(() => {
         >
           <view class="flex items-start gap-16rpx">
             <view
-              v-if="canSelect"
+              v-if="hasAccessByCodes(['hrm:performance:archive:delete'])"
               class="mt-4rpx shrink-0"
               @click.stop="toggleSelect(item.id)"
             >
@@ -278,7 +277,7 @@ onUnload(() => {
     </z-paging>
 
     <!-- 批量删除 -->
-    <view v-if="canSelect" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['hrm:performance:archive:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           class="flex-1"

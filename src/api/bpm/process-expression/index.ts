@@ -34,7 +34,7 @@ export function getProcessExpressionPage(params: BpmProcessExpressionPageReqVO) 
 
 /** 查询流程表达式 */
 export function getProcessExpression(id: number) {
-  return http.get<BpmProcessExpressionRespVO>(`${baseUrl}/get?id=${id}`)
+  return http.get<BpmProcessExpressionRespVO | null>(`${baseUrl}/get?id=${id}`)
 }
 
 /** 新增流程表达式 */

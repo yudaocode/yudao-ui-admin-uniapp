@@ -38,7 +38,7 @@ export function getCustomerLimitConfigPage(params: CrmCustomerLimitConfigPageReq
 
 /** 查询客户限制配置 */
 export function getCustomerLimitConfig(id: number) {
-  return http.get<CrmCustomerLimitConfigRespVO>(`/crm/customer-limit-config/get?id=${id}`)
+  return http.get<CrmCustomerLimitConfigRespVO | null>(`/crm/customer-limit-config/get?id=${id}`)
 }
 
 /** 新增客户限制配置 */

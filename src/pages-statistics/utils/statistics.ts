@@ -120,12 +120,12 @@ export function formatStatisticsTimeLabel(time?: string) {
 }
 
 /** 图表配色 */
-export function getChartColors() {
+function getChartColors() {
   return ['#1677ff', '#52c41a', '#fa8c16', '#eb2f96', '#722ed1', '#13c2c2', '#faad14', '#f5222d']
 }
 
 /** 获取图表类目文案 */
-export function getChartCategory(section: StatisticsSection, row: Record<string, any>, prop?: string) {
+function getChartCategory(section: StatisticsSection, row: Record<string, any>, prop?: string) {
   if (!prop) {
     return ''
   }

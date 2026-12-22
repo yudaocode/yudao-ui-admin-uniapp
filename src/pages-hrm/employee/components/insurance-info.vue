@@ -16,7 +16,7 @@ const props = defineProps<{
 const { hasAccessByCodes } = useAccess()
 const loading = ref(false)
 const formRef = ref<InstanceType<typeof InsuranceInfoForm>>()
-const insuranceInfo = ref<HrmInsuranceEmployeeInfoRespVO>()
+const insuranceInfo = ref<Partial<HrmInsuranceEmployeeInfoRespVO>>()
 
 /** 加载参保资料 */
 async function getInsuranceInfo() {

@@ -1,7 +1,7 @@
 <!-- 调薪模板新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SalaryOption } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryChangeTemplateSaveReqVO } from '@/api/hrm/salary/config/change-template'
 
 import { computed, onMounted, ref } from 'vue'
@@ -33,7 +33,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}调薪模板`)
 const formLoading = ref(false) // 表单提交状态
 const formRef = ref<FormInstance>() // 表单组件引用
-const optionList = ref<SalaryOption[]>([]) // 可调薪项列表
+const optionList = ref<HrmSalaryOptionRespVO[]>([]) // 可调薪项列表
 const selectedCodes = ref<number[]>([]) // 已选调薪项编码
 const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
 
@@ -98,6 +98,10 @@ async function getDetail() {
       getSalaryChangeTemplate(id),
       loadOptions(false),
     ])
+    if (!detail) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     formData.value = detail
     selectedCodes.value = (detail.options || []).map(item => item.code)
   } catch (error) {
@@ -108,6 +112,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -116,7 +123,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateSalaryChangeTemplate(formData.value)
       toast.success('修改成功')
     } else {

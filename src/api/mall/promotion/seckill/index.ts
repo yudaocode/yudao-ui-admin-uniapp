@@ -162,7 +162,7 @@ export function getSeckillConfigList() {
 
 /** 查询秒杀时段 */
 export function getSeckillConfig(id: number) {
-  return http.get<SeckillConfigRespVO>(`/promotion/seckill-config/get?id=${id}`)
+  return http.get<SeckillConfigRespVO | null>(`/promotion/seckill-config/get?id=${id}`)
 }
 
 /** 新增秒杀时段 */

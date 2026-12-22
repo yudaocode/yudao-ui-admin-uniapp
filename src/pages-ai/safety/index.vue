@@ -109,12 +109,12 @@ async function handleDelete(item: AiSensitiveWordConfigRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:sensitive-word-config:reload', handleRefresh)
+  uni.$on('ai:sensitive-word-config:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:sensitive-word-config:reload', handleRefresh)
+  uni.$off('ai:sensitive-word-config:reload', handleRefresh)
 })
 </script>
 

@@ -13,7 +13,7 @@ export interface HrmSalaryTaxRuleSaveReqVO {
 
 /** 计税规则 Response VO */
 export interface HrmSalaryTaxRuleRespVO {
-  id?: number // 计税规则编号
+  id: number // 计税规则编号
   name: string // 计税规则名称
   type?: number // 计税类型
   taxEnabled?: boolean // 是否计税
@@ -39,9 +39,9 @@ export function deleteSalaryTaxRule(id: number) {
   return http.delete<boolean>(`/hrm/salary/tax-rule/delete?id=${id}`)
 }
 
-/** 查询计税规则详情 */
+/** 查询计税规则 */
 export function getSalaryTaxRule(id: number) {
-  return http.get<HrmSalaryTaxRuleRespVO>(`/hrm/salary/tax-rule/get?id=${id}`)
+  return http.get<HrmSalaryTaxRuleRespVO | null>(`/hrm/salary/tax-rule/get?id=${id}`)
 }
 
 /** 查询计税规则列表 */

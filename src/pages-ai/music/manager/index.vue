@@ -89,12 +89,12 @@ async function handlePublicStatus(item: AiMusicRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:music:reload', handleRefresh)
+  uni.$on('ai:music:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:music:reload', handleRefresh)
+  uni.$off('ai:music:reload', handleRefresh)
 })
 </script>
 

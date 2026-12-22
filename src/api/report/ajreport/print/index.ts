@@ -8,9 +8,11 @@ export interface AjPrintRespVO {
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
   content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板；分页列表不返回
+  setCode?: string // 关联的数据集编码：只在保存设计时修改
   remark?: string // 备注
   version?: number // 版本号
   createTime?: Date // 创建时间
+  updateTime?: Date // 更新时间
 }
 
 /** 打印模板新增/修改 Request VO */
@@ -19,6 +21,7 @@ export interface AjPrintSaveReqVO {
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
   content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板；新增时必填，修改时不使用
+  setCode?: string // 关联的数据集编码：新增时为空不关联；修改时不使用
   remark?: string // 备注
   version?: number // 版本号，修改时必填，取自详情
 }
@@ -37,7 +40,7 @@ export function getPrintPage(params: AjReportPageReqVO) {
 
 /** 查询打印模板 */
 export function getPrint(id: number) {
-  return http.get<AjPrintRespVO>(`/report/aj/print/get?id=${id}`)
+  return http.get<AjPrintRespVO | null>(`/report/aj/print/get?id=${id}`)
 }
 
 /** 新增打印模板 */

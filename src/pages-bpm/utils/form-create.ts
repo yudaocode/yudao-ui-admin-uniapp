@@ -25,7 +25,7 @@ export interface FormCreatePreview {
 }
 
 /** 解码表单配置 */
-export function decodeConf(conf?: string | Record<string, any>): Record<string, any> {
+function decodeConf(conf?: string | Record<string, any>): Record<string, any> {
   if (!conf) {
     return {}
   }
@@ -62,33 +62,6 @@ export function setConfAndFields2(
   target.option = decodeConf(conf)
   target.rule = decodeFields(fields)
   target.value = value || {}
-}
-
-/**
- * 解析表单组件的 field、title 等字段。
- *
- * @param rule 组件生成规则
- * @param fields 解析后的表单组件字段
- * @param parentTitle 子表单标题
- */
-export function parseFormFields(
-  rule: FormCreateRule,
-  fields: FormCreateRule[] = [],
-  parentTitle = '',
-) {
-  const { type, field, $required, title: tempTitle, children } = rule
-  if (field && tempTitle) {
-    fields.push({
-      field,
-      title: parentTitle ? `${parentTitle}.${tempTitle}` : tempTitle,
-      type,
-      required: !!$required,
-    })
-  }
-  if (Array.isArray(children)) {
-    children.forEach(child => parseFormFields(child, fields))
-  }
-  return fields
 }
 
 const TABLE_FORM_TYPE = 'tableForm' // 表格表单

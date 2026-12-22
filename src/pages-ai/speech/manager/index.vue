@@ -99,12 +99,12 @@ async function handleDelete(item: AiSpeechRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:speech-manager:reload', handleRefresh)
+  uni.$on('ai:speech-manager:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:speech-manager:reload', handleRefresh)
+  uni.$off('ai:speech-manager:reload', handleRefresh)
 })
 </script>
 

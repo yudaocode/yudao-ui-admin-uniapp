@@ -45,7 +45,7 @@ export function getSimpleArticleCategoryList() {
 
 /** 查询文章分类 */
 export function getArticleCategory(id: number) {
-  return http.get<ArticleCategoryRespVO>(`/promotion/article-category/get?id=${id}`)
+  return http.get<ArticleCategoryRespVO | null>(`/promotion/article-category/get?id=${id}`)
 }
 
 /** 新增文章分类 */

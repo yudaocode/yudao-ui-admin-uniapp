@@ -41,7 +41,7 @@ export function getSimpleRouteList() {
 
 /** 查询工艺路线 */
 export function getRoute(id: number) {
-  return http.get<MesProRouteRespVO>(`/mes/pro/route/get?id=${id}`)
+  return http.get<MesProRouteRespVO | null>(`/mes/pro/route/get?id=${id}`)
 }
 
 /** 新增工艺路线 */

@@ -41,7 +41,7 @@ export function getProcessListenerPage(params: BpmProcessListenerPageReqVO) {
 
 /** 查询流程监听器 */
 export function getProcessListener(id: number) {
-  return http.get<BpmProcessListenerRespVO>(`${baseUrl}/get?id=${id}`)
+  return http.get<BpmProcessListenerRespVO | null>(`${baseUrl}/get?id=${id}`)
 }
 
 /** 新增流程监听器 */

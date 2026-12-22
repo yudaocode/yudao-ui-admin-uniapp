@@ -171,7 +171,7 @@ async function handleStop() {
   try {
     await stopWorkflowRun(run.id)
     toast.success('已停止')
-    uni.$emit('ai1:workflow:run:reload')
+    uni.$emit('ai:workflow-run:reload')
   } finally {
     stopping.value = false
     // 停止成功、失败（例如说已被其它人处理）都刷新一次
@@ -181,7 +181,7 @@ async function handleStop() {
 
 /** 人工确认提交成功：运行继续，刷新状态 */
 function handleConfirmed() {
-  uni.$emit('ai1:workflow:run:reload')
+  uni.$emit('ai:workflow-run:reload')
   handleRefresh()
 }
 

@@ -36,7 +36,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleWorkshopList() || []
+  options.value = await getSimpleWorkshopList()
 }
 
 /** 更新车间编号 */

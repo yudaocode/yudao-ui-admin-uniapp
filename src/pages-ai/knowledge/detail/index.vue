@@ -128,7 +128,7 @@ async function handleDelete() {
   try {
     await deleteKnowledgeMy(id)
     toast.success('删除成功')
-    uni.$emit('ai1:knowledge:reload')
+    uni.$emit('ai:knowledge:reload')
     delay(handleBack)
   } finally {
     deleting.value = false
@@ -148,13 +148,13 @@ async function handlePublicStatus() {
   }
   await updateKnowledgePublicStatus(detailData.value.id, publicStatus)
   toast.success('操作成功')
-  uni.$emit('ai1:knowledge-manager:reload')
+  uni.$emit('ai:knowledge-manager:reload')
   await getDetail()
 }
 
 /** 初始化 */
 onMounted(async () => {
-  uni.$on('ai1:knowledge:detail-reload', getDetail)
+  uni.$on('ai:knowledge-detail:reload', getDetail)
   getDetail()
   const [rerankList, ocrList] = await Promise.all([
     getSimpleModelList(AiModelTypeEnum.RERANK),
@@ -166,7 +166,7 @@ onMounted(async () => {
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:knowledge:detail-reload', getDetail)
+  uni.$off('ai:knowledge-detail:reload', getDetail)
 })
 </script>
 

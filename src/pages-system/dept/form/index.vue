@@ -42,11 +42,11 @@ const formData = ref<DeptSaveReqVO>({
 const formLoading = ref(false)
 const formSchema = createFormSchema({
   parentId: [{ required: true, message: '上级部门不能为空' }],
-  name: [{ required: true, message: '部门名称不能为空' }],
+  name: [{ required: true, message: '部门名称不能为空' }, { max: 30, message: '部门名称长度不能超过 30 个字符' }],
   sort: [{ required: true, message: '显示顺序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
   phone: [{ type: 'mobile', message: '请输入正确的手机号码' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }, { max: 50, message: '邮箱长度不能超过 50 个字符' }],
 })
 const formRef = ref<FormInstance>()
 

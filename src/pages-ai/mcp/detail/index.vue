@@ -82,7 +82,7 @@ async function handleDelete() {
   try {
     await deleteMcpMy(id)
     toast.success('删除成功')
-    uni.$emit('ai1:mcp:reload')
+    uni.$emit('ai:mcp:reload')
     delay(handleBack)
   } finally {
     deleting.value = false
@@ -109,18 +109,18 @@ async function handlePublicStatus() {
   }
   await updateMcpPublicStatus(id, publicStatus)
   toast.success('操作成功')
-  uni.$emit('ai1:mcp:reload') // 刷新本页与列表
+  uni.$emit('ai:mcp:reload') // 刷新本页与列表
 }
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:mcp:reload', getDetail)
+  uni.$on('ai:mcp:reload', getDetail)
   getDetail()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:mcp:reload', getDetail)
+  uni.$off('ai:mcp:reload', getDetail)
 })
 </script>
 

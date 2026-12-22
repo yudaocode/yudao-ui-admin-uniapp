@@ -3,7 +3,7 @@ import type {
   CalendarDayItem,
   CalendarFormatter,
 } from '@wot-ui/ui/components/wd-calendar-view/types'
-import type { PortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
+import type { HrmAttendanceMonthDetailRespVO } from '@/api/hrm/attendance/statistics'
 
 import { computed, ref } from 'vue'
 
@@ -24,7 +24,7 @@ const selectedDate = ref(Date.now()) // 选中日期
 const monthVisible = ref(false) // 月份选择器
 const maxMonth = dayjs().endOf('month').valueOf() // 最大月份
 const loading = ref(false) // 统计加载状态
-const monthDetail = ref<PortalAttendanceMonthDetail>() // 月度考勤详情
+const monthDetail = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
 
 const yearMonth = computed(() => getAttendanceYearMonth(selectedMonth.value))
 const monthStart = computed(() => dayjs(selectedMonth.value).startOf('month').valueOf())

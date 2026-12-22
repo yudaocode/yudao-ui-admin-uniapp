@@ -1,6 +1,6 @@
 <!-- 月度汇总详情页 -->
 <script lang="ts" setup>
-import type { AttendanceMonthDetail, HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceDailyDetailRespVO, HrmAttendanceMonthDetailRespVO, HrmAttendanceMonthRecordRespVO } from '@/api/hrm/attendance/statistics'
 import type { HrmAttendanceLeaveRespVO } from '@/api/hrm/attendance/leave'
 
 import { computed, onMounted, ref } from 'vue'
@@ -26,7 +26,7 @@ definePage({
   },
 })
 
-const detailData = ref<AttendanceMonthDetail>() // 月度考勤详情
+const detailData = ref<HrmAttendanceMonthDetailRespVO>() // 月度考勤详情
 const tabIndex = ref(0) // 当前 tab
 const dailyStatusFilter = ref('all') // 每日考勤状态筛选
 const leaveTypeFilter = ref('all') // 请假类型筛选

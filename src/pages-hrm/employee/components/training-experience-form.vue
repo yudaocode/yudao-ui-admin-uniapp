@@ -23,7 +23,7 @@ const endVisible = ref(false)
 const formRef = ref<FormInstance>()
 const formData = ref<HrmEmployeeTrainingExperienceSaveReqVO>({ sort: 1 })
 const formSchema = createFormSchema({
-  course: [{ required: true, message: '培训课程不能为空' }],
+  course: [{ required: true, message: '培训课程不能为空' }, { max: 128, message: '培训课程长度不能超过 128 个字符' }],
 })
 
 /** 打开弹窗 */

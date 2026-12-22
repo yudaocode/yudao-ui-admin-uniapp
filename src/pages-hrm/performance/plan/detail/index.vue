@@ -1,7 +1,7 @@
 <!-- KPI 考核详情页 -->
 <script lang="ts" setup>
-import type { HrmPerformanceAssessmentPageReqVO, PerformanceAssessment, PerformanceStageCount } from '@/api/hrm/performance/assessment'
-import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
+import type { HrmPerformanceAssessmentPageReqVO, HrmPerformanceAssessmentRespVO } from '@/api/hrm/performance/assessment'
+import type { HrmPerformancePlanRespVO, HrmPerformancePlanStageCountRespVO } from '@/api/hrm/performance/plan'
 
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
@@ -58,12 +58,12 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<HrmPerformancePlanRespVO>({ name: '' }) // 绩效计划
-const employeeList = ref<PerformanceAssessment[]>([]) // 参评员工
-const employeePagingRef = ref<ZPagingRef<PerformanceAssessment>>() // 员工分页引用
+const detailData = ref<Partial<HrmPerformancePlanRespVO>>({ name: '' }) // 绩效计划
+const employeeList = ref<HrmPerformanceAssessmentRespVO[]>([]) // 参评员工
+const employeePagingRef = ref<ZPagingRef<HrmPerformanceAssessmentRespVO>>() // 员工分页引用
 const employeeQuery = ref<HrmPerformanceAssessmentPageReqVO>({}) // 员工查询参数
 const levelList = ref<string[]>([]) // 结果等级列表
-const stageCountList = ref<PerformanceStageCount[]>([]) // 阶段统计
+const stageCountList = ref<HrmPerformancePlanStageCountRespVO[]>([]) // 阶段统计
 const selectedEmployeeIds = ref<number[]>([]) // 选中的员工编号
 const addEmployeeFormRef = ref<InstanceType<typeof AddEmployeeForm>>() // 添加员工表单
 const actionVisible = ref(false) // 更多操作菜单
@@ -191,7 +191,7 @@ function isEmployeeSelected(employeeId?: number) {
 }
 
 /** 切换员工选中 */
-function toggleEmployee(item: PerformanceAssessment) {
+function toggleEmployee(item: HrmPerformanceAssessmentRespVO) {
   if (!item.employeeId) {
     return
   }
@@ -203,7 +203,7 @@ function toggleEmployee(item: PerformanceAssessment) {
 }
 
 /** 打开员工考核详情 */
-function handleAssessmentDetail(item: PerformanceAssessment) {
+function handleAssessmentDetail(item: HrmPerformanceAssessmentRespVO) {
   if (!item.id) {
     return
   }
@@ -283,7 +283,7 @@ async function handleAction(action: 'start' | 'open' | 'interview' | 'archive' |
     await terminatePerformancePlan(props.id as number)
   }
   toast.success('操作成功')
-  uni.$emit('hrm-performance-plan-refresh')
+  uni.$emit('hrm:performance-plan:reload')
   if (action === 'terminate') {
     handleBack()
     return
@@ -307,7 +307,7 @@ async function handleDelete() {
   }
   await deletePerformancePlan(id)
   toast.success('删除成功')
-  uni.$emit('hrm-performance-plan-refresh')
+  uni.$emit('hrm:performance-plan:reload')
   handleBack()
 }
 

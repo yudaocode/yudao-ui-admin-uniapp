@@ -30,7 +30,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<IotProductRespVO>()
+const detailData = ref<IotProductRespVO & { deviceCount?: number }>() // 设备数量单独查询后填充
 const deleting = ref(false)
 const statusLoading = ref(false)
 const secretVisible = ref(false)
@@ -59,7 +59,7 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  const data = await getProduct(props.id as number)
+  const data: (IotProductRespVO & { deviceCount?: number }) | null = await getProduct(props.id as number)
   if (data?.id) {
     try {
       data.deviceCount = await getDeviceCount(parseId(data.id) as number)

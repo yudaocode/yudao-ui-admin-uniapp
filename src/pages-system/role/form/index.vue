@@ -36,8 +36,8 @@ const formData = ref<RoleSaveReqVO>({
 })
 const formLoading = ref(false)
 const formSchema = createFormSchema({
-  name: [{ required: true, message: '角色名称不能为空' }],
-  code: [{ required: true, message: '角色标识不能为空' }],
+  name: [{ required: true, message: '角色名称不能为空' }, { max: 30, message: '角色名称长度不能超过 30 个字符' }],
+  code: [{ required: true, message: '角色标识不能为空' }, { max: 100, message: '角色标识长度不能超过 100 个字符' }],
   sort: [{ required: true, message: '显示顺序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })

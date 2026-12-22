@@ -11,7 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { parseId } from '@/utils/id'
 import { cancelEmployeeQuit, deleteEmployee, getEmployee } from '@/api/hrm/employee'
 import { useAccess } from '@/hooks/useAccess'
-import { navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,
   HrmBizType,
@@ -57,7 +57,7 @@ const tabs = [
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<HrmEmployeeRespVO>({ name: '' })
+const detailData = ref<Partial<HrmEmployeeRespVO>>({ name: '' })
 const tabIndex = ref(0) // 当前详情分类下标
 const deleting = ref(false) // 删除状态
 const changeActionVisible = ref(false) // 异动菜单
@@ -157,7 +157,12 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  detailData.value = await getEmployee(props.id)
+  const data = await getEmployee(props.id)
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
   changeRecordListRef.value?.getList()
   quitInfoRef.value?.getQuitInfo()
 }

@@ -7,7 +7,7 @@ import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getNotifyTaskDetail } from '@/api/pay/notify'
-import { navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -35,16 +35,18 @@ async function getDetail() {
   if (!props.id) {
     return
   }
+  let data: PayNotifyTaskDetailRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getNotifyTaskDetail(props.id)
-    if (!data) {
-      return
-    }
-    detailData.value = data
+    data = await getNotifyTaskDetail(props.id)
   } finally {
     toast.close()
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
 }
 
 /** 初始化 */

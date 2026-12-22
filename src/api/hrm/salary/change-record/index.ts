@@ -1,4 +1,4 @@
-import type { SalaryOptionValue } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import { http } from '@/http/http'
 
 /** 员工调薪记录 */
@@ -14,8 +14,8 @@ export interface HrmSalaryChangeRecordRespVO {
   probationAfterTotal?: number // 调整后试用期工资
   status?: number // 状态
   remark?: string // 备注
-  salaryOptions?: SalaryOptionValue[] // 薪资项列表
-  probationSalaryOptions?: SalaryOptionValue[] // 试用期薪资项列表
+  salaryOptions?: HrmSalaryOptionValueVO[] // 薪资项列表
+  probationSalaryOptions?: HrmSalaryOptionValueVO[] // 试用期薪资项列表
   createTime?: Date // 创建时间
 }
 

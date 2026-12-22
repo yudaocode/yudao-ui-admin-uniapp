@@ -256,14 +256,6 @@ export enum BpmFieldPermissionType {
 }
 
 /**
- * 流程模型类型
- */
-export const BpmModelType = {
-  BPMN: 10, // BPMN 设计器
-  SIMPLE: 20, // 简易设计器
-}
-
-/**
  * 流程模型表单类型
  */
 export const BpmModelFormType = {
@@ -280,15 +272,6 @@ export const BpmProcessInstanceStatus = {
   APPROVE: 2, // 审批通过
   REJECT: 3, // 审批不通过
   CANCEL: 4, // 已取消
-}
-
-/**
- * 自动审批类型
- */
-export const BpmAutoApproveType = {
-  NONE: 0, // 不自动通过
-  APPROVE_ALL: 1, // 仅审批一次，后续重复的审批节点均自动通过
-  APPROVE_SEQUENT: 2, // 仅针对连续审批的节点自动通过
 }
 
 export const OPERATION_BUTTON_NAME = new Map<number, string>() // 审批操作按钮名称

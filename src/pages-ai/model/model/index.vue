@@ -169,15 +169,15 @@ async function handleTest(item: AiModelRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:model:reload', handleRefresh)
-  uni.$on('ai1:model-provider:reload', loadProviders)
+  uni.$on('ai:model:reload', handleRefresh)
+  uni.$on('ai:model-provider:reload', loadProviders)
   loadProviders()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:model:reload', handleRefresh)
-  uni.$off('ai1:model-provider:reload', loadProviders)
+  uni.$off('ai:model:reload', handleRefresh)
+  uni.$off('ai:model-provider:reload', loadProviders)
 })
 </script>
 

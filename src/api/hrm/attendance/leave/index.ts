@@ -38,7 +38,7 @@ export function getAttendanceLeavePage(params: HrmAttendanceLeavePageReqVO) {
   return http.get<PageResult<HrmAttendanceLeaveRespVO>>('/hrm/attendance/leave/page', params)
 }
 
-/** 查询请假记录详情 */
+/** 查询请假记录 */
 export function getAttendanceLeave(id: number) {
   return http.get<HrmAttendanceLeaveRespVO>(`/hrm/attendance/leave/get?id=${id}`)
 }

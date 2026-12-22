@@ -74,12 +74,12 @@ function handleRunRecords() {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:workflow:reload', handleRefresh)
+  uni.$on('ai:workflow:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:workflow:reload', handleRefresh)
+  uni.$off('ai:workflow:reload', handleRefresh)
 })
 </script>
 

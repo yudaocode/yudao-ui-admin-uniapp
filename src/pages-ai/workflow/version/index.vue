@@ -89,7 +89,7 @@ async function handleRestore() {
     toast.success(`已把 v${item.version} 恢复为草稿`)
     previewVisible.value = false
     uni.$emit('ai1:workflow:restored', { workflowId: item.workflowId, version: item.version, graph: item.graph, resourceNames: pickWorkflowResourceNames(item) })
-    uni.$emit('ai1:workflow:reload')
+    uni.$emit('ai:workflow:reload')
   } finally {
     restoring.value = false
   }

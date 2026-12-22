@@ -25,7 +25,7 @@ export interface CrmProductCategoryRespVO {
 
 /** 查询产品分类 */
 export function getProductCategory(id: number) {
-  return http.get<CrmProductCategoryRespVO>(`/crm/product-category/get?id=${id}`)
+  return http.get<CrmProductCategoryRespVO | null>(`/crm/product-category/get?id=${id}`)
 }
 
 /** 新增产品分类 */

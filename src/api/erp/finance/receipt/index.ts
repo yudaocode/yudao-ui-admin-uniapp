@@ -95,7 +95,7 @@ export function updateFinanceReceiptStatus(id: number, status: number) {
   return http.put<boolean>('/erp/finance-receipt/update-status', undefined, { id, status })
 }
 
-/** 删除收款单 */
+/** 批量删除收款单 */
 export function deleteFinanceReceipt(ids: number[]) {
   return http.delete<boolean>('/erp/finance-receipt/delete', undefined, { ids: ids.join(',') })
 }

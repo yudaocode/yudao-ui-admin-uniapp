@@ -27,6 +27,7 @@ export interface OaOfficialDocTemplateRespVO {
   status?: number // 状态，参见 CommonStatusEnum 枚举
   sort?: number // 显示顺序
   remark?: string // 备注
+  creator?: string // 创建人编号
   createTime?: Date // 创建时间
 }
 

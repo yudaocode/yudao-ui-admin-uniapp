@@ -1,4 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
+import type { HrmRecruitStatusCountRespVO } from '@/api/hrm/recruit/candidate'
 import { http } from '@/http/http'
 
 /** 招聘职位 新增/修改 Request VO */
@@ -27,7 +28,7 @@ export interface HrmRecruitPostSaveReqVO {
 
 /** 招聘职位 Response VO */
 export interface HrmRecruitPostRespVO {
-  id?: number // 招聘职位编号
+  id: number // 招聘职位编号
   postName: string // 职位名称
   deptId?: number // 用人部门编号
   deptName?: string // 用人部门名称
@@ -57,12 +58,6 @@ export interface HrmRecruitPostRespVO {
   hasEntryNum?: number // 已入职人数
   recruitSchedule?: number // 招聘进度百分比
   createTime?: Date // 创建时间
-}
-
-/** 招聘职位状态统计 */
-export interface RecruitPostStatusCount {
-  status: number // 职位状态
-  count: number // 职位数量
 }
 
 /** 招聘职位状态修改请求 */
@@ -101,7 +96,7 @@ export function getSimpleRecruitPostList() {
 
 /** 获得招聘职位状态统计 */
 export function getRecruitPostStatusCount(params: Record<string, any>) {
-  return http.get<RecruitPostStatusCount[]>('/hrm/recruit/post/status-count', params)
+  return http.get<HrmRecruitStatusCountRespVO[]>('/hrm/recruit/post/status-count', params)
 }
 
 /** 新增招聘职位 */

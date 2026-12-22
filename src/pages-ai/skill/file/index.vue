@@ -149,7 +149,7 @@ async function getList() {
 /** 文件变更后刷新：本页列表，以及技能列表、详情中的文件数 */
 async function refresh() {
   await getList()
-  uni.$emit('ai1:skill:reload')
+  uni.$emit('ai:skill:reload')
 }
 
 /** 打开节点：目录进入下一级，文件进入编辑 */
@@ -278,12 +278,12 @@ onMounted(() => {
   }
   getSkillInfo()
   getList()
-  uni.$on('ai1:skill-file:reload', getList)
+  uni.$on('ai:skill-file:reload', getList)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:skill-file:reload', getList)
+  uni.$off('ai:skill-file:reload', getList)
 })
 </script>
 

@@ -1,8 +1,8 @@
 <!-- 绩效详情页 -->
 <script lang="ts" setup>
 import type {
+  HrmPerformanceAssessmentRespVO,
   HrmPerformanceProcessRecordRespVO,
-  PortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 
 import { onShow } from '@dcloudio/uni-app'
@@ -49,7 +49,7 @@ const toast = useToast()
 const accessible = ref(false) // 是否可访问
 const loading = ref(false)
 const tabIndex = ref(0) // 当前页签
-const detailData = ref<PortalPerformanceAssessment>({}) // 考核详情
+const detailData = ref<Partial<HrmPerformanceAssessmentRespVO>>({}) // 考核详情
 const recordList = ref<HrmPerformanceProcessRecordRespVO[]>([]) // 流程记录
 const canAction = computed(() => {
   const actionable = props.actionable === true || props.actionable === '1' || props.actionable === 'true'

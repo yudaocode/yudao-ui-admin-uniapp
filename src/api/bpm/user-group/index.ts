@@ -37,7 +37,7 @@ export function getUserGroupPage(params: BpmUserGroupPageReqVO) {
 
 /** 查询用户组 */
 export function getUserGroup(id: number) {
-  return http.get<BpmUserGroupRespVO>(`${baseUrl}/get?id=${id}`)
+  return http.get<BpmUserGroupRespVO | null>(`${baseUrl}/get?id=${id}`)
 }
 
 /** 新增用户组 */

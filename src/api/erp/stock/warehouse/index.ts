@@ -47,7 +47,7 @@ export function getSimpleWarehouseList() {
 
 /** 查询仓库 */
 export function getWarehouse(id: number) {
-  return http.get<ErpWarehouseRespVO>(`/erp/warehouse/get?id=${id}`)
+  return http.get<ErpWarehouseRespVO | null>(`/erp/warehouse/get?id=${id}`)
 }
 
 /** 新增仓库 */

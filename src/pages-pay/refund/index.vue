@@ -1,6 +1,6 @@
 <!-- 退款订单列表页 -->
 <script lang="ts" setup>
-import type { PayRefundPageItemRespVO, PayRefundPageReqVO } from '@/api/pay/refund'
+import type { PayRefundPageReqVO, PayRefundRespVO } from '@/api/pay/refund'
 
 import { ref } from 'vue'
 
@@ -19,8 +19,8 @@ definePage({
   },
 })
 
-const list = ref<PayRefundPageItemRespVO[]>([])
-const pagingRef = ref<ZPagingRef<PayRefundPageItemRespVO>>()
+const list = ref<PayRefundRespVO[]>([])
+const pagingRef = ref<ZPagingRef<PayRefundRespVO>>()
 const queryParams = ref<PayRefundPageReqVO>({})
 
 /** 返回上一页 */

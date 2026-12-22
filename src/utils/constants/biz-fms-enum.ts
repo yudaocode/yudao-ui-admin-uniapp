@@ -39,10 +39,6 @@ export const FMS_CURRENCY_CODE = {
   RMB: 'RMB', // 人民币
 } as const
 
-export const FMS_CURRENCY_OPTIONS = [
-  { label: '人民币（RMB）', value: FMS_CURRENCY_CODE.RMB },
-] as const // 币别选项
-
 /** 账簿余额方向模式 */
 export const FMS_LEDGER_BALANCE_MODE = {
   SAME_AS_SUBJECT: 1, // 与科目方向相同
@@ -107,8 +103,6 @@ export const FMS_VOUCHER_STATUS_OPTIONS = [
   { label: '待审核', value: FMS_VOUCHER_STATUS.PENDING_REVIEW },
   { label: '已审核', value: FMS_VOUCHER_STATUS.APPROVED },
 ] as const // 凭证状态选项
-
-export const FMS_VOUCHER_ATTACHMENT_FILE_TYPES: string[] = ['jpg', 'jpeg', 'png', 'bmp'] // 凭证附件允许上传的文件类型
 
 /** 凭证整理方式 */
 export const FMS_VOUCHER_TIDY_TYPE = {
@@ -196,12 +190,6 @@ export const FMS_BALANCE_FORMULA_RULE_OPTIONS = [
   { label: '科目借方余额', value: FMS_FORMULA_RULE.SUBJECT_DEBIT_BALANCE },
   { label: '科目贷方余额', value: FMS_FORMULA_RULE.SUBJECT_CREDIT_BALANCE },
 ] as const // 资产负债表公式取数规则选项
-
-export const FMS_INCOME_FORMULA_RULE_OPTIONS = [
-  { label: '借方发生额', value: FMS_FORMULA_RULE.DEBIT_AMOUNT },
-  { label: '贷方发生额', value: FMS_FORMULA_RULE.CREDIT_AMOUNT },
-  { label: '损益发生额', value: FMS_FORMULA_RULE.PROFIT_LOSS_AMOUNT },
-] as const // 利润表公式取数规则选项
 
 /** FMS 账套用户权限级别枚举 */
 export const FmsAccountUserLevelEnum = {

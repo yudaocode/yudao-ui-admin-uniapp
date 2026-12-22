@@ -90,7 +90,7 @@ async function handleDelete() {
   try {
     await deletePpt(id)
     toast.success('删除成功')
-    uni.$emit('ai1:ppt:reload')
+    uni.$emit('ai:ppt:reload')
     delay(handleBack)
   } finally {
     deleting.value = false

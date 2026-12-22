@@ -54,7 +54,7 @@ export function getToolPage(params: MesTmToolPageReqVO) {
 
 /** 查询工具 */
 export function getTool(id: number) {
-  return http.get<MesTmToolRespVO>(`/mes/tm/tool/get?id=${id}`)
+  return http.get<MesTmToolRespVO | null>(`/mes/tm/tool/get?id=${id}`)
 }
 
 /** 新增工具 */

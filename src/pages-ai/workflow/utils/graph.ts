@@ -333,7 +333,7 @@ function nextSequenceId(prefix: string, ids: string[]) {
 }
 
 /** 新节点的默认配置，同 PC 端节点面板 */
-export function createWorkflowNodeConfig(type: string): Record<string, any> {
+function createWorkflowNodeConfig(type: string): Record<string, any> {
   switch (type) {
     case AiWorkflowNodeTypeEnum.START:
       return { parameters: [] }
@@ -568,7 +568,7 @@ export function getGraphHandleLabel(graph: WorkflowGraph, edge: WorkflowGraphEdg
 }
 
 /** 校验连线；返回空字符串表示可以连接。只做明确非法的提前拦截，分叉、汇合等由后端完整校验 */
-export function validateGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string, sourceHandle?: string) {
+function validateGraphEdge(graph: WorkflowGraph, sourceId: string, targetId: string, sourceHandle?: string) {
   const source = findGraphNode(graph, sourceId)
   const target = findGraphNode(graph, targetId)
   if (!source || !target) {

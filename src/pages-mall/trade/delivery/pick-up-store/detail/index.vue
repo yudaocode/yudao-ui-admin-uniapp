@@ -41,23 +41,25 @@ function handleBack() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (!props.id || deleting.value) {
     return
   }
+  let data: DeliveryPickUpStoreRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getDeliveryPickUpStore(parseId(props.id) as number)
-    if (!data) {
-      detailData.value = {}
-      bindStaffIds.value = []
-      return
-    }
-    detailData.value = data
-    // 详情 get 返回 verifyUsers（用户对象），取 id 回显已绑定核销员
-    bindStaffIds.value = (detailData.value.verifyUsers || []).map(u => parseId(u.id) as number).filter(Boolean)
+    data = await getDeliveryPickUpStore(parseId(props.id) as number)
   } finally {
     toast.close()
   }
+  if (!data) {
+    detailData.value = {}
+    bindStaffIds.value = []
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
+  // 详情 get 返回 verifyUsers（用户对象），取 id 回显已绑定核销员
+  bindStaffIds.value = (detailData.value.verifyUsers || []).map(u => parseId(u.id) as number).filter(Boolean)
 }
 
 /** 编辑 */

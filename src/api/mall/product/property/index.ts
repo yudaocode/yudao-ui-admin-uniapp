@@ -32,7 +32,7 @@ export interface ProductPropertyValuePageReqVO extends PageParam {
 
 /** 商品属性值 Response VO */
 export interface ProductPropertyValueRespVO {
-  id?: number // 主键
+  id: number // 主键
   propertyId: number // 属性项的编号
   name: string // 名称
   remark?: string // 备注
@@ -54,7 +54,7 @@ export function getPropertyPage(params: ProductPropertyPageReqVO) {
 
 /** 查询属性项 */
 export function getProperty(id: number) {
-  return http.get<ProductPropertyRespVO>(`/product/property/get?id=${id}`)
+  return http.get<ProductPropertyRespVO | null>(`/product/property/get?id=${id}`)
 }
 
 /** 新增属性项 */
@@ -84,7 +84,7 @@ export function getPropertyValuePage(params: ProductPropertyValuePageReqVO) {
 
 /** 查询属性值 */
 export function getPropertyValue(id: number) {
-  return http.get<ProductPropertyValueRespVO>(`/product/property/value/get?id=${id}`)
+  return http.get<ProductPropertyValueRespVO | null>(`/product/property/value/get?id=${id}`)
 }
 
 /** 新增属性值 */

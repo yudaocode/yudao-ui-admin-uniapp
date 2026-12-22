@@ -43,7 +43,7 @@ export function getDeliveryExpressPage(params: DeliveryExpressPageReqVO) {
 
 /** 查询快递公司 */
 export function getDeliveryExpress(id: number) {
-  return http.get<DeliveryExpressRespVO>(`/trade/delivery/express/get?id=${id}`)
+  return http.get<DeliveryExpressRespVO | null>(`/trade/delivery/express/get?id=${id}`)
 }
 
 /** 查询快递公司精简列表 */

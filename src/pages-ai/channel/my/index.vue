@@ -120,12 +120,12 @@ async function handleDelete(item: AiChannelRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:channel:reload', handleRefresh)
+  uni.$on('ai:channel:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:channel:reload', handleRefresh)
+  uni.$off('ai:channel:reload', handleRefresh)
 })
 </script>
 

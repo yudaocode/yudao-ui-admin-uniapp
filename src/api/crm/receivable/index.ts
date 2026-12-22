@@ -62,7 +62,7 @@ export function getReceivablePageByCustomer(params: CrmReceivablePageReqVO) {
 
 /** 查询回款 */
 export function getReceivable(id: number) {
-  return http.get<CrmReceivableRespVO>(`/crm/receivable/get?id=${id}`)
+  return http.get<CrmReceivableRespVO | null>(`/crm/receivable/get?id=${id}`)
 }
 
 /** 新增回款 */

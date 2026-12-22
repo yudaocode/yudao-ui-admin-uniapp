@@ -46,20 +46,22 @@ function handleBack() {
 
 /** 加载积分商城活动详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (!props.id || deleting.value) {
     return
   }
+  let data: PointActivityRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getPointActivity(props.id)
-    if (!data) {
-      detailData.value = {}
-      return
-    }
-    detailData.value = data
+    data = await getPointActivity(props.id)
   } finally {
     toast.close()
   }
+  if (!data) {
+    detailData.value = {}
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
 }
 
 /** 编辑积分商城活动 */

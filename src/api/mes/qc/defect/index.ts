@@ -42,7 +42,7 @@ export function getSimpleDefectList() {
 
 /** 查询缺陷类型 */
 export function getDefect(id: number) {
-  return http.get<MesQcDefectRespVO>(`/mes/qc/defect/get?id=${id}`)
+  return http.get<MesQcDefectRespVO | null>(`/mes/qc/defect/get?id=${id}`)
 }
 
 /** 新增缺陷类型 */

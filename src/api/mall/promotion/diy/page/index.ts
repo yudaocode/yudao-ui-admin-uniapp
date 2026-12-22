@@ -37,7 +37,7 @@ export interface DiyPagePropertyRespVO {
 }
 
 /** 装修页面属性更新 Request VO */
-export interface DiyPagePropertyUpdateRequestVO {
+export interface DiyPagePropertyUpdateReqVO {
   id: number // 装修页面编号
   property: string // 页面属性，JSON 格式
 }
@@ -49,7 +49,7 @@ export function getDiyPagePage(params: DiyPagePageReqVO) {
 
 /** 查询装修页面 */
 export function getDiyPage(id: number) {
-  return http.get<DiyPageRespVO>(`/promotion/diy-page/get?id=${id}`)
+  return http.get<DiyPageRespVO | null>(`/promotion/diy-page/get?id=${id}`)
 }
 
 /** 新增装修页面 */
@@ -73,6 +73,6 @@ export function getDiyPageProperty(id: number) {
 }
 
 /** 更新装修页面属性 */
-export function updateDiyPageProperty(data: DiyPagePropertyUpdateRequestVO) {
+export function updateDiyPageProperty(data: DiyPagePropertyUpdateReqVO) {
   return http.put<boolean>('/promotion/diy-page/update-property', data)
 }

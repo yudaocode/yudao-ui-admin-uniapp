@@ -114,7 +114,7 @@ export function updatePurchaseInStatus(id: number, status: number) {
   return http.put<boolean>('/erp/purchase-in/update-status', undefined, { id, status })
 }
 
-/** 删除采购入库 */
+/** 批量删除采购入库 */
 export function deletePurchaseIn(ids: number[]) {
   return http.delete<boolean>('/erp/purchase-in/delete', undefined, { ids: ids.join(',') })
 }

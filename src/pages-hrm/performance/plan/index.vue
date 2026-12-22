@@ -134,12 +134,12 @@ function handleDetail(item: HrmPerformancePlanRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('hrm-performance-plan-refresh', reload)
+  uni.$on('hrm:performance-plan:reload', reload)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('hrm-performance-plan-refresh', reload)
+  uni.$off('hrm:performance-plan:reload', reload)
 })
 </script>
 

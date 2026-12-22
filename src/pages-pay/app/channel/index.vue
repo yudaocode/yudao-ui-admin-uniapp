@@ -70,7 +70,7 @@ async function handleRefresh() {
   if (!props.appId || !hasAccessByCodes(['pay:channel:query'])) {
     return
   }
-  list.value = await getChannelList(props.appId) || []
+  list.value = await getChannelList(props.appId)
 }
 
 /** 按渠道编码查找已配置的支付渠道 */
@@ -90,13 +90,13 @@ function handleForm(code: string) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('pay-channel:reload', handleRefresh)
+  uni.$on('pay:channel:reload', handleRefresh)
   handleRefresh()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('pay-channel:reload', handleRefresh)
+  uni.$off('pay:channel:reload', handleRefresh)
 })
 </script>
 

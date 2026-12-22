@@ -1,8 +1,8 @@
-import type { SalaryOption } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryMonthEmployeeRecordRespVO } from '@/api/hrm/salary/month-record/employee'
 
 /** 获得工资表表头中的明细项，跳过空分类 */
-export function getSalaryLeafOptions(options?: SalaryOption[]): SalaryOption[] {
+export function getSalaryLeafOptions(options?: HrmSalaryOptionRespVO[]): HrmSalaryOptionRespVO[] {
   return (options || []).flatMap(category => category.children || [])
 }
 

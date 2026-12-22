@@ -116,7 +116,7 @@ export function updateSaleOutStatus(id: number, status: number) {
   return http.put<boolean>('/erp/sale-out/update-status', undefined, { id, status })
 }
 
-/** 删除销售出库 */
+/** 批量删除销售出库 */
 export function deleteSaleOut(ids: number[]) {
   return http.delete<boolean>('/erp/sale-out/delete', undefined, { ids: ids.join(',') })
 }

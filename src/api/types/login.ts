@@ -1,13 +1,21 @@
 /** 认证模式类型 */
 export type AuthMode = 'single' | 'double'
 
-/** 单 Token 登录响应 */
+/** 登录 Response VO */
+export interface AuthLoginRespVO {
+  userId: number // 用户编号
+  accessToken: string // 访问令牌
+  refreshToken: string // 刷新令牌
+  expiresTime: number // 过期时间，单位：毫秒
+}
+
+/** 单 Token 模式的前端存储信息 */
 export interface ISingleTokenRes {
   token: string // 访问令牌
   expiresIn: number // 有效期，单位：秒
 }
 
-/** 双 Token 登录响应 */
+/** 双 Token 模式的前端存储信息 */
 export interface IDoubleTokenRes {
   accessToken: string // 访问令牌
   refreshToken: string // 刷新令牌
@@ -17,29 +25,49 @@ export interface IDoubleTokenRes {
 }
 
 /**
- * 登录返回的信息，其实就是 token 信息
+ * 前端存储的 token 信息，按认证模式区分单 Token、双 Token
  */
 export type IAuthLoginRes = ISingleTokenRes | IDoubleTokenRes
 
 /**
- * 用户信息
+ * 前端存储的用户信息
  */
 export interface IUserInfoRes {
-  userId: number
-  username: string
-  nickname: string
-  avatar?: string
+  userId: number // 用户编号
+  username: string // 用户账号
+  nickname: string // 用户昵称
+  avatar?: string // 用户头像
   [key: string]: any // 允许其他扩展字段
 }
 
-/**
- * 权限信息
- */
-export interface AuthPermissionInfo {
-  user: IUserInfoRes
-  roles: string[]
-  permissions: string[]
-  // menus: AppRouteRecordRaw[]; // add by 芋艿：暂时用不到
+/** 登录用户的菜单信息 Response VO */
+export interface AuthMenuRespVO {
+  id: number // 菜单编号
+  parentId: number // 父菜单 ID
+  name: string // 菜单名称
+  path?: string // 路由地址，仅菜单类型为菜单或者目录时返回
+  component?: string // 组件路径，仅菜单类型为菜单时返回
+  componentName?: string // 组件名
+  icon?: string // 菜单图标，仅菜单类型为菜单或者目录时返回
+  visible: boolean // 是否可见
+  keepAlive: boolean // 是否缓存
+  alwaysShow?: boolean // 是否总是显示
+  children?: AuthMenuRespVO[] // 子菜单
+}
+
+/** 登录用户的权限信息 Response VO，额外包括用户信息和角色列表 */
+export interface AuthPermissionInfoRespVO {
+  user: {
+    id: number // 用户编号
+    nickname: string // 用户昵称
+    avatar: string // 用户头像
+    deptId: number // 部门编号
+    username: string // 用户账号
+    email?: string // 用户邮箱
+  } // 用户信息
+  roles: string[] // 角色标识数组
+  permissions: string[] // 操作权限数组
+  menus: AuthMenuRespVO[] // 菜单树
 }
 
 // 认证存储数据结构

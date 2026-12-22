@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
+import type { AfterSalePageItemRespVO, AfterSalePageReqVO } from '@/api/mall/trade/after-sale'
 
 import { ref, watch } from 'vue'
 
@@ -14,8 +14,8 @@ const props = defineProps<{
   userId?: number | any
 }>()
 
-const list = ref<AfterSaleRespPageItemVO[]>([])
-const pagingRef = ref<ZPagingRef<AfterSaleRespPageItemVO>>()
+const list = ref<AfterSalePageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<AfterSalePageItemRespVO>>()
 const queryParams = ref<AfterSalePageReqVO>({})
 
 /** 加载分页数据 */
@@ -54,7 +54,7 @@ function handleReset() {
 }
 
 /** 查看售后详情 */
-function handleDetail(item: AfterSaleRespPageItemVO) {
+function handleDetail(item: AfterSalePageItemRespVO) {
   if (!item.id) {
     return
   }

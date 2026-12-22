@@ -39,7 +39,7 @@ export function getCategoryPage(params: BpmCategoryPageReqVO) {
 
 /** 查询流程分类 */
 export function getCategory(id: number) {
-  return http.get<BpmCategoryRespVO>(`${baseUrl}/get?id=${id}`)
+  return http.get<BpmCategoryRespVO | null>(`${baseUrl}/get?id=${id}`)
 }
 
 /** 新增流程分类 */

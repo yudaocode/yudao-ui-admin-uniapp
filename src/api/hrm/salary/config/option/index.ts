@@ -1,7 +1,7 @@
 import { http } from '@/http/http'
 
 /** 工资表薪资项 */
-export interface SalaryOption {
+export interface HrmSalaryOptionRespVO {
   id: number // 薪资项编号
   code: number // 薪资项编码
   parentCode: number // 父薪资项编码
@@ -14,7 +14,7 @@ export interface SalaryOption {
   calculateEnabled: boolean // 是否参与计算
   enabled: boolean // 是否启用
   templateId?: number // 标准薪资项目录编号
-  children?: SalaryOption[] // 子薪资项
+  children?: HrmSalaryOptionRespVO[] // 子薪资项
   createTime?: Date // 创建时间
 }
 
@@ -26,7 +26,7 @@ export interface HrmSalaryOptionSaveReqVO {
 }
 
 /** 薪资项值 */
-export interface SalaryOptionValue {
+export interface HrmSalaryOptionValueVO {
   code?: number // 薪资项编码
   name?: string // 薪资项名称
   value?: number // 薪资项金额
@@ -59,10 +59,10 @@ export function syncSalaryOption() {
 
 /** 查询工资表薪资项列表 */
 export function getSalaryOptionList() {
-  return http.get<SalaryOption[]>('/hrm/salary/option/list')
+  return http.get<HrmSalaryOptionRespVO[]>('/hrm/salary/option/list')
 }
 
 /** 查询工资表薪资项精简列表 */
 export function getSimpleSalaryOptionList(adjustable?: boolean) {
-  return http.get<SalaryOption[]>('/hrm/salary/option/simple-list', { adjustable })
+  return http.get<HrmSalaryOptionRespVO[]>('/hrm/salary/option/simple-list', { adjustable })
 }

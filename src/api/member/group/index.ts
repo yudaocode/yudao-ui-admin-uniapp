@@ -48,7 +48,7 @@ export function deleteGroup(id: number) {
 
 /** 查询用户分组 */
 export function getGroup(id: number) {
-  return http.get<MemberGroupRespVO>(`/member/group/get?id=${id}`)
+  return http.get<MemberGroupRespVO | null>(`/member/group/get?id=${id}`)
 }
 
 /** 查询用户分组精简列表，只包含被开启的用户分组 */

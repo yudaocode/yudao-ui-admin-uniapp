@@ -6,7 +6,7 @@ import type {
   AuthSocialLoginReqVO,
   ILoginForm,
 } from '@/api/login'
-import type { IAuthLoginRes } from '@/api/types/login'
+import type { AuthLoginRespVO, IAuthLoginRes } from '@/api/types/login'
 
 import { computed, ref } from 'vue' // 修复：导入 computed
 
@@ -117,16 +117,22 @@ export const useTokenStore = defineStore(
     /**
      * 登录成功后处理逻辑
      * @param tokenInfo 登录返回的token信息
+     * @returns 是否登录成功；用户不存在时清除登录信息，返回 false
      */
     async function _postLogin(tokenInfo: IAuthLoginRes) {
       // 设置认证信息
       setTokenInfo(tokenInfo)
       // 获取用户信息
       const userStore = useUserStore()
-      await userStore.fetchUserInfo()
+      const permissionInfo = await userStore.fetchUserInfo()
+      if (!permissionInfo) {
+        await logout()
+        return false
+      }
       // add by 芋艿：加载字典数据（异步）
       const dictStore = useDictStore()
       void dictStore.loadDictCacheWithRetry()
+      return true
     }
 
     /**
@@ -139,7 +145,7 @@ export const useTokenStore = defineStore(
     const login = async (loginForm: ILoginForm) => {
       let typeName = ''
       try {
-        let res: IAuthLoginRes
+        let res: AuthLoginRespVO
         switch (loginForm.type) {
           case 'register': {
             res = await register(loginForm as AuthRegisterReqVO)
@@ -157,7 +163,10 @@ export const useTokenStore = defineStore(
           }
         }
         // console.log('普通登录-res: ', res)
-        await _postLogin(res)
+        if (!await _postLogin(res)) {
+          toast.error('用户信息不存在，请重新登录')
+          throw new Error('用户信息不存在，请重新登录')
+        }
         // 注释 by 芋艿：使用 wd-toast 替代
         // uni.showToast({
         //   title: `${typeName}成功`,
@@ -180,7 +189,10 @@ export const useTokenStore = defineStore(
     /** 社交快捷登录 */
     const socialLogin = async (data: AuthSocialLoginReqVO) => {
       const res = await _socialLogin(data)
-      await _postLogin(res)
+      if (!await _postLogin(res)) {
+        // 社交登录的调用方会展示 msg，这里不重复提示
+        throw Object.assign(new Error('用户信息不存在'), { msg: '用户信息不存在，请重新登录' })
+      }
       toast.success('登录成功')
       return res
     }
@@ -188,7 +200,7 @@ export const useTokenStore = defineStore(
     /**
      * 退出登录 并 删除用户信息
      */
-    const logout = async () => {
+    async function logout() {
       try {
         await _logout()
       }

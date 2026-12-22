@@ -1,22 +1,7 @@
+import type { HrmEmployeeWorkExperienceRespVO } from '@/api/hrm/employee/work-experience'
 import { http } from '@/http/http'
-
-/** 员工工作经历 */
-export interface EmployeeWorkExperience {
-  id?: number // 工作经历编号
-  employeeId?: number // 员工编号
-  workUnit?: string // 工作单位
-  postName?: string // 职务
-  startTime?: Date // 工作开始日期
-  endTime?: Date // 工作结束日期
-  reason?: string // 离职原因
-  witnessName?: string // 证明人
-  witnessPhone?: string // 证明人手机号
-  remark?: string // 工作备注
-  sort?: number // 排序
-  createTime?: Date // 创建时间
-}
 
 /** 查询当前员工的工作经历列表 */
 export function getEmployeeWorkExperienceList() {
-  return http.get<EmployeeWorkExperience[]>('/hrm/portal/employee/work-experience/list')
+  return http.get<HrmEmployeeWorkExperienceRespVO[]>('/hrm/portal/employee/work-experience/list')
 }

@@ -88,7 +88,7 @@ export function deleteAutoReply(id: number) {
 
 /** 查询公众号自动回复 */
 export function getAutoReply(id: number) {
-  return http.get<MpAutoReplyRespVO>(`/mp/auto-reply/get?id=${id}`)
+  return http.get<MpAutoReplyRespVO | null>(`/mp/auto-reply/get?id=${id}`)
 }
 
 /** 查询公众号自动回复分页 */

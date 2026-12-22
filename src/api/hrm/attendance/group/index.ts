@@ -63,7 +63,7 @@ export interface HrmAttendanceGroupSaveReqVO {
 
 /** 考勤组 Response VO */
 export interface HrmAttendanceGroupRespVO {
-  id?: number // 考勤组编号
+  id: number // 考勤组编号
   name: string // 考勤组名称
   openWifiCard?: boolean // 是否启用 WiFi 打卡
   openPointCard?: boolean // 是否启用定位打卡
@@ -95,7 +95,7 @@ export function getAttendanceGroupPage(params: HrmAttendanceGroupPageReqVO) {
   return http.get<PageResult<HrmAttendanceGroupRespVO>>('/hrm/attendance/group/page', params)
 }
 
-/** 查询考勤组详情 */
+/** 查询考勤组 */
 export function getAttendanceGroup(id: number) {
   return http.get<HrmAttendanceGroupRespVO>(`/hrm/attendance/group/get?id=${id}`)
 }

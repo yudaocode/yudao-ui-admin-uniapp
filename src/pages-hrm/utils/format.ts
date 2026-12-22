@@ -17,7 +17,6 @@ import {
   HrmEmployeeChangeTypeOptions,
   HrmEmployeeContractStatusOptions,
   HrmEmployeeContractTypeOptions,
-  HrmEmployeeFileGroups,
   HrmEmployeeIdTypeOptions,
   HrmEmployeeQuitReasonOptions,
   HrmEmployeeQuitTypeOptions,
@@ -206,7 +205,9 @@ export function getAttendanceYearMonth(month?: dayjs.ConfigType): { year: number
 }
 
 /** 格式化招聘职位薪资范围 */
-export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
+export function formatRecruitPostSalary(
+  post: Pick<HrmRecruitPostRespVO, 'minSalary' | 'maxSalary' | 'salaryUnit'>,
+): string {
   if (post.minSalary === SALARY_NEGOTIABLE_VALUE && post.maxSalary === SALARY_NEGOTIABLE_VALUE) {
     return '面议'
   }
@@ -223,7 +224,7 @@ export function formatRecruitPostSalary(post: HrmRecruitPostRespVO): string {
 }
 
 /** 格式化招聘职位年龄要求 */
-export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
+export function formatRecruitPostAge(post: Pick<HrmRecruitPostRespVO, 'minAge' | 'maxAge'>): string {
   if (post.minAge === AGE_UNLIMITED_VALUE && post.maxAge === AGE_UNLIMITED_VALUE) {
     return '不限'
   }
@@ -242,7 +243,9 @@ export function formatRecruitPostAge(post: HrmRecruitPostRespVO): string {
 }
 
 /** 格式化招聘职位进度 */
-export function formatRecruitPostProgress(post: HrmRecruitPostRespVO): string {
+export function formatRecruitPostProgress(
+  post: Pick<HrmRecruitPostRespVO, 'hasEntryNum' | 'recruitNum' | 'recruitSchedule'>,
+): string {
   const joinedCount = post.hasEntryNum ?? 0
   const recruitCount = post.recruitNum ?? 0
   if (!recruitCount) {
@@ -291,17 +294,6 @@ export function formatEmployeeQuitReason(value?: number): string {
   return HrmEmployeeQuitReasonOptions.find(item => item.value === value)?.label || ''
 }
 
-/** 格式化员工材料附件类型 */
-export function formatEmployeeFileType(value?: number): string {
-  for (const group of HrmEmployeeFileGroups) {
-    const option = group.options.find(item => item.value === value)
-    if (option) {
-      return option.label
-    }
-  }
-  return ''
-}
-
 /** 获取指定月份的应打卡时间闭区间（月初零点至月末最后一秒） */
 export function getAttendanceMonthRange(month?: dayjs.ConfigType): [string, string] {
   const monthDate = dayjs(month)
@@ -337,7 +329,7 @@ export function formatHrmPerformanceReviewStageName(stage: PerformanceReviewStag
 }
 
 /** 格式化绩效计划周期 */
-export function formatHrmPerformancePlanCycle(plan: HrmPerformancePlanRespVO): string {
+export function formatHrmPerformancePlanCycle(plan: Pick<HrmPerformancePlanRespVO, 'cycle' | 'quarter'>): string {
   return (
     [plan.cycle, plan.quarter ? `第 ${plan.quarter} 季度` : ''].filter(Boolean).join(' / ')
   )
@@ -357,7 +349,9 @@ export function formatHrmPerformanceQuotaSettingType(type?: number): string {
 }
 
 /** 格式化绩效申诉超期处理方式 */
-export function formatHrmPerformanceAppealTimeout(plan: HrmPerformancePlanRespVO): string {
+export function formatHrmPerformanceAppealTimeout(
+  plan: Pick<HrmPerformancePlanRespVO, 'resultConfirmation' | 'appealTimeoutDays' | 'appealTimeoutAction'>,
+): string {
   if (!plan.resultConfirmation || !plan.appealTimeoutDays) {
     return ''
   }

@@ -71,7 +71,7 @@ async function handleDelete() {
   try {
     await deleteMemory(id)
     toast.success('删除成功')
-    uni.$emit('ai1:memory:reload')
+    uni.$emit('ai:memory:reload')
     delay(handleBack)
   } finally {
     deleting.value = false
@@ -80,13 +80,13 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:memory:reload', getDetail)
+  uni.$on('ai:memory:reload', getDetail)
   getDetail()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:memory:reload', getDetail)
+  uni.$off('ai:memory:reload', getDetail)
 })
 </script>
 

@@ -93,7 +93,7 @@ export interface HrmAttendanceDailyDetailRespVO {
 }
 
 /** 月度考勤详情 */
-export interface AttendanceMonthDetail {
+export interface HrmAttendanceMonthDetailRespVO {
   summary: HrmAttendanceMonthRecordRespVO // 月度汇总
   dailyDetails: HrmAttendanceDailyDetailRespVO[] // 每日明细
   leaves: HrmAttendanceLeaveRespVO[] // 请假记录
@@ -128,7 +128,7 @@ export function getAttendanceMonthDetail(params: {
   year: number
   month: number
 }) {
-  return http.get<AttendanceMonthDetail>('/hrm/attendance/statistics/month-detail', params)
+  return http.get<HrmAttendanceMonthDetailRespVO>('/hrm/attendance/statistics/month-detail', params)
 }
 
 /** 查询每日考勤明细 */

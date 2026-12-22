@@ -99,8 +99,7 @@ function handleQuery() {
 function handleReset() {
   searchData.name = undefined
   searchData.status = undefined
-  searchVisible.value = false
-  pagingRef.value?.reload()
+  handleQuery()
 }
 
 /** 查看迭代详情 */

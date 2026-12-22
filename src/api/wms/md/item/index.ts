@@ -61,7 +61,7 @@ export function getItemPage(params: WmsItemPageReqVO) {
 
 /** 查询商品 */
 export function getItem(id: number) {
-  return http.get<WmsItemRespVO>(`/wms/item/get?id=${id}`)
+  return http.get<WmsItemRespVO | null>(`/wms/item/get?id=${id}`)
 }
 
 /** 新增商品 */

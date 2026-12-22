@@ -52,6 +52,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: IotThingModelPageReqVO) {
   queryParams.value = {
@@ -64,11 +69,6 @@ function handleQuery(data?: IotThingModelPageReqVO) {
 /** 重置搜索条件 */
 function handleReset() {
   handleQuery()
-}
-
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
 }
 
 /** 新增物模型 */

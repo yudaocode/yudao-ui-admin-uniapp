@@ -84,7 +84,7 @@ async function handleDelete() {
   try {
     await deleteSkillMy(id)
     toast.success('删除成功')
-    uni.$emit('ai1:skill:reload')
+    uni.$emit('ai:skill:reload')
     delay(handleBack)
   } finally {
     deleting.value = false
@@ -93,13 +93,13 @@ async function handleDelete() {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:skill:reload', getDetail)
+  uni.$on('ai:skill:reload', getDetail)
   getDetail()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:skill:reload', getDetail)
+  uni.$off('ai:skill:reload', getDetail)
 })
 </script>
 

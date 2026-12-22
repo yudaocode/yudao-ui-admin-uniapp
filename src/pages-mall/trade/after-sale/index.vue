@@ -1,6 +1,6 @@
 <!-- 售后列表页 -->
 <script lang="ts" setup>
-import type { AfterSalePageReqVO, AfterSaleRespPageItemVO } from '@/api/mall/trade/after-sale'
+import type { AfterSalePageItemRespVO, AfterSalePageReqVO } from '@/api/mall/trade/after-sale'
 
 import { onUnload } from '@dcloudio/uni-app'
 import { onMounted, ref } from 'vue'
@@ -21,8 +21,8 @@ definePage({
   },
 })
 
-const list = ref<AfterSaleRespPageItemVO[]>([])
-const pagingRef = ref<ZPagingRef<AfterSaleRespPageItemVO>>()
+const list = ref<AfterSalePageItemRespVO[]>([])
+const pagingRef = ref<ZPagingRef<AfterSalePageItemRespVO>>()
 const queryParams = ref<AfterSalePageReqVO>({})
 
 /** 返回上一页 */

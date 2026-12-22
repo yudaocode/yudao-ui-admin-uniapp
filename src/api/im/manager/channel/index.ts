@@ -36,7 +36,7 @@ export function getManagerChannelPage(params: ImChannelPageReqVO) {
 
 /** 查询频道 */
 export function getManagerChannel(id: number) {
-  return http.get<ImChannelRespVO>('/im/manager/channel/get', { id })
+  return http.get<ImChannelRespVO | null>('/im/manager/channel/get', { id })
 }
 
 /** 新增频道 */

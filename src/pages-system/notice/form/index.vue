@@ -37,7 +37,7 @@ const formData = ref<NoticeSaveReqVO & { remark?: string }>({
 })
 const formLoading = ref(false)
 const formSchema = createFormSchema({
-  title: [{ required: true, message: '公告标题不能为空' }],
+  title: [{ required: true, message: '公告标题不能为空' }, { max: 50, message: '公告标题长度不能超过 50 个字符' }],
   content: [{ required: true, message: '公告内容不能为空' }],
   type: [{ required: true, message: '公告类型不能为空' }],
   status: [{ required: true, message: '公告状态不能为空' }],

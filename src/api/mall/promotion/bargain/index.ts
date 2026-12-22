@@ -120,7 +120,7 @@ export function getBargainActivityPage(params: BargainActivityPageReqVO) {
 
 /** 查询砍价活动 */
 export function getBargainActivity(id: number) {
-  return http.get<BargainActivityRespVO>(`/promotion/bargain-activity/get?id=${id}`)
+  return http.get<BargainActivityRespVO | null>(`/promotion/bargain-activity/get?id=${id}`)
 }
 
 /** 新增砍价活动 */

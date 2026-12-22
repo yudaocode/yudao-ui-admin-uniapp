@@ -82,7 +82,7 @@ const planEditable = computed(() => !viewMode.value
     || formData.value.status === HrmPerformancePlanStatus.NOT_STARTED)) // 是否可编辑
 
 const formSchema = createFormSchema({
-  name: [{ required: true, message: '考核计划名称不能为空' }],
+  name: [{ required: true, message: '考核计划名称不能为空' }, { max: 50, message: '考核计划名称长度不能超过 50 个字符' }],
   cycleType: [{ required: true, message: '请选择考核周期类型' }],
   cycle: [{
     required: true,
@@ -237,13 +237,13 @@ async function handleSubmit() {
     } else {
       const id = await createPerformancePlan(formData.value)
       toast.success('创建成功')
-      uni.$emit('hrm-performance-plan-refresh')
+      uni.$emit('hrm:performance-plan:reload')
       uni.redirectTo({
         url: `/pages-hrm/performance/plan/detail/index?id=${id}`,
       })
       return
     }
-    uni.$emit('hrm-performance-plan-refresh')
+    uni.$emit('hrm:performance-plan:reload')
     handleBack()
   } finally {
     formLoading.value = false

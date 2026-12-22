@@ -122,7 +122,7 @@ onMounted(async () => {
     toast.error('文档 ID 不存在，无法查看分段列表')
     return
   }
-  uni.$on('ai1:knowledge-chunk:reload', handleRefresh)
+  uni.$on('ai:knowledge-chunk:reload', handleRefresh)
   // 先加载分段列表，所属文档加载失败不影响分段展示
   handleRefresh()
   // 获得所属文档：用于展示文档名称、返回文档列表
@@ -133,7 +133,7 @@ onMounted(async () => {
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:knowledge-chunk:reload', handleRefresh)
+  uni.$off('ai:knowledge-chunk:reload', handleRefresh)
 })
 </script>
 

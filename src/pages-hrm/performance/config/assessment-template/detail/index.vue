@@ -38,7 +38,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<HrmPerformanceAssessmentTemplateRespVO>({
+const detailData = ref<Partial<HrmPerformanceAssessmentTemplateRespVO>>({
   name: '',
   scoreCalculation: HrmPerformanceScoreCalculation.WEIGHTED,
   upperLimitType: HrmPerformanceUpperLimitType.UNIFIED,
@@ -50,10 +50,6 @@ const quotaCount = computed(() => (detailData.value.dimensions || []).reduce(
   (total, dimension) => total + (dimension.quotas?.length || 0),
   0,
 )) // 指标数量兜底
-const hasFooter = computed(() => hasAccessByCodes([
-  'hrm:performance:assessment-template:update',
-  'hrm:performance:assessment-template:delete',
-])) // 底部操作区
 
 /** 返回上一页 */
 function handleBack() {
@@ -226,7 +222,7 @@ onUnload(() => {
     </view>
 
     <!-- 底部操作按钮 -->
-    <view v-if="hasFooter" class="yd-detail-footer">
+    <view v-if="hasAccessByCodes(['hrm:performance:assessment-template:update', 'hrm:performance:assessment-template:delete'])" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['hrm:performance:assessment-template:update'])"

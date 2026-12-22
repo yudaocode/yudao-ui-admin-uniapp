@@ -50,6 +50,7 @@ export interface OaOfficialDocSendRespVO {
   remark?: string // 附注
   status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
+  creator?: string // 创建人编号
   createTime?: Date // 创建时间
 }
 

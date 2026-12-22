@@ -15,7 +15,7 @@ export interface HrmEmployeeContactSaveReqVO {
 
 /** 员工联系人 Response VO */
 export interface HrmEmployeeContactRespVO {
-  id?: number // 联系人编号
+  id: number // 联系人编号
   employeeId?: number // 员工编号
   name?: string // 联系人姓名
   relation?: string // 关系

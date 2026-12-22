@@ -71,12 +71,12 @@ async function handlePublicStatus(item: AiDramaProjectRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:drama:reload', reload)
+  uni.$on('ai:drama:reload', reload)
 })
 
 /** 卸载 */
 onUnmounted(() => {
-  uni.$off('ai1:drama:reload', reload)
+  uni.$off('ai:drama:reload', reload)
 })
 </script>
 

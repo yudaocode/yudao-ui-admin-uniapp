@@ -1,7 +1,7 @@
 <!-- 员工定薪和调薪表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { SalaryOption, SalaryOptionValue } from '@/api/hrm/salary/config/option'
+import type { HrmSalaryOptionRespVO, HrmSalaryOptionValueVO } from '@/api/hrm/salary/config/option'
 import type { HrmSalaryChangeTemplateRespVO } from '@/api/hrm/salary/config/change-template'
 import type { HrmSalaryEmployeeInfoUpdateReqVO } from '@/api/hrm/salary/employee-info'
 
@@ -52,15 +52,15 @@ const title = computed(() => {
   return formData.value.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪'
 }) // 页面标题
 const formLoading = ref(false) // 表单提交状态
-const salaryOptionList = ref<SalaryOption[]>([]) // 薪资项列表
+const salaryOptionList = ref<HrmSalaryOptionRespVO[]>([]) // 薪资项列表
 const salaryTemplateList = ref<HrmSalaryChangeTemplateRespVO[]>([]) // 调薪模板列表
 const selectedTemplateId = ref<number>() // 已选调薪模板
 const minEffectDate = ref<string>() // 最早调薪生效日期
 const beforeTotal = ref(0) // 调整前正式工资
 const probationBeforeTotal = ref(0) // 调整前试用期工资
 const effectTimeVisible = ref(false) // 生效日期选择器显隐
-let salaryDraftMap = new Map<number, SalaryOptionValue>() // 正式工资草稿
-let probationDraftMap = new Map<number, SalaryOptionValue>() // 试用期工资草稿
+let salaryDraftMap = new Map<number, HrmSalaryOptionValueVO>() // 正式工资草稿
+let probationDraftMap = new Map<number, HrmSalaryOptionValueVO>() // 试用期工资草稿
 
 const formData = ref<HrmSalaryEmployeeInfoUpdateReqVO>(createDefaultFormData())
 const formSchema = createFormSchema({
@@ -147,8 +147,8 @@ function selectDefaultTemplate() {
 
 /** 重置薪资项草稿 */
 function resetDraftMaps(
-  salaryOptions: SalaryOptionValue[] = [],
-  probationSalaryOptions: SalaryOptionValue[] = [],
+  salaryOptions: HrmSalaryOptionValueVO[] = [],
+  probationSalaryOptions: HrmSalaryOptionValueVO[] = [],
 ) {
   salaryDraftMap = new Map(
     salaryOptions
@@ -189,7 +189,7 @@ function getSelectedOptionDefinitions() {
 }
 
 /** 构建已选模板的薪资项 */
-function buildSelectedOptions(draftMap: Map<number, SalaryOptionValue>) {
+function buildSelectedOptions(draftMap: Map<number, HrmSalaryOptionValueVO>) {
   return getSelectedOptionDefinitions()
     .filter(item => item.code !== undefined)
     .map((item) => {

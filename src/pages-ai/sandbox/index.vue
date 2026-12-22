@@ -115,14 +115,14 @@ async function handleDelete(item: AiSandboxConfigRespVO) {
 
 /** 初始化 */
 onMounted(async () => {
-  uni.$on('ai1:sandbox:reload', handleRefresh)
+  uni.$on('ai:sandbox:reload', handleRefresh)
   const users = await getSimpleUserList()
   userMap.value = new Map(users.map(user => [user.id, user.nickname]))
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:sandbox:reload', handleRefresh)
+  uni.$off('ai:sandbox:reload', handleRefresh)
 })
 </script>
 

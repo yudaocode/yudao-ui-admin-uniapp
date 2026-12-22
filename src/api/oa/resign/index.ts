@@ -21,6 +21,7 @@ export interface OaResignApplyRespVO {
   handoverUserId?: number // 工作交接人用户编号
   unfinishedWork?: string // 未完成事宜
   hasPendingReimbursement?: boolean // 是否有费用报销未完成
+  suggestion?: string // 申请人意见建议
   status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   creator?: string // 申请人编号

@@ -36,7 +36,7 @@ export interface MailConnectionConfig {
 
 /** OA 邮箱服务配置 Response VO */
 export interface OaMailProviderRespVO {
-  id?: number // 服务配置编号
+  id: number // 服务配置编号
   name: string // 名称
   imap: MailConnectionConfig // 收信连接
   smtp: MailConnectionConfig // 发信连接
@@ -75,16 +75,16 @@ export interface OaMailMessageSaveReqVO {
   subject?: string // 主题
   content?: string // 正文 HTML
   sourceId?: number // 回复或转发的原邮件编号
-  mode: string // 写信方式
+  mode: string // 写信方式，参见 OaMailComposeModeEnum 枚举
   attachmentParts?: string[] // 保留的原附件路径，空列表表示移除全部
   attachments?: MailAttachment[] // 原邮件附件，仅用于写信回显
 }
 
 /** OA 邮件 Response VO */
 export interface OaMailMessageRespVO {
-  id: number // 邮件索引编号
+  id: number // 邮件编号
   accountId: number // 邮箱账号编号
-  folderId?: number // 文件夹编号
+  folderId: number // 文件夹编号
   subject: string // 主题
   sender?: string // 发件人
   recipients?: string[] // 收件人
@@ -96,6 +96,20 @@ export interface OaMailMessageRespVO {
   size?: number // 邮件大小，单位字节
   content?: string // 安全 HTML 正文
   attachments?: MailAttachment[] // 附件信息
+}
+
+/** OA 写信预填 Response VO */
+export interface OaMailMessageComposeRespVO {
+  accountId: number // 邮箱账号编号
+  draftId?: number // 原草稿编号，编辑草稿时返回
+  recipients?: string[] // 收件人
+  ccs?: string[] // 抄送人
+  subject?: string // 主题
+  content?: string // 正文 HTML
+  sourceId?: number // 回复或转发的原邮件编号
+  mode: string // 写信方式，编辑草稿时返回 new
+  attachmentParts?: string[] // 保留的原附件路径，编辑草稿和转发时返回
+  attachments?: MailAttachment[] // 原邮件附件，编辑草稿和转发时返回
 }
 
 /** 邮件分页 Request VO */
@@ -214,7 +228,7 @@ export function syncMailMessageList(accountId: number) {
 
 /** 获得写信预填数据 */
 export function getMailMessageCompose(id: number, mode: string) {
-  return http.get<OaMailMessageSaveReqVO>(`/oa/mail-message/compose?id=${id}&mode=${mode}`)
+  return http.get<OaMailMessageComposeRespVO>(`/oa/mail-message/compose?id=${id}&mode=${mode}`)
 }
 
 /** 保存草稿 */

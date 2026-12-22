@@ -26,7 +26,7 @@ export interface OaSealApplySaveReqVO {
 export interface OaSealApplyRespVO {
   id: number // 编号
   no?: string // 申请单号
-  sealId?: number // 印章编号
+  sealId: number // 印章编号
   sealNo?: string // 印章编号
   sealName?: string // 印章名称
   reason?: string // 用印事由

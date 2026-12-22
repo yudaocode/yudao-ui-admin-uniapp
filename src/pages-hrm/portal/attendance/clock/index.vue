@@ -6,7 +6,7 @@ import { onHide, onShow, onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
 import { getMyAttendanceClockDetail } from '@/api/hrm/portal/attendance/clock'
-import { getPortalEmployee } from '@/api/hrm/portal/employee'
+import { getEmployee } from '@/api/hrm/portal/employee'
 import { checkHrmPortalAccess } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 
@@ -41,7 +41,7 @@ async function loadDetail() {
 
 /** 加载个人信息 */
 async function loadEmployee() {
-  employee.value = await getPortalEmployee()
+  employee.value = await getEmployee()
 }
 
 /** 切换底部导航 */

@@ -69,7 +69,7 @@ export function getClientPage(params: MesMdClientPageReqVO) {
 
 /** 查询客户 */
 export function getClient(id: number) {
-  return http.get<MesMdClientRespVO>(`/mes/md-client/get?id=${id}`)
+  return http.get<MesMdClientRespVO | null>(`/mes/md-client/get?id=${id}`)
 }
 
 /** 新增客户 */

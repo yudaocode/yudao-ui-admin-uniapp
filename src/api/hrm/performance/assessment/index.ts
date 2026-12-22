@@ -1,4 +1,5 @@
 import type { PageParam, PageResult } from '@/http/types'
+import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { http } from '@/http/http'
 
 /** 绩效考核配置快照（与考核指标模板结构一致） */
@@ -31,7 +32,7 @@ export interface AssessmentQuota {
 }
 
 /** 员工绩效考核指标评分 */
-export interface PerformanceAssessmentQuotaScore {
+export interface HrmPerformanceAssessmentQuotaScoreRespVO {
   id?: number // 评分编号
   assessmentStageId?: number // 考核阶段编号
   assessmentQuotaId?: number // 考核指标编号
@@ -64,11 +65,11 @@ export interface PerformanceAssessmentStage {
   canHandle?: boolean // 是否可处理
   canScore?: boolean // 是否可评分
   actualValueEditable?: boolean // 是否可录入完成率指标实际值
-  quotaScoreList?: PerformanceAssessmentQuotaScore[] // 指标评分列表
+  quotaScoreList?: HrmPerformanceAssessmentQuotaScoreRespVO[] // 指标评分列表
 }
 
 /** 员工绩效考核指标 */
-export interface PerformanceAssessmentQuota {
+export interface HrmPerformanceAssessmentQuotaRespVO {
   id?: number // 考核指标编号
   assessmentId?: number // 员工绩效考核编号
   dimensionId?: number // 考核维度编号
@@ -91,7 +92,7 @@ export interface PerformanceAssessmentQuota {
 }
 
 /** 员工绩效考核维度 */
-export interface PerformanceAssessmentDimension {
+export interface HrmPerformanceAssessmentDimensionRespVO {
   id?: number // 考核维度编号
   assessmentId?: number // 员工绩效考核编号
   name?: string // 维度名称
@@ -103,14 +104,14 @@ export interface PerformanceAssessmentDimension {
 }
 
 /** 员工绩效考核 */
-export interface PerformanceAssessment {
-  id?: number // 员工绩效考核编号
+export interface HrmPerformanceAssessmentRespVO {
+  id?: number // 编号
   planId?: number // 绩效计划编号
   name?: string // 绩效计划名称
   cycleType?: number // 考核周期类型
   cycle?: string // 考核周期
-  startTime?: Date // 考核开始时间
-  endTime?: Date // 考核结束时间
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   upperLimitScore?: number // 单项评分上限
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
@@ -123,10 +124,10 @@ export interface PerformanceAssessment {
   employeeStatus?: number // 员工状态
   currentHandlerName?: string // 当前处理人
   status?: number // 考核状态
-  processStatus?: number // 流程状态
-  stageType?: number // 当前阶段
-  stageSort?: number // 当前阶段排序
-  score?: number // 绩效得分
+  processStatus?: number // 激活状态
+  stageType?: number // 阶段状态
+  stageSort?: number // 阶段排序
+  score?: number // 得分
   resultLevel?: string // 结果等级
   coefficient?: number // 绩效系数
   targetConfirmationEmployeeName?: string // 目标确认员工姓名
@@ -135,7 +136,7 @@ export interface PerformanceAssessment {
   targetConfirmationTime?: Date // 目标确认时间
   canConfirmTarget?: boolean // 是否可确认目标
   selfComment?: string // 自评说明
-  reviewerComment?: string // 评分说明
+  reviewerComment?: string // 评分人说明
   resultComment?: string // 结果说明
   resultConfirmationTime?: Date // 结果确认时间
   resultAuditStatus?: number // 结果审核状态
@@ -146,28 +147,16 @@ export interface PerformanceAssessment {
   appealReviewStageIds?: number[] // 申诉退回评分阶段编号列表
   appealSubmitTime?: Date // 申诉提交时间
   appealStatus?: number // 申诉状态
-  appealTime?: Date // 申诉完成时间
-  appealComment?: string // 申诉审批意见
+  appealTime?: Date // 申诉处理时间
+  appealComment?: string // 申诉处理意见
   archiveTime?: Date // 归档时间
-  dimensions?: PerformanceAssessmentDimension[] // 指标维度列表
-  quotas?: PerformanceAssessmentQuota[] // 指标列表
+  dimensions?: HrmPerformanceAssessmentDimensionRespVO[] // 指标维度列表
+  quotas?: HrmPerformanceAssessmentQuotaRespVO[] // 指标列表
   reviewStages?: PerformanceAssessmentStage[] // 评分阶段列表
   currentReviewStage?: PerformanceAssessmentStage // 当前评分阶段
   stages?: PerformanceAssessmentStage[] // 运行阶段列表
   currentStage?: PerformanceAssessmentStage // 当前待处理阶段
   createTime?: Date // 创建时间
-}
-
-/** 绩效阶段统计 */
-export interface PerformanceStageCount {
-  stageType?: number // 阶段状态
-  count?: number // 员工数量
-}
-
-/** 绩效等级统计 */
-export interface PerformanceLevelCount {
-  levelName?: string // 结果等级
-  count?: number // 员工数量
 }
 
 /** 绩效流程记录 */
@@ -179,12 +168,6 @@ export interface HrmPerformanceProcessRecordRespVO {
   operatorName?: string // 操作人姓名
   operateTime?: Date // 操作时间
   fileUrls?: string[] // 附件地址列表
-}
-
-/** 绩效归档计划精简 */
-export interface PerformanceArchivePlan {
-  id: number // 绩效计划编号
-  name: string // 绩效计划名称
 }
 
 /** 员工绩效档案 */
@@ -251,7 +234,7 @@ export function removePerformancePlanEmployees(data: {
 
 /** 查询员工绩效考核分页 */
 export function getPerformanceAssessmentPage(params: HrmPerformanceAssessmentPageReqVO) {
-  return http.get<PageResult<PerformanceAssessment>>('/hrm/performance/assessment/page', params)
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>('/hrm/performance/assessment/page', params)
 }
 
 /** 获得未加入指定绩效计划的员工编号列表 */
@@ -263,7 +246,7 @@ export function getPerformancePlanUnassignedEmployeeIdList(planId: number) {
 
 /** 查询员工绩效考核详情 */
 export function getPerformanceAssessment(id: number) {
-  return http.get<PerformanceAssessment>(`/hrm/performance/assessment/get?id=${id}`)
+  return http.get<HrmPerformanceAssessmentRespVO>(`/hrm/performance/assessment/get?id=${id}`)
 }
 
 /** 获得绩效流程记录列表 */
@@ -275,7 +258,7 @@ export function getPerformanceAssessmentProcessRecordList(id: number) {
 
 /** 获得绩效归档分页 */
 export function getPerformanceAssessmentArchivePage(params: HrmPerformanceArchivePageReqVO) {
-  return http.get<PageResult<PerformanceAssessment>>(
+  return http.get<PageResult<HrmPerformanceAssessmentRespVO>>(
     '/hrm/performance/assessment/archive-page',
     params,
   )
@@ -291,7 +274,7 @@ export function getPerformanceArchiveEmployeePage(params: HrmPerformanceArchiveE
 
 /** 获得绩效归档详情 */
 export function getPerformanceAssessmentArchive(id: number) {
-  return http.get<PerformanceAssessment>(`/hrm/performance/assessment/archive-get?id=${id}`)
+  return http.get<HrmPerformanceAssessmentRespVO>(`/hrm/performance/assessment/archive-get?id=${id}`)
 }
 
 /** 获得绩效归档流程记录列表 */
@@ -304,7 +287,7 @@ export function getPerformanceAssessmentArchiveProcessRecordList(id: number) {
 
 /** 获得绩效归档计划精简列表 */
 export function getPerformanceArchivePlanSimpleList() {
-  return http.get<PerformanceArchivePlan[]>('/hrm/performance/assessment/archive-plan-simple-list')
+  return http.get<HrmPerformancePlanRespVO[]>('/hrm/performance/assessment/archive-plan-simple-list')
 }
 
 /** 删除绩效归档记录 */

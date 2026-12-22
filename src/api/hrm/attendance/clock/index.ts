@@ -18,7 +18,7 @@ export interface HrmAttendanceClockSaveReqVO {
 
 /** 考勤打卡记录 Response VO */
 export interface HrmAttendanceClockRespVO {
-  id?: number // 打卡记录编号
+  id: number // 打卡记录编号
   employeeId?: number // 打卡员工编号
   clockTime?: Date // 打卡时间
   type: number // 打卡类型
@@ -68,9 +68,9 @@ export function getAttendanceClockPage(params: HrmAttendanceClockPageReqVO) {
   return http.get<PageResult<HrmAttendanceClockRespVO>>('/hrm/attendance/clock/page', params)
 }
 
-/** 查询考勤打卡详情 */
+/** 查询打卡记录 */
 export function getAttendanceClock(id: number) {
-  return http.get<HrmAttendanceClockRespVO>(`/hrm/attendance/clock/get?id=${id}`)
+  return http.get<HrmAttendanceClockRespVO | null>(`/hrm/attendance/clock/get?id=${id}`)
 }
 
 /** 获得员工实际班次和允许打卡时间 */

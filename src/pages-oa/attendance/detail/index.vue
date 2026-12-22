@@ -1,6 +1,6 @@
 <!-- 考勤详情页 -->
 <script lang="ts" setup>
-import type { Attendance } from '@/api/oa/attendance'
+import type { OaAttendanceRespVO } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 
@@ -29,7 +29,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<Attendance>()
+const detailData = ref<OaAttendanceRespVO>()
 const deleting = ref(false) // 删除状态
 const editVisible = ref(false) // 修改状态弹窗显示状态
 const editStatus = ref<number>() // 修改的状态

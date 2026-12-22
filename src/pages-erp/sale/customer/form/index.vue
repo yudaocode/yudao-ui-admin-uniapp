@@ -1,7 +1,7 @@
 <!-- 客户新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ErpCustomerSaveReqVO } from '@/api/erp/sale/customer'
+import type { ErpCustomerRespVO, ErpCustomerSaveReqVO } from '@/api/erp/sale/customer'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -65,19 +65,28 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
+  let data: ErpCustomerRespVO | null
   try {
     toast.loading('加载中...')
-    formData.value = await getCustomer(id)
+    data = await getCustomer(id)
   } catch (error) {
     handleBack()
     throw error
   } finally {
     toast.close()
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  formData.value = data
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -87,7 +96,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateCustomer(formData.value)
       toast.success('修改成功')
     } else {

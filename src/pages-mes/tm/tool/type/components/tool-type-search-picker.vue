@@ -28,7 +28,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleToolTypeList() || []
+  options.value = await getSimpleToolTypeList()
 }
 
 /** 更新工具类型编号 */

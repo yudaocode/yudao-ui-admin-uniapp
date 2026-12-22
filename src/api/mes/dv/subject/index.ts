@@ -41,7 +41,7 @@ export function getSubjectPage(params: MesDvSubjectPageReqVO) {
 
 /** 查询点检保养项目 */
 export function getSubject(id: number) {
-  return http.get<MesDvSubjectRespVO>(`/mes/dv/subject/get?id=${id}`)
+  return http.get<MesDvSubjectRespVO | null>(`/mes/dv/subject/get?id=${id}`)
 }
 
 /** 新增点检保养项目 */

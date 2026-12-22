@@ -1,6 +1,6 @@
 <!-- 设备物模型数据页 -->
 <script lang="ts" setup>
-import type { IotDeviceMessageRespPairVO, IotDevicePropertyDetailRespVO, IotDevicePropertyRespVO } from '@/api/iot/device/device'
+import type { IotDeviceMessagePairRespVO, IotDevicePropertyDetailRespVO, IotDevicePropertyRespVO } from '@/api/iot/device/device'
 import type { IotThingModelRespVO } from '@/api/iot/thing-model'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
@@ -39,10 +39,10 @@ const currentProperty = ref<IotDevicePropertyDetailRespVO>()
 const placeholder = computed(() => formData.keyword ? `关键字:${formData.keyword}` : '搜索物模型属性')
 
 const thingModelList = ref<IotThingModelRespVO[]>([]) // 物模型列表（用于反查事件/服务名称与类型）
-const eventList = ref<IotDeviceMessageRespPairVO[]>([]) // 事件上报列表
-const serviceList = ref<IotDeviceMessageRespPairVO[]>([]) // 服务调用列表
-const eventPagingRef = ref<ZPagingRef<IotDeviceMessageRespPairVO>>()
-const servicePagingRef = ref<ZPagingRef<IotDeviceMessageRespPairVO>>()
+const eventList = ref<IotDeviceMessagePairRespVO[]>([]) // 事件上报列表
+const serviceList = ref<IotDeviceMessagePairRespVO[]>([]) // 服务调用列表
+const eventPagingRef = ref<ZPagingRef<IotDeviceMessagePairRespVO>>()
+const servicePagingRef = ref<ZPagingRef<IotDeviceMessagePairRespVO>>()
 const messageSearchVisible = ref(false) // 事件/服务搜索弹窗显示状态
 const messageSearchData = reactive({
   identifier: undefined as string | undefined,
@@ -270,7 +270,7 @@ function parseParams(params?: unknown) {
 }
 
 /** 格式化服务输出参数（reply：code/msg/data） */
-function formatReply(reply?: IotDeviceMessageRespPairVO['reply']) {
+function formatReply(reply?: IotDeviceMessagePairRespVO['reply']) {
   if (!reply) {
     return ''
   }

@@ -357,16 +357,6 @@ export const MesAutoCodePartTypeEnum = {
   SERIAL_NUMBER: 4,
 } as const
 
-/** MES 自动编码循环方式 */
-export const MesAutoCodeCycleMethodEnum = {
-  YEAR: 1,
-  MONTH: 2,
-  DAY: 3,
-  HOUR: 4,
-  MINUTE: 5,
-  INPUT_CHAR: 10,
-} as const
-
 /** MES 自动编码规则 */
 export const MesAutoCodeRuleCode = {
   CAL_PLAN_CODE: 'CAL_PLAN_CODE',
@@ -427,12 +417,4 @@ export const MesWmStockTakingTaskStatusEnum = {
   APPROVING: 2,
   FINISHED: 4,
   CANCELED: 5,
-} as const
-
-/** MES 盘点任务行状态 */
-export const MesWmStockTakingTaskLineStatusEnum = {
-  UNCOUNTED: 0,
-  NORMAL: 1,
-  GAIN: 2,
-  LOSS: 3,
 } as const

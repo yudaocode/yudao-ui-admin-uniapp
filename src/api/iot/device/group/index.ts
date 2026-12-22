@@ -17,7 +17,7 @@ export interface IotDeviceGroupSaveReqVO {
 
 /** IoT 设备分组 Response VO */
 export interface IotDeviceGroupRespVO {
-  id?: number // 分组 ID
+  id: number // 分组 ID
   name: string // 分组名字
   status: number // 分组状态，参见 CommonStatusEnum 枚举
   description?: string // 分组描述
@@ -32,7 +32,7 @@ export function getDeviceGroupPage(params: IotDeviceGroupPageReqVO) {
 
 /** 查询设备分组 */
 export function getDeviceGroup(id: number) {
-  return http.get<IotDeviceGroupRespVO>(`/iot/device-group/get?id=${id}`)
+  return http.get<IotDeviceGroupRespVO | null>(`/iot/device-group/get?id=${id}`)
 }
 
 /** 新增设备分组 */

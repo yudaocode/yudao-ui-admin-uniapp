@@ -1,16 +1,13 @@
-import type { AttendanceMonthDetail } from '@/api/hrm/attendance/statistics'
+import type { HrmAttendanceMonthDetailRespVO } from '@/api/hrm/attendance/statistics'
 import { http } from '@/http/http'
 import { downloadApiFile } from '@/utils/download'
 
-/** 员工端月度考勤详情 */
-export type PortalAttendanceMonthDetail = AttendanceMonthDetail
-
 /** 获得我的月度考勤详情 */
 export function getAttendanceMonthDetail(params?: { year?: number, month?: number }) {
-  return http.get<PortalAttendanceMonthDetail>('/hrm/portal/attendance/statistics/month-detail', params)
+  return http.get<HrmAttendanceMonthDetailRespVO>('/hrm/portal/attendance/statistics/month-detail', params)
 }
 
-/** 导出我的月度考勤日报 */
+/** 导出我的月度考勤日报 Excel */
 export function exportPortalAttendanceMonthDetail(year: number, month: number) {
   return downloadApiFile(
     '/hrm/portal/attendance/statistics/export-excel',

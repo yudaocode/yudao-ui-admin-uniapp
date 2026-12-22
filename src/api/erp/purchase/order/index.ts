@@ -110,7 +110,7 @@ export function updatePurchaseOrderStatus(id: number, status: number) {
   return http.put<boolean>('/erp/purchase-order/update-status', undefined, { id, status })
 }
 
-/** 删除采购订单 */
+/** 批量删除采购订单 */
 export function deletePurchaseOrder(ids: number[]) {
   return http.delete<boolean>('/erp/purchase-order/delete', undefined, { ids: ids.join(',') })
 }

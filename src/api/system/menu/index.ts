@@ -7,7 +7,7 @@ export interface MenuListReqVO {
 }
 
 /** 菜单创建/修改 Request VO */
-export interface MenuSaveVO {
+export interface MenuSaveReqVO {
   id?: number // 菜单编号
   name: string // 菜单名称
   permission?: string // 权限标识，仅菜单类型为按钮时，才需要传递
@@ -69,12 +69,12 @@ export function getMenu(id: number) {
 }
 
 /** 新增菜单 */
-export function createMenu(data: MenuSaveVO) {
+export function createMenu(data: MenuSaveReqVO) {
   return http.post<number>('/system/menu/create', data)
 }
 
 /** 更新菜单 */
-export function updateMenu(data: MenuSaveVO) {
+export function updateMenu(data: MenuSaveReqVO) {
   return http.put<boolean>('/system/menu/update', data)
 }
 

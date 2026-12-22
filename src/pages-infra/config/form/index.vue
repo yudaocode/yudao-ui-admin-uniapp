@@ -38,10 +38,10 @@ const formData = ref<ConfigSaveReqVO>({
 })
 const formLoading = ref(false)
 const formSchema = createFormSchema({
-  category: [{ required: true, message: '参数分类不能为空' }],
-  name: [{ required: true, message: '参数名称不能为空' }],
-  key: [{ required: true, message: '参数键名不能为空' }],
-  value: [{ required: true, message: '参数键值不能为空' }],
+  category: [{ required: true, message: '参数分类不能为空' }, { max: 50, message: '参数分类长度不能超过 50 个字符' }],
+  name: [{ required: true, message: '参数名称不能为空' }, { max: 100, message: '参数名称长度不能超过 100 个字符' }],
+  key: [{ required: true, message: '参数键名不能为空' }, { max: 100, message: '参数键名长度不能超过 100 个字符' }],
+  value: [{ required: true, message: '参数键值不能为空' }, { max: 500, message: '参数键值长度不能超过 500 个字符' }],
   visible: [{ required: true, message: '是否可见不能为空' }],
 })
 const formRef = ref<FormInstance>()

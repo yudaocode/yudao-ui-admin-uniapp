@@ -114,7 +114,7 @@ export function updatePurchaseReturnStatus(id: number, status: number) {
   return http.put<boolean>('/erp/purchase-return/update-status', undefined, { id, status })
 }
 
-/** 删除采购退货 */
+/** 批量删除采购退货 */
 export function deletePurchaseReturn(ids: number[]) {
   return http.delete<boolean>('/erp/purchase-return/delete', undefined, { ids: ids.join(',') })
 }

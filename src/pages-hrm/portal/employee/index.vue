@@ -5,7 +5,7 @@ import type { HrmPortalEmployeeRespVO } from '@/api/hrm/portal/employee'
 import { onShow } from '@dcloudio/uni-app'
 import { computed, nextTick, ref } from 'vue'
 
-import { getPortalEmployee } from '@/api/hrm/portal/employee'
+import { getEmployee } from '@/api/hrm/portal/employee'
 import { getEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
@@ -47,11 +47,11 @@ function handleBack() {
 }
 
 /** 获得当前员工档案和字段配置 */
-async function getEmployee() {
+async function loadEmployee() {
   loading.value = true
   try {
     const [employeeData, fields] = await Promise.all([
-      getPortalEmployee(),
+      getEmployee(),
       getEmployeeFieldConfigList(),
     ])
     employee.value = employeeData
@@ -73,7 +73,7 @@ async function refreshActiveTabList() {
 
 /** 刷新当前员工档案页面 */
 async function refreshEmployee() {
-  await getEmployee()
+  await loadEmployee()
   await refreshActiveTabList()
 }
 
@@ -88,7 +88,7 @@ onShow(async () => {
   if (!accessible.value) {
     return
   }
-  await getEmployee()
+  await loadEmployee()
   await refreshActiveTabList()
 })
 </script>

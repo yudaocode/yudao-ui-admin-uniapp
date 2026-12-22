@@ -106,8 +106,8 @@ async function handleSave() {
     original.value = value
     toast.success('保存成功')
     // 刷新文件列表中的大小，以及技能列表、详情
-    uni.$emit('ai1:skill-file:reload')
-    uni.$emit('ai1:skill:reload')
+    uni.$emit('ai:skill-file:reload')
+    uni.$emit('ai:skill:reload')
   } finally {
     saving.value = false
   }

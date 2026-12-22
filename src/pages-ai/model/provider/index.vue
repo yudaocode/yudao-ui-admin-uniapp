@@ -88,18 +88,18 @@ async function handleDelete(item: AiModelProviderRespVO) {
   }
   await deleteModelProvider(item.id!)
   toast.success('删除成功')
-  uni.$emit('ai1:model-provider:reload')
+  uni.$emit('ai:model-provider:reload')
 }
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:model-provider:reload', reload)
+  uni.$on('ai:model-provider:reload', reload)
   getList()
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:model-provider:reload', reload)
+  uni.$off('ai:model-provider:reload', reload)
 })
 </script>
 

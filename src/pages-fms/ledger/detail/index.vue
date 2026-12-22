@@ -238,7 +238,7 @@ onMounted(async () => {
                     >
                       {{ row.voucherNumber }}
                     </text>
-                    <text v-else class="text-26rpx text-[#999]">{{ row.voucherNumber || '' }}</text>
+                    <text v-else class="text-26rpx text-[#999]">{{ row.voucherNumber }}</text>
                   </view>
                   <view class="mb-8rpx text-28rpx text-[#333]">
                     {{ row.digest }}

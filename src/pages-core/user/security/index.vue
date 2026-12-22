@@ -14,7 +14,7 @@ import {
 } from '@/api/system/social/user'
 import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
-import { SystemUserSocialTypeEnum } from '@/utils/constants/biz-system-enum'
+import { SystemUserSocialTypeEnum } from '@/utils/constants'
 import { startH5SocialAuth } from '@/utils/social'
 
 import PasswordForm from './components/password-form.vue'

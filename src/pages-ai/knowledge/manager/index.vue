@@ -46,6 +46,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AiKnowledgePageReqVO) {
   queryParams.value = { ...data }
@@ -55,11 +60,6 @@ function handleQuery(data?: AiKnowledgePageReqVO) {
 /** 重置搜索条件 */
 function handleReset() {
   handleQuery()
-}
-
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
 }
 
 /** 查看：只读展示知识库配置 */
@@ -82,12 +82,12 @@ async function handlePublicStatus(item: AiKnowledgeRespVO) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:knowledge-manager:reload', handleRefresh)
+  uni.$on('ai:knowledge-manager:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:knowledge-manager:reload', handleRefresh)
+  uni.$off('ai:knowledge-manager:reload', handleRefresh)
 })
 </script>
 

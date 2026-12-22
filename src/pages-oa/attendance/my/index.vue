@@ -1,6 +1,6 @@
 <!-- 我的考勤页 -->
 <script lang="ts" setup>
-import type { Attendance, OaAttendancePageReqVO } from '@/api/oa/attendance'
+import type { OaAttendancePageReqVO, OaAttendanceRespVO } from '@/api/oa/attendance'
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, ref } from 'vue'
 
@@ -21,10 +21,10 @@ definePage({
 })
 
 const toast = useToast()
-const todayList = ref<Attendance[]>([]) // 今日考勤列表
+const todayList = ref<OaAttendanceRespVO[]>([]) // 今日考勤列表
 const clocking = ref(false) // 打卡状态
-const list = ref<Attendance[]>([])
-const pagingRef = ref<ZPagingRef<Attendance>>()
+const list = ref<OaAttendanceRespVO[]>([])
+const pagingRef = ref<ZPagingRef<OaAttendanceRespVO>>()
 const queryParams = ref<OaAttendancePageReqVO>({})
 const todayClockIn = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_IN)) // 今日上班打卡
 const todayClockOut = computed(() => todayList.value.find(item => item.type === OA_ATTENDANCE_TYPE.CLOCK_OUT)) // 今日下班打卡

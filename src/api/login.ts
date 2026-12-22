@@ -1,7 +1,6 @@
 import type {
-  AuthPermissionInfo,
-  IAuthLoginRes,
-  IDoubleTokenRes,
+  AuthLoginRespVO,
+  AuthPermissionInfoRespVO,
 } from './types/login'
 import type { TenantRespVO } from '@/api/system/tenant'
 import { http } from '@/http/http'
@@ -103,17 +102,17 @@ export function checkCaptcha(data: CaptchaReqVO) {
 
 /** 使用账号密码登录 */
 export function login(data: AuthLoginReqVO) {
-  return http.post<IAuthLoginRes>('/system/auth/login', data)
+  return http.post<AuthLoginRespVO>('/system/auth/login', data)
 }
 
 /** 注册用户 */
 export function register(data: AuthRegisterReqVO) {
-  return http.post<IAuthLoginRes>('/system/auth/register', data)
+  return http.post<AuthLoginRespVO>('/system/auth/register', data)
 }
 
 /** 短信登录 */
 export function smsLogin(data: AuthSmsLoginReqVO) {
-  return http.post<IAuthLoginRes>('/system/auth/sms-login', data)
+  return http.post<AuthLoginRespVO>('/system/auth/sms-login', data)
 }
 
 /** 发送短信验证码 */
@@ -138,12 +137,12 @@ export function smsResetPassword(data: AuthResetPasswordReqVO) {
 
 /** 刷新token */
 export function refreshToken(refreshToken: string) {
-  return http.post<IDoubleTokenRes>(`/system/auth/refresh-token?refreshToken=${refreshToken}`)
+  return http.post<AuthLoginRespVO>(`/system/auth/refresh-token?refreshToken=${refreshToken}`)
 }
 
-/** 获取权限信息 */
+/** 查询登录用户的权限信息 */
 export function getAuthPermissionInfo() {
-  return http.get<AuthPermissionInfo>('/system/auth/get-permission-info')
+  return http.get<AuthPermissionInfoRespVO | null>('/system/auth/get-permission-info')
 }
 
 /** 退出登录 */
@@ -151,14 +150,14 @@ export function logout() {
   return http.post<boolean>('/system/auth/logout')
 }
 
-/** 获取社交授权地址 */
-export function getSocialAuthRedirect(type: number, redirectUri: string) {
+/** 社交授权的跳转 */
+export function socialAuthRedirect(type: number, redirectUri: string) {
   return http.get<string>('/system/auth/social-auth-redirect', { type, redirectUri })
 }
 
 /** 社交快捷登录 */
 export function socialLogin(data: AuthSocialLoginReqVO) {
-  return http.post<IAuthLoginRes>('/system/auth/social-login', data, undefined, undefined, {
+  return http.post<AuthLoginRespVO>('/system/auth/social-login', data, undefined, undefined, {
     hideErrorToast: true,
   })
 }

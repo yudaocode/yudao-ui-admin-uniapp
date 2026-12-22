@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteBusinessStatus, getBusinessStatus } from '@/api/crm/business/status'
 import { useAccess } from '@/hooks/useAccess'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 
 const props = defineProps<{ id?: number | any }>()
 definePage({
@@ -37,18 +37,18 @@ async function getDetail() {
   if (!statusId.value || deleting.value) {
     return
   }
+  let data: CrmBusinessStatusRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getBusinessStatus(statusId.value)
-    if (!data) {
-      showRecordNotFound()
-      handleBack()
-      return
-    }
-    detailData.value = data
+    data = await getBusinessStatus(statusId.value)
   } finally {
     toast.close()
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
 }
 
 /** 编辑商机状态组 */

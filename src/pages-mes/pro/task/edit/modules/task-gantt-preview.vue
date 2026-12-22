@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { GanttDataRespVO, MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
+import type { MesProGanttDataRespVO, MesProTaskRespVO, MesProTaskSaveReqVO } from '@/api/mes/pro/task'
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
@@ -14,7 +14,7 @@ type DraftRange = Required<Pick<MesProTaskRespVO, 'startTime' | 'endTime' | 'dur
 
 interface GanttRow {
   id: string
-  item: GanttDataRespVO
+  item: MesProGanttDataRespVO
   title: string
   subtitle?: string
   level: number
@@ -35,7 +35,7 @@ interface DragState {
 
 const props = withDefaults(defineProps<{
   title?: string
-  tasks?: GanttDataRespVO[]
+  tasks?: MesProGanttDataRespVO[]
   editable?: boolean
   maxRows?: number
 }>(), {
@@ -46,7 +46,7 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  'task-click': [item: GanttDataRespVO]
+  'task-click': [item: MesProGanttDataRespVO]
   'task-update': [change: MesProTaskSaveReqVO]
 }>()
 
@@ -91,7 +91,7 @@ const rows = computed<GanttRow[]>(() => {
   const taskRows = tasks.filter(item => item.type === BarcodeBizTypeEnum.TASK)
 
   // 先按父工单分组，优先还原后端返回的工单-任务层级
-  const byParent = new Map<string, GanttDataRespVO[]>()
+  const byParent = new Map<string, MesProGanttDataRespVO[]>()
   taskRows.forEach((item) => {
     const key = String(item.parent || '')
     byParent.set(key, [...(byParent.get(key) || []), item])
@@ -144,7 +144,7 @@ function getWindowWidth() {
 }
 
 /** 解析日期 */
-function parseDate(value?: GanttDataRespVO['startDate']) {
+function parseDate(value?: MesProGanttDataRespVO['startDate']) {
   if (!value) {
     return undefined
   }
@@ -153,18 +153,18 @@ function parseDate(value?: GanttDataRespVO['startDate']) {
 }
 
 /** 获取任务草稿 */
-function getDraft(item: GanttDataRespVO) {
+function getDraft(item: MesProGanttDataRespVO) {
   return draftRanges.value.get(String(item.id))
 }
 
 /** 获取任务开始时间 */
-function getItemStart(item: GanttDataRespVO) {
+function getItemStart(item: MesProGanttDataRespVO) {
   const draft = getDraft(item)
   return parseDate(draft?.startTime ?? item.startDate)
 }
 
 /** 获取任务结束时间 */
-function getItemEnd(item: GanttDataRespVO, start?: dayjs.Dayjs) {
+function getItemEnd(item: MesProGanttDataRespVO, start?: dayjs.Dayjs) {
   const draft = getDraft(item)
   const end = parseDate(draft?.endTime ?? item.endDate)
   if (end) {
@@ -177,7 +177,7 @@ function getItemEnd(item: GanttDataRespVO, start?: dayjs.Dayjs) {
 }
 
 /** 创建甘特行 */
-function createRow(item: GanttDataRespVO, level: number, children: GanttDataRespVO[] = []): GanttRow {
+function createRow(item: MesProGanttDataRespVO, level: number, children: MesProGanttDataRespVO[] = []): GanttRow {
   const isTask = item.type === BarcodeBizTypeEnum.TASK
   const isProject = item.type === BarcodeBizTypeEnum.WORKORDER
   let start = getItemStart(item)
@@ -350,7 +350,7 @@ function getNextRange(state: DragState, deltaDays: number) {
 }
 
 /** 更新临时范围 */
-function setDraftRange(item: GanttDataRespVO, start: dayjs.Dayjs, end: dayjs.Dayjs) {
+function setDraftRange(item: MesProGanttDataRespVO, start: dayjs.Dayjs, end: dayjs.Dayjs) {
   const next = new Map(draftRanges.value)
   next.set(String(item.id), {
     startTime: start.valueOf(),

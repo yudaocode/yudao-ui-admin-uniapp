@@ -1,7 +1,7 @@
 <!-- 产品单位新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { ErpProductUnitSaveReqVO } from '@/api/erp/product/unit'
+import type { ErpProductUnitRespVO, ErpProductUnitSaveReqVO } from '@/api/erp/product/unit'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -50,19 +50,28 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
+  let data: ErpProductUnitRespVO | null
   try {
     toast.loading('加载中...')
-    formData.value = await getProductUnit(id)
+    data = await getProductUnit(id)
   } catch (error) {
     handleBack()
     throw error
   } finally {
     toast.close()
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  formData.value = data
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -72,7 +81,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateProductUnit(formData.value)
       toast.success('修改成功')
     } else {

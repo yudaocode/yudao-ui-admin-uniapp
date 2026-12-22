@@ -45,6 +45,11 @@ function reload() {
   pagingRef.value?.reload()
 }
 
+/** 列表刷新 */
+function handleRefresh() {
+  reload()
+}
+
 /** 搜索按钮操作 */
 function handleQuery(data?: HrmPerformanceArchiveEmployeePageReqVO) {
   queryParams.value = { ...data }
@@ -66,19 +71,14 @@ function handleDetail(item: HrmPerformanceArchiveEmployeeRespVO) {
   })
 }
 
-/** 列表刷新 */
-function handleRefresh() {
-  reload()
-}
-
 /** 初始化 */
 onMounted(() => {
-  uni.$on('hrm-performance-archive-refresh', handleRefresh)
+  uni.$on('hrm:performance-archive:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('hrm-performance-archive-refresh', handleRefresh)
+  uni.$off('hrm:performance-archive:reload', handleRefresh)
 })
 </script>
 

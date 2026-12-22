@@ -72,7 +72,7 @@ async function handleDelete() {
   try {
     await deleteMindMap(id)
     toast.success('删除成功')
-    uni.$emit('ai1:mind-map:reload')
+    uni.$emit('ai:mind-map:reload')
     delay(handleBack)
   } finally {
     deleting.value = false

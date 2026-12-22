@@ -78,7 +78,7 @@ async function handlePublicStatus() {
     await updateImage({ id: detailData.value.id, publicStatus })
     detailData.value.publicStatus = publicStatus
     toast.success('操作成功')
-    uni.$emit('ai1:image:reload')
+    uni.$emit('ai:image:reload')
   } finally {
     updating.value = false
   }

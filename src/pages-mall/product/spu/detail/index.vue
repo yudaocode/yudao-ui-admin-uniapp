@@ -62,20 +62,22 @@ async function loadOptions() {
 
 /** 加载详情 */
 async function getDetail() {
-  if (!props.id) {
+  if (!props.id || deleting.value) {
     return
   }
+  let data: ProductSpuRespVO | null
   try {
     toast.loading('加载中...')
-    const data = await getSpuDetail(props.id)
-    if (!data) {
-      detailData.value = {}
-      return
-    }
-    detailData.value = data
+    data = await getSpuDetail(props.id)
   } finally {
     toast.close()
   }
+  if (!data) {
+    detailData.value = {}
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
 }
 
 /** 编辑 */

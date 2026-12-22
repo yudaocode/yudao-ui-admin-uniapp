@@ -14,7 +14,7 @@ export interface HrmInsuranceEmployeeInfoSaveReqVO {
 
 /** 员工参保信息 Response VO */
 export interface HrmInsuranceEmployeeInfoRespVO {
-  id?: number // 员工参保信息编号
+  id: number // 员工参保信息编号
   employeeId?: number // 员工编号
   firstSocialSecurity?: boolean // 是否本地首次缴纳社保
   firstAccumulationFund?: boolean // 是否本地首次缴纳公积金

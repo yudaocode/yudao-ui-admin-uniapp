@@ -76,13 +76,13 @@ function getUserName(userId?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  uni.$on('ai1:mind-map:reload', handleRefresh)
+  uni.$on('ai:mind-map:reload', handleRefresh)
   userList.value = await getSimpleUserList().catch(() => [])
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:mind-map:reload', handleRefresh)
+  uni.$off('ai:mind-map:reload', handleRefresh)
 })
 </script>
 

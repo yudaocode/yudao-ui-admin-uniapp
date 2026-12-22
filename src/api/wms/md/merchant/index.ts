@@ -64,7 +64,7 @@ export function getSimpleMerchantList(params?: WmsMerchantListReqVO) {
 
 /** 查询往来企业 */
 export function getMerchant(id: number) {
-  return http.get<WmsMerchantRespVO>(`/wms/merchant/get?id=${id}`)
+  return http.get<WmsMerchantRespVO | null>(`/wms/merchant/get?id=${id}`)
 }
 
 /** 新增往来企业 */

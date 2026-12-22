@@ -41,7 +41,7 @@ export function getSimpleItemCategoryList() {
 
 /** 查询商品分类 */
 export function getItemCategory(id: number) {
-  return http.get<WmsItemCategoryRespVO>(`/wms/item-category/get?id=${id}`)
+  return http.get<WmsItemCategoryRespVO | null>(`/wms/item-category/get?id=${id}`)
 }
 
 /** 新增商品分类 */

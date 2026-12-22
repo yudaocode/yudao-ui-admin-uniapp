@@ -90,8 +90,7 @@ function handleReset() {
   formData.updateTime = [undefined, undefined]
   libraryName.value = ''
   creatorUserName.value = ''
-  visible.value = false
-  pagingRef.value?.reload()
+  handleSearch()
 }
 
 /** 在摘要中高亮当前关键词（HTML 转义后注入 <mark>，再统一消毒） */

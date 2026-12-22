@@ -116,7 +116,7 @@ async function handleAction({ item }: { item: { value: string } }) {
     }
     await reprocessKnowledgeDocumentList([row.id])
     toast.success('已开始重新解析')
-    uni.$emit('ai1:knowledge-document:reload')
+    uni.$emit('ai:knowledge-document:reload')
     await getDetail()
   } else if (item.value === 'rechunk') {
     const smartTip = row.chunkStrategy === KnowledgeChunkStrategyEnum.SMART ? '智能分段会重新调用分段模型（会产生模型费用）。' : ''
@@ -130,7 +130,7 @@ async function handleAction({ item }: { item: { value: string } }) {
     }
     await rechunkKnowledgeDocument(row.id)
     toast.success('已开始重新分段')
-    uni.$emit('ai1:knowledge-document:reload')
+    uni.$emit('ai:knowledge-document:reload')
     await getDetail()
   } else if (item.value === 'delete') {
     await handleDelete(row)
@@ -148,7 +148,7 @@ async function handleDelete(row: AiKnowledgeDocumentRespVO) {
   try {
     await deleteKnowledgeDocument(row.id)
     toast.success('删除成功')
-    uni.$emit('ai1:knowledge-document:reload')
+    uni.$emit('ai:knowledge-document:reload')
     delay(handleBack)
   } finally {
     deleting.value = false

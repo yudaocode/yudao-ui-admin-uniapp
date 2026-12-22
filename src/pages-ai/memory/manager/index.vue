@@ -52,6 +52,12 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表：同时清空勾选 */
+function handleRefresh() {
+  checkedIds.value = []
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: AiAgentMemoryPageReqVO) {
   queryParams.value = { ...data }
@@ -61,42 +67,6 @@ function handleQuery(data?: AiAgentMemoryPageReqVO) {
 /** 重置搜索条件 */
 function handleReset() {
   handleQuery()
-}
-
-/** 刷新列表：同时清空勾选 */
-function handleRefresh() {
-  checkedIds.value = []
-  pagingRef.value?.reload()
-}
-
-/** 切换批量选择模式 */
-function toggleSelecting() {
-  if (!hasAccessByCodes(['ai:memory:delete'])) {
-    return
-  }
-  selecting.value = !selecting.value
-  checkedIds.value = []
-}
-
-/** 勾选 / 取消勾选 */
-function toggleChecked(id: number) {
-  const index = checkedIds.value.indexOf(id)
-  if (index >= 0) {
-    checkedIds.value.splice(index, 1)
-  } else {
-    checkedIds.value.push(id)
-  }
-}
-
-/** 点击卡片：选择模式下勾选，否则查看详情 */
-function handleItemClick(item: AiAgentMemoryRespVO) {
-  if (selecting.value) {
-    toggleChecked(item.id)
-    return
-  }
-  if (hasAccessByCodes(['ai:memory:query'])) {
-    handleDetail(item)
-  }
 }
 
 /** 查看详情 */
@@ -145,14 +115,44 @@ async function handleDeleteBatch() {
   }
 }
 
+/** 切换批量选择模式 */
+function toggleSelecting() {
+  if (!hasAccessByCodes(['ai:memory:delete'])) {
+    return
+  }
+  selecting.value = !selecting.value
+  checkedIds.value = []
+}
+
+/** 勾选 / 取消勾选 */
+function toggleChecked(id: number) {
+  const index = checkedIds.value.indexOf(id)
+  if (index >= 0) {
+    checkedIds.value.splice(index, 1)
+  } else {
+    checkedIds.value.push(id)
+  }
+}
+
+/** 点击卡片：选择模式下勾选，否则查看详情 */
+function handleItemClick(item: AiAgentMemoryRespVO) {
+  if (selecting.value) {
+    toggleChecked(item.id)
+    return
+  }
+  if (hasAccessByCodes(['ai:memory:query'])) {
+    handleDetail(item)
+  }
+}
+
 /** 初始化 */
 onMounted(() => {
-  uni.$on('ai1:memory:reload', handleRefresh)
+  uni.$on('ai:memory:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:memory:reload', handleRefresh)
+  uni.$off('ai:memory:reload', handleRefresh)
 })
 </script>
 

@@ -73,7 +73,7 @@ export function getCouponTemplatePage(params: CouponTemplatePageReqVO) {
 
 /** 查询优惠券模板 */
 export function getCouponTemplate(id: number) {
-  return http.get<CouponTemplateRespVO>(`/promotion/coupon-template/get?id=${id}`)
+  return http.get<CouponTemplateRespVO | null>(`/promotion/coupon-template/get?id=${id}`)
 }
 
 /** 查询优惠券模板列表 */

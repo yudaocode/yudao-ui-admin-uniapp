@@ -45,11 +45,6 @@ function handleBack() {
   navigateBackPlus('/pages-ai/workflow/index')
 }
 
-/** 是否未结束：运行中、等待确认的运行可以停止 */
-function isStoppable(run: AiWorkflowRunRespVO) {
-  return run.status === AiWorkflowRunStatusEnum.RUNNING || run.status === AiWorkflowRunStatusEnum.WAITING
-}
-
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
@@ -65,6 +60,11 @@ async function queryList(pageNo: number, pageSize: number) {
   }
 }
 
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
+}
+
 /** 搜索列表 */
 function handleQuery(data?: Omit<AiWorkflowRunPageReqVO, 'workflowId'>) {
   queryParams.value = { ...data }
@@ -76,14 +76,14 @@ function handleReset() {
   handleQuery()
 }
 
-/** 刷新列表 */
-function handleRefresh() {
-  pagingRef.value?.reload()
-}
-
 /** 查看运行详情：运行图回放、节点明细、人工确认与停止 */
 function handleDetail(item: AiWorkflowRunRespVO) {
   uni.navigateTo({ url: `/pages-ai/workflow/run/detail/index?id=${item.id}` })
+}
+
+/** 是否未结束：运行中、等待确认的运行可以停止 */
+function isStoppable(run: AiWorkflowRunRespVO) {
+  return run.status === AiWorkflowRunStatusEnum.RUNNING || run.status === AiWorkflowRunStatusEnum.WAITING
 }
 
 /** 停止运行：停止失败（例如已经结束）时也刷新，展示最新状态 */
@@ -103,12 +103,12 @@ async function handleStop(item: AiWorkflowRunRespVO) {
 
 /** 初始化：详情页停止、确认后通知刷新 */
 onMounted(() => {
-  uni.$on('ai1:workflow:run:reload', handleRefresh)
+  uni.$on('ai:workflow-run:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnload(() => {
-  uni.$off('ai1:workflow:run:reload', handleRefresh)
+  uni.$off('ai:workflow-run:reload', handleRefresh)
 })
 </script>
 
