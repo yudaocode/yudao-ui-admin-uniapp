@@ -64,6 +64,7 @@ function handleModelSelect({ item }: { item: { value: number } }) {
 }
 
 const imageSrc = computed(() => image.value?.path || record.value?.imageUrl) // 预览图：本地图片优先，否则使用记录的图片地址
+const imageFailed = ref(false) // 预览图加载失败时，撑开高度以显示失败图标
 
 const phase = computed(() => {
   if (recognizing.value) {
@@ -121,13 +122,6 @@ function selectImage(path: string, name: string) {
   image.value = { path, name }
   fileUrl.value = undefined
   fileName.value = name
-}
-
-/** 预览大图 */
-function previewImage() {
-  if (imageSrc.value) {
-    uni.previewImage({ urls: [imageSrc.value] })
-  }
 }
 
 // ========== 识别 ==========
@@ -260,8 +254,16 @@ defineExpose({ currentId, openRecord, handleDeleted })
         <wd-icon name="camera" size="64rpx" color="#1677ff" />
         <text class="text-26rpx">点击拍照或从相册选择图片</text>
       </view>
-      <view v-else class="flex justify-center overflow-hidden rounded-12rpx bg-[#fafafa]" @click="previewImage">
-        <image :src="imageSrc" mode="widthFix" class="block w-full" />
+      <view v-else class="flex items-start justify-center overflow-hidden rounded-12rpx bg-[#fafafa]">
+        <wd-img
+          :src="imageSrc"
+          width="100%"
+          mode="widthFix"
+          :custom-class="imageFailed ? 'min-h-240rpx' : ''"
+          enable-preview
+          @load="imageFailed = false"
+          @error="imageFailed = true"
+        />
       </view>
     </view>
 

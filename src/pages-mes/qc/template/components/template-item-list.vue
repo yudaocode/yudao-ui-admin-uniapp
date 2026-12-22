@@ -34,9 +34,7 @@ const dialog = useDialog()
 const toast = useToast()
 const list = ref<MesQcTemplateItemRespVO[]>([])
 const total = ref(0)
-const pageNo = ref(0) // 已成功加载的页码
-const loading = ref(false)
-const loadFailed = ref(false)
+const pagingRef = ref<ZPagingRef<MesQcTemplateItemRespVO>>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
@@ -55,7 +53,6 @@ const formSchema = createFormSchema({
   itemId: [{ required: true, message: '产品物料不能为空' }],
   quantityCheck: [{ required: true, message: '最低检测数不能为空' }],
 })
-const canLoadMore = computed(() => loadFailed.value || pageNo.value * PAGE_SIZE < total.value)
 
 const itemDisplay = computed(() => selectedItem.value
   ? `${selectedItem.value.name}（${selectedItem.value.code}）`
@@ -63,42 +60,25 @@ const itemDisplay = computed(() => selectedItem.value
     ? `${formData.value.itemName}（${formData.value.itemCode || ''}）`
     : '')
 
-/** 重置产品关联分页 */
-function resetList() {
-  list.value = []
-  total.value = 0
-  pageNo.value = 0
-  loadFailed.value = false
-}
-
-/** 加载下一页产品关联 */
-async function loadNextPage() {
+/** 加载分页数据 */
+async function queryList(pageNo: number, pageSize: number) {
   if (!props.templateId) {
+    total.value = 0
+    pagingRef.value?.completeByTotal([], 0)
     return
   }
-  const nextPageNo = pageNo.value + 1
-  loading.value = true
-  loadFailed.value = false
   try {
-    const data = await getTemplateItemPage({
-      pageNo: nextPageNo,
-      pageSize: PAGE_SIZE,
-      templateId: props.templateId,
-    })
-    list.value = nextPageNo === 1 ? data.list : [...list.value, ...data.list]
+    const data = await getTemplateItemPage({ pageNo, pageSize, templateId: props.templateId })
     total.value = data.total
-    pageNo.value = nextPageNo
+    pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
-    loadFailed.value = true
-  } finally {
-    loading.value = false
+    pagingRef.value?.complete(false)
   }
 }
 
-/** 刷新产品关联 */
-async function loadList() {
-  resetList()
-  await loadNextPage()
+/** 刷新列表 */
+function handleRefresh() {
+  pagingRef.value?.reload()
 }
 
 /** 重置表单 */
@@ -167,7 +147,7 @@ async function handleSubmit() {
       toast.success('新增成功')
     }
     formVisible.value = false
-    loadList()
+    handleRefresh()
   } finally {
     formLoading.value = false
   }
@@ -185,7 +165,7 @@ async function handleDelete(item: MesQcTemplateItemRespVO) {
   }
   await deleteTemplateItem(item.id)
   toast.success('删除成功')
-  loadList()
+  handleRefresh()
 }
 
 /** 格式化最大不合格数 */
@@ -204,13 +184,12 @@ function formatValueWithUnit(value: unknown, unit?: string) {
 
 /** 初始化 */
 onMounted(() => {
-  uni.$on('mes:qc:template:reload', loadList)
-  loadList()
+  uni.$on('mes:qc:template:reload', handleRefresh)
 })
 
 /** 卸载 */
 onUnmounted(() => {
-  uni.$off('mes:qc:template:reload', loadList)
+  uni.$off('mes:qc:template:reload', handleRefresh)
 })
 </script>
 
@@ -230,59 +209,61 @@ onUnmounted(() => {
         新增
       </wd-button>
     </view>
-    <view v-if="loading && list.length === 0" class="p-24rpx text-28rpx text-[#999]">
-      加载中...
-    </view>
-    <view v-else-if="list.length === 0" class="p-24rpx text-28rpx text-[#999]">
-      暂无产品关联
-    </view>
-    <view v-else class="p-24rpx">
-      <view
-        v-for="item in list"
-        :key="item.id"
-        class="mb-20rpx rounded-12rpx bg-[#f8f9fb] p-20rpx last:mb-0"
-      >
-        <view class="mb-12rpx">
-          <view class="truncate text-28rpx text-[#333] font-semibold">
-            {{ item.itemName }}
+
+    <!-- 产品关联列表 -->
+    <z-paging
+      ref="pagingRef"
+      v-model="list"
+      :fixed="false"
+      height="640rpx"
+      :default-page-size="PAGE_SIZE"
+      :refresher-enabled="false"
+      :inside-more="true"
+      :to-bottom-loading-more-enabled="false"
+      :show-loading-more-when-reload="true"
+      :call-network-reject="false"
+      :loading-more-default-text="`点击加载更多（已加载 ${list.length} / 共 ${total} 条）`"
+      :loading-more-no-more-text="`已加载全部 ${total} 条`"
+      empty-view-text="暂无产品关联"
+      @query="queryList"
+    >
+      <view class="p-24rpx">
+        <view
+          v-for="item in list"
+          :key="item.id"
+          class="mb-20rpx rounded-12rpx bg-[#f8f9fb] p-20rpx last:mb-0"
+        >
+          <view class="mb-12rpx">
+            <view class="truncate text-28rpx text-[#333] font-semibold">
+              {{ item.itemName }}
+            </view>
+            <view class="mt-6rpx truncate text-24rpx text-[#999]">
+              {{ item.itemCode }}
+            </view>
           </view>
-          <view class="mt-6rpx truncate text-24rpx text-[#999]">
-            {{ item.itemCode }}
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            <text class="text-[#999]">规格型号：</text>{{ item.specification }}
           </view>
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">规格型号：</text>{{ item.specification }}
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">最低检测数：</text>{{ formatValueWithUnit(item.quantityCheck, item.unitMeasureName) }}
-        </view>
-        <view class="mb-8rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">最大不合格数：</text>{{ formatQuantityUnqualified(item.quantityUnqualified) }}
-        </view>
-        <view class="mb-16rpx text-26rpx text-[#666]">
-          <text class="text-[#999]">缺陷率：</text>致命 {{ formatDisplayPercent(item.criticalRate) }} / 严重 {{ formatDisplayPercent(item.majorRate) }} / 轻微 {{ formatDisplayPercent(item.minorRate) }}
-        </view>
-        <view v-if="hasAccessByCodes(['mes:qc-template:update'])" class="flex gap-16rpx">
-          <wd-button class="flex-1" size="small" variant="plain" @click="handleEdit(item)">
-            编辑
-          </wd-button>
-          <wd-button class="flex-1" size="small" type="danger" variant="plain" @click="handleDelete(item)">
-            删除
-          </wd-button>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            <text class="text-[#999]">最低检测数：</text>{{ formatValueWithUnit(item.quantityCheck, item.unitMeasureName) }}
+          </view>
+          <view class="mb-8rpx text-26rpx text-[#666]">
+            <text class="text-[#999]">最大不合格数：</text>{{ formatQuantityUnqualified(item.quantityUnqualified) }}
+          </view>
+          <view class="mb-16rpx text-26rpx text-[#666]">
+            <text class="text-[#999]">缺陷率：</text>致命 {{ formatDisplayPercent(item.criticalRate) }} / 严重 {{ formatDisplayPercent(item.majorRate) }} / 轻微 {{ formatDisplayPercent(item.minorRate) }}
+          </view>
+          <view v-if="hasAccessByCodes(['mes:qc-template:update'])" class="flex gap-16rpx">
+            <wd-button class="flex-1" size="small" variant="plain" @click="handleEdit(item)">
+              编辑
+            </wd-button>
+            <wd-button class="flex-1" size="small" type="danger" variant="plain" @click="handleDelete(item)">
+              删除
+            </wd-button>
+          </view>
         </view>
       </view>
-    </view>
-    <view v-if="canLoadMore" class="border-t border-[#f5f5f5] px-24rpx py-20rpx text-center">
-      <wd-button size="small" type="primary" variant="plain" :loading="loading" @click="loadNextPage">
-        {{ loadFailed ? '重新加载' : `加载更多（已加载 ${list.length} / 共 ${total} 条）` }}
-      </wd-button>
-    </view>
-    <view
-      v-else-if="list.length > 0"
-      class="border-t border-[#f5f5f5] px-24rpx py-20rpx text-center text-24rpx text-[#999]"
-    >
-      已加载全部 {{ total }} 条
-    </view>
+    </z-paging>
 
     <!-- 产品关联表单 -->
     <wd-popup
