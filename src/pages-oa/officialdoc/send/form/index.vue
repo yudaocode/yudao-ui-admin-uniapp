@@ -89,11 +89,24 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getOfficialDocSend(id)
+  try {
+    const data = await getOfficialDocSend(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -110,7 +123,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = formData.value as OaOfficialDocSendSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateOfficialDocSend(data)
       toast.success('修改成功')
     } else {
@@ -129,7 +142,7 @@ onMounted(async () => {
   templateOptions.value = (await getSimpleOfficialDocTemplateList())
     .map((item: OaOfficialDocTemplateRespVO) => ({ label: item.name || '', value: item.id }))
   deptTree.value = handleTree(await getSimpleDeptList())
-  getDetail()
+  await getDetail()
 })
 </script>
 

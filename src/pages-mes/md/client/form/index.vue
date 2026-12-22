@@ -51,12 +51,12 @@ const formData = ref<Partial<MesMdClientSaveReqVO>>({
   remark: '',
 })
 const formSchema = createFormSchema({
-  code: [{ required: true, message: '客户编码不能为空' }],
-  name: [{ required: true, message: '客户名称不能为空' }],
+  code: [{ required: true, message: '客户编码不能为空' }, { max: 64, message: '客户编码长度不能超过 64 个字符' }],
+  name: [{ required: true, message: '客户名称不能为空' }, { max: 255, message: '客户名称长度不能超过 255 个字符' }],
   type: [{ required: true, message: '客户类型不能为空' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
-  contact1Email: [{ type: 'email', message: '请输入正确的联系人邮箱' }],
-  contact2Email: [{ type: 'email', message: '请输入正确的联系人邮箱' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }, { max: 255, message: '邮箱地址长度不能超过 255 个字符' }],
+  contact1Email: [{ type: 'email', message: '请输入正确的联系人邮箱' }, { max: 255, message: '联系人1-邮箱长度不能超过 255 个字符' }],
+  contact2Email: [{ type: 'email', message: '请输入正确的联系人邮箱' }, { max: 255, message: '联系人2-邮箱长度不能超过 255 个字符' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>()
@@ -76,7 +76,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getClient(id)
+    const data = await getClient(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -99,6 +104,9 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -108,7 +116,7 @@ async function handleSubmit() {
   try {
     const data = formData.value as MesMdClientSaveReqVO
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateClient(data)
       toast.success('修改成功')
     } else {

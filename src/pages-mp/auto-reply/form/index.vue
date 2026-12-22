@@ -129,7 +129,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getAutoReply(id)
+    const data = await getAutoReply(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -196,6 +201,9 @@ function normalizeArticles(articles: NewsArticle[]) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -218,14 +226,13 @@ async function handleSubmit() {
 
   // 表单提交
   const data = { ...formData.value }
-  data.id = props.id ? props.id : data.id
   if (!props.id) {
     data.accountId = accountId.value
     data.type = replyType.value
   }
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateAutoReply(data as MpAutoReplyUpdateReqVO)
       toast.success('修改成功')
     } else {

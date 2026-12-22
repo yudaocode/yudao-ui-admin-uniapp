@@ -223,12 +223,17 @@ async function handleParentChange(value: number | string | (number | string)[] |
 async function getDetail(id: number) {
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
-    return
+    toast.warning('账套不存在或不可用')
+    return delay(handleBack)
   }
   const [subject, usage] = await Promise.all([
     getSubject(accountSetId, id),
     getSubjectUsage(accountSetId, id),
   ])
+  if (!subject) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
   formData.value = subject
   subjectUsage.value = usage
   originalAuxiliaryTypeIds.value = [...(subject.auxiliaryTypeIds || [])]
@@ -236,6 +241,9 @@ async function getDetail(id: number) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -246,7 +254,7 @@ async function handleSubmit() {
     if (!formData.value.quantityAccounting) {
       formData.value.quantityUnit = undefined
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateSubject(formData.value as FmsSubjectSaveReqVO)
       toast.success('修改成功')
     } else {
@@ -288,18 +296,28 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  formData.value.accountSetId = fmsStore.accountSet?.id || 0
-  if (props.id != null) {
-    const id = parseId(props.id)
-    if (!id) {
-      return handleBack()
+  try {
+    await fmsStore.loadAccountSetList()
+    formData.value.accountSetId = fmsStore.accountSet?.id || 0
+    if (props.id != null) {
+      const id = parseId(props.id)
+      if (!id) {
+        return handleBack()
+      }
+      // 先加载详情确定科目类型，再按类型加载上级选项
+      await getDetail(id)
+      if (!formData.value.id) {
+        return
+      }
     }
-    // 先加载详情确定科目类型，再按类型加载上级选项
-    await getDetail(id)
-    await loadOptions()
-  } else {
-    await loadOptions()
+  } catch (error) {
+    if (props.id != null) {
+      handleBack()
+    }
+    throw error
+  }
+  await loadOptions()
+  if (props.id == null) {
     // 新增下级时，继承上级科目的核算配置、带出建议编码并加载使用情况
     inheritParentConfig(parentSubject.value)
     applySuggestedCode(parentSubject.value)

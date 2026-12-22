@@ -4,10 +4,12 @@ import type { HrmInsuranceMonthEmployeeRecordRespVO } from '@/api/hrm/insurance/
 import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 
+import { useToast } from '@wot-ui/ui/components/wd-toast'
+
 import { getInsuranceMonthEmployeeRecord } from '@/api/hrm/insurance/month-record/employee'
 import { useAccess } from '@/hooks/useAccess'
 import { formatHrmDate, formatHrmInsuranceProjectName } from '@/pages-hrm/utils'
-import { navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { formatDisplayPercent, formatYuan } from '@/utils/number'
@@ -25,6 +27,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
+const toast = useToast()
 const detailData = ref<HrmInsuranceMonthEmployeeRecordRespVO>({
   socialSecurityProjectList: [],
   providentFundProjectList: [],
@@ -64,8 +67,8 @@ async function getDetail() {
   }
   const data = await getInsuranceMonthEmployeeRecord(props.id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   detailData.value = data
 }

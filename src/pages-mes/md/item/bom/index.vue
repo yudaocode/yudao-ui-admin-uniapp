@@ -188,8 +188,7 @@ async function handleDelete(bom: MesMdProductBomRespVO) {
 onMounted(() => {
   if (!itemId.value) {
     toast.warning('缺少物料编号')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   loadList()
 })

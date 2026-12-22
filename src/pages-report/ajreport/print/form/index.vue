@@ -86,10 +86,12 @@ async function getDetail() {
     const detail = await getPrint(id)
     if (!detail) {
       toast.show('打印模板不存在')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     formData.value = detail
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     detailLoading.value = false
   }
@@ -97,6 +99,9 @@ async function getDetail() {
 
 /** 提交表单：新增带空白版式；修改只提交基本信息和 version，版本冲突由后端拒绝 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -104,7 +109,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const { id, code, name, remark, version } = formData.value
-    if (props.id) {
+    if (formData.value.id) {
       await updatePrint({ id, code, name, remark, version })
       toast.success('修改成功')
     } else {
@@ -119,9 +124,9 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
+onMounted(async () => {
   if (hasAccessByCodes([permission.value])) {
-    getDetail()
+    await getDetail()
   }
 })
 </script>

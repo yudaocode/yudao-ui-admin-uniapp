@@ -20,7 +20,7 @@ import {
   submitReturnSales,
   updateReturnSales,
 } from '@/api/mes/wm/return-sales'
-import { navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmReturnSalesStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -112,8 +112,8 @@ async function getDetail() {
   }
   const data = await getReturnSales(formData.value.id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = data
 }

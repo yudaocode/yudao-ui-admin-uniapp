@@ -25,7 +25,7 @@ import WorkstationFormPicker from '@/pages-mes/md/workstation/components/worksta
 import TaskFormPicker from '@/pages-mes/pro/task/components/task-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
 import { useUserStore } from '@/store/user'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProFeedbackStatusEnum, MesProTaskStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -371,8 +371,8 @@ async function getDetail() {
     throw error
   }
   if (!detail) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = detail
   await loadCheckFlag(detail.routeId, detail.processId)

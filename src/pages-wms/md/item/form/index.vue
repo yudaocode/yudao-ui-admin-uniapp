@@ -106,6 +106,10 @@ async function getDetail() {
   }
   try {
     const item = await getItem(id)
+    if (!item) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     formData.value = {
       ...item,
       skus: item.skus?.length ? item.skus.map(normalizeSkuForm) : [buildEmptySku()],
@@ -164,6 +168,9 @@ function buildSubmitData(): WmsItemSaveReqVO {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || !validateSkus()) {
@@ -173,7 +180,7 @@ async function handleSubmit() {
   try {
     // 提交请求
     const data = buildSubmitData()
-    if (props.id) {
+    if (formData.value.id) {
       await updateItem(data)
       toast.success('修改成功')
     } else {

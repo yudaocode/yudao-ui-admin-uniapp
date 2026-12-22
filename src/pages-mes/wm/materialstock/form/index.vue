@@ -8,7 +8,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getMaterialStock, updateMaterialStockFrozen } from '@/api/mes/wm/material-stock'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
@@ -59,8 +59,8 @@ async function getDetail() {
   try {
     const data = await getMaterialStock(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {

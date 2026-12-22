@@ -234,7 +234,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getIpqc(id)
+    const data = await getIpqc(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -282,6 +287,9 @@ function applyPendingInspectPreset() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   if (!isDraft.value) {
     toast.warning('已完成检验单不能修改')
     return
@@ -295,7 +303,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateIpqc(formData.value as MesQcIpqcSaveReqVO)
       toast.success('修改成功')
     } else {

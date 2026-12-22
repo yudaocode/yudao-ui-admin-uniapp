@@ -83,7 +83,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getPlan(id)
+    const data = await getPlan(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -106,6 +111,9 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -120,7 +128,7 @@ async function handleSubmit() {
       shiftCount: shiftMethod === MesCalShiftMethodEnum.DAY ? formData.value.shiftCount : undefined,
     }
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updatePlan(data as MesCalPlanSaveReqVO)
       toast.success('修改成功')
     } else {
@@ -137,7 +145,7 @@ async function handleSubmit() {
 
 /** 确认计划 */
 async function handleConfirm() {
-  if (!props.id) {
+  if (!formData.value.id) {
     return
   }
   // 校验表单
@@ -161,7 +169,7 @@ async function handleConfirm() {
       shiftMethod,
       shiftCount: shiftMethod === MesCalShiftMethodEnum.DAY ? formData.value.shiftCount : undefined,
     } as MesCalPlanSaveReqVO)
-    await confirmPlan(props.id as number)
+    await confirmPlan(formData.value.id)
     toast.success('确认成功')
     uni.$emit('mes:cal:plan:reload')
     delay(handleBack)
@@ -225,7 +233,7 @@ onMounted(getDetail)
     <!-- 底部操作 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <wd-button v-if="props.id && isPrepare" class="flex-1" type="warning" :loading="confirmLoading" @click="handleConfirm">
+        <wd-button v-if="formData.id && isPrepare" class="flex-1" type="warning" :loading="confirmLoading" @click="handleConfirm">
           确认计划
         </wd-button>
         <wd-button class="flex-1" type="primary" :loading="formLoading" @click="handleSubmit">

@@ -46,8 +46,7 @@ async function getDetail() {
   // 打开期间被删除时，后端返回空
   if (!data) {
     toast.warning('语音不存在或已删除')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   detailData.value = data
 }
@@ -70,7 +69,7 @@ async function handleDelete() {
   try {
     await deleteSpeech(id)
     toast.success('删除成功')
-    uni.$emit('ai1:speech-manager:reload')
+    uni.$emit('ai:speech-manager:reload')
     delay(handleBack)
   } finally {
     deleting.value = false

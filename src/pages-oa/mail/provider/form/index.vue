@@ -40,7 +40,7 @@ const formData = ref<Partial<OaMailProviderSaveReqVO>>({
   status: CommonStatusEnum.ENABLE,
 }) // 表单数据
 const formSchema = createFormSchema({
-  'name': [{ required: true, message: '名称不能为空' }],
+  'name': [{ required: true, message: '名称不能为空' }, { max: 255, message: '名称长度不能超过 255 个字符' }],
   'imap.host': [{ required: true, message: '收信服务器域名不能为空' }, { validator: value => isServerHost(String(value)), message: '请输入有效的服务器域名或 IP 地址' }],
   'smtp.host': [{ required: true, message: '发信服务器域名不能为空' }, { validator: value => isServerHost(String(value)), message: '请输入有效的服务器域名或 IP 地址' }],
 }) // 表单校验规则
@@ -70,11 +70,19 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getMailProvider(id)
+  try {
+    formData.value = await getMailProvider(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -82,7 +90,7 @@ async function handleSubmit() {
   const data = formData.value as OaMailProviderSaveReqVO
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateMailProvider(data)
     } else {
       await createMailProvider(data)

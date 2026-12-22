@@ -59,7 +59,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getAttendanceHoliday(id)
+    const data = await getAttendanceHoliday(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -68,6 +73,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -75,7 +83,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateAttendanceHoliday(formData.value)
       toast.success('修改成功')
     } else {

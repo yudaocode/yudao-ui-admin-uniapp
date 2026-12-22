@@ -75,18 +75,17 @@ async function getDetail() {
   }
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
-    return
+    toast.warning('账套不存在或不可用')
+    return delay(handleBack)
   }
-  try {
-    formData.value = await getAuxiliaryItem(accountSetId, id)
-  } catch (error) {
-    handleBack()
-    throw error
-  }
+  formData.value = await getAuxiliaryItem(accountSetId, id)
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -99,7 +98,7 @@ async function handleSubmit() {
       formData.value.specification = undefined
       formData.value.unit = undefined
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateAuxiliaryItem(formData.value)
       toast.success('修改成功')
     } else {
@@ -115,11 +114,18 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  formData.value.accountSetId = fmsStore.accountSet?.id || 0
-  formData.value.auxiliaryTypeId = parseId(props.auxiliaryTypeId) || 0
-  await loadAuxiliaryType()
-  await getDetail()
+  try {
+    await fmsStore.loadAccountSetList()
+    formData.value.accountSetId = fmsStore.accountSet?.id || 0
+    formData.value.auxiliaryTypeId = parseId(props.auxiliaryTypeId) || 0
+    await loadAuxiliaryType()
+    await getDetail()
+  } catch (error) {
+    if (props.id != null) {
+      handleBack()
+    }
+    throw error
+  }
 })
 </script>
 

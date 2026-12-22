@@ -90,6 +90,10 @@ async function getDetail() {
   formLoading.value = true
   try {
     const data = await getAttendanceClock(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     formData.value = {
       id: data.id,
       employeeId: data.employeeId,
@@ -167,6 +171,9 @@ function formatShiftTimeRange(beginTime: Date | string | number, endTime: Date |
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -201,7 +208,7 @@ async function handleSubmit() {
       clockTime,
       remark: formData.value.remark,
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateAttendanceClock(data)
       toast.success('修改成功')
     } else {

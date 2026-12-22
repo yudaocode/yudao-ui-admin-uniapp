@@ -74,7 +74,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getCheckPlan(id)
+    const data = await getCheckPlan(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -83,7 +88,7 @@ async function getDetail() {
 
 /** 初始化页面数据 */
 async function initPage() {
-  if (!props.id) {
+  if (props.id == null) {
     formData.value = getDefaultFormData()
     return
   }
@@ -109,6 +114,9 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -118,7 +126,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateCheckPlan(formData.value as MesDvCheckPlanSaveReqVO)
       toast.success('修改成功')
     } else {

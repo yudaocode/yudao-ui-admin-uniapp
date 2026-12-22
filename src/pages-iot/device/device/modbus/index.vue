@@ -20,7 +20,7 @@ import { getProduct } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thing-model'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
+import { delay, getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, getByteOrderOptions, getModbusFunctionCodeLabel, IoTThingModelTypeEnum, ModbusFunctionCodeEnum, ModbusFunctionCodeOptions, ModbusRawDataTypeEnum, ModbusRawDataTypeOptions, ProtocolTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -179,10 +179,15 @@ async function getDetail() {
   if (!props.deviceId) {
     return
   }
-  deviceData.value = await getDevice(props.deviceId)
-  if (deviceData.value.productId) {
-    productData.value = (await getProduct(parseId(deviceData.value.productId) as number)) ?? undefined
-    thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
+  const data = await getDevice(props.deviceId)
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  deviceData.value = data
+  if (data.productId) {
+    productData.value = (await getProduct(parseId(data.productId) as number)) ?? undefined
+    thingModelList.value = await getThingModelList({ productId: data.productId })
   }
   modbusConfig.value = await getDeviceModbusConfig(props.deviceId)
 }
@@ -233,9 +238,7 @@ function handleReset() {
   formData.identifier = undefined
   formData.functionCode = undefined
   formData.status = undefined
-  visible.value = false
-  queryParams.value = {}
-  pagingRef.value?.reload()
+  handleSearch()
 }
 
 /** 编辑连接配置 */

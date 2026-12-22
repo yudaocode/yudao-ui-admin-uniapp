@@ -60,19 +60,26 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getModelProvider(id)
-  // 打开前已被删除
-  if (!data) {
-    toast.warning('模型供应商不存在或已被删除')
-    delay(handleBack)
-    return
+  try {
+    const data = await getModelProvider(id)
+    // 打开前已被删除
+    if (!data) {
+      toast.warning('模型供应商不存在或已被删除')
+      return delay(handleBack)
+    }
+    formData.value = { ...data, apiKey: data.apiKey ?? '' }
+    headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({ key, value: value as string }))
+  } catch (error) {
+    handleBack()
+    throw error
   }
-  formData.value = { ...data, apiKey: data.apiKey ?? '' }
-  headerList.value = Object.entries(data.headers || {}).map(([key, value]) => ({ key, value: value as string }))
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -98,14 +105,14 @@ async function handleSubmit() {
       ...formData.value,
       headers: Object.fromEntries(headers.map(({ key, value }) => [key, value])),
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateModelProvider(data)
       toast.success('修改成功')
     } else {
       await createModelProvider(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:model-provider:reload')
+    uni.$emit('ai:model-provider:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

@@ -42,7 +42,7 @@ const formData = ref<WmsItemCategorySaveReqVO>({
 const formSchema = createFormSchema({
   parentId: [{ required: true, message: '上级分类不能为空' }],
   code: [{ required: true, message: '分类编号不能为空' }],
-  name: [{ required: true, message: '分类名称不能为空' }],
+  name: [{ required: true, message: '分类名称不能为空' }, { max: 30, message: '分类名称长度不能超过 30 个字符' }],
   sort: [{ required: true, message: '显示排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
@@ -63,7 +63,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getItemCategory(id) as typeof formData.value
+    const data = await getItemCategory(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data as typeof formData.value
   } catch (error) {
     handleBack()
     throw error
@@ -72,6 +77,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -80,7 +88,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateItemCategory(formData.value)
       toast.success('修改成功')
     } else {

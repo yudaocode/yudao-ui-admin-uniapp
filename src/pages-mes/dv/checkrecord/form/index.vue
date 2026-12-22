@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createCheckRecord, getCheckRecord, submitCheckRecord, updateCheckRecord } from '@/api/mes/dv/check-record'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesDvCheckRecordStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -49,7 +49,7 @@ const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
 const planPickerRef = ref<InstanceType<typeof CheckPlanPicker>>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const canSubmit = computed(() => (
-  props.id
+  formData.value.id
   && formData.value.status === MesDvCheckRecordStatusEnum.DRAFT
 ))
 const selectedMachineryText = computed(() => formData.value.machineryId
@@ -88,8 +88,8 @@ async function getDetail() {
   try {
     const data = await getCheckRecord(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {
@@ -100,7 +100,7 @@ async function getDetail() {
 
 /** 初始化页面数据 */
 async function initPage() {
-  if (!props.id) {
+  if (props.id == null) {
     formData.value = getDefaultFormData()
     return
   }
@@ -146,6 +146,9 @@ function handlePlanConfirm(item: MesDvCheckPlanRespVO) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -159,7 +162,7 @@ async function handleSubmit() {
       status: undefined,
     }
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateCheckRecord(data as MesDvCheckRecordSaveReqVO)
       toast.success('修改成功')
     } else {
@@ -181,7 +184,7 @@ async function handleSubmitRecord() {
   if (!valid) {
     return
   }
-  if (!props.id) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -200,7 +203,7 @@ async function handleSubmitRecord() {
       status: undefined,
     }
     await updateCheckRecord(data as MesDvCheckRecordSaveReqVO)
-    await submitCheckRecord(props.id as number)
+    await submitCheckRecord(formData.value.id)
     toast.success('提交成功')
     uni.$emit('mes:dv:checkrecord:reload')
     delay(handleBack)

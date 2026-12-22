@@ -44,10 +44,10 @@ const formData = ref<Partial<OaMailAccountSaveReqVO>>({
   status: CommonStatusEnum.ENABLE,
 }) // 表单数据
 const formSchema = createFormSchema({
-  mail: [{ required: true, message: '邮箱地址不能为空' }, { type: 'email', message: '请输入正确邮箱地址' }],
+  mail: [{ required: true, message: '邮箱地址不能为空' }, { type: 'email', message: '请输入正确邮箱地址' }, { max: 255, message: '邮箱地址长度不能超过 255 个字符' }],
   providerId: [{ required: true, message: '邮箱服务不能为空' }],
-  username: [{ required: true, message: '登录名不能为空' }],
-  password: [{ required: () => !props.id, message: '授权码或密码不能为空' }],
+  username: [{ required: true, message: '登录名不能为空' }, { max: 255, message: '登录名长度不能超过 255 个字符' }],
+  password: [{ required: () => !props.id, message: '授权码或密码不能为空' }, { max: 4096, message: '授权码或密码长度不能超过 4096 个字符' }],
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
 
@@ -72,12 +72,20 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getMailAccount(id)
-  formData.value = { ...data, password: '' }
+  try {
+    const data = await getMailAccount(id)
+    formData.value = { ...data, password: '' }
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -85,7 +93,7 @@ async function handleSubmit() {
   const data = formData.value as OaMailAccountSaveReqVO
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateMailAccount(data)
     } else {
       await createMailAccount(data)
@@ -101,7 +109,7 @@ async function handleSubmit() {
 onMounted(async () => {
   const providers = await getSimpleMailProviderList()
   providerColumns.value = providers.map(item => ({ label: item.name, value: item.id! }))
-  getDetail()
+  await getDetail()
 })
 </script>
 

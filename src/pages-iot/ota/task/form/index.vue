@@ -111,8 +111,7 @@ onMounted(async () => {
       const firmware = await getOtaFirmware(firmwareId)
       if (!firmware) {
         toast.warning('固件不存在或已删除')
-        delay(handleBack)
-        return
+        return delay(handleBack)
       }
       selectedFirmware.value = firmware
     }

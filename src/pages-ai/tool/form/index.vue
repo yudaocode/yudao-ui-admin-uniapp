@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createToolMy, getToolBeanNameList, getToolMy, testToolMy, updateToolMy } from '@/api/ai/tool'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { AiScriptTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { isRecord } from '@/utils/is'
 import { parseId } from '@/utils/id'
@@ -49,7 +49,14 @@ const formSchema = createFormSchema({
   description: [{ required: true, message: '工具描述不能为空' }],
   type: [{ required: true, message: '脚本类型不能为空' }],
   beanName: [{ required: () => formData.value.type === AiScriptTypeEnum.BEAN, message: 'Bean 名称不能为空' }],
-  scriptCode: [{ required: () => formData.value.type !== AiScriptTypeEnum.BEAN, message: '脚本代码不能为空' }],
+  scriptCode: [
+    { required: () => formData.value.type !== AiScriptTypeEnum.BEAN, message: '脚本代码不能为空' },
+    {
+      // Bean 类型不提交脚本代码，不校验隐藏内容
+      validator: value => formData.value.type === AiScriptTypeEnum.BEAN || String(value).length <= 100000,
+      message: '脚本代码长度不能超过 100000 个字符',
+    },
+  ],
   version: [{ pattern: /^\d+\.\d+\.\d+$/, message: '版本号格式为 主版本.次版本.修订号' }],
   inputSchema: [{ validator: value => isJsonObjectText(String(value)) || '需为合法 JSON 对象' }],
   outputSchema: [{ validator: value => isJsonObjectText(String(value)) || '需为合法 JSON 对象' }],
@@ -98,8 +105,8 @@ async function getDetail() {
   }
   const data = await getToolMy(id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack() // 工具不存在或不属于当前用户
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack) // 工具不存在或不属于当前用户
   }
   // 只回填保存字段，引用 Agent、公开状态等不随表单提交
   formData.value = {
@@ -162,7 +169,7 @@ async function handleSubmit() {
       await createToolMy(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:tool:reload')
+    uni.$emit('ai:tool:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

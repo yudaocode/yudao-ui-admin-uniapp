@@ -11,7 +11,7 @@ import { getSalaryMonthRecord } from '@/api/hrm/salary/month-record'
 import { getSalaryMonthEmployeeRecordPage } from '@/api/hrm/salary/month-record/employee'
 import { HrmSalaryMonthStatus } from '@/utils/constants'
 import { formatHrmYearMonth } from '@/pages-hrm/utils'
-import { navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { formatYuan } from '@/utils/number'
 
 import SearchForm from '../../month-record/components/search-form.vue'
@@ -46,14 +46,12 @@ function handleBack() {
 async function getDetail() {
   if (!props.id) {
     toast.warning('参数错误，历史工资表不能为空！')
-    handleBack()
-    return
+    return delay(handleBack)
   }
   const data = await getSalaryMonthRecord(props.id)
   if (!data || data.status !== HrmSalaryMonthStatus.HISTORY) {
     toast.warning('历史工资表不存在')
-    handleBack()
-    return
+    return delay(handleBack)
   }
   detailData.value = data
   reload()

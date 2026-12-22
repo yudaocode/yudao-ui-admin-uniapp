@@ -61,7 +61,7 @@ const isHybrid = computed(() => formData.value.retrievalMode === KnowledgeRetrie
 const isDocling = computed(() => formData.value.parseConfig?.engine === KnowledgeParseEngineEnum.DOCLING)
 
 const formSchema = createFormSchema({
-  name: [{ required: true, message: '请输入知识库名称' }],
+  name: [{ required: true, message: '请输入知识库名称' }, { max: 100, message: '知识库名称长度不能超过 100 个字符' }],
   status: [{ required: true, message: '请选择状态' }],
   embeddingModelId: [{ required: true, message: '请选择向量模型' }],
   ocrModelId: [{ validator: value => !(needOcrModel.value && !value) || '请选择图片 OCR 模型' }],
@@ -109,6 +109,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid, errors } = await formRef.value!.validate()
   if (!valid) {
     if (errors?.[0]?.prop) {
@@ -118,15 +121,15 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
       toast.success('修改成功')
     } else {
       await createKnowledgeMy(formData.value as AiKnowledgeSaveReqVO)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:knowledge:reload')
-    uni.$emit('ai1:knowledge:detail-reload')
+    uni.$emit('ai:knowledge:reload')
+    uni.$emit('ai:knowledge-detail:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

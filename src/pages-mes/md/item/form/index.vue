@@ -153,6 +153,9 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -169,7 +172,7 @@ async function handleSubmit() {
       maxStock: formData.value.safeStockFlag ? formData.value.maxStock : undefined,
     }
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateItem(data as MesMdItemSaveReqVO)
       toast.success('修改成功')
       // 通知列表刷新并返回

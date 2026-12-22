@@ -66,7 +66,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getManagerChannelMaterial(id)
+    const data = await getManagerChannelMaterial(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
     contentReadonly.value = isRichTextContent(formData.value.content)
   } catch (error) {
     handleBack()
@@ -76,13 +81,16 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
   }
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateManagerChannelMaterial(formData.value)
       toast.success('修改成功')
     } else {

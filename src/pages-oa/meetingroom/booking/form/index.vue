@@ -91,14 +91,26 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getMeetingRoomBooking(id)
-  formData.value = data
-  selectedRoomName.value = data.roomName || ''
-  selectedRoomLocation.value = data.roomLocation || ''
+  try {
+    const data = await getMeetingRoomBooking(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
+    selectedRoomName.value = data.roomName || ''
+    selectedRoomLocation.value = data.roomLocation || ''
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -119,7 +131,7 @@ async function handleSubmit() {
       attendeeUserIds: formData.value.attendeeUserIds ?? [],
       fileUrls: formData.value.fileUrls ?? [],
     } as OaMeetingRoomBookingSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateMeetingRoomBooking(data)
       toast.success('修改成功')
     } else {

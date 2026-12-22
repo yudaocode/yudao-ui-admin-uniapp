@@ -56,22 +56,23 @@ async function getDetail() {
   }
   const accountSetId = fmsStore.accountSet?.id
   if (!accountSetId) {
-    return
+    toast.warning('账套不存在或不可用')
+    return delay(handleBack)
   }
-  try {
-    const list = await getDigestList(accountSetId)
-    const digest = list.find(item => item.id === id)
-    if (digest) {
-      formData.value = digest
-    }
-  } catch (error) {
-    handleBack()
-    throw error
+  const list = await getDigestList(accountSetId)
+  const digest = list.find(item => item.id === id)
+  if (!digest) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
+  formData.value = digest
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -79,7 +80,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateDigest(formData.value)
       toast.success('修改成功')
     } else {
@@ -95,9 +96,16 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  await fmsStore.loadAccountSetList()
-  formData.value.accountSetId = fmsStore.accountSet?.id || 0
-  await getDetail()
+  try {
+    await fmsStore.loadAccountSetList()
+    formData.value.accountSetId = fmsStore.accountSet?.id || 0
+    await getDetail()
+  } catch (error) {
+    if (props.id != null) {
+      handleBack()
+    }
+    throw error
+  }
 })
 </script>
 

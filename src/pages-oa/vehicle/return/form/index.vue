@@ -85,9 +85,18 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getVehicleReturn(id)
-  selectedApplyLabel.value = `${data.applyNo || `用车申请 #${data.applyId}`}${data.vehicleNo ? `（${data.vehicleNo}）` : ''}`
-  formData.value = data
+  try {
+    const data = await getVehicleReturn(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    selectedApplyLabel.value = `${data.applyNo || `用车申请 #${data.applyId}`}${data.vehicleNo ? `（${data.vehicleNo}）` : ''}`
+    formData.value = data
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 从用车申请详情跳入时，带出并回显用车申请 */
@@ -97,6 +106,10 @@ async function initFromApply() {
     return
   }
   const apply = await getVehicleApply(applyId)
+  if (!apply) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
   formData.value.applyId = apply.id
   selectedApplyLabel.value = `${apply.no || `用车申请 #${apply.id}`}${apply.vehicleNo ? `（${apply.vehicleNo}）` : ''}`
   formData.value.actualStartTime = apply.startTime
@@ -107,6 +120,9 @@ async function initFromApply() {
 
 /** 提交表单：保存为草稿，提交审批在详情页操作 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -123,7 +139,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = formData.value as OaVehicleReturnSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateVehicleReturn(data)
       toast.success('修改成功')
     } else {
@@ -138,10 +154,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getDetail()
-  initFromApply()
-})
+onMounted(() => Promise.all([getDetail(), initFromApply()]))
 </script>
 
 <template>

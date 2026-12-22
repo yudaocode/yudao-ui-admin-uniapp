@@ -276,6 +276,9 @@ function validateCardSettings() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   formData.value.deptIds = (formData.value.deptIds || []).map(parseId).filter(isIdType)
   formData.value.employeeIds = (formData.value.employeeIds || []).map(parseId).filter(isIdType)
 
@@ -303,7 +306,7 @@ async function handleSubmit() {
       points: formData.value.openPointCard ? formData.value.points : [],
       wifis: formData.value.openWifiCard ? formData.value.wifis : [],
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateAttendanceGroup(data)
       toast.success('修改成功')
     } else {

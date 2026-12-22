@@ -49,8 +49,12 @@ const formSchema = createFormSchema({
   contactName: [{ required: true, message: '联系人不能为空' }],
   accountCount: [{ required: true, message: '账号额度不能为空' }],
   expireTime: [{ required: true, message: '过期时间不能为空' }],
-  username: [{ required: () => !formData.value.id, message: '用户名称不能为空' }],
-  password: [{ required: () => !formData.value.id, message: '用户密码不能为空' }],
+  username: [
+    { required: () => !formData.value.id, message: '用户名称不能为空' },
+    { min: 4, max: 30, message: '用户名称长度为 4-30 个字符' },
+    { pattern: /^[a-z\d]+$/i, message: '用户名称只能包含数字、字母' },
+  ],
+  password: [{ required: () => !formData.value.id, message: '用户密码不能为空' }, { min: 4, max: 16, message: '密码长度为 4-16 位' }],
 })
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})

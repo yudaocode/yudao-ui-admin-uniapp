@@ -72,11 +72,19 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getSeal(id)
+  try {
+    formData.value = await getSeal(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -85,7 +93,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = formData.value as OaSealSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateSeal(data)
       toast.success('修改成功')
     } else {

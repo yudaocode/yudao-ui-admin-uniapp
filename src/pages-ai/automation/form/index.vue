@@ -71,7 +71,7 @@ const formSchema = createFormSchema({
       },
     },
   ],
-  cronExpression: [{ required: true, message: 'Cron 表达式不能为空' }],
+  cronExpression: [{ required: true, message: 'Cron 表达式不能为空' }, { max: 64, message: 'Cron 表达式长度不能超过 64 个字符' }],
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>()
@@ -100,10 +100,12 @@ async function getDetail() {
     // 任务已删除或不属于当前用户时，接口返回空
     if (!data) {
       toast.warning('定时任务不存在')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     formData.value = data
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -123,6 +125,9 @@ function handleTargetTypeChange({ value }: { value: unknown }) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
@@ -131,14 +136,14 @@ async function handleSubmit() {
   try {
     // 提交请求
     const data = formData.value as AiAutomationSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateAutomation(data)
       toast.success('修改成功')
     } else {
       await createAutomation(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:automation:reload')
+    uni.$emit('ai:automation:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false
@@ -149,7 +154,7 @@ async function handleSubmit() {
 onMounted(() => {
   getSimpleAgentList().then(list => (agentList.value = list))
   getSimpleWorkflowList().then(list => (workflowList.value = list))
-  getDetail()
+  return getDetail()
 })
 </script>
 

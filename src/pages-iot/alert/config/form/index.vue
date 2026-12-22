@@ -99,6 +99,9 @@ async function loadOptions() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -108,7 +111,7 @@ async function handleSubmit() {
   try {
     // 提交请求
     const data = formData.value as IotAlertConfigSaveReqVO // 表单校验已保证告警级别必填
-    if (props.id) {
+    if (formData.value.id) {
       await updateAlertConfig(data)
       toast.success('修改成功')
     } else {

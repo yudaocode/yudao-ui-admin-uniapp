@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createOtaFirmware, getOtaFirmware, updateOtaFirmware } from '@/api/iot/ota/firmware'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
@@ -61,8 +61,8 @@ async function getDetail() {
   try {
     const data = await getOtaFirmware(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {
@@ -73,6 +73,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -81,9 +84,9 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateOtaFirmware({
-        id: props.id,
+        id: formData.value.id,
         name: formData.value.name,
         description: formData.value.description,
       })

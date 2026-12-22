@@ -106,6 +106,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   formData.value.deptIds = (formData.value.deptIds || []).map(parseId).filter(isIdType)
   formData.value.employeeIds = (formData.value.employeeIds || []).map(parseId).filter(isIdType)
 
@@ -121,7 +124,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateSalaryGroup(formData.value)
       toast.success('修改成功')
     } else {

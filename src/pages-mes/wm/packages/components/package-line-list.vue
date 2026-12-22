@@ -16,7 +16,6 @@ import {
   getPackageLinePage,
   updatePackageLine,
 } from '@/api/mes/wm/packages/line'
-import { showRecordNotFound } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import WorkOrderPicker from '@/pages-mes/pro/workorder/components/workorder-picker.vue'
@@ -102,7 +101,7 @@ async function openLineForm(item?: MesWmPackageLineRespVO) {
   try {
     const detail = await getPackageLine(item.id)
     if (!detail) {
-      showRecordNotFound()
+      toast.warning('记录不存在或已删除')
       lineFormVisible.value = false
       return
     }

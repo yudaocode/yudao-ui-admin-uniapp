@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createWarehouseLocation, getWarehouseLocation, updateWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { MesAutoCodeRuleCode } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -66,8 +66,8 @@ async function getDetail() {
   try {
     const data = await getWarehouseLocation(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {
@@ -78,7 +78,7 @@ async function getDetail() {
 
 /** 应用路由上下文 */
 function applyRouteContext() {
-  if (props.id || !routeWarehouseId.value) {
+  if (props.id != null || !routeWarehouseId.value) {
     return
   }
   formData.value.warehouseId = routeWarehouseId.value
@@ -100,6 +100,9 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || formData.value.warehouseId === undefined) {
@@ -108,7 +111,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateWarehouseLocation(formData.value as MesWmWarehouseLocationSaveReqVO)
       toast.success('修改成功')
     } else {

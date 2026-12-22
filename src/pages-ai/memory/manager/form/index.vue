@@ -48,8 +48,7 @@ async function getDetail() {
     // 打开前已被删除
     if (!data) {
       toast.warning('该记忆不存在或已被删除')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     formData.value = { id: data.id, content: data.content }
   } finally {
@@ -67,7 +66,7 @@ async function handleSubmit() {
   try {
     await updateMemory(formData.value)
     toast.success('修改成功')
-    uni.$emit('ai1:memory:reload')
+    uni.$emit('ai:memory:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

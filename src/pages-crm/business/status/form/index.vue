@@ -14,7 +14,7 @@ import {
   updateBusinessStatus,
 } from '@/api/crm/business/status'
 import { getSimpleDeptList } from '@/api/system/dept'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
@@ -99,8 +99,8 @@ async function getDetail() {
   try {
     const data = await getBusinessStatus(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = {
       ...data,
@@ -114,6 +114,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || !validateStatuses()) {
@@ -122,7 +125,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateBusinessStatus(formData.value)
       toast.success('修改成功')
     } else {

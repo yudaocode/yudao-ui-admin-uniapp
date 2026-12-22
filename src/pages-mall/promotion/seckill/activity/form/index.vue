@@ -104,6 +104,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const result = await formRef.value?.validate()
   if (!result?.valid) {
@@ -132,7 +135,7 @@ async function handleSubmit() {
       configIds: configIds.value,
       products: submitProducts,
     } as any
-    if (props.id) {
+    if (formData.value.id) {
       await updateSeckillActivity(data as SeckillActivitySaveReqVO)
       toast.success('修改成功')
     } else {

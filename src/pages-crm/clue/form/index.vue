@@ -57,7 +57,7 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '线索名称不能为空' }],
   ownerUserId: [{ required: true, message: '负责人不能为空' }],
   mobile: [{ type: 'mobile', message: '请输入正确的手机' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱' }, { max: 255, message: '邮箱长度不能超过 255 个字符' }],
 })
 
 /** 返回上一页 */
@@ -104,6 +104,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -112,7 +115,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateClue(formData.value)
       toast.success('修改成功')
     } else {

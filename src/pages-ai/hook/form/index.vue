@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createHook, getHook, updateHook } from '@/api/ai/hook'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { AI_HOOK_SCRIPT_TYPES, AiScriptTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -98,8 +98,8 @@ async function getDetail() {
   }
   const data = await getHook(id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack() // Hook 不存在
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack) // Hook 不存在
   }
   formData.value = data
 }
@@ -138,7 +138,7 @@ async function handleSubmit() {
       await createHook(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:hook:reload')
+    uni.$emit('ai:hook:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

@@ -101,7 +101,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getThingModel(id)
+    const detail = await getThingModel(id)
+    if (!detail) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = detail
   } catch (error) {
     handleBack()
     throw error
@@ -224,6 +229,9 @@ function validateBusinessData() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -241,7 +249,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = buildSubmitData()
-    if (props.id) {
+    if (formData.value.id) {
       await updateThingModel(data)
       toast.success('修改成功')
     } else {

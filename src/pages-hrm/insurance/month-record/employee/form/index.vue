@@ -15,7 +15,7 @@ import {
 import { getInsuranceScheme } from '@/api/hrm/insurance/scheme'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import { navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDisplayPercent } from '@/utils/number'
 
@@ -63,8 +63,8 @@ async function getDetail() {
   try {
     const detail = await getInsuranceMonthEmployeeRecord(id)
     if (!detail) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = {
       id: detail.id,

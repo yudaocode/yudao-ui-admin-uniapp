@@ -154,6 +154,10 @@ async function getDetail() {
   }
   try {
     const data = await getRewardActivity(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     formData.value = {
       ...data,
       conditionType: data.conditionType ?? PromotionConditionTypeEnum.PRICE,
@@ -181,6 +185,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -224,7 +231,7 @@ async function handleSubmit() {
       productScopeValues,
       rules: submitRules,
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateRewardActivity(data as RewardActivitySaveReqVO)
       toast.success('修改成功')
     } else {

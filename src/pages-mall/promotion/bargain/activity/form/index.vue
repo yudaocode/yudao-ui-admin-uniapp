@@ -80,6 +80,10 @@ async function getDetail() {
     handleBack()
     throw error
   }
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
   formData.value = {
     ...data,
     bargainFirstPrice: fenToYuan(data.bargainFirstPrice),
@@ -95,6 +99,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const result = await formRef.value?.validate()
   if (!result?.valid) {
@@ -117,7 +124,7 @@ async function handleSubmit() {
       randomMinPrice: yuanToFen(formData.value.randomMinPrice),
       randomMaxPrice: yuanToFen(formData.value.randomMaxPrice),
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateBargainActivity(data as BargainActivitySaveReqVO)
       toast.success('修改成功')
     } else {

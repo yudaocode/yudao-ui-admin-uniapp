@@ -25,7 +25,7 @@ import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { getDictLabel, getIntDictOptions } from '@/hooks/useDict'
 import { createFormSchema } from '@/utils/wot'
-import { navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,
   HRM_EMPLOYEE_CREATE_ENTRY_STATUSES,
@@ -280,7 +280,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getEmployee(id)
+    const data = await getEmployee(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -361,6 +366,10 @@ onMounted(async () => {
   }
   if (formMode.value === 'candidate' && props.candidateId) {
     const candidate = await getRecruitCandidate(props.candidateId as number)
+    if (!candidate) {
+      toast.warning('候选人不存在或已删除')
+      return delay(handleBack)
+    }
     fillFromCandidate(candidate)
     return
   }

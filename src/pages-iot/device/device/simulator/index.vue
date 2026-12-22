@@ -24,7 +24,7 @@ import {
   RAW_PAYLOAD_MAX_BYTES,
 } from '@/pages-iot/utils'
 import { DeviceStateEnum, IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
-import { navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 
 const props = defineProps<{ deviceId?: number | string }>()
 
@@ -266,12 +266,17 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    deviceData.value = await getDevice(props.deviceId as number)
-    if (deviceData.value.productId) {
-      thingModelList.value = await getThingModelList({ productId: deviceData.value.productId })
+    const data = await getDevice(props.deviceId as number)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    deviceData.value = data
+    if (data.productId) {
+      thingModelList.value = await getThingModelList({ productId: data.productId })
       // 透传下发需要按产品协议校验载荷
       if (canRawSend.value) {
-        productData.value = (await getProduct(deviceData.value.productId)) ?? undefined
+        productData.value = (await getProduct(data.productId)) ?? undefined
       }
     }
   } finally {

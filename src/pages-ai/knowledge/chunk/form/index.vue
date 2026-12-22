@@ -60,11 +60,24 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getKnowledgeChunk(id)
+  try {
+    const data = await getKnowledgeChunk(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
@@ -81,14 +94,14 @@ async function handleSubmit() {
       documentId: formData.value.documentId,
       content: formData.value.content!,
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateKnowledgeChunk(data)
       toast.success('修改成功')
     } else {
       await createKnowledgeChunk(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:knowledge-chunk:reload')
+    uni.$emit('ai:knowledge-chunk:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

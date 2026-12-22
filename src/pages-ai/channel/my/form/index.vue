@@ -86,10 +86,12 @@ async function getDetail() {
     // 已删除或不属于自己的渠道，接口返回空
     if (!data) {
       toast.warning('消息渠道不存在或已被删除')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     formData.value = { ...data, config: { ...data.config } }
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     formLoading.value = false
   }
@@ -130,20 +132,23 @@ function handleReceiverRemove(receiver: string) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
   }
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateChannelMy(formData.value)
       toast.success('修改成功')
     } else {
       await createChannelMy(formData.value)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:channel:reload')
+    uni.$emit('ai:channel:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

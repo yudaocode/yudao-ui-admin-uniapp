@@ -85,6 +85,10 @@ async function getDetail() {
   }
   try {
     const data = await getRecruitCandidate(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     formData.value = {
       ...data,
       // TODO @AI：类似这种的不用哈，相信后端。。你也测试下；没问题后，写到 agents md 里；vue3、vben5、admin uniapp 都处理下；
@@ -98,6 +102,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -105,7 +112,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateRecruitCandidate(formData.value)
       toast.success('修改成功')
     } else {

@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createArrivalNotice, getArrivalNotice, submitArrivalNotice, updateArrivalNotice } from '@/api/mes/wm/arrival-notice'
 import VendorFormPicker from '@/pages-mes/md/vendor/components/vendor-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmArrivalNoticeStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -51,13 +51,13 @@ const formSchema = createFormSchema({
 const formRef = ref<FormInstance>()
 const pickerVisible = ref<Record<string, boolean>>({})
 const isEditable = computed(() => (
-  (!props.id && !formData.value.id)
+  props.id == null
   || formData.value.status === MesWmArrivalNoticeStatusEnum.PREPARE
 ))
-const isHeaderReadonly = computed(() => Boolean(formData.value.id || props.id) && !isEditable.value)
+const isHeaderReadonly = computed(() => !isEditable.value)
 const canSubmit = computed(() => (
   isEditable.value
-  && props.id
+  && formData.value.id
   && formData.value.status === MesWmArrivalNoticeStatusEnum.PREPARE
 ))
 
@@ -78,8 +78,8 @@ async function getDetail() {
   try {
     const data = await getArrivalNotice(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {
@@ -132,7 +132,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
       toast.success('修改成功')
     } else {
@@ -154,7 +154,7 @@ async function handleSubmitNotice() {
   if (!valid) {
     return
   }
-  if (!props.id) {
+  if (!formData.value.id) {
     return
   }
   try {
@@ -170,7 +170,7 @@ async function handleSubmitNotice() {
   try {
     // 提交请求
     await updateArrivalNotice(formData.value as MesWmArrivalNoticeSaveReqVO)
-    await submitArrivalNotice(props.id as number)
+    await submitArrivalNotice(formData.value.id)
     toast.success('提交成功')
     // 通知列表刷新并返回
     uni.$emit('mes:wm:arrivalnotice:reload')

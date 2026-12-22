@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createProduct, getProduct, updateProduct } from '@/api/iot/product/product'
 import ProductCategoryFormPicker from '@/pages-iot/product/category/components/product-category-form-picker.vue'
 import { getStringDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DeviceTypeEnum, DICT_TYPE, ProtocolTypeEnum, SerializeTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -76,8 +76,8 @@ async function getDetail() {
   try {
     const data = await getProduct(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {
@@ -88,6 +88,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -100,7 +103,7 @@ async function handleSubmit() {
     if (!showNetType.value) {
       data.netType = undefined // 网关子设备不需要联网方式
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateProduct(data)
       toast.success('修改成功')
     } else {

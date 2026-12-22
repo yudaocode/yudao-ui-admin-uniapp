@@ -6,7 +6,6 @@ import { computed, ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getUser, updateUserPoint } from '@/api/member/user'
-import { showRecordNotFound } from '@/utils'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -56,7 +55,7 @@ async function loadUser() {
   try {
     const user = await getUser(props.userId)
     if (!user) {
-      showRecordNotFound()
+      toast.warning('记录不存在或已删除')
       handleClose()
       return
     }

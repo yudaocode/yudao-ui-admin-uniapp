@@ -71,15 +71,23 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getTask(id)
-  formData.value = {
-    ...data,
-    receiverUserIds: data.receivers?.map(item => item.userId) ?? [],
+  try {
+    const data = await getTask(id)
+    formData.value = {
+      ...data,
+      receiverUserIds: data.receivers?.map(item => item.userId) ?? [],
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -96,7 +104,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = formData.value as OaTaskSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateTask(data)
       toast.success('修改成功')
     } else {
@@ -112,7 +120,6 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(() => {
-  getDetail()
   if (!props.id) {
     // 新增时默认任务周期为当前时间起的一天
     const now = new Date()
@@ -120,6 +127,7 @@ onMounted(() => {
     formData.value.startTime = now.getTime()
     formData.value.endTime = now.getTime() + 24 * 60 * 60 * 1000
   }
+  return getDetail()
 })
 </script>
 

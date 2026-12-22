@@ -183,8 +183,7 @@ async function getDetail() {
   // 不存在或不是本人的 MCP：返回，避免停留在空表单里保存
   if (!data) {
     toast.warning('MCP 不存在或无权编辑')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   const config = parseJsonObject(data.config) ?? {}
   const headers = isEmptyObject(config.headers) ? data.headers : config.headers
@@ -253,6 +252,9 @@ function handleToolConfirmChange(name: string, checked: boolean) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const data = await buildSubmitData()
   if (!data) {
     return
@@ -268,14 +270,14 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateMcpMy(data)
       toast.success('修改成功')
     } else {
       await createMcpMy(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:mcp:reload')
+    uni.$emit('ai:mcp:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false
@@ -283,7 +285,14 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(getDetail)
+onMounted(async () => {
+  try {
+    await getDetail()
+  } catch (error) {
+    handleBack()
+    throw error
+  }
+})
 </script>
 
 <template>

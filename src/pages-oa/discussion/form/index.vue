@@ -68,7 +68,12 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getDiscussion(id)
+  try {
+    formData.value = await getDiscussion(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 新增投票选项 */
@@ -90,6 +95,9 @@ function handleDeleteVoteOption(index: number) {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -128,7 +136,7 @@ async function handleSubmit() {
           }))
         : [],
     } as OaDiscussionSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateDiscussion(data)
       toast.success('修改成功')
     } else {

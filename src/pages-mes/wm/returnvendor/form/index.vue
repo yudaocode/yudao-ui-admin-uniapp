@@ -19,7 +19,7 @@ import {
   submitReturnVendor,
   updateReturnVendor,
 } from '@/api/mes/wm/return-vendor'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmReturnVendorStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -102,8 +102,8 @@ async function getDetail() {
   }
   const data = await getReturnVendor(formData.value.id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = data
 }

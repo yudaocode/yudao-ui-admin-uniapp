@@ -164,24 +164,31 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getModel(id)
-  // 打开前已被删除
-  if (!data) {
-    toast.warning('模型不存在或已被删除')
-    delay(handleBack)
-    return
+  try {
+    const data = await getModel(id)
+    // 打开前已被删除
+    if (!data) {
+      toast.warning('模型不存在或已被删除')
+      return delay(handleBack)
+    }
+    // 保留已配置的 image、video，并补上必选的 text
+    const inputModalities = data.inputModalities || []
+    data.inputModalities = inputModalities.includes(AiModelInputModalityEnum.TEXT)
+      ? inputModalities
+      : [AiModelInputModalityEnum.TEXT, ...inputModalities]
+    formData.value = data
+    setReasoningForm(data)
+  } catch (error) {
+    handleBack()
+    throw error
   }
-  // 保留已配置的 image、video，并补上必选的 text
-  const inputModalities = data.inputModalities || []
-  data.inputModalities = inputModalities.includes(AiModelInputModalityEnum.TEXT)
-    ? inputModalities
-    : [AiModelInputModalityEnum.TEXT, ...inputModalities]
-  formData.value = data
-  setReasoningForm(data)
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -211,14 +218,14 @@ async function handleSubmit() {
       delete data.inputModalities
       delete data.reasoningConfig
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateModel(data)
       toast.success('修改成功')
     } else {
       await createModel(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:model:reload')
+    uni.$emit('ai:model:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

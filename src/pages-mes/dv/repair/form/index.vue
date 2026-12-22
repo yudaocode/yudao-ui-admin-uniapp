@@ -11,7 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { confirmRepair, createRepair, finishRepair, getRepair, submitRepair, updateRepair } from '@/api/mes/dv/repair'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesDvRepairResultEnum, MesDvRepairStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -55,7 +55,7 @@ const isHeaderReadonly = computed(() => isConfirm.value || isFinish.value)
 const showFinishFields = computed(() => isConfirm.value || isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.CONFIRMED))
 const showConfirmFields = computed(() => isConfirm.value || isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.APPROVING))
 const showDetailFields = computed(() => isFinish.value || (formData.value.status != null && formData.value.status >= MesDvRepairStatusEnum.FINISHED))
-const canSubmit = computed(() => props.id && formData.value.status === MesDvRepairStatusEnum.PREPARE && isEditable.value)
+const canSubmit = computed(() => formData.value.id && formData.value.status === MesDvRepairStatusEnum.PREPARE && isEditable.value)
 const formLoading = ref(false)
 const submitLoading = ref(false)
 const confirmLoading = ref(false) // 完成维修状态
@@ -101,7 +101,7 @@ function refreshRouteState() {
     formMode.value = routeModeValue
     return
   }
-  formMode.value = props.id ? 'update' : 'create'
+  formMode.value = props.id == null ? 'create' : 'update'
 }
 
 /** 返回上一页 */
@@ -121,8 +121,8 @@ async function getDetail() {
   try {
     const data = await getRepair(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
     acceptedUserName.value = data.acceptedUserNickname || ''
@@ -137,10 +137,14 @@ async function getDetail() {
 async function initPage() {
   const oldId = formData.value.id
   refreshRouteState()
-  if (!props.id) {
+  if (props.id == null) {
     formData.value = getDefaultFormData()
     acceptedUserName.value = ''
     confirmUserName.value = ''
+    // 完成维修、验收必须有来源工单
+    if (isConfirm.value || isFinish.value) {
+      handleBack()
+    }
     return
   }
   if (oldId !== parseId(props.id) || !formData.value.id) {
@@ -192,6 +196,9 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -201,7 +208,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateRepair(formData.value as MesDvRepairSaveReqVO)
       toast.success('修改成功')
     } else {
@@ -218,12 +225,12 @@ async function handleSubmit() {
 
 /** 提交维修工单 */
 async function handleSubmitRepair() {
+  if (!formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
-    return
-  }
-  if (!props.id) {
     return
   }
   try {
@@ -237,7 +244,7 @@ async function handleSubmitRepair() {
   submitLoading.value = true
   try {
     await updateRepair(formData.value as MesDvRepairSaveReqVO)
-    await submitRepair(props.id as number)
+    await submitRepair(formData.value.id)
     toast.success('提交成功')
     uni.$emit('mes:dv:repair:reload')
     delay(handleBack)
@@ -248,12 +255,12 @@ async function handleSubmitRepair() {
 
 /** 确认维修完成 */
 async function handleConfirmRepair() {
+  if (!formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
-    return
-  }
-  if (!props.id) {
     return
   }
   try {
@@ -267,7 +274,7 @@ async function handleConfirmRepair() {
   confirmLoading.value = true
   try {
     await confirmRepair({
-      id: props.id as number,
+      id: formData.value.id,
       finishDate: formData.value.finishDate,
     })
     toast.success('操作成功')
@@ -280,7 +287,7 @@ async function handleConfirmRepair() {
 
 /** 完成验收 */
 async function handleFinishRepair(result: number) {
-  if (!props.id || finishLoading.value) {
+  if (!formData.value.id || finishLoading.value) {
     return
   }
   const label = result === MesDvRepairResultEnum.PASS ? '通过' : '不通过'
@@ -294,7 +301,7 @@ async function handleFinishRepair(result: number) {
   }
   finishLoading.value = true
   try {
-    await finishRepair(props.id as number, result)
+    await finishRepair(formData.value.id, result)
     toast.success(`验收${label}`)
     uni.$emit('mes:dv:repair:reload')
     delay(handleBack)
@@ -452,6 +459,7 @@ onMounted(initPage)
           v-if="isConfirm"
           class="flex-1"
           type="success"
+          :disabled="!formData.id"
           :loading="confirmLoading"
           @click="handleConfirmRepair"
         >
@@ -461,6 +469,7 @@ onMounted(initPage)
           v-if="isFinish"
           class="flex-1"
           type="success"
+          :disabled="!formData.id"
           :loading="finishLoading"
           @click="handleFinishRepair(MesDvRepairResultEnum.PASS)"
         >
@@ -470,6 +479,7 @@ onMounted(initPage)
           v-if="isFinish"
           class="flex-1"
           type="warning"
+          :disabled="!formData.id"
           :loading="finishLoading"
           @click="handleFinishRepair(MesDvRepairResultEnum.FAIL)"
         >

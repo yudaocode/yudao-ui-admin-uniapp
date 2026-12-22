@@ -7,8 +7,8 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
+import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { showRecordNotFound } from '@/utils'
 import { parseId } from '@/utils/id'
 import {
   createStockTakingResult,
@@ -35,6 +35,7 @@ const props = defineProps<{
 }>()
 
 const dialog = useDialog()
+const toast = useToast()
 const list = ref<MesWmStockTakingTaskResultRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MesWmStockTakingTaskResultRespVO>>()
 const formVisible = ref(false)
@@ -126,7 +127,7 @@ async function openUpdateForm(item: MesWmStockTakingTaskResultRespVO) {
   try {
     const data = await getStockTakingResult(item.id)
     if (!data) {
-      showRecordNotFound()
+      toast.warning('记录不存在或已删除')
       formVisible.value = false
       return
     }

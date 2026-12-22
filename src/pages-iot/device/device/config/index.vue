@@ -10,7 +10,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getDevice, sendDeviceMessage, updateDevice } from '@/api/iot/device/device'
 import { useAccess } from '@/hooks/useAccess'
 import { IotDeviceMessageMethodEnum } from '@/utils/constants'
-import { navigateBackPlus } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { formatJson } from '@/utils/format'
 
 const props = defineProps<{ deviceId?: number | any }>()
@@ -85,8 +85,13 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    deviceData.value = await getDevice(props.deviceId)
-    configText.value = formatJson(deviceData.value.config, '{}')
+    const data = await getDevice(props.deviceId)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    deviceData.value = data
+    configText.value = formatJson(data.config, '{}')
     originalConfigText.value = configText.value
     isEditing.value = false
   } finally {

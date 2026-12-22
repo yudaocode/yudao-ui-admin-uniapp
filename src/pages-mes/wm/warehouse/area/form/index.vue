@@ -12,7 +12,7 @@ import { createWarehouseArea, getWarehouseArea, updateWarehouseArea } from '@/ap
 import { getWarehouseLocation } from '@/api/mes/wm/warehouse/location'
 import WarehouseFormPicker from '@/pages-mes/wm/warehouse/components/warehouse-form-picker.vue'
 import WarehouseLocationFormPicker from '@/pages-mes/wm/warehouse/location/components/warehouse-location-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, MesAutoCodeRuleCode } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -99,8 +99,8 @@ async function getDetail() {
   try {
     const data = await getWarehouseArea(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {
@@ -111,7 +111,7 @@ async function getDetail() {
 
 /** 应用路由上下文 */
 async function applyRouteContext() {
-  if (props.id) {
+  if (props.id != null) {
     return
   }
   if (routeWarehouseId.value) {
@@ -130,6 +130,9 @@ async function applyRouteContext() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid || formData.value.locationId === undefined) {
@@ -138,7 +141,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateWarehouseArea(formData.value as MesWmWarehouseAreaSaveReqVO)
       toast.success('修改成功')
     } else {

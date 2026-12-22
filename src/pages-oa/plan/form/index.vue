@@ -72,7 +72,7 @@ watch(() => formData.value.type, (type) => {
   if (!syncingPeriod) {
     initPlanPeriod(type)
   }
-})
+}, { flush: 'sync' }) // 同步触发，保证详情回填时 syncingPeriod 仍生效
 
 /** 返回上一页 */
 function handleBack() {
@@ -92,6 +92,9 @@ async function getDetail() {
   try {
     const data = await getPlan(id)
     formData.value = { ...data, fileUrls: data.fileUrls ?? [] }
+  } catch (error) {
+    handleBack()
+    throw error
   } finally {
     syncingPeriod = false
   }
@@ -99,6 +102,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -115,7 +121,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = formData.value as OaPlanSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updatePlan(data)
       toast.success('修改成功')
     } else {
@@ -131,11 +137,11 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(() => {
-  getDetail()
   if (!props.id) {
     // 新增时，按默认计划类型初始化周期
     initPlanPeriod(formData.value.type)
   }
+  return getDetail()
 })
 </script>
 

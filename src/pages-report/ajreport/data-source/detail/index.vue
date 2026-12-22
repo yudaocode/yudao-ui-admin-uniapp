@@ -84,8 +84,7 @@ async function getDetail() {
     types.value = typeList || []
     if (!detail) {
       toast.show('数据源不存在')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     detailData.value = detail
   } finally {

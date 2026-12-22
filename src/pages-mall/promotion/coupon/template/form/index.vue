@@ -79,6 +79,10 @@ async function getDetail() {
   }
   try {
     const data = await getCouponTemplate(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     formData.value = {
       ...data,
       productScopeValues: data.productScopeValues || [],
@@ -94,6 +98,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -117,7 +124,7 @@ async function handleSubmit() {
       discountPrice: yuanToFen(formData.value.discountPrice),
       discountLimitPrice: yuanToFen(formData.value.discountLimitPrice),
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateCouponTemplate(data as CouponTemplateSaveReqVO)
       toast.success('修改成功')
     } else {

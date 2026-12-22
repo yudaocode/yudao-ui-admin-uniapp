@@ -70,11 +70,19 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getNote(id)
+  try {
+    formData.value = await getNote(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -83,7 +91,7 @@ async function handleSubmit() {
   const data = formData.value as OaNoteSaveReqVO
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateNote(data)
       toast.success('修改成功')
     } else {
@@ -100,7 +108,7 @@ async function handleSubmit() {
 /** 初始化 */
 onMounted(async () => {
   categoryList.value = await getSimpleNoteCategoryList()
-  getDetail()
+  await getDetail()
 })
 </script>
 

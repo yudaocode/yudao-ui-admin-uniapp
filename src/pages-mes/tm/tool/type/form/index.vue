@@ -39,8 +39,8 @@ const formData = ref<Partial<MesTmToolTypeSaveReqVO>>({
 const showMaintenPeriod = computed(() => formData.value.codeFlag && formData.value.maintenType != null)
 const maintenPeriodTitle = computed(() => formData.value.maintenType === MesMaintenTypeEnum.USAGE ? '保养周期(次)' : '保养周期(天)')
 const formSchema = createFormSchema({
-  code: [{ required: true, message: '类型编码不能为空' }],
-  name: [{ required: true, message: '类型名称不能为空' }],
+  code: [{ required: true, message: '类型编码不能为空' }, { max: 64, message: '类型编码长度不能超过 64 个字符' }],
+  name: [{ required: true, message: '类型名称不能为空' }, { max: 255, message: '类型名称长度不能超过 255 个字符' }],
   codeFlag: [{ required: true, message: '编码管理不能为空' }],
   maintenType: [{ required: () => !!formData.value.codeFlag, message: '保养维护类型不能为空' }],
   maintenPeriod: [{ required: () => showMaintenPeriod.value, message: '保养周期不能为空' }],
@@ -62,7 +62,12 @@ async function getDetail() {
     return handleBack()
   }
   try {
-    formData.value = await getToolType(id)
+    const data = await getToolType(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
+    formData.value = data
   } catch (error) {
     handleBack()
     throw error
@@ -85,6 +90,9 @@ async function handleGenerateCode() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value?.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -99,7 +107,7 @@ async function handleSubmit() {
       formData.value.maintenPeriod = undefined
     }
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateToolType(formData.value as MesTmToolTypeSaveReqVO)
       toast.success('修改成功')
     } else {

@@ -98,8 +98,7 @@ async function getDetail() {
     const detail = await API[domain.value].get(id)
     if (!detail) {
       toast.show(`${config.value!.name}不存在`)
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     formData.value = { ...detail, viewUserIds: detail.viewUserIds || [], viewRoleIds: detail.viewRoleIds || [] }
   } finally {

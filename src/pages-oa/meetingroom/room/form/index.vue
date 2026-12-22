@@ -75,11 +75,19 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getMeetingRoom(id)
+  try {
+    formData.value = await getMeetingRoom(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -87,7 +95,7 @@ async function handleSubmit() {
   const data = formData.value as OaMeetingRoomSaveReqVO
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateMeetingRoom(data)
     } else {
       await createMeetingRoom(data)

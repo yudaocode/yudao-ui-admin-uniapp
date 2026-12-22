@@ -11,7 +11,7 @@ import { createUser, getUser, updateUser } from '@/api/system/user'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import PostFormPicker from '@/pages-system/post/components/post-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -43,10 +43,14 @@ const formData = ref<UserSaveReqVO>({
 })
 const formLoading = ref(false)
 const formSchema = createFormSchema({
-  username: [{ required: true, message: '用户名称不能为空' }],
-  nickname: [{ required: true, message: '用户昵称不能为空' }],
-  password: [{ required: () => !formData.value.id, message: '用户密码不能为空' }],
-  email: [{ type: 'email', message: '请输入正确的邮箱地址' }],
+  username: [
+    { required: true, message: '用户名称不能为空' },
+    { min: 4, max: 30, message: '用户名称长度为 4-30 个字符' },
+    { pattern: /^[a-z\d]+$/i, message: '用户名称只能包含数字、字母' },
+  ],
+  nickname: [{ required: true, message: '用户昵称不能为空' }, { max: 30, message: '用户昵称长度不能超过 30 个字符' }],
+  password: [{ required: () => !formData.value.id, message: '用户密码不能为空' }, { min: 4, max: 16, message: '密码长度为 4-16 位' }],
+  email: [{ type: 'email', message: '请输入正确的邮箱地址' }, { max: 50, message: '邮箱长度不能超过 50 个字符' }],
   mobile: [{ type: 'mobile', message: '请输入正确的手机号码' }],
   sex: [{ required: true, message: '性别不能为空' }],
 })
@@ -71,8 +75,8 @@ async function getDetail() {
   try {
     const data = await getUser(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {

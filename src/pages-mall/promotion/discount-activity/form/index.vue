@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createDiscountActivity, getDiscountActivity, updateDiscountActivity } from '@/api/mall/promotion/discount'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { basisPointsToPercent, fenToYuan, percentToBasisPoints, yuanToFen } from '@/utils/number'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { PromotionDiscountTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -84,8 +84,8 @@ async function getDetail() {
     throw error
   }
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = {
     ...data,
@@ -99,6 +99,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const result = await formRef.value?.validate()
   if (!result?.valid) {
@@ -132,7 +135,7 @@ async function handleSubmit() {
       ...formData.value,
       products: submitProducts, // 后端 DiscountActivity Save VO 无顶层 spuId，商品编号随 products 提交
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateDiscountActivity(data as DiscountActivitySaveReqVO)
       toast.success('修改成功')
     } else {

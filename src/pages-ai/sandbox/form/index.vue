@@ -138,8 +138,7 @@ async function getDetail() {
     const data = await getSandboxConfig(id)
     if (!data) {
       toast.warning('沙箱配置不存在或已被删除')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     formData.value = {
       ...formData.value,
@@ -303,7 +302,7 @@ async function handleSubmit() {
       await createSandboxConfig(data)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:sandbox:reload')
+    uni.$emit('ai:sandbox:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

@@ -60,18 +60,26 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  const data = await getSkill(id)
-  formData.value = {
-    id: data.id,
-    name: data.name,
-    description: data.description,
-    version: data.version,
-    status: data.status,
+  try {
+    const data = await getSkill(id)
+    formData.value = {
+      id: data.id,
+      name: data.name,
+      description: data.description,
+      version: data.version,
+      status: data.status,
+    }
+  } catch (error) {
+    handleBack()
+    throw error
   }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value!.validate()
   if (!valid) {
     return
@@ -79,14 +87,14 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateSkillMy(formData.value)
       toast.success('修改成功')
     } else {
       await createSkillMy(formData.value)
       toast.success('新增成功')
     }
-    uni.$emit('ai1:skill:reload')
+    uni.$emit('ai:skill:reload')
     delay(handleBack)
   } finally {
     formLoading.value = false

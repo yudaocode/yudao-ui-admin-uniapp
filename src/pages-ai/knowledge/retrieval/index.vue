@@ -289,8 +289,7 @@ onMounted(async () => {
   // 参数校验
   if (!parseId(props.knowledgeId)) {
     toast.error('知识库 ID 不存在，无法进行召回测试')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   await loadKnowledge()
 })

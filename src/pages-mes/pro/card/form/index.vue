@@ -14,7 +14,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createCard, getCard, submitCard, updateCard } from '@/api/mes/pro/card'
 import ItemFormPicker from '@/pages-mes/md/item/components/item-form-picker.vue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesProCardStatusEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { toFiniteNumber } from '@/utils/number'
@@ -74,8 +74,8 @@ async function getDetail() {
   try {
     const data = await getCard(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = data
   } catch (error) {

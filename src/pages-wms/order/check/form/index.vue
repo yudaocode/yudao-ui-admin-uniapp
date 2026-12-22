@@ -28,7 +28,7 @@ import {
   roundPrice,
   sumPrice,
 } from '@/pages-wms/utils'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { WmsOrderStatusEnum, WmsOrderUpdateStatusList } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -65,12 +65,12 @@ const formData = ref<CheckOrderFormData>({
   id: undefined,
   no: generateOrderNo('PK'),
   orderTime: undefined,
-  status: props.id ? undefined : WmsOrderStatusEnum.PREPARE,
+  status: props.id == null ? WmsOrderStatusEnum.PREPARE : undefined,
   warehouseId: undefined,
   remark: '',
   details: [],
 })
-const canSave = computed(() => !props.id || (
+const canSave = computed(() => props.id == null || (
   formData.value.status !== undefined && WmsOrderUpdateStatusList.includes(formData.value.status)
 )) // 仅草稿单据可保存
 const formSchema = createFormSchema({
@@ -100,8 +100,8 @@ async function getDetail() {
   try {
     const order = await getCheckOrder(id)
     if (!order) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = {
       ...order,
@@ -344,7 +344,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateCheckOrder(buildSubmitData())
       toast.success('修改成功')
     } else {

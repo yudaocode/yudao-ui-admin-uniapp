@@ -57,12 +57,20 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getAnnouncement(id)
+  try {
+    formData.value = await getAnnouncement(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 // TODO @AI：方法内注释风格；
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -71,7 +79,7 @@ async function handleSubmit() {
   const data = formData.value as OaAnnouncementSaveReqVO
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updateAnnouncement(data)
       toast.success('修改成功')
     } else {

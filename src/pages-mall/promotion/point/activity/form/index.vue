@@ -12,7 +12,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { createPointActivity, getPointActivity, updatePointActivity } from '@/api/mall/promotion/point'
 import SpuSkuEditor from '@/pages-mall/promotion/components/spu-sku-editor.vue'
 import { fenToYuan, yuanToFen } from '@/utils/number'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -76,8 +76,8 @@ async function getDetail() {
     throw error
   }
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = { ...data }
   if (data.products?.length) {
@@ -88,6 +88,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const result = await formRef.value?.validate()
   if (!result?.valid) {
@@ -114,7 +117,7 @@ async function handleSubmit() {
       spuId: spuId.value,
       products: submitProducts,
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updatePointActivity(data as PointActivitySaveReqVO)
       toast.success('修改成功')
     } else {

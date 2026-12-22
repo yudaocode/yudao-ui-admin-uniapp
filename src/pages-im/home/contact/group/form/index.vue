@@ -93,8 +93,7 @@ async function getDetail() {
       || detail.joinStatus !== CommonStatusEnum.ENABLE
       || detail.ownerUserId !== userStore.userInfo.userId) {
       toast.show('当前群聊不可编辑')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     canEditGroup.value = true
     formData.value = {

@@ -51,8 +51,7 @@ function handleBack() {
 async function loadCategory() {
   if (!parentCodeValue.value) {
     toast.warning('参数错误，工资项分类不能为空！')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   formData.value.parentCode = parentCodeValue.value
   const options = await getSalaryOptionList()
@@ -65,8 +64,7 @@ async function loadCategory() {
   )
   if (!category) {
     toast.warning('工资项分类不存在或未启用')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   categoryName.value = category.name
 }

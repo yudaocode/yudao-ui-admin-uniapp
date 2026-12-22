@@ -14,7 +14,7 @@ import { createStockTaking, finishStockTaking, getStockTaking, updateStockTaking
 import { parseId } from '@/utils/id'
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmStockTakingTaskStatusEnum } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
@@ -97,8 +97,8 @@ async function getDetail() {
   }
   const data = await getStockTaking(formData.value.id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = {
     ...data,

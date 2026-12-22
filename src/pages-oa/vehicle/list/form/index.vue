@@ -74,11 +74,19 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getVehicle(id)
+  try {
+    formData.value = await getVehicle(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -93,7 +101,7 @@ async function handleSubmit() {
       barePrice: formData.value.barePrice !== undefined ? Number(formData.value.barePrice) : undefined,
       sort: formData.value.sort !== undefined ? Number(formData.value.sort) : undefined,
     } as OaVehicleSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateVehicle(data)
       toast.success('修改成功')
     } else {

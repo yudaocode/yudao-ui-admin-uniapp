@@ -52,8 +52,7 @@ async function getDetail() {
   // 打开期间被删除时，后端返回空
   if (!data) {
     toast.warning('识别记录不存在或已删除')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   detailData.value = data
 }
@@ -76,7 +75,7 @@ async function handleDelete() {
   try {
     await deleteOcr(id)
     toast.success('删除成功')
-    uni.$emit('ai1:ocr:reload')
+    uni.$emit('ai:ocr:reload')
     delay(handleBack)
   } finally {
     deleting.value = false

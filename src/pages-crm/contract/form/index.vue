@@ -86,6 +86,14 @@ async function handleBusinessChange(business?: CrmBusinessRespVO) {
     return
   }
   const detail = await getBusiness(business.id)
+  if (!detail) {
+    formData.value.businessId = undefined
+    formData.value.businessName = undefined
+    formData.value.products = []
+    handleProductTotalsChange(0, 0)
+    toast.warning('商机不存在或已删除')
+    return
+  }
   formData.value.businessName = detail.name
   const products = Array.isArray(detail.products) ? detail.products : []
   formData.value.products = products.map(item => ({ ...item, id: undefined, contractPrice: item.businessPrice }))
@@ -127,6 +135,10 @@ async function getDetail() {
   }
   try {
     const data = await getContract(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     formData.value = { ...formData.value, ...data }
     if (!Array.isArray(formData.value.products)) {
       formData.value.products = []
@@ -139,6 +151,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -155,7 +170,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateContract(formData.value)
       toast.success('修改成功')
     } else {

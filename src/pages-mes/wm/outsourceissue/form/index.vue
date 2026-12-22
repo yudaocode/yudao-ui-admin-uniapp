@@ -21,7 +21,7 @@ import {
   updateOutsourceIssue,
 } from '@/api/mes/wm/outsource-issue'
 import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,
   MesAutoCodeRuleCode,
@@ -105,8 +105,8 @@ async function getDetail() {
   }
   const data = await getOutsourceIssue(formData.value.id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = data
 }

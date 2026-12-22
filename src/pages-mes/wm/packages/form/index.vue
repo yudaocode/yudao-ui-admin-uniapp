@@ -16,7 +16,7 @@ import { createPackage, finishPackage, getPackage, updatePackage } from '@/api/m
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import ClientFormPicker from '@/pages-mes/md/client/components/client-form-picker.vue'
 import UnitMeasureFormPicker from '@/pages-mes/md/unitmeasure/components/unit-measure-form-picker.vue'
-import { navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmPackageStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { toFiniteNumber } from '@/utils/number'
@@ -85,8 +85,8 @@ async function getDetail() {
   }
   const data = await getPackage(formData.value.id)
   if (!data) {
-    showRecordNotFound()
-    return handleBack()
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
   }
   formData.value = data
 }

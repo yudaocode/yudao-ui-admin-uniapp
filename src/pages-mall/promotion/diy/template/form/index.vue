@@ -78,6 +78,10 @@ async function getDetail() {
   }
   try {
     const detail = await getDiyTemplate(id)
+    if (!detail) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     const property = await getDiyTemplateProperty(id)
     formData.value = {
       id: id as number,
@@ -94,6 +98,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -108,7 +115,7 @@ async function handleSubmit() {
       remark: formData.value.remark,
       previewPicUrls: formData.value.previewPicUrls || [],
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateDiyTemplate(baseData)
       // 装修属性走独立接口更新
       await updateDiyTemplateProperty({

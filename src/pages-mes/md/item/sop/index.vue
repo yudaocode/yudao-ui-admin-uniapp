@@ -183,8 +183,7 @@ async function handleDelete(sop: MesMdProductSopRespVO) {
 onMounted(() => {
   if (!props.itemId) {
     toast.warning('缺少物料编号')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
 })
 </script>

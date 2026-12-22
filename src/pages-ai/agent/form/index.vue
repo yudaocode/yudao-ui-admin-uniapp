@@ -1,5 +1,4 @@
-<!-- Agent 编排台：新增、编辑【我的】Agent。基础信息、模型与对话设定，能力配置与能力预览；运行控制等在「高级设置」里。
-     智能体类型为「远端 A2A」时，能力配置换成 A2A 连接配置，本地的模型、系统指令、能力配置与高级设置不生效 -->
+<!-- Agent 编排台：新增、编辑【我的】Agent -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiAgentA2aConfig, AiAgentDraftRespVO, AiAgentRespVO, AiAgentSaveReqVO } from '@/api/ai/agent'
@@ -205,14 +204,12 @@ async function getDetail() {
     const data = await getAgentMy(id)
     if (!data) {
       toast.warning('Agent 不存在或无权查看')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     // 详情接口也返回市场中他人的 Agent（不含系统指令、A2A 配置），但只有创建者能保存
     if (data.userId !== userStore.userInfo.userId) {
       toast.warning('只能编辑自己创建的 Agent')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     const agentMode = data.agentMode ?? AiAgentModeEnum.LOCAL
     formData.value = {
@@ -276,7 +273,7 @@ async function handleSubmit(chat: boolean) {
       toast.success('新增成功')
     }
     promptBackup.value = undefined
-    uni.$emit('ai1:agent:reload')
+    uni.$emit('ai:agent:reload')
     // 去对话；或者新增后换到这个 Agent 的编排页，继续编辑时走修改
     if (chat) {
       delay(() => uni.redirectTo({ url: `/pages-ai/session/index?agentId=${id}` }))

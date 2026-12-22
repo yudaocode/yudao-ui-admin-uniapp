@@ -11,7 +11,7 @@ import { parseId } from '@/utils/id'
 import { createDeliveryPickUpStore, getDeliveryPickUpStore, updateDeliveryPickUpStore } from '@/api/mall/trade/delivery/pick-up-store'
 import { getAreaTree } from '@/api/system/area'
 import { getIntDictOptions } from '@/hooks/useDict'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 import { isMobile } from '@/utils/validator'
@@ -79,8 +79,8 @@ async function getDetail() {
   try {
     const data = await getDeliveryPickUpStore(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = { ...data }
   } catch (error) {
@@ -91,6 +91,9 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   // 校验表单
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -100,7 +103,7 @@ async function handleSubmit() {
   try {
     // 提交请求
     const data: Partial<DeliveryPickUpStoreSaveReqVO> = { ...formData.value }
-    if (props.id) {
+    if (formData.value.id) {
       await updateDeliveryPickUpStore(data as DeliveryPickUpStoreSaveReqVO)
       toast.success('修改成功')
     } else {

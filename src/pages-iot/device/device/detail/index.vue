@@ -89,9 +89,14 @@ async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
-  detailData.value = await getDevice(props.id)
-  if (detailData.value.productId) {
-    productData.value = (await getProduct(parseId(detailData.value.productId) as number)) ?? undefined
+  const data = await getDevice(props.id)
+  if (!data) {
+    toast.warning('记录不存在或已删除')
+    return delay(handleBack)
+  }
+  detailData.value = data
+  if (data.productId) {
+    productData.value = (await getProduct(parseId(data.productId) as number)) ?? undefined
   }
 }
 

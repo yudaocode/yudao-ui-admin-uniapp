@@ -14,7 +14,7 @@ import { getAreaTree } from '@/api/system/area'
 import { getIntDictOptions } from '@/hooks/useDict'
 import GroupFormPicker from '@/pages-member/group/components/group-form-picker.vue'
 import TagFormPicker from '@/pages-member/tag/components/tag-form-picker.vue'
-import { delay, navigateBackPlus, showRecordNotFound } from '@/utils'
+import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
@@ -75,8 +75,8 @@ async function getDetail() {
   try {
     const data = await getUser(id)
     if (!data) {
-      showRecordNotFound()
-      return handleBack()
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
     }
     formData.value = {
       ...data,

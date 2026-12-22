@@ -101,8 +101,7 @@ async function loadAll() {
     item.value = itemData
     if (!itemData.batchFlag) {
       toast.warning('该物料未启用批次管理')
-      delay(handleBack)
-      return
+      return delay(handleBack)
     }
     formData.value = hydrateConfig(config)
   } finally {
@@ -154,8 +153,7 @@ async function handleSave() {
 onMounted(() => {
   if (!props.itemId) {
     toast.warning('缺少物料编号')
-    delay(handleBack)
-    return
+    return delay(handleBack)
   }
   loadAll()
 })

@@ -68,11 +68,19 @@ async function getDetail() {
   if (!id) {
     return handleBack()
   }
-  formData.value = await getContact(id)
+  try {
+    formData.value = await getContact(id)
+  } catch (error) {
+    handleBack()
+    throw error
+  }
 }
 
 /** 提交表单 */
 async function handleSubmit() {
+  if (props.id != null && !formData.value.id) {
+    return
+  }
   const { valid } = await formRef.value.validate()
   if (!valid) {
     return
@@ -81,7 +89,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = formData.value as OaContactSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateContact(data)
       toast.success('修改成功')
     } else {
@@ -98,7 +106,7 @@ async function handleSubmit() {
 /** 初始化 */
 onMounted(async () => {
   categoryList.value = await getSimpleContactCategoryList()
-  getDetail()
+  await getDetail()
 })
 </script>
 
