@@ -7,6 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { debugProductScript } from '@/api/iot/product/product'
 import { formatHex, parseHex } from '@/pages-iot/utils'
+import { IotProductScriptDirectionEnum } from '@/utils/constants'
 
 const props = defineProps<{ productId?: number, content: string }>()
 const visible = defineModel<boolean>({ default: false })
@@ -14,7 +15,7 @@ const visible = defineModel<boolean>({ default: false })
 const JSON_PLACEHOLDER = '输入 JSON 消息，例如 {"method":"thing.property.set","params":{}}' // 下行编码输入提示
 
 const toast = useToast()
-const direction = ref<'decode' | 'encode'>('decode') // 调试方向
+const direction = ref<IotProductScriptDirectionEnum>(IotProductScriptDirectionEnum.DECODE) // 调试方向
 const inputHex = ref('') // 上行解码输入 HEX
 const inputJson = ref('') // 下行编码输入 JSON 消息
 const debugging = ref(false)
@@ -44,7 +45,7 @@ function buildDebugReq(): IotProductScriptDebugReqVO | undefined {
     scriptContent: props.content,
     direction: direction.value,
   }
-  if (direction.value === 'decode') {
+  if (direction.value === IotProductScriptDirectionEnum.DECODE) {
     const hex = parseHex(inputHex.value)
     if (!hex) {
       toast.warning('请输入合法的 HEX')
@@ -99,10 +100,10 @@ async function handleDebug() {
       <scroll-view scroll-y class="max-h-[70vh]">
         <!-- 调试方向：调试执行中不允许切换，避免旧方向的结果展示在新方向下 -->
         <wd-radio-group v-model="direction" type="button" :disabled="debugging">
-          <wd-radio value="decode">
+          <wd-radio :value="IotProductScriptDirectionEnum.DECODE">
             上行解码
           </wd-radio>
-          <wd-radio value="encode">
+          <wd-radio :value="IotProductScriptDirectionEnum.ENCODE">
             下行编码
           </wd-radio>
         </wd-radio-group>
@@ -113,7 +114,7 @@ async function handleDebug() {
         <!-- 调试输入 -->
         <view class="rounded-8rpx bg-[#f7f8fa] p-8rpx">
           <wd-textarea
-            v-if="direction === 'decode'"
+            v-if="direction === IotProductScriptDirectionEnum.DECODE"
             v-model="inputHex"
             placeholder="输入 HEX，空格可选，例如 01 03 04 00 FA 02 58"
             custom-textarea-class="!h-200rpx !font-mono !text-24rpx"
@@ -139,12 +140,12 @@ async function handleDebug() {
               <wd-cell title="错误类型" :value="getErrorTypeLabel(result.error.type)" />
               <wd-cell v-if="result.error.line != null" title="错误行号" :value="`第 ${result.error.line} 行`" />
             </template>
-            <wd-cell v-if="direction === 'encode' && result.success" title="下发方式" :value="result.standard ? '按标准消息下发' : '脚本编码'" />
+            <wd-cell v-if="direction === IotProductScriptDirectionEnum.ENCODE && result.success" title="下发方式" :value="result.standard ? '按标准消息下发' : '脚本编码'" />
           </wd-cell-group>
           <view v-if="result.error" class="mt-16rpx break-all rounded-8rpx bg-[#fff1f0] p-16rpx text-24rpx text-[#cf1322]">
             {{ result.error.message }}
           </view>
-          <template v-if="direction === 'decode' && result.success">
+          <template v-if="direction === IotProductScriptDirectionEnum.DECODE && result.success">
             <view class="mb-8rpx mt-16rpx text-26rpx text-[#666]">
               解析消息
             </view>
@@ -152,7 +153,7 @@ async function handleDebug() {
               <text class="whitespace-pre-wrap break-all text-24rpx text-[#333] font-mono">{{ messageJson }}</text>
             </view>
           </template>
-          <template v-if="direction === 'encode' && result.success && !result.standard">
+          <template v-if="direction === IotProductScriptDirectionEnum.ENCODE && result.success && !result.standard">
             <view class="mb-8rpx mt-16rpx text-26rpx text-[#666]">
               输出 HEX
             </view>

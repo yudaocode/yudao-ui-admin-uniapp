@@ -38,6 +38,12 @@ export enum SerializeTypeEnum {
   BINARY = 'binary',
 }
 
+/** IoT 产品数据解析脚本方向枚举 */
+export enum IotProductScriptDirectionEnum {
+  DECODE = 'decode', // 上行解码
+  ENCODE = 'encode', // 下行编码
+}
+
 export const IOT_DEVICE_ID_ALL = 0 // IoT 设备编号 - 全部设备
 
 /** IoT 设备选择器 - 全部设备选项 */

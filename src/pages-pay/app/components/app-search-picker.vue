@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import type { PayAppRespVO } from '@/api/pay/app'
+import type { PayAppSimpleRespVO } from '@/api/pay/app'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
 
-import { getAppList } from '@/api/pay/app'
+import { getSimpleAppList } from '@/api/pay/app'
 
 const props = defineProps<{
   modelValue?: number
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>()
-const options = ref<PayAppRespVO[]>([])
+const options = ref<PayAppSimpleRespVO[]>([])
 
 /** 更新支付应用编号 */
 function handleUpdate(value?: number) {
@@ -35,7 +35,7 @@ function format(value?: number | null) {
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getAppList().catch(() => [])
+  options.value = await getSimpleAppList().catch(() => [])
 })
 
 /** 供父组件获取选项的显示文本 */
