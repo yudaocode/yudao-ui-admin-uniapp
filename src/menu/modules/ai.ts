@@ -3,7 +3,7 @@ import type { MenuModule } from '../types'
 const menu: MenuModule = {
   order: 170,
   key: 'ai',
-  name: 'AI Agent 平台（SpringAI）',
+  name: 'AI Agent 平台',
   subGroups: [
     {
       key: 'overview',
