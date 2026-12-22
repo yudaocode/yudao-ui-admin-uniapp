@@ -116,6 +116,11 @@ export interface HrmRecruitCandidatePageReqVO extends PageParam {
   createTime?: string[] // 创建时间
 }
 
+/** 候选人转员工请求 */
+export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeSaveReqVO {
+  candidateId: number // 候选人编号
+}
+
 /** 查询招聘候选人分页 */
 export function getRecruitCandidatePage(params: HrmRecruitCandidatePageReqVO) {
   return http.get<PageResult<HrmRecruitCandidateRespVO>>('/hrm/recruit/candidate/page', params)
@@ -164,11 +169,6 @@ export function updateRecruitCandidateChannel(data: HrmRecruitCandidateUpdateCha
 /** 淘汰招聘候选人 */
 export function eliminateRecruitCandidate(data: HrmRecruitCandidateUpdateEliminateReqVO) {
   return http.put<boolean>('/hrm/recruit/candidate/eliminate', data)
-}
-
-/** 候选人转员工请求 */
-export interface HrmRecruitCandidateEntryReqVO extends HrmEmployeeSaveReqVO {
-  candidateId: number // 候选人编号
 }
 
 /** 候选人转为员工 */

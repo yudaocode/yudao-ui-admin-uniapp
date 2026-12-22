@@ -25,7 +25,7 @@ definePage({
 
 const POLL_INTERVAL = 3000 // 生成中时的刷新间隔
 
-const detailData = ref<AiSpeechRespVO>({} as AiSpeechRespVO)
+const detailData = ref<AiSpeechRespVO>()
 let pollTimer: ReturnType<typeof setTimeout> | undefined
 
 /** 返回上一页 */
@@ -75,7 +75,7 @@ onUnload(() => {
     <scroll-view scroll-y class="min-h-0 flex-1">
       <SpeechDetailContent :detail="detailData">
         <template #actions>
-          <wd-button class="flex-1" variant="plain" :disabled="!detailData.id" @click="handleAgain">
+          <wd-button class="flex-1" variant="plain" :disabled="!detailData?.id" @click="handleAgain">
             再次生成
           </wd-button>
         </template>

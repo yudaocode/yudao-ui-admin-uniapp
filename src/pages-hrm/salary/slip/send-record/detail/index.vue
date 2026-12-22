@@ -37,7 +37,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<HrmSalarySlipSendRecordRespVO>({}) // 发放记录
+const detailData = ref<Partial<HrmSalarySlipSendRecordRespVO>>({}) // 发放记录
 const list = ref<HrmSalarySlipRespVO[]>([]) // 工资条列表
 const pagingRef = ref<ZPagingRef<HrmSalarySlipRespVO>>()
 const selectedIds = ref<number[]>([]) // 已选工资条编号

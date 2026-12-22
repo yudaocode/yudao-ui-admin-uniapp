@@ -38,7 +38,7 @@ const toast = useToast()
 const tableForm = ref<Partial<CodegenTableSaveReqVO>>({}) // 表定义（原样回传）
 const columns = ref<CodegenColumnSaveReqVO[]>([]) // 字段定义
 const saving = ref(false)
-const popup = reactive({ visible: false, index: -1, form: {} as CodegenColumnSaveReqVO }) // 字段编辑弹层
+const popup = reactive<{ visible: boolean, index: number, form: Partial<CodegenColumnSaveReqVO> }>({ visible: false, index: -1, form: {} }) // 字段编辑弹层
 
 /** 字段是否启用任意操作 */
 function hasOperation(col: CodegenColumnSaveReqVO) {
@@ -69,7 +69,7 @@ function saveColumn() {
     return
   }
   if (popup.index >= 0) {
-    columns.value[popup.index] = { ...popup.form }
+    columns.value[popup.index] = { ...columns.value[popup.index], ...popup.form }
   }
   popup.visible = false
 }

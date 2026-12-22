@@ -27,7 +27,7 @@ const formRef = ref<FormInstance>() // 表单引用
 const formLoading = ref(false) // 表单提交状态
 const birthdayVisible = ref(false) // 出生时间选择
 const editableFields = ref<Set<string>>(new Set()) // 允许编辑的字段
-const formData = ref<HrmPortalEmployeeUpdateReqVO>({})
+const formData = ref<Partial<HrmPortalEmployeeUpdateReqVO>>({})
 
 const idTypeColumns = HrmEmployeeIdTypeOptions.map(item => ({
   label: item.label,

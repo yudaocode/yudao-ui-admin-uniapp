@@ -107,15 +107,13 @@ async function loadWarehouseContext() {
     ...queryParams.value,
     warehouseId: routeWarehouseId.value,
   }
-  try {
-    currentWarehouse.value = await getWarehouse(routeWarehouseId.value)
-  } catch {}
+  currentWarehouse.value = await getWarehouse(routeWarehouseId.value)
 }
 
 /** 初始化 */
 onMounted(async () => {
-  await loadWarehouseContext()
   uni.$on('mes:wm:warehouse-location:reload', handleRefresh)
+  await loadWarehouseContext()
 })
 
 /** 卸载 */

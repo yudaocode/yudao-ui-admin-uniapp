@@ -1,7 +1,7 @@
 <!-- 产品分类新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { CrmProductCategoryCreateReqVO } from '@/api/crm/product/category'
+import type { CrmProductCategorySaveReqVO } from '@/api/crm/product/category'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -25,7 +25,7 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}产品分类`)
 const formLoading = ref(false)
-const formData = ref<CrmProductCategoryCreateReqVO>({ name: '', parentId: 0 })
+const formData = ref<CrmProductCategorySaveReqVO>({ name: '', parentId: 0 })
 const formRef = ref<FormInstance>()
 const formSchema = createFormSchema({
   name: [{ required: true, message: '分类名称不能为空' }],

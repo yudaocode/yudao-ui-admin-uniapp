@@ -288,6 +288,7 @@ defineExpose({ submit, setValues })
             :min="capability.custom.min"
             :max="capability.custom.max"
             :step="capability.custom.step"
+            :precision="0"
             allow-null
             placeholder="宽度"
           />
@@ -298,6 +299,7 @@ defineExpose({ submit, setValues })
             :min="capability.custom.min"
             :max="capability.custom.max"
             :step="capability.custom.step"
+            :precision="0"
             allow-null
             placeholder="高度"
           />
@@ -324,6 +326,7 @@ defineExpose({ submit, setValues })
             v-model="formData.seed"
             :min="getAdvanced('seed')!.min"
             :max="getAdvanced('seed')!.max"
+            :precision="0"
             allow-null
             :placeholder="getAdvanced('seed')!.placeholder"
           />
@@ -333,6 +336,7 @@ defineExpose({ submit, setValues })
             v-model="formData.steps"
             :min="getAdvanced('steps')!.min"
             :max="getAdvanced('steps')!.max"
+            :precision="0"
             allow-null
           />
         </wd-form-item>

@@ -43,7 +43,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const detailData = ref<HrmInsuranceMonthRecordRespVO>({}) // 月度社保表
+const detailData = ref<Partial<HrmInsuranceMonthRecordRespVO>>({}) // 月度社保表
 const latestRecordId = ref<number>() // 最近月度社保表编号
 const list = ref<HrmInsuranceMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<ZPagingRef<HrmInsuranceMonthEmployeeRecordRespVO>>()

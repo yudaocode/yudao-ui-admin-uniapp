@@ -31,7 +31,7 @@ definePage({
 
 const { hasAccessByCodes } = useAccess()
 const employee = ref<Partial<HrmEmployeeRespVO>>({}) // 员工档案
-const salaryEmployee = ref<HrmSalaryEmployeeInfoRespVO>({}) // 薪资档案
+const salaryEmployee = ref<Partial<HrmSalaryEmployeeInfoRespVO>>({}) // 薪资档案
 const tabIndex = ref(0) // 当前页签
 const changeRecordListRef = ref<InstanceType<typeof ChangeRecordList>>() // 调薪记录
 const tabs = [

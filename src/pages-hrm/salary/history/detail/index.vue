@@ -28,7 +28,7 @@ definePage({
 })
 
 const toast = useToast()
-const detailData = ref<HrmSalaryMonthRecordRespVO>({}) // 历史工资表
+const detailData = ref<Partial<HrmSalaryMonthRecordRespVO>>({}) // 历史工资表
 const list = ref<HrmSalaryMonthEmployeeRecordRespVO[]>([]) // 员工列表
 const pagingRef = ref<ZPagingRef<HrmSalaryMonthEmployeeRecordRespVO>>()
 const queryParams = ref<Omit<HrmSalaryMonthEmployeeRecordPageReqVO, 'monthRecordId'>>({

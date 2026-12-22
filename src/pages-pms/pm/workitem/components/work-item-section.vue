@@ -465,11 +465,9 @@ async function handleStatusSelect({ index }: { index: number }) {
   if (!item?.id || !status) {
     return
   }
-  try {
-    await updateWorkItemStatus(item.id, status.id)
-    toast.success('状态已更新')
-    reload()
-  } catch {}
+  await updateWorkItemStatus(item.id, status.id)
+  toast.success('状态已更新')
+  reload()
 }
 
 /** 工作项详情页变更后刷新 */

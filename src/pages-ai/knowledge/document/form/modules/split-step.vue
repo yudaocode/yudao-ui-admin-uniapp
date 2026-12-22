@@ -403,6 +403,7 @@ onMounted(() => {
             placeholder="默认"
             :min="0"
             :max="Math.max(0, (formData.chunkMaxTokens || 1) - 1)"
+            :precision="0"
             @update:model-value="value => formData.chunkOverlapTokens = toFiniteNumber(value)"
           />
           <view class="mt-8rpx text-22rpx text-[#999]">

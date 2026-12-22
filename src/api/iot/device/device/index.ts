@@ -176,11 +176,6 @@ export function getSimpleDeviceList(deviceType?: number, productId?: number) {
   return http.get<IotDeviceRespVO[]>('/iot/device/simple-list', { deviceType, productId })
 }
 
-/** 按产品查询设备精简列表 */
-export function getDeviceListByProductId(productId: number) {
-  return http.get<IotDeviceRespVO[]>('/iot/device/simple-list', { productId })
-}
-
 /** 查询设备位置列表 */
 export function getDeviceLocationList() {
   return http.get<IotDeviceRespVO[]>('/iot/device/location-list')

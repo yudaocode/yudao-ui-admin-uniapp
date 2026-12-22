@@ -22,7 +22,7 @@ definePage({
   },
 })
 
-const detailData = ref<HrmSalarySlipRespVO>({}) // 工资条明细
+const detailData = ref<Partial<HrmSalarySlipRespVO>>({}) // 工资条明细
 const displayOptions = ref<SalarySlipOption[]>([]) // 展示用工资条项
 
 /** 返回上一页 */

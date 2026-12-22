@@ -27,7 +27,7 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const detailData = ref<HrmSalaryMonthEmployeeRecordRespVO>({}) // 员工工资
+const detailData = ref<Partial<HrmSalaryMonthEmployeeRecordRespVO>>({}) // 员工工资
 const optionNameMap = ref<Record<number, string>>({}) // 薪资项名称
 const monthWritable = ref(false) // 月表是否可写
 

@@ -69,6 +69,13 @@ export interface OaTaskPageReqVO extends PageParam {
   publishTime?: string[] // 发布时间范围
 }
 
+/** OA 任务完成排行 */
+export interface OaTaskRankingRespVO {
+  userId: number // 用户编号
+  userName?: string // 用户昵称
+  completedCount: number // 已完成任务数
+}
+
 /** 查询我发布的任务分页 */
 export function getPublishedTaskPage(params: OaTaskPageReqVO) {
   return http.get<PageResult<OaTaskRespVO>>('/oa/task/published-page', params)
@@ -107,13 +114,6 @@ export function deleteReceivedTask(id: number) {
 /** 创建任务反馈：接收人只能反馈到已提交，发布人可调整总体状态 */
 export function feedbackTask(data: { taskId: number, publisher: boolean, status: number, content?: string }) {
   return http.post<boolean>('/oa/task/feedback', data)
-}
-
-/** OA 任务完成排行 */
-export interface OaTaskRankingRespVO {
-  userId: number // 用户编号
-  userName?: string // 用户昵称
-  completedCount: number // 已完成任务数
 }
 
 /** 查询本人任务按状态的数量统计 */

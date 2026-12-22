@@ -123,13 +123,12 @@ onMounted(async () => {
     return
   }
   uni.$on('ai1:knowledge-chunk:reload', handleRefresh)
-  // 获得所属文档：用于展示文档名称、返回文档列表
-  try {
-    const document = await getKnowledgeDocument(documentId)
-    documentName.value = document.name
-    knowledgeId.value = document.knowledgeId
-  } catch {}
+  // 先加载分段列表，所属文档加载失败不影响分段展示
   handleRefresh()
+  // 获得所属文档：用于展示文档名称、返回文档列表
+  const document = await getKnowledgeDocument(documentId)
+  documentName.value = document.name
+  knowledgeId.value = document.knowledgeId
 })
 
 /** 卸载 */

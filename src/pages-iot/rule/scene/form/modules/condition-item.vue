@@ -4,7 +4,7 @@ import type { IotSceneRuleTriggerCondition } from '@/api/iot/rule/scene'
 
 import { computed, ref, watch } from 'vue'
 
-import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getThingModelList } from '@/api/iot/thing-model'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
@@ -83,7 +83,7 @@ watch(
 )
 
 watch(() => conditionData.value.productId, async (productId) => {
-  const devices = productId ? await getDeviceListByProductId(productId) : []
+  const devices = productId ? await getSimpleDeviceList(undefined, productId) : []
   deviceOptions.value = productId ? [IOT_ALL_DEVICE_OPTION, ...devices] : []
   thingModelList.value = productId ? await getThingModelList({ productId }) : []
 }, { immediate: true })

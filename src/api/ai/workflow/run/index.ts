@@ -3,9 +3,9 @@ import { http } from '@/http/http'
 
 /** AI 工作流运行分页 Request VO */
 export interface AiWorkflowRunPageReqVO extends PageParam {
-  workflowId?: number // 工作流编号；为空时查看全部
+  workflowId?: number // 工作流编号
   status?: number // 状态，参见 AiWorkflowRunStatusEnum 枚举
-  debug?: boolean // 运行类型：true 草稿调试，false 正式运行
+  debug?: boolean // 是否草稿调试：true 只查草稿调试，false 只查正式运行
   startTime?: string[] // 开始时间
 }
 
@@ -22,7 +22,7 @@ export interface AiWorkflowRunNodeSummaryRespVO {
 }
 
 /** AI 工作流节点运行 Response VO：解析引用后的输入与输出 */
-export interface AiWorkflowRunNodeRespVO {
+export interface AiWorkflowNodeRunRespVO {
   nodeKey: string // 图中的节点编号
   iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1
   status: number // 节点状态，参见 AiWorkflowNodeRunStatusEnum 枚举
@@ -52,12 +52,12 @@ export interface AiWorkflowRunRespVO {
   endTime?: Date | null // 结束时间；运行中为空
   duration?: number | null // 耗时，单位：毫秒；运行中为空
   createTime: Date // 创建时间
-  nodes?: AiWorkflowRunNodeSummaryRespVO[] // 节点摘要，按开始时间升序；仅查询单个运行时返回
+  nodes?: AiWorkflowRunNodeSummaryRespVO[] // 节点摘要，按开始时间升序；仅 /get 返回
 }
 
 /** AI 工作流调试 Request VO */
 export interface AiWorkflowRunDebugReqVO {
-  workflowId: number // 工作流编号，运行记录关联该工作流
+  workflowId: number // 工作流编号
   graph: string // 当前画布的图 JSON，可以是未保存的修改
   inputs?: Record<string, any> // 调用参数
 }
@@ -72,7 +72,7 @@ export interface AiWorkflowNodeDebugReqVO {
 
 /** AI 工作流单节点试跑 Response VO */
 export interface AiWorkflowNodeDebugRespVO {
-  status: number // 节点状态，参见 AiWorkflowNodeRunStatusEnum 枚举：成功或失败
+  status: number // 状态，参见 AiWorkflowNodeRunStatusEnum 枚举：成功、失败
   inputs?: Record<string, unknown> | null // 解析引用后的输入
   outputs?: Record<string, unknown> | null // 输出，仅成功时有值
   errorMessage?: string | null // 失败原因
@@ -82,9 +82,9 @@ export interface AiWorkflowNodeDebugRespVO {
 /** AI 工作流人工确认 Request VO：第一个有效提交生效并从挂起处继续 */
 export interface AiWorkflowRunConfirmReqVO {
   runId: number // 运行编号
-  nodeKey: string // 等待确认的节点编号
-  iterationIndex?: number // 循环轮次；循环外为 -1
-  values?: Record<string, any> // 表单值，key 为字段名
+  nodeKey: string // 确认节点编号
+  iterationIndex?: number // 循环轮次，从 0 开始；循环外为 -1，缺省为 -1
+  values?: Record<string, any> // 表单字段的值，key 为字段名
 }
 
 /** AI 工作流运行 Request VO：运行工作流的线上版本 */
@@ -130,7 +130,7 @@ export function getWorkflowRunGraph(id: number) {
 
 /** 查询 AI 工作流节点运行的输入输出快照；循环体内的节点按轮次查询 */
 export function getWorkflowRunNode(runId: number, nodeKey: string, iterationIndex?: number) {
-  return http.get<AiWorkflowRunNodeRespVO>('/ai/workflow/run/get-node', { runId, nodeKey, iterationIndex })
+  return http.get<AiWorkflowNodeRunRespVO>('/ai/workflow/run/get-node', { runId, nodeKey, iterationIndex })
 }
 
 /** 查询 AI 工作流运行分页 */

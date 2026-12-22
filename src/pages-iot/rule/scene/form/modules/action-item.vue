@@ -6,7 +6,7 @@ import type { ThingModelParam, ThingModelProperty, ThingModelService } from '@/a
 
 import { computed, ref, watch } from 'vue'
 
-import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getThingModelTSLByProductId } from '@/api/iot/thing-model'
 import AlertConfigFormPicker from '@/pages-iot/alert/config/components/alert-config-form-picker.vue'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
@@ -114,7 +114,7 @@ watch(() => actionData.value.productId, async (productId) => {
     return
   }
   const [devices, tslData] = await Promise.all([
-    getDeviceListByProductId(productId),
+    getSimpleDeviceList(undefined, productId),
     getThingModelTSLByProductId(productId),
   ])
   deviceOptions.value = [IOT_ALL_DEVICE_OPTION, ...devices]

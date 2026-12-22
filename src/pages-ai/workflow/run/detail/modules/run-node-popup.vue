@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { WorkflowRunNodeRow } from './run-node'
-import type { AiWorkflowRunNodeRespVO } from '@/api/ai/workflow/run'
+import type { AiWorkflowNodeRunRespVO } from '@/api/ai/workflow/run'
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
@@ -27,7 +27,7 @@ const emit = defineEmits<{
 const AUDIO_NODE_TYPES: string[] = [AiWorkflowNodeTypeEnum.SPEECH, AiWorkflowNodeTypeEnum.MUSIC] // 输出音频的节点类型：语音合成、生成音乐
 
 const loading = ref(false)
-const detail = ref<AiWorkflowRunNodeRespVO>() // 节点输入输出快照
+const detail = ref<AiWorkflowNodeRunRespVO>() // 节点输入输出快照
 let unmounted = false
 
 const visible = computed({

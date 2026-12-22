@@ -9,7 +9,7 @@ import { onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getDeviceListByProductId } from '@/api/iot/device/device'
+import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getOtaFirmware } from '@/api/iot/ota/firmware'
 import { createOtaTask } from '@/api/iot/ota/task'
 import { getIntDictOptions } from '@/hooks/useDict'
@@ -56,7 +56,7 @@ const formRef = ref<FormInstance>()
 /** 按固件所属产品加载设备选项 */
 async function loadDeviceOptions(targetFirmwareId?: number) {
   const currentProductId = getProductIdByFirmwareId(targetFirmwareId)
-  const options = currentProductId ? await getDeviceListByProductId(currentProductId) : []
+  const options = currentProductId ? await getSimpleDeviceList(undefined, currentProductId) : []
   if (formData.value.firmwareId === targetFirmwareId) {
     deviceOptions.value = options
   }

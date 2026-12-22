@@ -280,7 +280,7 @@ onMounted(getDetail)
             />
           </wd-form-item>
           <wd-form-item title="模型排序" title-width="220rpx" prop="sort">
-            <wd-input-number :model-value="formData.sort ?? ''" allow-null :min="0" @update:model-value="value => formData.sort = toFiniteNumber(value)" />
+            <wd-input-number :model-value="formData.sort ?? ''" allow-null :min="0" :precision="0" @update:model-value="value => formData.sort = toFiniteNumber(value)" />
           </wd-form-item>
           <wd-form-item title="开启状态" title-width="220rpx" prop="status" center>
             <wd-radio-group v-model="formData.status" type="button">

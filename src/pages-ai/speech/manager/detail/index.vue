@@ -28,7 +28,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<AiSpeechRespVO>({} as AiSpeechRespVO)
+const detailData = ref<AiSpeechRespVO>()
 const deleting = ref(false)
 
 /** 返回上一页 */

@@ -59,7 +59,7 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
-const detailData = ref<PmsWorkItemRespVO>({} as PmsWorkItemRespVO)
+const detailData = ref<PmsWorkItemRespVO>()
 const projectType = ref<number>(PmsProjectType.GENERAL)
 const editable = ref(false)
 const tabIndex = ref(0)
@@ -77,7 +77,7 @@ const tabs = [
 ]
 const activeTab = computed(() => tabs[tabIndex.value].key)
 const workItemTypeName = computed(() =>
-  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, detailData.value.type || 0),
+  getDictLabel(DICT_TYPE.PMS_WORK_ITEM_TYPE, detailData.value?.type || 0),
 ) // 工作项业务名称
 const canUpdate = computed(
   () => editable.value && hasAccessByCodes(['pms:pm:work-item:update']),
@@ -125,7 +125,7 @@ const inlineFieldTitle = computed(
 
 /** 打开属性行内编辑 */
 function openInlineEditor(field: InlineField) {
-  if (!canUpdate.value || !detailData.value.id) {
+  if (!canUpdate.value || !detailData.value?.id) {
     return
   }
   inlineField.value = field
@@ -139,7 +139,7 @@ function openInlineEditor(field: InlineField) {
 
 /** 就地保存工作项属性（合并完整工作项提交） */
 async function saveInlineField() {
-  if (!detailData.value.id) {
+  if (!detailData.value?.id) {
     return
   }
   inlineSaving.value = true
@@ -182,7 +182,7 @@ async function getDetail() {
 
 /** 打开变更状态弹窗 */
 async function handleOpenStatusSheet() {
-  if (!canUpdate.value || !detailData.value.id) {
+  if (!canUpdate.value || !detailData.value?.id) {
     return
   }
   statusOptions.value = await getWorkItemStatusList(
@@ -195,27 +195,25 @@ async function handleOpenStatusSheet() {
 /** 变更状态选择 */
 async function handleStatusSelect({ index }: { index: number }) {
   const status = statusOptions.value[index]
-  if (!status || !detailData.value.id) {
+  if (!status || !detailData.value?.id) {
     return
   }
-  try {
-    await updateWorkItemStatus(detailData.value.id, status.id)
-    toast.success('状态已更新')
-    await getDetail()
-    handleExtensionChanged()
-  } catch {}
+  await updateWorkItemStatus(detailData.value.id, status.id)
+  toast.success('状态已更新')
+  await getDetail()
+  handleExtensionChanged()
 }
 
 /** 编辑工作项 */
 function handleEdit() {
   uni.navigateTo({
-    url: `/pages-pms/pm/workitem/form/index?id=${detailData.value.id}`,
+    url: `/pages-pms/pm/workitem/form/index?id=${detailData.value?.id}`,
   })
 }
 
 /** 更多操作选择 */
 async function handleMoreSelect({ item: action }: { item: { name: string } }) {
-  if (!detailData.value.id) {
+  if (!detailData.value?.id) {
     return
   }
   if (action.name === '归档') {
@@ -275,7 +273,7 @@ onUnload(() => {
       @click-left="handleBack"
     />
 
-    <scroll-view v-if="detailData.id" scroll-y class="min-h-0 flex-1">
+    <scroll-view v-if="detailData?.id" scroll-y class="min-h-0 flex-1">
       <!-- 标题摘要 -->
       <view class="bg-white p-24rpx">
         <view class="mb-8rpx text-24rpx text-[#999]">
@@ -453,7 +451,7 @@ onUnload(() => {
     </scroll-view>
 
     <!-- 底部操作 -->
-    <view v-if="detailData.id && editable" class="yd-detail-footer">
+    <view v-if="detailData?.id && editable" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="canUpdate"
@@ -496,7 +494,7 @@ onUnload(() => {
           <ProjectMemberFormPicker
             v-if="inlineField === 'assigneeUserId'"
             v-model="editValue"
-            :project-id="detailData.projectId"
+            :project-id="detailData?.projectId"
             label="负责人"
             clearable
           />
@@ -510,12 +508,12 @@ onUnload(() => {
           <IterationFormPicker
             v-else-if="inlineField === 'iterationId'"
             v-model="editValue"
-            :project-id="detailData.projectId"
+            :project-id="detailData?.projectId"
           />
           <WorkItemFormPicker
             v-else-if="inlineField === 'relatedRequirementId'"
             v-model="editValue"
-            :project-id="detailData.projectId"
+            :project-id="detailData?.projectId"
             :type="PmsWorkItemType.REQUIREMENT"
             label="关联需求"
             placeholder="请选择关联需求"

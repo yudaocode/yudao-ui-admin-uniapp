@@ -106,15 +106,13 @@ async function loadLocationContext() {
     ...queryParams.value,
     locationId: routeLocationId.value,
   }
-  try {
-    currentLocation.value = await getWarehouseLocation(routeLocationId.value)
-  } catch {}
+  currentLocation.value = await getWarehouseLocation(routeLocationId.value)
 }
 
 /** 初始化 */
 onMounted(async () => {
-  await loadLocationContext()
   uni.$on('mes:wm:warehouse-area:reload', handleRefresh)
+  await loadLocationContext()
 })
 
 /** 卸载 */

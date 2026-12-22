@@ -36,7 +36,7 @@ const planQuitVisible = ref(false) // 计划离职时间选择
 const applyQuitVisible = ref(false) // 申请离职日期选择
 const salarySettlementVisible = ref(false) // 薪资结算日期选择
 const formRef = ref<FormInstance>() // 表单引用
-const formData = ref<HrmEmployeeQuitReqVO>({})
+const formData = ref<Partial<HrmEmployeeQuitReqVO>>({})
 
 const quitReasonColumns = computed(() =>
   HrmEmployeeQuitReasonOptions

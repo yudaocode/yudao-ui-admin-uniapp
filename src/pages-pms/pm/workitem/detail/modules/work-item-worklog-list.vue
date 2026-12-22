@@ -18,6 +18,7 @@ import {
 import { useAccess } from '@/hooks/useAccess'
 import { formatWorkHours } from '@/pages-pms/pm/utils'
 import { formatDateTime } from '@/utils/date'
+import { toFiniteNumber } from '@/utils/number'
 
 const props = defineProps<{
   workItemId: number
@@ -147,12 +148,17 @@ watch(() => props.workItemId, getSummary, { immediate: true })
           <wd-cell title="投入工时" title-width="200rpx">
             <wd-input-number
               v-model="formData.actualHours"
-              :min="1" :precision="1"
+              :min="1" :precision="0"
               @change="handleActualHoursChange"
             />
           </wd-cell>
           <wd-cell title="剩余工时" title-width="200rpx">
-            <wd-input-number v-model="formData.remainingHours" :min="0" :precision="1" />
+            <wd-input-number
+              :model-value="formData.remainingHours ?? ''"
+              :min="0" :precision="0"
+              allow-null
+              @update:model-value="value => formData.remainingHours = toFiniteNumber(value)"
+            />
           </wd-cell>
         </wd-cell-group>
         <view class="mt-24rpx">

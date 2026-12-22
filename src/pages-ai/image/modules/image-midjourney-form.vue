@@ -504,13 +504,13 @@ defineExpose({ submit, setValues })
             <wd-switch v-model="formData.hd" />
           </wd-form-item>
           <wd-form-item title="创意度 --c" title-width="220rpx" center>
-            <wd-input-number v-model="formData.chaos" :min="0" :max="100" allow-null placeholder="默认" />
+            <wd-input-number v-model="formData.chaos" :min="0" :max="100" :precision="0" allow-null placeholder="默认" />
           </wd-form-item>
           <wd-form-item title="风格化 --s" title-width="220rpx" center>
-            <wd-input-number v-model="formData.stylize" :min="0" :max="1000" allow-null placeholder="默认" />
+            <wd-input-number v-model="formData.stylize" :min="0" :max="1000" :precision="0" allow-null placeholder="默认" />
           </wd-form-item>
           <wd-form-item title="随机种子 --seed" title-width="220rpx" center>
-            <wd-input-number v-model="formData.seed" :min="0" :max="4294967295" allow-null placeholder="留空随机" />
+            <wd-input-number v-model="formData.seed" :min="0" :max="4294967295" :precision="0" allow-null placeholder="留空随机" />
           </wd-form-item>
           <view v-if="version.why" class="text-22rpx text-[#999] leading-34rpx">
             <view v-for="(reason, key) in version.why" :key="key">

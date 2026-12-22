@@ -16,7 +16,7 @@ const toast = useToast()
 const visible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<HrmInsuranceEmployeeInfoSaveReqVO>({})
+const formData = ref<Partial<HrmInsuranceEmployeeInfoSaveReqVO>>({})
 const yesNoColumns = [
   { label: '是', value: true },
   { label: '否', value: false },

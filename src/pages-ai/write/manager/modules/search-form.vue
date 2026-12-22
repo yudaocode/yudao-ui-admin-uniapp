@@ -25,7 +25,7 @@ const formData = reactive({
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.platform) {
-    conditions.push(`平台:${formData.platform}`)
+    conditions.push(`平台:${getDictLabel(DICT_TYPE.AI_PLATFORM, formData.platform)}`)
   }
   if (formData.userId) {
     conditions.push(`用户:${userPickerRef.value?.format(formData.userId) || formData.userId}`)
@@ -76,16 +76,7 @@ function handleReset() {
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <view class="yd-search-form-item">
-        <view class="yd-search-form-label">
-          模型平台
-        </view>
-        <wd-input
-          v-model="formData.platform"
-          placeholder="请输入模型平台"
-          clearable
-        />
-      </view>
+      <yd-search-picker v-model="formData.platform" label="模型平台" :dict-type="DICT_TYPE.AI_PLATFORM" dict-kind="str" all-option />
       <UserSearchPicker ref="userPickerRef" v-model="formData.userId" label="用户" placeholder="请选择用户" />
       <yd-search-picker v-model="formData.type" label="写作类型" :dict-type="DICT_TYPE.AI_WRITE_TYPE" all-option />
       <yd-search-date-range v-model="formData.createTime" label="创建时间" />
