@@ -5,6 +5,7 @@ import { computed } from 'vue'
 
 import dayjs from 'dayjs'
 
+import { getNavbarHeight } from '@/utils'
 import { formatDate } from '@/utils/date'
 
 /** 会话分组 */
@@ -27,6 +28,10 @@ const emit = defineEmits<{
 }>()
 
 const visible = defineModel<boolean>({ default: false })
+let headerStyle = '' // 微信小程序的头部内边距，避开状态栏和胶囊
+// #ifdef MP-WEIXIN
+headerStyle = `padding-top: ${getNavbarHeight()}px;`
+// #endif
 
 const groups = computed<SessionGroup[]>(() => {
   const today = dayjs().startOf('day')
@@ -74,7 +79,7 @@ const groups = computed<SessionGroup[]>(() => {
   <!-- 会话列表：置顶、今天、昨天、7 天内、30 天内、更早月份分组，标题下标出所属 Agent -->
   <wd-popup v-model="visible" position="left" root-portal custom-style="width: 78vw; height: 100vh;">
     <view class="h-full flex flex-col bg-[#f5f5f5]">
-      <view class="flex items-center px-28rpx pb-18rpx pt-[calc(28rpx+env(safe-area-inset-top))]">
+      <view class="flex items-center px-28rpx pb-18rpx pt-[calc(28rpx+env(safe-area-inset-top))]" :style="headerStyle">
         <text class="text-34rpx text-[#333] font-semibold">会话</text>
       </view>
       <scroll-view scroll-y class="min-h-0 flex-1">

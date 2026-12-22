@@ -7,6 +7,7 @@ import { storeToRefs } from 'pinia'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import ImAvatar from '@/pages-im/components/im-avatar.vue'
+import { getNavbarHeight } from '@/utils'
 
 import { useFriendBuckets } from '../../../composables/use-friend-buckets'
 import { useSelectedItems } from '../../../composables/use-selected-items'
@@ -46,6 +47,10 @@ const hideIdSet = computed(() => new Set(props.hideIds))
 const popupStyle = computed(() => props.fullScreen
   ? 'height: 100vh; border-radius: 0;'
   : 'height: 76vh; border-radius: 24rpx 24rpx 0 0;')
+let fullScreenHeaderStyle = '' // 微信小程序全屏时的头部内边距，避开状态栏和胶囊
+// #ifdef MP-WEIXIN
+fullScreenHeaderStyle = `padding-top: calc(${getNavbarHeight()}px + 20rpx);`
+// #endif
 const candidateFriends = computed(() => getActiveFriendLiteList.value
   .filter(friend => !hideIdSet.value.has(friend.id))) // 可展示的好友候选
 const { filtered: filteredFriends } = useFriendBuckets(candidateFriends, keyword)
@@ -145,6 +150,7 @@ defineExpose({ open })
       <view
         class="flex items-center justify-between bg-white px-24rpx"
         :class="fullScreen ? 'pb-20rpx pt-[calc(20rpx+env(safe-area-inset-top))]' : 'py-20rpx'"
+        :style="fullScreen ? fullScreenHeaderStyle : ''"
       >
         <wd-button size="small" variant="plain" @click="visible = false">
           取消
