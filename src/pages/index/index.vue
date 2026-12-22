@@ -51,17 +51,13 @@ function gotoSearch() {
     <!-- 导航栏 -->
     <wd-navbar title="工作台" placeholder safe-area-inset-top fixed>
       <template #left>
-        <view class="pl-4rpx" @click="gotoSearch">
-          <wd-icon name="search-line" size="40rpx" color="#333" />
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="search-line" size="40rpx" color="#333" @click="gotoSearch" />
+          <!-- #ifndef H5 -->
+          <wd-icon name="scan" size="40rpx" color="#333" @click="handleScan" />
+          <!-- #endif -->
         </view>
       </template>
-      <!-- #ifndef H5 -->
-      <template #right>
-        <view class="pr-4rpx" @click="handleScan">
-          <wd-icon name="scan" size="40rpx" color="#333" />
-        </view>
-      </template>
-      <!-- #endif -->
     </wd-navbar>
 
     <!-- 用户信息头部 -->

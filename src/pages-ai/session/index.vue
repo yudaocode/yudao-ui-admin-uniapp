@@ -182,7 +182,7 @@ const sessionList = ref<AiSessionRespVO[]>([])
 const sessionLoading = ref(false)
 const sessionListVisible = ref(false)
 const activeSession = computed(() => sessionList.value.find(item => item.id === activeSessionId.value))
-const menuVisible = ref(false) // 右上角菜单显示状态
+const menuVisible = ref(false) // 左上角菜单显示状态
 const sessionActionVisible = ref(false)
 const actionSession = ref<AiSessionRespVO>()
 const menuActions = computed(() => {
@@ -200,7 +200,7 @@ const menuActions = computed(() => {
     )
   }
   return actions
-}) // 右上角菜单
+}) // 左上角菜单
 const workspaceEnabled = computed(() => !!(activeAgent.value?.sandboxConfigId || activeSession.value?.sandboxInstanceId)) // 是否提供工作空间：Agent 开启了代码沙箱，或会话已有沙箱实例
 const sessionActions = computed(() => [
   { name: actionSession.value?.pinned ? '取消置顶' : '置顶', value: 'pin' },
@@ -331,7 +331,7 @@ async function handleSessionDelete(session: AiSessionRespVO) {
   await getSessionList()
 }
 
-/** 右上角菜单 */
+/** 左上角菜单 */
 function handleMenuSelect({ item }: { item: { value: string } }) {
   if (item.value === 'new') {
     handleNewSession()
@@ -1634,12 +1634,15 @@ onUnload(() => {
     <!-- 导航栏 -->
     <wd-navbar placeholder safe-area-inset-top fixed>
       <template #left>
-        <view class="flex items-center gap-12rpx">
+        <view class="flex items-center">
           <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="handleBack">
             <wd-icon name="left" size="40rpx" color="#333" />
           </view>
           <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="sessionListVisible = true">
             <wd-icon name="menu-unfold" size="38rpx" color="#333" />
+          </view>
+          <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="menuVisible = true">
+            <wd-icon name="more" size="38rpx" color="#333" />
           </view>
         </view>
       </template>
@@ -1647,7 +1650,7 @@ onUnload(() => {
         <!-- 新会话：直接选 Agent；发出首条消息、会话入库后不再提供切换入口 -->
         <view
           v-if="!activeSessionId && agentList.length > 0"
-          class="max-w-360rpx flex items-center justify-center gap-8rpx"
+          class="mx-auto max-w-280rpx flex items-center justify-center gap-8rpx"
           @click="openAgentPicker"
         >
           <AgentAvatar :avatar="activeAgent?.avatar" size="40rpx" />
@@ -1655,16 +1658,11 @@ onUnload(() => {
           <wd-icon name="arrow-down" size="24rpx" color="#999" />
         </view>
         <!-- 历史会话：会话标题、原绑定的 Agent 名称 -->
-        <view v-else class="max-w-360rpx flex flex-col items-center leading-tight">
+        <view v-else class="mx-auto max-w-280rpx flex flex-col items-center leading-tight">
           <text class="max-w-full truncate text-30rpx text-[#333] font-semibold">{{ activeSession?.title || 'Agent 会话' }}</text>
           <text v-if="activeSession && (activeSession.agentName || activeAgent)" class="max-w-full truncate text-22rpx text-[#999]">
             {{ activeSession.agentName || activeAgent?.name }}
           </text>
-        </view>
-      </template>
-      <template #right>
-        <view class="h-56rpx w-56rpx flex items-center justify-center" @click.stop="menuVisible = true">
-          <wd-icon name="more" size="38rpx" color="#333" />
         </view>
       </template>
     </wd-navbar>
@@ -1787,7 +1785,7 @@ onUnload(() => {
     <!-- 我的记忆 -->
     <MemoryPopup ref="memoryRef" :agent-id="activeAgentId" />
 
-    <!-- 右上角菜单：新会话、工作空间、我的记忆、置顶、删除 -->
+    <!-- 左上角菜单：新会话、工作空间、我的记忆、置顶、删除 -->
     <wd-action-sheet v-model="menuVisible" :actions="menuActions" @select="handleMenuSelect" />
     <!-- 会话列表项操作 -->
     <wd-action-sheet v-model="sessionActionVisible" :actions="sessionActions" @select="handleSessionAction" />

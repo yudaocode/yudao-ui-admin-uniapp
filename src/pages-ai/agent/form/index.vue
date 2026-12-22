@@ -375,13 +375,14 @@ onUnload(() => {
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      :right-text="props.id || a2a ? '' : '智能创建'"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-      @click-right="openDraft"
-    />
+    <wd-navbar :title="title" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <text v-if="!props.id && !a2a" class="text-28rpx text-[#333]" @click="openDraft">智能创建</text>
+        </view>
+      </template>
+    </wd-navbar>
 
     <!-- 概要 -->
     <view class="mx-24rpx mt-24rpx rounded-12rpx bg-white p-24rpx">

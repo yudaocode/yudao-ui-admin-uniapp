@@ -86,13 +86,14 @@ onUnload(() => {
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
-    <wd-navbar
-      title="工作流管理"
-      right-text="运行记录"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-      @click-right="handleRunRecords"
-    />
+    <wd-navbar title="工作流管理" placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <text class="text-28rpx text-[#333]" @click="handleRunRecords">运行记录</text>
+        </view>
+      </template>
+    </wd-navbar>
 
     <!-- 搜索 -->
     <SearchForm @search="handleQuery" @reset="handleReset" />

@@ -696,13 +696,17 @@ onUnload(stop)
 <template>
   <view class="yd-page-container yd-page-container-paging">
     <!-- 导航栏 -->
-    <wd-navbar
-      :title="`3D 导演 · ${nodeTitle || '预演'}`"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    >
-      <template #right>
-        <wd-icon name="more" size="40rpx" @click="loaded && (moreVisible = true)" />
+    <wd-navbar placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon name="more" size="40rpx" color="#333" @click="loaded && (moreVisible = true)" />
+        </view>
+      </template>
+      <template #title>
+        <view class="mx-auto max-w-280rpx truncate">
+          {{ `3D 导演 · ${nodeTitle || '预演'}` }}
+        </view>
       </template>
     </wd-navbar>
 
@@ -808,7 +812,7 @@ onUnload(stop)
             <wd-icon :name="item.locked ? 'lock' : 'unlock'" size="36rpx" :color="item.locked ? '#fa8c16' : '#666'" @click.stop="patchObject(item.id, { locked: !item.locked })" />
           </view>
           <view v-if="!doc.objects.length" class="px-48rpx py-48rpx text-center text-26rpx text-[#999]">
-            添加人物白模、道具后，沿时间轴设置动作与机位；也可在右上角「更多」中载入示例
+            添加人物白模、道具后，沿时间轴设置动作与机位；也可在左上角「更多」中载入示例
           </view>
           <view v-if="sceneSummary" class="px-24rpx pt-16rpx text-24rpx text-[#999]">
             {{ sceneSummary }}

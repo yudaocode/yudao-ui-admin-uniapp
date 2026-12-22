@@ -203,15 +203,19 @@ onUnload(stopPolling)
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
-    <wd-navbar
-      :title="title"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    >
-      <!-- 画布：已有项目进入画布；新建时从空白画布开始 -->
-      <template #right>
-        <text v-if="!isCreate" class="text-28rpx text-[#1677ff]" @click="handleOpenCanvas">画布</text>
-        <text v-else class="text-28rpx text-[#1677ff]" @click="handleCreateCanvas">空白画布</text>
+    <wd-navbar placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <!-- 画布：已有项目进入画布；新建时从空白画布开始 -->
+          <text v-if="!isCreate" class="text-28rpx text-[#333]" @click="handleOpenCanvas">画布</text>
+          <text v-else class="text-28rpx text-[#333]" @click="handleCreateCanvas">空白画布</text>
+        </view>
+      </template>
+      <template #title>
+        <view class="mx-auto max-w-280rpx truncate">
+          {{ title }}
+        </view>
       </template>
     </wd-navbar>
 

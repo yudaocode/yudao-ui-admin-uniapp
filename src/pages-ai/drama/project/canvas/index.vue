@@ -596,13 +596,17 @@ onUnload(() => {
 <template>
   <view class="yd-page-container">
     <!-- 导航栏 -->
-    <wd-navbar
-      :title="detail ? `画布 · ${detail.project.name}` : '画布'"
-      left-arrow placeholder safe-area-inset-top fixed
-      @click-left="handleBack"
-    >
-      <template #right>
-        <wd-icon name="more" size="40rpx" @click="moreVisible = true" />
+    <wd-navbar placeholder safe-area-inset-top fixed>
+      <template #left>
+        <view class="flex items-center gap-26rpx pl-4rpx">
+          <wd-icon name="arrow-left" size="38rpx" color="#333" @click="handleBack" />
+          <wd-icon name="more" size="40rpx" color="#333" @click="moreVisible = true" />
+        </view>
+      </template>
+      <template #title>
+        <view class="mx-auto max-w-280rpx truncate">
+          {{ detail ? `画布 · ${detail.project.name}` : '画布' }}
+        </view>
       </template>
     </wd-navbar>
 
