@@ -135,8 +135,7 @@ async function handleSubmit() {
       toast.success('更新成功')
       uni.$emit('pms:kb:document:reload')
       uni.$emit('pms:kb:content:reload')
-      navigateBackPlus()
-      return
+      return navigateBackPlus()
     }
     const id = await createKnowledgeDocument({
       libraryId: formData.value.libraryId,

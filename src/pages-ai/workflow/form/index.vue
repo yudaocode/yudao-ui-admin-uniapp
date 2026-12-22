@@ -161,8 +161,7 @@ async function getDetail() {
   const id = parseId(props.id)
   const copyId = parseId(props.copyId)
   if ((props.id != null && !id) || (props.copyId != null && !copyId)) {
-    navigateBackPlus('/pages-ai/workflow/index')
-    return
+    return navigateBackPlus('/pages-ai/workflow/index')
   }
   try {
     if (id) {
@@ -187,8 +186,7 @@ async function getDetail() {
       resourceNames.value = pickWorkflowResourceNames(data)
     }
   } catch {
-    navigateBackPlus('/pages-ai/workflow/index')
-    return
+    return navigateBackPlus('/pages-ai/workflow/index')
   }
   // 复制、新建时以默认表单为未保存状态，避免离开时漏掉确认
   savedSnapshot.value = id ? getSnapshot() : ''

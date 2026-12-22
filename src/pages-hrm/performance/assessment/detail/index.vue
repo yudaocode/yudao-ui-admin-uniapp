@@ -84,16 +84,13 @@ const canDelete = computed(() => isArchived.value && hasAccessByCodes(['hrm:perf
 /** 返回上一页 */
 function handleBack() {
   if (props.planId) {
-    navigateBackPlus(`/pages-hrm/performance/plan/detail/index?id=${props.planId}&tab=employees`)
-    return
+    return navigateBackPlus(`/pages-hrm/performance/plan/detail/index?id=${props.planId}&tab=employees`)
   }
   if (props.employeeId) {
-    navigateBackPlus(`/pages-hrm/performance/assessment/employee/index?employeeId=${props.employeeId}`)
-    return
+    return navigateBackPlus(`/pages-hrm/performance/assessment/employee/index?employeeId=${props.employeeId}`)
   }
   if (isArchived.value) {
-    navigateBackPlus('/pages-hrm/performance/assessment/index')
-    return
+    return navigateBackPlus('/pages-hrm/performance/assessment/index')
   }
   navigateBackPlus('/pages-hrm/performance/plan/index')
 }

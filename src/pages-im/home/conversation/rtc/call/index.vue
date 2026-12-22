@@ -28,8 +28,7 @@ function handleEnded() {
   const pages = getCurrentPages()
   const previousPage = pages[pages.length - 2]
   if (previousPage?.route && previousPage.route !== RTC_CALL_ROUTE) {
-    navigateBackPlus()
-    return
+    return navigateBackPlus()
   }
   uni.reLaunch({ url: RTC_FALLBACK_URL })
 }

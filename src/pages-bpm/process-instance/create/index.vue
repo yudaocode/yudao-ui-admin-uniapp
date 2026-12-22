@@ -147,7 +147,7 @@ function handleSelect(item: BpmProcessDefinitionRespVO, processInstanceId?: stri
   // 情况一：流程表单，跳转到移动端流程表单填写页
   if (item.formType === BpmModelFormType.NORMAL) {
     const restartQuery = processInstanceId ? `&processInstanceId=${processInstanceId}` : ''
-    uni.navigateTo({ url: `/pages-bpm/process-instance/create/form?processDefinitionId=${item.id}${restartQuery}` })
+    uni.navigateTo({ url: `/pages-bpm/process-instance/create/form/index?processDefinitionId=${item.id}${restartQuery}` })
     return
   }
 

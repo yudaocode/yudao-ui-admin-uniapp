@@ -684,8 +684,7 @@ onBackPress((options) => {
 onMounted(() => {
   if (!projectId || !nodeId) {
     toast.warning('缺少项目或预演节点')
-    navigateBackPlus(projectId ? `/pages-ai/drama/project/canvas/index?id=${projectId}` : '/pages-ai/drama/index')
-    return
+    return navigateBackPlus(projectId ? `/pages-ai/drama/project/canvas/index?id=${projectId}` : '/pages-ai/drama/index')
   }
   loadDirector()
 })

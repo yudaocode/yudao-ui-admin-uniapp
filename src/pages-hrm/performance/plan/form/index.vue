@@ -114,8 +114,7 @@ const formSchema = createFormSchema({
 /** 返回上一页 */
 function handleBack() {
   if (props.id) {
-    navigateBackPlus(`/pages-hrm/performance/plan/detail/index?id=${props.id}`)
-    return
+    return navigateBackPlus(`/pages-hrm/performance/plan/detail/index?id=${props.id}`)
   }
   navigateBackPlus('/pages-hrm/performance/plan/index')
 }
