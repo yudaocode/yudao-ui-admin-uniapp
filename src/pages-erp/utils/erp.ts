@@ -5,8 +5,8 @@ import { getSimpleCustomerList } from '@/api/erp/sale/customer'
 import { getStockByProductAndWarehouse, getStockCount } from '@/api/erp/stock/stock'
 import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
 import { getSimpleUserList } from '@/api/system/user'
+import { parseId } from '@/utils/id'
 import { isFiniteNumberValue, sumNumberValue, toNumber } from '@/utils/number'
-import { isEmptyValue } from '@/utils/is'
 
 import {
   calculatePercentPrice,
@@ -51,19 +51,21 @@ async function buildErpDetailOptionsMap(): Promise<ErpOptionsMap> {
 
 /** 获取 ERP 选项展示名称 */
 function getErpOptionLabel(options: Record<string, any>[], id?: unknown) {
-  if (isEmptyValue(id)) {
+  const optionId = parseId(id)
+  if (optionId === undefined) {
     return ''
   }
-  const option = options.find(item => String(item.id) === String(id))
+  const option = options.find(item => item.id === optionId)
   return option?.name || option?.nickname || option?.username || option?.label || option?.no || ''
 }
 
 /** 获取 ERP 商品选项 */
 function getErpProductOption(optionsMap: ErpOptionsMap, productId?: unknown) {
-  if (isEmptyValue(productId)) {
+  const id = parseId(productId)
+  if (id === undefined) {
     return undefined
   }
-  return optionsMap.product?.find(item => String(item.id) === String(productId))
+  return optionsMap.product?.find(item => item.id === id)
 }
 
 /** 构建 ERP 单据详情 */

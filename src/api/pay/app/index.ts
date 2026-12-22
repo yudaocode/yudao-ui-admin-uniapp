@@ -54,12 +54,6 @@ export interface PayAppPageItemRespVO {
   channelCodes?: string[] // 已配置的支付渠道编码
 }
 
-/** 支付应用精简 Response VO */
-export interface PayAppSimpleRespVO {
-  id: number // 应用编号
-  name: string // 应用名
-}
-
 /** 查询支付应用分页 */
 export function getAppPage(params: PayAppPageReqVO) {
   return http.get<PageResult<PayAppPageItemRespVO>>('/pay/app/page', params)
@@ -97,5 +91,5 @@ export function getAppList() {
 
 /** 查询支付应用精简列表 */
 export function getSimpleAppList() {
-  return http.get<PayAppSimpleRespVO[]>('/pay/app/simple-list')
+  return http.get<PayAppRespVO[]>('/pay/app/simple-list')
 }

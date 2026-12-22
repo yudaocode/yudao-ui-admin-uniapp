@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PayAppSimpleRespVO } from '@/api/pay/app'
+import type { PayAppRespVO } from '@/api/pay/app'
 import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 
 import { onMounted, ref } from 'vue'
@@ -16,7 +16,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdSearchPickerExpose>()
-const options = ref<PayAppSimpleRespVO[]>([])
+const options = ref<PayAppRespVO[]>([])
 
 /** 更新支付应用编号 */
 function handleUpdate(value?: number) {

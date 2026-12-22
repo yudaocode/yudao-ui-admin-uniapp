@@ -2,7 +2,7 @@
 <script lang="ts" setup>
 import type { AiSessionMessageRespVO } from '@/api/ai/session/message'
 
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
 import { getSessionMessagePage } from '@/api/ai/session/message'
 import { useAccess } from '@/hooks/useAccess'
@@ -31,8 +31,8 @@ definePage({
 })
 
 const { hasAccessByCodes } = useAccess()
-const sessionId = computed(() => parseId(props.id)) // 会话编号：复用 parseId 保留大 Long 字符串语义
-const session = computed(() => getCurrentManagerSession(sessionId.value)) // 当前会话摘要
+const sessionId = parseId(props.id)
+const session = getCurrentManagerSession(sessionId) // 当前会话摘要
 const list = ref<AiSessionMessageRespVO[]>([])
 const pagingRef = ref<ZPagingRef<AiSessionMessageRespVO>>()
 
@@ -43,12 +43,12 @@ function handleBack() {
 
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
-  if (!sessionId.value || !hasAccessByCodes(['ai:session:query-message'])) {
+  if (!sessionId || !hasAccessByCodes(['ai:session:query-message'])) {
     pagingRef.value?.complete([])
     return
   }
   try {
-    const data = await getSessionMessagePage({ sessionId: sessionId.value, pageNo, pageSize })
+    const data = await getSessionMessagePage({ sessionId, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)

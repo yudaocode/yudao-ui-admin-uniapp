@@ -47,6 +47,10 @@ async function getDetail() {
   }
   try {
     const data = await getUser(id)
+    if (!data) {
+      toast.warning('记录不存在或已删除')
+      return delay(handleBack)
+    }
     accountId.value = data.accountId
     formData.value = data
     formData.value.tagIds = formData.value.tagIds || []
@@ -58,15 +62,14 @@ async function getDetail() {
 
 /** 提交表单 */
 async function handleSubmit() {
-  if (!props.id) {
-    toast.show('缺少粉丝编号')
+  if (!formData.value.id) {
     return
   }
   formLoading.value = true
   try {
     // 提交请求
     await updateUser({
-      id: props.id,
+      id: formData.value.id,
       nickname: formData.value.nickname,
       remark: formData.value.remark,
       tagIds: formData.value.tagIds,

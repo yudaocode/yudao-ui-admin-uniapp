@@ -17,6 +17,9 @@ import { createFormSchema } from '@/utils/wot'
 /** 产品分类树节点（前端构造的 children，含“顶级产品分类”虚拟节点） */
 type ProductCategoryNode = Partial<ErpProductCategoryRespVO> & { children?: ProductCategoryNode[] }
 
+/** 产品分类表单数据（详情的排序可能为空） */
+type ProductCategoryFormData = Omit<ErpProductCategorySaveReqVO, 'sort'> & Pick<ErpProductCategoryRespVO, 'sort'>
+
 const props = defineProps<{ id?: number, parentId?: number }>()
 
 definePage({
@@ -31,7 +34,7 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}产品分类`)
 const formLoading = ref(false)
 
 /** 创建默认表单数据 */
-function createDefaultFormData(): ErpProductCategorySaveReqVO {
+function createDefaultFormData(): ProductCategoryFormData {
   return {
     id: undefined,
     parentId: 0,
@@ -42,7 +45,7 @@ function createDefaultFormData(): ErpProductCategorySaveReqVO {
   }
 }
 
-const formData = ref<ErpProductCategorySaveReqVO>(createDefaultFormData())
+const formData = ref<ProductCategoryFormData>(createDefaultFormData())
 const formRef = ref<FormInstance>()
 const categoryTree = ref<ProductCategoryNode[]>([])
 const formSchema = createFormSchema({
@@ -96,7 +99,7 @@ async function getDetail() {
   }
   try {
     toast.loading('加载中...')
-    formData.value = await getProductCategory(id) as ErpProductCategorySaveReqVO
+    formData.value = await getProductCategory(id)
   } catch (error) {
     handleBack()
     throw error
@@ -119,18 +122,20 @@ async function handleSubmit() {
   }
   // 校验表单
   const { valid } = await formRef.value.validate()
-  if (!valid) {
+  const { id, parentId, name, code, sort, status } = formData.value
+  if (!valid || sort == null) {
     return
   }
 
   formLoading.value = true
   try {
     // 提交请求
-    if (formData.value.id) {
-      await updateProductCategory(formData.value)
+    const data: ErpProductCategorySaveReqVO = { id, parentId, name, code, sort, status }
+    if (data.id) {
+      await updateProductCategory(data)
       toast.success('修改成功')
     } else {
-      await createProductCategory(formData.value)
+      await createProductCategory(data)
       toast.success('新增成功')
     }
     // 通知列表刷新并返回
