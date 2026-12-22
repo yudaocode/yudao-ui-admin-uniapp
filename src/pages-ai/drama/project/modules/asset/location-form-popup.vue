@@ -100,7 +100,7 @@ defineExpose({ open })
     position="bottom"
     root-portal
     safe-area-inset-bottom
-    custom-style="height: 88vh; border-radius: 32rpx 32rpx 0 0;"
+    custom-style="height: 88vh; box-sizing: border-box; border-radius: 32rpx 32rpx 0 0;"
   >
     <view class="h-full flex flex-col">
       <!-- 标题 -->

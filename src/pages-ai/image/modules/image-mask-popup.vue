@@ -263,7 +263,7 @@ defineExpose({ open })
     position="bottom"
     safe-area-inset-bottom
     :close-on-click-modal="false"
-    custom-style="max-height: 92vh; border-radius: 32rpx 32rpx 0 0;"
+    custom-style="max-height: 88vh; box-sizing: border-box; border-radius: 32rpx 32rpx 0 0;"
   >
     <view class="p-24rpx">
       <view class="mb-16rpx flex items-center justify-between">

@@ -86,14 +86,14 @@ defineExpose({ open, close })
     root-portal
     safe-area-inset-bottom
     :z-index="20"
-    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0;"
+    custom-style="max-height: 88vh; box-sizing: border-box; border-radius: 32rpx 32rpx 0 0;"
   >
     <view class="px-24rpx pb-28rpx pt-24rpx">
       <view class="mb-20rpx flex items-center justify-between">
         <text class="text-32rpx text-[#222] font-semibold">修改第 {{ slide?.index }} 页</text>
         <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />
       </view>
-      <scroll-view v-if="slide" scroll-y class="max-h-[78vh]">
+      <scroll-view v-if="slide" scroll-y class="max-h-[74vh]">
         <!-- 当前图 -->
         <view class="h-395rpx w-full overflow-hidden rounded-12rpx">
           <PptSlideImage :slide="slide" :running="isRunning" preview />

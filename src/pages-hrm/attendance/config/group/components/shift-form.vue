@@ -105,7 +105,7 @@ defineExpose({ open })
     root-portal
     closable
     safe-area-inset-bottom
-    custom-style="height: 90%;"
+    custom-style="height: 88vh; box-sizing: border-box;"
     @close="visible = false"
   >
     <view class="h-full flex flex-col overflow-hidden">

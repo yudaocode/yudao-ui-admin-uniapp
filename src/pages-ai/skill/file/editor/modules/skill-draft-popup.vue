@@ -59,9 +59,9 @@ defineExpose({ open })
     position="bottom"
     root-portal
     safe-area-inset-bottom
-    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0;"
+    custom-style="height: 88vh; box-sizing: border-box; border-radius: 32rpx 32rpx 0 0;"
   >
-    <view class="h-[86vh] flex flex-col overflow-hidden px-24rpx pb-24rpx pt-24rpx">
+    <view class="box-border h-full flex flex-col overflow-hidden px-24rpx pb-24rpx pt-24rpx">
       <view class="mb-20rpx flex shrink-0 items-center justify-between gap-16rpx">
         <text class="min-w-0 flex-1 truncate text-32rpx text-[#222] font-semibold">{{ title }}</text>
         <wd-icon name="close" size="36rpx" color="#999" @click="visible = false" />

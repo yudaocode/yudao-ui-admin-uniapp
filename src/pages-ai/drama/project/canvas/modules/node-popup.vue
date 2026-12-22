@@ -247,7 +247,7 @@ function handleSelectImage(index: number) {
     position="bottom"
     root-portal
     safe-area-inset-bottom
-    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0;"
+    custom-style="max-height: 88vh; box-sizing: border-box; border-radius: 32rpx 32rpx 0 0;"
     @close="emit('close')"
   >
     <view v-if="node" class="pb-24rpx pt-24rpx">
@@ -265,7 +265,7 @@ function handleSelectImage(index: number) {
         <dict-tag v-if="businessStatus" :type="DICT_TYPE.AI_DRAMA_STATUS" :value="businessStatus" />
       </view>
 
-      <scroll-view scroll-y class="max-h-[62vh]">
+      <scroll-view scroll-y class="max-h-[58vh]">
         <!-- 字段 -->
         <wd-form :model="node.data">
           <wd-cell-group border>

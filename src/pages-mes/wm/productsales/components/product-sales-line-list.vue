@@ -543,7 +543,7 @@ onUnmounted(() => {
     v-model="formVisible"
     position="bottom"
     safe-area-inset-bottom
-    custom-style="height: 88vh; border-radius: 24rpx 24rpx 0 0;"
+    custom-style="height: 88vh; box-sizing: border-box; border-radius: 24rpx 24rpx 0 0;"
   >
     <view class="h-full flex flex-col bg-[#f5f5f5]">
       <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">

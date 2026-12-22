@@ -139,7 +139,7 @@ watch(visible, (value) => {
     position="bottom"
     root-portal
     safe-area-inset-bottom
-    custom-style="max-height: 90vh; border-radius: 32rpx 32rpx 0 0; background-color: #f5f5f5;"
+    custom-style="max-height: 88vh; box-sizing: border-box; border-radius: 32rpx 32rpx 0 0; background-color: #f5f5f5;"
   >
     <view class="pb-24rpx pt-24rpx">
       <view class="mb-12rpx flex items-center justify-between px-24rpx">
