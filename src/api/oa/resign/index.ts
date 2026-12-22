@@ -14,18 +14,18 @@ export interface OaResignApplySaveReqVO {
 
 /** OA 离职申请 Response VO */
 export interface OaResignApplyRespVO {
-  id: number // 申请编号
+  id: number // 编号
   title: string // 标题
   urgency: number // 紧急程度，字典 oa_apply_urgency
   reason?: string // 申请原因
   handoverUserId?: number // 工作交接人用户编号
   unfinishedWork?: string // 未完成事宜
   hasPendingReimbursement?: boolean // 是否有费用报销未完成
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
-  creator?: string // 创建人编号
-  creatorName?: string // 创建人姓名
-  createTime?: Date // 创建时间
+  creator?: string // 申请人编号
+  creatorName?: string // 申请人昵称
+  createTime?: Date // 申请时间
 }
 
 /** OA 离职申请分页 Request VO */

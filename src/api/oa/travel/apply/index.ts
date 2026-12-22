@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** OA 出差申请新增/修改 Request VO */
 export interface OaTravelApplySaveReqVO {
-  id?: number // 申请编号
+  id?: number // 编号，新建时不传
   reason?: string // 出差事由
   startTime?: Date // 开始日期
   endTime?: Date // 结束日期
@@ -23,7 +23,7 @@ export interface OaTravelApplySaveReqVO {
 
 /** OA 出差申请 Response VO */
 export interface OaTravelApplyRespVO {
-  id: number // 申请编号
+  id: number // 编号
   no?: string // 单据编号
   reason?: string // 出差事由
   startTime?: Date // 开始日期
@@ -32,7 +32,7 @@ export interface OaTravelApplyRespVO {
   companion?: string // 同行人
   estimatedPrice?: number // 预计费用（元）
   reimburseStatus?: boolean // 报销状态，true 已报销
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   remark?: string // 备注
   creatorName?: string // 申请人姓名
@@ -46,7 +46,7 @@ export interface OaTravelApplyRespVO {
     endTime?: Date // 结束日期
     transportType?: number // 交通方式，字典 oa_transport_type
     remark?: string // 备注
-  }[] // 行程明细
+  }[] // 明细
   fileUrls?: string[] // 附件地址列表
 }
 
@@ -55,7 +55,7 @@ export interface OaTravelApplyPageReqVO extends PageParam {
   no?: string // 单据编号
   status?: number // 审批状态
   deptId?: number // 申请部门编号
-  createTime?: string[] // 创建时间范围
+  createTime?: string[] // 创建时间
   reimburseStatus?: boolean // 报销状态
 }
 

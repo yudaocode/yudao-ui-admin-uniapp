@@ -28,7 +28,7 @@ const { hasAccessByCodes } = useAccess()
 const toast = useToast()
 const dialog = useDialog()
 const detailId = computed(() => props.id != null && props.id !== '' ? props.id : undefined) // 售后编号（路由透传）
-// 后端详情 VO 不返回 createTime、顶层 properties（properties 位于 orderItem），沿用原展示逻辑
+/** 售后详情的展示扩展：后端详情 VO 不返回 createTime 和顶层 properties（properties 位于 orderItem） */
 type AfterSaleDetail = AfterSaleDetailRespVO & {
   createTime?: string
   properties?: { propertyName?: string, valueName?: string }[]

@@ -9,8 +9,7 @@ import { useTokenStore } from '@/store/token'
 
 import { tabbarList as _tabbarList, customTabbarEnable, selectedTabbarStrategy, TABBAR_STRATEGY_MAP } from './config'
 
-// TODO 1/2: 中间的鼓包tabbarItem的开关
-const BULGE_ENABLE = false
+const BULGE_ENABLE = false // 是否启用中间鼓包 tabbar 项
 
 const tabbarList = reactive<CustomTabBarItem[]>(_tabbarList.map(item => ({
   ...item,

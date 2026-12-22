@@ -68,7 +68,7 @@ export interface RecruitPostStatusCount {
 /** 招聘职位状态修改请求 */
 export interface HrmRecruitPostStatusReqVO {
   id: number // 招聘职位编号
-  status: number // 职位状态
+  status: number // 职位状态，参见 HrmRecruitPostStatusEnum 枚举
   stopReason?: string // 停止原因
 }
 

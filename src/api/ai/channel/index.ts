@@ -18,7 +18,7 @@ export interface AiChannelConfig {
 export interface AiChannelPageReqVO extends PageParam {
   name?: string // 渠道名称，模糊匹配
   type?: number // 渠道类型，参见 AiChannelTypeEnum 枚举
-  status?: number // 状态，参见 CommonStatusEnum 枚举；只有控制台查询使用
+  status?: number // 状态，参见 CommonStatusEnum 枚举
 }
 
 /** AI 消息渠道新增/修改 Request VO */

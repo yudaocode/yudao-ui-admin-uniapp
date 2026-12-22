@@ -81,7 +81,7 @@ export interface QuoteMessage {
   content: string // 引用消息内容
 }
 
-// 会话数据结构（前端自有结构，后端无对应实体）
+/** 会话的本地展示状态 */
 export interface Conversation {
   // ========== 核心标识 ==========
   targetId: number // 会话目标编号：私聊=对方 userId；群聊=groupId
@@ -142,9 +142,7 @@ export interface Message {
   targetId: number // 会话目标编号（私聊=对端 userId / 群聊=groupId），与 Conversation.targetId 一致
   selfSend: boolean // 是否自己发送（前端按 senderId 计算）
   uploadProgress?: number // 媒体消息上传进度（0-100）；status=SENDING 期间持续更新；ack 后置 undefined
-  // 媒体消息内存中保留的原始 File；下划线前缀表示不进 JSON / 不持久化（IDB 恢复后必为 undefined）
-  // 失败重试时按它重走上传；页面刷新后该字段丢失，恢复阶段直接 drop 整条消息
-  _localFile?: File
+  _localFile?: File // 媒体消息在内存中保留的原始 File，失败重试时据此重新上传；不持久化，页面刷新后丢失，恢复阶段直接丢弃整条消息
   _ackMerging?: boolean // ack 合并中标记，不持久化
 }
 
@@ -183,7 +181,7 @@ export interface SettingDO<T = unknown> {
 
 // ==================== 群 / 群成员 ====================
 
-// 群实体（前端内部结构）
+/** 群实体（前端内部结构） */
 export interface Group {
   // ========== 后端字段（ImGroupRespVO） ==========
   id: number // 群编号
@@ -221,7 +219,7 @@ export type GroupDO = Omit<
   | 'membersExpired'
 >
 
-// 群成员实体（前端内部结构）
+/** 群成员实体（前端内部结构） */
 export interface GroupMember {
   // ========== 后端字段（ImGroupMemberRespVO） ==========
   id?: number // 群成员关系编号

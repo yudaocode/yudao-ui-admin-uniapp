@@ -3,12 +3,12 @@ import { http } from '@/http/http'
 
 /** OA 公文收文新增/修改 Request VO */
 export interface OaOfficialDocReceiveSaveReqVO {
-  id?: number // 收文编号
+  id?: number // 编号
   title?: string // 公文标题
   documentNo?: string // 来文字号
   secrecyLevel?: number // 密级，字典 oa_official_doc_secret_level
   urgencyLevel?: number // 紧急程度，字典 oa_official_doc_urgency_level
-  receiveType?: number // 收文类型，字典 oa_official_doc_receive_type
+  receiveType?: number // 收文类型，参见 OaOfficialDocReceiveTypeEnum 枚举
   receiveTime?: Date | number // 收文时间
   receiveDeptId?: number // 收文部门编号
   handlerUserId?: number // 主办人用户编号
@@ -23,12 +23,12 @@ export interface OaOfficialDocReceiveSaveReqVO {
 
 /** OA 公文收文 Response VO */
 export interface OaOfficialDocReceiveRespVO {
-  id: number // 收文编号
+  id: number // 编号
   no?: string // 单据编号
   title?: string // 公文标题
   documentNo?: string // 来文字号
   sendId?: number // 来源发文编号
-  creator?: string // 创建人，发文生效自动投递的收文为空
+  creator?: string // 创建人编号，自动投递的收文签收前为空
   sendDeptName?: string // 发文部门
   issueTime?: Date // 发文日期
   signerName?: string // 签发人
@@ -48,7 +48,7 @@ export interface OaOfficialDocReceiveRespVO {
   remark?: string // 备注
   fileUrls?: string[] // 附件地址列表
   formalFileUrl?: string // 正式公文地址
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   handleStatus?: number // 办理状态，字典 oa_official_doc_handle_status
   processInstanceId?: string // 流程实例编号
   createTime?: Date // 创建时间

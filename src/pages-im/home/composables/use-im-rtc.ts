@@ -37,14 +37,14 @@ import { useRtcStore } from '../store/rtc-store'
 
 let openingPage = false // 通话页是否正在入栈
 let startCallTask: Promise<boolean> | undefined // 发起通话 single-flight
-let joinCallTask: { // 加入通话 single-flight
+let joinCallTask: {
   room: string
   task: Promise<boolean>
-} | undefined
-let acceptCallTask: { // 接听通话 single-flight
+} | undefined // 加入通话 single-flight：同一房间复用进行中的任务
+let acceptCallTask: {
   room: string
   task: Promise<boolean>
-} | undefined
+} | undefined // 接听通话 single-flight：同一房间复用进行中的任务
 
 /** 退出登录时释放未完成通话任务的发布权 */
 function clearPendingRtcTasks() {

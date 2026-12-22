@@ -1,16 +1,16 @@
 /** 认证模式类型 */
 export type AuthMode = 'single' | 'double'
 
-// 单Token响应类型
+/** 单 Token 登录响应 */
 export interface ISingleTokenRes {
-  token: string
-  expiresIn: number // 有效期(秒)
+  token: string // 访问令牌
+  expiresIn: number // 有效期，单位：秒
 }
 
-// 双Token响应类型
+/** 双 Token 登录响应 */
 export interface IDoubleTokenRes {
-  accessToken: string
-  refreshToken: string
+  accessToken: string // 访问令牌
+  refreshToken: string // 刷新令牌
   // accessExpiresIn: number // 访问令牌有效期(秒)
   // refreshExpiresIn: number // 刷新令牌有效期(秒)
   expiresTime: number // 访问令牌过期时间，单位：毫秒

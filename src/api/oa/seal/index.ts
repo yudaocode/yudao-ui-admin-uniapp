@@ -3,14 +3,14 @@ import { http } from '@/http/http'
 
 /** OA 印章新增/修改 Request VO */
 export interface OaSealSaveReqVO {
-  id?: number // 印章编号
+  id?: number // 编号
   name?: string // 印章名称
   type?: number // 印章类型，字典 oa_seal_type
   category?: number // 印章分类，字典 oa_seal_category
   deptId?: number // 所属部门编号
   keeperUserId?: number // 保管人用户编号
   keeperDeptId?: number // 保管部门编号
-  status?: number // 印章台账状态，字典 oa_seal_status
+  status?: number // 印章状态，参见 OaSealStatusEnum 枚举
   purchaseTime?: Date // 购买时间
   enableTime?: Date // 启用时间
   disableTime?: Date // 停用时间
@@ -21,8 +21,8 @@ export interface OaSealSaveReqVO {
 
 /** OA 印章 Response VO */
 export interface OaSealRespVO {
-  id: number // 印章编号
-  no?: string // 印章编码
+  id: number // 编号
+  no?: string // 印章编号
   name?: string // 印章名称
   type?: number // 印章类型，字典 oa_seal_type
   category?: number // 印章分类，字典 oa_seal_category

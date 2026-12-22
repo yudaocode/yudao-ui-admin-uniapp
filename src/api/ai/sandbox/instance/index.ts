@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** AI 沙箱实例分页 Request VO */
 export interface AiSandboxInstancePageReqVO extends PageParam {
-  sandboxConfigId?: number // 沙箱配置编号
+  sandboxConfigId?: number // 沙箱配置编号，为空时查询全部配置
   status?: number // 状态，参见 AiSandboxInstanceStatusEnum 枚举
 }
 

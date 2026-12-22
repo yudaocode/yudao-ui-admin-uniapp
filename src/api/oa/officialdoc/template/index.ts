@@ -3,28 +3,28 @@ import { http } from '@/http/http'
 
 /** OA 公文套红模板新增/修改 Request VO */
 export interface OaOfficialDocTemplateSaveReqVO {
-  id?: number // 模板编号
+  id?: number // 编号
   name?: string // 模板名称
   authorityName?: string // 红头名称
   fontSize?: number // 红头字号
   noPrefix?: string // 发文字号前缀
   sealPicUrl?: string // 印章图片地址
   separatorType?: number // 分隔线类型，字典 oa_official_doc_separator_type
-  status?: number // 状态，0 正常 1 停用
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   sort?: number // 显示顺序
   remark?: string // 备注
 }
 
 /** OA 公文套红模板 Response VO */
 export interface OaOfficialDocTemplateRespVO {
-  id: number // 模板编号
+  id: number // 编号
   name?: string // 模板名称
   authorityName?: string // 红头名称
   fontSize?: number // 红头字号
   noPrefix?: string // 发文字号前缀
   sealPicUrl?: string // 印章图片地址
   separatorType?: number // 分隔线类型，字典 oa_official_doc_separator_type
-  status?: number // 状态，0 正常 1 停用
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   sort?: number // 显示顺序
   remark?: string // 备注
   createTime?: Date // 创建时间

@@ -13,11 +13,11 @@ export interface SalarySlipTemplateOption {
 
 /** 工资条模板 */
 export interface HrmSalarySlipTemplateRespVO {
-  id?: number // 工资条模板编号
+  id?: number // 编号
   name: string // 模板名称
-  hideEmpty?: boolean // 是否隐藏空工资项
+  hideEmpty?: boolean // 是否隐藏空值项
   defaultStatus?: boolean // 是否默认模板
-  options?: SalarySlipTemplateOption[] // 模板工资项
+  options?: SalarySlipTemplateOption[] // 选项列表
   createTime?: Date // 创建时间
 }
 

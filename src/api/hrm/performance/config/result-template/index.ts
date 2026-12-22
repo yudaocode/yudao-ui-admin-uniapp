@@ -21,7 +21,7 @@ export interface HrmPerformanceResultTemplateRespVO {
   id?: number // 结果模板编号
   name: string // 结果模板名称
   levels: ResultLevel[] // 结果等级列表
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   creator?: string // 创建人
   creatorName?: string // 创建人名称
   createTime?: Date // 创建时间

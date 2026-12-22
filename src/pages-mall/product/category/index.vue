@@ -14,7 +14,7 @@ import { findChildren, handleTree } from '@/utils/tree'
 import Breadcrumb from './modules/breadcrumb.vue'
 import SearchForm from './modules/search-form.vue'
 
-// 前端 handleTree 构造的分类树节点（children 为前端拼接，非后端字段）
+/** 由 handleTree 组装 children 的分类树节点 */
 interface CategoryTreeNode extends ProductCategoryRespVO {
   children?: CategoryTreeNode[]
 }

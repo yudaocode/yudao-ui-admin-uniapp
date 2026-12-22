@@ -22,8 +22,7 @@ export interface SpuSkuRow extends Record<string, any> {
 const props = defineProps<{
   modelValue: SpuSkuRow[] // 当前 SKU 配置行
   spuId?: number // 当前选中的 SPU 编号
-  // 单选模式：只取第一个 SKU（砍价活动）
-  single?: boolean
+  single?: boolean // 单选模式：只取第一个 SKU（砍价活动）
   disabled?: boolean
   createConfig: (sku: ProductSkuRespVO) => Record<string, any> // 创建每个 SKU 的活动配置默认值（元）；row 提供 sku 基础信息
   mergeConfig?: (config: Record<string, any>, product: Record<string, any>) => Record<string, any> // 加载详情时，把后端 product（分）合并进配置（自行 fenToYuan 需要的字段）

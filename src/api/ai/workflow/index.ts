@@ -58,13 +58,13 @@ export interface AiWorkflowRespVO {
 
 /** AI 工作流发布 Request VO */
 export interface AiWorkflowPublishReqVO {
-  id: number // 编号
+  id: number // 工作流编号
   remark: string // 发布说明
 }
 
 /** AI 工作流校验 Request VO */
 export interface AiWorkflowValidateReqVO {
-  graph: string // 工作流模型 JSON，可以是未保存的修改
+  graph: string // 工作流模型（Vue Flow 图的 JSON 字符串，可未保存）
 }
 
 /** AI 工作流图校验错误 */

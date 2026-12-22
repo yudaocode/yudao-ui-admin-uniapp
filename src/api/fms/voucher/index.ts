@@ -147,7 +147,7 @@ export function getVoucher(accountSetId: number, id: number) {
   return http.get<FmsVoucherRespVO>('/fms/voucher/get', { accountSetId, id })
 }
 
-/** 查询下一凭证号，voucherTime 格式为 YYYY-MM-DD HH:mm:ss */
+/** 查询下一凭证号 */
 export function getNextVoucherNumber(accountSetId: number, voucherWordId: number, voucherTime: string) {
   return http.get<number>('/fms/voucher/next-number', { accountSetId, voucherWordId, voucherTime })
 }

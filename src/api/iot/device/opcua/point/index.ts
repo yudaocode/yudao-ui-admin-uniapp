@@ -14,8 +14,8 @@ export interface IotDeviceOpcUaPointRespVO {
   id: number // 主键
   deviceId: number // 设备编号
   thingModelId: number // 物模型属性编号
-  identifier?: string // 属性标识符（物模型失效时为空）
-  name?: string // 属性名称（物模型失效时为空）
+  identifier?: string // 属性标识符（关联物模型；物模型失效时为空）
+  name?: string // 属性名称（关联物模型；物模型失效时为空）
   thingModelValid: boolean // 物模型属性是否有效（已删除或不再是属性时为 false）
   nodeId: string // NodeId
   collectMode: number // 采集方式，参见 IotOpcUaCollectModeEnum 枚举

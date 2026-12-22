@@ -18,23 +18,23 @@ export interface OaRegularApplySaveReqVO {
 
 /** OA 转正申请 Response VO */
 export interface OaRegularApplyRespVO {
-  id: number // 申请编号
+  id: number // 编号
   title: string // 标题
   urgency: number // 紧急程度，字典 oa_apply_urgency
   startTime?: Date // 开始时间
   endTime?: Date // 结束时间
-  days?: number // 试用期天数
+  days?: number // 天数
   experience?: string // 试用期心得
   understanding?: string // 岗位职责理解
   growth?: string // 试用期成长
   deficiency?: string // 目前不足
   improvement?: string // 工作改进
   suggestion?: string // 产品意见建议
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
-  creator?: string // 创建人编号
-  creatorName?: string // 创建人姓名
-  createTime?: Date // 创建时间
+  creator?: string // 申请人编号
+  creatorName?: string // 申请人昵称
+  createTime?: Date // 申请时间
 }
 
 /** OA 转正申请分页 Request VO */

@@ -24,10 +24,8 @@ export interface CustomTabBarItem {
    * - image: 图片的路径
    */
   icon: string
-  /** 只有在 image 模式下才需要，传递的是高亮的图片（PS： 不建议用 image 模式） */
-  iconActive?: string
+  iconActive?: string // image 模式下选中时的高亮图片
   badge?: CustomTabBarItemBadge // badge 显示一个数字或 小红点
-  /** 可见角色标识列表。不配置表示所有登录用户可见 */
-  roles?: string[]
+  roles?: string[] // 可见角色标识列表。不配置表示所有登录用户可见
   isBulge?: boolean // 是否是中间的鼓包tabbarItem
 }

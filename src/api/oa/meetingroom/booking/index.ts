@@ -3,44 +3,44 @@ import { http } from '@/http/http'
 
 /** OA 会议室预定新增/修改 Request VO */
 export interface OaMeetingRoomBookingSaveReqVO {
-  id?: number // 预定编号
+  id?: number // 编号
   roomId: number // 会议室编号
   title: string // 会议主题
   startTime: Date // 开始时间
   endTime: Date // 结束时间
   moderatorUserId: number // 主持人编号
-  attendeeUserIds: number[] // 参会人编号列表
-  reminderType: number // 会议提醒，字典 oa_meeting_room_reminder_type
-  description?: string // 会议描述
+  attendeeUserIds: number[] // 参会人用户编号列表
+  reminderType: number // 会议提醒，参见 OaMeetingRoomReminderTypeEnum 枚举
+  description?: string // 会议说明
   remark?: string // 备注
   fileUrls: string[] // 附件地址列表
 }
 
 /** OA 会议室预定 Response VO */
 export interface OaMeetingRoomBookingRespVO {
-  id: number // 预定编号
+  id: number // 编号
   no?: string // 预定单号
   roomId?: number // 会议室编号
   roomName?: string // 会议室名称
-  roomLocation?: string // 会议室位置
+  roomLocation?: string // 位置
   roomType?: number // 会议室类型，字典 oa_meeting_room_type
   title?: string // 会议主题
   startTime?: Date // 开始时间
   endTime?: Date // 结束时间
   moderatorUserId?: number // 主持人编号
   moderatorName?: string // 主持人姓名
-  attendeeUserIds?: number[] // 参会人编号列表
-  attendeeNames?: string[] // 参会人姓名列表
+  attendeeUserIds?: number[] // 参会人用户编号列表
+  attendeeNames?: string[] // 参会人姓名
   reminderType?: number // 会议提醒，字典 oa_meeting_room_reminder_type
-  description?: string // 会议描述
+  description?: string // 会议说明
   remark?: string // 备注
   fileUrls?: string[] // 附件地址列表
-  creatorName?: string // 创建人姓名
-  deptId?: number // 部门编号
+  creatorName?: string // 申请人
+  deptId?: number // 申请部门编号
   deptName?: string // 部门名称
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   useStatus?: number // 使用状态，字典 oa_meeting_room_use_status
-  needApproval?: boolean // 是否需审批
+  needApproval?: boolean // 提交时是否需要审批
   processInstanceId?: string // 流程实例编号
   createTime?: Date // 创建时间
 }
@@ -54,10 +54,10 @@ export interface OaMeetingRoomBookingPageReqVO extends PageParam {
   deptId?: number // 申请部门编号
   status?: number // 审批状态
   useStatus?: number // 使用状态
-  startTime?: string[] // 会议开始时间范围
-  endTime?: string[] // 会议结束时间范围
+  startTime?: string[] // 会议开始时间
+  endTime?: string[] // 会议结束时间
   creator?: string // 创建人编号
-  createTime?: string[] // 创建时间范围
+  createTime?: string[] // 创建时间
 }
 
 /** 查询本人会议室预定分页 */

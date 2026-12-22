@@ -13,7 +13,7 @@ export interface OaSupplyIssueRespVO {
   applyQuantity?: number // 申请数量
   issuedQuantity?: number // 实发数量
   returnedQuantity?: number // 已归还数量
-  status?: number // 明细状态，字典 oa_supply_item_status
+  status?: number // 状态，字典 oa_supply_item_status
   issueUserId?: number // 发放人编号
   issueUserName?: string // 发放人
   issueTime?: Date // 发放时间
@@ -47,7 +47,7 @@ export interface OaSupplyIssuePageReqVO extends PageParam {
   manageType?: number // 管理类型
   useType?: number // 使用类型
   status?: number // 明细状态
-  createTime?: string[] // 申请时间范围
+  createTime?: string[] // 申请时间
 }
 
 /** 查询用品领用发放分页 */

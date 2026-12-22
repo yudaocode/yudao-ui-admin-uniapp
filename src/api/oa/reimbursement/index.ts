@@ -22,7 +22,7 @@ export interface OaReimbursementSaveReqVO {
 
 /** OA 费用报销 Response VO */
 export interface OaReimbursementRespVO {
-  id: number // 申请编号
+  id: number // 编号
   title?: string // 标题
   urgency?: number // 紧急程度，字典 oa_apply_urgency
   reason?: string // 申请原因
@@ -31,7 +31,7 @@ export interface OaReimbursementRespVO {
   paymentMethod?: number // 报销方式，字典 oa_reimbursement_payment_method
   invoiceCount?: number // 票据总数
   totalPrice?: number // 报销总金额（元）
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   items?: {
     expenseTime?: Date // 费用发生时间

@@ -3,19 +3,19 @@ import { http } from '@/http/http'
 
 /** 员工调薪记录 */
 export interface HrmSalaryChangeRecordRespVO {
-  id?: number // 调薪记录编号
+  id?: number // 记录编号
   employeeId?: number // 员工编号
   recordType?: number // 记录类型
-  changeReason?: number // 调薪原因
-  effectTime?: Date // 生效时间
-  beforeTotal?: number // 调整前转正工资
-  afterTotal?: number // 调整后转正工资
+  changeReason?: number // 调整原因
+  effectTime?: Date // 生效日期
+  beforeTotal?: number // 调整前正式工资
+  afterTotal?: number // 调整后正式工资
   probationBeforeTotal?: number // 调整前试用期工资
   probationAfterTotal?: number // 调整后试用期工资
   status?: number // 状态
   remark?: string // 备注
-  salaryOptions?: SalaryOptionValue[] // 转正工资项
-  probationSalaryOptions?: SalaryOptionValue[] // 试用期工资项
+  salaryOptions?: SalaryOptionValue[] // 薪资项列表
+  probationSalaryOptions?: SalaryOptionValue[] // 试用期薪资项列表
   createTime?: Date // 创建时间
 }
 

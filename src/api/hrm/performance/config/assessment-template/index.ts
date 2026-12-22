@@ -14,7 +14,7 @@ export interface HrmPerformanceAssessmentTemplateRespVO extends AssessmentConfig
   illustrate?: string // 模板说明
   dimensionCount?: number // 维度数量
   quotaCount?: number // 指标数量
-  status?: number // 状态
+  status?: number // 状态，参见 CommonStatusEnum 枚举
   creator?: string // 创建人
   creatorName?: string // 创建人名称
   createTime?: Date // 创建时间

@@ -16,10 +16,10 @@ export interface OaFileNodeRespVO {
   parentId: number // 父目录编号
   type: number // 类型：0 目录、1 文件
   name: string // 名称
-  url?: string // 详情返回授权后的临时地址，列表不返回
+  url?: string // 临时文件地址，仅详情返回
   extension?: string // 扩展名
   category?: number // 分类
-  size?: number // 文件大小，单位字节
+  size?: number // 大小，单位字节
   status?: number // 回收状态
   creator?: string // 创建人
   createTime: Date // 创建时间
@@ -32,16 +32,16 @@ export interface OaFileNodeRespVO {
 export interface OaFileStorageRespVO {
   usedSize: number // 已用容量，单位字节
   totalSize: number // 总容量，单位字节
-  fileCount: number // 本人文件数量，不含目录和回收站
-  sharedCount: number // 本人有效共享节点数量
-  receivedCount: number // 收到的共享入口数量
+  fileCount: number // 本人正常文件数量，不含目录和回收站
+  sharedCount: number // 本人有效共享节点数量，按文件或目录去重
+  receivedCount: number // 收到的共享入口数量，不重复统计子节点
 }
 
 /** OA 云盘共享权限 Request VO */
 export interface OaFilePermissionSaveReqVO {
-  nodeId: number // 文件节点编号
-  subjectType: number // 共享主体类型：1 用户、2 部门
-  subjectId: number // 共享主体编号
+  nodeId: number // 节点编号
+  subjectType: number // 共享主体，参见 OaFileSubjectTypeEnum 枚举
+  subjectId: number // 主体编号
   level: number // 权限级别
   inherit: boolean // 是否继承
   expireTime?: Date // 到期时间

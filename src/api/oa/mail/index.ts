@@ -95,7 +95,7 @@ export interface OaMailMessageRespVO {
   hasAttach?: boolean // 是否有附件
   size?: number // 邮件大小，单位字节
   content?: string // 安全 HTML 正文
-  attachments?: MailAttachment[] // 附件
+  attachments?: MailAttachment[] // 附件信息
 }
 
 /** 邮件分页 Request VO */

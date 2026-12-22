@@ -52,8 +52,8 @@ export interface OaTaskRespVO {
   endTime: Date // 结束时间
   top: boolean // 是否置顶
   canceled: boolean // 是否取消
-  receivers?: OaTaskReceiverRespVO[] // 接收人列表，分页和详情均返回
-  logs?: OaTaskLogRespVO[] // 反馈日志列表，仅详情返回
+  receivers?: OaTaskReceiverRespVO[] // 接收人列表
+  logs?: OaTaskLogRespVO[] // 反馈日志列表
   publishTime?: Date // 发布时间
   createTime?: Date // 创建时间
   updateTime?: Date // 修改时间
@@ -73,7 +73,7 @@ export interface OaTaskPageReqVO extends PageParam {
 export interface OaTaskRankingRespVO {
   userId: number // 用户编号
   userName?: string // 用户昵称
-  completedCount: number // 已完成任务数
+  completedCount: number // 完成任务数量
 }
 
 /** 查询我发布的任务分页 */

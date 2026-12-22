@@ -5,7 +5,7 @@ export enum TestEnum {
   B = '2',
 }
 
-// uni.uploadFile文件上传参数
+/** uni.uploadFile文件上传参数 */
 export interface IUniUploadFileOptions {
   file?: File
   files?: UniApp.UploadFileOptionFiles[]

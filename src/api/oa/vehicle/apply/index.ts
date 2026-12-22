@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** OA 用车申请新增/修改 Request VO */
 export interface OaVehicleApplySaveReqVO {
-  id?: number // 申请编号
+  id?: number // 编号
   vehicleId?: number // 车辆编号
   startTime?: Date // 预计出车时间
   endTime?: Date // 预计回车时间
@@ -17,21 +17,21 @@ export interface OaVehicleApplySaveReqVO {
 
 /** OA 用车申请 Response VO */
 export interface OaVehicleApplyRespVO {
-  id: number // 申请编号
+  id: number // 编号
   no?: string // 申请单号
   vehicleId?: number // 车辆编号
   vehicleNo?: string // 车牌号
   userId?: number // 申请人编号
   userName?: string // 申请人姓名
   deptId?: number // 申请部门编号
-  deptName?: string // 申请部门名称
+  deptName?: string // 申请部门
   startTime?: Date // 预计出车时间
   endTime?: Date // 预计回车时间
   startLocation?: string // 出车地点
   endLocation?: string // 预计回车地点
   reason?: string // 用车事由
   passenger?: string // 随行人
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   returnStatus?: number // 还车状态，字典 oa_vehicle_return_status
   processInstanceId?: string // 流程实例编号
   remark?: string // 备注
@@ -46,7 +46,7 @@ export interface OaVehicleApplyPageReqVO extends PageParam {
   status?: number // 审批状态
   returnStatus?: number // 还车状态
   deptId?: number // 申请部门编号
-  createTime?: string[] // 创建时间范围
+  createTime?: string[] // 创建时间
 }
 
 /** 查询本人用车申请分页 */

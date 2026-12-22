@@ -71,7 +71,7 @@ export interface AiAgentSaveReqVO {
   compactionEnabled?: boolean // 是否启用上下文压缩
   compactionConfig?: AiAgentCompactionConfig // 上下文压缩参数，为空或缺省的项沿用全局配置
   agentMode?: number // Agent 类型，参见 AiAgentModeEnum 枚举
-  a2aConfig?: AiAgentA2aConfig // 远端 A2A 的连接配置；只在详情里返回给创建者
+  a2aConfig?: AiAgentA2aConfig // 远端 A2A 的连接配置；Agent 类型为远端 A2A 时必填
 }
 
 /** AI Agent Response VO */
@@ -110,19 +110,19 @@ export interface AiAgentRespVO {
   subAgentIds?: number[] // 子 Agent 编号集合
   sandboxConfigId?: number // 沙箱配置编号，为空表示不使用沙箱
   sensitiveFilterEnabled?: boolean // 是否开启敏感词过滤
-  sensitiveWordConfigId?: number // 敏感词配置编号，开启敏感词过滤时必填
+  sensitiveWordConfigId?: number // 敏感词配置编号；开启敏感词过滤时必填
   hookIds?: number[] // Hook 编号数组，按选择顺序执行
-  version?: string // 版本号，默认 1.0.0
-  maxIterations?: number // 最大迭代轮数：一条回复里工具循环的轮数上限，默认 10
+  version?: string // 版本号
+  maxIterations?: number // 最大迭代轮数：一条回复里工具循环的轮数上限
   showToolProcess?: boolean // 是否在对话里展示工具调用的入参与结果
   toolChoiceStrategy?: number // 工具选择策略，参见 AiToolChoiceStrategyEnum 枚举
-  toolChoiceName?: string // 指定的工具名称，工具选择策略为「指定工具」时必填
+  toolChoiceName?: string // 指定的工具名称；工具选择策略为「指定工具」时必填
   taskEnabled?: boolean // 是否启用任务（todo_write）
   askQuestionEnabled?: boolean // 是否启用向用户提问（ask_question）
   compactionEnabled?: boolean // 是否启用上下文压缩
   compactionConfig?: AiAgentCompactionConfig // 上下文压缩参数，为空或缺省的项沿用全局配置
   agentMode?: number // Agent 类型，参见 AiAgentModeEnum 枚举
-  a2aConfig?: AiAgentA2aConfig // 远端 A2A 的连接配置；只在详情里返回给创建者
+  a2aConfig?: AiAgentA2aConfig // 远端 A2A 的连接配置；只在详情里返回
   status: number // 状态，参见 CommonStatusEnum 枚举
   createTime: Date // 创建时间
   updateTime: Date // 更新时间

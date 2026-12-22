@@ -172,9 +172,9 @@ export interface PerformanceLevelCount {
 
 /** 绩效流程记录 */
 export interface HrmPerformanceProcessRecordRespVO {
-  title?: string // 记录标题
-  content?: string // 记录内容
-  source?: 'ACTION' | 'BUSINESS' | 'STAGE' // 记录来源
+  title?: string // 标题
+  content?: string // 内容
+  source?: 'ACTION' | 'BUSINESS' | 'STAGE' // 来源
   status?: number // 流程状态
   operatorName?: string // 操作人姓名
   operateTime?: Date // 操作时间

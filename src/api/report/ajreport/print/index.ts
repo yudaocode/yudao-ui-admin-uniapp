@@ -7,9 +7,9 @@ export interface AjPrintRespVO {
   id: number // 编号
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
-  content?: string // 模板内容 JSON
+  content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板；分页列表不返回
   remark?: string // 备注
-  version?: number // 乐观锁版本号：修改时取自详情带回
+  version?: number // 版本号
   createTime?: Date // 创建时间
 }
 
@@ -18,9 +18,9 @@ export interface AjPrintSaveReqVO {
   id?: number // 编号
   code: string // 模板编码：同租户唯一，创建后不可改
   name: string // 模板名称
-  content?: string // 模板内容 JSON：新增时必填；修改基本信息时不提交
+  content?: string // 模板内容 JSON：paper 纸张、template HiPrint 模板；新增时必填，修改时不使用
   remark?: string // 备注
-  version?: number // 乐观锁版本号：修改时取自详情带回
+  version?: number // 版本号，修改时必填，取自详情
 }
 
 /** 打印模板复制 Request VO */

@@ -33,7 +33,7 @@ export interface OaAttendanceWeekReportRespVO {
   userName?: string // 用户昵称
   deptId?: number // 部门编号
   deptName?: string // 部门名称
-  dailyAttendances: AttendanceDaily[] // 每日打卡列表
+  dailyAttendances: AttendanceDaily[] // 每日考勤列表
 }
 
 /** OA 考勤月报行 */

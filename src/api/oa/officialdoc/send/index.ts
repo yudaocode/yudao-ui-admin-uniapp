@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** OA 公文发文新增/修改 Request VO */
 export interface OaOfficialDocSendSaveReqVO {
-  id?: number // 发文编号
+  id?: number // 编号
   templateId?: number // 套红模板编号
   title?: string // 公文标题
   noPrefix?: string // 字号
@@ -24,7 +24,7 @@ export interface OaOfficialDocSendSaveReqVO {
 
 /** OA 公文发文 Response VO */
 export interface OaOfficialDocSendRespVO {
-  id: number // 发文编号
+  id: number // 编号
   no?: string // 单据编号
   documentNo?: string // 公文文号
   templateId?: number // 套红模板编号
@@ -48,7 +48,7 @@ export interface OaOfficialDocSendRespVO {
   fileUrls?: string[] // 附件地址列表
   formalFileUrl?: string // 正式公文地址
   remark?: string // 附注
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   processInstanceId?: string // 流程实例编号
   createTime?: Date // 创建时间
 }

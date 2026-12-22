@@ -19,7 +19,7 @@ export interface OaScheduleRespVO {
   id: number // 日程编号
   creator?: string // 创建人用户编号
   creatorName?: string // 创建人用户昵称
-  creatorDeptName?: string // 创建人部门名称
+  creatorDeptName?: string // 发布人部门名称
   type: number // 日程类型
   priority: number // 优先级
   title: string // 标题

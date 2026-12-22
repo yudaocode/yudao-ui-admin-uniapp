@@ -4,7 +4,7 @@ import { http } from '@/http/http'
 
 /** 员工薪资档案 */
 export interface HrmSalaryEmployeeInfoRespVO {
-  id?: number // 员工薪资信息编号
+  id?: number // 员工薪资编号
   employeeId?: number // 员工编号
   employeeName?: string // 员工姓名
   jobNumber?: string // 工号
@@ -16,38 +16,38 @@ export interface HrmSalaryEmployeeInfoRespVO {
   status?: number // 员工状态
   entryTime?: Date // 入职时间
   regularTime?: Date // 转正时间
-  changeReason?: number // 调薪原因
-  effectTime?: Date // 调薪生效时间
-  changeType?: number // 调薪类型
+  changeReason?: number // 调整原因
+  effectTime?: Date // 生效日期
+  changeType?: number // 薪资状态
   probationSalary?: number // 试用期工资
-  regularSalary?: number // 转正工资
+  regularSalary?: number // 正式工资
   remark?: string // 备注
-  salaryOptions?: SalaryOptionValue[] // 转正工资项
-  probationSalaryOptions?: SalaryOptionValue[] // 试用期工资项
+  salaryOptions?: SalaryOptionValue[] // 薪资项列表
+  probationSalaryOptions?: SalaryOptionValue[] // 试用期薪资项列表
   createTime?: Date // 创建时间
 }
 
 /** 员工薪资档案更新请求 */
 export interface HrmSalaryEmployeeInfoUpdateReqVO {
-  id?: number // 调薪记录编号
+  id?: number // 定薪/调薪记录编号；编辑待生效或已取消记录时传入
   employeeId?: number // 员工编号
   recordType?: number // 记录类型
-  changeReason?: number // 调薪原因
-  effectTime?: Date | number // 生效时间
+  changeReason?: number // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
-  salaryOptions?: SalaryOptionValue[] // 转正工资项
-  probationSalaryOptions?: SalaryOptionValue[] // 试用期工资项
+  salaryOptions?: SalaryOptionValue[] // 薪资项列表
+  probationSalaryOptions?: SalaryOptionValue[] // 试用期薪资项列表
 }
 
 /** 员工薪资档案批量更新请求 */
 export interface HrmSalaryEmployeeInfoUpdateListReqVO {
-  employeeIds: number[] // 员工编号数组
+  employeeIds: number[] // 员工编号列表
   deptIds: number[] // 部门编号数组
-  type: number // 调整方式
-  changeReason?: number // 调薪原因
-  effectTime?: Date | number // 生效时间
+  type: number // 调薪方式，参见 HrmSalaryBatchAdjustTypeEnum 枚举
+  changeReason?: number // 调整原因，参见 HrmSalaryChangeReasonEnum 枚举
+  effectTime?: Date | number // 生效日期
   remark?: string // 备注
-  salaryOptions: SalaryOptionValue[] // 调整工资项
+  salaryOptions: SalaryOptionValue[] // 薪资项列表
 }
 
 /** 员工薪资档案批量更新响应 */

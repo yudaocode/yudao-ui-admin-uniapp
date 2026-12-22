@@ -8,7 +8,7 @@ export interface BpmProcessDefinitionRespVO {
   name: string // 流程名称
   description?: string // 流程描述
   icon?: string // 流程图标
-  category: string // 流程分类编码
+  category: string // 流程分类
   formType?: number // 表单类型，参见 BpmModelFormTypeEnum 枚举
   formId?: number // 表单编号
   formName?: string // 表单名字
@@ -17,8 +17,8 @@ export interface BpmProcessDefinitionRespVO {
   formCustomCreatePath?: string // 自定义表单的提交路径
   formCustomViewPath?: string // 自定义表单的查看路径
   bpmnXml?: string // BPMN XML
-  simpleModel?: string // 仿钉钉流程设计模型
-  suspensionState: number // 中断状态
+  simpleModel?: string // SIMPLE 设计器模型数据，JSON 格式
+  suspensionState: number // 中断状态，参见 Flowable SuspensionState 枚举
 }
 
 /** 查询流程定义列表 */

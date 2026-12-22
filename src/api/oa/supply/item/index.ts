@@ -3,28 +3,28 @@ import { http } from '@/http/http'
 
 /** OA 办公用品新增/修改 Request VO */
 export interface OaSupplyItemSaveReqVO {
-  id?: number // 用品编号
+  id?: number // 编号
   deptId?: number // 所属部门编号
   name?: string // 物品名称
   no?: string // 物品编码
-  category?: number // 类别，字典 oa_supply_category
-  manageType?: number // 管理类型，字典 oa_supply_manage_type
+  category?: number // 类别，参见 OaSupplyCategoryEnum 枚举
+  manageType?: number // 管理类型，参见 OaSupplyManageTypeEnum 枚举
   model?: string // 规格型号
   unit?: string // 计量单位
   referencePrice?: number // 参考单价（元）
   stockQuantity?: number // 库存数量
-  minStockQuantity?: number // 最低库存预警
+  minStockQuantity?: number // 最低库存
   picUrl?: string // 物品图片
-  status?: number // 状态，0 正常 1 停用
-  sort?: number // 排序
+  status?: number // 状态，参见 CommonStatusEnum 枚举
+  sort?: number // 显示顺序
   remark?: string // 备注
 }
 
 /** OA 办公用品 Response VO */
 export interface OaSupplyItemRespVO {
-  id: number // 用品编号
+  id: number // 编号
   deptId?: number // 所属部门编号
-  deptName?: string // 所属部门名称
+  deptName?: string // 所属部门
   name?: string // 物品名称
   no?: string // 物品编码
   category?: number // 类别，字典 oa_supply_category
@@ -33,10 +33,10 @@ export interface OaSupplyItemRespVO {
   unit?: string // 计量单位
   referencePrice?: number // 参考单价（元）
   stockQuantity?: number // 库存数量
-  minStockQuantity?: number // 最低库存预警
+  minStockQuantity?: number // 最低库存
   picUrl?: string // 物品图片
-  status?: number // 状态，0 正常 1 停用
-  sort?: number // 排序
+  status?: number // 状态，参见 CommonStatusEnum 枚举
+  sort?: number // 显示顺序
   remark?: string // 备注
   createTime?: Date // 创建时间
 }

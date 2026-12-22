@@ -7,7 +7,7 @@ export interface BpmTaskPageReqVO extends PageParam {
   name?: string // 流程任务名
   category?: string // 流程分类
   processDefinitionKey?: string // 流程定义的标识
-  status?: number // 审批状态，仅已办使用
+  status?: number // 审批状态，参见 BpmTaskStatusEnum 枚举
   createTime?: string[] // 创建时间
 }
 
@@ -21,24 +21,24 @@ export interface BpmTaskOperationButtonSetting {
 export interface BpmTaskRespVO {
   id: string // 任务编号
   name: string // 任务名字
-  status: number // 任务状态
+  status: number // 任务状态，参见 BpmTaskStatusEnum 枚举
   createTime: Date // 创建时间
   endTime?: Date // 结束时间
   durationInMillis?: number // 持续时间
   reason?: string // 审批理由
-  assigneeUser?: UserSimpleRespVO // 负责人的用户信息
-  ownerUser?: UserSimpleRespVO // 审核的用户信息
+  assigneeUser?: UserSimpleRespVO // 审核的用户信息
+  ownerUser?: UserSimpleRespVO // 负责人的用户信息
   taskDefinitionKey?: string // 任务定义的标识
-  processInstanceId?: string // 流程实例 ID
+  processInstanceId?: string // 所属流程实例编号
   processInstance: BpmProcessInstanceRespVO // 所属流程实例
   reasonRequire?: boolean // 是否填写审批意见
   signEnable?: boolean // 是否需要签名
-  formId?: number // 节点表单 ID
-  formConf?: string // 节点表单配置
-  formFields?: string[] // 节点表单字段
-  formVariables?: Record<string, any> // 节点表单变量
-  buttonsSetting?: Record<number, BpmTaskOperationButtonSetting> // 按钮设置
-  children?: BpmTaskRespVO[] // 由加签生成，包含多层子任务
+  formId?: number // 表单编号
+  formConf?: string // 表单的配置，JSON 字符串
+  formFields?: string[] // 表单项的数组
+  formVariables?: Record<string, any> // 提交的表单值
+  buttonsSetting?: Record<number, BpmTaskOperationButtonSetting> // 操作按钮设置值
+  children?: BpmTaskRespVO[] // 子任务列表（由加签生成）
   revisionId?: string // 退回修改的批次编号
 }
 
@@ -47,10 +47,10 @@ export interface BpmTaskApproveReqVO {
   id: string // 任务编号
   reason: string // 审批意见
   attachments?: string[] // 附件
-  variables?: Record<string, any> // 审批通过时修改的流程变量
-  signPicUrl?: string // 签名图片 URL
+  variables?: Record<string, any> // 变量实例（动态表单）
+  signPicUrl?: string // 签名
   nextAssignees?: Record<string, number[]> // 下一个节点审批人
-  revisionId?: string // 退回修改的批次编号，避免使用修改前的页面审批
+  revisionId?: string // 退回修改的批次编号，来自待办任务；任务退回修改过时必须传递
 }
 
 /** 不通过流程任务 Request VO */
@@ -58,7 +58,7 @@ export interface BpmTaskRejectReqVO {
   id: string // 任务编号
   reason: string // 审批意见
   attachments?: string[] // 附件
-  revisionId?: string // 退回修改的批次编号
+  revisionId?: string // 退回修改的批次编号，来自待办任务；任务退回修改过时必须传递
 }
 
 /** 退回修改后重新提交 Request VO */
@@ -106,7 +106,7 @@ export interface BpmTaskSignDeleteReqVO {
 /** 抄送流程任务 Request VO */
 export interface BpmTaskCopyReqVO {
   id: string // 任务编号
-  copyUserIds: number[] // 抄送的用户编号
+  copyUserIds: number[] // 抄送的用户编号数组
   reason: string // 抄送意见
 }
 

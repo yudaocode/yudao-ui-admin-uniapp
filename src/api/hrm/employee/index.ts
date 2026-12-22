@@ -28,7 +28,7 @@ export interface HrmEmployeeSaveReqVO {
   probation?: number // 试用期，单位月
   regularTime?: Date // 转正时间
   leaveTime?: Date // 离职时间
-  postName?: string // 岗位
+  postName?: string // 职位名称
   postLevel?: string // 岗位职级
   workCity?: string // 工作城市
   workAddress?: string // 工作地点
@@ -70,7 +70,7 @@ export interface HrmEmployeeRespVO {
   probation?: number // 试用期，单位月
   regularTime?: Date // 转正时间
   leaveTime?: Date // 离职时间
-  postName?: string // 岗位
+  postName?: string // 职位名称
   postLevel?: string // 岗位职级
   workCity?: string // 工作城市
   workAddress?: string // 工作地点
@@ -114,11 +114,11 @@ export interface HrmEmployeeRehireReqVO extends HrmEmployeeSaveReqVO {
 export interface HrmEmployeeRegularReqVO {
   employeeId?: number // 员工编号
   reason?: number // 异动原因
-  newDeptId?: number // 新部门编号
-  newPostName?: string // 新岗位名称
-  newPostLevel?: string // 新岗位职级
-  newWorkAddress?: string // 新工作地点
-  newLeaderEmployeeId?: number // 新直属上级员工编号
+  newDeptId?: number // 新部门编号；未填写表示不变
+  newPostName?: string // 新岗位名称；未填写表示不变
+  newPostLevel?: string // 新职级；未填写表示不变
+  newWorkAddress?: string // 新工作地点；未填写表示不变
+  newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
   effectTime?: Date | number // 生效时间
   remark?: string // 备注
 }
@@ -141,11 +141,11 @@ export interface HrmEmployeeConvertToFullTimeReqVO {
   employeeId?: number // 员工编号
   reason?: number // 异动原因
   probation?: number // 试用期，单位月
-  newDeptId?: number // 新部门编号
-  newPostName?: string // 新岗位名称
-  newPostLevel?: string // 新岗位职级
-  newWorkAddress?: string // 新工作地点
-  newLeaderEmployeeId?: number // 新直属上级员工编号
+  newDeptId?: number // 新部门编号；未填写表示不变
+  newPostName?: string // 新岗位名称；未填写表示不变
+  newPostLevel?: string // 新职级；未填写表示不变
+  newWorkAddress?: string // 新工作地点；未填写表示不变
+  newLeaderEmployeeId?: number // 新直属上级员工编号；未填写表示不变
   effectTime?: Date | number // 生效时间
   remark?: string // 备注
 }
@@ -183,12 +183,12 @@ export interface HrmEmployeePageReqVO extends PageParam {
   regularTime?: string[] // 转正时间范围
   workAddress?: string // 工作地点，模糊匹配
   channelId?: number // 招聘渠道编号
-  type?: number // 聘用形式
-  entryStatus?: number // 入职状态
-  status?: number // 员工状态
-  statusCategory?: number // 员工状态分类
-  surveyType?: number // 首页人事概况筛选类型
-  todoType?: number // 首页待办筛选类型
+  type?: number // 聘用形式，参见 HrmEmployeeTypeEnum 枚举
+  entryStatus?: number // 入职状态，参见 HrmEmployeeEntryStatusEnum 枚举
+  status?: number // 员工状态，参见 HrmEmployeeStatusEnum 枚举
+  statusCategory?: number // 员工状态分类，参见 HrmEmployeeStatusTabEnum 枚举
+  surveyType?: number // 首页人事概况筛选类型，参见 HrmEmployeeSurveyTypeEnum 枚举
+  todoType?: number // 首页待办筛选类型，参见 HrmEmployeeTodoTypeEnum 枚举
 }
 
 /** 查询员工分页 */

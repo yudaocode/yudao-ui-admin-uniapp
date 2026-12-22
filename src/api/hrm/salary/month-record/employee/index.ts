@@ -4,8 +4,8 @@ import { http } from '@/http/http'
 
 /** 员工月度工资 */
 export interface HrmSalaryMonthEmployeeRecordRespVO {
-  id?: number // 员工月度工资记录编号
-  monthRecordId?: number // 月度工资表编号
+  id?: number // 编号
+  monthRecordId?: number // 工资表编号
   employeeId?: number // 员工编号
   year?: number // 年份
   month?: number // 月份
@@ -14,20 +14,20 @@ export interface HrmSalaryMonthEmployeeRecordRespVO {
   deptId?: number // 部门编号
   deptName?: string // 部门
   postName?: string // 职位名称
-  actualWorkDay?: number // 实际出勤天数
+  actualWorkDay?: number // 计薪出勤天数
   needWorkDay?: number // 应出勤天数
   expectedPaySalary?: number // 应发工资
   taxableSalary?: number // 应税工资
   personalTax?: number // 个人所得税
   realPaySalary?: number // 实发工资
   performanceCoefficient?: number // 绩效系数
-  optionValues?: SalaryOptionValue[] // 工资项值
+  optionValues?: SalaryOptionValue[] // 薪资项值列表
 }
 
 /** 批量修改员工月度工资请求 */
 export interface HrmSalaryMonthEmployeeRecordUpdateReqVO {
   id: number // 员工月度工资记录编号
-  optionValues: SalaryOptionValue[] // 工资项值
+  optionValues: SalaryOptionValue[] // 薪资项值列表
 }
 
 /** HRM 员工工资表分页 Request VO */

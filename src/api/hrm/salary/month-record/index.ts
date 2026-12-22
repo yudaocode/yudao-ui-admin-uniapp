@@ -4,22 +4,22 @@ import { http } from '@/http/http'
 
 /** 月度工资表 */
 export interface HrmSalaryMonthRecordRespVO {
-  id?: number // 月度工资表编号
+  id?: number // 编号
   title?: string // 标题
   year?: number // 年份
   month?: number // 月份
-  employeeCount?: number // 计薪人数
-  startTime?: Date // 计薪开始时间
-  endTime?: Date // 计薪结束时间
+  employeeCount?: number // 员工数量
+  startTime?: Date // 开始日期
+  endTime?: Date // 结束日期
   expectedPaySalary?: number // 应发工资
-  personalInsuranceAmount?: number // 个人社保
-  personalProvidentFundAmount?: number // 个人公积金
+  personalInsuranceAmount?: number // 个人社保金额
+  personalProvidentFundAmount?: number // 个人公积金金额
   personalTax?: number // 个人所得税
   realPaySalary?: number // 实发工资
-  corporateInsuranceAmount?: number // 公司社保
-  corporateProvidentFundAmount?: number // 公司公积金
+  corporateInsuranceAmount?: number // 公司社保金额
+  corporateProvidentFundAmount?: number // 公司公积金金额
   status?: number // 工资表状态
-  optionHeaders?: SalaryOption[] // 工资项表头
+  optionHeaders?: SalaryOption[] // 薪资项表头
   createTime?: Date // 创建时间
 }
 

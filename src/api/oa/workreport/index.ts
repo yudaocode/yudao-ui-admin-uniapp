@@ -45,10 +45,10 @@ export interface OaWorkReportRespVO {
   planItems?: WorkReportPlanItem[] // 工作计划项
   fileUrls?: string[] // 附件地址列表
   remark?: string // 备注
-  userId?: number // 用户编号
-  userName?: string // 用户昵称
-  deptId?: number // 部门编号
-  deptName?: string // 部门名称
+  userId?: number // 汇报人用户编号
+  userName?: string // 汇报人昵称
+  deptId?: number // 汇报人部门编号
+  deptName?: string // 汇报人部门名称
   createTime?: Date // 创建时间
   updateTime?: Date // 更新时间
 }
@@ -68,11 +68,11 @@ export interface WorkReportUserStatistics {
 
 /** OA 工作汇报统计 */
 export interface OaWorkReportStatisticsRespVO {
-  userCount: number // 成员数量
+  userCount: number // 统计人数
   expectedCount: number // 应填数量
   submittedCount: number // 已填数量
   missingCount: number // 未填数量
-  users: WorkReportUserStatistics[] // 成员统计列表
+  users: WorkReportUserStatistics[] // 员工统计列表
 }
 
 /** OA 我的工作汇报分页 Request VO */

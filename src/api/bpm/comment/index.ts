@@ -12,12 +12,12 @@ export interface BpmCommentTask {
 export interface BpmCommentRespVO {
   id: string // 评论编号
   taskId?: string // 任务编号
-  task?: BpmCommentTask // 关联的任务
+  task?: BpmCommentTask // 任务
   processInstanceId: string // 流程实例编号
   type: string // 评论类型，参见 BpmCommentTypeEnum 枚举
   message: string // 评论内容
-  createTime: Date // 评论时间
-  user?: UserSimpleRespVO // 评论用户
+  createTime: Date // 创建时间
+  user?: UserSimpleRespVO // 创建人
 }
 
 /** 流程评论创建 Request VO */

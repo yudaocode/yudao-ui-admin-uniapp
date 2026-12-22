@@ -3,7 +3,7 @@ import { http } from '@/http/http'
 
 /** OA 车辆信息新增/修改 Request VO */
 export interface OaVehicleSaveReqVO {
-  id?: number // 车辆编号
+  id?: number // 编号
   no: string // 车牌号
   name?: string // 车辆名称
   deptId?: number // 所属部门编号
@@ -15,15 +15,15 @@ export interface OaVehicleSaveReqVO {
   compulsoryInsuranceExpireTime?: Date // 交强险到期时间
   commercialInsuranceExpireTime?: Date // 商业险到期时间
   inspectionExpireTime?: Date // 年检到期时间
-  picUrl?: string // 车辆图片
-  status?: number // 车辆状态，字典 oa_vehicle_status
+  picUrl?: string // 车辆照片 URL
+  status?: number // 车辆状态，参见 OaVehicleStatusEnum 枚举
   sort?: number // 显示顺序
   remark?: string // 备注
 }
 
 /** OA 车辆信息 Response VO */
 export interface OaVehicleRespVO {
-  id: number // 车辆编号
+  id: number // 编号
   no: string // 车牌号
   name?: string // 车辆名称
   deptId?: number // 所属部门编号
@@ -36,8 +36,8 @@ export interface OaVehicleRespVO {
   compulsoryInsuranceExpireTime?: Date // 交强险到期时间
   commercialInsuranceExpireTime?: Date // 商业险到期时间
   inspectionExpireTime?: Date // 年检到期时间
-  picUrl?: string // 车辆图片
-  status?: number // 车辆状态，字典 oa_vehicle_status
+  picUrl?: string // 车辆照片 URL
+  status?: number // 车辆台账状态，字典 oa_vehicle_status
   sort?: number // 显示顺序
   remark?: string // 备注
   createTime?: Date // 创建时间
@@ -52,9 +52,9 @@ export interface OaVehiclePageReqVO extends PageParam {
   status?: number // 状态
   type?: string // 车型
   brandModel?: string // 品牌型号
-  compulsoryInsuranceExpireTime?: string[] // 交强险到期时间范围
-  commercialInsuranceExpireTime?: string[] // 商业险到期时间范围
-  inspectionExpireTime?: string[] // 年检到期时间范围
+  compulsoryInsuranceExpireTime?: string[] // 交强险到期时间
+  commercialInsuranceExpireTime?: string[] // 商业险到期时间
+  inspectionExpireTime?: string[] // 年检到期时间
 }
 
 /** 新增车辆 */

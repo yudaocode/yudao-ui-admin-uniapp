@@ -55,9 +55,9 @@ export interface HrmAttendanceClockPageReqVO extends PageParam {
   search?: string // 员工姓名或工号，模糊匹配
   employeeId?: number // 员工编号
   deptIds?: number[] // 部门编号数组
-  type?: number // 考勤打卡类型
-  status?: number // 考勤打卡状态
-  sourceTypes?: number[] // 来源类型数组
+  type?: number // 考勤打卡类型，参见 HrmAttendanceClockTypeEnum 枚举
+  status?: number // 考勤打卡状态，参见 HrmAttendanceClockStatusEnum 枚举
+  sourceTypes?: number[] // 来源类型数组，参见 HrmAttendanceClockSourceEnum 枚举
   address?: string // 打卡地点，模糊匹配
   attendanceTime?: string[] // 上班日期范围
   clockTime?: string[] // 实际打卡时间范围
