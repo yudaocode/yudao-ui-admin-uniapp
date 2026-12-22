@@ -1,17 +1,22 @@
 <!-- 数据流转规则详情页 -->
 <script lang="ts" setup>
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { IotDataRuleRespVO } from '@/api/iot/rule/data/rule'
 
 import { onShow } from '@dcloudio/uni-app'
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { getSimpleDeviceList } from '@/api/iot/device/device'
+import { getSimpleProductList } from '@/api/iot/product/product'
 import { deleteDataRule, getDataRule } from '@/api/iot/rule/data/rule'
 import { useAccess } from '@/hooks/useAccess'
+import { getAllIdentifierLabel } from '@/pages-iot/utils'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { DICT_TYPE, getDeviceMessageMethodLabel, IOT_ALL_DEVICE_OPTION, IOT_DEVICE_ID_ALL } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
@@ -29,6 +34,8 @@ const toast = useToast()
 const dialog = useDialog()
 const detailData = ref<IotDataRuleRespVO>()
 const deleting = ref(false)
+const productList = ref<IotProductRespVO[]>([])
+const deviceList = ref<IotDeviceRespVO[]>([])
 
 /** 返回上一页 */
 function handleBack() {
@@ -76,7 +83,25 @@ async function handleDelete() {
   }
 }
 
+/** 获取产品名称 */
+function getProductName(productId?: number) {
+  return productList.value.find(item => item.id === productId)?.name
+}
+
+/** 获取设备名称 */
+function getDeviceName(deviceId?: number) {
+  if (deviceId === IOT_DEVICE_ID_ALL) {
+    return IOT_ALL_DEVICE_OPTION.deviceName
+  }
+  return deviceList.value.find(item => item.id === deviceId)?.deviceName
+}
+
 /** 初始化 */
+onMounted(async () => {
+  [productList.value, deviceList.value] = await Promise.all([getSimpleProductList(), getSimpleDeviceList()])
+})
+
+/** 页面展示时加载详情 */
 onShow(getDetail)
 </script>
 
@@ -97,6 +122,14 @@ onShow(getDetail)
         <wd-cell title="数据目的" :value="`${String(detailData?.sinkIds?.length || 0)} 个`" />
         <wd-cell title="规则描述" :value="detailData?.description" />
         <wd-cell title="创建时间" :value="formatDateTime(detailData?.createTime)" />
+      </wd-cell-group>
+
+      <!-- 数据源 -->
+      <wd-cell-group v-for="(item, index) in detailData?.sourceConfigs" :key="index" class="mt-24rpx" :title="`数据源 ${index + 1}`" border>
+        <wd-cell title="产品" :value="getProductName(item.productId)" />
+        <wd-cell title="设备" :value="getDeviceName(item.deviceId)" />
+        <wd-cell title="消息" :value="getDeviceMessageMethodLabel(item.method)" />
+        <wd-cell v-if="getAllIdentifierLabel(item.method)" title="标识符" :value="item.identifier || getAllIdentifierLabel(item.method)" />
       </wd-cell-group>
     </view>
 

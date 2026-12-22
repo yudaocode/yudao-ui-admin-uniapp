@@ -101,7 +101,15 @@ defineExpose({ format })
     :value="selectedLabel"
     :placeholder="placeholder"
     @click="handleOpen"
-  />
+  >
+    <template v-if="$slots.suffix" #default>
+      <!-- 选中值后的附加内容，如问号说明 -->
+      <view class="flex items-center gap-12rpx">
+        <text class="min-w-0 flex-1" :class="{ 'text-[#999]': !selectedLabel }">{{ selectedLabel || placeholder }}</text>
+        <slot name="suffix" />
+      </view>
+    </template>
+  </wd-form-item>
 
   <wd-select-picker
     ref="pickerRef"

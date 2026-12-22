@@ -5,6 +5,7 @@ import type { IotProductRespVO } from '@/api/iot/product/product'
 import { computed, ref, watch } from 'vue'
 
 import { getSimpleProductList } from '@/api/iot/product/product'
+import { parseId } from '@/utils/id'
 
 type PickerValue = number | string | number[]
 
@@ -60,7 +61,8 @@ function findLabel(value: number | string | undefined) {
   if (value === undefined || value === null || value === '') {
     return ''
   }
-  return resolvedColumns.value.find(item => String(item.id) === String(value))?.name || String(value)
+  const id = parseId(value)
+  return resolvedColumns.value.find(item => item.id != null && item.id === id)?.name || String(value)
 }
 
 /** 格式化产品编号 */
@@ -85,7 +87,7 @@ function handleConfirm({ value }: { value: PickerValue }) {
   const nextValue = value === '' ? undefined : value
   emit('update:modelValue', nextValue)
   const ids = Array.isArray(nextValue) ? nextValue : nextValue == null ? [] : [nextValue]
-  emit('change', resolvedColumns.value.filter(item => item.id != null && ids.some(id => String(id) === String(item.id))) as IotProductRespVO[])
+  emit('change', resolvedColumns.value.filter(item => item.id != null && ids.some(id => parseId(id) === item.id)) as IotProductRespVO[])
 }
 
 watch(() => props.deviceType, loadOptions, { immediate: true })

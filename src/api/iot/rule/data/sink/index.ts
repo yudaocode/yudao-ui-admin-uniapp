@@ -107,9 +107,22 @@ export interface IotDataSinkRedisConfig extends IotAbstractDataSinkConfig {
   scoreField?: string // ZSet 分数字段（仅当 dataStructure 为 ZSET 时使用）
 }
 
+/** IoT 数据目的 转发到设备 配置 */
+export interface IotDataSinkDeviceConfig extends IotAbstractDataSinkConfig {
+  productId?: number // 目标产品编号
+  deviceId?: number // 目标设备编号
+}
+
+/** IoT 数据目的 转发到 Topic 配置 */
+export interface IotDataSinkTopicConfig extends IotAbstractDataSinkConfig {
+  productId?: number // Topic 所属产品编号
+  topicSuffix?: string // Topic 后缀，完整 Topic 为 /broadcast/{productId}/{topicSuffix}
+}
+
 /** IoT 数据目的配置，按 type 对应具体实现 */
 export type IotDataSinkConfig
   = | IotDataSinkDatabaseConfig
+    | IotDataSinkDeviceConfig
     | IotDataSinkHttpConfig
     | IotDataSinkKafkaConfig
     | IotDataSinkMqttConfig
@@ -117,6 +130,7 @@ export type IotDataSinkConfig
     | IotDataSinkRedisConfig
     | IotDataSinkRocketMQConfig
     | IotDataSinkTcpConfig
+    | IotDataSinkTopicConfig
     | IotDataSinkWebSocketConfig
 
 /** 数据目的配置表单模型：合并全部类型字段，供表单按 type 切换编辑 */
@@ -130,6 +144,8 @@ export type DataSinkConfig = Partial<
   & IotDataSinkKafkaConfig
   & IotDataSinkRabbitMQConfig
   & IotDataSinkRedisConfig
+  & IotDataSinkDeviceConfig
+  & IotDataSinkTopicConfig
 >
 
 /** IoT 数据流转目的分页 Request VO */

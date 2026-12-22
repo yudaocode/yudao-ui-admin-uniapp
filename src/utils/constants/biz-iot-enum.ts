@@ -402,7 +402,19 @@ export const IotDataSinkTypeEnum = {
   ROCKETMQ: 30,
   RABBITMQ: 31,
   KAFKA: 32,
+  DEVICE: 40, // 转发到设备
+  TOPIC: 41, // 转发到 Topic
 } as const
+
+/** 「转发到设备」支持的接入协议，以及对应的接收说明 */
+export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
+  [ProtocolTypeEnum.MQTT]: '目标设备要先订阅这个 Topic。平台不补发离线期间的消息。',
+  [ProtocolTypeEnum.EMQX]: '目标设备要先订阅这个 Topic。离线期间的消息按 EMQX 会话配置处理。',
+  [ProtocolTypeEnum.TCP]: '目标设备保持连接即可收到。平台不补发离线期间的消息。',
+  [ProtocolTypeEnum.WEBSOCKET]: '目标设备保持连接即可收到。平台不补发离线期间的消息。',
+  [ProtocolTypeEnum.UDP]: '目标设备要定时上报。超过会话有效期没有上报，就收不到。',
+  [ProtocolTypeEnum.COAP]: '目标设备要先观察这个地址。短时间有多条消息时，只保证收到最新一条。',
+}
 
 export const IotRedisDataStructureEnum = { // Redis 数据结构
   STREAM: 1,

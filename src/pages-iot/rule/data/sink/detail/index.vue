@@ -1,5 +1,7 @@
 <!-- 数据目的详情页 -->
 <script lang="ts" setup>
+import type { IotDeviceRespVO } from '@/api/iot/device/device'
+import type { IotProductRespVO } from '@/api/iot/product/product'
 import type { DataSinkConfig, IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 
 import { onShow } from '@dcloudio/uni-app'
@@ -8,8 +10,11 @@ import { computed, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
+import { getSimpleDeviceList } from '@/api/iot/device/device'
+import { getSimpleProductList } from '@/api/iot/product/product'
 import { deleteDataSink, getDataSink } from '@/api/iot/rule/data/sink'
 import { useAccess } from '@/hooks/useAccess'
+import { getBroadcastTopic, getDeviceReceiveAddress, getDeviceReceiveAddressLabel } from '@/pages-iot/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, IotDataSinkTypeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -31,6 +36,9 @@ const detailData = ref<IotDataSinkRespVO>()
 const deleting = ref(false)
 const config = computed<DataSinkConfig>(() => detailData.value?.config || {})
 const sinkType = computed(() => detailData.value?.type)
+const product = ref<IotProductRespVO>()
+const device = ref<IotDeviceRespVO>()
+const receiveAddress = computed(() => getDeviceReceiveAddress(product.value, device.value?.deviceName))
 
 /** 格式化标量值，空值为空 */
 function formatValue(value: any) {
@@ -72,6 +80,22 @@ async function getDetail() {
     return
   }
   detailData.value = await getDataSink(props.id)
+  await loadTarget()
+}
+
+/** 加载转发到设备、Topic 关联的产品和设备 */
+async function loadTarget() {
+  const { productId, deviceId } = config.value
+  const isDevice = sinkType.value === IotDataSinkTypeEnum.DEVICE
+  if (!isDevice && sinkType.value !== IotDataSinkTypeEnum.TOPIC) {
+    return
+  }
+  const [products, devices] = await Promise.all([
+    getSimpleProductList(),
+    isDevice ? getSimpleDeviceList(undefined, productId) : [],
+  ])
+  product.value = products.find(item => item.id === productId)
+  device.value = devices.find(item => item.id === deviceId)
 }
 
 /** 编辑数据目的 */
@@ -229,6 +253,19 @@ onShow(getDetail)
           <wd-cell title="密码" :value="formatSecret(config.password)" />
           <wd-cell title="数据库" :value="formatValue(config.database)" />
           <wd-cell title="主题" :value="config.topic" />
+        </template>
+
+        <!-- 转发到设备 -->
+        <template v-else-if="sinkType === IotDataSinkTypeEnum.DEVICE">
+          <wd-cell title="目标产品" :value="product?.name" />
+          <wd-cell title="目标设备" :value="device?.deviceName" />
+          <wd-cell v-if="receiveAddress" :title="getDeviceReceiveAddressLabel(product?.protocolType)" :value="receiveAddress" />
+        </template>
+
+        <!-- 转发到 Topic -->
+        <template v-else-if="sinkType === IotDataSinkTypeEnum.TOPIC">
+          <wd-cell title="所属产品" :value="product?.name" />
+          <wd-cell title="完整 Topic" :value="getBroadcastTopic(config.productId, config.topicSuffix)" />
         </template>
       </wd-cell-group>
     </view>

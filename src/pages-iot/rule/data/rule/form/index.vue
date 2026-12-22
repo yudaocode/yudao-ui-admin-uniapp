@@ -21,6 +21,7 @@ import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-p
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
 import DataSinkPicker from '@/pages-iot/rule/data/sink/components/data-sink-picker.vue'
 import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
+import { getAllIdentifierLabel } from '@/pages-iot/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IOT_ALL_DEVICE_OPTION, IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -58,7 +59,7 @@ watch(
   (items) => {
     items.forEach((item) => {
       if (shouldShowIdentifierSelect(item) && item.productId) {
-        loadThingModel(parseId(item.productId) as number)
+        loadThingModel(item.productId)
       }
     })
   },
@@ -88,7 +89,7 @@ async function getDetail() {
   sourceConfigs.value = [...(formData.value.sourceConfigs || [])]
   sourceConfigs.value.forEach((item) => {
     if (shouldShowIdentifierSelect(item) && item.productId) {
-      loadThingModel(parseId(item.productId) as number)
+      loadThingModel(item.productId)
     }
   })
 }
@@ -119,15 +120,14 @@ function handleSourceProductChange(item: any) {
 function handleSourceMethodChange(item: any) {
   item.identifier = undefined
   if (shouldShowIdentifierSelect(item) && item.productId) {
-    loadThingModel(parseId(item.productId) as number)
+    loadThingModel(item.productId)
   }
 }
 
 /** 获取设备选项 */
 function getDeviceOptions(productId?: number) {
-  const devices = productId
-    ? deviceOptions.value.filter(item => String(item.productId) === String(productId))
-    : []
+  const id = parseId(productId)
+  const devices = id ? deviceOptions.value.filter(item => item.productId === id) : []
   return [
     IOT_ALL_DEVICE_OPTION,
     ...devices,
@@ -143,12 +143,16 @@ function shouldShowIdentifierSelect(row: any) {
 }
 
 /** 加载物模型 */
-async function loadThingModel(productId: number) {
-  const key = String(productId)
+async function loadThingModel(productId?: number) {
+  const id = parseId(productId)
+  if (!id) {
+    return
+  }
+  const key = String(id)
   if (thingModelCache.value[key]) {
     return
   }
-  thingModelCache.value[key] = await getThingModelList({ productId })
+  thingModelCache.value[key] = await getThingModelList({ productId: id })
 }
 
 /** 获取物模型标识符选项 */
@@ -160,12 +164,15 @@ function getThingModelOptions(row: any) {
   const targetType = row.method === IotDeviceMessageMethodEnum.EVENT_POST.method
     ? IoTThingModelTypeEnum.EVENT
     : IoTThingModelTypeEnum.PROPERTY
-  return list
-    .filter(item => item.type === targetType)
-    .map(item => ({
-      label: `${item.name || item.identifier} (${item.identifier})`,
-      value: item.identifier,
-    }))
+  return [
+    { label: getAllIdentifierLabel(row.method), value: '' }, // 选中后清空标识符，转发全部
+    ...list
+      .filter(item => item.type === targetType)
+      .map(item => ({
+        label: `${item.name || item.identifier} (${item.identifier})`,
+        value: item.identifier,
+      })),
+  ]
 }
 
 /** 校验数据源 */
@@ -174,11 +181,8 @@ function validateSourceConfigs() {
     toast.warning('请至少添加一个数据源')
     return false
   }
-  const invalidIndex = sourceConfigs.value.findIndex((item) => {
-    const missingBase = !item.productId || (item.deviceId === undefined || item.deviceId === null) || !item.method
-    const missingIdentifier = shouldShowIdentifierSelect(item) && !item.identifier
-    return missingBase || missingIdentifier
-  })
+  const invalidIndex = sourceConfigs.value.findIndex(item =>
+    !item.productId || (item.deviceId === undefined || item.deviceId === null) || !item.method)
   if (invalidIndex >= 0) {
     toast.warning(`请完善数据源 ${invalidIndex + 1}`)
     return false
@@ -317,7 +321,7 @@ onMounted(async () => {
               :columns="getThingModelOptions(item)"
               label-key="label"
               value-key="value"
-              placeholder="请选择标识符"
+              :placeholder="getAllIdentifierLabel(item.method)"
               label-width="180rpx"
             />
           </view>

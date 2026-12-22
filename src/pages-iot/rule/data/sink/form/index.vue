@@ -6,6 +6,7 @@ import type { DataSinkConfig, IotDataSinkRespVO, IotDataSinkSaveReqVO } from '@/
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
+import { useQueue } from '@wot-ui/ui/composables/useQueue'
 
 import { createDataSink, getDataSink, updateDataSink } from '@/api/iot/rule/data/sink'
 import { getIntDictOptions } from '@/hooks/useDict'
@@ -13,6 +14,9 @@ import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IOT_REDIS_DATA_STRUCTURE_OPTIONS, IotDataSinkTypeEnum, IotRedisDataStructureEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
+import DeviceConfigForm from './modules/device-config-form.vue'
+import TopicConfigForm from './modules/topic-config-form.vue'
 
 const props = defineProps<{ id?: number | string }>()
 
@@ -29,6 +33,7 @@ definePage({
 })
 
 const toast = useToast()
+const { closeOutside } = useQueue() // 点击空白处关闭问号说明
 const title = computed(() => `${props.id ? '编辑' : '新增'}数据目的`)
 const formLoading = ref(false)
 const formData = ref<Omit<IotDataSinkSaveReqVO, 'config'> & Pick<IotDataSinkRespVO, 'config'>>({
@@ -83,6 +88,10 @@ function createDefaultConfig(type: number = IotDataSinkTypeEnum.HTTP): DataSinkC
       return { ...base, host: '', port: 5672, virtualHost: '/', username: '', password: '', exchange: '', routingKey: '', queue: '' }
     case IotDataSinkTypeEnum.KAFKA:
       return { ...base, bootstrapServers: '', username: '', password: '', ssl: false, topic: '' }
+    case IotDataSinkTypeEnum.DEVICE:
+      return { ...base, productId: undefined, deviceId: undefined }
+    case IotDataSinkTypeEnum.TOPIC:
+      return { ...base, productId: undefined, topicSuffix: '' }
     case IotDataSinkTypeEnum.HTTP:
     default:
       return { ...base, url: '', method: 'POST', headers: {}, query: {}, body: '' }
@@ -150,8 +159,12 @@ async function getDetail() {
 }
 
 /** 类型变更时重置配置 */
-function handleTypeChange() {
-  formData.value.config = createDefaultConfig(formData.value.type)
+function handleTypeChange(type: number) {
+  if (type === formData.value.type) {
+    return
+  }
+  formData.value.type = type
+  formData.value.config = createDefaultConfig(type)
   syncHttpConfigRows()
 }
 
@@ -274,6 +287,20 @@ function buildSubmitConfig() {
         return undefined
       }
       return { ...config.value }
+    case IotDataSinkTypeEnum.DEVICE:
+      if (!validateRequired([{ key: 'productId', label: '目标产品' }, { key: 'deviceId', label: '目标设备' }])) {
+        return undefined
+      }
+      return { ...config.value }
+    case IotDataSinkTypeEnum.TOPIC:
+      if (!validateRequired([{ key: 'productId', label: '所属产品' }, { key: 'topicSuffix', label: 'Topic 后缀' }])) {
+        return undefined
+      }
+      if (!/^[\w.-]+(?:\/[\w.-]+)*$/.test(config.value.topicSuffix)) {
+        toast.warning('Topic 后缀只允许字母、数字、下划线、中划线、点，多级之间使用 / 分隔')
+        return undefined
+      }
+      return { ...config.value }
     default:
       toast.warning('请选择目的类型')
       return undefined
@@ -318,7 +345,7 @@ onMounted(getDetail)
 </script>
 
 <template>
-  <view class="yd-page-container">
+  <view class="yd-page-container" @click="closeOutside">
     <!-- 导航栏 -->
     <wd-navbar :title="title" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
@@ -329,17 +356,14 @@ onMounted(getDetail)
           <wd-form-item title="目的名称" title-width="200rpx" prop="name">
             <wd-input v-model="formData.name" placeholder="请输入目的名称" clearable />
           </wd-form-item>
-          <wd-form-item title="目的类型" title-width="200rpx" center prop="type">
-            <wd-radio-group v-model="formData.type" type="button" @change="handleTypeChange">
-              <wd-radio
-                v-for="dict in getIntDictOptions(DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM)"
-                :key="dict.value"
-                :value="dict.value"
-              >
-                {{ dict.label }}
-              </wd-radio>
-            </wd-radio-group>
-          </wd-form-item>
+          <yd-form-picker
+            :model-value="formData.type"
+            label="目的类型"
+            prop="type"
+            :dict-type="DICT_TYPE.IOT_DATA_SINK_TYPE_ENUM"
+            placeholder="请选择目的类型"
+            @update:model-value="handleTypeChange"
+          />
           <wd-form-item title="目的状态" title-width="200rpx" center prop="status">
             <wd-radio-group v-model="formData.status" type="button">
               <wd-radio
@@ -650,6 +674,10 @@ onMounted(getDetail)
               <wd-input v-model="config.scoreField" placeholder="留空时使用当前时间戳" clearable />
             </wd-form-item>
           </template>
+
+          <DeviceConfigForm v-else-if="formData.type === IotDataSinkTypeEnum.DEVICE" :model-value="config" />
+
+          <TopicConfigForm v-else-if="formData.type === IotDataSinkTypeEnum.TOPIC" :model-value="config" />
         </wd-cell-group>
       </wd-form>
     </view>
