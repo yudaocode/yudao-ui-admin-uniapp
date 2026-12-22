@@ -102,7 +102,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (props.id) {
+    if (formData.value.id) {
       await updateTemplate(formData.value as MesQcTemplateSaveReqVO)
       toast.success('修改成功')
     } else {

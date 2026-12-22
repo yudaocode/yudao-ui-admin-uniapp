@@ -77,7 +77,7 @@ async function handleSubmit() {
 
   formLoading.value = true
   try {
-    if (props.id) {
+    if (formData.value.id) {
       await updatePerformanceResultTemplate(formData.value)
       toast.success('修改成功')
     } else {

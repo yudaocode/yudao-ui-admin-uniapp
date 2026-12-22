@@ -181,7 +181,7 @@ async function handleSubmit() {
         description: row.description || undefined,
       })),
     } as OaTravelReimbursementSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateTravelReimbursement(data)
       toast.success('修改成功')
     } else {

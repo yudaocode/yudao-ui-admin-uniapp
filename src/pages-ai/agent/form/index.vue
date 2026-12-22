@@ -268,7 +268,7 @@ async function handleSubmit(chat: boolean) {
     data.a2aConfig = a2a.value ? buildA2aConfig(data.a2aConfig!) : undefined // 本地 ReAct 不提交连接配置
     // 提交请求
     let id = data.id
-    if (props.id) {
+    if (formData.value.id) {
       await updateAgentMy(data)
       toast.success('修改成功')
     } else {

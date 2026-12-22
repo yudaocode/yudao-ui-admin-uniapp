@@ -151,7 +151,7 @@ async function handleSubmit() {
         price: row.price,
       })),
     } as OaReimbursementSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateReimbursement(data)
       toast.success('修改成功')
     } else {

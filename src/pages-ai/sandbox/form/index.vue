@@ -13,6 +13,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiSandboxBackendTypeEnum, AiSandboxSshAuthTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -295,7 +296,7 @@ async function handleSubmit() {
     if (!data.shellEnabled) {
       data.allowedShellCommands = []
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateSandboxConfig(data)
       toast.success('修改成功')
     } else {
@@ -431,33 +432,38 @@ onMounted(getDetail)
           </wd-form-item>
           <wd-form-item title="CPU 上限" title-width="220rpx" prop="backendConfig.cpus">
             <wd-input-number
-              v-model="formData.backendConfig.cpus"
+              :model-value="formData.backendConfig.cpus ?? ''"
               :min="0.1"
               :max="64"
               :step="0.5"
               :precision="1"
               allow-null
               placeholder="默认 1"
+              @update:model-value="value => formData.backendConfig.cpus = toFiniteNumber(value)"
             />
           </wd-form-item>
           <wd-form-item title="内存上限（MB）" title-width="220rpx" prop="backendConfig.memoryMb">
             <wd-input-number
-              v-model="formData.backendConfig.memoryMb"
+              :model-value="formData.backendConfig.memoryMb ?? ''"
               :min="64"
               :max="262144"
               :step="256"
+              :precision="0"
               allow-null
               placeholder="默认 1024"
+              @update:model-value="value => formData.backendConfig.memoryMb = toFiniteNumber(value)"
             />
           </wd-form-item>
           <wd-form-item title="进程数上限" title-width="220rpx" prop="backendConfig.pidsLimit">
             <wd-input-number
-              v-model="formData.backendConfig.pidsLimit"
+              :model-value="formData.backendConfig.pidsLimit ?? ''"
               :min="16"
               :max="65536"
               :step="16"
+              :precision="0"
               allow-null
               placeholder="默认 256"
+              @update:model-value="value => formData.backendConfig.pidsLimit = toFiniteNumber(value)"
             />
           </wd-form-item>
           <wd-form-item title="允许外网" title-width="220rpx" prop="backendConfig.networkEnabled" center>

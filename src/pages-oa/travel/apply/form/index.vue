@@ -152,7 +152,7 @@ async function handleSubmit() {
         remark: row.remark || undefined,
       })),
     } as OaTravelApplySaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateTravelApply(data)
       toast.success('修改成功')
     } else {

@@ -169,6 +169,7 @@ onMounted(getDetail)
             <wd-input-number
               v-model="formData.accountCount"
               :min="0"
+              :precision="0"
               allow-null
             />
           </wd-form-item>

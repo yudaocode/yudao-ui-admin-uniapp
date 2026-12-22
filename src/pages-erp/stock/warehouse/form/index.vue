@@ -11,6 +11,7 @@ import { createWarehouse, getWarehouse, updateWarehouse } from '@/api/erp/stock/
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
+import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number }>()
@@ -116,10 +117,22 @@ onMounted(getDetail)
             <wd-switch v-model="formData.status" :active-value="CommonStatusEnum.ENABLE" :inactive-value="CommonStatusEnum.DISABLE" />
           </wd-form-item>
           <wd-form-item title="仓储费" title-width="220rpx" prop="warehousePrice" center>
-            <wd-input-number v-model="formData.warehousePrice" :min="0" :precision="2" />
+            <wd-input-number
+              :model-value="formData.warehousePrice ?? ''"
+              :min="0"
+              :precision="2"
+              allow-null
+              @update:model-value="value => formData.warehousePrice = toFiniteNumber(value)"
+            />
           </wd-form-item>
           <wd-form-item title="搬运费" title-width="220rpx" prop="truckagePrice" center>
-            <wd-input-number v-model="formData.truckagePrice" :min="0" :precision="2" />
+            <wd-input-number
+              :model-value="formData.truckagePrice ?? ''"
+              :min="0"
+              :precision="2"
+              allow-null
+              @update:model-value="value => formData.truckagePrice = toFiniteNumber(value)"
+            />
           </wd-form-item>
           <wd-form-item title="负责人" title-width="220rpx" prop="principal">
             <wd-input v-model="formData.principal" placeholder="请输入负责人" clearable />

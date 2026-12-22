@@ -151,7 +151,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     const data = formData.value as AiSensitiveWordConfigSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateSensitiveWordConfig(data)
       toast.success('修改成功')
     } else {

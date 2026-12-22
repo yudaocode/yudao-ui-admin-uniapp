@@ -155,7 +155,7 @@ async function handleSubmit() {
     } else {
       data.beanName = undefined
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateToolMy(data)
       toast.success('修改成功')
     } else {

@@ -155,7 +155,7 @@ async function handleSubmit() {
       ...formData.value,
       items: items.value.map(row => ({ itemId: row.itemId, applyQuantity: row.applyQuantity })),
     }
-    if (props.id) {
+    if (formData.value.id) {
       await updateSupplyApply(data)
       toast.success('修改成功')
     } else {

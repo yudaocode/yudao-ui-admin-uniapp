@@ -187,7 +187,7 @@ async function handleSubmit() {
       workItems,
       planItems,
     } as OaWorkReportSaveReqVO
-    if (props.id) {
+    if (formData.value.id) {
       await updateWorkReport(data)
     } else {
       await createWorkReport(data)
