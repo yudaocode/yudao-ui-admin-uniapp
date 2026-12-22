@@ -7,6 +7,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getIntDictOptions } from '@/hooks/useDict'
 import {
+  averageWeights,
   formatHrmPerformanceQuotaType,
   getDimensionWeightTotal,
   getQuotaWeightTotal,
@@ -94,6 +95,24 @@ function handleDimensionConfirm(dimension: AssessmentDimension) {
 /** 删除维度 */
 function removeDimension(index: number) {
   model.value.dimensions?.splice(index, 1)
+}
+
+/** 平均分配维度权重 */
+function averageDimensionWeight() {
+  const dimensions = model.value.dimensions || []
+  const weights = averageWeights(dimensions.length)
+  dimensions.forEach((dimension, index) => {
+    dimension.weight = weights[index]
+  })
+}
+
+/** 平均分配指标权重 */
+function averageQuotaWeight(dimension: AssessmentDimension) {
+  const quotas = dimension.quotas || []
+  const weights = averageWeights(quotas.length)
+  quotas.forEach((quota, index) => {
+    quota.weight = weights[index]
+  })
 }
 
 /** 打开指标表单 */
@@ -185,14 +204,23 @@ defineExpose({ validate })
             </text>
           </text>
         </view>
-        <wd-button
-          v-if="!disabled"
-          size="small"
-          type="primary"
-          @click="openDimensionForm()"
-        >
-          新增维度
-        </wd-button>
+        <view v-if="!disabled" class="flex shrink-0 gap-12rpx">
+          <wd-button
+            size="small"
+            variant="plain"
+            :disabled="!model.dimensions?.length"
+            @click="averageDimensionWeight"
+          >
+            平均分配
+          </wd-button>
+          <wd-button
+            size="small"
+            type="primary"
+            @click="openDimensionForm()"
+          >
+            新增维度
+          </wd-button>
+        </view>
       </view>
 
       <view
@@ -241,13 +269,22 @@ defineExpose({ validate })
                 {{ getQuotaWeightTotal(dimension) }}%
               </text>
             </text>
-            <wd-button
-              v-if="!disabled"
-              size="small"
-              @click="openQuotaForm(dimensionIndex)"
-            >
-              新增指标
-            </wd-button>
+            <view v-if="!disabled" class="flex shrink-0 gap-12rpx">
+              <wd-button
+                size="small"
+                variant="plain"
+                :disabled="!dimension.quotas?.length"
+                @click="averageQuotaWeight(dimension)"
+              >
+                平均分配
+              </wd-button>
+              <wd-button
+                size="small"
+                @click="openQuotaForm(dimensionIndex)"
+              >
+                新增指标
+              </wd-button>
+            </view>
           </view>
 
           <view

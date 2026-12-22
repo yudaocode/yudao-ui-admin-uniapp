@@ -13,7 +13,7 @@ import {
   fillPortalPerformanceAssessmentQuota,
   getPortalPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
-import { checkHrmPortalAccess, isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
+import { averageWeights, checkHrmPortalAccess, isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,
@@ -116,6 +116,24 @@ function removeQuota(quota: PerformanceAssessmentQuota) {
   if (index >= 0) {
     detail.value.quotas?.splice(index, 1)
   }
+}
+
+/** 平均分配新增指标权重：预置指标权重固定，新增指标均分剩余权重 */
+function averageQuotaWeight(group: DimensionGroup) {
+  const customQuotas = group.quotas.filter(quota => !quota.preset)
+  const presetWeight = group.quotas
+    .filter(quota => quota.preset)
+    .reduce((total, quota) => total + Number(quota.weight || 0), 0)
+  const remainingWeight = Number((100 - presetWeight).toFixed(2))
+  // 每项至少 0.01%
+  if (Math.round(remainingWeight * 100) < customQuotas.length) {
+    toast.warning(`${group.name}扣除预置指标后的剩余权重不足，无法平均分配`)
+    return
+  }
+  const weights = averageWeights(customQuotas.length, remainingWeight)
+  customQuotas.forEach((quota, index) => {
+    quota.weight = weights[index]
+  })
 }
 
 /** 校验绩效指标 */
@@ -266,16 +284,25 @@ onMounted(async () => {
                 </text>
               </view>
             </view>
-            <wd-button
-              v-if="group.allowEdit"
-              size="small"
-              type="primary"
-              variant="plain"
-              :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
-              @click="addQuota(group)"
-            >
-              新增指标
-            </wd-button>
+            <view v-if="group.allowEdit" class="flex shrink-0 gap-12rpx">
+              <wd-button
+                size="small"
+                variant="plain"
+                :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA || group.quotas.every(quota => quota.preset)"
+                @click="averageQuotaWeight(group)"
+              >
+                平均分配
+              </wd-button>
+              <wd-button
+                size="small"
+                type="primary"
+                variant="plain"
+                :disabled="detail.stageType !== HrmPerformanceStageType.FILL_QUOTA"
+                @click="addQuota(group)"
+              >
+                新增指标
+              </wd-button>
+            </view>
           </view>
 
           <view
