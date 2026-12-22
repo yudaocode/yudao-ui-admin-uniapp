@@ -15,6 +15,9 @@ patchedDependencies:
   '@wot-ui/ui@2.5.1':
     hash: 24d27421a02c89014b6ebd2dae753bd77a7e7a7c53d6c56fa91387f2106c4bec
     path: patches/@wot-ui__ui@2.5.1.patch
+  z-paging@2.8.8:
+    hash: b2442b9a19564d5e8dffb71b35b6e6699a73cab223be1cac7082aab322cea635
+    path: patches/z-paging@2.8.8.patch
 
 importers:
 
@@ -118,7 +121,7 @@ importers:
         version: 4.5.1(vue@3.4.21(typescript@5.8.3))
       z-paging:
         specifier: 2.8.8
-        version: 2.8.8
+        version: 2.8.8(patch_hash=b2442b9a19564d5e8dffb71b35b6e6699a73cab223be1cac7082aab322cea635)
     devDependencies:
       '@commitlint/cli':
         specifier: ^19.8.1
@@ -20714,7 +20717,7 @@ snapshots:
 
   yocto-queue@1.2.1: {}
 
-  z-paging@2.8.8: {}
+  z-paging@2.8.8(patch_hash=b2442b9a19564d5e8dffb71b35b6e6699a73cab223be1cac7082aab322cea635): {}
 
   zip-stream@4.1.1:
     dependencies:

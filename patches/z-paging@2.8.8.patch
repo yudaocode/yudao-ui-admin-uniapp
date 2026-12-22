@@ -1,0 +1,6 @@
+diff --git a/components/z-paging/js/modules/scroller.js b/components/z-paging/js/modules/scroller.js
+--- a/components/z-paging/js/modules/scroller.js
++++ b/components/z-paging/js/modules/scroller.js
+@@ -499,1 +499,1 @@ export default {
+-			if (!this.isIos) {
++			if (this.toBottomLoadingMoreEnabled && !this.isIos) {
