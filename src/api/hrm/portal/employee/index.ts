@@ -66,6 +66,6 @@ export function getPortalEmployee() {
 }
 
 /** 更新当前员工档案 */
-export function updatePortalEmployee(data: HrmPortalEmployeeUpdateReqVO) {
+export function updateEmployee(data: HrmPortalEmployeeUpdateReqVO) {
   return http.put<boolean>('/hrm/portal/employee/update', data)
 }

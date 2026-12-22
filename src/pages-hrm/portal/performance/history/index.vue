@@ -7,7 +7,7 @@ import type {
 
 import { onMounted, ref } from 'vue'
 
-import { getPortalPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
+import { getPerformanceAssessmentPage } from '@/api/hrm/portal/performance/assessment'
 import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
@@ -35,7 +35,7 @@ function handleBack() {
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getPortalPerformanceAssessmentPage({
+    const data = await getPerformanceAssessmentPage({
       ...queryParams.value,
       archived: true,
       pageNo,

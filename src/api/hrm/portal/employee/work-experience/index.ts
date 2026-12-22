@@ -17,6 +17,6 @@ export interface EmployeeWorkExperience {
 }
 
 /** 查询当前员工的工作经历列表 */
-export function getPortalEmployeeWorkExperienceList() {
+export function getEmployeeWorkExperienceList() {
   return http.get<EmployeeWorkExperience[]>('/hrm/portal/employee/work-experience/list')
 }

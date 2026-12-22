@@ -12,10 +12,10 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
-  getPortalPerformanceAssessment,
-  previewPortalPerformanceAssessmentScore,
-  rejectPortalPerformanceAssessmentReviewStage,
-  scorePortalPerformanceAssessment,
+  getPerformanceAssessment,
+  previewPerformanceAssessmentScore,
+  rejectPerformanceAssessmentReviewStage,
+  scorePerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 import { checkHrmPortalAccess, isCompletionRateQuota, isValidActualValue } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
@@ -116,7 +116,7 @@ async function previewScore() {
   }
   const previewKey = buildPreviewKey()
   try {
-    const result = await previewPortalPerformanceAssessmentScore({
+    const result = await previewPerformanceAssessmentScore({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
       quotas: quotaList,
@@ -166,7 +166,7 @@ async function rejectPreviousStage() {
   }
   submitting.value = true
   try {
-    await rejectPortalPerformanceAssessmentReviewStage({
+    await rejectPerformanceAssessmentReviewStage({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
       reason,
@@ -199,7 +199,7 @@ async function submitReview() {
   }
   submitting.value = true
   try {
-    await scorePortalPerformanceAssessment({
+    await scorePerformanceAssessment({
       assessmentId: detail.value.id,
       reviewStageId: stage.id,
       comment: stageComment.value.trim(),
@@ -225,7 +225,7 @@ async function getDetail() {
   stageComment.value = ''
   invalidatePreview()
   try {
-    detail.value = await getPortalPerformanceAssessment(props.id as number, props.stageId as number)
+    detail.value = await getPerformanceAssessment(props.id as number, props.stageId as number)
     stageComment.value = detail.value.currentReviewStage?.comment || ''
     const scoreMap = new Map(
       (detail.value.currentReviewStage?.quotaScoreList || []).map(score => [

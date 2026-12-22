@@ -7,8 +7,8 @@ import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
-  confirmPortalPerformanceAssessmentTarget,
-  getPortalPerformanceAssessment,
+  confirmPerformanceAssessmentTarget,
+  getPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 import { HrmPerformanceConfirmationResult } from '@/utils/constants'
 import { checkHrmPortalAccess, isCompletionRateQuota } from '@/pages-hrm/utils'
@@ -49,7 +49,7 @@ async function submitConfirm(pass: number) {
   }
   submitting.value = true
   try {
-    await confirmPortalPerformanceAssessmentTarget({
+    await confirmPerformanceAssessmentTarget({
       assessmentId: detail.value.id,
       pass,
       comment: comment.value.trim()
@@ -69,7 +69,7 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    detail.value = await getPortalPerformanceAssessment(props.id as number, props.stageId as number)
+    detail.value = await getPerformanceAssessment(props.id as number, props.stageId as number)
   } finally {
     loading.value = false
   }

@@ -3,7 +3,7 @@ import type { HrmOperateLogRespVO } from '@/api/hrm/operate-log'
 
 import { ref, watch } from 'vue'
 
-import { getHrmOperateLogPage } from '@/api/hrm/operate-log'
+import { getOperateLogPage } from '@/api/hrm/operate-log'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -22,7 +22,7 @@ async function queryList(pageNo: number, pageSize: number) {
     return
   }
   try {
-    const data = await getHrmOperateLogPage({
+    const data = await getOperateLogPage({
       pageNo,
       pageSize,
       bizId: props.bizId,

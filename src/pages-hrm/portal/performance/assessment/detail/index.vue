@@ -13,9 +13,9 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import {
-  confirmPortalPerformanceAssessmentResult,
-  getPortalPerformanceAssessment,
-  getPortalPerformanceAssessmentProcessRecordList,
+  confirmPerformanceAssessmentResult,
+  getPerformanceAssessment,
+  getPerformanceAssessmentProcessRecordList,
 } from '@/api/hrm/portal/performance/assessment'
 import { useAccess } from '@/hooks/useAccess'
 import { checkHrmPortalAccess, formatHrmDate, isCompletionRateQuota } from '@/pages-hrm/utils'
@@ -137,8 +137,8 @@ async function getDetail() {
   try {
     const stageId = props.stageId ? parseId(props.stageId) : undefined
     const [assessmentData, records] = await Promise.all([
-      getPortalPerformanceAssessment(props.id as number, stageId),
-      getPortalPerformanceAssessmentProcessRecordList(props.id as number, stageId),
+      getPerformanceAssessment(props.id as number, stageId),
+      getPerformanceAssessmentProcessRecordList(props.id as number, stageId),
     ])
     detailData.value = assessmentData
     recordList.value = records
@@ -168,7 +168,7 @@ async function handleConfirmResult() {
   } catch {
     return
   }
-  await confirmPortalPerformanceAssessmentResult({
+  await confirmPerformanceAssessmentResult({
     assessmentId: detailData.value.id,
     pass: 1,
     comment: '结果确认',

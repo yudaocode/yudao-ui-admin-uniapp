@@ -6,7 +6,7 @@ import { downloadApiFile } from '@/utils/download'
 export type PortalAttendanceMonthDetail = AttendanceMonthDetail
 
 /** 获得我的月度考勤详情 */
-export function getPortalAttendanceMonthDetail(params?: { year?: number, month?: number }) {
+export function getAttendanceMonthDetail(params?: { year?: number, month?: number }) {
   return http.get<PortalAttendanceMonthDetail>('/hrm/portal/attendance/statistics/month-detail', params)
 }
 

@@ -16,6 +16,6 @@ export interface EmployeeEducationExperience {
 }
 
 /** 查询当前员工的教育经历列表 */
-export function getPortalEmployeeEducationExperienceList() {
+export function getEmployeeEducationExperienceList() {
   return http.get<EmployeeEducationExperience[]>('/hrm/portal/employee/education-experience/list')
 }

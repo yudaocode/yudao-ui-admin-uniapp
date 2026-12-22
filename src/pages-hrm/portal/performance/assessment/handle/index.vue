@@ -8,9 +8,9 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
-  getPortalPerformanceAssessment,
-  handlePortalPerformanceAssessmentAppeal,
-  handlePortalPerformanceAssessmentResultAudit,
+  getPerformanceAssessment,
+  handlePerformanceAssessmentAppeal,
+  handlePerformanceAssessmentResultAudit,
 } from '@/api/hrm/portal/performance/assessment'
 import {
   HrmPerformanceAssessmentStageStatus,
@@ -91,9 +91,9 @@ async function submitForm(pass: boolean) {
       reviewStageIds: !pass && !isAppealMode.value ? reviewStageIds.value : undefined,
     }
     if (isAppealMode.value) {
-      await handlePortalPerformanceAssessmentAppeal(data)
+      await handlePerformanceAssessmentAppeal(data)
     } else {
-      await handlePortalPerformanceAssessmentResultAudit(data)
+      await handlePerformanceAssessmentResultAudit(data)
     }
     toast.success(`${pageTitle.value}处理成功`)
     navigateBackPlus()
@@ -109,7 +109,7 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    detail.value = await getPortalPerformanceAssessment(props.id as number, props.stageId as number)
+    detail.value = await getPerformanceAssessment(props.id as number, props.stageId as number)
     const latestStage = completedReviewStages.value[completedReviewStages.value.length - 1]
     reviewStageIds.value = latestStage?.id ? [latestStage.id] : []
   } finally {

@@ -7,8 +7,8 @@ import { onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getPortalEmployee, updatePortalEmployee } from '@/api/hrm/portal/employee'
-import { getPortalEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
+import { getPortalEmployee, updateEmployee } from '@/api/hrm/portal/employee'
+import { getEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
 import { createFormSchema } from '@/utils/wot'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmEmployeeIdTypeOptions } from '@/utils/constants'
@@ -54,7 +54,7 @@ function handleBack() {
 async function getDetail() {
   const [employee, fields] = await Promise.all([
     getPortalEmployee(),
-    getPortalEmployeeFieldConfigList(),
+    getEmployeeFieldConfigList(),
   ])
   editableFields.value = new Set(
     fields.filter(field => field.editable).map(field => field.name),
@@ -89,7 +89,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await updatePortalEmployee(formData.value)
+    await updateEmployee(formData.value)
     toast.success('保存成功')
     navigateBackPlus()
   } finally {

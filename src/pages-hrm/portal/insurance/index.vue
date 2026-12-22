@@ -4,7 +4,7 @@ import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/
 
 import { onMounted, ref } from 'vue'
 
-import { getPortalInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
+import { getInsuranceRecordList } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -56,7 +56,7 @@ function loadRecords() {
 /** 加载分页数据 */
 async function queryList() {
   try {
-    allRecords.value = (await getPortalInsuranceRecordList()) || []
+    allRecords.value = (await getInsuranceRecordList()) || []
     const years = allRecords.value.map(record => record.year)
     if (years.length) {
       firstYear.value = Math.min(...years)

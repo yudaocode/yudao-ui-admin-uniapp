@@ -126,13 +126,6 @@ export interface AiKnowledgeChunkSearchRespVO {
   }[] // 命中结果
 }
 
-/** AI 知识库召回对比的失败结果（前端转换，非后端 VO） */
-export interface AiKnowledgeChunkSearchFailure {
-  failed: true // 固定为 true
-  code: number // 错误码
-  msg: string // 错误提示
-}
-
 /** 查询分段分页 */
 export function getKnowledgeChunkPage(params: AiKnowledgeChunkPageReqVO) {
   return http.get<PageResult<AiKnowledgeChunkRespVO>>('/ai/knowledge/chunk/page', params)
@@ -173,24 +166,7 @@ export function estimateSplitCalls(data: AiKnowledgeChunkSplitReqVO) {
   return http.post<AiKnowledgeChunkSplitEstimateRespVO>('/ai/knowledge/chunk/split-estimate', data)
 }
 
-/** 召回测试 */
-export function searchKnowledgeChunk(data: AiKnowledgeChunkSearchReqVO) {
-  return http.post<AiKnowledgeChunkSearchRespVO>('/ai/knowledge/chunk/search', data)
-}
-
-/** 召回测试：同一问题按指定检索模式检索；业务失败不弹全局提示，返回 { failed, msg } 供页面就地展示 */
-export async function searchKnowledgeChunkForCompare(data: AiKnowledgeChunkSearchReqVO): Promise<AiKnowledgeChunkSearchRespVO | AiKnowledgeChunkSearchFailure> {
-  try {
-    return await http.post<AiKnowledgeChunkSearchRespVO>('/ai/knowledge/chunk/search', data, undefined, undefined, { hideErrorToast: true })
-  } catch (error: any) {
-    // 业务错误（code 非 0，且不是 401）转成失败结果，避免并行请求各自弹出全局错误
-    if (error && typeof error.code === 'number' && error.code !== 0 && error.code !== 401) {
-      return {
-        failed: true,
-        code: error.code,
-        msg: error.msg || '检索失败',
-      }
-    }
-    throw error
-  }
+/** 召回测试；hideErrorToast 为 true 时失败不弹提示，由调用方负责反馈 */
+export function searchKnowledgeChunk(data: AiKnowledgeChunkSearchReqVO, hideErrorToast = false) {
+  return http.post<AiKnowledgeChunkSearchRespVO>('/ai/knowledge/chunk/search', data, undefined, undefined, { hideErrorToast })
 }

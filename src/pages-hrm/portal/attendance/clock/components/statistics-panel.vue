@@ -9,7 +9,7 @@ import { computed, ref } from 'vue'
 
 import dayjs from 'dayjs'
 
-import { getPortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
+import { getAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
 import {
   formatHrmDays,
   formatHrmYearMonth,
@@ -63,7 +63,7 @@ async function loadStatistics() {
   loading.value = true
   try {
     const { year, month } = yearMonth.value
-    monthDetail.value = await getPortalAttendanceMonthDetail({ year, month })
+    monthDetail.value = await getAttendanceMonthDetail({ year, month })
     const today = dayjs()
     if (today.year() === year && today.month() + 1 === month) {
       selectedDate.value = today.valueOf()

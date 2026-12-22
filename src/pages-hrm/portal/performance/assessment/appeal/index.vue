@@ -9,8 +9,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import {
-  getPortalPerformanceAssessment,
-  submitPortalPerformanceAssessmentAppeal,
+  getPerformanceAssessment,
+  submitPerformanceAssessmentAppeal,
 } from '@/api/hrm/portal/performance/assessment'
 import { HrmPerformanceAssessmentStageStatus } from '@/utils/constants'
 import { checkHrmPortalAccess } from '@/pages-hrm/utils'
@@ -61,7 +61,7 @@ async function handleSubmit() {
   }
   formLoading.value = true
   try {
-    await submitPortalPerformanceAssessmentAppeal({
+    await submitPerformanceAssessmentAppeal({
       assessmentId: formData.value.assessmentId,
       appealReason: formData.value.appealReason,
       appealFileUrls: formData.value.appealFileUrls,
@@ -82,7 +82,7 @@ async function getDetail() {
   loading.value = true
   formData.value.assessmentId = parseId(props.id) as number
   try {
-    const assessment = await getPortalPerformanceAssessment(props.id as number)
+    const assessment = await getPerformanceAssessment(props.id as number)
     completedReviewStages.value = (assessment.reviewStages || []).filter(
       stage => stage.id != null && stage.status === HrmPerformanceAssessmentStageStatus.PROCESSED,
     )

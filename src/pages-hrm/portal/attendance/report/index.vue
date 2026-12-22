@@ -11,7 +11,7 @@ import dayjs from 'dayjs'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { getPortalAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
+import { getAttendanceMonthDetail } from '@/api/hrm/portal/attendance/statistics'
 import {
   cancelMyAttendanceLeave,
   getMyAttendanceLeaveList,
@@ -137,7 +137,7 @@ function getAttendanceResultClass(result?: string) {
 async function loadMonthDetail() {
   loading.value = true
   try {
-    monthDetail.value = await getPortalAttendanceMonthDetail(yearMonth.value)
+    monthDetail.value = await getAttendanceMonthDetail(yearMonth.value)
   } finally {
     loading.value = false
   }

@@ -9,17 +9,17 @@ import type { EmployeeWorkExperience } from '@/api/hrm/portal/employee/work-expe
 
 import { computed, onMounted, ref } from 'vue'
 
-import { getPortalEmployeeCertificateList } from '@/api/hrm/portal/employee/certificate'
-import { getPortalEmployeeContactList } from '@/api/hrm/portal/employee/contact'
-import { getPortalEmployeeEducationExperienceList } from '@/api/hrm/portal/employee/education-experience'
-import { getPortalEmployeeTrainingExperienceList } from '@/api/hrm/portal/employee/training-experience'
-import { getPortalEmployeeWorkExperienceList } from '@/api/hrm/portal/employee/work-experience'
+import { getEmployeeCertificateList } from '@/api/hrm/portal/employee/certificate'
+import { getEmployeeContactList } from '@/api/hrm/portal/employee/contact'
+import { getEmployeeEducationExperienceList } from '@/api/hrm/portal/employee/education-experience'
+import { getEmployeeTrainingExperienceList } from '@/api/hrm/portal/employee/training-experience'
+import { getEmployeeWorkExperienceList } from '@/api/hrm/portal/employee/work-experience'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { formatEmployeeIdType, formatHrmDate, formatHrmDateRange } from '@/pages-hrm/utils'
 
 const props = defineProps<{
-  employee: HrmPortalEmployeeRespVO
+  employee?: HrmPortalEmployeeRespVO
   fieldConfigList: HrmEmployeeFieldConfigRespVO[]
 }>()
 
@@ -50,11 +50,11 @@ function isVisible(name: string) {
 async function getList() {
   const [educationExperiences, workExperiences, certificates, trainingExperiences, contacts]
     = await Promise.all([
-      getPortalEmployeeEducationExperienceList(),
-      getPortalEmployeeWorkExperienceList(),
-      getPortalEmployeeCertificateList(),
-      getPortalEmployeeTrainingExperienceList(),
-      getPortalEmployeeContactList(),
+      getEmployeeEducationExperienceList(),
+      getEmployeeWorkExperienceList(),
+      getEmployeeCertificateList(),
+      getEmployeeTrainingExperienceList(),
+      getEmployeeContactList(),
     ])
   educationExperienceList.value = educationExperiences
   workExperienceList.value = workExperiences
@@ -76,44 +76,44 @@ defineExpose({ getList })
     </view>
 
     <wd-cell-group border title="基本信息">
-      <wd-cell v-if="isVisible('name')" title="姓名" :value="employee.name" />
+      <wd-cell v-if="isVisible('name')" title="姓名" :value="employee?.name" />
       <wd-cell v-if="isVisible('sex')" title="性别">
         <dict-tag
           :type="DICT_TYPE.SYSTEM_USER_SEX"
-          :value="employee.sex"
+          :value="employee?.sex"
         />
       </wd-cell>
       <wd-cell
         v-if="isVisible('birthday')"
         title="出生时间"
-        :value="formatDateTime(employee.birthday)"
+        :value="formatDateTime(employee?.birthday)"
       />
       <wd-cell
         v-if="isVisible('age')"
         title="年龄"
-        :value="employee.age"
+        :value="employee?.age"
       />
-      <wd-cell v-if="isVisible('country')" title="国家或地区" :value="employee.country" />
-      <wd-cell v-if="isVisible('nation')" title="民族" :value="employee.nation" />
-      <wd-cell v-if="isVisible('nativePlace')" title="籍贯" :value="employee.nativePlace" />
+      <wd-cell v-if="isVisible('country')" title="国家或地区" :value="employee?.country" />
+      <wd-cell v-if="isVisible('nation')" title="民族" :value="employee?.nation" />
+      <wd-cell v-if="isVisible('nativePlace')" title="籍贯" :value="employee?.nativePlace" />
       <wd-cell v-if="isVisible('highestEducation')" title="最高学历">
         <dict-tag
           :type="DICT_TYPE.HRM_EMPLOYEE_EDUCATION"
-          :value="employee.highestEducation"
+          :value="employee?.highestEducation"
         />
       </wd-cell>
       <wd-cell
         v-if="isVisible('idType')"
         title="证件类型"
-        :value="formatEmployeeIdType(employee.idType)"
+        :value="formatEmployeeIdType(employee?.idType)"
       />
-      <wd-cell v-if="isVisible('idNumber')" title="证件号码" :value="employee.idNumber" />
+      <wd-cell v-if="isVisible('idNumber')" title="证件号码" :value="employee?.idNumber" />
     </wd-cell-group>
 
     <wd-cell-group v-if="hasVisibleContactFields" border title="通讯信息">
-      <wd-cell v-if="isVisible('mobile')" title="手机号" :value="employee.mobile" />
-      <wd-cell v-if="isVisible('email')" title="邮箱" :value="employee.email" />
-      <wd-cell v-if="isVisible('address')" title="户籍地址" :value="employee.address" />
+      <wd-cell v-if="isVisible('mobile')" title="手机号" :value="employee?.mobile" />
+      <wd-cell v-if="isVisible('email')" title="邮箱" :value="employee?.email" />
+      <wd-cell v-if="isVisible('address')" title="户籍地址" :value="employee?.address" />
     </wd-cell-group>
 
     <view class="mt-24rpx px-24rpx text-28rpx text-[#333] font-semibold">

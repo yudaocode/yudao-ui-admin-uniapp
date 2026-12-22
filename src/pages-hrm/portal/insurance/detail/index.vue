@@ -4,7 +4,7 @@ import type { HrmPortalInsuranceRecordRespVO } from '@/api/hrm/portal/insurance/
 
 import { computed, onMounted, ref } from 'vue'
 
-import { getPortalInsuranceRecord } from '@/api/hrm/portal/insurance/record'
+import { getInsuranceRecord } from '@/api/hrm/portal/insurance/record'
 import { checkHrmPortalAccess, formatHrmYearMonth } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
@@ -72,7 +72,7 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    detailData.value = await getPortalInsuranceRecord(props.id)
+    detailData.value = await getInsuranceRecord(props.id)
   } finally {
     loading.value = false
   }

@@ -8,7 +8,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { searchKnowledgeChunk, searchKnowledgeChunkForCompare } from '@/api/ai/knowledge/chunk'
+import { searchKnowledgeChunk } from '@/api/ai/knowledge/chunk'
 import { getKnowledge, updateKnowledgeSearchConfig } from '@/api/ai/knowledge/knowledge'
 import { getDictLabel } from '@/hooks/useDict'
 import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
@@ -230,17 +230,12 @@ async function handleCompare() {
       column.resp = undefined
       column.error = undefined
       try {
-        const result = await searchKnowledgeChunkForCompare({ ...req, retrievalMode: mode })
-        if ('failed' in result) {
-          column.status = 'error'
-          column.error = result.msg
-        } else {
-          column.status = 'done'
-          column.resp = result
-        }
+        column.resp = await searchKnowledgeChunk({ ...req, retrievalMode: mode }, true)
+        column.status = 'done'
       } catch (error) {
         column.status = 'error'
-        column.error = error instanceof Error ? error.message : '请求失败，请稍后重试'
+        column.error = (error as { msg?: string } | undefined)?.msg
+          || (error instanceof Error ? error.message : '请求失败，请稍后重试')
       }
     }))
   } finally {

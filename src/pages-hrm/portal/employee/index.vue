@@ -6,7 +6,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { computed, nextTick, ref } from 'vue'
 
 import { getPortalEmployee } from '@/api/hrm/portal/employee'
-import { getPortalEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
+import { getEmployeeFieldConfigList } from '@/api/hrm/portal/employee/field-config'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -31,7 +31,7 @@ const { hasAccessByCodes } = useAccess()
 const accessible = ref(false) // 是否允许访问员工端
 const loading = ref(false) // 页面加载中
 const tabIndex = ref(0) // 当前详情分类下标
-const employee = ref<HrmPortalEmployeeRespVO>({} as HrmPortalEmployeeRespVO) // 当前员工档案
+const employee = ref<HrmPortalEmployeeRespVO>() // 当前员工档案
 const fieldConfigList = ref<HrmEmployeeFieldConfigRespVO[]>([]) // 员工档案字段配置
 const baseInfoRef = ref<InstanceType<typeof BaseInfo>>() // 基本信息 Ref
 const postInfoRef = ref<InstanceType<typeof PostInfo>>() // 岗位信息 Ref
@@ -52,7 +52,7 @@ async function getEmployee() {
   try {
     const [employeeData, fields] = await Promise.all([
       getPortalEmployee(),
-      getPortalEmployeeFieldConfigList(),
+      getEmployeeFieldConfigList(),
     ])
     employee.value = employeeData
     fieldConfigList.value = fields
@@ -104,7 +104,7 @@ onShow(async () => {
 
     <template v-if="accessible">
       <!-- 头部摘要 -->
-      <view v-if="employee.id" class="bg-white px-24rpx py-24rpx">
+      <view v-if="employee?.id" class="bg-white px-24rpx py-24rpx">
         <view class="mb-16rpx flex items-start justify-between gap-16rpx">
           <view class="min-w-0 flex-1 truncate text-36rpx text-[#333] font-semibold">
             {{ employee.name }}
@@ -142,7 +142,7 @@ onShow(async () => {
         </wd-tabs>
       </view>
 
-      <view v-if="loading && !employee.id" class="py-64rpx text-center text-26rpx text-[#999]">
+      <view v-if="loading && !employee?.id" class="py-64rpx text-center text-26rpx text-[#999]">
         <wd-loading size="32rpx" />
         <view class="mt-12rpx">
           正在加载我的档案

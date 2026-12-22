@@ -10,13 +10,13 @@ import { onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 
 import {
-  getPortalPerformanceAssessmentAppealTaskPage,
-  getPortalPerformanceAssessmentFillQuotaTaskPage,
-  getPortalPerformanceAssessmentResultAuditTaskPage,
-  getPortalPerformanceAssessmentResultConfirmationTaskPage,
-  getPortalPerformanceAssessmentReviewTaskPage,
-  getPortalPerformanceAssessmentTargetConfirmationTaskPage,
-  getPortalPerformanceAssessmentTaskCount,
+  getPerformanceAssessmentAppealTaskPage,
+  getPerformanceAssessmentFillQuotaTaskPage,
+  getPerformanceAssessmentResultAuditTaskPage,
+  getPerformanceAssessmentResultConfirmationTaskPage,
+  getPerformanceAssessmentReviewTaskPage,
+  getPerformanceAssessmentTargetConfirmationTaskPage,
+  getPerformanceAssessmentTaskCount,
 } from '@/api/hrm/portal/performance/assessment'
 import { checkHrmPortalAccess, formatHrmDateRange } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
@@ -155,26 +155,26 @@ function currentStageName(item: PortalPerformanceAssessment) {
 /** 获取任务分页 */
 async function getTaskPage(params: HrmPortalPerformanceTaskPageReqVO) {
   if (activeTab.value === HrmPerformanceStageType.FILL_QUOTA) {
-    return await getPortalPerformanceAssessmentFillQuotaTaskPage(params)
+    return await getPerformanceAssessmentFillQuotaTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.TARGET_CONFIRM) {
-    return await getPortalPerformanceAssessmentTargetConfirmationTaskPage(params)
+    return await getPerformanceAssessmentTargetConfirmationTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.OTHER_SCORE) {
-    return await getPortalPerformanceAssessmentReviewTaskPage(params)
+    return await getPerformanceAssessmentReviewTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.RESULT_AUDIT) {
-    return await getPortalPerformanceAssessmentResultAuditTaskPage(params)
+    return await getPerformanceAssessmentResultAuditTaskPage(params)
   }
   if (activeTab.value === HrmPerformanceStageType.RESULT_CONFIRM) {
-    return await getPortalPerformanceAssessmentResultConfirmationTaskPage(params)
+    return await getPerformanceAssessmentResultConfirmationTaskPage(params)
   }
-  return await getPortalPerformanceAssessmentAppealTaskPage(params)
+  return await getPerformanceAssessmentAppealTaskPage(params)
 }
 
 /** 查询任务数量 */
 async function getTaskCount() {
-  taskCount.value = await getPortalPerformanceAssessmentTaskCount(queryParams.value.search)
+  taskCount.value = await getPerformanceAssessmentTaskCount(queryParams.value.search)
 }
 
 /** 加载分页数据 */

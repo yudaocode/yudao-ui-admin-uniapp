@@ -17,6 +17,6 @@ export interface EmployeeCertificate {
 }
 
 /** 查询当前员工的证书列表 */
-export function getPortalEmployeeCertificateList() {
+export function getEmployeeCertificateList() {
   return http.get<EmployeeCertificate[]>('/hrm/portal/employee/certificate/list')
 }

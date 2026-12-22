@@ -10,8 +10,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import {
-  fillPortalPerformanceAssessmentQuota,
-  getPortalPerformanceAssessment,
+  fillPerformanceAssessmentQuota,
+  getPerformanceAssessment,
 } from '@/api/hrm/portal/performance/assessment'
 import { averageWeights, checkHrmPortalAccess, isCompletionRateQuota, isValidTargetValue } from '@/pages-hrm/utils'
 import { navigateBackPlus } from '@/utils'
@@ -175,7 +175,7 @@ async function handleSubmit() {
   }
   submitting.value = true
   try {
-    await fillPortalPerformanceAssessmentQuota({
+    await fillPerformanceAssessmentQuota({
       assessmentId: detail.value.id,
       quotas: (detail.value.quotas || []).map(quota => ({
         id: quota.id,
@@ -208,7 +208,7 @@ async function getDetail() {
   }
   loading.value = true
   try {
-    detail.value = await getPortalPerformanceAssessment(props.id as number)
+    detail.value = await getPerformanceAssessment(props.id as number)
   } finally {
     loading.value = false
   }
