@@ -1707,12 +1707,12 @@ onUnload(() => {
         <view v-if="!agentLoading && agentList.length === 0" class="px-48rpx py-120rpx text-center text-26rpx text-[#999] leading-42rpx">
           暂无可用的 Agent，请先在「Agent 配置」中创建，或到市场挑选
         </view>
-        <view v-else-if="activeAgent && !activeSessionId" class="flex flex-col items-center px-40rpx py-80rpx text-center">
+        <view v-else-if="activeAgent && !activeSessionId" class="box-border w-[100vw] flex flex-col items-center break-words px-40rpx py-80rpx text-center">
           <AgentAvatar :avatar="activeAgent.avatar" size="112rpx" />
           <view class="mt-24rpx max-w-full truncate text-40rpx text-[#333] font-semibold">
             {{ activeAgent.name }}
           </view>
-          <view class="mt-16rpx whitespace-pre-wrap text-27rpx text-[#999] leading-44rpx">
+          <view class="mt-16rpx max-w-full whitespace-pre-wrap text-27rpx text-[#999] leading-44rpx">
             {{ activeAgent.welcomeMessage || DEFAULT_WELCOME_MESSAGE }}
           </view>
           <!-- 预设问题：有才展示 -->
