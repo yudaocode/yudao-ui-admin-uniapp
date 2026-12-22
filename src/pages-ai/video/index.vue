@@ -151,6 +151,7 @@ onUnload(() => {
     <VideoList
       v-if="tabIndex === 1"
       ref="listRef"
+      class="min-h-0 flex flex-1 flex-col"
       @detail="handleDetail"
       @same="handleSame"
       @delete="handleDelete"

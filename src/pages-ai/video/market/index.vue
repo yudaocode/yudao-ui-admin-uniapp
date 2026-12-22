@@ -49,7 +49,7 @@ function handleSame(item: AiVideoRespVO) {
     />
 
     <!-- 公开作品列表：提示词搜索、类型筛选 -->
-    <VideoList square @detail="handleDetail" @same="handleSame" />
+    <VideoList square class="min-h-0 flex flex-1 flex-col" @detail="handleDetail" @same="handleSame" />
 
     <!-- 详情 -->
     <VideoDetailPopup ref="detailRef" @same="handleSame" />
