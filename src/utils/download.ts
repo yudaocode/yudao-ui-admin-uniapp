@@ -234,7 +234,9 @@ function parseDownloadErrorResult(text: string): { code: number, msg: string } |
       && Object.keys(result).every(key => ['code', 'msg', 'data'].includes(key))) {
       return result
     }
-  } catch {}
+  } catch {
+    return undefined
+  }
   return undefined
 }
 

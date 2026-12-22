@@ -70,15 +70,17 @@ function handleFrame(data: string) {
     return
   }
   // 仅处理客服相关帧，其余（im-notification 等）忽略
-  if (frame.type === KEFU_MESSAGE_TYPE) {
-    try {
-      uni.$emit('mall:kefu:message', JSON.parse(frame.content))
-    } catch {}
-  } else if (frame.type === KEFU_MESSAGE_READ) {
-    try {
-      uni.$emit('mall:kefu:read', JSON.parse(frame.content))
-    } catch {}
+  if (frame.type !== KEFU_MESSAGE_TYPE && frame.type !== KEFU_MESSAGE_READ) {
+    return
   }
+  // 帧内容是 JSON 字符串，格式异常时丢弃该帧
+  let content: unknown
+  try {
+    content = JSON.parse(frame.content)
+  } catch {
+    return
+  }
+  uni.$emit(frame.type === KEFU_MESSAGE_TYPE ? 'mall:kefu:message' : 'mall:kefu:read', content)
 }
 
 /** 建立连接（幂等：已连接或连接中则不重复建连） */

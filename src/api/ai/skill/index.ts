@@ -164,7 +164,10 @@ async function uploadSkillZip<T>(url: string, filePath: string, formData?: Recor
         let result: { code?: number, msg?: string, data?: T } | undefined
         try {
           result = typeof res.data === 'string' ? JSON.parse(res.data) : res.data
-        } catch {}
+        } catch {
+          reject(new Error('导入失败'))
+          return
+        }
         if (res.statusCode === 200 && result?.code === 0) {
           resolve(result.data as T)
           return

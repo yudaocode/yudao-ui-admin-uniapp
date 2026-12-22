@@ -4,11 +4,11 @@ import { http } from '@/http/http'
 
 /** OA 用印申请新增/修改 Request VO */
 export interface OaSealApplySaveReqVO {
-  id?: number // 申请编号
+  id?: number // 编号
   sealId?: number // 印章编号
   reason?: string // 用印事由
-  type?: number // 用印类型，字典 oa_seal_apply_type
-  mode?: number // 用印方式，字典 oa_seal_use_mode
+  type?: number // 用印类型，参见 OaSealApplyTypeEnum 枚举
+  mode?: number // 用印方式，参见 OaSealUseModeEnum 枚举
   documentTitle?: string // 文件标题
   documentType?: string // 文件类型
   documentCount?: number // 文件份数
@@ -24,10 +24,10 @@ export interface OaSealApplySaveReqVO {
 
 /** OA 用印申请 Response VO */
 export interface OaSealApplyRespVO {
-  id: number // 申请编号
+  id: number // 编号
   no?: string // 申请单号
   sealId?: number // 印章编号
-  sealNo?: string // 印章编码
+  sealNo?: string // 印章编号
   sealName?: string // 印章名称
   reason?: string // 用印事由
   type?: number // 用印类型，字典 oa_seal_apply_type
@@ -48,12 +48,12 @@ export interface OaSealApplyRespVO {
   userName?: string // 申请人
   deptId?: number // 申请部门编号
   deptName?: string // 申请部门
-  sealType?: number // 印章类型快照，字典 oa_seal_type
+  sealType?: number // 印章类型，字典 oa_seal_type
   keeperUserId?: number // 保管人编号
   keeperName?: string // 保管人
   keeperDeptId?: number // 保管部门编号
   keeperDeptName?: string // 保管部门
-  status?: number // 审批状态，-1 未提交，其余见字典 bpm_process_instance_status
+  status?: number // 审批状态，参见 BpmProcessInstanceStatusEnum 枚举
   useStatus?: number // 用印状态，字典 oa_seal_use_status
   processInstanceId?: string // 流程实例编号
   createTime?: Date // 创建时间
@@ -85,7 +85,7 @@ export function getSealApply(id: number) {
 }
 
 /** 获得可申请的印章分页 */
-export function getAvailableSealPage(params: Record<string, any>) {
+export function getSealPage(params: Record<string, any>) {
   return http.get<PageResult<OaSealRespVO>>('/oa/seal-apply/seal-page', params)
 }
 

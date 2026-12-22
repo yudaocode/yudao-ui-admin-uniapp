@@ -22,7 +22,9 @@ function parseJsonErrorMessage(text: string, fallback: string) {
     if (typeof result?.msg === 'string' && result.msg.trim()) {
       return result.msg as string
     }
-  } catch {}
+  } catch {
+    return fallback
+  }
   return fallback
 }
 

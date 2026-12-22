@@ -95,6 +95,9 @@ const nativeRecorderClient = createNativeRecorderClient({
         })
       }
     } catch {
+      if (!disposed) {
+        toast.error('语音发送失败')
+      }
     } finally {
       sending.value = false
     }

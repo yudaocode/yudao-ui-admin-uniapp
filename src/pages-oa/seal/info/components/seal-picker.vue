@@ -3,7 +3,7 @@ import type { OaSealRespVO } from '@/api/oa/seal'
 
 import { ref, watch } from 'vue'
 
-import { getAvailableSealPage } from '@/api/oa/seal/apply'
+import { getSealPage } from '@/api/oa/seal/apply'
 
 const props = defineProps<{ selectedId?: number }>()
 const emit = defineEmits<{ select: [item: OaSealRespVO] }>()
@@ -21,7 +21,7 @@ watch(visible, (value) => {
 /** 加载分页数据 */
 async function queryList(pageNo: number, pageSize: number) {
   try {
-    const data = await getAvailableSealPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })
+    const data = await getSealPage({ name: keyword.value.trim() || undefined, pageNo, pageSize })
     pagingRef.value?.completeByTotal(data.list, data.total)
   } catch {
     pagingRef.value?.complete(false)

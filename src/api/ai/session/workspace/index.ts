@@ -66,7 +66,10 @@ export async function uploadSessionWorkspaceFileMy(data: AiSessionWorkspaceUploa
         let result: { code?: number, msg?: string, data?: boolean } | undefined
         try {
           result = typeof res.data === 'string' ? JSON.parse(res.data) : res.data
-        } catch {}
+        } catch {
+          reject(new Error('上传失败'))
+          return
+        }
         if (res.statusCode === 200 && result?.code === 0) {
           resolve(!!result.data)
           return
@@ -113,7 +116,9 @@ export async function downloadSessionWorkspaceZipMy(data: AiSessionWorkspaceDown
     let message = '下载失败'
     try {
       message = JSON.parse(await blob.text())?.msg || message
-    } catch {}
+    } catch {
+      throw new Error(message)
+    }
     throw new Error(message)
   }
   await downloadBlobH5(blob, fileName)

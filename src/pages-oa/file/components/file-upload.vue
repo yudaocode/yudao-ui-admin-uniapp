@@ -50,9 +50,10 @@ function handleChoose() {
 async function handleUpload(filePath: string, name: string, size?: number) {
   // 保存上传开始时的目标目录，避免切换目录后登记到其他位置
   const parentId = props.parentId
+  let url: string | undefined
   uploadLoading.value = true
   try {
-    const url = await uploadFile(filePath, 'oa/file')
+    url = await uploadFile(filePath, 'oa/file')
     // 分类由后端根据文件扩展名计算
     await createFileNode({
       parentId,
@@ -64,6 +65,10 @@ async function handleUpload(filePath: string, name: string, size?: number) {
     toast.success('上传成功')
     emit('success')
   } catch {
+    // 文件上传不经过统一请求层，需要页面提示；登记节点失败已由请求层提示
+    if (url === undefined) {
+      toast.error('上传失败')
+    }
   } finally {
     uploadLoading.value = false
   }
