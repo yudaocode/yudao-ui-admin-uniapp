@@ -238,11 +238,6 @@ function handleSelectImage(index: number) {
   }
   emit('select-image', index)
 }
-
-/** 预览图片 */
-function preview(url: string) {
-  uni.previewImage({ urls: [url] })
-}
 </script>
 
 <template>
@@ -417,22 +412,22 @@ function preview(url: string) {
           <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
             当前图片
           </view>
-          <image :src="imageUrl" mode="aspectFit" class="h-320rpx w-full rounded-8rpx bg-[#f5f5f5]" @click="preview(imageUrl)" />
+          <wd-img :src="imageUrl" width="100%" height="320rpx" radius="8rpx" mode="aspectFit" custom-class="bg-[#f5f5f5]" enable-preview />
         </view>
         <view v-if="candidates.length" class="px-24rpx pt-24rpx">
           <view class="mb-8rpx text-28rpx text-[#333] font-semibold">
             候选图（点选选用）
           </view>
           <view class="flex flex-wrap gap-12rpx">
-            <image
+            <view
               v-for="(url, index) in candidates"
               :key="url"
-              :src="url"
-              mode="aspectFill"
-              class="h-140rpx w-140rpx rounded-8rpx"
+              class="h-140rpx w-140rpx overflow-hidden rounded-8rpx"
               :class="index === selectedIndex ? 'border-4rpx border-[#1677ff] border-solid' : ''"
               @click="handleSelectImage(index)"
-            />
+            >
+              <wd-img :src="url" width="100%" height="100%" mode="aspectFill" />
+            </view>
           </view>
         </view>
         <view v-if="storyboard" class="px-24rpx pt-24rpx">

@@ -19,8 +19,6 @@ import { DICT_TYPE, MesAutoCodePartTypeEnum } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
-type PartFormData = Partial<MesMdAutoCodePartSaveReqVO>
-
 const props = defineProps<{
   ruleId: number
 }>()
@@ -32,7 +30,7 @@ const loading = ref(false)
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formData = ref<PartFormData>(getDefaultFormData())
+const formData = ref<Partial<MesMdAutoCodePartSaveReqVO>>(getDefaultFormData())
 const dateFormatOptions = ['yyyy', 'yyyyMM', 'yyyyMMdd', 'yyyyMMddHH', 'yyyyMMddHHmm'].map(value => ({ label: value, value }))
 const cycleFlagOptions = getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)
 const formTitle = computed(() => formData.value.id ? '编辑分段' : '新增分段')
@@ -67,7 +65,7 @@ const formSchema = createFormSchema({
 })
 
 /** 默认表单数据 */
-function getDefaultFormData(): PartFormData {
+function getDefaultFormData(): Partial<MesMdAutoCodePartSaveReqVO> {
   return {
     id: undefined,
     ruleId: props.ruleId,

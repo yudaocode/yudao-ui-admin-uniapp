@@ -48,9 +48,12 @@ const formData = ref<MenuSaveReqVO>({
 })
 const formLoading = ref(false)
 const formSchema = createFormSchema({
-  name: [{ required: true, message: '菜单名称不能为空' }],
+  name: [{ required: true, message: '菜单名称不能为空' }, { max: 50, message: '菜单名称长度不能超过 50 个字符' }],
   type: [{ required: true, message: '菜单类型不能为空' }],
-  path: [{ required: m => m?.type !== SystemMenuTypeEnum.BUTTON, message: '路由地址不能为空' }],
+  path: [
+    { required: m => m?.type !== SystemMenuTypeEnum.BUTTON, message: '路由地址不能为空' },
+    { max: 200, message: '路由地址长度不能超过 200 个字符' },
+  ],
   sort: [{ required: true, message: '显示排序不能为空' }],
   status: [{ required: true, message: '状态不能为空' }],
 })

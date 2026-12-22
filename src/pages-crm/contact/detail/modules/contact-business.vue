@@ -56,7 +56,7 @@ async function handleAdd(business?: CrmBusinessRespVO) {
 }
 
 /** 解除关联商机 */
-async function handleRemove(business: Record<string, any>) {
+async function handleDelete(business: Record<string, any>) {
   try {
     await dialog.confirm({
       title: '提示',
@@ -134,7 +134,7 @@ onUnmounted(() => {
         size="small"
         type="danger"
         variant="plain"
-        @click="handleRemove(business)"
+        @click="handleDelete(business)"
       >
         解除
       </wd-button>

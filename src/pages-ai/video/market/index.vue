@@ -33,7 +33,7 @@ function handleSame(item: AiVideoRespVO) {
   const pages = getCurrentPages()
   if (pages[pages.length - 2]?.route === 'pages-ai/video/index') {
     uni.$emit('ai1:video:same', item.id)
-    uni.navigateBack()
+    navigateBackPlus()
     return
   }
   uni.redirectTo({ url: `/pages-ai/video/index?sameId=${item.id}` })

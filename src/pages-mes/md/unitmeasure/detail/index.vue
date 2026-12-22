@@ -35,7 +35,7 @@ const primaryUnitName = computed(() => {
   if (!primaryId) {
     return ''
   }
-  return unitOptions.value.find(item => String(item.id) === String(primaryId))?.name || `#${primaryId}`
+  return unitOptions.value.find(item => item.id === primaryId)?.name || `#${primaryId}`
 })
 
 /** 返回上一页 */

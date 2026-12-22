@@ -126,7 +126,7 @@ onUnload(() => {
     <view>
       <!-- 会议室图片 -->
       <view v-if="detailData?.picUrl" class="mb-20rpx rounded-12rpx bg-white p-24rpx">
-        <image :src="detailData.picUrl" class="h-320rpx w-full rounded-12rpx" mode="aspectFit" />
+        <wd-img :src="detailData.picUrl" width="100%" height="320rpx" radius="12rpx" mode="aspectFit" />
       </view>
 
       <wd-cell-group border>

@@ -90,12 +90,7 @@ defineExpose({ getList })
           <view class="min-w-0 flex-1">
             <view class="flex items-center gap-12rpx">
               <view class="h-56rpx w-56rpx flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f2f3f5] text-24rpx text-[#666]">
-                <image
-                  v-if="comment.user?.avatar"
-                  :src="comment.user.avatar"
-                  class="h-full w-full"
-                  mode="aspectFill"
-                />
+                <wd-img v-if="comment.user?.avatar" :src="comment.user.avatar" width="100%" height="100%" mode="aspectFill" />
                 <text v-else>{{ getUserInitial(comment.user) }}</text>
               </view>
               <text class="shrink-0 text-26rpx text-[#333] font-semibold">{{ comment.user?.nickname || '系统' }}</text>

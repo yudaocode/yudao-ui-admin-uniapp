@@ -245,7 +245,7 @@ async function handleBackToSteps() {
   const previousRoute = String(previous?.route || previous?.$page?.route || '').replace(/^\//, '')
   const previousId = (previous?.options || previous?.$page?.options)?.id
   if (previousRoute === 'pages-ai/drama/project/index' && parseId(previousId) === projectId) {
-    uni.navigateBack()
+    navigateBackPlus()
   } else {
     uni.redirectTo({ url: `/pages-ai/drama/project/index?id=${projectId}` })
   }
@@ -685,12 +685,9 @@ onUnload(() => {
           <text v-else-if="node.data.business" class="text-22rpx text-[#52c41a]">已保存到项目</text>
         </view>
         <view class="mt-12rpx flex gap-16rpx">
-          <image
-            v-if="getImageUrl(node)"
-            :src="getImageUrl(node)"
-            mode="aspectFill"
-            class="h-112rpx w-112rpx shrink-0 rounded-8rpx"
-          />
+          <view v-if="getImageUrl(node)" class="h-112rpx w-112rpx shrink-0">
+            <wd-img :src="getImageUrl(node)" width="112rpx" height="112rpx" radius="8rpx" mode="aspectFill" />
+          </view>
           <view class="min-w-0 flex-1 text-24rpx text-[#666]">
             <view class="line-clamp-2 break-all">
               {{ getSummary(node) }}

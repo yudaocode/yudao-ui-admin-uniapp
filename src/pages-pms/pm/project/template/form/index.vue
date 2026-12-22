@@ -173,8 +173,8 @@ function handleItemTypesChange() {
   updateBoardSort()
 }
 
-/** 新增状态 */
-function handleAddStatus() {
+/** 添加状态 */
+function handleStatusAdd() {
   if (!formData.value.itemTypes.length) {
     toast.warning('请先选择事项类型')
     return
@@ -330,7 +330,7 @@ function isLastStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
 }
 
 /** 移除状态 */
-function handleRemoveStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
+function handleStatusRemove(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   const index = formData.value.statuses.indexOf(status)
   if (index < 0) {
     return
@@ -344,8 +344,8 @@ function handleRemoveStatus(status: PmsProjectTemplateSaveStatusTemplateReqVO) {
   updateStatusSort()
 }
 
-/** 新增看板列 */
-function handleAddBoard() {
+/** 添加看板列 */
+function handleBoardAdd() {
   if (!formData.value.itemTypes.length) {
     toast.warning('请先选择事项类型')
     return
@@ -429,7 +429,7 @@ function handleMoveBoard(index: number, offset: number) {
 }
 
 /** 移除看板列 */
-function handleRemoveBoard(index: number) {
+function handleBoardRemove(index: number) {
   formData.value.boards.splice(index, 1)
   updateBoardSort()
 }
@@ -783,7 +783,7 @@ onUnmounted(() => {
             size="small"
             type="primary"
             variant="plain"
-            @click="handleAddStatus"
+            @click="handleStatusAdd"
           >
             新增状态
           </wd-button>
@@ -852,7 +852,7 @@ onUnmounted(() => {
                   size="small"
                   type="danger"
                   variant="plain"
-                  @click="handleRemoveStatus(status)"
+                  @click="handleStatusRemove(status)"
                 >
                   删除
                 </wd-button>
@@ -873,7 +873,7 @@ onUnmounted(() => {
             size="small"
             type="primary"
             variant="plain"
-            @click="handleAddBoard"
+            @click="handleBoardAdd"
           >
             新增看板列
           </wd-button>
@@ -925,7 +925,7 @@ onUnmounted(() => {
                 size="small"
                 type="danger"
                 variant="plain"
-                @click="handleRemoveBoard(index)"
+                @click="handleBoardRemove(index)"
               >
                 删除
               </wd-button>

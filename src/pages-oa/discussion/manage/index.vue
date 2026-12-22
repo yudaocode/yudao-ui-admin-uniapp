@@ -6,7 +6,6 @@ import { computed, onMounted, ref } from 'vue'
 
 import { getDiscussionManagePage } from '@/api/oa/discussion'
 import { useAccess } from '@/hooks/useAccess'
-import { useUserStore } from '@/store/user'
 import { navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -20,9 +19,8 @@ definePage({
   },
 })
 
-const { hasAccessByCodes } = useAccess()
-const userStore = useUserStore() // 用户信息
-const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 管理员可按发布人筛选
+const { hasAccessByCodes, hasAccessByRoles } = useAccess()
+const isSuperAdmin = computed(() => hasAccessByRoles(['super_admin'])) // 管理员可按发布人筛选
 const list = ref<OaDiscussionRespVO[]>([])
 const pagingRef = ref<ZPagingRef<OaDiscussionRespVO>>()
 const queryParams = ref<OaDiscussionPageReqVO>({})

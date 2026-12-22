@@ -32,10 +32,9 @@ definePage({
 
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}工作站`)
-type WorkstationFormData = Partial<MesMdWorkstationSaveReqVO>
 const formLoading = ref(false)
 const codeLoading = ref(false)
-const formData = ref<WorkstationFormData>(getDefaultFormData())
+const formData = ref<Partial<MesMdWorkstationSaveReqVO>>(getDefaultFormData())
 const formSchema = createFormSchema({
   code: [{ required: true, message: '工作站编码不能为空' }],
   name: [{ required: true, message: '工作站名称不能为空' }],
@@ -51,7 +50,7 @@ function handleBack() {
 }
 
 /** 获取默认表单数据 */
-function getDefaultFormData(): WorkstationFormData {
+function getDefaultFormData(): Partial<MesMdWorkstationSaveReqVO> {
   return {
     id: undefined,
     code: '',

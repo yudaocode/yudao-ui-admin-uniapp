@@ -129,7 +129,9 @@ async function handleUnbind(link: DramaResourceLink) {
     <template v-if="view === VIEW_OPTIONS[0]">
       <view v-for="shot in shots" :key="shot.id" class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx">
         <view class="flex gap-16rpx">
-          <image v-if="shot.imageUrl" :src="shot.imageUrl" mode="aspectFill" class="h-96rpx w-96rpx shrink-0 rounded-8rpx" />
+          <view v-if="shot.imageUrl" class="h-96rpx w-96rpx shrink-0">
+            <wd-img :src="shot.imageUrl" width="96rpx" height="96rpx" radius="8rpx" mode="aspectFill" />
+          </view>
           <view class="min-w-0 flex-1">
             <view class="flex items-center gap-12rpx">
               <text class="truncate text-28rpx text-[#333] font-semibold">{{ shot.title }}</text>
@@ -161,7 +163,9 @@ async function handleUnbind(link: DramaResourceLink) {
     <template v-else>
       <view v-for="asset in assets" :key="asset.id" class="mx-24rpx mt-16rpx rounded-16rpx bg-white p-24rpx">
         <view class="flex gap-16rpx">
-          <image v-if="asset.imageUrl" :src="asset.imageUrl" mode="aspectFill" class="h-96rpx w-96rpx shrink-0 rounded-8rpx" />
+          <view v-if="asset.imageUrl" class="h-96rpx w-96rpx shrink-0">
+            <wd-img :src="asset.imageUrl" width="96rpx" height="96rpx" radius="8rpx" mode="aspectFill" />
+          </view>
           <view class="min-w-0 flex-1">
             <view class="text-22rpx text-[#999]">
               {{ DRAMA_RESOURCE_LABELS[asset.kind] }}

@@ -12,7 +12,7 @@ export const WORKFLOW_PUBLIC_STATUS_OPTIONS = [
   { label: '未公开', value: false },
 ] // 公开状态的搜索选项
 
-export const WORKFLOW_PUBLISH_REMARK_MAX_LENGTH = 512 // 发布说明的长度上限，与后端一致
+export const WORKFLOW_PUBLISH_REMARK_MAX_LENGTH = 512 // 发布说明的长度上限
 
 export const WORKFLOW_COPY_NAME_SUFFIX = ' 副本' // 复制时名称的后缀
 

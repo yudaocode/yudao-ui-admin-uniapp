@@ -7,6 +7,7 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDiscussionLike, createDiscussionReply, deleteDiscussionLike, deleteDiscussionReply, getDiscussionReplyPage } from '@/api/oa/discussion'
+import { useAccess } from '@/hooks/useAccess'
 import { useUserStore } from '@/store/user'
 import { formatDateTime } from '@/utils/date'
 
@@ -21,9 +22,10 @@ const emit = defineEmits<{
 const dialog = useDialog()
 const toast = useToast()
 const detail = toRef(props, 'detail') // 讨论详情
+const { hasAccessByRoles } = useAccess()
 const userStore = useUserStore()
 const currentUserId = computed(() => userStore.userInfo?.userId) // 当前用户编号
-const isSuperAdmin = computed(() => userStore.roles.includes('super_admin')) // 是否为超级管理员
+const isSuperAdmin = computed(() => hasAccessByRoles(['super_admin'])) // 是否为超级管理员
 const list = ref<OaDiscussionReplyRespVO[]>([]) // 回复列表
 const pagingRef = ref<ZPagingRef<OaDiscussionReplyRespVO> & { pageNo: number }>() // pageNo 为 z-paging 运行时字段，d.ts 未声明
 const composing = ref(false) // 是否展开主回复输入区

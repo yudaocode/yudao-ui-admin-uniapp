@@ -5,6 +5,7 @@ import type { KeFuConversationRespVO } from '@/api/mall/promotion/kefu/conversat
 import { onUnload } from '@dcloudio/uni-app'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
+import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteConversation, getConversationList, updateConversationPinned } from '@/api/mall/promotion/kefu/conversation'
@@ -21,6 +22,7 @@ definePage({
   },
 })
 
+const dialog = useDialog()
 const toast = useToast()
 const conversations = ref<KeFuConversationRespVO[]>([])
 const actionVisible = ref(false)
@@ -74,11 +76,12 @@ async function togglePin(item: KeFuConversationRespVO) {
 
 /** 删除会话（二次确认） */
 async function confirmDelete(item: KeFuConversationRespVO) {
-  const { confirm } = await uni.showModal({
-    title: '提示',
-    content: '确定删除该会话吗？',
-  })
-  if (!confirm) {
+  try {
+    await dialog.confirm({
+      title: '提示',
+      msg: '确定删除该会话吗？',
+    })
+  } catch {
     return
   }
   await deleteConversation(item.id!)

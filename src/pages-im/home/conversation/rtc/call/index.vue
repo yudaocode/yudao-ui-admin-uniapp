@@ -3,6 +3,8 @@
 import { onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
+import { navigateBackPlus } from '@/utils'
+
 import RtcCallContainer from './modules/rtc-call-container.vue'
 
 definePage({
@@ -26,7 +28,7 @@ function handleEnded() {
   const pages = getCurrentPages()
   const previousPage = pages[pages.length - 2]
   if (previousPage?.route && previousPage.route !== RTC_CALL_ROUTE) {
-    uni.navigateBack()
+    navigateBackPlus()
     return
   }
   uni.reLaunch({ url: RTC_FALLBACK_URL })

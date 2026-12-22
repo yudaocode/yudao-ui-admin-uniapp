@@ -22,7 +22,7 @@ definePage({
 const summary = ref<CombinationRecordSummaryRespVO>({ userCount: 0, successCount: 0, virtualGroupCount: 0 }) // 拼团记录统计
 const list = ref<CombinationRecordPageItemRespVO[]>([])
 const pagingRef = ref<ZPagingRef<CombinationRecordPageItemRespVO>>()
-const queryParams = ref<Partial<CombinationRecordPageReqVO>>({})
+const queryParams = ref<CombinationRecordPageReqVO>({})
 
 /** 返回上一页 */
 function handleBack() {

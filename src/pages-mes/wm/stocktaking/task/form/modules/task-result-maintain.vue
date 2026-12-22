@@ -45,9 +45,8 @@ type MesWmStockTakingTaskResultFormData = Partial<MesWmStockTakingTaskResultSave
 const formData = ref<MesWmStockTakingTaskResultFormData>(getDefaultFormData())
 const taskLineOptions = ref<TaskLineOption[]>([]) // 盘点清单选项
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
-const isCreateMode = computed(() => !formData.value.id)
-const isLineSelected = computed(() => isCreateMode.value && !!formData.value.lineId)
-const formTitle = computed(() => isCreateMode.value ? '新增盘点结果' : '编辑盘点结果')
+const isLineSelected = computed(() => !formData.value.id && !!formData.value.lineId)
+const formTitle = computed(() => `${formData.value.id ? '编辑' : '新增'}盘点结果`)
 const itemDisplayValue = computed(() => {
   if (formData.value.itemCode || formData.value.itemName) {
     return `${formData.value.itemCode || ''} ${formData.value.itemName || ''}`.trim()
@@ -368,9 +367,9 @@ onUnmounted(() => {
         <wd-form ref="formRef" :model="formData" :schema="formSchema">
           <wd-cell-group border>
             <yd-form-picker
-              v-if="isCreateMode || formData.lineId"
+              v-if="!formData.id || formData.lineId"
               v-model="formData.lineId"
-              :disabled="!isCreateMode"
+              :disabled="!!formData.id"
               label="盘点清单"
               label-width="220rpx"
               :columns="taskLineOptions"
