@@ -16,6 +16,7 @@ declare module 'vue' {
     DeptFormPicker: typeof import('./../components/system-select/dept-form-picker.vue')['default']
     DeptSearchPicker: typeof import('./../components/system-select/dept-search-picker.vue')['default']
     DictTag: typeof import('./../components/dict-tag/dict-tag.vue')['default']
+    FilePreview: typeof import('./../components/file-preview/file-preview.vue')['default']
     HomeCalendar: typeof import('./../components/hrm-calendar/home-calendar.vue')['default']
     MailTemplateFormPicker: typeof import('./../components/system-select/mail-template-form-picker.vue')['default']
     MpAccountPicker: typeof import('./../components/mp-select/mp-account-picker.vue')['default']

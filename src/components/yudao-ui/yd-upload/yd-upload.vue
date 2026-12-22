@@ -1,10 +1,13 @@
 <script lang="ts" setup>
 import type { ImageMode } from '@wot-ui/ui/components/wd-img/types'
-import type { UploadBeforeUpload, UploadFile, UploadFileItem, UploadFileType, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
+import type { UploadBeforePreview, UploadBeforeUpload, UploadFile, UploadFileItem, UploadFileType, UploadMethod } from '@wot-ui/ui/components/wd-upload/types'
 import { computed, ref, watch } from 'vue'
 
-import { getFileNameFromUrl } from '@/utils/download'
+import { getFileExtFromUrl, getFileNameFromUrl, openAttachment } from '@/utils/download'
 import { checkFileType, getAcceptExtensions, getUploadLimit, uploadFileFromPath } from '@/utils/uploadFile'
+// #ifdef H5
+import FilePreview from '@/components/file-preview/file-preview.vue'
+// #endif
 
 const props = withDefaults(defineProps<{
   modelValue?: string[] // 已上传文件的访问地址数组
@@ -35,9 +38,12 @@ const emit = defineEmits<{
   'remove': [value: any]
 }>()
 
+const VIDEO_FILE_EXTENSIONS = ['ogm', 'webm', 'ogv', 'asx', 'm4v', 'mp4', 'mpg', 'mpeg', 'dat', 'asf', 'avi', 'rm', 'rmvb', 'mov', 'wmv', 'flv', 'mkv', 'video'] // 与 wd-upload 识别的视频扩展名一致
+
 // 内部文件列表（含上传中/失败状态），由 wd-upload 双向维护；
 // 避免上传过程中因外部 modelValue 回流而重置列表、打断仍在上传的文件
 const innerFileList = ref<UploadFile[]>([])
+const previewFile = ref<{ url: string, name: string }>() // H5 正在预览的文件
 const maxSizeBytes = computed(() => (props.maxSize && props.maxSize > 0 ? props.maxSize * 1024 * 1024 : Number.MAX_VALUE))
 const limit = computed(() => getUploadLimit(props.maxNumber)) // undefined 表示不限数量
 
@@ -88,6 +94,22 @@ const beforeUpload: UploadBeforeUpload = ({ files }) => {
     uni.showToast({ icon: 'none', title: `文件格式不正确，请上传 ${props.accept.join('/')} 格式` })
   }
   return matched
+}
+
+/** 点击预览：图片、视频沿用 wd-upload 的预览；其它文件 H5 在线预览，非 H5 下载后打开（wd-upload 默认直接打开远程地址会失败） */
+const beforePreview: UploadBeforePreview = ({ file, imgList }) => {
+  // wd-upload 只在点击图片时传入非空的 imgList
+  if (imgList.length > 0 || [file.name, file.url].some(value => VIDEO_FILE_EXTENSIONS.includes(getFileExtFromUrl(value)))) {
+    return true
+  }
+  const url = resolveUrl(file)
+  // #ifdef H5
+  previewFile.value = { url, name: file.name || getFileNameFromUrl(url) || '附件' }
+  // #endif
+  // #ifndef H5
+  openAttachment(url)
+  // #endif
+  return false
 }
 
 /** 自定义上传方法：复用 uploadFileFromPath，按 VITE_UPLOAD_TYPE 分流（server 后端上传 / client S3 直传） */
@@ -152,6 +174,7 @@ function handleOversize() {
       :disabled="disabled"
       :max-size="maxSizeBytes"
       :before-upload="beforeUpload"
+      :before-preview="beforePreview"
       :image-mode="imageMode"
       @change="handleChange"
       @oversize="handleOversize"
@@ -173,6 +196,7 @@ function handleOversize() {
       :disabled="disabled"
       :max-size="maxSizeBytes"
       :before-upload="beforeUpload"
+      :before-preview="beforePreview"
       :image-mode="imageMode"
       @change="handleChange"
       @oversize="handleOversize"
@@ -180,5 +204,9 @@ function handleOversize() {
       @fail="handleFail"
       @remove="handleRemove"
     />
+    <!-- #ifdef H5 -->
+    <!-- 文件预览 -->
+    <FilePreview v-if="previewFile" :url="previewFile.url" :name="previewFile.name" @close="previewFile = undefined" />
+    <!-- #endif -->
   </view>
 </template>

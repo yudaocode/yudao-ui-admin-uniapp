@@ -329,10 +329,12 @@ export function openAttachment(url?: string) {
       uni.openDocument({
         filePath: res.tempFilePath,
         ...(fileType ? { fileType } : {}),
-        complete: () => {
+        success: () => {
           uni.hideLoading()
         },
         fail: () => {
+          // 先关闭 loading 再提示，避免 hideLoading 把 toast 一起关掉
+          uni.hideLoading()
           uni.showToast({
             icon: 'none',
             title: '附件打开失败',
