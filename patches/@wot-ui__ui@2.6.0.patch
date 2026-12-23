@@ -26,7 +26,7 @@ index 45afdfe6caf91626e1ea5e1bb8dd11eb3bbcd5dc..d985ade124d23cd859fa7bc078b43fa8
    emit('cancel')
  }
 diff --git a/composables/useChildren.ts b/composables/useChildren.ts
-index cc08726b9a69d40ddb745ff19bf63cb85dc6b948..c4bd4e09b1bb31f0ff13e9ddf0b2b03fee5e54f3 100644
+index cc08726b9a69d40ddb745ff19bf63cb85dc6b948..b841e9d0b2185c90b8a9bb3da804b052ede15819 100644
 --- a/composables/useChildren.ts
 +++ b/composables/useChildren.ts
 @@ -37,12 +37,11 @@ export function flattenVNodes(children: VNode) {
@@ -47,31 +47,34 @@ index cc08726b9a69d40ddb745ff19bf63cb85dc6b948..c4bd4e09b1bb31f0ff13e9ddf0b2b03f
  }
  
  export function sortChildren(
-@@ -51,20 +50,25 @@ export function sortChildren(
+@@ -51,20 +50,28 @@ export function sortChildren(
    internalChildren: ComponentInternalInstance[]
  ) {
    const vnodes = parent && parent.subTree && parent.subTree.children ? flattenVNodes(parent.subTree) : []
 -  internalChildren.sort((a, b) => findVNodeIndex(vnodes, a.vnode) - findVNodeIndex(vnodes, b.vnode))
 -
 -  const orderedPublicChildren = internalChildren.map((item) => item.proxy!)
-+  // 小程序等平台没有 vnode，无法据此排序；两组子组件同步增删，保持注册顺序即可
-+  if (!vnodes.length) return
++  // 小程序等平台没有 vnode，internalChildren 保持注册顺序
++  if (vnodes.length) {
++    // 排序前一次性算好位置，避免在比较函数中反复线性查找
++    const vnodeIndexMap = new Map<VNode, number>()
++    vnodes.forEach((vnode, index) => {
++      if (!vnodeIndexMap.has(vnode)) vnodeIndexMap.set(vnode, index)
++    })
++    const internalIndexMap = new Map<number, number>()
++    internalChildren.forEach((child) => {
++      internalIndexMap.set(child.uid, findVNodeIndex(vnodes, vnodeIndexMap, child.vnode))
++    })
++    internalChildren.sort((a, b) => internalIndexMap.get(a.uid)! - internalIndexMap.get(b.uid)!)
++  }
  
 -  publicChildren.sort((a, b) => {
 -    const getIndex = (comp: ComponentPublicInstance) => {
 -      const uid = comp.$.uid
 -      return orderedPublicChildren.findIndex((i) => i.$.uid === uid)
 -    }
-+  // 排序前一次性算好位置，避免在比较函数中反复线性查找
-+  const vnodeIndexMap = new Map<VNode, number>()
-+  vnodes.forEach((vnode, index) => {
-+    if (!vnodeIndexMap.has(vnode)) vnodeIndexMap.set(vnode, index)
-+  })
-+  const internalIndexMap = new Map<number, number>()
-+  internalChildren.forEach((child) => {
-+    internalIndexMap.set(child.uid, findVNodeIndex(vnodes, vnodeIndexMap, child.vnode))
-+  })
-+  internalChildren.sort((a, b) => internalIndexMap.get(a.uid)! - internalIndexMap.get(b.uid)!)
++  // 两组顺序已对齐时无需排序
++  if (publicChildren.every((child, index) => child.$.uid === internalChildren[index]?.uid)) return
  
 -    const indexA = getIndex(a)
 -    const indexB = getIndex(b)
@@ -80,7 +83,7 @@ index cc08726b9a69d40ddb745ff19bf63cb85dc6b948..c4bd4e09b1bb31f0ff13e9ddf0b2b03f
 +  internalChildren.forEach((child, index) => {
 +    publicIndexMap.set(child.uid, index)
    })
-+  publicChildren.sort((a, b) => publicIndexMap.get(a.$.uid)! - publicIndexMap.get(b.$.uid)!)
++  publicChildren.sort((a, b) => (publicIndexMap.get(a.$.uid) ?? -1) - (publicIndexMap.get(b.$.uid) ?? -1))
  }
  
  export function useChildren<
