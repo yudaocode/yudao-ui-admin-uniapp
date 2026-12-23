@@ -231,7 +231,7 @@ async function handleDelete(row: AiKnowledgeDocumentRespVO) {
 }
 
 /** 批量删除 */
-async function handleBatchDelete() {
+async function handleDeleteBatch() {
   try {
     await dialog.confirm({ title: '提示', msg: `将删除选中的 ${selectedIds.value.length} 份文档，并一并移除其分段、索引和已提取图片，是否确认？` })
   } catch {
@@ -358,7 +358,7 @@ onUnload(() => {
         <wd-button class="flex-1" variant="plain" :disabled="!selectedIds.length" @click="handleBatchReprocess">
           批量重新处理
         </wd-button>
-        <wd-button class="flex-1" type="danger" :disabled="!selectedIds.length" @click="handleBatchDelete">
+        <wd-button class="flex-1" type="danger" :disabled="!selectedIds.length" @click="handleDeleteBatch">
           批量删除
         </wd-button>
       </view>
