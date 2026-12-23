@@ -153,7 +153,7 @@ export function previewCodegen(tableId: number) {
 
 /** 删除数据库的表和字段定义 */
 export function deleteCodegenTable(tableId: number) {
-  return http.delete<boolean>(`/infra/codegen/delete?tableId=${tableId}`)
+  return http.delete<boolean>(`/infra/codegen/delete?id=${tableId}`)
 }
 
 /** 更新数据库的表和字段定义 */
