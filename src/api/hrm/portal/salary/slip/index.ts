@@ -45,7 +45,7 @@ export function getSalarySlipList(params?: HrmPortalSalarySlipListReqVO) {
   return http.get<HrmPortalSalarySlipRespVO[]>('/hrm/portal/salary/slip/list', params)
 }
 
-/** 查询我的工资条详情 */
+/** 查询我的工资条 */
 export function getSalarySlip(id: number) {
   return http.get<HrmPortalSalarySlipRespVO>(`/hrm/portal/salary/slip/get?id=${id}`)
 }

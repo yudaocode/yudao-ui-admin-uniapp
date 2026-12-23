@@ -47,7 +47,7 @@ export function getSimpleOfficialDocTemplateList() {
   return http.get<OaOfficialDocTemplateRespVO[]>('/oa/officialdoc-template/simple-list')
 }
 
-/** 查询套红模板详情 */
+/** 查询套红模板 */
 export function getOfficialDocTemplate(id: number) {
   return http.get<OaOfficialDocTemplateRespVO>('/oa/officialdoc-template/get', { id })
 }

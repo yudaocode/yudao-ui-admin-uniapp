@@ -60,7 +60,7 @@ export function getSupplyItemSelectPage(params: Record<string, any>) {
   return http.get<PageResult<OaSupplyItemRespVO>>('/oa/supply-item/select-page', params)
 }
 
-/** 查询办公用品详情 */
+/** 查询办公用品 */
 export function getSupplyItem(id: number) {
   return http.get<OaSupplyItemRespVO>('/oa/supply-item/get', { id })
 }
