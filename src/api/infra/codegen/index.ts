@@ -138,7 +138,7 @@ export function getCodegenTablePage(params: CodegenTablePageReqVO) {
 
 /** 查询表和字段定义详情 */
 export function getCodegenDetail(tableId: number) {
-  return http.get<CodegenDetailRespVO>(`/infra/codegen/detail?tableId=${tableId}`)
+  return http.get<CodegenDetailRespVO>(`/infra/codegen/get-detail?tableId=${tableId}`)
 }
 
 /** 基于数据库的表结构，同步数据库的表和字段定义 */

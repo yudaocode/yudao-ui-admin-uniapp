@@ -168,7 +168,7 @@ export function deleteDeviceList(ids: number[]) {
 
 /** 查询设备数量 */
 export function getDeviceCount(productId: number) {
-  return http.get<number>(`/iot/device/count?productId=${productId}`)
+  return http.get<number>(`/iot/device/get-count?productId=${productId}`)
 }
 
 /** 查询设备精简列表 */

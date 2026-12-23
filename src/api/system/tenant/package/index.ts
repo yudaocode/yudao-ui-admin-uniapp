@@ -41,7 +41,7 @@ export function getTenantPackagePage(params: TenantPackagePageReqVO) {
 
 /** 查询租户套餐精简列表 */
 export function getSimpleTenantPackageList() {
-  return http.get<TenantPackageSimpleRespVO[]>('/system/tenant-package/get-simple-list')
+  return http.get<TenantPackageSimpleRespVO[]>('/system/tenant-package/simple-list')
 }
 
 /** 查询租户套餐 */

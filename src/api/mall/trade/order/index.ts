@@ -243,7 +243,7 @@ export function getOrderPage(params: TradeOrderPageReqVO) {
 
 /** 查询交易订单统计 */
 export function getOrderSummary(params: TradeOrderPageReqVO) {
-  return http.get<TradeOrderSummaryRespVO>('/trade/order/summary', params)
+  return http.get<TradeOrderSummaryRespVO>('/trade/order/get-summary', params)
 }
 
 /** 查询交易订单详情 */
