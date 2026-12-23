@@ -60,7 +60,7 @@ export function getLevel(id: number) {
 
 /** 查询会员等级精简列表，只包含被开启的会员等级 */
 export function getSimpleLevelList() {
-  return http.get<MemberLevelSimpleRespVO[]>('/member/level/list-all-simple')
+  return http.get<MemberLevelSimpleRespVO[]>('/member/level/simple-list')
 }
 
 /** 查询会员等级列表 */

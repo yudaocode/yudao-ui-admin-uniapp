@@ -62,5 +62,5 @@ export function deleteBrand(id: number) {
 
 /** 查询品牌精简列表 */
 export function getSimpleBrandList() {
-  return http.get<ProductBrandSimpleRespVO[]>('/product/brand/list-all-simple')
+  return http.get<ProductBrandSimpleRespVO[]>('/product/brand/simple-list')
 }

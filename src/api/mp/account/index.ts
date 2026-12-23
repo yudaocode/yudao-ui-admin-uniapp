@@ -71,7 +71,7 @@ export function getAccountPage(params: MpAccountPageReqVO) {
 
 /** 查询公众号账号精简列表 */
 export function getSimpleAccountList() {
-  return http.get<MpAccountSimpleRespVO[]>('/mp/account/list-all-simple')
+  return http.get<MpAccountSimpleRespVO[]>('/mp/account/simple-list')
 }
 
 /** 生成公众号二维码 */

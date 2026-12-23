@@ -89,7 +89,7 @@ export function getDeliveryExpressTemplate(id: number) {
 
 /** 查询快递运费模板精简列表 */
 export function getSimpleDeliveryExpressTemplateList() {
-  return http.get<DeliveryExpressTemplateSimpleRespVO[]>('/trade/delivery/express-template/list-all-simple')
+  return http.get<DeliveryExpressTemplateSimpleRespVO[]>('/trade/delivery/express-template/simple-list')
 }
 
 /** 新增快递运费模板 */

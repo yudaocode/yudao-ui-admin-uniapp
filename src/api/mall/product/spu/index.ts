@@ -158,7 +158,7 @@ export function getSpuCount(params?: ProductSpuPageReqVO) {
 
 /** 查询商品 SPU 精简列表 */
 export function getSimpleSpuList() {
-  return http.get<ProductSpuSimpleRespVO[]>('/product/spu/list-all-simple')
+  return http.get<ProductSpuSimpleRespVO[]>('/product/spu/simple-list')
 }
 
 /** 查询商品 SPU 详情列表 */

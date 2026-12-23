@@ -40,7 +40,7 @@ export function getArticleCategoryPage(params: ArticleCategoryPageReqVO) {
 
 /** 查询文章分类精简列表 */
 export function getSimpleArticleCategoryList() {
-  return http.get<ArticleCategorySimpleRespVO[]>('/promotion/article-category/list-all-simple')
+  return http.get<ArticleCategorySimpleRespVO[]>('/promotion/article-category/simple-list')
 }
 
 /** 查询文章分类 */

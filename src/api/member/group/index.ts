@@ -53,7 +53,7 @@ export function getGroup(id: number) {
 
 /** 查询用户分组精简列表，只包含被开启的用户分组 */
 export function getSimpleGroupList() {
-  return http.get<MemberGroupSimpleRespVO[]>('/member/group/list-all-simple')
+  return http.get<MemberGroupSimpleRespVO[]>('/member/group/simple-list')
 }
 
 /** 查询用户分组分页 */

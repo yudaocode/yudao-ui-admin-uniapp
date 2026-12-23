@@ -48,7 +48,7 @@ export function getDeliveryExpress(id: number) {
 
 /** 查询快递公司精简列表 */
 export function getSimpleDeliveryExpressList() {
-  return http.get<DeliveryExpressSimpleRespVO[]>('/trade/delivery/express/list-all-simple')
+  return http.get<DeliveryExpressSimpleRespVO[]>('/trade/delivery/express/simple-list')
 }
 
 /** 新增快递公司 */
