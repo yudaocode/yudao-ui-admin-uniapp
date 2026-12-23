@@ -46,11 +46,10 @@ export enum IotProductScriptDirectionEnum {
 
 export const IOT_DEVICE_ID_ALL = 0 // IoT 设备编号 - 全部设备
 
-/** IoT 设备选择器 - 全部设备选项 */
 export const IOT_ALL_DEVICE_OPTION = {
   id: IOT_DEVICE_ID_ALL,
   deviceName: '全部设备',
-} as const
+} as const // IoT 设备选择器 - 全部设备选项
 
 /** IoT 产品物模型类型枚举 */
 export const IoTThingModelTypeEnum = {
@@ -406,7 +405,6 @@ export const IotDataSinkTypeEnum = {
   TOPIC: 41, // 转发到 Topic
 } as const
 
-/** 「转发到设备」支持的接入协议，以及对应的接收说明 */
 export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
   [ProtocolTypeEnum.MQTT]: '目标设备要先订阅这个 Topic。平台不补发离线期间的消息。',
   [ProtocolTypeEnum.EMQX]: '目标设备要先订阅这个 Topic。离线期间的消息按 EMQX 会话配置处理。',
@@ -414,9 +412,10 @@ export const IotDataSinkDeviceProtocolTips: Record<string, string> = {
   [ProtocolTypeEnum.WEBSOCKET]: '目标设备保持连接即可收到。平台不补发离线期间的消息。',
   [ProtocolTypeEnum.UDP]: '目标设备要定时上报。超过会话有效期没有上报，就收不到。',
   [ProtocolTypeEnum.COAP]: '目标设备要先观察这个地址。短时间有多条消息时，只保证收到最新一条。',
-}
+} // 「转发到设备」支持的接入协议，以及对应的接收说明
 
-export const IotRedisDataStructureEnum = { // Redis 数据结构
+/** Redis 数据结构 */
+export const IotRedisDataStructureEnum = {
   STREAM: 1,
   HASH: 2,
   LIST: 3,
