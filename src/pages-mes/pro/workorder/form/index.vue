@@ -55,7 +55,10 @@ const formSchema = createFormSchema({
   type: [{ required: true, message: '工单类型不能为空' }],
   orderSourceType: [{ required: true, message: '工单来源不能为空' }],
   productId: [{ required: true, message: '产品不能为空' }],
-  quantity: [{ required: true, message: '工单数量不能为空' }],
+  quantity: [
+    { required: true, message: '工单数量不能为空' },
+    { validator: value => Number(value) >= 0.01 || '工单数量不能小于 0.01' },
+  ],
   requestDate: [{ required: true, message: '需求日期不能为空' }],
 })
 const workOrderId = computed(() => formData.value.id)
@@ -286,7 +289,7 @@ onMounted(getDetail)
           <yd-form-picker v-model="formData.type" label="工单类型" label-width="220rpx" prop="type" :dict-type="DICT_TYPE.MES_PRO_WORK_ORDER_TYPE" placeholder="请选择工单类型" />
           <ItemFormPicker v-model="formData.productId" label="产品" label-width="220rpx" prop="productId" placeholder="请选择产品" item-or-product="PRODUCT" title="选择产品" @change="handleProductChange" />
           <wd-form-item title="工单数量" title-width="220rpx" prop="quantity" center>
-            <wd-input-number v-model="formData.quantity" :min="1" :precision="2" />
+            <wd-input-number v-model="formData.quantity" :min="0.01" :precision="2" />
           </wd-form-item>
           <ClientFormPicker
             v-if="formData.orderSourceType === MesProWorkOrderSourceTypeEnum.ORDER"
