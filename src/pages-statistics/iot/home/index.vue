@@ -50,10 +50,11 @@ const mapContainerRef = ref<ComponentPublicInstance>() // 百度地图容器（H
 let mapInstance: any = null // 百度地图实例
 const markerIconUrls: string[] = [] // 标记图标 Blob URL，销毁地图时释放
 // #endif
+/** IoT 首页页签 */
 const IOT_HOME_TAB = {
-  OVERVIEW: 0,
-  MESSAGE: 1,
-  MAP: 2,
+  OVERVIEW: 0, // 概览
+  MESSAGE: 1, // 消息
+  MAP: 2, // 地图
 } as const
 type IotHomeTab = typeof IOT_HOME_TAB[keyof typeof IOT_HOME_TAB]
 const tabs = [

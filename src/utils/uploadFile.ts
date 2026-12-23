@@ -14,10 +14,8 @@ import { createFile, getFilePresignedUrl, uploadFile } from '@/api/infra/file'
 
 /** 上传类型 */
 export enum UploadType {
-  /** 客户端直接上传（只支持 S3 服务） */
-  CLIENT = 'client',
-  /** 客户端发送到后端上传 */
-  SERVER = 'server',
+  CLIENT = 'client', // 客户端直接上传（只支持 S3 服务）
+  SERVER = 'server', // 客户端发送到后端上传
 }
 
 /**

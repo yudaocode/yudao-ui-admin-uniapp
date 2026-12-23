@@ -15,24 +15,27 @@ export const AJ_DATA_SET_PERMISSION = {
 
 /** AJ 数据源连接项的输入框类型（AjDataSourceTypeRespVO.Field 的 inputType） */
 export const AJ_DATA_SOURCE_INPUT_TYPE = {
-  TEXT: 'text',
-  PASSWORD: 'password',
-  TEXTAREA: 'textarea',
+  TEXT: 'text', // 单行文本
+  PASSWORD: 'password', // 密码
+  TEXTAREA: 'textarea', // 多行文本
 } as const
 
 /** AJ 报表类型取值；展示用字典 DICT_TYPE.REPORT_AJ_REPORT_TYPE */
 export const AJ_REPORT_TYPE = {
-  DASHBOARD: 'screen',
-  EXCEL: 'excel',
-  WORD: 'word',
-  PDF: 'pdf',
-  PRINT: 'print',
+  DASHBOARD: 'screen', // 大屏报表
+  EXCEL: 'excel', // Excel 报表
+  WORD: 'word', // Word 报表
+  PDF: 'pdf', // PDF 报表
+  PRINT: 'print', // 打印模板
 } as const
 
 export const AJ_DOCUMENT_TYPES: string[] = [AJ_REPORT_TYPE.EXCEL, AJ_REPORT_TYPE.WORD, AJ_REPORT_TYPE.PDF] // 数据报表（文档域）的类型：Excel、Word、PDF
 
-/** 报表可见范围：0 全部；1 指定用户、角色（创建人始终可见） */
-export const AJ_VIEW_SCOPE = { ALL: 0, SPECIFIED: 1 } as const
+/** 报表可见范围 */
+export const AJ_VIEW_SCOPE = {
+  ALL: 0, // 全部
+  SPECIFIED: 1, // 指定用户、角色（创建人始终可见）
+} as const
 
 /** AJ 报表权限码：查看具备 query、design 任一即可；design 只用于在管理后台打开设计器，移动端不编辑设计 */
 export const AJ_PERMISSION = {

@@ -11,9 +11,9 @@ export const ProductSpuStatusEnum = {
  * 交易订单状态枚举
  */
 export const TradeOrderStatusEnum = {
-  UNPAID: 0, // 待付款
+  UNPAID: 0, // 待支付
   UNDELIVERED: 10, // 待发货
-  DELIVERED: 20, // 待收货
+  DELIVERED: 20, // 已发货，待收货
   COMPLETED: 30, // 已完成
   CANCELED: 40, // 已取消
 }
@@ -32,7 +32,7 @@ export const DeliveryTypeEnum = {
 export const TradeAfterSaleStatusEnum = {
   APPLY: 10, // 申请中
   WAIT_BUYER_RETURN: 20, // 商品待退货
-  WAIT_RETURN: 30, // 待买家退货 / 卖家待收货
+  WAIT_RETURN: 30, // 待卖家收货
   WAIT_REFUND: 40, // 待退款
   COMPLETE: 50, // 已完成
   BUYER_CANCEL: 61, // 买家取消
@@ -89,8 +89,8 @@ export const PromotionConditionTypeEnum = {
  * 优惠券模板有效期类型枚举
  */
 export const CouponTemplateValidityTypeEnum = {
-  DATE: 1, // 固定日期
-  TERM: 2, // 领取之后
+  DATE: 1, // 固定日期可用
+  TERM: 2, // 领取之后可用
 }
 
 /**

@@ -1,33 +1,33 @@
 /** AI 平台枚举 */
 export const AiPlatformEnum = {
-  ALIBABA: 'ALIBABA',
-  BAIDU: 'BAIDU',
-  DEEPSEEK: 'DEEPSEEK',
-  ZHIPU: 'ZHIPU',
-  IFLYTEK: 'IFLYTEK',
-  SILICONFLOW: 'SILICONFLOW',
-  OPENAI: 'OPENAI',
-  OLLAMA: 'OLLAMA',
-  STABILITYAI: 'STABILITYAI',
-  MIDJOURNEY: 'MIDJOURNEY',
-  SUNO: 'SUNO',
+  ALIBABA: 'ALIBABA', // 阿里
+  BAIDU: 'BAIDU', // 百度
+  DEEPSEEK: 'DEEPSEEK', // DeepSeek
+  ZHIPU: 'ZHIPU', // 智谱 AI
+  IFLYTEK: 'IFLYTEK', // 讯飞
+  SILICONFLOW: 'SILICONFLOW', // 硅基流动
+  OPENAI: 'OPENAI', // OpenAI
+  OLLAMA: 'OLLAMA', // Ollama
+  STABILITYAI: 'STABILITYAI', // Stability AI
+  MIDJOURNEY: 'MIDJOURNEY', // Midjourney
+  SUNO: 'SUNO', // Suno AI
   TENCENT: 'TENCENT', // 腾讯
-  BYTEDANCE: 'BYTEDANCE',
-  MINIMAX: 'MINIMAX',
-  KLING: 'KLING',
-  GEMINI: 'GEMINI',
+  BYTEDANCE: 'BYTEDANCE', // 字节
+  MINIMAX: 'MINIMAX', // MiniMax
+  KLING: 'KLING', // 可灵
+  GEMINI: 'GEMINI', // 谷歌 Gemini（视频生成为 Vertex AI Veo）
 } as const
 
 /** AI 模型类型枚举 */
 export const AiModelTypeEnum = {
-  CHAT: 1,
-  IMAGE: 2,
-  VOICE: 3,
-  VIDEO: 4,
-  EMBEDDING: 5,
-  RERANK: 6,
-  MUSIC: 7,
-  OCR: 8,
+  CHAT: 1, // 聊天
+  IMAGE: 2, // 图像
+  VOICE: 3, // 音频
+  VIDEO: 4, // 视频
+  EMBEDDING: 5, // 向量
+  RERANK: 6, // 重排
+  MUSIC: 7, // 音乐
+  OCR: 8, // 文字识别
   ASR: 9, // 语音识别
 } as const
 
@@ -240,48 +240,83 @@ export const AiKnowledgeDocumentPreviewTypeEnum = {
 } as const
 
 /** AI 知识库检索模式（字符串） */
-export const KnowledgeRetrievalModeEnum = { VECTOR: 'VECTOR', KEYWORD: 'KEYWORD', HYBRID: 'HYBRID' }
+export const KnowledgeRetrievalModeEnum = {
+  VECTOR: 'VECTOR', // 向量
+  KEYWORD: 'KEYWORD', // 全文
+  HYBRID: 'HYBRID', // 混合
+}
 
-/** AI 知识库全文索引状态：0 未构建；10 构建中；20 就绪；30 失败 */
-export const KnowledgeSearchIndexStatusEnum = { NONE: 0, BUILDING: 10, READY: 20, FAIL: 30 }
+/** AI 知识库全文索引状态 */
+export const KnowledgeSearchIndexStatusEnum = {
+  NONE: 0, // 未构建
+  BUILDING: 10, // 构建中
+  READY: 20, // 就绪
+  FAIL: 30, // 失败
+}
 
 /** AI 知识库融合策略 */
-export const KnowledgeFusionStrategyEnum = { RRF: 1, WEIGHTED_SUM: 2 }
+export const KnowledgeFusionStrategyEnum = {
+  RRF: 1, // RRF（倒数排名融合）
+  WEIGHTED_SUM: 2, // 加权和
+}
 
 /** AI 知识库解析引擎 */
-export const KnowledgeParseEngineEnum = { BUILTIN: 1, DOCLING: 2 }
+export const KnowledgeParseEngineEnum = {
+  BUILTIN: 1, // 内置解析
+  DOCLING: 2, // Docling
+}
 
 /** AI 知识库去重策略 */
-export const KnowledgeDedupStrategyEnum = { NONE: 0, NAME: 1, CONTENT: 2, NAME_OR_CONTENT: 3 }
+export const KnowledgeDedupStrategyEnum = {
+  NONE: 0, // 不判重
+  NAME: 1, // 按文件名
+  CONTENT: 2, // 按内容
+  NAME_OR_CONTENT: 3, // 按文件名或内容
+}
 
 /** AI 知识库冲突动作 */
-export const KnowledgeDedupActionEnum = { REJECT: 0, SKIP: 1, OVERWRITE: 2 }
+export const KnowledgeDedupActionEnum = {
+  REJECT: 0, // 拒绝
+  SKIP: 1, // 跳过
+  OVERWRITE: 2, // 覆盖
+}
 
 /** AI 知识库文档处理状态 */
 export const KnowledgeDocumentProcessStatusEnum = {
-  PENDING: 0,
-  PARSING: 1,
-  PROCESSING: 2,
-  SUCCESS: 3,
-  FAIL: 4,
+  PENDING: 0, // 待处理
+  PARSING: 1, // 解析中
+  PROCESSING: 2, // 处理中
+  SUCCESS: 3, // 处理完成
+  FAIL: 4, // 处理失败
 }
 
 /** AI 知识库文档来源 */
-export const KnowledgeDocumentSourceEnum = { UPLOAD: 10, URL: 20 }
+export const KnowledgeDocumentSourceEnum = {
+  UPLOAD: 10, // 上传
+  URL: 20, // 远程链接
+}
 
 /** AI 知识库文档分段方式 */
-export const KnowledgeChunkStrategyEnum = { AUTO: 1, DELIMITER: 2, REGEX: 3, SMART: 4 }
+export const KnowledgeChunkStrategyEnum = {
+  AUTO: 1, // 自动
+  DELIMITER: 2, // 按分隔符
+  REGEX: 3, // 正则
+  SMART: 4, // 智能
+}
 
-/** AI 知识库分段来源：10 文档正文；20 图片（图注、OCR） */
-export const KnowledgeChunkSourceEnum = { TEXT: 10, IMAGE: 20 }
+/** AI 知识库分段来源 */
+export const KnowledgeChunkSourceEnum = {
+  TEXT: 10, // 文档正文
+  IMAGE: 20, // 图片（图注、OCR）
+}
 
 /** AI 知识库导入预览处理结果 */
 export const KnowledgeImportResultEnum = {
-  IMPORT: 0,
-  REJECT: 1,
-  SKIP: 2,
-  OVERWRITE: 3,
-  CONFLICT: 4,
+  IMPORT: 0, // 正常导入
+  REJECT: 1, // 拒绝：整批不能提交
+  SKIP: 2, // 跳过
+  OVERWRITE: 3, // 覆盖旧文档
+  CONFLICT: 4, // 不导入：覆盖有歧义、旧文档处理中或批内重复
 }
 
 /** AI 模型输入模态的枚举 */
@@ -316,9 +351,9 @@ export const AiSkillFileTypeEnum = {
 
 /** AI 图片状态枚举 */
 export const AiImageStatusEnum = {
-  IN_PROGRESS: 10,
-  SUCCESS: 20,
-  FAIL: 30,
+  IN_PROGRESS: 10, // 进行中
+  SUCCESS: 20, // 已完成
+  FAIL: 30, // 已失败
 } as const
 
 /** AI 绘图生成方式枚举 */
@@ -425,8 +460,8 @@ export const AiPptLanguageEnum = {
 
 /** AI PPT 导出格式枚举 */
 export const AiPptExportFormatEnum = {
-  PPTX: 'pptx',
-  PDF: 'pdf',
+  PPTX: 'pptx', // PPTX 演示文稿
+  PDF: 'pdf', // PDF 文档
 } as const
 
 export const AI_PPT_EXPORT_ACTIONS = [

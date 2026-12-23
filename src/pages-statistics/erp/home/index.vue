@@ -18,9 +18,10 @@ definePage({
   },
 })
 
+/** ERP 首页页签 */
 const ERP_HOME_TAB = {
-  SALE: 0,
-  PURCHASE: 1,
+  SALE: 0, // 销售统计
+  PURCHASE: 1, // 采购统计
 } as const
 
 const tabs = [

@@ -33,10 +33,11 @@ const summary = ref<MesHomeSummaryRespVO>({
   andonActiveCount: 0,
   repairActiveCount: 0,
 })
+/** MES 首页页签 */
 const MES_HOME_TAB = {
-  TREND: 0,
-  ALERT: 1,
-  SHORTCUT: 2,
+  TREND: 0, // 趋势分析
+  ALERT: 1, // 待办异常
+  SHORTCUT: 2, // 快捷入口
 } as const
 const tabs = [
   { key: MES_HOME_TAB.TREND, title: '趋势分析' },

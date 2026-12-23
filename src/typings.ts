@@ -1,8 +1,9 @@
 // 枚举定义
 
+/** 示例枚举 */
 export enum TestEnum {
-  A = '1',
-  B = '2',
+  A = '1', // 示例选项 A
+  B = '2', // 示例选项 B
 }
 
 /** uni.uploadFile文件上传参数 */

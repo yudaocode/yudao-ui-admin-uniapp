@@ -126,8 +126,8 @@ export const FMS_FORMULA_RULE = {
 export const FMS_CLOSING_TYPE = {
   REGULAR: 1, // 常规结账
   PROFIT_LOSS: 2, // 结转损益
-  UNPAID_VAT: 3, // 结转未交增值税
-  LOCAL_TAX: 4, // 计提地方税金
+  UNPAID_VAT: 3, // 转出未交增值税
+  LOCAL_TAX: 4, // 计提地税
   INCOME_TAX: 5, // 计提所得税
 } as const
 

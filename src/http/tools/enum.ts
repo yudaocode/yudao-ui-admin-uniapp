@@ -1,5 +1,9 @@
+/**
+ * 响应状态码枚举
+ *
+ * 0和200当做成功都很普遍，这里直接兼容两者（PS：0和200通常都不会当做错误码，但是有的接口会返回0，有的接口会返回200）
+ */
 export enum ResultEnum {
-  // 0和200当做成功都很普遍，这里直接兼容两者（PS：0和200通常都不会当做错误码，但是有的接口会返回0，有的接口会返回200）
   Success0 = 0, // 成功
   Success200 = 200, // 成功
   Error = 400, // 错误
@@ -15,10 +19,11 @@ export enum ResultEnum {
   GatewayTimeout = 504, // 网关超时（原为gatewayTimeout）
   HttpVersionNotSupported = 505, // HTTP版本不支持（原为httpVersionNotSupported）
 }
+/** 请求内容类型枚举 */
 export enum ContentTypeEnum {
-  JSON = 'application/json;charset=UTF-8',
-  FORM_URLENCODED = 'application/x-www-form-urlencoded;charset=UTF-8',
-  FORM_DATA = 'multipart/form-data;charset=UTF-8',
+  JSON = 'application/json;charset=UTF-8', // JSON 格式
+  FORM_URLENCODED = 'application/x-www-form-urlencoded;charset=UTF-8', // URL 编码表单格式
+  FORM_DATA = 'multipart/form-data;charset=UTF-8', // 多部分表单格式，可用于文件上传
 }
 /**
  * 根据状态码，生成对应的错误信息

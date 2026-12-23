@@ -1,10 +1,11 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { Ref } from 'vue'
 
+/** 表单字段权限 */
 export const FORM_FIELD_PERMISSION = {
-  HIDDEN: '3',
-  READ: '1',
-  WRITE: '2',
+  HIDDEN: '3', // 隐藏
+  READ: '1', // 只读
+  WRITE: '2', // 可编辑
 } as const
 
 export type FormFieldPermission = typeof FORM_FIELD_PERMISSION[keyof typeof FORM_FIELD_PERMISSION]

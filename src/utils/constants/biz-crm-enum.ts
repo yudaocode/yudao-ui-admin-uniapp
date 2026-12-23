@@ -1,20 +1,20 @@
 /** CRM 业务类型枚举 */
 export enum BizTypeEnum {
-  CRM_CLUE = 1,
-  CRM_CUSTOMER = 2,
-  CRM_CONTACT = 3,
-  CRM_BUSINESS = 4,
-  CRM_CONTRACT = 5,
-  CRM_PRODUCT = 6,
-  CRM_RECEIVABLE = 7,
-  CRM_RECEIVABLE_PLAN = 8,
+  CRM_CLUE = 1, // 线索
+  CRM_CUSTOMER = 2, // 客户
+  CRM_CONTACT = 3, // 联系人
+  CRM_BUSINESS = 4, // 商机
+  CRM_CONTRACT = 5, // 合同
+  CRM_PRODUCT = 6, // 产品
+  CRM_RECEIVABLE = 7, // 回款
+  CRM_RECEIVABLE_PLAN = 8, // 回款计划
 }
 
 /** CRM 数据权限级别枚举 */
 export enum PermissionLevelEnum {
-  OWNER = 1,
-  READ = 2,
-  WRITE = 3,
+  OWNER = 1, // 负责人
+  READ = 2, // 只读
+  WRITE = 3, // 读写
 }
 
 /** CRM 审批状态枚举（对应后端 CrmAuditStatusEnum） */
@@ -35,12 +35,12 @@ export enum CrmSceneTypeEnum {
 
 /** 业绩目标对象类型 */
 export enum PerformanceConfigObjectTypeEnum {
-  DEPT = 2,
-  USER = 3,
+  DEPT = 2, // 部门
+  USER = 3, // 员工
 }
 
 /** 客户限制配置类型 */
 export enum LimitConfType {
-  CUSTOMER_QUANTITY_LIMIT = 1,
-  CUSTOMER_LOCK_LIMIT = 2,
+  CUSTOMER_QUANTITY_LIMIT = 1, // 拥有客户数限制
+  CUSTOMER_LOCK_LIMIT = 2, // 锁定客户数限制
 }

@@ -34,10 +34,11 @@ const orderTrend = ref<WmsHomeOrderTrendRespVO[]>([])
 const inventorySummary = ref<WmsHomeInventorySummaryRespVO>()
 type OrderTrendField = 'receiptCount' | 'shipmentCount' | 'movementCount' | 'checkCount'
 
+/** WMS 首页页签 */
 const WMS_HOME_TAB = {
-  OVERVIEW: 0,
-  ORDER: 1,
-  INVENTORY: 2,
+  OVERVIEW: 0, // 概览
+  ORDER: 1, // 单据
+  INVENTORY: 2, // 库存
 } as const
 type WmsHomeTab = typeof WMS_HOME_TAB[keyof typeof WMS_HOME_TAB]
 const initialTabState: Record<WmsHomeTab, boolean> = {
