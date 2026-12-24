@@ -54,7 +54,7 @@ const formSchema = createFormSchema({
   'type': [{ required: true, message: '渠道类型不能为空' }],
   'config.webhookUrl': [
     { required: () => isWebhook.value, message: 'Webhook 地址不能为空' },
-    { pattern: /^https?:\/\/\S+$/i, message: 'Webhook 地址只支持 http / https' },
+    { type: 'url', message: 'Webhook 地址只支持 http / https' },
   ],
   'config.host': [{ required: () => isMail.value, message: 'SMTP 主机不能为空' }],
   'config.port': [{ required: () => isMail.value, message: 'SMTP 端口不能为空' }],

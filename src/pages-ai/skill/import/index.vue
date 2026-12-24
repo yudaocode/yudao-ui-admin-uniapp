@@ -44,7 +44,7 @@ const gitForm = ref<AiSkillImportGitReqVO>({
 const gitSchema = createFormSchema({
   url: [
     { required: true, message: '仓库地址不能为空' },
-    { pattern: /^https?:\/\/\S+$/i, message: '只支持 http / https 地址' },
+    { type: 'url', message: '只支持 http / https 地址' },
   ],
 })
 

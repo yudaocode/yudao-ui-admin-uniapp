@@ -10,7 +10,6 @@ const emit = defineEmits<{
   confirm: [wifi: AttendanceWifi]
 }>()
 
-const macPattern = /^(?:[0-9a-f]{2}(?::[0-9a-f]{2}){5}|[0-9a-f]{2}(?:-[0-9a-f]{2}){5})$/i // MAC 地址格式
 const visible = ref(false) // 弹窗显示
 const editing = ref(false) // 是否编辑
 const formRef = ref<FormInstance>() // 表单引用
@@ -20,7 +19,7 @@ const formSchema = createFormSchema({
   ssid: [{ required: true, message: 'WiFi 名称不能为空' }],
   mac: [
     { required: true, message: 'MAC 地址不能为空' },
-    { pattern: macPattern, message: 'MAC 地址格式不正确' },
+    { type: 'mac', message: 'MAC 地址格式不正确' },
   ],
 })
 

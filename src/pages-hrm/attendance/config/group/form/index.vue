@@ -37,6 +37,7 @@ import {
 } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
 import { handleTree } from '@/utils/tree'
+import { MAC_REGEX } from '@/utils/validator'
 import { createFormSchema } from '@/utils/wot'
 
 import PointForm from '../components/point-form.vue'
@@ -90,7 +91,6 @@ const formSchema = createFormSchema({
   'deductRule.misscardMethod': [{ required: true, message: '请选择缺卡规则' }],
   'deductRule.misscardDeductMoney': [{ required: true, message: '请输入缺卡扣款金额' }],
 })
-const macPattern = /^(?:[0-9a-f]{2}(?::[0-9a-f]{2}){5}|[0-9a-f]{2}(?:-[0-9a-f]{2}){5})$/i
 
 /** 返回上一页 */
 function handleBack() {
@@ -265,7 +265,7 @@ function validateCardSettings() {
     const wifis = formData.value.wifis || []
     if (
       wifis.length === 0
-      || wifis.some(wifi => !wifi.ssid?.trim() || !wifi.mac || !macPattern.test(wifi.mac))
+      || wifis.some(wifi => !wifi.ssid?.trim() || !wifi.mac || !MAC_REGEX.test(wifi.mac))
     ) {
       toast.warning('请完整填写 WiFi 名称和正确的 MAC 地址')
       return false

@@ -36,7 +36,6 @@ definePage({
   },
 })
 
-const URL_PATTERN = /^https?:\/\/.+/i // 音乐链接格式校验
 const requestMessageTypes = ['text', 'image', 'voice', 'video', 'shortvideo', 'location', 'link']
 const responseMessageTypes = ['text', 'image', 'voice', 'video', 'news', 'music']
 const toast = useToast()
@@ -67,11 +66,11 @@ const formSchema = createFormSchema({
   responseDescription: [{ required: () => formData.value.responseMessageType === 'video', message: '视频描述不能为空' }],
   responseMusicUrl: [
     { required: () => formData.value.responseMessageType === 'music', message: '音乐链接不能为空' },
-    { pattern: URL_PATTERN, message: '音乐链接格式不正确' },
+    { type: 'url', message: '音乐链接格式不正确' },
   ],
   responseHqMusicUrl: [
     { required: () => formData.value.responseMessageType === 'music', message: '高质量音乐链接不能为空' },
-    { pattern: URL_PATTERN, message: '高质量音乐链接格式不正确' },
+    { type: 'url', message: '高质量音乐链接格式不正确' },
   ],
   // 注：responseMediaId / responseThumbMediaId / responseArticles 渲染为 wd-cell（无 wd-form-item），
   // wd-form 不会展示其 schema 错误，改由 handleSubmit 显式判空 toast，避免「保存」静默失败

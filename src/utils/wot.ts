@@ -1,5 +1,5 @@
 import type { FormSchema, FormSchemaIssue } from '@wot-ui/ui/components/wd-form/types'
-import { isEmail, isMobile } from '@/utils/validator'
+import { EMAIL_REGEX, HTTP_URL_REGEX, MAC_REGEX, MOBILE_REGEX } from '@/utils/validator'
 import { isEmptyValue, isRecord } from '@/utils/is'
 
 // ==================== 表单校验 ====================
@@ -11,7 +11,7 @@ type WotFormRuleValidatorResult = boolean | string | undefined | void
 export interface WotFormRule {
   required?: WotFormRuleRequired // 是否必填，支持函数处理新增/编辑等动态场景
   message?: WotFormRuleMessage // 错误提示
-  type?: 'email' | 'mobile' | 'number' // 内置类型校验（'number' 可省，运行时即 number 会自动按数值范围）
+  type?: 'email' | 'mac' | 'mobile' | 'number' | 'url' // 内置类型校验（'url' 仅支持 http / https；'number' 可省，运行时即 number 会自动按数值范围）
   min?: number // 最小值：数字值为数值下界，字符串/数组为长度下界
   max?: number // 最大值：数字值为数值上界，字符串/数组为长度上界
   pattern?: RegExp // 正则校验
@@ -20,6 +20,13 @@ export interface WotFormRule {
 
 export type WotFormRules = Record<string, WotFormRule | readonly WotFormRule[]>
 export type WotFormRulesGetter = WotFormRules | (() => WotFormRules)
+
+const FORMAT_RULES: Partial<Record<NonNullable<WotFormRule['type']>, { regex: RegExp, message: string }>> = {
+  email: { regex: EMAIL_REGEX, message: '请输入正确的邮箱地址' },
+  mac: { regex: MAC_REGEX, message: '请输入正确的 MAC 地址' },
+  mobile: { regex: MOBILE_REGEX, message: '请输入正确的手机号码' },
+  url: { regex: HTTP_URL_REGEX, message: '请输入正确的 http / https 地址' },
+} // 格式类型的正则和默认提示
 
 /** 创建 Wot UI 2.x FormSchema，规则写法接近 Element Plus FormRules */
 export function createFormSchema(rules: WotFormRulesGetter): FormSchema {
@@ -33,15 +40,14 @@ export function createFormSchema(rules: WotFormRulesGetter): FormSchema {
             issues.push(createFormIssue(path, getRuleMessage(rule, model, '该字段不能为空')))
             break
           }
-          if (isEmptyValue(value)) {
+          const formatRule = rule.type && FORMAT_RULES[rule.type]
+          // 格式类型填写全空白时不算未填，继续校验格式
+          const needCheckFormat = !!formatRule && typeof value === 'string' && value !== ''
+          if (isEmptyValue(value) && !needCheckFormat) {
             continue
           }
-          if (rule.type === 'email' && !isEmail(String(value))) {
-            issues.push(createFormIssue(path, getRuleMessage(rule, model, '请输入正确的邮箱地址')))
-            break
-          }
-          if (rule.type === 'mobile' && !isMobile(String(value))) {
-            issues.push(createFormIssue(path, getRuleMessage(rule, model, '请输入正确的手机号码')))
+          if (formatRule && !formatRule.regex.test(String(value))) {
+            issues.push(createFormIssue(path, getRuleMessage(rule, model, formatRule.message)))
             break
           }
           if (rule.min != null || rule.max != null) {

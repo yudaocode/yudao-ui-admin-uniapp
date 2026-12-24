@@ -47,6 +47,7 @@ const formSchema = createFormSchema({
   name: [{ required: true, message: '租户名称不能为空' }],
   packageId: [{ required: true, message: '租户套餐不能为空' }],
   contactName: [{ required: true, message: '联系人不能为空' }],
+  contactMobile: [{ type: 'mobile', message: '联系手机格式不正确' }],
   accountCount: [{ required: true, message: '账号额度不能为空' }],
   expireTime: [{ required: true, message: '过期时间不能为空' }],
   username: [
