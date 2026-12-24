@@ -3,8 +3,8 @@ import type { DeptSimpleRespVO } from '@/api/system/dept'
 
 import { computed, onMounted, ref } from 'vue'
 
-import { parseId } from '@/utils/id'
 import { getSimpleDeptList } from '@/api/system/dept'
+import { isIdType, parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 
 interface DeptOption {
@@ -14,12 +14,13 @@ interface DeptOption {
 }
 
 const props = withDefaults(defineProps<{
-  modelValue?: number
+  modelValue?: number | number[]
   label?: string
   labelWidth?: string
   placeholder?: string
   prop?: string
   disabled?: boolean
+  multiple?: boolean
   showRoot?: boolean
 }>(), {
   label: '上级部门',
@@ -27,11 +28,12 @@ const props = withDefaults(defineProps<{
   placeholder: '请选择部门',
   prop: '',
   disabled: false,
+  multiple: false,
   showRoot: false,
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
+  'update:modelValue': [value: number | number[] | undefined]
   'change': [value: number | undefined]
 }>()
 
@@ -50,19 +52,17 @@ const deptOptions = computed<DeptOption[]>(() => {
 })
 let loadingPromise: Promise<void> | undefined // 部门列表加载请求
 
-/** 同步部门编号 */
-function handleUpdate(value: number | string | undefined) {
-  emit('update:modelValue', normalizeDeptId(value))
+/** 同步部门编号，多选时为编号数组 */
+function handleUpdate(value: number | string | (number | string)[] | undefined) {
+  emit('update:modelValue', Array.isArray(value) ? value.map(item => parseId(item)).filter(isIdType) : parseId(value))
 }
 
-/** 部门变更 */
-function handleChange(value: number | string | undefined) {
-  emit('change', normalizeDeptId(value))
-}
-
-/** 标准化部门编号 */
-function normalizeDeptId(value: number | string | undefined) {
-  return value == null ? undefined : parseId(value)
+/** 部门变更，仅单选触发 */
+function handleChange(value: number | string | (number | string)[] | undefined) {
+  if (Array.isArray(value)) {
+    return
+  }
+  emit('change', parseId(value))
 }
 
 /** 加载部门选项 */
@@ -100,10 +100,13 @@ function findFirstDeptId(departments: DeptOption[]): number | undefined {
 }
 
 /** 格式化部门编号 */
-function format(value?: number | null) {
+function format(value?: number | number[] | null): string {
   const deptId = arguments.length > 0 ? value : props.modelValue
   if (deptId == null) {
     return ''
+  }
+  if (Array.isArray(deptId)) {
+    return deptId.map(item => format(item)).join('、')
   }
   if (props.showRoot && deptId === 0) {
     return '顶级部门'
@@ -128,6 +131,8 @@ defineExpose({ format, getFirstDeptId })
     :prop="prop || undefined"
     :placeholder="placeholder"
     :disabled="disabled"
+    :multiple="multiple"
+    :filterable="multiple"
     check-strictly
     @update:model-value="handleUpdate"
     @change="handleChange"

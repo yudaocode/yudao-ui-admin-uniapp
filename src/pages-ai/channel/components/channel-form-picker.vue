@@ -9,6 +9,7 @@ import { getSimpleChannelList } from '@/api/ai/channel'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
+  options?: Pick<AiChannelRespVO, 'id' | 'name'>[] // 父级已加载的选项，传入后不再查询
   label?: string
   labelWidth?: string
   placeholder?: string
@@ -29,7 +30,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdFormPickerExpose>()
-const options = ref<AiChannelRespVO[]>([])
+const loadedOptions = ref<AiChannelRespVO[]>([])
 
 /** 格式化消息渠道编号 */
 function format(value?: number | null) {
@@ -39,7 +40,10 @@ function format(value?: number | null) {
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleChannelList()
+  if (props.options) {
+    return
+  }
+  loadedOptions.value = await getSimpleChannelList()
 })
 
 /** 供父组件获取选项的显示文本 */
@@ -56,7 +60,7 @@ defineExpose({ format })
     :disabled="disabled"
     :clearable="clearable"
     filterable
-    :columns="options"
+    :columns="options ?? loadedOptions"
     label-key="name"
     value-key="id"
     :placeholder="placeholder"

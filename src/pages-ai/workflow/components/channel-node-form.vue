@@ -6,6 +6,7 @@ import { computed, inject, onMounted, ref } from 'vue'
 
 import { getSimpleChannelList } from '@/api/ai/channel'
 import { getDictLabel } from '@/hooks/useDict'
+import ChannelFormPicker from '@/pages-ai/channel/components/channel-form-picker.vue'
 import { WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_TOOL_TIMEOUTS } from '@/pages-ai/workflow/utils'
 import { AiWorkflowNodeTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
@@ -26,16 +27,16 @@ const channels = ref<AiChannelRespVO[]>([])
 const loaded = ref(false)
 
 const config = computed(() => props.node.data?.config || {})
-const channelColumns = computed(() => {
-  const columns = channels.value.map((channel) => {
+const channelOptions = computed(() => {
+  const options = channels.value.map((channel) => {
     const typeLabel = getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, channel.type)
-    return { label: typeLabel ? `${channel.name}（${typeLabel}）` : channel.name, value: channel.id }
+    return { id: channel.id, name: typeLabel ? `${channel.name}（${typeLabel}）` : channel.name }
   })
   const channelId = config.value.channelId
-  if (channelId != null && !columns.some(item => item.value === channelId)) {
-    columns.unshift({ label: loaded.value ? `渠道 #${channelId}（不在可用列表）` : `渠道 #${channelId}`, value: channelId })
+  if (channelId != null && !options.some(item => item.id === channelId)) {
+    options.unshift({ id: channelId, name: loaded.value ? `渠道 #${channelId}（不在可用列表）` : `渠道 #${channelId}` })
   }
-  return columns
+  return options
 }) // 渠道选项：名称带渠道类型；已选渠道不可用时保留编号
 const outputHint = computed(() => `推送失败时节点失败，不重试；输出：{{${props.node.id}.success}}`)
 
@@ -65,13 +66,10 @@ onMounted(async () => {
     <!-- 渠道与消息 -->
     <view class="overflow-hidden rounded-12rpx">
       <wd-cell-group border>
-        <yd-form-picker
+        <ChannelFormPicker
           :model-value="config.channelId"
-          label="消息渠道"
           label-width="170rpx"
-          :columns="channelColumns"
-          filterable
-          placeholder="请选择消息渠道"
+          :options="channelOptions"
           @update:model-value="handleChannelChange"
         />
         <wd-form-item title="标题" title-width="170rpx">

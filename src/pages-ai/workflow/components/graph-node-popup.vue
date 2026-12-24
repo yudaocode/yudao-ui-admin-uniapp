@@ -11,6 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getSimpleModelList } from '@/api/ai/model/model'
 import AgentFormPicker from '@/pages-ai/agent/components/agent-form-picker.vue'
 import KnowledgeFormPicker from '@/pages-ai/knowledge/components/knowledge-form-picker.vue'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import {
   getGraphNodeLabel,
   getNodeTypeTitle,
@@ -61,13 +62,13 @@ const structuredError = computed(() => config.value.structuredOutput?.enabled ? 
 const hasForm = computed(() => !!props.node && WORKFLOW_FORM_NODE_TYPES.includes(props.node.type))
 const refActions = computed(() => props.references.map(item => ({ name: item.value, description: item.label })))
 const needModels = computed(() => props.node?.type === AiWorkflowNodeTypeEnum.LLM || props.node?.type === AiWorkflowNodeTypeEnum.INTENT)
-const modelColumns = computed(() => {
-  const columns = models.value.map(model => ({ label: model.name || String(model.id), value: model.id }))
+const modelOptions = computed(() => {
+  const options: AiModelRespVO[] = models.value.map(model => ({ ...model, name: model.name || String(model.id) }))
   const modelId = config.value.modelId
-  if (modelId != null && !columns.some(item => item.value === modelId)) {
-    columns.unshift({ label: modelsLoaded.value ? `模型 #${modelId}（不在可用列表）` : `模型 #${modelId}`, value: modelId })
+  if (modelId != null && !options.some(item => item.id === modelId)) {
+    options.unshift({ id: modelId, name: modelsLoaded.value ? `模型 #${modelId}（不在可用列表）` : `模型 #${modelId}` } as AiModelRespVO)
   }
-  return columns
+  return options
 }) // 模型选项；已选模型不在列表时保留编号
 
 /** 加载对话模型选项：只加载一次 */
@@ -272,11 +273,10 @@ watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], ()
       <!-- 大模型 -->
       <view v-else-if="node.type === AiWorkflowNodeTypeEnum.LLM" class="mt-24rpx overflow-hidden rounded-12rpx">
         <wd-cell-group border>
-          <yd-form-picker
+          <ModelFormPicker
             :model-value="config.modelId"
-            label="模型"
             label-width="170rpx"
-            :columns="modelColumns"
+            :options="modelOptions"
             filterable
             placeholder="请选择对话模型"
             @update:model-value="handleModelChange"
@@ -326,11 +326,10 @@ watch(() => [props.node?.id, JSON.stringify(props.node?.data?.config ?? {})], ()
       <view v-else-if="node.type === AiWorkflowNodeTypeEnum.INTENT" class="mt-24rpx">
         <view class="overflow-hidden rounded-12rpx">
           <wd-cell-group border>
-            <yd-form-picker
+            <ModelFormPicker
               :model-value="config.modelId"
-              label="模型"
               label-width="170rpx"
-              :columns="modelColumns"
+              :options="modelOptions"
               filterable
               placeholder="请选择对话模型"
               @update:model-value="handleModelChange"

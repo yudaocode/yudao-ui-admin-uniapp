@@ -6,6 +6,7 @@ import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
 import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import SubjectSearchPicker from '@/pages-fms/config/subject/components/subject-search-picker.vue'
 import { buildFmsSubjectOptions, formatFmsMonth, formatFmsPeriodLabel, formatFmsStartTime, parseFmsMonth } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -331,34 +332,26 @@ onMounted(initialize)
       </view>
 
       <!-- 科目 -->
-      <yd-search-picker
+      <SubjectSearchPicker
         v-if="showSubject"
         v-model="formData.subjectId"
-        label="科目"
-        :columns="subjectColumns"
+        :options="subjectColumns"
         :all-option="subjectAllOption"
-        all-label="全部科目"
-        placeholder="请选择科目"
-        filterable
       />
 
       <!-- 起止科目与级次 -->
       <template v-if="showSubjectRange">
-        <yd-search-picker
+        <SubjectSearchPicker
           v-model="formData.startSubjectId"
           label="起始科目"
-          :columns="rangeSubjectColumns"
-          all-option
+          :options="rangeSubjectColumns"
           all-label="不限"
-          filterable
         />
-        <yd-search-picker
+        <SubjectSearchPicker
           v-model="formData.endSubjectId"
           label="结束科目"
-          :columns="rangeSubjectColumns"
-          all-option
+          :options="rangeSubjectColumns"
           all-label="不限"
-          filterable
         />
         <view class="yd-search-form-item">
           <view class="yd-search-form-label">

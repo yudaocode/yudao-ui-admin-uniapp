@@ -7,13 +7,14 @@ import { onMounted, ref } from 'vue'
 import { getSimpleRoleList } from '@/api/system/role'
 
 const props = withDefaults(defineProps<{
-  modelValue?: number | null
+  modelValue?: number | number[] | null
   label?: string
   labelWidth?: string
   placeholder?: string
   prop?: string
   disabled?: boolean
   clearable?: boolean
+  type?: 'radio' | 'checkbox' // 选择类型；checkbox 绑定编号数组，不触发 change
 }>(), {
   label: '角色',
   labelWidth: '220rpx',
@@ -21,10 +22,11 @@ const props = withDefaults(defineProps<{
   prop: '',
   disabled: false,
   clearable: false,
+  type: 'radio',
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
+  'update:modelValue': [value: number | number[] | undefined]
   'change': [item: RoleRespVO | undefined]
 }>()
 
@@ -48,18 +50,24 @@ function ensureOptions() {
 }
 
 /** 更新角色编号 */
-function handleUpdate(value?: number) {
+function handleUpdate(value?: number | number[]) {
   emit('update:modelValue', value)
+  if (Array.isArray(value)) {
+    return
+  }
   emit('change', options.value.find(item => item.id === value))
 }
 
 /** 清空角色 */
 function handleClear() {
+  if (props.type === 'checkbox') {
+    return
+  }
   emit('change', undefined)
 }
 
 /** 格式化角色编号 */
-function format(value?: number | null) {
+function format(value?: number | number[] | null) {
   const currentValue = arguments.length > 0 ? value : props.modelValue
   return pickerRef.value?.format(currentValue) ?? ''
 }
@@ -80,6 +88,7 @@ defineExpose({ format })
     :prop="prop"
     :disabled="disabled"
     :clearable="clearable"
+    :type="type"
     :columns="options"
     label-key="name"
     value-key="id"

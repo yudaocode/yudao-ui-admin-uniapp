@@ -8,6 +8,7 @@ import { getSimpleToolList } from '@/api/ai/tool'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | number[]
+  options?: AiToolRespVO[] // 父级已加载的工具，传入时（含空数组）不再查询
   label?: string
   labelWidth?: string
   placeholder?: string
@@ -15,6 +16,7 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   clearable?: boolean
   type?: 'radio' | 'checkbox'
+  showCode?: boolean // 选项是否展示工具编码
 }>(), {
   label: '工具',
   labelWidth: '220rpx',
@@ -23,6 +25,7 @@ const props = withDefaults(defineProps<{
   disabled: false,
   clearable: false,
   type: 'radio',
+  showCode: true,
 })
 
 const emit = defineEmits<{
@@ -31,9 +34,10 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdFormPickerExpose>()
-const list = ref<AiToolRespVO[]>([]) // 当前用户可用的工具：本人的，或已公开且启用的
-const columns = computed(() => list.value.map(item => ({
-  label: `${item.name}（${item.code}）`,
+const list = ref<AiToolRespVO[]>([]) // 自行加载的工具：本人的，或已公开且启用的
+const pickerOptions = computed(() => props.options ?? list.value)
+const columns = computed(() => pickerOptions.value.map(item => ({
+  label: props.showCode ? `${item.name}（${item.code}）` : item.name,
   value: item.id,
 })))
 
@@ -41,7 +45,7 @@ const columns = computed(() => list.value.map(item => ({
 function handleUpdate(value?: number | number[]) {
   emit('update:modelValue', value)
   const ids = Array.isArray(value) ? value : value == null ? [] : [value]
-  emit('change', list.value.filter(item => ids.includes(item.id)))
+  emit('change', pickerOptions.value.filter(item => ids.includes(item.id)))
 }
 
 /** 格式化工具编号 */
@@ -52,6 +56,9 @@ function format(value?: number | number[] | null) {
 
 /** 初始化 */
 onMounted(async () => {
+  if (props.options) {
+    return
+  }
   list.value = await getSimpleToolList()
 })
 

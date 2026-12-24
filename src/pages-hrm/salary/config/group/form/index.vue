@@ -1,7 +1,6 @@
 <!-- 薪资组新增和编辑表单 -->
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
-import type { DeptSimpleRespVO } from '@/api/system/dept'
 import type { HrmSalaryGroupSaveReqVO } from '@/api/hrm/salary/config/group'
 
 import { computed, onMounted, ref } from 'vue'
@@ -14,7 +13,7 @@ import {
   getSalaryGroup,
   updateSalaryGroup,
 } from '@/api/hrm/salary/config/group'
-import { getSimpleDeptList } from '@/api/system/dept'
+import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 import TaxRuleFormPicker from '@/pages-hrm/salary/config/tax-rule/components/tax-rule-form-picker.vue'
 import {
@@ -22,7 +21,6 @@ import {
   HRM_SALARY_GROUP_DEFAULT_STANDARD,
 } from '@/pages-hrm/utils'
 import { delay, navigateBackPlus } from '@/utils'
-import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -40,14 +38,7 @@ const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}薪资组`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const deptList = ref<DeptSimpleRespVO[]>([])
 const formData = ref<HrmSalaryGroupSaveReqVO>(createDefaultFormData())
-const treeProps = {
-  children: 'children',
-  label: 'name',
-  value: 'id',
-}
-const deptOptions = computed(() => handleTree(deptList.value))
 const formSchema = createFormSchema({
   name: [{ required: true, message: '薪资组名称不能为空' }],
   taxRuleId: [{ required: true, message: '计税规则不能为空' }],
@@ -67,11 +58,6 @@ function createDefaultFormData(): HrmSalaryGroupSaveReqVO {
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus('/pages-hrm/salary/config/group/index')
-}
-
-/** 加载部门选项 */
-async function loadDeptList() {
-  deptList.value = await getSimpleDeptList()
 }
 
 /** 加载详情 */
@@ -128,10 +114,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadDeptList()
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -161,17 +144,7 @@ onMounted(async () => {
         </wd-cell-group>
 
         <wd-cell-group border title="适用范围" class="mt-24rpx">
-          <yd-tree-select
-            v-model="formData.deptIds"
-            label="部门范围"
-            label-width="180rpx"
-            placeholder="请选择部门"
-            :data="deptOptions"
-            :props="treeProps"
-            multiple
-            check-strictly
-            filterable
-          />
+          <DeptFormPicker v-model="formData.deptIds" label="部门范围" multiple />
           <EmployeeFormPicker
             v-model="formData.employeeIds"
             type="checkbox"

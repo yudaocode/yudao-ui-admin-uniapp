@@ -16,11 +16,14 @@ import { createAgentMy, generateAgentDraft, getAgentMy, getSimpleAgentList, upda
 import { getSimpleMcpList } from '@/api/ai/mcp'
 import { getSimpleToolList } from '@/api/ai/tool'
 import { getSimpleWorkflowList } from '@/api/ai/workflow'
+import AgentFormPicker from '@/pages-ai/agent/components/agent-form-picker.vue'
 import KnowledgeFormPicker from '@/pages-ai/knowledge/components/knowledge-form-picker.vue'
 import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import ModelProviderFormPicker from '@/pages-ai/model/provider/components/model-provider-form-picker.vue'
 import SandboxConfigFormPicker from '@/pages-ai/sandbox/components/sandbox-config-form-picker.vue'
 import SkillFormPicker from '@/pages-ai/skill/components/skill-form-picker.vue'
+import ToolFormPicker from '@/pages-ai/tool/components/tool-form-picker.vue'
+import WorkflowFormPicker from '@/pages-ai/workflow/components/workflow-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiA2aTypeEnum, AiAgentModeEnum, AiModelTypeEnum, AiToolChoiceStrategyEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
@@ -547,27 +550,25 @@ onUnload(() => {
           能力配置
         </view>
         <AgentResourceCard v-model:enabled="formData.toolEnabled" title="工具" icon="tool" description="模型可以调用的自定义工具" :count="formData.toolIds?.length">
-          <yd-form-picker
+          <ToolFormPicker
             v-model="formData.toolIds"
+            :options="toolList"
+            :show-code="false"
             label="关联工具"
+            label-width="200rpx"
             type="checkbox"
-            filterable
-            :columns="toolList"
-            label-key="name"
-            value-key="id"
             :disabled="!formData.toolEnabled"
             placeholder="请选择工具"
           />
         </AgentResourceCard>
         <AgentResourceCard v-model:enabled="formData.workflowEnabled" title="工作流" icon="branch" description="已发布工作流挂载为可调用工具" :count="formData.workflowIds?.length">
-          <yd-form-picker
+          <WorkflowFormPicker
             v-model="formData.workflowIds"
+            :options="workflowList"
+            :show-version="false"
             label="关联工作流"
+            label-width="200rpx"
             type="checkbox"
-            filterable
-            :columns="workflowList"
-            label-key="name"
-            value-key="id"
             :disabled="!formData.workflowEnabled"
             placeholder="请选择已发布的工作流"
           />
@@ -608,14 +609,13 @@ onUnload(() => {
           />
         </AgentResourceCard>
         <AgentResourceCard v-model:enabled="formData.subAgentEnabled" title="子 Agent" icon="user-group" description="可以委派任务的其他 Agent" :count="formData.subAgentIds?.length">
-          <yd-form-picker
+          <AgentFormPicker
             v-model="formData.subAgentIds"
+            :options="subAgentList"
             label="关联子 Agent"
+            label-width="200rpx"
             type="checkbox"
             filterable
-            :columns="subAgentList"
-            label-key="name"
-            value-key="id"
             :disabled="!formData.subAgentEnabled"
             placeholder="请选择可委派任务的 Agent"
           />

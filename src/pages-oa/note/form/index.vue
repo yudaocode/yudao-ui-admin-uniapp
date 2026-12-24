@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaNoteSaveReqVO } from '@/api/oa/note'
-import type { OaNoteCategoryRespVO } from '@/api/oa/note/category'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -10,8 +9,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import { createNote, getNote, updateNote } from '@/api/oa/note'
-import { getSimpleNoteCategoryList } from '@/api/oa/note/category'
 import { getIntDictOptions } from '@/hooks/useDict'
+import NoteCategoryFormPicker from '@/pages-oa/note/category/components/note-category-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, OA_NOTE_TYPE, OA_PRIORITY } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
@@ -50,9 +49,6 @@ const formSchema = createFormSchema({
   ],
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
-const categoryList = ref<OaNoteCategoryRespVO[]>([]) // 目录选项
-const categoryOptions = computed(() => // 目录选择器选项
-  categoryList.value.map(item => ({ label: item.name, value: item.id })))
 const priorityOptions = computed(() => // 笔记优先级只允许一般/重要
   getIntDictOptions(DICT_TYPE.OA_PRIORITY).filter(item => Number(item.value) <= OA_PRIORITY.IMPORTANT))
 
@@ -106,10 +102,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  categoryList.value = await getSimpleNoteCategoryList()
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -141,13 +134,10 @@ onMounted(async () => {
             :columns="priorityOptions"
             placeholder="请选择优先级"
           />
-          <yd-form-picker
+          <NoteCategoryFormPicker
             v-model="formData.categoryId"
-            label="笔记目录"
             label-width="180rpx"
             prop="categoryId"
-            :columns="categoryOptions"
-            placeholder="请选择笔记目录"
             clearable
           />
           <wd-form-item title="笔记标题" title-width="180rpx" prop="title">

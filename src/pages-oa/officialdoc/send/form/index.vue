@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaOfficialDocSendRespVO, OaOfficialDocSendSaveReqVO } from '@/api/oa/officialdoc/send'
-import type { OaOfficialDocTemplateRespVO } from '@/api/oa/officialdoc/template'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -10,9 +9,10 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { parseId } from '@/utils/id'
 import { createOfficialDocSend, getOfficialDocSend, updateOfficialDocSend } from '@/api/oa/officialdoc/send'
-import { getOfficialDocTemplate, getSimpleOfficialDocTemplateList } from '@/api/oa/officialdoc/template'
+import { getOfficialDocTemplate } from '@/api/oa/officialdoc/template'
 import { getSimpleDeptList } from '@/api/system/dept'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
+import OfficialDocTemplateFormPicker from '@/pages-oa/officialdoc/template/components/official-doc-template-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
@@ -52,7 +52,6 @@ const formData = ref<Partial<OaOfficialDocSendSaveReqVO> & Pick<OaOfficialDocSen
   remark: '',
 })
 const issueTimeVisible = ref(false) // 发文日期选择器显示状态
-const templateOptions = ref<{ label: string, value: number }[]>([]) // 套红模板选项
 const deptTree = ref<any[]>([])
 const formSchema = createFormSchema({
   templateId: [{ required: true, message: '套红模板不能为空' }],
@@ -139,8 +138,6 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  templateOptions.value = (await getSimpleOfficialDocTemplateList())
-    .map((item: OaOfficialDocTemplateRespVO) => ({ label: item.name || '', value: item.id }))
   deptTree.value = handleTree(await getSimpleDeptList())
   await getDetail()
 })
@@ -159,13 +156,10 @@ onMounted(async () => {
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <yd-form-picker
+          <OfficialDocTemplateFormPicker
             v-model="formData.templateId"
-            label="套红模板"
             label-width="220rpx"
             prop="templateId"
-            :columns="templateOptions"
-            placeholder="请选择套红模板"
             @confirm="handleTemplateChange"
           />
           <wd-form-item title="公文标题" title-width="220rpx" prop="title">

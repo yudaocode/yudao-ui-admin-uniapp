@@ -7,13 +7,14 @@ import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import { createCategory, getCategory, getCategoryList, updateCategory } from '@/api/mall/product/category'
+import { createCategory, getCategory, updateCategory } from '@/api/mall/product/category'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
-import { buildStatusOptions } from '@/utils/format'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
+
+import ProductCategoryFormPicker from '../components/product-category-form-picker.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -30,7 +31,6 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}分类`)
 const formLoading = ref(false)
-const parentOptions = ref<{ id?: number, name: string }[]>([]) // 上级分类选项（顶级分类 + 一级分类）
 const formData = ref<Partial<ProductCategorySaveReqVO>>({
   id: undefined,
   parentId: parseId(props.parentId) ?? 0,
@@ -51,12 +51,6 @@ const formRef = ref<FormInstance>()
 /** 返回上一页 */
 function handleBack() {
   navigateBackPlus('/pages-mall/product/category/index')
-}
-
-/** 加载上级分类选项：顶级分类 + 一级分类 */
-async function loadOptions() {
-  const list = await getCategoryList({ parentId: 0 })
-  parentOptions.value = [{ id: 0, name: '顶级分类' }, ...buildStatusOptions(list)]
 }
 
 /** 加载详情 */
@@ -106,10 +100,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  await loadOptions()
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -125,15 +116,7 @@ onMounted(async () => {
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <yd-form-picker
-            v-model="formData.parentId"
-            label="上级分类"
-            label-width="220rpx"
-            prop="parentId"
-            :columns="parentOptions"
-            label-key="name"
-            value-key="id"
-          />
+          <ProductCategoryFormPicker v-model="formData.parentId" prop="parentId" />
           <wd-form-item title="分类名称" title-width="220rpx" prop="name">
             <wd-input v-model="formData.name" clearable placeholder="请输入分类名称" />
           </wd-form-item>

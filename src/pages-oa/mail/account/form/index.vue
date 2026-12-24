@@ -10,14 +10,13 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import {
   createMailAccount,
   getMailAccount,
-  getSimpleMailProviderList,
   updateMailAccount,
 } from '@/api/oa/mail'
 import { getIntDictOptions } from '@/hooks/useDict'
+import MailProviderFormPicker from '@/pages-oa/mail/provider/components/mail-provider-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
-import { buildStatusOptions } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -35,7 +34,6 @@ const toast = useToast()
 const isUpdate = computed(() => !!props.id) // 是否修改
 const title = computed(() => `${props.id ? '编辑' : '绑定'}邮箱账号`)
 const formLoading = ref(false) // 表单提交状态
-const providerColumns = ref<{ label: string, value: number }[]>([]) // 邮箱服务选项
 const formData = ref<Partial<OaMailAccountSaveReqVO>>({
   providerId: undefined,
   mail: '',
@@ -107,11 +105,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  const providers = await getSimpleMailProviderList()
-  providerColumns.value = buildStatusOptions(providers).map(item => ({ label: item.name, value: item.id!, disabled: item.disabled }))
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -137,13 +131,10 @@ onMounted(async () => {
             clearable
             @blur="handleMailBlur"
           />
-          <yd-form-picker
+          <MailProviderFormPicker
             v-model="formData.providerId"
-            label="邮箱服务"
             label-width="220rpx"
             prop="providerId"
-            :columns="providerColumns"
-            placeholder="请选择邮箱服务"
             :disabled="isUpdate"
           />
           <wd-input

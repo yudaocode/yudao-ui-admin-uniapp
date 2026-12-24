@@ -2,7 +2,6 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AjReportSaveReqVO } from '@/api/report/ajreport/report'
-import type { RoleRespVO } from '@/api/system/role'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -10,7 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDashboard, getDashboard, updateDashboard } from '@/api/report/ajreport/dashboard'
 import { createDocument, getDocument, updateDocument } from '@/api/report/ajreport/document'
-import { getSimpleRoleList } from '@/api/system/role'
+import RoleFormPicker from '@/components/system-select/role-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions, getStringDictOptions } from '@/hooks/useDict'
@@ -49,7 +48,6 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}${config.value?.n
 const typeColumns = computed(() => getStringDictOptions(DICT_TYPE.REPORT_AJ_REPORT_TYPE)
   .filter(dict => AJ_DOCUMENT_TYPES.includes(dict.value))
   .map(dict => ({ label: dict.label, value: dict.value }))) // 类型下拉：只列 Excel、Word、PDF
-const roleOptions = ref<RoleRespVO[]>([])
 const formLoading = ref(false)
 const detailLoading = ref(false) // 详情加载中：加载完成前不提交，避免缺版本号
 const formData = ref<AjReportSaveReqVO>({
@@ -106,15 +104,6 @@ async function getDetail() {
   }
 }
 
-/** 加载角色选项 */
-async function loadRoles() {
-  try {
-    roleOptions.value = await getSimpleRoleList()
-  } catch {
-    roleOptions.value = []
-  }
-}
-
 /** 提交表单：修改时带详情的 version，版本冲突由后端拒绝 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
@@ -146,7 +135,6 @@ async function handleSubmit() {
 /** 初始化 */
 onMounted(() => {
   if (domain.value && permission.value && hasAccessByCodes([permission.value])) {
-    loadRoles()
     getDetail()
   }
 })
@@ -224,15 +212,11 @@ onMounted(() => {
                 label="可见用户"
                 placeholder="请选择可见用户"
               />
-              <yd-form-picker
+              <RoleFormPicker
                 v-model="formData.viewRoleIds"
                 type="checkbox"
                 label="可见角色"
                 label-width="180rpx"
-                :columns="roleOptions"
-                label-key="name"
-                value-key="id"
-                filterable
                 placeholder="请选择可见角色"
               />
             </template>

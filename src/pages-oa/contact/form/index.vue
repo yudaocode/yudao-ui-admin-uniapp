@@ -2,14 +2,13 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { OaContactSaveReqVO } from '@/api/oa/contact'
-import type { OaContactCategoryRespVO } from '@/api/oa/contact/category'
 
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createContact, getContact, updateContact } from '@/api/oa/contact'
-import { getSimpleContactCategoryList } from '@/api/oa/contact/category'
+import ContactCategoryFormPicker from '@/pages-oa/contact/category/components/contact-category-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -50,9 +49,6 @@ const formSchema = createFormSchema({
   ],
 }) // 表单校验规则
 const formRef = ref<FormInstance>() // 表单组件引用
-const categoryList = ref<OaContactCategoryRespVO[]>([]) // 分类选项
-const categoryOptions = computed(() => // 分类选择器选项
-  categoryList.value.map(item => ({ label: item.name, value: item.id })))
 
 /** 返回上一页 */
 function handleBack() {
@@ -104,10 +100,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(async () => {
-  categoryList.value = await getSimpleContactCategoryList()
-  await getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -131,13 +124,10 @@ onMounted(async () => {
               placeholder="请输入姓名"
             />
           </wd-form-item>
-          <yd-form-picker
+          <ContactCategoryFormPicker
             v-model="formData.categoryId"
-            label="分类名称"
             label-width="180rpx"
             prop="categoryId"
-            :columns="categoryOptions"
-            placeholder="请选择分类"
             clearable
           />
           <wd-form-item title="性别" title-width="180rpx" prop="sex" center>
