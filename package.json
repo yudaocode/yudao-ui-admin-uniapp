@@ -123,7 +123,7 @@
     "dayjs": "1.11.10",
     "echarts": "^5.6.0",
     "jsencrypt": "^3.5.4",
-    "livekit-client": "^2.18.9",
+    "livekit-client": "^2.26.3",
     "markdown-it": "^14.3.0",
     "pinia": "2.0.36",
     "pinia-plugin-persistedstate": "3.2.1",
