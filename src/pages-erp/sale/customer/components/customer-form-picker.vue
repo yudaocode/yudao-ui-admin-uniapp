@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleCustomerList } from '@/api/erp/sale/customer'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -36,7 +37,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleCustomerList()
+  options.value = buildStatusOptions(await getSimpleCustomerList())
 }
 
 /** 更新客户编号 */

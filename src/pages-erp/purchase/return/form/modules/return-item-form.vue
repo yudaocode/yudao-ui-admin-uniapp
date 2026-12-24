@@ -6,6 +6,7 @@ import { ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 import { formatCount, formatYuan, toNumber, toOptionalNumber } from '@/utils/number'
 
 const props = defineProps<{
@@ -38,7 +39,7 @@ async function handleWarehouseConfirm(index: number, warehouseId?: number | stri
 
 /** 回填默认仓库 */
 function applyDefaultWarehouse(value: Record<string, any>[]) {
-  const defaultWarehouse = props.warehouseOptions.find(item => item.defaultStatus)
+  const defaultWarehouse = props.warehouseOptions.find(item => item.defaultStatus && item.status === CommonStatusEnum.ENABLE)
   value.forEach((item) => {
     if (!item.warehouseId && defaultWarehouse?.id) {
       item.warehouseId = defaultWarehouse.id

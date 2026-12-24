@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleTenantPackageList } from '@/api/system/tenant/package'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -38,7 +39,7 @@ async function loadOptions() {
   if (!loadingPromise) {
     loadingPromise = getSimpleTenantPackageList()
       .then((data) => {
-        options.value = data
+        options.value = buildStatusOptions(data)
       })
       .finally(() => {
         loadingPromise = undefined

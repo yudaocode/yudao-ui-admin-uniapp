@@ -6,6 +6,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getSimpleProductCategoryList } from '@/api/erp/product/category'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 import { handleTree } from '@/utils/tree'
 
 /** 产品分类树节点（前端构造的 children） */
@@ -68,7 +69,8 @@ function handleReset() {
 
 /** 初始化 */
 onMounted(async () => {
-  categoryTree.value = handleTree(await getSimpleProductCategoryList())
+  const list = await getSimpleProductCategoryList(CommonStatusEnum.ENABLE)
+  categoryTree.value = handleTree(list)
 })
 </script>
 

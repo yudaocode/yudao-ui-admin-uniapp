@@ -5,6 +5,7 @@ import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleChannelList } from '@/api/im/manager/channel'
+import { CommonStatusEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -26,7 +27,7 @@ const options = ref<ImChannelRespVO[]>([])
 /** 加载频道选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleChannelList()
+    options.value = await getSimpleChannelList(CommonStatusEnum.ENABLE)
   } catch {
     options.value = []
   }

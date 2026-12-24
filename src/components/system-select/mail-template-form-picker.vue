@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleMailTemplateList } from '@/api/system/mail/template'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -31,7 +32,7 @@ const options = ref<MailTemplateSimpleRespVO[]>([])
 /** 加载邮件模板选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleMailTemplateList()
+    options.value = buildStatusOptions(await getSimpleMailTemplateList())
   } catch {
     options.value = []
   }

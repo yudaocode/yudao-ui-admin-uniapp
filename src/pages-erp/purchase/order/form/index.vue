@@ -16,6 +16,7 @@ import { calculatePercentPrice, roundCount, roundPrice } from '@/pages-erp/utils
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 import { formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -79,7 +80,7 @@ function refreshOrderAmount() {
 /** 加载基础选项 */
 async function loadOptions() {
   const products = await getSimpleProductList()
-  productOptions.value = products || []
+  productOptions.value = buildStatusOptions(products || [])
 }
 
 /** 加载采购订单详情 */

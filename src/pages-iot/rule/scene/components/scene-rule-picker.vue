@@ -5,6 +5,7 @@ import type { IotSceneRuleRespVO } from '@/api/iot/rule/scene'
 import { computed, ref, watch } from 'vue'
 
 import { getSimpleSceneRuleList } from '@/api/iot/rule/scene'
+import { buildStatusOptions } from '@/utils/format'
 
 type PickerValue = number | string | number[]
 
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 const ruleOptions = ref<IotSceneRuleRespVO[]>([])
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
-const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? ruleOptions.value)
+const resolvedColumns = computed<Record<string, any>[]>(() => buildStatusOptions<Record<string, any>>(props.columns ?? ruleOptions.value))
 const selectedLabel = computed(() => {
   if (Array.isArray(selectedValue.value)) {
     return selectedValue.value.map(value => findLabel(value)).filter(Boolean).join('、')

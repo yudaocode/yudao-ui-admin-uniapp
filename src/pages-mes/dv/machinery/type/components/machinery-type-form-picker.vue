@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleMachineryTypeList } from '@/api/mes/dv/machinery/type'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -36,7 +37,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleMachineryTypeList()
+  options.value = buildStatusOptions(await getSimpleMachineryTypeList())
 }
 
 /** 更新设备类型编号 */

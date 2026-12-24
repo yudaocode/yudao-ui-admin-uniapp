@@ -17,6 +17,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{
@@ -108,7 +109,7 @@ async function handleSubmit() {
 /** 初始化 */
 onMounted(async () => {
   const providers = await getSimpleMailProviderList()
-  providerColumns.value = providers.map(item => ({ label: item.name, value: item.id! }))
+  providerColumns.value = buildStatusOptions(providers).map(item => ({ label: item.name, value: item.id!, disabled: item.disabled }))
   await getDetail()
 })
 </script>

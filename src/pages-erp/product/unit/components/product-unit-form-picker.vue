@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleProductUnitList } from '@/api/erp/product/unit'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -31,7 +32,7 @@ const options = ref<ErpProductUnitRespVO[]>([])
 /** 加载产品单位选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleProductUnitList()
+    options.value = buildStatusOptions(await getSimpleProductUnitList())
   } catch {
     options.value = []
   }

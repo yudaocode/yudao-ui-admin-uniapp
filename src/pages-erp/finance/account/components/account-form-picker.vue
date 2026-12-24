@@ -6,6 +6,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import { getSimpleAccountList } from '@/api/erp/finance/account'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   autoSelect?: boolean // 首次为空且未操作时自动选中默认账户
@@ -30,7 +31,7 @@ const emit = defineEmits<{
   'change': [account: ErpAccountRespVO | undefined]
 }>()
 
-const accountList = ref<ErpAccountRespVO[]>([])
+const accountList = ref<(ErpAccountRespVO & { disabled: boolean })[]>([])
 const selectedId = ref<number | string>('') // 当前选中账户编号
 const pickerRef = ref<SelectPickerInstance>()
 const selectedLabel = computed(() => format())
@@ -46,7 +47,7 @@ function handleOpen() {
 
 /** 加载结算账户选项 */
 async function loadAccountList() {
-  accountList.value = await getSimpleAccountList()
+  accountList.value = buildStatusOptions(await getSimpleAccountList())
   applyDefaultSelectedAccount()
 }
 
@@ -55,8 +56,8 @@ function applyDefaultSelectedAccount() {
   if (!props.autoSelect || props.disabled || !autoSelectable || props.modelValue != null) {
     return
   }
-  // 只有唯一默认账户时才选中，多个默认账户留空
-  const defaultAccounts = accountList.value.filter(item => item.defaultStatus)
+  // 可用账户中只有唯一默认账户时才选中，多个默认账户留空
+  const defaultAccounts = accountList.value.filter(item => item.defaultStatus && !item.disabled)
   const defaultAccount = defaultAccounts.length === 1 ? defaultAccounts[0] : undefined
   if (defaultAccount?.id) {
     autoSelectable = false

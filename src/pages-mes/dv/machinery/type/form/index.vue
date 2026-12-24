@@ -12,6 +12,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -63,11 +64,13 @@ function handleBack() {
 /** 构建类型树节点 */
 function buildTreeNodes(nodes: MachineryTypeTreeNode[], parentDisabled = false): MachineryTypeTreeNode[] {
   return nodes.map((node) => {
-    const disabled = parentDisabled || (!!props.id && node.id === parseId(props.id))
+    const excluded = parentDisabled || (!!props.id && node.id === parseId(props.id))
+    const children = node.children ? buildTreeNodes(node.children, excluded) : undefined
     return {
       ...node,
-      disabled,
-      children: node.children ? buildTreeNodes(node.children, disabled) : undefined,
+      // 停用节点含可选下级时允许展开，选中时再拦截
+      disabled: excluded || (node.disabled && !children?.some(child => !child.disabled)),
+      children,
     }
   })
 }
@@ -140,9 +143,21 @@ async function handleSubmit() {
   }
 }
 
+/** 选择上级类型 */
+function handleParentChange(value?: number | string) {
+  // 顶级编号 0 不是 parseId 的有效值，和清空一样直接保留
+  const parentId = (value ? parseId(value) : value) as number | undefined
+  const parent = machineryTypeList.value.find(item => item.id === parentId)
+  if (parent?.status === CommonStatusEnum.DISABLE) {
+    toast.warning('该类型已停用，请重新选择')
+    return
+  }
+  formData.value.parentId = parentId
+}
+
 /** 初始化 */
 onMounted(async () => {
-  machineryTypeList.value = await getSimpleMachineryTypeList()
+  machineryTypeList.value = buildStatusOptions(await getSimpleMachineryTypeList())
   await getDetail()
 })
 </script>
@@ -157,7 +172,7 @@ onMounted(async () => {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <yd-tree-select
-            v-model="formData.parentId"
+            :model-value="formData.parentId"
             :data="machineryTypeTree"
             label="上级类型"
             prop="parentId"
@@ -169,6 +184,7 @@ onMounted(async () => {
               children: 'children',
               disabled: 'disabled',
             }"
+            @update:model-value="handleParentChange"
           />
           <wd-form-item title="类型编码" title-width="220rpx" prop="code">
             <wd-input v-model="formData.code" placeholder="请输入或点击生成" clearable>

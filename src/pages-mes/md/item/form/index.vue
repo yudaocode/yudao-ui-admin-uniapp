@@ -10,11 +10,12 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createItem, getItem, updateItem } from '@/api/mes/md/item'
-import { getItemTypeList } from '@/api/mes/md/item/type'
+import { getSimpleItemTypeList } from '@/api/mes/md/item/type'
 import UnitMeasureFormPicker from '@/pages-mes/md/unitmeasure/components/unit-measure-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -55,7 +56,11 @@ const formSchema = createFormSchema({
   itemTypeId: [{ required: true, message: '物料分类不能为空' }],
 })
 const formRef = ref<FormInstance>()
-const itemTypeTree = ref<MesMdItemTypeRespVO[]>([])
+type ItemTypeTreeNode = MesMdItemTypeRespVO & {
+  children?: ItemTypeTreeNode[]
+  disabled?: boolean
+}
+const itemTypeTree = ref<ItemTypeTreeNode[]>([])
 const itemTypeFlat = ref<MesMdItemTypeRespVO[]>([])
 
 /** 进入 BOM 组成 */
@@ -95,11 +100,25 @@ function handleBack() {
   navigateBackPlus('/pages-mes/md/item/index')
 }
 
+/** 构建分类树节点：只禁用停用的末级分类，父分类保持可展开 */
+function buildTreeNodes(nodes: ItemTypeTreeNode[]): ItemTypeTreeNode[] {
+  return nodes.map((node) => {
+    if (!node.children?.length) {
+      return node
+    }
+    return {
+      ...node,
+      disabled: false,
+      children: buildTreeNodes(node.children),
+    }
+  })
+}
+
 /** 加载选项数据 */
 async function loadOptions() {
-  const types = await getItemTypeList()
+  const types = await getSimpleItemTypeList()
   itemTypeFlat.value = types || []
-  itemTypeTree.value = handleTree(types || [])
+  itemTypeTree.value = buildTreeNodes(handleTree(buildStatusOptions(types || [])) as ItemTypeTreeNode[])
 }
 
 /** 加载物料产品详情 */
@@ -233,6 +252,7 @@ onMounted(async () => {
           <yd-tree-select
             v-model="formData.itemTypeId"
             :data="itemTypeTree"
+            :check-strictly="false"
             label="物料分类"
             prop="itemTypeId"
             label-width="220rpx"

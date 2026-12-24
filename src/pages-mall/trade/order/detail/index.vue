@@ -14,6 +14,7 @@ import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick
 import { getAreaTree } from '@/api/system/area'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
+import { buildStatusOptions } from '@/utils/format'
 import { formatDisplayMoney, yuanToFen } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DeliveryTypeEnum, DICT_TYPE, TradeOrderStatusEnum } from '@/utils/constants'
@@ -47,9 +48,20 @@ const deliveryForm = reactive<{ logisticsId?: number, logisticsNo: string }>({ l
 const addressForm = reactive<Record<string, any>>({ receiverName: '', receiverMobile: '', receiverAreaId: undefined, receiverDetailAddress: '' })
 const expressPickerVisible = ref(false)
 const expressList = ref<DeliveryExpressSimpleRespVO[]>([])
+const expressOptions = computed(() => buildStatusOptions(expressList.value))
 const expressName = computed(() => expressList.value.find(item => item.id === deliveryForm.logisticsId)?.name || '')
 const pickUpStoreList = ref<Record<string, any>[]>([]) // 自提门店列表（解析门店名）
 const pickUpStoreName = computed(() => pickUpStoreList.value.find(item => item.id === detailData.value?.pickUpStoreId)?.name || '')
+
+/** 选择快递公司：停用的不可选 */
+function handleExpressConfirm(id: number) {
+  const express = expressOptions.value.find(item => item.id === id)
+  if (!express || express.disabled) {
+    toast.warning('请选择启用的快递公司')
+    return
+  }
+  deliveryForm.logisticsId = id
+}
 
 // 各动作可见性：按权限 + 订单状态 + 配送方式判断
 const canRemark = computed(() => !!detailData.value && hasAccessByCodes(['trade:order:update'])) // 备注任意状态可改
@@ -443,10 +455,10 @@ onMounted(async () => {
     <wd-picker
       v-model:visible="expressPickerVisible"
       :model-value="deliveryForm.logisticsId"
-      :columns="expressList"
+      :columns="expressOptions"
       label-key="name"
       value-key="id"
-      @confirm="({ value }) => deliveryForm.logisticsId = Number(value[0])"
+      @confirm="({ value }) => handleExpressConfirm(Number(value[0]))"
     />
 
     <!-- 修改地址 -->

@@ -32,6 +32,7 @@ import { getSimplePostList } from '@/api/system/post'
 import { useAccess } from '@/hooks/useAccess'
 import ToolTypeFormPicker from '@/pages-mes/tm/tool/type/components/tool-type-form-picker.vue'
 import { isPositiveId, parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
 import MachineryPicker from '../../../dv/machinery/components/machinery-picker.vue'
@@ -170,7 +171,7 @@ async function loadList() {
 /** 加载资源选择项 */
 async function loadResourceOptions(type: ResourceType) {
   if (type === 'worker' && postOptions.value.length === 0) {
-    postOptions.value = await getSimplePostList()
+    postOptions.value = buildStatusOptions(await getSimplePostList())
   }
 }
 

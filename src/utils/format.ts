@@ -1,3 +1,4 @@
+import { CommonStatusEnum } from '@/utils/constants'
 import { isEmptyValue } from './is'
 
 /** 转换为可选字符串（空值回退 undefined） */
@@ -106,4 +107,18 @@ export function sanitizeRichText(content: string) {
 /** 生成彩色标签的 custom-style 字符串（wd-tag 的 customStyle 只接受字符串，传对象会拼成 [object Object]） */
 export function getColorTagStyle(color?: string) {
   return `background-color: ${color || '#909399'}; color: #fff;`
+}
+
+/** 构建带启停状态的选项：停用项置底并禁用，组内保持原顺序 */
+export function buildStatusOptions<T extends { disabled?: boolean, status?: number }>(
+  list: T[],
+): (T & { disabled: boolean })[] {
+  const options = list.map(item => ({
+    ...item,
+    disabled: Boolean(item.disabled) || item.status === CommonStatusEnum.DISABLE,
+  }))
+  return [
+    ...options.filter(item => item.status !== CommonStatusEnum.DISABLE),
+    ...options.filter(item => item.status === CommonStatusEnum.DISABLE),
+  ]
 }

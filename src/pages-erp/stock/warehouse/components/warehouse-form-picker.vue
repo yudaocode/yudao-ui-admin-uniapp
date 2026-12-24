@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleWarehouseList } from '@/api/erp/stock/warehouse'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -36,7 +37,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleWarehouseList()
+  options.value = buildStatusOptions(await getSimpleWarehouseList())
 }
 
 /** 更新仓库编号 */

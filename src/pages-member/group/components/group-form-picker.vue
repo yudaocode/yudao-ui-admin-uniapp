@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleGroupList } from '@/api/member/group'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -34,7 +35,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleGroupList()
+  options.value = buildStatusOptions(await getSimpleGroupList())
 }
 
 /** 更新用户分组编号 */

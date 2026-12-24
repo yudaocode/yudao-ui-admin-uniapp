@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleProductCategoryList } from '@/api/iot/product/category'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -31,7 +32,7 @@ const options = ref<IotProductCategoryRespVO[]>([])
 /** 加载产品分类选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleProductCategoryList()
+    options.value = buildStatusOptions(await getSimpleProductCategoryList())
   } catch {
     options.value = []
   }

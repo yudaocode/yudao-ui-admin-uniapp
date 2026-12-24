@@ -5,6 +5,7 @@ import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import { computed, ref, watch } from 'vue'
 
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
+import { buildStatusOptions } from '@/utils/format'
 
 type PickerValue = number | string | number[]
 
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 const configOptions = ref<IotAlertConfigRespVO[]>([])
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
-const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? configOptions.value)
+const resolvedColumns = computed<Record<string, any>[]>(() => buildStatusOptions<Record<string, any>>(props.columns ?? configOptions.value))
 const selectedLabel = computed(() => format(selectedValue.value))
 
 watch(

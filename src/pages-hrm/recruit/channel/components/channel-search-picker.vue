@@ -5,6 +5,7 @@ import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleRecruitChannelList } from '@/api/hrm/recruit/channel'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -25,7 +26,7 @@ const options = ref<HrmRecruitChannelRespVO[]>([]) // 渠道选项
 
 /** 加载招聘渠道选项 */
 async function loadOptions() {
-  options.value = (await getSimpleRecruitChannelList()).filter(item => item.id != null)
+  options.value = buildStatusOptions(await getSimpleRecruitChannelList()).filter(item => !item.disabled)
 }
 
 /** 更新渠道编号 */

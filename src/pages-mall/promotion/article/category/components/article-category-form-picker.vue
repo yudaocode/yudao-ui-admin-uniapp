@@ -6,6 +6,7 @@ import { onMounted, ref } from 'vue'
 
 import { parseId } from '@/utils/id'
 import { getSimpleArticleCategoryList } from '@/api/mall/promotion/article-category'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number // 已选分类编号
@@ -27,7 +28,7 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdFormPickerExpose>()
-const options = ref<{ label: string, value: number }[]>([])
+const options = ref<{ label: string, value: number, disabled: boolean }[]>([])
 
 /** 格式化文章分类编号 */
 function format(value?: number | null) {
@@ -38,7 +39,11 @@ function format(value?: number | null) {
 /** 加载文章分类列表（回显需要据此解析分类名称） */
 onMounted(async () => {
   const list = await getSimpleArticleCategoryList()
-  options.value = list.map(item => ({ label: item.name || String(item.id), value: parseId(item.id) as number }))
+  options.value = buildStatusOptions(list).map(item => ({
+    label: item.name || String(item.id),
+    value: parseId(item.id) as number,
+    disabled: item.disabled,
+  }))
 })
 
 /** 供父组件获取选项的显示文本 */

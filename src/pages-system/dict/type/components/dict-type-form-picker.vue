@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleDictTypeList } from '@/api/system/dict/type'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -34,7 +35,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleDictTypeList()
+  options.value = buildStatusOptions(await getSimpleDictTypeList())
 }
 
 /** 更新字典类型 */

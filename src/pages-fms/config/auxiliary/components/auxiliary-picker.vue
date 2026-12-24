@@ -4,6 +4,7 @@ import type { FmsAuxiliaryItemRespVO } from '@/api/fms/config/auxiliary/item'
 
 import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = defineProps<{
   accountSetId?: number
@@ -20,7 +21,7 @@ const currentTypeName = ref('')
 const optionsCache = reactive(new Map<number, FmsAuxiliaryItemRespVO[]>()) // 各类别辅助核算项目缓存
 const pickerRef = ref<SelectPickerInstance>()
 const options = computed(() =>
-  (currentTypeId.value ? optionsCache.get(currentTypeId.value) || [] : []).map(item => ({
+  buildStatusOptions(currentTypeId.value ? optionsCache.get(currentTypeId.value) || [] : []).map(item => ({
     ...item,
     pickerLabel: `${item.code} ${item.name}`,
   })),

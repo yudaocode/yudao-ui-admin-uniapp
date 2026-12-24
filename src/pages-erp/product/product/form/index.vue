@@ -15,6 +15,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { toOptionalNumber } from '@/utils/number'
+import { buildStatusOptions } from '@/utils/format'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
 
@@ -65,7 +66,7 @@ function handleBack() {
 
 /** 加载基础选项 */
 async function loadOptions() {
-  categoryTree.value = handleTree(await getSimpleProductCategoryList())
+  categoryTree.value = handleTree(buildStatusOptions(await getSimpleProductCategoryList()))
 }
 
 /** 加载产品详情 */

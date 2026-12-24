@@ -45,8 +45,8 @@ export function getAuxiliaryItem(accountSetId: number, id: number) {
 }
 
 /** 查询辅助核算项目精简列表 */
-export function getSimpleAuxiliaryItemList(accountSetId: number, auxiliaryTypeId: number) {
-  return http.get<FmsAuxiliaryItemRespVO[]>('/fms/config/auxiliary-item/simple-list', { accountSetId, auxiliaryTypeId })
+export function getSimpleAuxiliaryItemList(accountSetId: number, auxiliaryTypeId: number, status?: number) {
+  return http.get<FmsAuxiliaryItemRespVO[]>('/fms/config/auxiliary-item/simple-list', { accountSetId, auxiliaryTypeId, status })
 }
 
 /** 新增辅助核算项目 */

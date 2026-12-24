@@ -36,8 +36,8 @@ export function getAccountPage(params: ErpAccountPageReqVO) {
 }
 
 /** 查询结算账户精简列表 */
-export function getSimpleAccountList() {
-  return http.get<ErpAccountRespVO[]>('/erp/account/simple-list')
+export function getSimpleAccountList(status?: number) {
+  return http.get<ErpAccountRespVO[]>('/erp/account/simple-list', { status })
 }
 
 /** 查询结算账户 */

@@ -53,8 +53,8 @@ export function getSupplierPage(params: ErpSupplierPageReqVO) {
 }
 
 /** 查询供应商精简列表 */
-export function getSimpleSupplierList() {
-  return http.get<ErpSupplierRespVO[]>('/erp/supplier/simple-list')
+export function getSimpleSupplierList(status?: number) {
+  return http.get<ErpSupplierRespVO[]>('/erp/supplier/simple-list', { status })
 }
 
 /** 查询供应商 */

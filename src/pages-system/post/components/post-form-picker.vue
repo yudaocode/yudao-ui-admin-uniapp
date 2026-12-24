@@ -6,6 +6,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import { getSimplePostList } from '@/api/system/post'
 import { isIdType, parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = defineProps<{
   modelValue?: number[]
@@ -31,7 +32,7 @@ watch(
 
 /** 加载岗位精简列表 */
 async function loadPostList() {
-  postList.value = await getSimplePostList()
+  postList.value = buildStatusOptions(await getSimplePostList())
 }
 
 /** 打开岗位选择器 */

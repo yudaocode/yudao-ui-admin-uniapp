@@ -5,6 +5,7 @@ import type { IotAlertConfigRespVO } from '@/api/iot/alert/config'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleAlertConfigList } from '@/api/iot/alert/config'
+import { CommonStatusEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -37,7 +38,7 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleAlertConfigList()
+  options.value = await getSimpleAlertConfigList(CommonStatusEnum.ENABLE)
 })
 
 /** 供父组件获取选项的显示文本 */

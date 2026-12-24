@@ -9,6 +9,7 @@ import { getSimpleSubjectList } from '@/api/fms/config/subject'
 import { buildFmsSubjectOptions, formatFmsMonth, formatFmsPeriodLabel, formatFmsStartTime, parseFmsMonth } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 
 /** 科目选项 */
 export interface LedgerSubjectOption {
@@ -159,7 +160,7 @@ async function loadAuxiliaryItems() {
     formData.auxiliaryItemId = undefined
     return
   }
-  auxiliaryItems.value = await getSimpleAuxiliaryItemList(accountSetId.value, formData.auxiliaryTypeId)
+  auxiliaryItems.value = await getSimpleAuxiliaryItemList(accountSetId.value, formData.auxiliaryTypeId, CommonStatusEnum.ENABLE)
   formData.auxiliaryItemId = props.auxiliaryItemAll ? undefined : auxiliaryItems.value[0]?.id
 }
 

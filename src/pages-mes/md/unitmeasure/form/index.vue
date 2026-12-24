@@ -17,6 +17,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
 const props = defineProps<{ id?: number | string }>()
@@ -43,7 +44,9 @@ const formData = ref<Partial<MesMdUnitMeasureSaveReqVO>>({
 })
 const formRef = ref<FormInstance>()
 const unitMeasureList = ref<MesMdUnitMeasureRespVO[]>([])
-const primaryUnitOptions = computed(() => unitMeasureList.value.filter(item => item.primaryFlag && item.id !== parseId(props.id)))
+const primaryUnitOptions = computed(() => buildStatusOptions(
+  unitMeasureList.value.filter(item => item.primaryFlag && item.id !== parseId(props.id)),
+))
 const formSchema = createFormSchema(() => ({
   code: [{ required: true, message: '单位编码不能为空' }],
   name: [{ required: true, message: '单位名称不能为空' }],

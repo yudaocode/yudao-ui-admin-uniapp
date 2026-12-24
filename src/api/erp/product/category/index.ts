@@ -33,8 +33,8 @@ export function getProductCategoryList(params?: ErpProductCategoryListReqVO) {
 }
 
 /** 查询产品分类精简列表 */
-export function getSimpleProductCategoryList() {
-  return http.get<ErpProductCategoryRespVO[]>('/erp/product-category/simple-list')
+export function getSimpleProductCategoryList(status?: number) {
+  return http.get<ErpProductCategoryRespVO[]>('/erp/product-category/simple-list', { status })
 }
 
 /** 查询产品分类 */

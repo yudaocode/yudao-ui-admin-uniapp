@@ -6,6 +6,7 @@ import { ref, watch } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { loadErpItemStockCount, refreshErpItemAmount } from '@/pages-erp/utils'
+import { CommonStatusEnum } from '@/utils/constants'
 import { formatCount, formatYuan, toNumber, toOptionalNumber } from '@/utils/number'
 
 const props = defineProps<{
@@ -23,7 +24,7 @@ const items = ref<Record<string, any>[]>([])
 
 /** 补充默认仓库 */
 function applyDefaultWarehouse() {
-  const defaultWarehouse = props.warehouseOptions.find(item => item.defaultStatus)
+  const defaultWarehouse = props.warehouseOptions.find(item => item.defaultStatus && item.status === CommonStatusEnum.ENABLE)
   if (!defaultWarehouse?.id) {
     return
   }

@@ -66,6 +66,6 @@ export function deleteAlertConfig(id: number) {
 }
 
 /** 查询告警配置精简列表 */
-export function getSimpleAlertConfigList() {
-  return http.get<IotAlertConfigRespVO[]>('/iot/alert-config/simple-list')
+export function getSimpleAlertConfigList(status?: number) {
+  return http.get<IotAlertConfigRespVO[]>('/iot/alert-config/simple-list', { status })
 }

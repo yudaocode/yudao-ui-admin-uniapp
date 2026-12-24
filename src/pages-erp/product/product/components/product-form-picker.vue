@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref, watch } from 'vue'
 
 import { getSimpleProductList } from '@/api/erp/product/product'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -40,7 +41,7 @@ async function loadOptions() {
   if (!loadingPromise) {
     loadingPromise = getSimpleProductList()
       .then((data) => {
-        options.value = data
+        options.value = buildStatusOptions(data)
       })
       .finally(() => {
         loadingPromise = undefined

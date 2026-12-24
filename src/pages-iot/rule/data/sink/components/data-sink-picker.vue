@@ -5,6 +5,7 @@ import type { IotDataSinkRespVO } from '@/api/iot/rule/data/sink'
 import { computed, ref, watch } from 'vue'
 
 import { getSimpleDataSinkList } from '@/api/iot/rule/data/sink'
+import { buildStatusOptions } from '@/utils/format'
 
 type PickerValue = number | string | number[]
 
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 const sinkOptions = ref<IotDataSinkRespVO[]>([]) // 数据目的选项
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
-const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? sinkOptions.value)
+const resolvedColumns = computed<Record<string, any>[]>(() => buildStatusOptions<Record<string, any>>(props.columns ?? sinkOptions.value))
 const selectedLabel = computed(() => {
   if (Array.isArray(selectedValue.value)) {
     return selectedValue.value.map(value => findLabel(value)).filter(Boolean).join('、')

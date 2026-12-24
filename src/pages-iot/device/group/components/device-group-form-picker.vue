@@ -5,6 +5,7 @@ import type { IotDeviceGroupRespVO } from '@/api/iot/device/group'
 import { computed, ref, watch } from 'vue'
 
 import { getSimpleDeviceGroupList } from '@/api/iot/device/group'
+import { buildStatusOptions } from '@/utils/format'
 
 type PickerValue = number | string | number[]
 
@@ -32,7 +33,7 @@ const emit = defineEmits<{
 const groupOptions = ref<IotDeviceGroupRespVO[]>([])
 const selectedValue = ref<PickerValue | ''>(props.type === 'checkbox' ? [] : '')
 const pickerRef = ref<SelectPickerInstance>()
-const resolvedColumns = computed<Record<string, any>[]>(() => props.columns ?? groupOptions.value)
+const resolvedColumns = computed<Record<string, any>[]>(() => buildStatusOptions<Record<string, any>>(props.columns ?? groupOptions.value))
 const selectedLabel = computed(() => format(selectedValue.value))
 
 watch(

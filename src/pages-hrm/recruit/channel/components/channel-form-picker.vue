@@ -2,9 +2,10 @@
 import type { HrmRecruitChannelRespVO } from '@/api/hrm/recruit/channel'
 import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
-import { getRecruitChannel, getSimpleRecruitChannelList } from '@/api/hrm/recruit/channel'
+import { getSimpleRecruitChannelList } from '@/api/hrm/recruit/channel'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -32,40 +33,14 @@ const emit = defineEmits<{
 
 const pickerRef = ref<YdFormPickerExpose>()
 const channelList = ref<HrmRecruitChannelRespVO[]>([]) // 可选项
-const selectedChannel = ref<HrmRecruitChannelRespVO>() // 已停用当前值回显
 
-const options = computed(() => {
-  const list = channelList.value.filter(
-    item => item.id != null && !props.excludeIds.includes(item.id),
-  )
-  const current = selectedChannel.value
-  if (
-    current?.id == null
-    || props.excludeIds.includes(current.id)
-    || list.some(item => item.id === current.id)
-  ) {
-    return list
-  }
-  return [current, ...list]
-}) // 排除指定渠道，并补回当前停用值
+const options = computed(() => buildStatusOptions(
+  channelList.value.filter(item => !props.excludeIds.includes(item.id)),
+)) // 排除指定渠道，停用项置底并禁选
 
 /** 加载招聘渠道选项 */
 async function loadOptions() {
   channelList.value = await getSimpleRecruitChannelList()
-  await ensureSelectedChannel()
-}
-
-/** 补充当前选中的停用渠道，支持回显 */
-async function ensureSelectedChannel() {
-  const channelId = props.modelValue
-  selectedChannel.value = undefined
-  if (channelId == null || channelList.value.some(item => item.id === channelId)) {
-    return
-  }
-  const channel = await getRecruitChannel(channelId)
-  if (props.modelValue === channelId && channel?.id === channelId) {
-    selectedChannel.value = channel
-  }
 }
 
 /** 更新渠道编号 */
@@ -88,10 +63,6 @@ function format(value?: number | null) {
   const currentValue = arguments.length > 0 ? value : props.modelValue
   return pickerRef.value?.format(currentValue) ?? ''
 }
-
-watch(() => props.modelValue, () => {
-  ensureSelectedChannel()
-})
 
 /** 初始化 */
 onMounted(loadOptions)

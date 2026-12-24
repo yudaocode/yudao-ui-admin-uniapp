@@ -5,6 +5,7 @@ import type { YdSearchPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleProductList } from '@/api/erp/product/product'
+import { CommonStatusEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -30,7 +31,7 @@ async function loadOptions() {
     return
   }
   if (!loadingPromise) {
-    loadingPromise = getSimpleProductList()
+    loadingPromise = getSimpleProductList(CommonStatusEnum.ENABLE)
       .then((data) => {
         options.value = data
       })

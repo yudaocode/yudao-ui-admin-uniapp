@@ -5,6 +5,7 @@ import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/expr
 import { onMounted, ref } from 'vue'
 
 import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
+import { CommonStatusEnum } from '@/utils/constants'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -37,7 +38,7 @@ function format(value?: number) {
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleDeliveryExpressList()
+  options.value = await getSimpleDeliveryExpressList(CommonStatusEnum.ENABLE)
 })
 
 /** 供父组件获取选项的显示文本 */

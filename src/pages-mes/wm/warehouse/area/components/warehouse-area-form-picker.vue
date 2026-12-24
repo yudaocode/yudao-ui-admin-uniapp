@@ -3,11 +3,12 @@
 import type { MesWmWarehouseAreaRespVO } from '@/api/mes/wm/warehouse/area'
 import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getSimpleWarehouseAreaList } from '@/api/mes/wm/warehouse/area'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | null
@@ -35,6 +36,7 @@ const emit = defineEmits<{
 const toast = useToast()
 const pickerRef = ref<YdFormPickerExpose>()
 const options = ref<MesWmWarehouseAreaRespVO[]>([])
+const columns = computed(() => buildStatusOptions(options.value)) // 下拉选项，停用项置底并禁用
 const loading = ref(false)
 
 /** 加载库位选项 */
@@ -111,7 +113,7 @@ defineExpose({ format })
     :prop="prop"
     :disabled="disabled"
     :clearable="clearable"
-    :columns="options"
+    :columns="columns"
     label-key="name"
     value-key="id"
     :placeholder="placeholder"

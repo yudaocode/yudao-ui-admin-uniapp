@@ -11,6 +11,7 @@ import { generateAutoCode } from '@/api/mes/md/auto-code/record'
 import { createItemType, getItemType, getSimpleItemTypeList, updateItemType } from '@/api/mes/md/item/type'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { buildStatusOptions } from '@/utils/format'
 import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
@@ -65,11 +66,13 @@ function handleBack() {
 /** 构建分类树节点 */
 function buildTreeNodes(nodes: ItemTypeTreeNode[], parentDisabled = false): ItemTypeTreeNode[] {
   return nodes.map((node) => {
-    const disabled = parentDisabled || (!!props.id && node.id === parseId(props.id))
+    const excluded = parentDisabled || (!!props.id && node.id === parseId(props.id))
+    const children = node.children ? buildTreeNodes(node.children, excluded) : undefined
     return {
       ...node,
-      disabled,
-      children: node.children ? buildTreeNodes(node.children, disabled) : undefined,
+      // 停用节点含可选下级时允许展开，选中时再拦截
+      disabled: excluded || (node.disabled && !children?.some(child => !child.disabled)),
+      children,
     }
   })
 }
@@ -134,9 +137,21 @@ async function handleSubmit() {
   }
 }
 
+/** 选择上级分类 */
+function handleParentChange(value?: number | string) {
+  // 顶级编号 0 不是 parseId 的有效值，和清空一样直接保留
+  const parentId = (value ? parseId(value) : value) as number | undefined
+  const parent = itemTypeList.value.find(item => item.id === parentId)
+  if (parent?.status === CommonStatusEnum.DISABLE) {
+    toast.warning('该分类已停用，请重新选择')
+    return
+  }
+  formData.value.parentId = parentId
+}
+
 /** 初始化 */
 onMounted(async () => {
-  itemTypeList.value = await getSimpleItemTypeList()
+  itemTypeList.value = buildStatusOptions(await getSimpleItemTypeList())
   await getDetail()
 })
 </script>
@@ -155,7 +170,7 @@ onMounted(async () => {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <yd-tree-select
-            v-model="formData.parentId"
+            :model-value="formData.parentId"
             :data="itemTypeTree"
             label="上级分类"
             prop="parentId"
@@ -167,6 +182,7 @@ onMounted(async () => {
               children: 'children',
               disabled: 'disabled',
             }"
+            @update:model-value="handleParentChange"
           />
           <wd-form-item title="分类编码" title-width="220rpx" prop="code">
             <wd-input v-model="formData.code" placeholder="请输入分类编码或点击自动生成" clearable>

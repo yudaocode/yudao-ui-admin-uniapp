@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleSmsTemplateList } from '@/api/system/sms/template'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -31,7 +32,7 @@ const options = ref<SmsTemplateSimpleRespVO[]>([])
 /** 加载短信模板选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleSmsTemplateList()
+    options.value = buildStatusOptions(await getSimpleSmsTemplateList())
   } catch {
     options.value = []
   }

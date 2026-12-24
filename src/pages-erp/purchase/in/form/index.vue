@@ -18,6 +18,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { formatYuan, toNumber } from '@/utils/number'
+import { buildStatusOptions } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
 import InItemForm from './modules/in-item-form.vue'
@@ -86,7 +87,7 @@ function refreshAmount() {
 /** 加载基础选项 */
 async function loadOptions() {
   const warehouses = await getSimpleWarehouseList()
-  warehouseOptions.value = warehouses || []
+  warehouseOptions.value = buildStatusOptions(warehouses || [])
 }
 
 /** 加载采购入库详情 */

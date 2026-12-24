@@ -33,6 +33,7 @@ export interface ProductBrandSaveReqVO {
 export interface ProductBrandSimpleRespVO {
   id: number // 品牌编号
   name: string // 品牌名称
+  status: number // 状态
 }
 
 /** 查询品牌分页 */

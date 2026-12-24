@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleNotifyTemplateList } from '@/api/system/notify/template'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -31,7 +32,7 @@ const options = ref<NotifyTemplateSimpleRespVO[]>([])
 /** 加载站内信模板选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleNotifyTemplateList()
+    options.value = buildStatusOptions(await getSimpleNotifyTemplateList())
   } catch {
     options.value = []
   }

@@ -41,8 +41,8 @@ export function getWarehousePage(params: ErpWarehousePageReqVO) {
 }
 
 /** 查询仓库精简列表 */
-export function getSimpleWarehouseList() {
-  return http.get<ErpWarehouseRespVO[]>('/erp/warehouse/simple-list')
+export function getSimpleWarehouseList(status?: number) {
+  return http.get<ErpWarehouseRespVO[]>('/erp/warehouse/simple-list', { status })
 }
 
 /** 查询仓库 */

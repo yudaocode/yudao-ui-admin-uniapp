@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleChannelList } from '@/api/im/manager/channel'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -34,7 +35,7 @@ const options = ref<ImChannelRespVO[]>([])
 /** 加载频道选项 */
 async function loadOptions() {
   try {
-    options.value = await getSimpleChannelList()
+    options.value = buildStatusOptions(await getSimpleChannelList())
   } catch {
     options.value = []
   }

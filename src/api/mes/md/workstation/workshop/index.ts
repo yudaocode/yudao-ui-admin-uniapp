@@ -38,8 +38,8 @@ export function getWorkshopPage(params: MesMdWorkshopPageReqVO) {
 }
 
 /** 查询车间精简列表 */
-export function getSimpleWorkshopList() {
-  return http.get<MesMdWorkshopRespVO[]>(`/mes/md-workshop/simple-list`)
+export function getSimpleWorkshopList(status?: number) {
+  return http.get<MesMdWorkshopRespVO[]>(`/mes/md-workshop/simple-list`, { status })
 }
 
 /** 查询车间 */

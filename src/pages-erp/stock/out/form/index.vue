@@ -17,6 +17,7 @@ import { roundCount, roundPrice } from '@/pages-erp/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { formatDate } from '@/utils/date'
 import { parseId } from '@/utils/id'
+import { buildStatusOptions } from '@/utils/format'
 import { formatCount, formatYuan, toNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
 
@@ -78,8 +79,8 @@ async function loadOptions() {
     getSimpleProductList(),
     getSimpleWarehouseList(),
   ])
-  productOptions.value = products || []
-  warehouseOptions.value = warehouses || []
+  productOptions.value = buildStatusOptions(products || [])
+  warehouseOptions.value = buildStatusOptions(warehouses || [])
 }
 
 /** 加载其它出库详情 */

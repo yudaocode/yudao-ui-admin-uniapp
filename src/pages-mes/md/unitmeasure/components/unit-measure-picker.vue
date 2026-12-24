@@ -5,15 +5,18 @@ import { computed, ref } from 'vue'
 
 import { getSimpleUnitMeasureList } from '@/api/mes/md/unit-measure'
 import { DICT_TYPE } from '@/utils/constants'
+import { buildStatusOptions } from '@/utils/format'
 
 const emit = defineEmits<{
   confirm: [item: MesMdUnitMeasureRespVO]
 }>()
 
+type UnitMeasureOption = MesMdUnitMeasureRespVO & { disabled: boolean }
+
 const visible = ref(false)
 const loading = ref(false)
-const list = ref<MesMdUnitMeasureRespVO[]>([])
-const selected = ref<MesMdUnitMeasureRespVO>()
+const list = ref<UnitMeasureOption[]>([])
+const selected = ref<UnitMeasureOption>()
 const keyword = ref('')
 
 const filteredList = computed(() => {
@@ -25,7 +28,7 @@ const filteredList = computed(() => {
     item.name.toLowerCase().includes(value) || item.code.toLowerCase().includes(value),
   )
 })
-const canConfirm = computed(() => selected.value != null && filteredList.value.some(item => item.id === selected.value?.id)) // 当前选中项是否仍在搜索结果中
+const canConfirm = computed(() => filteredList.value.some(item => item.id === selected.value?.id && !item.disabled)) // 当前选中项是否可用且仍在搜索结果中
 
 /** 打开选择器 */
 function open(currentId?: number) {
@@ -44,10 +47,18 @@ async function loadList() {
   }
   loading.value = true
   try {
-    list.value = await getSimpleUnitMeasureList()
+    list.value = buildStatusOptions(await getSimpleUnitMeasureList())
   } finally {
     loading.value = false
   }
+}
+
+/** 选中计量单位 */
+function handleSelect(item: UnitMeasureOption) {
+  if (item.disabled) {
+    return
+  }
+  selected.value = item
 }
 
 /** 确认选择 */
@@ -96,8 +107,8 @@ defineExpose({ open })
             v-for="item in filteredList"
             :key="item.id"
             class="mb-20rpx rounded-12rpx bg-white p-24rpx shadow-sm"
-            :class="selected?.id === item.id ? 'ring-2 ring-[#1677ff]' : ''"
-            @click="selected = item"
+            :class="[selected?.id === item.id ? 'ring-2 ring-[#1677ff]' : '', item.disabled ? 'opacity-50' : '']"
+            @click="handleSelect(item)"
           >
             <view class="mb-12rpx flex items-start justify-between gap-16rpx">
               <view class="min-w-0 flex-1">

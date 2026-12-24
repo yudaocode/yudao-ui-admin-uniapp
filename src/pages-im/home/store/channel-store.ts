@@ -7,7 +7,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 
 import { getSimpleChannelList } from '@/api/im/manager/channel'
-import { ImConversationType } from '@/utils/constants'
+import { CommonStatusEnum, ImConversationType } from '@/utils/constants'
 
 import { initDb } from '../../utils/db'
 import { useConversationStore } from './conversation-store'
@@ -57,7 +57,7 @@ export const useChannelStore = defineStore('imChannelStore', () => {
     }
     return runResourceRequest(ResourceRequestKey.CHANNEL_LIST, async () => {
       const db = await initDb()
-      const channelList = (await getSimpleChannelList()) || []
+      const channelList = (await getSimpleChannelList(CommonStatusEnum.ENABLE)) || []
       channels.value = channelList
       loaded = true
       syncChannelConversationMetadata(db)

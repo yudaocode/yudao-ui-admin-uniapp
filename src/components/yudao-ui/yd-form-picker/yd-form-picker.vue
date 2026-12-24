@@ -69,8 +69,11 @@ const resolvedColumns = computed(() => {
   }
   return []
 }) // 选项：优先 columns，其次按字典类型生成
-const useSelectPicker = computed(() => // 多选、可搜索或 boolean 单选使用 select-picker
-  props.type === 'checkbox' || props.filterable || hasWotPickerBooleanValue(resolvedColumns.value, props.valueKey),
+const useSelectPicker = computed(() => // 多选、可搜索、boolean 或含禁用项的单选使用 select-picker
+  props.type === 'checkbox'
+  || props.filterable
+  || hasWotPickerBooleanValue(resolvedColumns.value, props.valueKey)
+  || resolvedColumns.value.some((item: any) => item.disabled),
 )
 
 const displayValue = computed(() => // 选中项展示文案；未选中返回空串以触发 placeholder 样式

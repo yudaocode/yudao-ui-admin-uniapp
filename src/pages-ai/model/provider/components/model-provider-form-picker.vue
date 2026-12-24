@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleModelProviderList } from '@/api/ai/model/provider'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -54,7 +55,7 @@ function format(value?: number | null) {
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleModelProviderList()
+  options.value = buildStatusOptions(await getSimpleModelProviderList())
 })
 
 /** 供父组件获取选项的显示文本 */

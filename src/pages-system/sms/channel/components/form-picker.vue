@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { onMounted, ref } from 'vue'
 
 import { getSimpleSmsChannelList } from '@/api/system/sms/channel'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -36,7 +37,7 @@ async function loadOptions() {
   if (options.value.length > 0) {
     return
   }
-  options.value = await getSimpleSmsChannelList()
+  options.value = buildStatusOptions(await getSimpleSmsChannelList())
 }
 
 /** 更新短信渠道 */

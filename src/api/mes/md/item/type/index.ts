@@ -37,8 +37,8 @@ export function getItemTypeList(params?: MesMdItemTypeListReqVO) {
 }
 
 /** 查询物料产品分类精简列表 */
-export function getSimpleItemTypeList() {
-  return http.get<MesMdItemTypeRespVO[]>(`/mes/md/item-type/simple-list`)
+export function getSimpleItemTypeList(status?: number) {
+  return http.get<MesMdItemTypeRespVO[]>(`/mes/md/item-type/simple-list`, { status })
 }
 
 /** 查询物料产品分类 */
