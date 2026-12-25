@@ -2,12 +2,13 @@
 import type { AiSkillRespVO } from '@/api/ai/skill'
 import type { YdFormPickerExpose } from '@/components/yudao-ui'
 
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { getSimpleSkillList } from '@/api/ai/skill'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | number[]
+  options?: AiSkillRespVO[] // 父级已加载的技能，传入时（含空数组）不再查询
   label?: string
   labelWidth?: string
   placeholder?: string
@@ -33,13 +34,14 @@ const emit = defineEmits<{
 }>()
 
 const pickerRef = ref<YdFormPickerExpose>()
-const options = ref<AiSkillRespVO[]>([]) // 技能选项：只包含启用的技能
+const loadedOptions = ref<AiSkillRespVO[]>([]) // 自行加载的技能：只包含启用的技能
+const pickerOptions = computed(() => props.options ?? loadedOptions.value)
 
 /** 更新技能 */
 function handleUpdate(value?: number | number[]) {
   emit('update:modelValue', value)
   const ids = Array.isArray(value) ? value : value == null ? [] : [value]
-  emit('change', options.value.filter(item => item.id != null && ids.includes(item.id)))
+  emit('change', pickerOptions.value.filter(item => item.id != null && ids.includes(item.id)))
 }
 
 /** 格式化技能编号 */
@@ -50,7 +52,10 @@ function format(value?: number | number[] | null) {
 
 /** 初始化 */
 onMounted(async () => {
-  options.value = await getSimpleSkillList()
+  if (props.options) {
+    return
+  }
+  loadedOptions.value = await getSimpleSkillList()
 })
 
 /** 供父组件获取选项的显示文本 */
@@ -68,7 +73,7 @@ defineExpose({ format })
     :clearable="clearable"
     :type="type"
     :filterable="filterable"
-    :columns="options"
+    :columns="pickerOptions"
     label-key="name"
     value-key="id"
     :placeholder="placeholder"

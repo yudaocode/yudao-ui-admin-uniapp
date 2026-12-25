@@ -16,6 +16,8 @@ import { getSimpleModelList } from '@/api/ai/model/model'
 import { getSimpleSkillList } from '@/api/ai/skill'
 import { getDictLabel } from '@/hooks/useDict'
 import { createSseController } from '@/http/sse'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
+import SkillFormPicker from '@/pages-ai/skill/components/skill-form-picker.vue'
 import { AI_DRAMA_ASPECT_RATIOS, AiDramaStepEnum, AiDramaStyleEnum, AiModelTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { createFormSchema } from '@/utils/wot'
 
@@ -406,14 +408,12 @@ onBeforeUnmount(() => {
               </view>
             </template>
             <wd-cell-group border>
-              <yd-form-picker
+              <ModelFormPicker
                 v-model="chatModelId"
                 label="对话模型"
                 label-width="180rpx"
                 placeholder="默认对话模型"
-                :columns="chatModelList"
-                label-key="name"
-                value-key="id"
+                :options="chatModelList"
                 clearable
               />
               <wd-form-item title="项目简介" title-width="180rpx">
@@ -432,34 +432,28 @@ onBeforeUnmount(() => {
                   </wd-radio>
                 </wd-radio-group>
               </wd-form-item>
-              <yd-form-picker
+              <SkillFormPicker
                 v-model="formData.aestheticSkillId"
                 label="美学技能"
                 label-width="180rpx"
                 placeholder="不使用"
-                :columns="skillList"
-                label-key="name"
-                value-key="id"
+                :options="skillList"
                 clearable
               />
-              <yd-form-picker
+              <SkillFormPicker
                 v-model="formData.directorSkillId"
                 label="导演技能"
                 label-width="180rpx"
                 placeholder="不使用"
-                :columns="skillList"
-                label-key="name"
-                value-key="id"
+                :options="skillList"
                 clearable
               />
-              <yd-form-picker
+              <SkillFormPicker
                 v-model="formData.storyboardSkillIds"
                 label="分镜技能"
                 label-width="180rpx"
                 placeholder="不使用"
-                :columns="skillList"
-                label-key="name"
-                value-key="id"
+                :options="skillList"
                 type="checkbox"
                 clearable
               />

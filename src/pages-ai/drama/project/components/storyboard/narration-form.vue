@@ -8,9 +8,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createDramaAudio, generateDramaAudio } from '@/api/ai/drama/asset'
 import { getSimpleModelList } from '@/api/ai/model/model'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import { AiDramaAudioTypeEnum, AiModelTypeEnum } from '@/utils/constants'
-
-import { toModelColumns } from './use-drama-models'
 
 const props = defineProps<{
   detail: AiDramaProjectDetailRespVO // 项目详情
@@ -106,12 +105,12 @@ onMounted(async () => {
     <view v-else class="mt-16rpx">
       <wd-form :model="formData">
         <wd-cell-group border>
-          <yd-form-picker
+          <ModelFormPicker
             v-model="formData.modelId"
             label="语音模型"
             label-width="160rpx"
             placeholder="请选择语音模型"
-            :columns="toModelColumns(models)"
+            :options="models"
             filterable
           />
           <wd-form-item title="音色" title-width="160rpx">

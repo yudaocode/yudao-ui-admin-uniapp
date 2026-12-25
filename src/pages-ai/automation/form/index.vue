@@ -2,18 +2,17 @@
 <script lang="ts" setup>
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiAutomationSaveReqVO } from '@/api/ai/automation'
-import type { AiWorkflowRespVO } from '@/api/ai/workflow'
 
 import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createAutomation, getAutomation, updateAutomation } from '@/api/ai/automation'
-import { getSimpleWorkflowList } from '@/api/ai/workflow'
 import CronTab from '@/components/cron-tab/cron-tab.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import AgentFormPicker from '@/pages-ai/agent/components/agent-form-picker.vue'
 import ChannelFormPicker from '@/pages-ai/channel/components/channel-form-picker.vue'
+import WorkflowFormPicker from '@/pages-ai/workflow/components/workflow-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { AiAutomationTargetTypeEnum, CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -74,7 +73,6 @@ const formSchema = createFormSchema({
   status: [{ required: true, message: '状态不能为空' }],
 })
 const formRef = ref<FormInstance>()
-const workflowList = ref<AiWorkflowRespVO[]>([]) // 当前用户可以正式运行的工作流
 let otherTargetId: number | undefined // 另一种执行对象已选的目标编号，切回时恢复
 
 /** 返回上一页 */
@@ -148,10 +146,7 @@ async function handleSubmit() {
 }
 
 /** 初始化 */
-onMounted(() => {
-  getSimpleWorkflowList().then(list => (workflowList.value = list))
-  return getDetail()
-})
+onMounted(getDetail)
 </script>
 
 <template>
@@ -188,16 +183,12 @@ onMounted(() => {
           filterable
           placeholder="请选择 Agent"
         />
-        <yd-form-picker
+        <WorkflowFormPicker
           v-else
           v-model="formData.targetId"
           label="工作流"
           label-width="220rpx"
           prop="targetId"
-          filterable
-          :columns="workflowList"
-          label-key="name"
-          value-key="id"
           placeholder="请选择工作流"
         />
         <wd-form-item title="输入内容" title-width="220rpx" prop="inputPayload">

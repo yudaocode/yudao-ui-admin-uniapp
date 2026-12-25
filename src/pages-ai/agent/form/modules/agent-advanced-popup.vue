@@ -3,15 +3,14 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { SelectPickerInstance } from '@wot-ui/ui/components/wd-select-picker/types'
 import type { AiAgentCompactionConfig, AiAgentSaveReqVO } from '@/api/ai/agent'
 import type { AiHookRespVO } from '@/api/ai/hook'
-import type { AiSensitiveWordConfigRespVO } from '@/api/ai/safety'
 import type { AiToolRespVO } from '@/api/ai/tool'
 
 import { computed, ref } from 'vue'
 
 import { getSimpleHookList } from '@/api/ai/hook'
-import { getSimpleSensitiveWordConfigList } from '@/api/ai/safety'
 import { getSimpleToolList } from '@/api/ai/tool'
 import { getIntDictOptions } from '@/hooks/useDict'
+import SensitiveWordConfigFormPicker from '@/pages-ai/safety/components/sensitive-word-config-form-picker.vue'
 import { AiToolChoiceStrategyEnum, DICT_TYPE } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
@@ -63,7 +62,6 @@ const selectedToolIds = ref<number[]>([]) // 编排台已选用的工具编号�
 const toolOptions = computed(() => toolList.value.filter(item => selectedToolIds.value.includes(item.id!))) // 可指定的工具：只能从已选用的工具里选
 const hookList = ref<AiHookRespVO[]>([]) // 已开启的 Hook
 const hookLoaded = ref(false) // 是否已加载 Hook：加载前不判断已选的 Hook 是否可用
-const sensitiveList = ref<AiSensitiveWordConfigRespVO[]>([]) // 已开启的敏感词配置
 const hookPickerRef = ref<SelectPickerInstance>()
 const hookPickerValue = ref<number[]>([])
 
@@ -139,11 +137,6 @@ async function open(agent: Partial<AiAgentSaveReqVO>) {
     loaders.push(getSimpleHookList().then((list) => {
       hookList.value = list
       hookLoaded.value = true
-    }))
-  }
-  if (sensitiveList.value.length === 0) {
-    loaders.push(getSimpleSensitiveWordConfigList().then((list) => {
-      sensitiveList.value = list
     }))
   }
   await Promise.allSettled(loaders)
@@ -321,14 +314,11 @@ defineExpose({ open })
             <wd-form-item title="敏感词过滤" title-width="220rpx" prop="sensitiveFilterEnabled" center>
               <wd-switch v-model="formData.sensitiveFilterEnabled" />
             </wd-form-item>
-            <yd-form-picker
+            <SensitiveWordConfigFormPicker
               v-model="formData.sensitiveWordConfigId"
               label="敏感词配置"
               label-width="220rpx"
               prop="sensitiveWordConfigId"
-              :columns="sensitiveList"
-              label-key="name"
-              value-key="id"
               clearable
               :disabled="!formData.sensitiveFilterEnabled"
               placeholder="请选择敏感词配置"

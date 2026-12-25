@@ -14,9 +14,9 @@ import {
   getSalaryGroup,
   updateSalaryGroup,
 } from '@/api/hrm/salary/config/group'
-import { getSalaryTaxRuleList } from '@/api/hrm/salary/config/tax-rule'
 import { getSimpleDeptList } from '@/api/system/dept'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+import TaxRuleFormPicker from '@/pages-hrm/salary/config/tax-rule/components/tax-rule-form-picker.vue'
 import {
   HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL,
   HRM_SALARY_GROUP_DEFAULT_STANDARD,
@@ -41,7 +41,6 @@ const title = computed(() => `${props.id ? '编辑' : '新增'}薪资组`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const deptList = ref<DeptSimpleRespVO[]>([])
-const taxRuleColumns = ref<{ label: string, value: number }[]>([])
 const formData = ref<HrmSalaryGroupSaveReqVO>(createDefaultFormData())
 const treeProps = {
   children: 'children',
@@ -70,19 +69,9 @@ function handleBack() {
   navigateBackPlus('/pages-hrm/salary/config/group/index')
 }
 
-/** 加载基础选项 */
-async function loadOptions() {
-  const [departments, taxRules] = await Promise.all([
-    getSimpleDeptList(),
-    getSalaryTaxRuleList(),
-  ])
-  deptList.value = departments
-  taxRuleColumns.value = taxRules
-    .filter(item => item.id != null)
-    .map(item => ({
-      label: item.name,
-      value: item.id!,
-    }))
+/** 加载部门选项 */
+async function loadDeptList() {
+  deptList.value = await getSimpleDeptList()
 }
 
 /** 加载详情 */
@@ -140,7 +129,7 @@ async function handleSubmit() {
 
 /** 初始化 */
 onMounted(async () => {
-  await loadOptions()
+  await loadDeptList()
   await getDetail()
 })
 </script>
@@ -166,14 +155,7 @@ onMounted(async () => {
               :maxlength="64"
             />
           </wd-form-item>
-          <yd-form-picker
-            v-model="formData.taxRuleId"
-            label="计税规则"
-            label-width="180rpx"
-            prop="taxRuleId"
-            :columns="taxRuleColumns"
-            placeholder="请选择计税规则"
-          />
+          <TaxRuleFormPicker v-model="formData.taxRuleId" prop="taxRuleId" />
           <wd-cell title="计薪标准" :value="`${HRM_SALARY_GROUP_DEFAULT_STANDARD} 天 / 月`" />
           <wd-cell title="调薪规则" :value="HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL" />
         </wd-cell-group>

@@ -21,6 +21,7 @@ import {
   undoDramaVisualAssetImage,
 } from '@/api/ai/drama/asset'
 import { getSimpleModelList } from '@/api/ai/model/model'
+import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import { getSelectedImageUrl } from '@/pages-ai/utils'
 import { AiDramaStepEnum, AiDramaTaskTypeEnum, AiDramaVisualAssetKindEnum, AiModelTypeEnum, AiPlatformEnum, isAiDramaRunning } from '@/utils/constants'
 
@@ -174,14 +175,12 @@ onMounted(async () => {
     <view class="bg-white">
       <wd-form :model="imageForm">
         <wd-cell-group border>
-          <yd-form-picker
+          <ModelFormPicker
             v-model="imageForm.modelId"
             label="绘画模型"
             label-width="180rpx"
             placeholder="请选择绘画模型"
-            :columns="imageModels"
-            label-key="name"
-            value-key="id"
+            :options="imageModels"
             filterable
           />
         </wd-cell-group>
