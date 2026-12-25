@@ -5,10 +5,8 @@ import { defineStore } from 'pinia'
 export const useThemeStore = defineStore(
   'theme-store',
   () => {
-    /** 主题 */
     const theme = ref<'light' | 'dark'>('light')
 
-    /** 主题变量 */
     const themeVars = ref<ConfigProviderThemeVars>({
       // colorTheme: 'red',
       // buttonPrimaryBgColor: '#07c160',

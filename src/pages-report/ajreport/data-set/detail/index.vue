@@ -51,13 +51,12 @@ const copySchema = createFormSchema({
 const copyFormRef = ref<FormInstance>()
 const queryText = computed(() => formatJsonText(detailData.value?.query))
 const previewRows = computed(() => (testResult.value?.list ?? []).slice(0, PREVIEW_ROWS)) // 测试结果的展示行
-/** 测试预览标题：移动端测试不传分页，后端 total 只在分页时有值，行数按实际返回的 list 计 */
 const testTitle = computed(() => {
   const rows = testResult.value?.list?.length ?? 0
   return rows > PREVIEW_ROWS
     ? `测试预览（返回 ${rows} 行，显示前 ${PREVIEW_ROWS} 行）`
     : `测试预览（返回 ${rows} 行）`
-})
+}) // 移动端测试不传分页，后端 total 只在分页时有值，行数按实际返回的 list 计
 const resultText = computed(() => testResult.value
   ? JSON.stringify(previewRows.value, null, 2)
   : formatJsonText(detailData.value?.sampleResult))

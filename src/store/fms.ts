@@ -27,12 +27,11 @@ export const useFmsStore = defineStore('fms', () => {
   const accountSetList = ref<FmsAccountSetRespVO[]>([]) // 当前用户可访问的账套
   const accountSetListLoaded = ref(false) // 是否已加载账套列表
 
-  /** 当前账套是否可写（成员为主管或会计） */
   const isAccountSetWritable = computed(() =>
     accountSetListLoaded.value
     && (accountSet.value?.level === FmsAccountUserLevelEnum.OWNER
       || accountSet.value?.level === FmsAccountUserLevelEnum.WRITE),
-  )
+  ) // 当前账套是否可写（成员为主管或会计）
 
   /**
    * 加载当前用户可访问的账套，并恢复一个可用账套

@@ -62,7 +62,6 @@ const overrides = reactive<Record<keyof AiKnowledgeSearchConfig, number | null>>
   rerankCandidateCount: null,
 }) // 本次参数覆盖：null 表示沿用库配置
 
-/** 库配置：只用于展示与占位，未配置的字段按默认值展示；召回、重排候选数为空时由后端按 Top K 推导 */
 const libConfig = computed<AiKnowledgeSearchConfig>(() => {
   const config = knowledge.value?.searchConfig || {}
   return {
@@ -71,7 +70,7 @@ const libConfig = computed<AiKnowledgeSearchConfig>(() => {
     recallCandidateCount: config.recallCandidateCount,
     rerankCandidateCount: config.rerankCandidateCount,
   }
-})
+}) // 仅供展示：未配置的取默认值，召回、重排候选数为空时由后端按 Top K 推导
 const results = computed<SearchItem[]>(() => resp.value?.list || [])
 const modeLabel = computed(() => getDictLabel(DICT_TYPE.AI_KNOWLEDGE_RETRIEVAL_MODE, knowledge.value?.retrievalMode))
 const stageCosts = computed(() => {

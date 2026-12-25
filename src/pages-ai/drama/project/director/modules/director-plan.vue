@@ -28,7 +28,6 @@ const drag = ref<{ id: string, start: Vec3, x: number, y: number, dx: number, dz
 
 const camera = computed(() => cameraAt(props.document, props.frame))
 
-/** 可视范围：覆盖全部关键帧与机位，不随播放跳动；按高宽比补齐，两个方向的比例一致 */
 const bounds = computed(() => {
   const xs: number[] = []
   const zs: number[] = []
@@ -57,7 +56,7 @@ const bounds = computed(() => {
   const centerX = (minX + maxX) / 2
   const centerZ = (minZ + maxZ) / 2
   return { minX: centerX - spanX / 2, minZ: centerZ - spanZ / 2, spanX, spanZ }
-})
+}) // 可视范围：覆盖全部关键帧与机位，不随播放跳动；按高宽比补齐，两个方向的比例一致
 
 const planStyle = computed(() => {
   const style: Record<string, string> = { height: `${Math.round(PLAN_HEIGHT_RATIO * 702)}rpx` }
@@ -117,7 +116,6 @@ function dragged(id: string, position: Vec3): [number, number] {
   return drag.value?.id === id ? [dragPosition.value![0], dragPosition.value![2]] : [position[0], position[2]]
 }
 
-/** 对象：占地尺寸按可视宽度换算为百分比；朝向按 yaw（俯视时逆时针） */
 const items = computed(() => props.document.objects.map((item) => {
   const key = objectAt(item, props.frame)
   const [width, depth] = getDirectorFootprint(item)
@@ -138,7 +136,7 @@ const items = computed(() => props.document.objects.map((item) => {
       zIndex: item.id === props.selected ? 3 : 2,
     },
   }
-}))
+})) // 占地尺寸按可视范围换算为百分比；朝向按 yaw（俯视时逆时针）
 
 /** 测量宽度：拖动换算与网格使用 */
 function measure() {

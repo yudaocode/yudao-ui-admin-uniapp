@@ -23,7 +23,6 @@ const agentName = computed(() => props.notice?.agentName ?? subAgent.value?.agen
 const description = computed(() => props.notice?.description ?? (props.toolCall?.input?.description as string | undefined))
 const background = computed(() => !props.notice && !!subAgent.value?.background)
 
-/** 子会话的状态：通知、已补齐的状态优先；流式接收期间按工具状态推断 */
 const status = computed<number | undefined>(() => {
   if (props.notice) {
     return props.notice.status
@@ -42,7 +41,7 @@ const status = computed<number | undefined>(() => {
     default:
       return undefined
   }
-})
+}) // 子会话状态：通知、已补齐的状态优先，流式接收期间按工具状态推断
 
 const stoppable = computed(() => background.value && !!subAgent.value?.messageId
   && status.value === AiSessionMessageStatusEnum.GENERATING) // 只有后台子 Agent 可以单独停止；同步子 Agent 随上层回复停止

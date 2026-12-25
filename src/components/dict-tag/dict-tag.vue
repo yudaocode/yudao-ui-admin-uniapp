@@ -35,7 +35,6 @@ const COLOR_TYPE_MAP: Record<string, TagType> = {
   danger: 'danger',
 }
 
-/** 字典值列表：数字/布尔包一层，字符串按分隔符拆，数组逐项转字符串 */
 const valueArr = computed<string[]>(() => {
   const { value } = props
   if (value === undefined || value === null || value === '') {
@@ -48,7 +47,7 @@ const valueArr = computed<string[]>(() => {
     return [String(value)]
   }
   return String(value).split(props.separator)
-})
+}) // 字典值列表：数字/布尔包一层，字符串按分隔符拆，数组逐项转字符串
 
 const dictTags = computed(() => {
   if (!props.type) {
