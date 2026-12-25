@@ -3,7 +3,6 @@
 import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 import type { AiAgentA2aConfig, AiAgentDraftRespVO, AiAgentRespVO, AiAgentSaveReqVO } from '@/api/ai/agent'
 import type { AiMcpRespVO } from '@/api/ai/mcp'
-import type { AiSandboxConfigRespVO } from '@/api/ai/sandbox'
 import type { AiToolRespVO } from '@/api/ai/tool'
 import type { AiWorkflowRespVO } from '@/api/ai/workflow'
 
@@ -15,12 +14,12 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createAgentMy, generateAgentDraft, getAgentMy, getSimpleAgentList, updateAgentMy } from '@/api/ai/agent'
 import { getSimpleMcpList } from '@/api/ai/mcp'
-import { getUsableSandboxConfigSimpleList } from '@/api/ai/sandbox'
 import { getSimpleToolList } from '@/api/ai/tool'
 import { getSimpleWorkflowList } from '@/api/ai/workflow'
 import KnowledgeFormPicker from '@/pages-ai/knowledge/components/knowledge-form-picker.vue'
 import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import ModelProviderFormPicker from '@/pages-ai/model/provider/components/model-provider-form-picker.vue'
+import SandboxConfigFormPicker from '@/pages-ai/sandbox/components/sandbox-config-form-picker.vue'
 import SkillFormPicker from '@/pages-ai/skill/components/skill-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
@@ -128,7 +127,6 @@ const toolList = ref<AiToolRespVO[]>([])
 const workflowList = ref<AiWorkflowRespVO[]>([]) // 当前用户可以正式运行的工作流
 const mcpList = ref<AiMcpRespVO[]>([])
 const subAgentList = ref<AiAgentRespVO[]>([]) // 当前用户可用的 Agent
-const sandboxList = ref<AiSandboxConfigRespVO[]>([]) // 当前用户可用的沙箱配置
 
 const promptLoading = ref(false) // 系统指令生成中
 const promptBackup = ref<string>() // 替换前的系统指令；undefined 表示没有可撤销的内容
@@ -183,9 +181,6 @@ async function loadOptions() {
     }),
     getSimpleAgentList().then((list) => {
       subAgentList.value = list
-    }),
-    getUsableSandboxConfigSimpleList().then((list) => {
-      sandboxList.value = list
     }),
   ])
 }
@@ -633,12 +628,11 @@ onUnload(() => {
         <AgentResourceCard v-model:enabled="formData.webSearchEnabled" title="联网搜索" icon="search-line" description="需要时联网搜索最新的信息" />
         <AgentResourceCard v-model:enabled="formData.memoryEnabled" title="长期记忆" icon="storage" description="跨会话记住用户的偏好与事实" />
         <AgentResourceCard title="代码沙箱" icon="code-square" description="在隔离环境里执行命令、读写文件" :switchable="false">
-          <yd-form-picker
+          <SandboxConfigFormPicker
             v-model="formData.sandboxConfigId"
+            usable
             label="沙箱配置"
-            :columns="sandboxList"
-            label-key="name"
-            value-key="id"
+            label-width="200rpx"
             clearable
             placeholder="无（不使用沙箱）"
           />
