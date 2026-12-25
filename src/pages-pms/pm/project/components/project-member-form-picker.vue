@@ -5,6 +5,7 @@ import type { YdFormPickerExpose } from '@/components/yudao-ui'
 import { computed, ref, watch } from 'vue'
 
 import { getProjectMemberList } from '@/api/pms/pm/project/member'
+import { buildStatusOptions } from '@/utils/format'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | number[]
@@ -34,7 +35,15 @@ const emit = defineEmits<{
 
 const pickerRef = ref<YdFormPickerExpose>()
 const members = ref<PmsProjectMemberRespVO[]>([]) // 项目成员选项来源
-const columns = computed(() => members.value.map(item => ({ label: item.nickname, value: item.userId }))) // 项目成员选项
+const columns = computed(() => {
+  const selectedIds = Array.isArray(props.modelValue) ? props.modelValue : []
+  return buildStatusOptions(members.value).map(item => ({
+    label: item.nickname,
+    value: item.userId,
+    // 多选时，已选的停用成员允许取消选中
+    disabled: item.disabled && !selectedIds.includes(item.userId),
+  }))
+})
 
 /** 更新选中值 */
 function handleUpdate(value: any) {
