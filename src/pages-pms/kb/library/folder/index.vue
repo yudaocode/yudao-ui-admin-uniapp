@@ -154,7 +154,7 @@ async function handleMoreSelect({ item: action }: { item: { name: string } }) {
     return
   }
   if (action.name === '重命名') {
-    folderFormRef.value?.open('update', folder.value.libraryId, folder.value.parentId, folder.value.id)
+    folderFormRef.value?.open(folder.value.libraryId, folder.value.parentId, folder.value.id)
     return
   }
   if (action.name === '移动') {
@@ -179,7 +179,7 @@ function handleCreateSelect({ item: action }: { item: { name: string } }) {
     return
   }
   if (action.name === '新建文件夹') {
-    folderFormRef.value?.open('create', parseId(props.libraryId) as number, folderId.value)
+    folderFormRef.value?.open(parseId(props.libraryId) as number, folderId.value)
     return
   }
   uni.navigateTo({ url: `/pages-pms/kb/library/document/upload/index?libraryId=${props.libraryId}&folderId=${folderId.value}` })
@@ -199,7 +199,7 @@ async function handleNodeActionSelect({ item: action }: { item: { name: string }
   }
   if (action.name === '编辑' || action.name === '重命名') {
     if (node.kind === 'folder') {
-      folderFormRef.value?.open('update', parseId(props.libraryId) as number, node.entityId === folderId.value ? 0 : folderId.value, node.entityId)
+      folderFormRef.value?.open(parseId(props.libraryId) as number, node.entityId === folderId.value ? 0 : folderId.value, node.entityId)
     } else {
       uni.navigateTo({ url: `/pages-pms/kb/library/document/form/index?id=${node.entityId}` })
     }

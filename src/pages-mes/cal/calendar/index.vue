@@ -188,7 +188,12 @@ function buildCalendarParams(): Record<string, any> | undefined {
   if (!selectedUserId.value) {
     return undefined
   }
-  return { queryType: 'USER', userId: selectedUserId.value, startDay, endDay }
+  return {
+    queryType: 'USER',
+    userId: selectedUserId.value,
+    startDay,
+    endDay,
+  }
 }
 
 /** 班次按顺序排列 */

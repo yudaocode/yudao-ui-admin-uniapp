@@ -26,7 +26,12 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}设备分组`)
 const formLoading = ref(false)
-const formData = ref<IotDeviceGroupSaveReqVO>({ id: undefined, name: '', status: CommonStatusEnum.ENABLE, description: '' })
+const formData = ref<IotDeviceGroupSaveReqVO>({
+  id: undefined,
+  name: '',
+  status: CommonStatusEnum.ENABLE,
+  description: '',
+})
 const formSchema = createFormSchema({
   name: [{ required: true, message: '分组名字不能为空' }],
   status: [{ required: true, message: '分组状态不能为空' }],

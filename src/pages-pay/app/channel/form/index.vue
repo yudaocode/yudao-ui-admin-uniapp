@@ -84,7 +84,9 @@ function parseConfig(config: any): Record<string, any> {
       return {}
     }
   }
-  return { ...config }
+  return {
+    ...config,
+  }
 }
 
 /** 校验渠道配置：委托当前渠道子组件的字段校验 */

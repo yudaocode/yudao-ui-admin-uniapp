@@ -41,7 +41,12 @@ const formSchema = createFormSchema({})
 
 /** 创建单个 SKU 的兑换配置默认值 */
 function createConfig(_sku: ProductSkuRespVO) {
-  return { point: 0, price: 0, stock: 0, count: 0 }
+  return {
+    point: 0,
+    price: 0,
+    stock: 0,
+    count: 0,
+  }
 }
 
 /** 编辑回显：后端 product（分）→ 配置（元） */

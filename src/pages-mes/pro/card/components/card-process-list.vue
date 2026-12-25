@@ -99,7 +99,7 @@ function reload() {
 }
 
 /** 打开工序记录表单 */
-function openForm(row?: MesProCardProcessRespVO) {
+function handleForm(row?: MesProCardProcessRespVO) {
   const data = createDefaultFormData(row?.sort || total.value + 1)
   formData.value = {
     ...data,
@@ -164,7 +164,7 @@ onUnmounted(() => {
       <view class="text-30rpx text-[#333] font-semibold">
         工序记录（{{ total }}）
       </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm()">
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="handleForm()">
         新增工序
       </wd-button>
     </view>
@@ -196,7 +196,7 @@ onUnmounted(() => {
                 </view>
               </view>
               <view v-if="editable" class="flex shrink-0 gap-12rpx">
-                <wd-button size="small" type="warning" variant="plain" @click="openForm(item)">
+                <wd-button size="small" type="warning" variant="plain" @click="handleForm(item)">
                   编辑
                 </wd-button>
                 <wd-button size="small" type="danger" variant="plain" @click="removeProcess(item)">

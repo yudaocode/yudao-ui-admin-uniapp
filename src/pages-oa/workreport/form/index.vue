@@ -123,8 +123,8 @@ async function getDetail() {
   periodDate.value = Number(data.startTime)
 }
 
-/** 新增已完成工作项 */
-function addWorkItem() {
+/** 添加已完成工作项 */
+function handleWorkItemAdd() {
   if ((formData.value.workItems?.length ?? 0) >= 100) { // 后端限制最多 100 项
     toast.warning('已完成工作项最多 100 项')
     return
@@ -132,13 +132,13 @@ function addWorkItem() {
   formData.value.workItems = [...(formData.value.workItems ?? []), { content: '', progress: 0 }]
 }
 
-/** 删除已完成工作项 */
-function removeWorkItem(index: number) {
+/** 移除已完成工作项 */
+function handleWorkItemRemove(index: number) {
   formData.value.workItems?.splice(index, 1)
 }
 
-/** 新增工作计划项 */
-function addPlanItem() {
+/** 添加工作计划项 */
+function handlePlanItemAdd() {
   if ((formData.value.planItems?.length ?? 0) >= 100) { // 后端限制最多 100 项
     toast.warning('工作计划项最多 100 项')
     return
@@ -146,8 +146,8 @@ function addPlanItem() {
   formData.value.planItems = [...(formData.value.planItems ?? []), { content: '' }]
 }
 
-/** 删除工作计划项 */
-function removePlanItem(index: number) {
+/** 移除工作计划项 */
+function handlePlanItemRemove(index: number) {
   formData.value.planItems?.splice(index, 1)
 }
 
@@ -303,7 +303,7 @@ onMounted(getDetail)
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx flex items-center justify-between">
           <text class="text-28rpx text-[#333] font-semibold">已完成工作</text>
-          <text class="text-26rpx text-[#1677ff]" @click="addWorkItem">+ 添加</text>
+          <text class="text-26rpx text-[#1677ff]" @click="handleWorkItemAdd">+ 添加</text>
         </view>
         <view
           v-for="(item, index) in formData.workItems"
@@ -318,7 +318,7 @@ onMounted(getDetail)
               :maxlength="1000"
               placeholder="请输入工作内容"
             />
-            <wd-icon name="delete" size="32rpx" color="#f5222d" @click="removeWorkItem(index)" />
+            <wd-icon name="delete" size="32rpx" color="#f5222d" @click="handleWorkItemRemove(index)" />
           </view>
           <view class="flex items-center gap-12rpx">
             <text class="shrink-0 text-26rpx text-[#999]">完成进度</text>
@@ -335,7 +335,7 @@ onMounted(getDetail)
       <view class="mt-20rpx rounded-12rpx bg-white p-24rpx">
         <view class="mb-16rpx flex items-center justify-between">
           <text class="text-28rpx text-[#333] font-semibold">工作计划</text>
-          <text class="text-26rpx text-[#1677ff]" @click="addPlanItem">+ 添加</text>
+          <text class="text-26rpx text-[#1677ff]" @click="handlePlanItemAdd">+ 添加</text>
         </view>
         <view
           v-for="(item, index) in formData.planItems"
@@ -349,7 +349,7 @@ onMounted(getDetail)
             :maxlength="1000"
             placeholder="请输入计划内容"
           />
-          <wd-icon name="delete" size="32rpx" color="#f5222d" @click="removePlanItem(index)" />
+          <wd-icon name="delete" size="32rpx" color="#f5222d" @click="handlePlanItemRemove(index)" />
         </view>
         <view v-if="!formData.planItems?.length" class="text-26rpx text-[#999]">
           暂无计划项，点击右上角添加

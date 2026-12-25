@@ -58,7 +58,10 @@ const filteredDigestList = computed(() => {
 
 /** 创建空白分录 */
 function createEmptyEntry(): EntryFormItem {
-  return { digest: '', auxiliaries: [] }
+  return {
+    digest: '',
+    auxiliaries: [],
+  }
 }
 
 /** 获取科目 */

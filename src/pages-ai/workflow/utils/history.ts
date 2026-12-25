@@ -76,5 +76,12 @@ export function useWorkflowHistory(options: WorkflowHistoryOptions) {
     ready = true
   }
 
-  return { canUndo, canRedo, record, undo, redo, reset }
+  return {
+    canUndo,
+    canRedo,
+    record,
+    undo,
+    redo,
+    reset,
+  }
 }

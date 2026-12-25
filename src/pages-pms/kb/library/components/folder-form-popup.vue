@@ -15,11 +15,11 @@ const visible = ref(false)
 const loading = ref(false)
 const formData = ref<PmsKnowledgeFolderSaveReqVO>({ libraryId: 0, parentId: PmsKnowledgeRootId, title: '' })
 
-/** 打开弹窗：create 传入 parentId；update 额外传入 id */
-async function open(mode: 'create' | 'update', libraryId: number, parentId = PmsKnowledgeRootId, id?: number) {
+/** 打开弹窗，传入 id 时编辑该文件夹 */
+async function open(libraryId: number, parentId = PmsKnowledgeRootId, id?: number) {
   formData.value = { libraryId, parentId, title: '' }
   visible.value = true
-  if (mode === 'update' && id) {
+  if (id) {
     loading.value = true
     try {
       const folder = await getKnowledgeFolder(id)

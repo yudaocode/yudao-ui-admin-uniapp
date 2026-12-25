@@ -76,7 +76,9 @@ const paramsJsonMessage = computed(() => {
 
 /** 克隆执行器，避免直接修改 props */
 function cloneAction(action: IotSceneRuleAction): IotSceneRuleAction {
-  return { ...action }
+  return {
+    ...action,
+  }
 }
 
 /** 判断执行器是否一致 */

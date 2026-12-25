@@ -143,7 +143,10 @@ function sumAmount(field: 'debitAmount' | 'creditAmount') {
 
 /** 创建空白分录 */
 function createEmptyEntry(): VoucherEntryFormState {
-  return { digest: '', auxiliaries: [] }
+  return {
+    digest: '',
+    auxiliaries: [],
+  }
 }
 
 /** 获得默认凭证日期：当前期间内取今天，否则取当前期间最后一天 */

@@ -483,7 +483,11 @@ function isToolConfirmExpired(item: AiSessionMessageItem) {
 
 /** 回答提问的参数：逐题回答或跳过；续接的模型、联网、思考档位由服务端按本轮原提问的快照还原 */
 function buildAnswerData(askMessage: AiSessionMessageItem, ask: SessionMessageAsk, answers: AiSessionMessageAnswerReqVO['answers']): AiSessionMessageAnswerReqVO {
-  return { messageId: askMessage.id, toolCallId: ask.toolCallId, answers }
+  return {
+    messageId: askMessage.id,
+    toolCallId: ask.toolCallId,
+    answers,
+  }
 }
 
 /** 允许、拒绝待确认的工具调用：允许时续接先执行工具，再接收之后的回复 */

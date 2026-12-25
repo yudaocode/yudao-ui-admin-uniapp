@@ -81,7 +81,11 @@ function handleItemDateConfirm({ value }: { value: Date }) {
 
 /** 添加费用明细 */
 function handleAddItem() {
-  items.value.push({ departureCity: '', arrivalCity: '', description: '' })
+  items.value.push({
+    departureCity: '',
+    arrivalCity: '',
+    description: '',
+  })
 }
 
 /** 移除费用明细 */

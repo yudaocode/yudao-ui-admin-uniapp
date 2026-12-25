@@ -12,6 +12,7 @@ import {
   sendSalarySlip,
 } from '@/api/hrm/salary/slip/send-record'
 import { getSalarySlipTemplateList } from '@/api/hrm/salary/slip/template'
+import SlipTemplateFormPicker from '@/pages-hrm/salary/slip/template/components/slip-template-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 
@@ -38,9 +39,6 @@ const queryParams = ref({
   sent: false as boolean | undefined,
 }) // 待发筛选，默认未发送
 
-const templateColumns = computed(() =>
-  templates.value.map(item => ({ label: item.name, value: item.id! })),
-)
 const selectedTemplate = computed(() => templates.value.find(item => item.id === templateId.value))
 
 /** 返回上一页 */
@@ -138,13 +136,7 @@ onMounted(async () => {
 
     <view class="px-24rpx pt-16rpx">
       <wd-cell-group border>
-        <yd-form-picker
-          v-model="templateId"
-          label="工资条模板"
-          label-width="200rpx"
-          :columns="templateColumns"
-          placeholder="请选择模板"
-        />
+        <SlipTemplateFormPicker v-model="templateId" :options="templates" />
         <wd-cell title="隐藏空工资项" center>
           <wd-switch v-model="hideEmpty" />
         </wd-cell>

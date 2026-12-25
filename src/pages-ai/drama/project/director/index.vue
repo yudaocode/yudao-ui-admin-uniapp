@@ -601,8 +601,18 @@ const moreActions = computed(() => [
   { name: '清空场景', value: 'clear', disabled: !doc.value.objects.length },
   { name: '复制工程 JSON', value: 'export' },
   { name: '导入工程 JSON', value: 'import' },
-  { name: '导出白模视频、当前帧', description: '需要 WebGL 与 WebCodecs，请在 PC 端操作', value: '', disabled: true },
-  { name: '参考视频动作', description: '需要浏览器视频姿态识别，请在 PC 端操作', value: '', disabled: true },
+  {
+    name: '导出白模视频、当前帧',
+    description: '需要 WebGL 与 WebCodecs，请在 PC 端操作',
+    value: '',
+    disabled: true,
+  },
+  {
+    name: '参考视频动作',
+    description: '需要浏览器视频姿态识别，请在 PC 端操作',
+    value: '',
+    disabled: true,
+  },
 ])
 
 /** 处理更多操作菜单 */

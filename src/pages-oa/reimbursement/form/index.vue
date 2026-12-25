@@ -76,7 +76,11 @@ function handleItemDateConfirm({ value }: { value: Date }) {
 
 /** 添加明细 */
 function handleAddItem() {
-  items.value.push({ description: '', invoiceCount: undefined, price: undefined })
+  items.value.push({
+    description: '',
+    invoiceCount: undefined,
+    price: undefined,
+  })
 }
 
 /** 移除明细 */

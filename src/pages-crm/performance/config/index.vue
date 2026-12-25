@@ -42,7 +42,9 @@ function handleBack() {
 
 /** 生成默认查询参数 */
 function getDefaultQueryParams(): CrmPerformanceConfigPageReqVO {
-  return { year: now.getFullYear() }
+  return {
+    year: now.getFullYear(),
+  }
 }
 
 /** 加载分页数据 */

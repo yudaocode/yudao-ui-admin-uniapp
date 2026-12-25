@@ -190,5 +190,7 @@ export function useMenuNavigate() {
     }
   }
 
-  return { navigateToMenu }
+  return {
+    navigateToMenu,
+  }
 }

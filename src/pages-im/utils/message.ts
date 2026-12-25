@@ -192,17 +192,28 @@ export function getPrivateMessagePeerId(
 
 /** 构造普通文本分段 */
 export function tipText(text: string): TipSegment {
-  return { type: 'text', text }
+  return {
+    type: 'text',
+    text,
+  }
 }
 
 /** 构造 @ 用户分段 */
 export function tipMention(userId: number, text: string): TipSegment {
-  return { type: 'mention', userId, text }
+  return {
+    type: 'mention',
+    userId,
+    text,
+  }
 }
 
 /** 构造链接分段 */
 function tipLink(href: string, text: string): TipSegment {
-  return { type: 'link', href, text }
+  return {
+    type: 'link',
+    href,
+    text,
+  }
 }
 
 /** 把结构化分段转换为纯文本 */
@@ -284,7 +295,10 @@ export function getCardLabelInfo(card?: { targetType?: number } | null): {
       icon: 'ant-design:usergroup-outlined',
     }
   }
-  return { label: '个人名片', icon: 'ant-design:user-outlined' }
+  return {
+    label: '个人名片',
+    icon: 'ant-design:user-outlined',
+  }
 }
 
 /** 名片转发的源对象 */
@@ -362,7 +376,10 @@ export function withQuotePayload<T extends Quotable>(payload: T, quote?: QuoteMe
   if (!quote) {
     return payload
   }
-  return { ...payload, quote }
+  return {
+    ...payload,
+    quote,
+  }
 }
 
 /** 移除消息里的引用字段 */

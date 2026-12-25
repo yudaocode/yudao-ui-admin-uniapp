@@ -50,5 +50,9 @@ export function useVoicePlayer() {
     return currentKey.value === key
   }
 
-  return { isPlaying, play, stop }
+  return {
+    isPlaying,
+    play,
+    stop,
+  }
 }

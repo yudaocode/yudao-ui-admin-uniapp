@@ -58,7 +58,12 @@ const slots = computed(() => Array.from({ length: 48 }, (_, index) => {
   const expired = endTime <= Date.now()
   const title = `${formatDate(startTime, 'HH:mm')}-${formatDate(endTime, 'HH:mm')} - ${
     expired ? '已过期' : booking ? `${booking.title}（${booking.moderatorName}）` : '可预约'}`
-  return { startTime, booking, expired, title }
+  return {
+    startTime,
+    booking,
+    expired,
+    title,
+  }
 })) // 半小时占用格，审批中的预定也占用时段
 
 /** 返回上一页 */

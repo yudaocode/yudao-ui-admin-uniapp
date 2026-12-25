@@ -47,7 +47,10 @@ const regionPopupItems = computed(() => {
     const ruleText = regionPopupType.value === 'charge'
       ? `首件 ${item.startCount ?? 0} 件 ${formatFenToYuan(item.startPrice)} 元，续件 ${item.extraCount ?? 0} 件 ${formatFenToYuan(item.extraPrice)} 元`
       : `满 ${item.freeCount ?? 0} 件 ${formatFenToYuan(item.freePrice)} 元包邮`
-    return { areaText, ruleText }
+    return {
+      areaText,
+      ruleText,
+    }
   })
 }) // 弹窗区域明细（地区名 + 规则，金额分→元）
 

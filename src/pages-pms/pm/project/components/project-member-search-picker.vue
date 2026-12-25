@@ -56,7 +56,7 @@ defineExpose({ format })
     :model-value="modelValue"
     :label="label"
     :columns="columns"
-    all-option
+    :all-option="type === 'radio'"
     :all-label="allLabel"
     :placeholder="placeholder"
     :type="type"

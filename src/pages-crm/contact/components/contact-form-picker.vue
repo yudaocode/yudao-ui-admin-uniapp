@@ -7,7 +7,9 @@ import { computed, onMounted, ref } from 'vue'
 import { getSimpleContactList } from '@/api/crm/contact'
 
 const props = withDefaults(defineProps<{
-  modelValue?: number | null
+  modelValue?: number | number[] | null
+  options?: CrmContactRespVO[] // 父级已加载的联系人，传入后（含空数组）不再查询和筛选
+  type?: 'radio' | 'checkbox' // 选择类型；checkbox 绑定编号数组，不触发 change
   customerId?: number | null
   label?: string
   labelWidth?: string
@@ -17,6 +19,8 @@ const props = withDefaults(defineProps<{
   clearable?: boolean
   optionFilter?: (item: CrmContactRespVO) => boolean
 }>(), {
+  options: undefined,
+  type: 'radio',
   label: '联系人',
   labelWidth: '200rpx',
   placeholder: '请选择联系人',
@@ -26,13 +30,13 @@ const props = withDefaults(defineProps<{
 })
 
 const emit = defineEmits<{
-  'update:modelValue': [value: number | undefined]
+  'update:modelValue': [value: number | number[] | undefined]
   'change': [item: CrmContactRespVO | undefined]
 }>()
 
 const pickerRef = ref<YdFormPickerExpose>()
-const options = ref<CrmContactRespVO[]>([])
-const pickerOptions = computed(() => options.value.filter((item) => {
+const loadedList = ref<CrmContactRespVO[]>([])
+const pickerOptions = computed(() => props.options ?? loadedList.value.filter((item) => {
   if (props.customerId && item.customerId !== props.customerId) {
     return false
   }
@@ -41,26 +45,35 @@ const pickerOptions = computed(() => options.value.filter((item) => {
 
 /** 加载联系人选项 */
 async function loadOptions() {
-  options.value = (await getSimpleContactList()).filter(item => item.id != null)
+  if (props.options) {
+    return
+  }
+  loadedList.value = (await getSimpleContactList()).filter(item => item.id != null)
 }
 
 /** 更新联系人编号 */
-function handleUpdate(value?: number) {
+function handleUpdate(value?: number | number[]) {
   emit('update:modelValue', value)
 }
 
 /** 选择联系人 */
-function handleConfirm(value?: number) {
+function handleConfirm(value?: number | number[]) {
+  if (Array.isArray(value)) {
+    return
+  }
   emit('change', pickerOptions.value.find(item => item.id === value))
 }
 
 /** 清空联系人 */
 function handleClear() {
+  if (props.type === 'checkbox') {
+    return
+  }
   emit('change', undefined)
 }
 
 /** 格式化联系人编号 */
-function format(value?: number | null) {
+function format(value?: number | number[] | null) {
   const currentValue = arguments.length > 0 ? value : props.modelValue
   return pickerRef.value?.format(currentValue) ?? ''
 }
@@ -81,6 +94,7 @@ defineExpose({ format })
     :prop="prop"
     :disabled="disabled"
     :clearable="clearable"
+    :type="type"
     :columns="pickerOptions"
     label-key="name"
     value-key="id"

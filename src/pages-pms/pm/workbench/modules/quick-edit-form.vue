@@ -10,9 +10,9 @@ import {
   updateWorkItem,
   updateWorkItemStatus,
 } from '@/api/pms/pm/workitem'
-import { getWorkItemStatusList } from '@/api/pms/pm/workitem/status'
 import { getIntDictOptions } from '@/hooks/useDict'
 import ProjectMemberFormPicker from '@/pages-pms/pm/project/components/project-member-form-picker.vue'
+import WorkItemStatusFormPicker from '@/pages-pms/pm/workitem/status/components/work-item-status-form-picker.vue'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 
@@ -22,8 +22,8 @@ const toast = useToast()
 const visible = ref(false)
 const saving = ref(false)
 const endTimeVisible = ref(false) // 截止时间选择器显示状态
+const openCount = ref(0) // 打开次数，用于每次打开重新加载状态选项
 const workItem = ref<PmsWorkbenchWorkItemRespVO>()
-const statusColumns = ref<Array<{ label: string, value: number }>>([])
 const formData = ref({
   priority: 0 as number,
   statusId: 0 as number,
@@ -32,7 +32,8 @@ const formData = ref({
 }) // 快捷编辑表单
 
 /** 打开弹窗 */
-async function open(item: PmsWorkbenchWorkItemRespVO) {
+function open(item: PmsWorkbenchWorkItemRespVO) {
+  openCount.value++
   workItem.value = item
   formData.value = {
     priority: item.priority,
@@ -41,11 +42,6 @@ async function open(item: PmsWorkbenchWorkItemRespVO) {
     endTime: item.endTime,
   }
   visible.value = true
-  const statuses = await getWorkItemStatusList(item.projectId, item.type)
-  statusColumns.value = statuses.map(status => ({
-    label: status.name,
-    value: status.id,
-  }))
 }
 
 /** 保存快捷编辑 */
@@ -97,11 +93,11 @@ defineExpose({ open })
           :columns="getIntDictOptions(DICT_TYPE.PMS_WORK_ITEM_PRIORITY)"
           placeholder="请选择优先级"
         />
-        <yd-form-picker
+        <WorkItemStatusFormPicker
+          :key="openCount"
           v-model="formData.statusId"
-          label="状态"
-          :columns="statusColumns"
-          placeholder="请选择状态"
+          :project-id="workItem?.projectId"
+          :work-item-type="workItem?.type"
         />
         <ProjectMemberFormPicker
           v-model="formData.assigneeUserId"

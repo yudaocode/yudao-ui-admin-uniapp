@@ -583,7 +583,15 @@ export function newActionClip(object: DirectorObject, frame: number, last: numbe
   if (end - frame < 2) {
     throw new Error('片段末尾空间不足，请移到更早的时刻')
   }
-  return { id: newUuid(), action, start: frame, end, speed: 1, strength: 1, blend: Math.min(6, Math.floor((end - frame) / 2)) }
+  return {
+    id: newUuid(),
+    action,
+    start: frame,
+    end,
+    speed: 1,
+    strength: 1,
+    blend: Math.min(6, Math.floor((end - frame) / 2)),
+  }
 }
 
 /** 左右镜像姿态 */

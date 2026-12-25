@@ -101,7 +101,10 @@ export function parseUrlToObj(url: string) {
     // console.log(key, value)
     query[key] = decodeUrlText(value) // 这里需要统一 decodeURIComponent 一下，可以兼容h5和微信y
   })
-  return { path, query }
+  return {
+    path,
+    query,
+  }
 }
 
 /**

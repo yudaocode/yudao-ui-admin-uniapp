@@ -23,7 +23,7 @@ const toast = useToast()
 const list = ref<HrmEmployeeFileRespVO[]>([])
 const fileGroups = HrmEmployeeFileGroups
 const dialogVisible = ref(false)
-const dialogTitle = ref('')
+const title = ref('')
 const selectedType = ref<number>()
 const dialogFileUrls = ref<string[]>([])
 const saving = ref(false)
@@ -55,7 +55,7 @@ async function getList() {
 /** 打开附件管理 */
 function openFileDialog(option: { label: string, value: number }) {
   selectedType.value = option.value
-  dialogTitle.value = option.label
+  title.value = option.label
   dialogFileUrls.value = [...getUrls(option.value)]
   dialogVisible.value = true
 }
@@ -134,7 +134,7 @@ defineExpose({ getList })
     >
       <view class="px-32rpx pb-32rpx pt-24rpx">
         <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ dialogTitle }}
+          {{ title }}
         </view>
         <yd-upload-file
           v-model="dialogFileUrls"

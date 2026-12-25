@@ -39,5 +39,11 @@ function toggle(message: Message) {
 
 /** 获取消息多选的共享状态和操作 */
 export function useMessageMultiSelect() {
-  return { state, selectedIdSet, enter, exit, toggle }
+  return {
+    state,
+    selectedIdSet,
+    enter,
+    exit,
+    toggle,
+  }
 }

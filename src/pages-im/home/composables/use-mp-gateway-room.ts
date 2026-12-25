@@ -138,7 +138,11 @@ function parseView(data: unknown): MpGatewayView | undefined {
       .map((item) => {
         const ready = item.ready === true && typeof item.playUrl === 'string' && item.playUrl.startsWith('rtmp://')
         const state = REMOTE_STATES.has(item.state) ? item.state : 'failed'
-        return { ...item, ready, state: ready ? 'ready' : state === 'ready' ? 'starting' : state }
+        return {
+          ...item,
+          ready,
+          state: ready ? 'ready' : state === 'ready' ? 'starting' : state,
+        }
       }),
   }
 }

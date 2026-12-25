@@ -183,7 +183,10 @@ function createUtf8ChunkDecoder() {
     return '\uFFFD'
   }
 
-  return { decode, flush }
+  return {
+    decode,
+    flush,
+  }
 }
 
 /** 获取 H5 流式请求基础地址 */

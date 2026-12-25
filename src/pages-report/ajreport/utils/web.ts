@@ -91,5 +91,7 @@ export function useAdminWeb(dialog: ReturnType<typeof useDialog> = useDialog()) 
     openUrl(url)
   }
 
-  return { openAdminWeb }
+  return {
+    openAdminWeb,
+  }
 }

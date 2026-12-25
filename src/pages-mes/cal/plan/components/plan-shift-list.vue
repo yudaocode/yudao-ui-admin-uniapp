@@ -64,7 +64,7 @@ async function getList() {
 }
 
 /** 打开班次表单 */
-function openForm(row?: MesCalPlanShiftRespVO) {
+function handleForm(row?: MesCalPlanShiftRespVO) {
   if (!props.planId) {
     toast.warning('请先保存排班计划后再维护班次')
     return
@@ -148,7 +148,7 @@ onUnmounted(() => {
       <view class="text-30rpx text-[#333] font-semibold">
         班次
       </view>
-      <wd-button v-if="editable" size="small" type="primary" @click="openForm()">
+      <wd-button v-if="editable" size="small" type="primary" @click="handleForm()">
         添加班次
       </wd-button>
     </view>
@@ -171,7 +171,7 @@ onUnmounted(() => {
               </view>
             </view>
             <view v-if="editable" class="flex shrink-0 gap-16rpx">
-              <wd-button size="small" type="warning" variant="plain" @click="openForm(item)">
+              <wd-button size="small" type="warning" variant="plain" @click="handleForm(item)">
                 编辑
               </wd-button>
               <wd-button v-if="item.id" size="small" type="danger" variant="plain" @click="handleDelete(item)">

@@ -669,7 +669,13 @@ function createBoard(
   sort: number,
   statusCodes: string[],
 ): PmsProjectTemplateSaveBoardTemplateReqVO {
-  return { code, name, workItemType, sort, statusCodes }
+  return {
+    code,
+    name,
+    workItemType,
+    sort,
+    statusCodes,
+  }
 }
 
 /** 初始化 */

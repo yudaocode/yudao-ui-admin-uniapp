@@ -60,7 +60,10 @@ const config = computed(() => props.node?.data?.config || {})
 const intents = computed<Array<{ id?: string, name?: string, description?: string }>>(() => Array.isArray(config.value.intents) ? config.value.intents : [])
 const structuredError = computed(() => config.value.structuredOutput?.enabled ? validateWorkflowStructuredSchema(config.value.structuredOutput.schema) : undefined)
 const hasForm = computed(() => !!props.node && WORKFLOW_FORM_NODE_TYPES.includes(props.node.type))
-const refActions = computed(() => props.references.map(item => ({ name: item.value, description: item.label })))
+const refActions = computed(() => props.references.map(item => ({
+  name: item.value,
+  description: item.label,
+})))
 const needModels = computed(() => props.node?.type === AiWorkflowNodeTypeEnum.LLM || props.node?.type === AiWorkflowNodeTypeEnum.INTENT)
 const modelOptions = computed(() => {
   const options: AiModelRespVO[] = models.value.map(model => ({ ...model, name: model.name || String(model.id) }))
@@ -110,7 +113,11 @@ function handleAddIntent() {
   if (!props.node || intents.value.length >= WORKFLOW_INTENT_MAX_COUNT) {
     return
   }
-  editor?.addItem(props.node.id, 'intents', { id: nextWorkflowIntentId(intents.value), name: '', description: '' })
+  editor?.addItem(props.node.id, 'intents', {
+    id: nextWorkflowIntentId(intents.value),
+    name: '',
+    description: '',
+  })
 }
 
 /** 修改配置字段 */

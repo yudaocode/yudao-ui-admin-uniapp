@@ -55,7 +55,12 @@ const bounds = computed(() => {
   }
   const centerX = (minX + maxX) / 2
   const centerZ = (minZ + maxZ) / 2
-  return { minX: centerX - spanX / 2, minZ: centerZ - spanZ / 2, spanX, spanZ }
+  return {
+    minX: centerX - spanX / 2,
+    minZ: centerZ - spanZ / 2,
+    spanX,
+    spanZ,
+  }
 }) // 可视范围：覆盖全部关键帧与机位，不随播放跳动；按高宽比补齐，两个方向的比例一致
 
 const planStyle = computed(() => {
@@ -92,7 +97,10 @@ function percentZ(z: number) {
 
 /** 计算点位在平面图中的定位样式 */
 function pointStyle(x: number, z: number) {
-  return { left: percentX(x), top: percentZ(z) }
+  return {
+    left: percentX(x),
+    top: percentZ(z),
+  }
 }
 
 /** 从 from 指向 to 的线段，可按角度偏转（视野边线） */

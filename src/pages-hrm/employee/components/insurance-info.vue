@@ -39,7 +39,7 @@ async function getInsuranceInfo() {
 }
 
 /** 打开编辑弹窗 */
-function openForm() {
+function handleForm() {
   formRef.value?.open({
     employeeId: props.employeeId,
     firstSocialSecurity: false,
@@ -67,7 +67,7 @@ onMounted(getInsuranceInfo)
       <text
         v-if="hasAccessByCodes(['hrm:insurance:employee-info:update'])"
         class="text-28rpx text-[#1677ff]"
-        @click="openForm"
+        @click="handleForm"
       >
         编辑
       </text>

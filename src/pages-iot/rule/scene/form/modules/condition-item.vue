@@ -52,7 +52,9 @@ const timeValue2 = computed({
 
 /** 克隆条件 */
 function cloneCondition(condition: IotSceneRuleTriggerCondition): IotSceneRuleTriggerCondition {
-  return { ...condition }
+  return {
+    ...condition,
+  }
 }
 
 /** 判断条件是否一致 */

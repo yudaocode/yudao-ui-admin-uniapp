@@ -202,7 +202,10 @@ export function useMaterialUpload() {
     return true
   }
 
-  return { uploading, chooseAndUpload }
+  return {
+    uploading,
+    chooseAndUpload,
+  }
 }
 
 /** 获取上传失败提示 */

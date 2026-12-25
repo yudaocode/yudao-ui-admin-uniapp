@@ -118,7 +118,10 @@ function getPriorityStyle(priority: number) {
     }
   }
   const color = PRIORITY_COLOR_MAP[dict?.colorType || 'primary'] || PRIORITY_COLOR_MAP.primary
-  return { backgroundColor: color!.bg, color: color!.text }
+  return {
+    backgroundColor: color!.bg,
+    color: color!.text,
+  }
 }
 
 /** 查询与当前月份范围相交的全部日程 */

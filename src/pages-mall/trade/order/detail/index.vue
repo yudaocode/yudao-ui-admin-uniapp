@@ -1,7 +1,6 @@
 <!-- 订单详情页 -->
 <script lang="ts" setup>
 import type { TradeOrderDetailRespVO, TradeOrderUpdateAddressReqVO } from '@/api/mall/trade/order'
-import type { DeliveryExpressSimpleRespVO } from '@/api/mall/trade/delivery/express'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 
@@ -9,12 +8,11 @@ import { useDialog } from '@wot-ui/ui/components/wd-dialog'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deliveryOrder, getOrderDetail, getOrderExpressTrackList, pickUpOrderById, updateOrderAddress, updateOrderPrice, updateOrderRemark } from '@/api/mall/trade/order'
-import { getSimpleDeliveryExpressList } from '@/api/mall/trade/delivery/express'
 import { getSimpleDeliveryPickUpStoreList } from '@/api/mall/trade/delivery/pick-up-store'
 import { getAreaTree } from '@/api/system/area'
 import { getDictLabel } from '@/hooks/useDict'
 import { useAccess } from '@/hooks/useAccess'
-import { buildStatusOptions } from '@/utils/format'
+import ExpressPicker from '@/pages-mall/trade/delivery/express/components/express-picker.vue'
 import { formatDisplayMoney, yuanToFen } from '@/utils/number'
 import { navigateBackPlus } from '@/utils'
 import { DeliveryTypeEnum, DICT_TYPE, TradeOrderStatusEnum } from '@/utils/constants'
@@ -46,22 +44,8 @@ const remarkForm = reactive({ remark: '' })
 const priceForm = reactive({ adjustPrice: 0 }) // 改价表单（元）
 const deliveryForm = reactive<{ logisticsId?: number, logisticsNo: string }>({ logisticsId: undefined, logisticsNo: '' })
 const addressForm = reactive<Record<string, any>>({ receiverName: '', receiverMobile: '', receiverAreaId: undefined, receiverDetailAddress: '' })
-const expressPickerVisible = ref(false)
-const expressList = ref<DeliveryExpressSimpleRespVO[]>([])
-const expressOptions = computed(() => buildStatusOptions(expressList.value))
-const expressName = computed(() => expressList.value.find(item => item.id === deliveryForm.logisticsId)?.name || '')
 const pickUpStoreList = ref<Record<string, any>[]>([]) // 自提门店列表（解析门店名）
 const pickUpStoreName = computed(() => pickUpStoreList.value.find(item => item.id === detailData.value?.pickUpStoreId)?.name || '')
-
-/** 选择快递公司：停用的不可选 */
-function handleExpressConfirm(id: number) {
-  const express = expressOptions.value.find(item => item.id === id)
-  if (!express || express.disabled) {
-    toast.warning('请选择启用的快递公司')
-    return
-  }
-  deliveryForm.logisticsId = id
-}
 
 // 各动作可见性：按权限 + 订单状态 + 配送方式判断
 const canRemark = computed(() => !!detailData.value && hasAccessByCodes(['trade:order:update'])) // 备注任意状态可改
@@ -213,9 +197,6 @@ onMounted(async () => {
     loadDetail(),
     getAreaTree().then((list) => {
       areaTree.value = list
-    }),
-    getSimpleDeliveryExpressList().then((list) => {
-      expressList.value = list
     }),
     getSimpleDeliveryPickUpStoreList().then((list) => {
       pickUpStoreList.value = list
@@ -432,8 +413,8 @@ onMounted(async () => {
         </view>
         <view class="mb-16rpx flex items-center gap-16rpx">
           <text class="w-160rpx shrink-0 text-28rpx text-[#666]">快递公司</text>
-          <view class="min-w-0 flex-1" @click="expressPickerVisible = true">
-            <wd-input :model-value="expressName" readonly placeholder="请选择快递公司" />
+          <view class="min-w-0 flex-1">
+            <ExpressPicker v-model="deliveryForm.logisticsId" />
           </view>
         </view>
         <view class="flex items-center gap-16rpx">
@@ -450,16 +431,6 @@ onMounted(async () => {
         </view>
       </view>
     </wd-popup>
-
-    <!-- 快递公司选择器 -->
-    <wd-picker
-      v-model:visible="expressPickerVisible"
-      :model-value="deliveryForm.logisticsId"
-      :columns="expressOptions"
-      label-key="name"
-      value-key="id"
-      @confirm="({ value }) => handleExpressConfirm(Number(value[0]))"
-    />
 
     <!-- 修改地址 -->
     <wd-popup v-model="addressVisible" position="bottom" closable custom-style="border-radius: 24rpx 24rpx 0 0;" @close="addressVisible = false">

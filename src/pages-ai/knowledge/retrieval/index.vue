@@ -200,7 +200,10 @@ function getCompareState(column: CompareColumn): { text: string, type: 'default'
       type: 'default',
     }
   }
-  return { text: `${count} 条`, type: 'success' }
+  return {
+    text: `${count} 条`,
+    type: 'success',
+  }
 }
 
 /** 同一问题、同一组参数并行检索两次，只有检索方式不同；检索方式只随本次请求发送 */

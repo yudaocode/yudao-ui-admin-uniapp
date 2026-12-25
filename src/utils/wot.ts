@@ -107,7 +107,10 @@ function getRangeError(rule: WotFormRule, value: unknown): string | undefined {
 
 /** 创建 Wot FormSchema 的错误项 */
 export function createFormIssue(path: string, message: string): FormSchemaIssue {
-  return { path: path.split('.'), message }
+  return {
+    path: path.split('.'),
+    message,
+  }
 }
 
 /** 按点分路径读取对象值 */

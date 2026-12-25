@@ -77,7 +77,7 @@ function getSubjectName(row: OaFilePermissionRespVO) {
 }
 
 /** 打开新增、修改表单，修改时仅调整权限、继承和到期时间 */
-function openForm(type: string, row?: OaFilePermissionRespVO) {
+function handleForm(row?: OaFilePermissionRespVO) {
   formData.value = row
     ? { ...row }
     : {
@@ -147,7 +147,7 @@ defineExpose({ open })
     <view class="h-full flex flex-col bg-[#f5f5f5]">
       <view class="flex items-center justify-between bg-white px-24rpx py-20rpx">
         <text class="text-32rpx text-[#333] font-semibold">共享设置</text>
-        <wd-button size="small" type="primary" :disabled="loading" @click="openForm('create')">
+        <wd-button size="small" type="primary" :disabled="loading" @click="handleForm()">
           新增
         </wd-button>
       </view>
@@ -173,7 +173,7 @@ defineExpose({ open })
               到期时间：{{ item.expireTime ? formatDateTime(item.expireTime) : '长期有效' }}
             </view>
             <view class="mt-12rpx flex gap-16rpx">
-              <wd-button size="small" variant="plain" :disabled="loading" @click="openForm('update', item)">
+              <wd-button size="small" variant="plain" :disabled="loading" @click="handleForm(item)">
                 修改
               </wd-button>
               <wd-button size="small" type="danger" variant="plain" :disabled="loading" @click="handleDelete(item.id!)">

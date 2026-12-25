@@ -112,7 +112,11 @@ function newId() {
 
 /** 创建空画布 */
 export function emptyDramaCanvas(): DramaCanvasDocument {
-  return { schema: 1, nodes: [], edges: [] }
+  return {
+    schema: 1,
+    nodes: [],
+    edges: [],
+  }
 }
 
 /** 创建指定类型的画布节点 */
@@ -134,7 +138,11 @@ export function newDramaCanvasNode(kind: DramaCanvasKind, position: DramaCanvasN
 
 /** 新连线：编号为 UUID */
 export function newDramaCanvasEdge(source: string, target: string): DramaCanvasEdge {
-  return { id: newUuid(), source, target }
+  return {
+    id: newUuid(),
+    source,
+    target,
+  }
 }
 
 /** 连线的问题：为空表示可以连接 */
@@ -401,7 +409,10 @@ export function buildDramaResourceGraph(detail: AiDramaProjectDetailRespVO) {
     propIds.forEach(id => link(`prop:${id}`, target, '道具参考'))
     storyboard.continuity?.voiceSpeakerIds?.forEach(id => link(`voice:${id}`, target, '指定发言'))
   })
-  return { resources, links }
+  return {
+    resources,
+    links,
+  }
 }
 
 /** 资源连到镜头（或断开）后，镜头需要保存的引用；只改业务引用，不改图片、视频 */

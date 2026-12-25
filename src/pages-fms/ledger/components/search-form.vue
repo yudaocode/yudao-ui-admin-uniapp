@@ -6,6 +6,8 @@ import type { FmsSubjectRespVO } from '@/api/fms/config/subject'
 import { getSimpleAuxiliaryItemList } from '@/api/fms/config/auxiliary/item'
 import { getSimpleAuxiliaryTypeList } from '@/api/fms/config/auxiliary/type'
 import { getSimpleSubjectList } from '@/api/fms/config/subject'
+import AuxiliaryItemSearchPicker from '@/pages-fms/config/auxiliary/components/auxiliary-item-search-picker.vue'
+import AuxiliaryTypeSearchPicker from '@/pages-fms/config/auxiliary/components/auxiliary-type-search-picker.vue'
 import SubjectSearchPicker from '@/pages-fms/config/subject/components/subject-search-picker.vue'
 import { buildFmsSubjectOptions, formatFmsMonth, formatFmsPeriodLabel, formatFmsStartTime, parseFmsMonth } from '@/pages-fms/utils'
 import { useFmsStore } from '@/store/fms'
@@ -89,9 +91,6 @@ const subjectColumns = computed(() => {
 const rangeSubjectColumns = computed(() =>
   buildFmsSubjectOptions(subjects.value, true),
 ) // 起止科目选项：不限级次，按编码排序
-const auxiliaryTypeColumns = computed(() =>
-  auxiliaryTypes.value.map(item => ({ label: item.name, value: item.id! })),
-)
 const auxiliaryItemColumns = computed(() =>
   auxiliaryItems.value.map(item => ({ label: `${item.code} ${item.name}`, value: item.id! })),
 )
@@ -379,21 +378,11 @@ onMounted(initialize)
 
       <!-- 辅助核算 -->
       <template v-if="showAuxiliary">
-        <yd-search-picker
-          v-model="formData.auxiliaryTypeId"
-          label="辅助类别"
-          :columns="auxiliaryTypeColumns"
-          placeholder="请选择辅助类别"
-          filterable
-        />
-        <yd-search-picker
+        <AuxiliaryTypeSearchPicker v-model="formData.auxiliaryTypeId" :options="auxiliaryTypes" />
+        <AuxiliaryItemSearchPicker
           v-model="formData.auxiliaryItemId"
-          label="辅助项目"
-          :columns="auxiliaryItemColumns"
+          :options="auxiliaryItems"
           :all-option="auxiliaryItemAll"
-          all-label="全部项目"
-          placeholder="请选择辅助项目"
-          filterable
         />
       </template>
 

@@ -60,7 +60,10 @@ interface SeckillSkuConfig {
 
 /** 创建单个 SKU 的秒杀配置默认值：秒杀库存以商品库存为初值 */
 function createConfig(sku: ProductSkuRespVO): SeckillSkuConfig {
-  return { seckillPrice: 0, seckillStock: sku.stock }
+  return {
+    seckillPrice: 0,
+    seckillStock: sku.stock,
+  }
 }
 
 /** 编辑回显：后端 product（分）→ 配置（元） */

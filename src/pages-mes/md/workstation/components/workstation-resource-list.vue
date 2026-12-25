@@ -28,11 +28,10 @@ import {
   getWorkstationWorkerList,
   updateWorkstationWorker,
 } from '@/api/mes/md/workstation/worker'
-import { getSimplePostList } from '@/api/system/post'
+import PostFormPicker from '@/components/system-select/post-form-picker.vue'
 import { useAccess } from '@/hooks/useAccess'
 import ToolTypeFormPicker from '@/pages-mes/tm/tool/type/components/tool-type-form-picker.vue'
 import { isPositiveId, parseId } from '@/utils/id'
-import { buildStatusOptions } from '@/utils/format'
 import { createFormSchema } from '@/utils/wot'
 
 import MachineryPicker from '../../../dv/machinery/components/machinery-picker.vue'
@@ -81,7 +80,6 @@ const resourceAction = ref<ResourceAction>('create') // 当前表单动作
 const formRef = ref<FormInstance>()
 const formData = ref<WorkstationResourceFormData>(getDefaultFormData())
 const machineryPickerRef = ref<InstanceType<typeof MachineryPicker>>()
-const postOptions = ref<PostSimpleRespVO[]>([])
 const formSchema = createFormSchema({
   machineryId: [{ required: () => resourceType.value === 'machine', message: '设备不能为空' }],
   toolTypeId: [{ required: () => resourceType.value === 'tool', message: '工具类型不能为空' }],
@@ -168,15 +166,8 @@ async function loadList() {
   }
 }
 
-/** 加载资源选择项 */
-async function loadResourceOptions(type: ResourceType) {
-  if (type === 'worker' && postOptions.value.length === 0) {
-    postOptions.value = buildStatusOptions(await getSimplePostList())
-  }
-}
-
 /** 打开新增资源 */
-async function openCreateForm(type: ResourceType) {
+function openCreateForm(type: ResourceType) {
   const workstationId = getWorkstationId()
   if (!workstationId) {
     toast.warning('请先保存工作站')
@@ -186,15 +177,13 @@ async function openCreateForm(type: ResourceType) {
   resourceAction.value = 'create'
   formData.value = getDefaultFormData()
   formData.value.workstationId = workstationId
-  await loadResourceOptions(type)
   formVisible.value = true
 }
 
 /** 打开工具编辑 */
-async function openToolEditForm(tool: MesMdWorkstationToolRespVO) {
+function openToolEditForm(tool: MesMdWorkstationToolRespVO) {
   resourceType.value = 'tool'
   resourceAction.value = 'update'
-  await loadResourceOptions('tool')
   formData.value = {
     id: tool.id,
     workstationId: tool.workstationId,
@@ -207,10 +196,9 @@ async function openToolEditForm(tool: MesMdWorkstationToolRespVO) {
 }
 
 /** 打开人员编辑 */
-async function openWorkerEditForm(worker: MesMdWorkstationWorkerRespVO) {
+function openWorkerEditForm(worker: MesMdWorkstationWorkerRespVO) {
   resourceType.value = 'worker'
   resourceAction.value = 'update'
-  await loadResourceOptions('worker')
   formData.value = {
     id: worker.id,
     workstationId: worker.workstationId,
@@ -240,15 +228,9 @@ function handleToolTypeChange(toolType?: { id?: number, name?: string }) {
   formData.value.toolTypeName = toolType?.name || ''
 }
 
-/** 确认岗位选择 */
-function handlePostConfirm(value?: number | string) {
-  const postId = parseId(value)
-  if (postId === undefined) {
-    return
-  }
-  const option = postOptions.value.find(item => item.id === postId)
-  formData.value.postId = postId
-  formData.value.postName = option?.name || ''
+/** 岗位变更 */
+function handlePostChange(post?: PostSimpleRespVO) {
+  formData.value.postName = post?.name || ''
 }
 
 /** 构造设备提交数据 */
@@ -593,17 +575,11 @@ onUnmounted(() => {
                 :disabled="resourceAction === 'update'"
                 @change="handleToolTypeChange"
               />
-              <yd-form-picker
+              <PostFormPicker
                 v-if="resourceType === 'worker'"
                 v-model="formData.postId"
-                label="岗位"
-                label-width="220rpx"
                 prop="postId"
-                :columns="postOptions"
-                label-key="name"
-                value-key="id"
-                placeholder="请选择岗位"
-                @confirm="handlePostConfirm"
+                @change="handlePostChange"
               />
               <wd-form-item title="数量" title-width="220rpx" prop="quantity" center>
                 <wd-input-number v-model="formData.quantity" :min="1" :precision="0" />

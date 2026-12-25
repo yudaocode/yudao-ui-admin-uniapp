@@ -156,7 +156,10 @@ function validate(): string | undefined {
 
 /** 获得提交数据：调用方先通过 validate，模型已选择；不相关的字段由服务端按场景丢弃 */
 function getSubmitData(): AiWriteGenerateReqVO {
-  return { ...formData.value, modelId: modelId.value! }
+  return {
+    ...formData.value,
+    modelId: modelId.value!,
+  }
 }
 
 /** 初始化 */

@@ -5,6 +5,7 @@ import type { WorkflowGraphNode, WorkflowNameValue } from '@/pages-ai/workflow/u
 import { computed, inject, onMounted, ref } from 'vue'
 
 import { getSimpleMcpList } from '@/api/ai/mcp'
+import McpFormPicker from '@/pages-ai/mcp/components/mcp-form-picker.vue'
 import { getWorkflowSchemaArguments, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_TOOL_TIMEOUTS } from '@/pages-ai/workflow/utils'
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
@@ -28,13 +29,13 @@ const config = computed(() => props.node.data?.config || {})
 const tools = computed(() => mcps.value.find(mcp => mcp.id === config.value.mcpId)?.toolSchemas || []) // 选中的 MCP 服务允许使用的工具
 const selectedTool = computed(() => tools.value.find(tool => tool.name === config.value.toolName))
 const schemaArguments = computed(() => getWorkflowSchemaArguments(selectedTool.value?.inputSchema))
-const mcpColumns = computed(() => {
-  const columns = mcps.value.map(mcp => ({ label: mcp.name, value: mcp.id }))
+const mcpOptions = computed(() => {
+  const options = mcps.value.map(mcp => ({ id: mcp.id, name: mcp.name }))
   const mcpId = config.value.mcpId
-  if (mcpId != null && !columns.some(item => item.value === mcpId)) {
-    columns.unshift({ label: loaded.value ? `MCP #${mcpId}（不在可用列表）` : `MCP #${mcpId}`, value: mcpId })
+  if (mcpId != null && !options.some(item => item.id === mcpId)) {
+    options.unshift({ id: mcpId, name: loaded.value ? `MCP #${mcpId}（不在可用列表）` : `MCP #${mcpId}` })
   }
-  return columns
+  return options
 }) // MCP 服务选项；已选服务不可用时保留编号
 const toolColumns = computed(() => {
   const columns = tools.value.map(tool => ({ label: tool.title ? `${tool.title}（${tool.name}）` : tool.name, value: tool.name }))
@@ -91,14 +92,13 @@ onMounted(async () => {
     <!-- MCP 服务与工具 -->
     <view class="overflow-hidden rounded-12rpx">
       <wd-cell-group border>
-        <yd-form-picker
+        <McpFormPicker
           :model-value="config.mcpId"
           label="MCP 服务"
           label-width="170rpx"
-          :columns="mcpColumns"
-          filterable
           placeholder="请选择 MCP 服务"
-          @update:model-value="handleMcpChange"
+          :options="mcpOptions"
+          @update:model-value="value => handleMcpChange(value as number | undefined)"
         />
         <yd-form-picker
           :model-value="config.toolName"

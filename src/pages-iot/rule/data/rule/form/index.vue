@@ -39,7 +39,14 @@ definePage({
 const toast = useToast()
 const title = computed(() => `${props.id ? '编辑' : '新增'}数据流转规则`)
 const formLoading = ref(false)
-const formData = ref<IotDataRuleSaveReqVO>({ id: undefined, name: '', description: '', status: CommonStatusEnum.ENABLE, sourceConfigs: [], sinkIds: [] })
+const formData = ref<IotDataRuleSaveReqVO>({
+  id: undefined,
+  name: '',
+  description: '',
+  status: CommonStatusEnum.ENABLE,
+  sourceConfigs: [],
+  sinkIds: [],
+})
 const sourceConfigs = ref<any[]>([])
 const sinkOptions = ref<IotDataSinkRespVO[]>([]) // 数据目的选项
 const productOptions = ref<IotProductRespVO[]>([])

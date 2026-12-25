@@ -32,7 +32,7 @@ async function getList() {
 }
 
 /** 新增或编辑工作经历 */
-function openForm(row?: HrmEmployeeWorkExperienceRespVO) {
+function handleForm(row?: HrmEmployeeWorkExperienceRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -68,7 +68,7 @@ defineExpose({ getList })
       <text
         v-if="hasAccessByCodes(['hrm:employee:update'])"
         class="text-28rpx text-[#1677ff]"
-        @click="openForm()"
+        @click="handleForm()"
       >
         新增
       </text>
@@ -103,7 +103,7 @@ defineExpose({ getList })
         <text
           v-if="hasAccessByCodes(['hrm:employee:update'])"
           class="text-28rpx text-[#1677ff]"
-          @click="openForm(item)"
+          @click="handleForm(item)"
         >
           编辑
         </text>

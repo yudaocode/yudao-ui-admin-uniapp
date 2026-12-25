@@ -65,7 +65,7 @@ async function getList() {
 }
 
 /** 打开添加班组表单 */
-async function openForm() {
+async function handleForm() {
   if (!props.planId) {
     toast.warning('请先保存排班计划后再添加班组')
     return
@@ -177,7 +177,7 @@ onUnmounted(() => {
       <view class="text-30rpx text-[#333] font-semibold">
         班组
       </view>
-      <wd-button v-if="editable" size="small" type="primary" @click="openForm">
+      <wd-button v-if="editable" size="small" type="primary" @click="handleForm">
         添加班组
       </wd-button>
     </view>

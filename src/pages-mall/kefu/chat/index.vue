@@ -50,7 +50,10 @@ const renderMessages = computed(() => {
   return arr.map((item, index) => {
     const older = arr[index + 1]
     const showTime = !older || Number(item.createTime ?? 0) - Number(older.createTime ?? 0) > TIME_GAP
-    return { ...parseKefuMessage(item), showTime }
+    return {
+      ...parseKefuMessage(item),
+      showTime,
+    }
   })
 }) // 数组下一条为更早消息，与其间隔超阈值时展示时间分隔
 

@@ -65,7 +65,10 @@ const axisDateLabels = computed(() => dateLabels.value.map(date => formatDate(da
 
 /** 统一坐标轴样式（窄屏小字号 + 隐藏轴刻度） */
 function axisLabelStyle() {
-  return { color: '#999', fontSize: 10 }
+  return {
+    color: '#999',
+    fontSize: 10,
+  }
 }
 
 /** 按日期取统计值 */

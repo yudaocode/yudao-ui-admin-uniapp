@@ -8,6 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getSimpleSandboxConfigList } from '@/api/ai/sandbox'
 import { getSandboxInstancePage } from '@/api/ai/sandbox/instance'
 import { getDictLabel } from '@/hooks/useDict'
+import SandboxConfigSearchPicker from '@/pages-ai/sandbox/components/sandbox-config-search-picker.vue'
 import { AI_LIST_LOADING_MORE } from '@/pages-ai/utils'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -172,15 +173,7 @@ onMounted(async () => {
       @close="searchVisible = false"
     >
       <view class="yd-search-form-container">
-        <yd-search-picker
-          v-model="searchForm.sandboxConfigId"
-          label="沙箱配置"
-          :columns="configList"
-          label-key="name"
-          value-key="id"
-          filterable
-          all-option
-        />
+        <SandboxConfigSearchPicker v-model="searchForm.sandboxConfigId" :options="configList" />
         <yd-search-picker v-model="searchForm.status" label="状态" :dict-type="DICT_TYPE.AI_SANDBOX_INSTANCE_STATUS" all-option />
         <view class="yd-search-form-actions">
           <wd-button class="flex-1" variant="plain" @click="handleReset">

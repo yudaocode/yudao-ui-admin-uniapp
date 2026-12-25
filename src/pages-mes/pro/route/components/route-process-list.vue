@@ -79,7 +79,7 @@ function reload() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(row?: MesProRouteProcessRespVO) {
+function handleForm(row?: MesProRouteProcessRespVO) {
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   formData.value = {
     ...createDefaultFormData(props.routeId, row?.sort || maxSort + 1),
@@ -151,7 +151,7 @@ onUnmounted(() => {
           组成工序
         </template>
       </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="openForm()">
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" @click="handleForm()">
         添加工序
       </wd-button>
     </view>
@@ -173,7 +173,7 @@ onUnmounted(() => {
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm(item)">
+            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="handleForm(item)">
               编辑
             </wd-button>
             <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(item)">

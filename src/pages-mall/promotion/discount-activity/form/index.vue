@@ -50,7 +50,11 @@ const formSchema = createFormSchema({
 
 /** 创建单个 SKU 的优惠配置默认值 */
 function createConfig(_sku: ProductSkuRespVO) {
-  return { discountType: PromotionDiscountTypeEnum.PRICE, discountPrice: 0, discountPercent: 0 }
+  return {
+    discountType: PromotionDiscountTypeEnum.PRICE,
+    discountPrice: 0,
+    discountPercent: 0,
+  }
 }
 
 /** 编辑回显：后端 product（金额分、折扣基点）→ 配置（金额元、折扣百分数） */

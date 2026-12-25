@@ -47,21 +47,39 @@ const statusInfo = computed(() => {
   }
   switch (props.toolCall.confirmStatus) {
     case AiToolConfirmStatusEnum.REJECTED:
-      return { label: '已拒绝', color: '#fa8c16' }
+      return {
+        label: '已拒绝',
+        color: '#fa8c16',
+      }
     case AiToolConfirmStatusEnum.EXPIRED:
-      return { label: '已失效', color: '#999' }
+      return {
+        label: '已失效',
+        color: '#999',
+      }
     case AiToolConfirmStatusEnum.CANCELED:
-      return { label: '未执行', color: '#999' }
+      return {
+        label: '未执行',
+        color: '#999',
+      }
   }
   switch (props.toolCall.status) {
     case AiToolCallStatusEnum.SUCCESS:
       return undefined
     case AiToolCallStatusEnum.RUNNING:
-      return { label: '执行中', color: '#1677ff' }
+      return {
+        label: '执行中',
+        color: '#1677ff',
+      }
     case AiToolCallStatusEnum.FAILED:
-      return { label: '失败', color: '#f5222d' }
+      return {
+        label: '失败',
+        color: '#f5222d',
+      }
     default:
-      return { label: '结果未知', color: '#fa8c16' }
+      return {
+        label: '结果未知',
+        color: '#fa8c16',
+      }
   }
 }) // 状态展示：成功时不展示；没有执行的（用户拒绝、没有确认就发了新消息、等待确认时停止）给出原因
 const inputText = computed(() => JSON.stringify(props.toolCall.input ?? {}, null, 2))

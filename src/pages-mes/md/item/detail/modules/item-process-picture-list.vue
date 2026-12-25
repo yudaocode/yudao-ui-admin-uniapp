@@ -110,7 +110,7 @@ async function loadList() {
 }
 
 /** 打开新增/编辑弹层 */
-function openForm(item?: PictureItem) {
+function handleForm(item?: PictureItem) {
   formData.value = item
     ? {
         id: item.id,
@@ -239,7 +239,7 @@ onUnmounted(() => {
                 <view>创建时间：{{ formatDateTime(item.createTime) }}</view>
               </view>
               <view v-if="hasAccessByCodes(['mes:md-item:update', 'mes:md-item:delete'])" class="mt-16rpx flex justify-end gap-16rpx">
-                <wd-button v-if="hasAccessByCodes(['mes:md-item:update'])" size="small" variant="plain" @click="openForm(item)">
+                <wd-button v-if="hasAccessByCodes(['mes:md-item:update'])" size="small" variant="plain" @click="handleForm(item)">
                   编辑
                 </wd-button>
                 <wd-button
@@ -270,7 +270,7 @@ onUnmounted(() => {
 
     <!-- 添加按钮 -->
     <view v-if="hasAccessByCodes(['mes:md-item:create'])" class="yd-detail-footer">
-      <wd-button type="primary" block @click="openForm()">
+      <wd-button type="primary" block @click="handleForm()">
         添加 {{ title }}
       </wd-button>
     </view>

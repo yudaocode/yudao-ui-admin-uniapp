@@ -108,7 +108,9 @@ function cleanSimpleDataSpecs(dataSpecs?: Record<string, any>) {
   if (!dataSpecs || Object.keys(dataSpecs).length <= 1) {
     return undefined
   }
-  return { ...dataSpecs }
+  return {
+    ...dataSpecs,
+  }
 }
 
 /** 克隆列表数据 */

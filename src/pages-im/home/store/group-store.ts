@@ -615,7 +615,10 @@ export const useGroupStore = defineStore('imGroupStore', () => {
         return member
       }
       changed = true
-      return { ...member, role }
+      return {
+        ...member,
+        role,
+      }
     })
     if (changed) {
       group!.members = next

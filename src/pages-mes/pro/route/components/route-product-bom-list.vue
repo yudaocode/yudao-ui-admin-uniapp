@@ -100,7 +100,7 @@ async function handleProcessChange(processId: number) {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(row?: MesProRouteProductBomRespVO) {
+function handleForm(row?: MesProRouteProductBomRespVO) {
   if (!activeProcessId.value) {
     toast.warning('请先配置路线工序')
     return
@@ -188,7 +188,7 @@ onMounted(async () => {
       <view class="text-28rpx text-[#333] font-semibold">
         产品 BOM 配置
       </view>
-      <wd-button v-if="editable" size="small" type="primary" variant="plain" :disabled="!activeProcessId" @click="openForm()">
+      <wd-button v-if="editable" size="small" type="primary" variant="plain" :disabled="!activeProcessId" @click="handleForm()">
         添加 BOM
       </wd-button>
     </view>
@@ -226,7 +226,7 @@ onMounted(async () => {
             </view>
           </view>
           <view class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="openForm(bom)">
+            <wd-button v-if="editable" size="small" type="warning" variant="plain" @click="handleForm(bom)">
               编辑
             </wd-button>
             <wd-button v-if="editable" size="small" type="danger" variant="plain" @click="handleDelete(bom)">

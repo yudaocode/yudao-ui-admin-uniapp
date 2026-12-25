@@ -504,7 +504,7 @@ onShow(getDetail)
           v-else-if="activeTab === 'salary' && hasAccessByCodes(['hrm:employee:update'])"
           class="flex-1"
           type="primary"
-          @click="salaryCardRef?.openForm()"
+          @click="salaryCardRef?.handleForm()"
         >
           编辑工资卡
         </wd-button>

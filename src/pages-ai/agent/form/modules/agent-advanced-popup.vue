@@ -104,7 +104,7 @@ function moveHook(index: number, offset: number) {
 }
 
 /** 移除 Hook */
-function removeHook(index: number) {
+function handleHookRemove(index: number) {
   formData.value.hookIds?.splice(index, 1)
 }
 
@@ -302,7 +302,7 @@ defineExpose({ open })
               <dict-tag :type="DICT_TYPE.AI_SCRIPT_TYPE" :value="getHookType(id)" />
               <wd-icon name="arrow-up" size="32rpx" :color="index === 0 ? '#ccc' : '#666'" @click="moveHook(index, -1)" />
               <wd-icon name="arrow-down" size="32rpx" :color="index === formData.hookIds!.length - 1 ? '#ccc' : '#666'" @click="moveHook(index, 1)" />
-              <wd-icon name="delete" size="32rpx" color="#f56c6c" @click="removeHook(index)" />
+              <wd-icon name="delete" size="32rpx" color="#f56c6c" @click="handleHookRemove(index)" />
             </view>
           </view>
 

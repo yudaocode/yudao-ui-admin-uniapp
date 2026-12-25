@@ -13,6 +13,8 @@ import { getBusinessListByCustomer } from '@/api/crm/business'
 import { getContactListByCustomer } from '@/api/crm/contact'
 import { createFollowUpRecord } from '@/api/crm/followup'
 import { getIntDictOptions } from '@/hooks/useDict'
+import BusinessFormPicker from '@/pages-crm/business/components/business-form-picker.vue'
+import ContactFormPicker from '@/pages-crm/contact/components/contact-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
@@ -136,8 +138,8 @@ onMounted(loadRelatedOptions)
             <yd-upload-file v-model="formData.fileUrls" directory="crm/followup" :max-number="9" />
           </wd-form-item>
           <template v-if="canSelectRelated">
-            <yd-form-picker v-model="formData.contactIds" label="关联联系人" label-width="200rpx" :columns="contactOptions" label-key="name" value-key="id" type="checkbox" filterable placeholder="请选择关联联系人" />
-            <yd-form-picker v-model="formData.businessIds" label="关联商机" label-width="200rpx" :columns="businessOptions" label-key="name" value-key="id" type="checkbox" filterable placeholder="请选择关联商机" />
+            <ContactFormPicker v-model="formData.contactIds" label="关联联系人" :options="contactOptions" type="checkbox" placeholder="请选择关联联系人" />
+            <BusinessFormPicker v-model="formData.businessIds" label="关联商机" :options="businessOptions" type="checkbox" placeholder="请选择关联商机" />
           </template>
         </wd-cell-group>
       </wd-form>

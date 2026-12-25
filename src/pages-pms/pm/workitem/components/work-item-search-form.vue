@@ -6,6 +6,7 @@ import { computed, reactive, ref, watch } from 'vue'
 
 import { getIterationPage } from '@/api/pms/pm/iteration'
 import { getIntDictOptions } from '@/hooks/useDict'
+import IterationSearchPicker from '@/pages-pms/pm/iteration/components/iteration-search-picker.vue'
 import ProjectMemberSearchPicker from '@/pages-pms/pm/project/components/project-member-search-picker.vue'
 import WorkItemLabelSearchPicker from '@/pages-pms/pm/workitem/components/work-item-label-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
@@ -59,9 +60,6 @@ const typeColumns = computed(() =>
         || item.value === PmsWorkItemType.TASK,
     )
     .map(item => ({ ...item })),
-)
-const iterationColumns = computed(() =>
-  iterations.value.map(item => ({ label: item.name, value: item.id })),
 )
 
 const placeholder = computed(() => {
@@ -217,21 +215,21 @@ watch(
         placeholder="全部优先级"
       />
       <template v-if="projectType === PmsProjectType.AGILE && !iterationId">
-        <yd-search-picker
+        <IterationSearchPicker
           v-model="formData.iterationIds"
+          :project-id="projectId"
+          :options="iterations"
           label="所属迭代"
-          :columns="iterationColumns"
           type="checkbox"
           placeholder="全部迭代"
-          filterable
         />
-        <yd-search-picker
+        <IterationSearchPicker
           v-model="formData.excludedIterationIds"
+          :project-id="projectId"
+          :options="iterations"
           label="排除迭代"
-          :columns="iterationColumns"
           type="checkbox"
           placeholder="不显示所选迭代"
-          filterable
         />
       </template>
       <ProjectMemberSearchPicker

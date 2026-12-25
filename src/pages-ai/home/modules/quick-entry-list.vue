@@ -55,8 +55,20 @@ const quickEntries = computed<QuickEntry[]>(() => {
     { key: 'skill', title: '技能配置', icon: 'code', url: '/pages-ai/skill/index' },
     { key: 'mcp', title: 'MCP 配置', icon: 'link', url: '/pages-ai/mcp/index' },
     { key: 'knowledge', title: 'AI 知识库', icon: 'folder', url: '/pages-ai/knowledge/index' },
-    { key: 'creation', title: 'AI 创作坊', icon: 'edit', url: creationUrl.value, description: '写作 · 绘图 · 音乐' },
-    { key: 'workflow', title: 'AI 工作流', icon: 'tool', url: '/pages-ai/workflow/index', description: '运行已启用的流程' },
+    {
+      key: 'creation',
+      title: 'AI 创作坊',
+      icon: 'edit',
+      url: creationUrl.value,
+      description: '写作 · 绘图 · 音乐',
+    },
+    {
+      key: 'workflow',
+      title: 'AI 工作流',
+      icon: 'tool',
+      url: '/pages-ai/workflow/index',
+      description: '运行已启用的流程',
+    },
   ]
   return candidates.filter(entry => entry.url && accessibleUrls.value.has(entry.url))
 }) // 快捷入口：按本地菜单与权限过滤可访问项

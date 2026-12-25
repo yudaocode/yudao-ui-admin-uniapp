@@ -90,7 +90,10 @@ function initOverlay() {
 function getPoint(event: any) {
   const touch = event.touches?.[0] || event.changedTouches?.[0] || {}
   const ratio = naturalSize.width / displaySize.width
-  return { x: (touch.x ?? 0) * ratio, y: (touch.y ?? 0) * ratio }
+  return {
+    x: (touch.x ?? 0) * ratio,
+    y: (touch.y ?? 0) * ratio,
+  }
 }
 
 /** 绘制笔画；mask 为 true 时画到蒙版（画笔白色、橡皮擦黑色） */

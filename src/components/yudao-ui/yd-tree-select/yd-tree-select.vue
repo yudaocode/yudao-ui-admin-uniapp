@@ -416,7 +416,10 @@ function getCheckStateByKeys(value: TreeSelectValue, checkedKeys: Set<TreeSelect
   const childStates = selectableChildren.map(child => getCheckStateByKeys(child.value, checkedKeys))
   const checked = childStates.every(state => state.checked)
   const halfChecked = !checked && childStates.some(state => state.checked || state.halfChecked)
-  return { checked, halfChecked }
+  return {
+    checked,
+    halfChecked,
+  }
 }
 
 /** 扁平化树节点 */

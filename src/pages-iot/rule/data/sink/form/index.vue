@@ -73,28 +73,117 @@ function createDefaultConfig(type: number = IotDataSinkTypeEnum.HTTP): DataSinkC
   const base = { type: String(type) }
   switch (type) {
     case IotDataSinkTypeEnum.TCP:
-      return { ...base, host: '', port: 8080, connectTimeoutMs: 5000, readTimeoutMs: 10000, ssl: false, sslCertPath: '', dataFormat: 'JSON', heartbeatIntervalMs: 30000, reconnectIntervalMs: 5000, maxReconnectAttempts: 3 }
+      return {
+        ...base,
+        host: '',
+        port: 8080,
+        connectTimeoutMs: 5000,
+        readTimeoutMs: 10000,
+        ssl: false,
+        sslCertPath: '',
+        dataFormat: 'JSON',
+        heartbeatIntervalMs: 30000,
+        reconnectIntervalMs: 5000,
+        maxReconnectAttempts: 3,
+      }
     case IotDataSinkTypeEnum.WEBSOCKET:
-      return { ...base, serverUrl: '', connectTimeoutMs: 5000, sendTimeoutMs: 10000, heartbeatIntervalMs: 30000, heartbeatMessage: '{"type":"heartbeat"}', subprotocols: '', customHeaders: '', verifySslCert: true, dataFormat: 'JSON', reconnectIntervalMs: 5000, maxReconnectAttempts: 3, enableCompression: false, sendRetryCount: 1, sendRetryIntervalMs: 1000 }
+      return {
+        ...base,
+        serverUrl: '',
+        connectTimeoutMs: 5000,
+        sendTimeoutMs: 10000,
+        heartbeatIntervalMs: 30000,
+        heartbeatMessage: '{"type":"heartbeat"}',
+        subprotocols: '',
+        customHeaders: '',
+        verifySslCert: true,
+        dataFormat: 'JSON',
+        reconnectIntervalMs: 5000,
+        maxReconnectAttempts: 3,
+        enableCompression: false,
+        sendRetryCount: 1,
+        sendRetryIntervalMs: 1000,
+      }
     case IotDataSinkTypeEnum.MQTT:
-      return { ...base, url: '', username: '', password: '', clientId: '', topic: '' }
+      return {
+        ...base,
+        url: '',
+        username: '',
+        password: '',
+        clientId: '',
+        topic: '',
+      }
     case IotDataSinkTypeEnum.DATABASE:
-      return { ...base, jdbcUrl: '', username: '', password: '', tableName: 'iot_device_message_sink' }
+      return {
+        ...base,
+        jdbcUrl: '',
+        username: '',
+        password: '',
+        tableName: 'iot_device_message_sink',
+      }
     case IotDataSinkTypeEnum.REDIS_STREAM:
-      return { ...base, host: '', port: 6379, password: '', database: 0, topic: '', dataStructure: IotRedisDataStructureEnum.STREAM }
+      return {
+        ...base,
+        host: '',
+        port: 6379,
+        password: '',
+        database: 0,
+        topic: '',
+        dataStructure: IotRedisDataStructureEnum.STREAM,
+      }
     case IotDataSinkTypeEnum.ROCKETMQ:
-      return { ...base, nameServer: '', accessKey: '', secretKey: '', group: '', topic: '', tags: '' }
+      return {
+        ...base,
+        nameServer: '',
+        accessKey: '',
+        secretKey: '',
+        group: '',
+        topic: '',
+        tags: '',
+      }
     case IotDataSinkTypeEnum.RABBITMQ:
-      return { ...base, host: '', port: 5672, virtualHost: '/', username: '', password: '', exchange: '', routingKey: '', queue: '' }
+      return {
+        ...base,
+        host: '',
+        port: 5672,
+        virtualHost: '/',
+        username: '',
+        password: '',
+        exchange: '',
+        routingKey: '',
+        queue: '',
+      }
     case IotDataSinkTypeEnum.KAFKA:
-      return { ...base, bootstrapServers: '', username: '', password: '', ssl: false, topic: '' }
+      return {
+        ...base,
+        bootstrapServers: '',
+        username: '',
+        password: '',
+        ssl: false,
+        topic: '',
+      }
     case IotDataSinkTypeEnum.DEVICE:
-      return { ...base, productId: undefined, deviceId: undefined }
+      return {
+        ...base,
+        productId: undefined,
+        deviceId: undefined,
+      }
     case IotDataSinkTypeEnum.TOPIC:
-      return { ...base, productId: undefined, topicSuffix: '' }
+      return {
+        ...base,
+        productId: undefined,
+        topicSuffix: '',
+      }
     case IotDataSinkTypeEnum.HTTP:
     default:
-      return { ...base, url: '', method: 'POST', headers: {}, query: {}, body: '' }
+      return {
+        ...base,
+        url: '',
+        method: 'POST',
+        headers: {},
+        query: {},
+        body: '',
+      }
   }
 }
 
@@ -241,43 +330,61 @@ function buildSubmitConfig() {
       if (query === undefined) {
         return undefined
       }
-      return { ...config.value, headers, query }
+      return {
+        ...config.value,
+        headers,
+        query,
+      }
     }
     case IotDataSinkTypeEnum.TCP:
       if (!validateRequired([{ key: 'host', label: '服务器地址' }, { key: 'port', label: '端口' }, { key: 'connectTimeoutMs', label: '连接超时' }, { key: 'readTimeoutMs', label: '读取超时' }, { key: 'dataFormat', label: '数据格式' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.WEBSOCKET:
       if (!validateRequired([{ key: 'serverUrl', label: '服务器地址' }, { key: 'connectTimeoutMs', label: '连接超时' }, { key: 'sendTimeoutMs', label: '发送超时' }, { key: 'dataFormat', label: '数据格式' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.MQTT:
       if (!validateRequired([{ key: 'url', label: '服务地址' }, { key: 'username', label: '用户名' }, { key: 'password', label: '密码' }, { key: 'clientId', label: '客户端 ID' }, { key: 'topic', label: '主题' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.DATABASE:
       if (!validateRequired([{ key: 'jdbcUrl', label: 'JDBC 地址' }, { key: 'tableName', label: '目标表名' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.ROCKETMQ:
       if (!validateRequired([{ key: 'nameServer', label: 'NameServer' }, { key: 'accessKey', label: 'AccessKey' }, { key: 'secretKey', label: 'SecretKey' }, { key: 'group', label: '消费组' }, { key: 'topic', label: '主题' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.KAFKA:
       if (!validateRequired([{ key: 'bootstrapServers', label: '服务地址' }, { key: 'topic', label: '主题' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.RABBITMQ:
       if (!validateRequired([{ key: 'host', label: '主机地址' }, { key: 'port', label: '端口' }, { key: 'virtualHost', label: '虚拟主机' }, { key: 'exchange', label: '交换机' }, { key: 'routingKey', label: '路由键' }, { key: 'queue', label: '队列' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.REDIS_STREAM:
       if (!validateRequired([{ key: 'host', label: '主机地址' }, { key: 'port', label: '端口' }, { key: 'database', label: '数据库' }, { key: 'topic', label: '主题' }, { key: 'dataStructure', label: '数据结构' }])) {
         return undefined
@@ -286,12 +393,16 @@ function buildSubmitConfig() {
         toast.warning('请选择有效的数据结构')
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.DEVICE:
       if (!validateRequired([{ key: 'productId', label: '目标产品' }, { key: 'deviceId', label: '目标设备' }])) {
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     case IotDataSinkTypeEnum.TOPIC:
       if (!validateRequired([{ key: 'productId', label: '所属产品' }, { key: 'topicSuffix', label: 'Topic 后缀' }])) {
         return undefined
@@ -300,7 +411,9 @@ function buildSubmitConfig() {
         toast.warning('Topic 后缀只允许字母、数字、下划线、中划线、点，多级之间使用 / 分隔')
         return undefined
       }
-      return { ...config.value }
+      return {
+        ...config.value,
+      }
     default:
       toast.warning('请选择目的类型')
       return undefined

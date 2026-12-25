@@ -14,6 +14,7 @@ import {
   updateSalaryChangeTemplate,
 } from '@/api/hrm/salary/config/change-template'
 import { getSimpleSalaryOptionList } from '@/api/hrm/salary/config/option'
+import SalaryOptionFormPicker from '@/pages-hrm/salary/config/option/components/salary-option-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -36,11 +37,6 @@ const formRef = ref<FormInstance>() // 表单组件引用
 const optionList = ref<HrmSalaryOptionRespVO[]>([]) // 可调薪项列表
 const selectedCodes = ref<number[]>([]) // 已选调薪项编码
 const formData = ref<HrmSalaryChangeTemplateSaveReqVO>(createDefaultFormData())
-
-const optionColumns = computed(() => optionList.value.map(item => ({
-  label: `${item.name} / ${item.code}`,
-  value: item.code,
-}))) // 调薪项选择列
 
 const formSchema = createFormSchema({
   name: [{ required: true, message: '模板名称不能为空' }],
@@ -165,18 +161,13 @@ onMounted(getDetail)
           <wd-form-item title="默认模板" title-width="180rpx" prop="defaultStatus" center>
             <wd-switch v-model="formData.defaultStatus" />
           </wd-form-item>
-          <yd-form-picker
+          <SalaryOptionFormPicker
             v-model="selectedCodes"
+            :options="optionList"
             label="调薪项"
-            label-width="180rpx"
             prop="options"
-            type="checkbox"
-            filterable
-            clearable
-            :columns="optionColumns"
             placeholder="请选择调薪项"
-            @confirm="syncOptionsFromCodes"
-            @clear="syncOptionsFromCodes"
+            @change="syncOptionsFromCodes"
           />
         </wd-cell-group>
       </wd-form>

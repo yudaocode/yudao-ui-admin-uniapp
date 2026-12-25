@@ -20,6 +20,7 @@ import {
   updateSalaryEmployeeInfo,
 } from '@/api/hrm/salary/employee-info'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
+import ChangeTemplateFormPicker from '@/pages-hrm/salary/config/change-template/components/change-template-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,
@@ -75,13 +76,6 @@ const formSchema = createFormSchema({
   }],
 })
 
-const templateColumns = computed(() => // 调薪模板选项
-  salaryTemplateList.value.map(item => ({
-    value: item.id,
-    label: item.name,
-  })),
-)
-
 const salaryOptionRows = computed(() => {
   const regularOptions = formData.value.salaryOptions || []
   const probationOptions = formData.value.probationSalaryOptions || []
@@ -127,7 +121,7 @@ async function handleEmployeeConfirm() {
 }
 
 /** 应用调薪模板 */
-function handleTemplateConfirm() {
+function handleTemplateChange() {
   applySelectedTemplate(true)
 }
 
@@ -364,13 +358,10 @@ onMounted(init)
           <wd-cell title="记录类型">
             <text>{{ formData.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪' }}</text>
           </wd-cell>
-          <yd-form-picker
+          <ChangeTemplateFormPicker
             v-model="selectedTemplateId"
-            label="调薪模板"
-            label-width="180rpx"
-            :columns="templateColumns"
-            placeholder="请选择调薪模板"
-            @confirm="handleTemplateConfirm"
+            :options="salaryTemplateList"
+            @change="handleTemplateChange"
           />
           <template v-if="formData.recordType === HrmSalaryRecordType.CHANGE">
             <wd-form-item title="生效日期" title-width="180rpx" prop="effectTime" center>

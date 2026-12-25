@@ -32,7 +32,11 @@ const summary = ref<PmsWorkItemWorkLogSummaryRespVO>({ actualHours: 0, records: 
 const formVisible = ref(false)
 const formLoading = ref(false)
 const currentRemainingHours = ref(0) // 打开表单时工作项的剩余工时
-const formData = ref<Partial<PmsWorkItemWorkLogSaveReqVO>>({ actualHours: 1, remainingHours: 0, description: '' })
+const formData = ref<Partial<PmsWorkItemWorkLogSaveReqVO>>({
+  actualHours: 1,
+  remainingHours: 0,
+  description: '',
+})
 
 /** 加载工时汇总 */
 async function getSummary() {

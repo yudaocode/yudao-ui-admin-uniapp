@@ -106,7 +106,11 @@ async function handleSave() {
     const checkedChanges = await Promise.all(changes.map(async (change) => {
       const task = await getTask(parseId(change.id) as number)
       const workOrder = task?.workOrderId ? await getWorkOrder(task.workOrderId) : undefined
-      return { change, task, workOrder }
+      return {
+        change,
+        task,
+        workOrder,
+      }
     }))
     const updates = checkedChanges.filter(({ task, workOrder }) => task?.id
       && task.status !== MesProTaskStatusEnum.FINISHED

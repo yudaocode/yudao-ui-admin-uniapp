@@ -72,7 +72,9 @@ let renderPending = false // 初始化期间是否有新的渲染请求
 
 const containerStyle = computed(() => {
   const height = typeof props.height === 'number' ? `${props.height}rpx` : props.height
-  return { height }
+  return {
+    height,
+  }
 }) // 容器尺寸
 
 /** 图表实例是否可操作 */

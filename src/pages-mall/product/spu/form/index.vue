@@ -116,7 +116,17 @@ function toCentSku(sku: Partial<ProductSkuRespVO>): Partial<ProductSkuRespVO> {
 
 /** 默认单规格 SKU（元） */
 function createDefaultSku(): Partial<ProductSkuRespVO> {
-  return { price: 0, marketPrice: 0, costPrice: 0, stock: 0, barCode: '', weight: 0, volume: 0, picUrl: '', properties: [] }
+  return {
+    price: 0,
+    marketPrice: 0,
+    costPrice: 0,
+    stock: 0,
+    barCode: '',
+    weight: 0,
+    volume: 0,
+    picUrl: '',
+    properties: [],
+  }
 }
 
 /** 加载详情 */

@@ -101,7 +101,7 @@ function mergeWords(words: string[]) {
 }
 
 /** 添加单个敏感词 */
-function handleAddWord() {
+function handleWordAdd() {
   const word = wordInput.value
   if (isEmptyValue(word)) {
     return
@@ -115,7 +115,7 @@ function handleAddWord() {
 }
 
 /** 移除敏感词 */
-function handleRemoveWord(index: number) {
+function handleWordRemove(index: number) {
   formData.value.words?.splice(index, 1)
 }
 
@@ -253,10 +253,10 @@ onMounted(getDetail)
               clearable
               confirm-type="done"
               placeholder="输入敏感词后点添加"
-              @confirm="handleAddWord"
+              @confirm="handleWordAdd"
             />
           </view>
-          <wd-button size="small" type="primary" @click="handleAddWord">
+          <wd-button size="small" type="primary" @click="handleWordAdd">
             添加
           </wd-button>
         </view>
@@ -271,7 +271,7 @@ onMounted(getDetail)
                 :key="word"
                 variant="light"
                 closable
-                @close="handleRemoveWord(index)"
+                @close="handleWordRemove(index)"
               >
                 {{ word }}
               </wd-tag>

@@ -30,7 +30,10 @@ const config = computed(() => props.node.data?.config || {})
 const channelOptions = computed(() => {
   const options = channels.value.map((channel) => {
     const typeLabel = getDictLabel(DICT_TYPE.AI_CHANNEL_TYPE, channel.type)
-    return { id: channel.id, name: typeLabel ? `${channel.name}（${typeLabel}）` : channel.name }
+    return {
+      id: channel.id,
+      name: typeLabel ? `${channel.name}（${typeLabel}）` : channel.name,
+    }
   })
   const channelId = config.value.channelId
   if (channelId != null && !options.some(item => item.id === channelId)) {

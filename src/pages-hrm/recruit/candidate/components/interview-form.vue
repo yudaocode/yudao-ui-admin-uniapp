@@ -24,7 +24,7 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
-const dialogTitle = ref('安排面试') // 弹窗标题
+const title = ref('安排面试') // 弹窗标题
 const formLoading = ref(false) // 表单提交状态
 const formType = ref<FormType>('create') // 表单类型
 const candidateIds = ref<number[]>([]) // 候选人编号数组
@@ -63,7 +63,7 @@ function open(
   const isBatch = Array.isArray(candidateIdOrIds)
   formType.value = type
   candidateIds.value = isBatch ? [...candidateIdOrIds] : [candidateIdOrIds]
-  dialogTitle.value = type === 'update'
+  title.value = type === 'update'
     ? '更改面试安排'
     : type === 'batch'
       ? '批量安排面试'
@@ -131,7 +131,7 @@ defineExpose({ open })
   <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false" @leave="pickerVisible = {}">
     <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
       <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ dialogTitle }}
+        {{ title }}
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>

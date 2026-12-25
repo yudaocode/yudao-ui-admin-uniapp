@@ -64,7 +64,7 @@ async function getList() {
 }
 
 /** 打开新增或编辑弹层 */
-function openForm(row?: MesProProcessContentRespVO) {
+function handleForm(row?: MesProProcessContentRespVO) {
   const maxSort = list.value.reduce((max, item) => Math.max(max, item.sort || 0), 0)
   formData.value = row ? { ...row } : createDefaultFormData(props.processId, maxSort + 1)
   formVisible.value = true
@@ -132,7 +132,7 @@ onUnmounted(() => {
       <view class="text-30rpx text-[#333] font-semibold">
         操作步骤
       </view>
-      <wd-button v-if="!props.readonly && hasAccessByCodes(['mes:pro-process:create'])" size="small" type="primary" variant="plain" @click="openForm()">
+      <wd-button v-if="!props.readonly && hasAccessByCodes(['mes:pro-process:create'])" size="small" type="primary" variant="plain" @click="handleForm()">
         添加步骤
       </wd-button>
     </view>
@@ -149,7 +149,7 @@ onUnmounted(() => {
             步骤 {{ item.sort }}
           </view>
           <view v-if="!props.readonly" class="flex shrink-0 gap-12rpx">
-            <wd-button v-if="hasAccessByCodes(['mes:pro-process:update'])" size="small" type="warning" variant="plain" @click="openForm(item)">
+            <wd-button v-if="hasAccessByCodes(['mes:pro-process:update'])" size="small" type="warning" variant="plain" @click="handleForm(item)">
               编辑
             </wd-button>
             <wd-button v-if="hasAccessByCodes(['mes:pro-process:delete'])" size="small" type="danger" variant="plain" @click="handleDelete(item)">

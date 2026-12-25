@@ -33,7 +33,10 @@ const modelList = ref<AiModelRespVO[]>([]) // 对话模型列表
 /** 打开弹窗 */
 async function open() {
   // 换用新表单对象，上一轮晚到的结果不再回填
-  formData.value = { description: '', modelId: formData.value.modelId }
+  formData.value = {
+    description: '',
+    modelId: formData.value.modelId,
+  }
   formLoading.value = false
   visible.value = true
   if (!modelList.value.length) {

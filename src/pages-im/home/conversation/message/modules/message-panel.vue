@@ -438,7 +438,11 @@ function buildDraft() {
   if (!draftContent.value && !replyTarget.value) {
     return undefined
   }
-  return { html: '', plain: draftContent.value, reply: replyTarget.value }
+  return {
+    html: '',
+    plain: draftContent.value,
+    reply: replyTarget.value,
+  }
 }
 
 watch([draftContent, replyTarget], () => {

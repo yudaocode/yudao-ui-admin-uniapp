@@ -156,8 +156,8 @@ function handleShiftConfirm(shift: AttendanceShift) {
   }
 }
 
-/** 删除班次 */
-function removeShift(index: number) {
+/** 移除班次 */
+function handleShiftRemove(index: number) {
   formData.value.shifts?.splice(index, 1)
 }
 
@@ -186,8 +186,8 @@ function handleSpecialDateConfirm(specialDate: NonNullable<HrmAttendanceGroupSav
   }
 }
 
-/** 删除特殊日期 */
-function removeSpecialDate(index: number) {
+/** 移除特殊日期 */
+function handleSpecialDateRemove(index: number) {
   formData.value.specialDates?.splice(index, 1)
 }
 
@@ -206,8 +206,8 @@ function handlePointConfirm(point: AttendancePoint) {
   }
 }
 
-/** 删除地点 */
-function removePoint(index: number) {
+/** 移除地点 */
+function handlePointRemove(index: number) {
   formData.value.points?.splice(index, 1)
 }
 
@@ -226,8 +226,8 @@ function handleWifiConfirm(wifi: AttendanceWifi) {
   }
 }
 
-/** 删除 WiFi */
-function removeWifi(index: number) {
+/** 移除 WiFi */
+function handleWifiRemove(index: number) {
   formData.value.wifis?.splice(index, 1)
 }
 
@@ -447,7 +447,7 @@ onMounted(async () => {
                 <wd-button size="small" type="primary" variant="text" @click="openShiftForm(index)">
                   编辑
                 </wd-button>
-                <wd-button size="small" type="danger" variant="text" @click="removeShift(index)">
+                <wd-button size="small" type="danger" variant="text" @click="handleShiftRemove(index)">
                   删除
                 </wd-button>
               </view>
@@ -489,7 +489,7 @@ onMounted(async () => {
                 <wd-button size="small" type="primary" variant="text" @click="openSpecialDateForm(index)">
                   编辑
                 </wd-button>
-                <wd-button size="small" type="danger" variant="text" @click="removeSpecialDate(index)">
+                <wd-button size="small" type="danger" variant="text" @click="handleSpecialDateRemove(index)">
                   删除
                 </wd-button>
               </view>
@@ -536,7 +536,7 @@ onMounted(async () => {
                 <wd-button size="small" type="primary" variant="text" @click="openPointForm(index)">
                   编辑
                 </wd-button>
-                <wd-button size="small" type="danger" variant="text" @click="removePoint(index)">
+                <wd-button size="small" type="danger" variant="text" @click="handlePointRemove(index)">
                   删除
                 </wd-button>
               </view>
@@ -576,7 +576,7 @@ onMounted(async () => {
                 <wd-button size="small" type="primary" variant="text" @click="openWifiForm(index)">
                   编辑
                 </wd-button>
-                <wd-button size="small" type="danger" variant="text" @click="removeWifi(index)">
+                <wd-button size="small" type="danger" variant="text" @click="handleWifiRemove(index)">
                   删除
                 </wd-button>
               </view>

@@ -355,7 +355,11 @@ async function downloadZipMp(sessionId: number, paths?: string[]): Promise<ZipFi
       fail: () => reject(new Error('ZIP 保存失败，小程序本地空间可能不足')),
     })
   })
-  return { filePath, fileName, size: data.byteLength }
+  return {
+    filePath,
+    fileName,
+    size: data.byteLength,
+  }
 }
 
 /** 微信小程序：转发 ZIP 到聊天，须在点击回调里直接调用 */

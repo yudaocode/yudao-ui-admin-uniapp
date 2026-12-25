@@ -17,6 +17,7 @@ const emit = defineEmits<{
 
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
+const title = computed(() => cancelMode.value ? '取消面试' : '登记面试结果')
 const formLoading = ref(false) // 表单提交状态
 const cancelMode = ref(false) // 是否取消面试
 const formData = ref({
@@ -30,7 +31,6 @@ const formSchema = createFormSchema({
   cancelReason: [{ required: () => cancelMode.value, message: '取消原因不能为空' }],
 })
 const formRef = ref<FormInstance>() // 表单引用
-const dialogTitle = computed(() => cancelMode.value ? '取消面试' : '登记面试结果')
 const resultOptions = computed(() => // 可登记的面试结果
   getIntDictOptions(DICT_TYPE.HRM_RECRUIT_INTERVIEW_RESULT).filter(item =>
     item.value === HrmRecruitInterviewResult.PASS
@@ -81,7 +81,7 @@ defineExpose({ open })
   <wd-popup v-model="visible" position="bottom" safe-area-inset-bottom @close="visible = false">
     <view class="bg-white px-24rpx pb-32rpx pt-24rpx">
       <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ dialogTitle }}
+        {{ title }}
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>

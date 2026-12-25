@@ -92,7 +92,11 @@ function layoutGroup(
     x += Math.max(...column.map(item => item.width)) + COLUMN_GAP
     maxHeight = Math.max(maxHeight, height)
   })
-  return { positions, width: Math.max(0, x - COLUMN_GAP - origin.x), height: maxHeight }
+  return {
+    positions,
+    width: Math.max(0, x - COLUMN_GAP - origin.x),
+    height: maxHeight,
+  }
 }
 
 /**

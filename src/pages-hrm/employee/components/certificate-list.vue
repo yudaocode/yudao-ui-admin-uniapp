@@ -33,7 +33,7 @@ async function getList() {
 }
 
 /** 新增或编辑证书 */
-function openForm(row?: HrmEmployeeCertificateRespVO) {
+function handleForm(row?: HrmEmployeeCertificateRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -69,7 +69,7 @@ defineExpose({ getList })
       <text
         v-if="hasAccessByCodes(['hrm:employee:update'])"
         class="text-28rpx text-[#1677ff]"
-        @click="openForm()"
+        @click="handleForm()"
       >
         新增
       </text>
@@ -104,7 +104,7 @@ defineExpose({ getList })
         <text
           v-if="hasAccessByCodes(['hrm:employee:update'])"
           class="text-28rpx text-[#1677ff]"
-          @click="openForm(item)"
+          @click="handleForm(item)"
         >
           编辑
         </text>

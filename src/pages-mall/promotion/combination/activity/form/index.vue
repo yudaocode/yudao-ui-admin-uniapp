@@ -58,12 +58,16 @@ const formSchema = createFormSchema({
 
 /** 创建单个 SKU 的拼团配置默认值 */
 function createConfig(_sku: ProductSkuRespVO) {
-  return { combinationPrice: 0 }
+  return {
+    combinationPrice: 0,
+  }
 }
 
 /** 编辑回显：后端 product（分）→ 配置（元） */
 function mergeConfig(_config: Record<string, any>, product: Record<string, any>) {
-  return { combinationPrice: fenToYuan(product.combinationPrice) }
+  return {
+    combinationPrice: fenToYuan(product.combinationPrice),
+  }
 }
 
 /** 返回上一页 */

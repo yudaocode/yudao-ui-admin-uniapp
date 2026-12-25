@@ -1,17 +1,16 @@
 <!-- CRM 产品分析页 -->
 <script lang="ts" setup>
-import type { CrmProductRespVO } from '@/api/crm/product'
 import type { CrmProductCategoryRespVO } from '@/api/crm/product/category'
 import type { StatisticsSection } from '@/pages-statistics/utils'
 
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getProductCategoryList } from '@/api/crm/product/category'
-import { getSimpleProductList } from '@/api/crm/product'
 import {
   getProductCategorySummary,
   getProductSalesList,
 } from '@/api/crm/statistics/product'
+import CrmProductSearchPicker from '@/components/crm-select/product-search-picker.vue'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
@@ -44,7 +43,6 @@ const filters = reactive({
 const loadingMap = ref<Record<string, boolean>>({})
 const deptPickerRef = ref<InstanceType<typeof DeptFormPicker>>()
 const categoryTree = ref<CrmProductCategoryRespVO[]>([])
-const productList = ref<CrmProductRespVO[]>([])
 const sectionData = ref<Record<string, any[]>>({}) // 各分类数据缓存
 const tabIndex = ref(0) // 当前分类下标
 const startVisible = ref(false)
@@ -133,12 +131,7 @@ function handleDeptChange() {
 
 /** 初始化 */
 onMounted(async () => {
-  const [productCategoryList, products] = await Promise.all([
-    getProductCategoryList({}),
-    getSimpleProductList(),
-  ])
-  categoryTree.value = handleTree(productCategoryList)
-  productList.value = products
+  categoryTree.value = handleTree(await getProductCategoryList({}))
   if (!filters.deptId) {
     filters.deptId = await deptPickerRef.value?.getFirstDeptId()
   }
@@ -196,14 +189,9 @@ onMounted(async () => {
             placeholder="请选择产品分类"
             @change="loadData"
           />
-          <yd-search-picker
+          <CrmProductSearchPicker
             v-model="filters.productId"
-            label="产品"
-            :columns="productList"
-            label-key="name"
-            value-key="id"
-            placeholder="请选择产品"
-            @update:model-value="loadData"
+            @change="loadData"
           />
         </view>
 

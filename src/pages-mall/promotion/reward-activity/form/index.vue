@@ -63,16 +63,22 @@ const formSchema = createFormSchema({
 
 /** 创建一条空规则 */
 function createRule(): RewardRuleForm {
-  return { limit: 0, discountPrice: 0, point: 0, freeDelivery: false, coupons: [] }
+  return {
+    limit: 0,
+    discountPrice: 0,
+    point: 0,
+    freeDelivery: false,
+    coupons: [],
+  }
 }
 
 /** 添加优惠规则 */
-function addRule() {
+function handleRuleAdd() {
   rules.value.push(createRule())
 }
 
-/** 删除优惠规则 */
-function removeRule(index: number) {
+/** 移除优惠规则 */
+function handleRuleRemove(index: number) {
   rules.value.splice(index, 1)
 }
 
@@ -95,14 +101,17 @@ function confirmCouponPicker() {
   if (rule) {
     rule.coupons = couponTempSelected.value.map((templateId) => {
       const exist = rule.coupons.find(item => item.templateId === templateId)
-      return { templateId, count: exist?.count ?? 1 }
+      return {
+        templateId,
+        count: exist?.count ?? 1,
+      }
     })
   }
   couponPickerVisible.value = false
 }
 
 /** 移除单个赠券 */
-function removeCoupon(ruleIndex: number, templateId: number) {
+function handleCouponRemove(ruleIndex: number, templateId: number) {
   const rule = rules.value[ruleIndex]
   rule.coupons = rule.coupons.filter(item => item.templateId !== templateId)
 }
@@ -310,14 +319,14 @@ onMounted(async () => {
           <view class="mb-160rpx overflow-hidden rounded-12rpx bg-white shadow-sm">
             <view class="flex items-center justify-between border-b border-[#f0f0f0] px-24rpx py-18rpx">
               <text class="text-30rpx text-[#333] font-semibold">优惠规则</text>
-              <wd-button size="small" type="primary" variant="plain" @click="addRule">
+              <wd-button size="small" type="primary" variant="plain" @click="handleRuleAdd">
                 添加
               </wd-button>
             </view>
             <view v-for="(rule, index) in rules" :key="index" class="border-b border-[#f5f5f5] p-24rpx">
               <view class="mb-12rpx flex items-center justify-between">
                 <text class="text-28rpx text-[#333]">规则 {{ index + 1 }}</text>
-                <text class="text-26rpx text-[#fa4350]" @click="removeRule(index)">删除</text>
+                <text class="text-26rpx text-[#fa4350]" @click="handleRuleRemove(index)">删除</text>
               </view>
               <view class="flex items-center gap-12rpx py-6rpx">
                 <text class="w-180rpx shrink-0 text-26rpx text-[#666]">{{ formData.conditionType === PromotionConditionTypeEnum.COUNT ? '满件数' : '满金额(元)' }}</text>
@@ -351,7 +360,7 @@ onMounted(async () => {
                   >
                     <text class="min-w-0 flex-1 truncate text-26rpx text-[#333]">{{ couponLabel(coupon.templateId) }}</text>
                     <wd-input-number v-model="coupon.count" :min="1" />
-                    <text class="shrink-0 text-26rpx text-[#fa4350]" @click="removeCoupon(index, coupon.templateId)">移除</text>
+                    <text class="shrink-0 text-26rpx text-[#fa4350]" @click="handleCouponRemove(index, coupon.templateId)">移除</text>
                   </view>
                 </view>
                 <text v-else class="text-24rpx text-[#999]">未选择优惠券</text>

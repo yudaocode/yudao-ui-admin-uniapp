@@ -41,7 +41,7 @@ async function getList() {
 }
 
 /** 打开表单 */
-function openForm(row?: HrmEmployeeContractRespVO) {
+function handleForm(row?: HrmEmployeeContractRespVO) {
   formRef.value?.open(props.employeeId, row)
 }
 
@@ -68,7 +68,7 @@ watch(() => props.employeeId, () => getList())
 /** 初始化 */
 onMounted(getList)
 
-defineExpose({ getList, openAdd: () => openForm() })
+defineExpose({ getList, openAdd: () => handleForm() })
 </script>
 
 <template>
@@ -80,7 +80,7 @@ defineExpose({ getList, openAdd: () => openForm() })
       <text
         v-if="hasAccessByCodes(['hrm:employee:update'])"
         class="text-28rpx text-[#1677ff]"
-        @click="openForm()"
+        @click="handleForm()"
       >
         新增
       </text>
@@ -135,7 +135,7 @@ defineExpose({ getList, openAdd: () => openForm() })
         <text
           v-if="hasAccessByCodes(['hrm:employee:update'])"
           class="text-28rpx text-[#1677ff]"
-          @click="openForm(item)"
+          @click="handleForm(item)"
         >
           编辑
         </text>

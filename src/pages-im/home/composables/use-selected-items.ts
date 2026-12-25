@@ -46,5 +46,8 @@ export function useSelectedItems<T>(
     return result
   })
   const selectedCount = computed(() => selectedItems.value.length) // 仅统计实际存在且可提交的选项
-  return { selectedCount, selectedItems }
+  return {
+    selectedCount,
+    selectedItems,
+  }
 }

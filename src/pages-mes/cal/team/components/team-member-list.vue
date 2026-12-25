@@ -50,7 +50,7 @@ async function getList() {
 }
 
 /** 打开添加成员表单 */
-function openForm() {
+function handleForm() {
   if (!props.teamId) {
     toast.warning('请先保存班组后再添加成员')
     return
@@ -125,7 +125,7 @@ onUnmounted(() => {
       <view class="text-30rpx text-[#333] font-semibold">
         班组成员
       </view>
-      <wd-button v-if="editable" size="small" type="primary" @click="openForm">
+      <wd-button v-if="editable" size="small" type="primary" @click="handleForm">
         添加成员
       </wd-button>
     </view>

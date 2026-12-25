@@ -234,7 +234,10 @@ function getChangedRange(previous: string, current: string) {
     previousEnd--
     currentEnd--
   }
-  return { start, end: currentEnd }
+  return {
+    start,
+    end: currentEnd,
+  }
 }
 
 /** 聚焦文本输入框并一次性设置光标位置 */

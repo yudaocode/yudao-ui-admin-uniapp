@@ -185,7 +185,9 @@ export function createNativeRecorderManagerAdapter(
     }
   }
 
-  return { createClient }
+  return {
+    createClient,
+  }
 }
 
 let nativeRecorderManagerAdapter: ReturnType<typeof createNativeRecorderManagerAdapter> | undefined

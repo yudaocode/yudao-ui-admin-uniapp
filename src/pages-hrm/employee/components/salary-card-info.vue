@@ -37,7 +37,7 @@ async function getSalaryCard() {
 }
 
 /** 编辑工资卡 */
-function openForm() {
+function handleForm() {
   formRef.value?.open(props.employeeId)
 }
 
@@ -61,7 +61,7 @@ watch(() => props.employeeId, () => getSalaryCard())
 /** 初始化 */
 onMounted(getSalaryCard)
 
-defineExpose({ getSalaryCard, openForm })
+defineExpose({ getSalaryCard, handleForm })
 </script>
 
 <template>
@@ -75,7 +75,7 @@ defineExpose({ getSalaryCard, openForm })
           <text
             v-if="hasAccessByCodes(['hrm:employee:update'])"
             class="text-28rpx text-[#1677ff]"
-            @click="openForm"
+            @click="handleForm"
           >
             编辑
           </text>

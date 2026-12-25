@@ -37,7 +37,19 @@ const canGenerate = computed(() => specs.value.length > 0 && specs.value.every(s
 
 /** 创建一条默认 SKU（元） */
 function createSku(properties: ProductSkuRespVO['properties'] = []): Partial<ProductSkuRespVO> {
-  return { price: 0, marketPrice: 0, costPrice: 0, stock: 0, barCode: '', weight: 0, volume: 0, picUrl: '', firstBrokeragePrice: 0, secondBrokeragePrice: 0, properties }
+  return {
+    price: 0,
+    marketPrice: 0,
+    costPrice: 0,
+    stock: 0,
+    barCode: '',
+    weight: 0,
+    volume: 0,
+    picUrl: '',
+    firstBrokeragePrice: 0,
+    secondBrokeragePrice: 0,
+    properties,
+  }
 }
 
 /** SKU 规格组合文案 */

@@ -8,7 +8,7 @@ import { getSimpleToolList } from '@/api/ai/tool'
 
 const props = withDefaults(defineProps<{
   modelValue?: number | number[]
-  options?: AiToolRespVO[] // 父级已加载的工具，传入时（含空数组）不再查询
+  options?: (AiToolRespVO & { disabled?: boolean })[] // 父级已加载的工具，传入时（含空数组）不再查询
   label?: string
   labelWidth?: string
   placeholder?: string
@@ -36,9 +36,10 @@ const emit = defineEmits<{
 const pickerRef = ref<YdFormPickerExpose>()
 const list = ref<AiToolRespVO[]>([]) // 自行加载的工具：本人的，或已公开且启用的
 const pickerOptions = computed(() => props.options ?? list.value)
-const columns = computed(() => pickerOptions.value.map(item => ({
+const columns = computed(() => pickerOptions.value.map((item: AiToolRespVO & { disabled?: boolean }) => ({
   label: props.showCode ? `${item.name}（${item.code}）` : item.name,
   value: item.id,
+  disabled: item.disabled,
 })))
 
 /** 更新工具 */

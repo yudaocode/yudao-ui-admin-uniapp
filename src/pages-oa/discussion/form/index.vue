@@ -76,8 +76,8 @@ async function getDetail() {
   }
 }
 
-/** 新增投票选项 */
-function handleAddVoteOption() {
+/** 添加投票选项 */
+function handleVoteOptionAdd() {
   formData.value.voteOptions!.push({
     title: '',
     color: colorPalette[formData.value.voteOptions!.length % colorPalette.length],
@@ -85,8 +85,8 @@ function handleAddVoteOption() {
   })
 }
 
-/** 删除投票选项 */
-function handleDeleteVoteOption(index: number) {
+/** 移除投票选项 */
+function handleVoteOptionRemove(index: number) {
   if (formData.value.voteOptions!.length <= 2) {
     return
   }
@@ -242,7 +242,7 @@ onMounted(getDetail)
                   v-if="!isUpdate"
                   class="shrink-0 text-26rpx text-[#f5222d]"
                   :class="{ 'opacity-40': formData.voteOptions!.length <= 2 }"
-                  @click="handleDeleteVoteOption(index)"
+                  @click="handleVoteOptionRemove(index)"
                 >
                   删除
                 </text>
@@ -263,7 +263,7 @@ onMounted(getDetail)
               v-if="!isUpdate"
               variant="plain"
               size="small"
-              @click="handleAddVoteOption"
+              @click="handleVoteOptionAdd"
             >
               新增选项
             </wd-button>

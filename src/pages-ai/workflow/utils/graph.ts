@@ -189,7 +189,12 @@ export const WORKFLOW_INTENT_MAX_COUNT = 20 // 意图个数上限，对应后端
 
 export const WORKFLOW_STRUCTURED_OUTPUT_DEFAULT_SCHEMA = JSON.stringify({
   type: 'object',
-  properties: { result: { type: 'string', description: '结果' } },
+  properties: {
+    result: {
+      type: 'string',
+      description: '结果',
+    },
+  },
   required: ['result'],
 }, null, 2) // 结构化输出默认的 JSON Schema
 
@@ -282,9 +287,13 @@ export function parseWorkflowGraph(text?: string): { graph?: WorkflowGraph, erro
         error: '编排中的 nodes、edges 必须是数组',
       }
     }
-    return { graph }
+    return {
+      graph,
+    }
   } catch {
-    return { error: '工作流编排必须是合法 JSON' }
+    return {
+      error: '工作流编排必须是合法 JSON',
+    }
   }
 }
 
@@ -336,50 +345,136 @@ function nextSequenceId(prefix: string, ids: string[]) {
 function createWorkflowNodeConfig(type: string): Record<string, any> {
   switch (type) {
     case AiWorkflowNodeTypeEnum.START:
-      return { parameters: [] }
+      return {
+        parameters: [],
+      }
     case AiWorkflowNodeTypeEnum.END:
-      return { outputs: [] }
+      return {
+        outputs: [],
+      }
     case AiWorkflowNodeTypeEnum.TEMPLATE:
-      return { template: '' }
+      return {
+        template: '',
+      }
     case AiWorkflowNodeTypeEnum.LLM:
-      return { modelId: undefined, systemPrompt: '', userPrompt: '' }
+      return {
+        modelId: undefined,
+        systemPrompt: '',
+        userPrompt: '',
+      }
     case AiWorkflowNodeTypeEnum.KNOWLEDGE:
-      return { knowledgeId: undefined, query: '' }
+      return {
+        knowledgeId: undefined,
+        query: '',
+      }
     case AiWorkflowNodeTypeEnum.CONDITION:
-      return { cases: [{ id: 'case_1', logic: 'AND', conditions: [{ left: '', operator: 'EQ', right: '' }] }] }
+      return {
+        cases: [{ id: 'case_1', logic: 'AND', conditions: [{ left: '', operator: 'EQ', right: '' }] }],
+      }
     case AiWorkflowNodeTypeEnum.HTTP:
-      return { method: 'GET', url: '', params: [], headers: [], bodyType: 'none', body: '' }
+      return {
+        method: 'GET',
+        url: '',
+        params: [],
+        headers: [],
+        bodyType: 'none',
+        body: '',
+      }
     case AiWorkflowNodeTypeEnum.CODE:
-      return { inputs: [{ name: 'text', value: '' }], code: WORKFLOW_CODE_DEFAULT }
+      return {
+        inputs: [{ name: 'text', value: '' }],
+        code: WORKFLOW_CODE_DEFAULT,
+      }
     case AiWorkflowNodeTypeEnum.AGENT:
-      return { agentId: undefined, prompt: '' }
+      return {
+        agentId: undefined,
+        prompt: '',
+      }
     case AiWorkflowNodeTypeEnum.SEARCH:
-      return { query: '', count: 5 }
+      return {
+        query: '',
+        count: 5,
+      }
     case AiWorkflowNodeTypeEnum.LOOP:
-      return { mode: 'ARRAY', items: '', maxIterations: 20, outputs: [] }
+      return {
+        mode: 'ARRAY',
+        items: '',
+        maxIterations: 20,
+        outputs: [],
+      }
     case AiWorkflowNodeTypeEnum.CONFIRM:
-      return { message: '', fields: [{ name: 'approved', label: '是否通过', type: 'boolean', required: true }] }
+      return {
+        message: '',
+        fields: [{ name: 'approved', label: '是否通过', type: 'boolean', required: true }],
+      }
     case AiWorkflowNodeTypeEnum.IMAGE:
-      return { modelId: undefined, prompt: '', referenceImageUrls: [] }
+      return {
+        modelId: undefined,
+        prompt: '',
+        referenceImageUrls: [],
+      }
     case AiWorkflowNodeTypeEnum.OCR:
     case AiWorkflowNodeTypeEnum.ASR:
-      return { modelId: undefined, fileUrl: '' }
+      return {
+        modelId: undefined,
+        fileUrl: '',
+      }
     case AiWorkflowNodeTypeEnum.SPEECH:
-      return { modelId: undefined, inputText: '', voice: '', format: '' }
+      return {
+        modelId: undefined,
+        inputText: '',
+        voice: '',
+        format: '',
+      }
     case AiWorkflowNodeTypeEnum.VIDEO:
-      return { modelId: undefined, type: AiVideoTypeEnum.GENERATE, mode: AiVideoModeEnum.TEXT, prompt: '', options: {}, inputUrls: {} }
+      return {
+        modelId: undefined,
+        type: AiVideoTypeEnum.GENERATE,
+        mode: AiVideoModeEnum.TEXT,
+        prompt: '',
+        options: {},
+        inputUrls: {},
+      }
     case AiWorkflowNodeTypeEnum.MUSIC:
-      return { modelId: undefined, generateMode: AiMusicGenerateModeEnum.INSPIRATION, prompt: '', makeInstrumental: false }
+      return {
+        modelId: undefined,
+        generateMode: AiMusicGenerateModeEnum.INSPIRATION,
+        prompt: '',
+        makeInstrumental: false,
+      }
     case AiWorkflowNodeTypeEnum.MINDMAP:
-      return { modelId: undefined, prompt: '' }
+      return {
+        modelId: undefined,
+        prompt: '',
+      }
     case AiWorkflowNodeTypeEnum.MCP:
-      return { mcpId: undefined, toolName: undefined, arguments: [] }
+      return {
+        mcpId: undefined,
+        toolName: undefined,
+        arguments: [],
+      }
     case AiWorkflowNodeTypeEnum.TOOL:
-      return { toolId: undefined, arguments: [] }
+      return {
+        toolId: undefined,
+        arguments: [],
+      }
     case AiWorkflowNodeTypeEnum.INTENT:
-      return { modelId: undefined, query: '', instruction: '', intents: [{ id: 'intent_1', name: '', description: '' }] }
+      return {
+        modelId: undefined,
+        query: '',
+        instruction: '',
+        intents: [{
+          id: 'intent_1',
+          name: '',
+          description: '',
+        }],
+      }
     case AiWorkflowNodeTypeEnum.CHANNEL:
-      return { channelId: undefined, title: '', content: '' }
+      return {
+        channelId: undefined,
+        title: '',
+        content: '',
+      }
     default:
       return {}
   }

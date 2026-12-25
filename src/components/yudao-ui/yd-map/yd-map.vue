@@ -46,7 +46,10 @@ const point = computed<MapCoordinate | undefined>(() => {
     return bd09ToGcj02(longitude, latitude)
   }
   // #endif
-  return { latitude, longitude }
+  return {
+    latitude,
+    longitude,
+  }
 }) // 当前端地图使用的坐标：H5 为 BD09，其他端为 GCJ02；坐标无效时为 undefined（0 为有效值）
 const markers = computed<any[]>(() => point.value
   ? [{ id: 0, ...point.value, ...NATIVE_MAP_MARKER }]

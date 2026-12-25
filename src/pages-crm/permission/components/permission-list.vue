@@ -45,7 +45,6 @@ const deletingId = ref<number>()
 const formVisible = ref(false)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formMode = ref<'create' | 'update'>('create')
 const formData = ref<Partial<CrmPermissionSaveReqVO & CrmPermissionUpdateReqVO>>({
   bizId: props.bizId,
   bizType: props.bizType,
@@ -68,7 +67,7 @@ const validateWrite = computed(() => {
   return list.value.some(item => item.userId === currentUserId && [PermissionLevelEnum.OWNER, PermissionLevelEnum.WRITE].includes(item.level))
 }) // 编辑权限
 const formSchema = createFormSchema({
-  userId: [{ required: () => formMode.value === 'create', message: '人员不能为空' }],
+  userId: [{ required: () => !formData.value.ids, message: '人员不能为空' }],
   level: [{ required: true, message: '权限级别不能为空' }],
 })
 
@@ -94,7 +93,6 @@ function handleAdd() {
     toast.show('暂无操作权限')
     return
   }
-  formMode.value = 'create'
   formData.value = {
     bizId: props.bizId,
     bizType: props.bizType,
@@ -111,7 +109,6 @@ function handleEdit(item: CrmPermissionRespVO) {
     toast.show('暂无操作权限')
     return
   }
-  formMode.value = 'update'
   formData.value = {
     ...item,
     ids: item.id ? [item.id] : [],
@@ -181,7 +178,7 @@ async function handleSubmit() {
   formLoading.value = true
   try {
     // 提交请求
-    if (formMode.value === 'create') {
+    if (!ids) {
       if (userId == null) {
         return
       }
@@ -194,7 +191,7 @@ async function handleSubmit() {
       })
       toast.success('新增成功')
     } else {
-      if (!ids?.length) {
+      if (!ids.length) {
         return
       }
       await updatePermission({
@@ -299,14 +296,14 @@ defineExpose({
       <view class="max-h-[80vh] overflow-y-auto bg-white pb-32rpx">
         <view class="flex items-center justify-between border-b border-[#f5f5f5] px-24rpx py-24rpx">
           <view class="text-32rpx text-[#333] font-semibold">
-            {{ formMode === 'create' ? '新增团队成员' : '编辑团队成员' }}
+            {{ formData.ids ? '编辑团队成员' : '新增团队成员' }}
           </view>
           <wd-icon name="close" size="36rpx" @click="formVisible = false" />
         </view>
         <wd-form ref="formRef" :model="formData" :schema="formSchema">
           <wd-cell-group border>
             <UserFormPicker
-              v-if="formMode === 'create'"
+              v-if="!formData.ids"
               v-model="formData.userId"
               label="选择人员"
               label-width="220rpx"
@@ -325,7 +322,7 @@ defineExpose({
               </wd-radio-group>
             </wd-form-item>
             <wd-form-item
-              v-if="formMode === 'create' && bizType === BizTypeEnum.CRM_CUSTOMER"
+              v-if="!formData.ids && bizType === BizTypeEnum.CRM_CUSTOMER"
               title="同时添加至"
               title-width="220rpx"
               center

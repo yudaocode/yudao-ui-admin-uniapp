@@ -59,7 +59,11 @@ export function useMessagePuller(options?: {
         }, db)
       }
     }
-    return { friends, groups, channels: channelStore.channels }
+    return {
+      friends,
+      groups,
+      channels: channelStore.channels,
+    }
   }
 
   return {

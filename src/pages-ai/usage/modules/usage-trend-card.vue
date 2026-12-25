@@ -109,7 +109,15 @@ const timeBounds = computed(() => {
   const bucketCount = Math.max(1, Math.round((endBase - startBase) / interval) + 1)
   const min = startBase - interval / 2
   const max = Math.max(endBase + interval / 2, min + interval)
-  return { startBase, endBase, min, max, interval, bucketCount, unit }
+  return {
+    startBase,
+    endBase,
+    min,
+    max,
+    interval,
+    bucketCount,
+    unit,
+  }
 }) // 横轴真实时间起止：覆盖查询区间与实际点，留半个粒度供线性映射到 2%~98%
 
 /** 将时间戳线性映射到横轴 2%~98% 区间，保持全区间严格等比不合并首尾小时 */

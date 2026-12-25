@@ -18,6 +18,7 @@ import { getSimpleToolList } from '@/api/ai/tool'
 import { getSimpleWorkflowList } from '@/api/ai/workflow'
 import AgentFormPicker from '@/pages-ai/agent/components/agent-form-picker.vue'
 import KnowledgeFormPicker from '@/pages-ai/knowledge/components/knowledge-form-picker.vue'
+import McpFormPicker from '@/pages-ai/mcp/components/mcp-form-picker.vue'
 import ModelFormPicker from '@/pages-ai/model/model/components/model-form-picker.vue'
 import ModelProviderFormPicker from '@/pages-ai/model/provider/components/model-provider-form-picker.vue'
 import SandboxConfigFormPicker from '@/pages-ai/sandbox/components/sandbox-config-form-picker.vue'
@@ -234,7 +235,10 @@ function buildA2aConfig(config: AiAgentA2aConfig): AiAgentA2aConfig {
       nacosProperties: config.nacosProperties,
     }
   }
-  return { ...config, nacosProperties: undefined }
+  return {
+    ...config,
+    nacosProperties: undefined,
+  }
 }
 
 /** 提交表单；chat 为 true 时保存后去对话 */
@@ -574,16 +578,12 @@ onUnload(() => {
           />
         </AgentResourceCard>
         <AgentResourceCard v-model:enabled="formData.mcpEnabled" title="MCP" icon="link" description="接入 MCP 服务提供的工具" :count="formData.mcpIds?.length">
-          <yd-form-picker
+          <McpFormPicker
             v-model="formData.mcpIds"
+            :options="mcpList"
             label="关联 MCP"
             type="checkbox"
-            filterable
-            :columns="mcpList"
-            label-key="name"
-            value-key="id"
             :disabled="!formData.mcpEnabled"
-            placeholder="请选择 MCP"
           />
         </AgentResourceCard>
         <AgentResourceCard v-model:enabled="formData.knowledgeEnabled" title="知识库" icon="book" description="回答前检索知识库里的内容" :count="formData.knowledgeBaseIds?.length">

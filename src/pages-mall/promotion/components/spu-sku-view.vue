@@ -72,7 +72,12 @@ const groups = computed<SpuGroup[]>(() => {
         product,
       }
     })
-    return { spuId, spuName: spu?.name, picUrl: spu?.picUrl, rows }
+    return {
+      spuId,
+      spuName: spu?.name,
+      picUrl: spu?.picUrl,
+      rows,
+    }
   })
 })
 

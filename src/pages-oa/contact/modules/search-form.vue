@@ -26,7 +26,10 @@ const handleStatusOptions = [
 ]
 const alphabetOptions = Array.from({ length: 26 }, (_, i) => {
   const letter = String.fromCharCode(65 + i)
-  return { label: letter, value: letter }
+  return {
+    label: letter,
+    value: letter,
+  }
 }) // 拼音首字母选项 A-Z，后端仅接受单个大写字母
 
 const placeholder = computed(() => {

@@ -195,7 +195,7 @@ async function handleNodeActionSelect({ item: action }: { item: { name: string }
     return
   }
   if (action.name === '新建文件夹') {
-    folderFormRef.value?.open('create', libraryId.value, node.entityId)
+    folderFormRef.value?.open(libraryId.value, node.entityId)
     return
   }
   if (action.name === '上传文件') {
@@ -209,7 +209,7 @@ async function handleNodeActionSelect({ item: action }: { item: { name: string }
   if (action.name === '重命名') {
     if (node.kind === 'folder') {
       const folder = await getKnowledgeFolder(node.entityId)
-      folderFormRef.value?.open('update', libraryId.value, folder.parentId, folder.id)
+      folderFormRef.value?.open(libraryId.value, folder.parentId, folder.id)
     } else {
       uni.navigateTo({ url: `/pages-pms/kb/library/document/form/index?id=${node.entityId}` })
     }
@@ -240,7 +240,7 @@ function handleCreateSelect({ item: action }: { item: { name: string } }) {
     return
   }
   if (action.name === '新建文件夹') {
-    folderFormRef.value?.open('create', libraryId.value, PmsKnowledgeRootId)
+    folderFormRef.value?.open(libraryId.value, PmsKnowledgeRootId)
     return
   }
   uni.navigateTo({ url: `/pages-pms/kb/library/document/upload/index?libraryId=${libraryId.value}` })

@@ -5,6 +5,7 @@ import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getPerformanceArchivePlanSimpleList } from '@/api/hrm/performance/assessment'
+import ArchivePlanSearchPicker from '@/pages-hrm/performance/plan/components/archive-plan-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
@@ -18,7 +19,6 @@ const formData = reactive({
   planId: undefined as number | undefined,
 }) // 搜索表单数据
 
-const planColumns = computed(() => planList.value.filter(item => item.id != null))
 const placeholder = computed(() => {
   if (formData.planId == null) {
     return '搜索考核记录'
@@ -67,16 +67,7 @@ onMounted(loadPlanList)
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <yd-search-picker
-        v-model="formData.planId"
-        label="考核计划"
-        :columns="planColumns"
-        label-key="name"
-        value-key="id"
-        placeholder="请选择考核计划"
-        filterable
-        all-option
-      />
+      <ArchivePlanSearchPicker v-model="formData.planId" :options="planList" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置

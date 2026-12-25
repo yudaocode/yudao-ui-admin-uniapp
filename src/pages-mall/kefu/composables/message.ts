@@ -32,7 +32,9 @@ export function parseKefuContent(content: any): Record<string, any> {
   try {
     return JSON.parse(text)
   } catch {
-    return { text }
+    return {
+      text,
+    }
   }
 }
 

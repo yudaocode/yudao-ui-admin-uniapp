@@ -34,7 +34,10 @@ async function readFile(filePath: string): Promise<{ buffer: ArrayBuffer, mime?:
   // H5：从 blob / 临时 URL 拉取二进制，并顺带拿到真实 MIME
   const response = await fetch(filePath)
   const blob = await response.blob()
-  return { buffer: await blob.arrayBuffer(), mime: blob.type || undefined }
+  return {
+    buffer: await blob.arrayBuffer(),
+    mime: blob.type || undefined,
+  }
 }
 
 /**

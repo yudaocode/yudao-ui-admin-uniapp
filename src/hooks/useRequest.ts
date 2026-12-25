@@ -56,5 +56,10 @@ export default function useRequest<T, P = undefined>(
     // 自动执行的失败（含 func 同步抛错）已记录到 error 并结束 loading，这里消费拒绝，避免 unhandledRejection
     (run as (args: P) => Promise<T | undefined>)({} as P).catch(() => {})
   }
-  return { loading, error, data, run }
+  return {
+    loading,
+    error,
+    data,
+    run,
+  }
 }

@@ -333,26 +333,90 @@ export const ModbusRawDataTypeEnum = {
 } as const
 
 export const ModbusRawDataTypeOptions = [
-  { value: 'INT16', label: 'INT16', description: '有符号16位整数', registerCount: 1 },
-  { value: 'UINT16', label: 'UINT16', description: '无符号16位整数', registerCount: 1 },
-  { value: 'INT32', label: 'INT32', description: '有符号32位整数', registerCount: 2 },
-  { value: 'UINT32', label: 'UINT32', description: '无符号32位整数', registerCount: 2 },
-  { value: 'FLOAT', label: 'FLOAT', description: '32位浮点数', registerCount: 2 },
-  { value: 'DOUBLE', label: 'DOUBLE', description: '64位浮点数', registerCount: 4 },
-  { value: 'BOOLEAN', label: 'BOOLEAN', description: '布尔值', registerCount: 1 },
-  { value: 'STRING', label: 'STRING', description: '字符串', registerCount: 0 },
+  {
+    value: 'INT16',
+    label: 'INT16',
+    description: '有符号16位整数',
+    registerCount: 1,
+  },
+  {
+    value: 'UINT16',
+    label: 'UINT16',
+    description: '无符号16位整数',
+    registerCount: 1,
+  },
+  {
+    value: 'INT32',
+    label: 'INT32',
+    description: '有符号32位整数',
+    registerCount: 2,
+  },
+  {
+    value: 'UINT32',
+    label: 'UINT32',
+    description: '无符号32位整数',
+    registerCount: 2,
+  },
+  {
+    value: 'FLOAT',
+    label: 'FLOAT',
+    description: '32位浮点数',
+    registerCount: 2,
+  },
+  {
+    value: 'DOUBLE',
+    label: 'DOUBLE',
+    description: '64位浮点数',
+    registerCount: 4,
+  },
+  {
+    value: 'BOOLEAN',
+    label: 'BOOLEAN',
+    description: '布尔值',
+    registerCount: 1,
+  },
+  {
+    value: 'STRING',
+    label: 'STRING',
+    description: '字符串',
+    registerCount: 0,
+  },
 ] // Modbus 原始数据类型选项
 
 export const ModbusByteOrder16Options = [
-  { value: 'AB', label: 'AB', description: '大端序' },
-  { value: 'BA', label: 'BA', description: '小端序' },
+  {
+    value: 'AB',
+    label: 'AB',
+    description: '大端序',
+  },
+  {
+    value: 'BA',
+    label: 'BA',
+    description: '小端序',
+  },
 ] // Modbus 字节序选项 - 16位
 
 export const ModbusByteOrder32Options = [
-  { value: 'ABCD', label: 'ABCD', description: '大端序' },
-  { value: 'CDAB', label: 'CDAB', description: '大端字交换' },
-  { value: 'DCBA', label: 'DCBA', description: '小端序' },
-  { value: 'BADC', label: 'BADC', description: '小端字交换' },
+  {
+    value: 'ABCD',
+    label: 'ABCD',
+    description: '大端序',
+  },
+  {
+    value: 'CDAB',
+    label: 'CDAB',
+    description: '大端字交换',
+  },
+  {
+    value: 'DCBA',
+    label: 'DCBA',
+    description: '小端序',
+  },
+  {
+    value: 'BADC',
+    label: 'BADC',
+    description: '小端字交换',
+  },
 ] // Modbus 字节序选项 - 32位
 
 /** 根据数据类型获取字节序选项 */

@@ -37,7 +37,6 @@ const pagingRef = ref<ZPagingRef<MesMdProductSopRespVO>>()
 const deletingId = ref<number>()
 
 const formVisible = ref(false)
-const formType = ref<'create' | 'update'>('create')
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
 const formData = ref<Partial<MesMdProductSopSaveReqVO>>({
@@ -93,9 +92,8 @@ function reload() {
 }
 
 /** 新增或编辑 SOP */
-function handleForm(type: 'create' | 'update', sop?: MesMdProductSopRespVO) {
-  formType.value = type
-  formData.value = type === 'update' && sop
+function handleForm(sop?: MesMdProductSopRespVO) {
+  formData.value = sop
     ? {
         id: sop.id,
         itemId: sop.itemId,
@@ -125,12 +123,8 @@ async function submitForm() {
   if (!valid) {
     return
   }
-  if (formType.value === 'update' && formData.value.id === undefined) {
-    toast.warning('缺少 SOP 编号')
-    return
-  }
 
-  const isCreate = formType.value === 'create'
+  const isCreate = !formData.value.id
   const actionName = isCreate ? '新增' : '修改'
   try {
     await dialog.confirm({
@@ -232,7 +226,7 @@ onMounted(() => {
               <view>创建时间：{{ formatDateTime(sop.createTime) }}</view>
             </view>
             <view v-if="isEdit" class="mt-16rpx flex justify-end gap-16rpx">
-              <wd-button v-if="canUpdate" size="small" variant="plain" @click="handleForm('update', sop)">
+              <wd-button v-if="canUpdate" size="small" variant="plain" @click="handleForm(sop)">
                 编辑
               </wd-button>
               <wd-button
@@ -255,7 +249,7 @@ onMounted(() => {
     <!-- 底部操作 -->
     <view v-if="isEdit && canCreate" class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
-        <wd-button type="primary" block @click="handleForm('create')">
+        <wd-button type="primary" block @click="handleForm()">
           添加 SOP
         </wd-button>
       </view>
@@ -265,7 +259,7 @@ onMounted(() => {
     <wd-popup v-model="formVisible" position="bottom" safe-area-inset-bottom custom-style="border-radius: 24rpx 24rpx 0 0; max-height: 85vh;">
       <scroll-view scroll-y class="bg-white px-24rpx pb-40rpx pt-32rpx" style="max-height: 85vh;">
         <view class="mb-32rpx text-center text-32rpx text-[#333] font-semibold">
-          {{ formType === 'create' ? '新增 SOP' : '编辑 SOP' }}
+          {{ formData.id ? '编辑 SOP' : '新增 SOP' }}
         </view>
         <!-- 表单区域 -->
         <wd-form ref="formRef" :model="formData" :schema="formSchema">

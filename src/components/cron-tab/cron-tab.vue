@@ -56,7 +56,12 @@ function getRange(min: number, max: number): string[] {
 
 /** 新建秒到年的生成器状态：每次调用返回新对象，多实例互不共享 */
 function createItem(rangeStart: number, loopStart: number, type = '0'): CronItem {
-  return { type, range: { start: rangeStart, end: rangeStart + 1 }, loop: { start: loopStart, end: 1 }, appoint: [] }
+  return {
+    type,
+    range: { start: rangeStart, end: rangeStart + 1 },
+    loop: { start: loopStart, end: 1 },
+    appoint: [],
+  }
 }
 
 const cronValue = reactive<Record<CronFieldKey, CronItem>>({

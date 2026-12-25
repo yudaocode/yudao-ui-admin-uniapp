@@ -37,7 +37,7 @@ function handleUploaded(url: string, name?: string, size?: number) {
 }
 
 /** 添加远程链接 */
-function addUrl() {
+function handleUrlAdd() {
   if (!urlForm.url) {
     toast.warning('请输入文档链接')
     return
@@ -56,7 +56,7 @@ function addUrl() {
 }
 
 /** 从列表中移除文件 */
-function removeFile(index: number) {
+function handleFileRemove(index: number) {
   const [file] = formData.value.list.splice(index, 1)
   if (file?.source === KnowledgeDocumentSourceEnum.UPLOAD) {
     uploadUrls.value = uploadUrls.value.filter(url => url !== file.url)
@@ -114,7 +114,7 @@ function handleNextStep() {
         </wd-cell>
       </wd-cell-group>
       <view class="mt-20rpx">
-        <wd-button block variant="plain" @click="addUrl">
+        <wd-button block variant="plain" @click="handleUrlAdd">
           添加到导入列表
         </wd-button>
       </view>
@@ -131,7 +131,7 @@ function handleNextStep() {
         <wd-tag type="default" variant="light">
           {{ file.source === KnowledgeDocumentSourceEnum.URL ? '远程链接' : '本地文件' }}
         </wd-tag>
-        <view class="px-8rpx" @click="removeFile(index)">
+        <view class="px-8rpx" @click="handleFileRemove(index)">
           <wd-icon name="delete" size="36rpx" color="#f5222d" />
         </view>
       </view>

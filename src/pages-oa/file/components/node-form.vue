@@ -22,7 +22,7 @@ const emit = defineEmits<{
 const toast = useToast()
 const visible = ref(false) // 弹窗显示状态
 const treeVisible = ref(false) // 目录树弹窗显示状态
-const dialogTitle = ref('') // 弹窗标题
+const title = ref('') // 弹窗标题
 const formLoading = ref(false) // 表单加载中：1）目录加载；2）提交禁用
 const formType = ref('') // 表单类型：create 新建文件夹；rename 重命名；move 移动；copy 复制
 const formData = ref<Partial<OaFileNodeRespVO>>({
@@ -57,7 +57,7 @@ const parentName = computed(() =>
 /** 打开弹窗 */
 async function open(type: string, parentId: number, row?: OaFileNodeRespVO) {
   visible.value = true
-  dialogTitle.value = { create: '新建文件夹', rename: '重命名', move: '移动', copy: '复制' }[type] || ''
+  title.value = { create: '新建文件夹', rename: '重命名', move: '移动', copy: '复制' }[type] || ''
   formType.value = type
   formData.value = {
     id: row?.id,
@@ -158,7 +158,7 @@ defineExpose({ open })
   >
     <view class="bg-white p-24rpx">
       <view class="mb-24rpx text-center text-32rpx text-[#333] font-semibold">
-        {{ dialogTitle }}
+        {{ title }}
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>

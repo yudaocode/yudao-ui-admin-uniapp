@@ -5,6 +5,7 @@ import type { WorkflowGraphNode, WorkflowNameValue } from '@/pages-ai/workflow/u
 import { computed, inject, onMounted, ref } from 'vue'
 
 import { getSimpleToolList } from '@/api/ai/tool'
+import ToolFormPicker from '@/pages-ai/tool/components/tool-form-picker.vue'
 import { getWorkflowSchemaArguments, WORKFLOW_GRAPH_EDITOR_KEY, WORKFLOW_TOOL_TIMEOUTS } from '@/pages-ai/workflow/utils'
 import { AiWorkflowNodeTypeEnum } from '@/utils/constants'
 import { toFiniteNumber } from '@/utils/number'
@@ -27,17 +28,17 @@ const loaded = ref(false)
 const config = computed(() => props.node.data?.config || {})
 const selectedTool = computed(() => tools.value.find(tool => tool.id === config.value.toolId))
 const schemaArguments = computed(() => getWorkflowSchemaArguments(selectedTool.value?.inputSchema))
-const toolColumns = computed(() => {
-  const columns: Array<{ label: string, value: number, disabled?: boolean }> = tools.value.map(tool => ({
-    label: tool.needConfirm ? `${tool.name}（需确认，不能在工作流里执行）` : tool.name,
-    value: tool.id,
+const toolOptions = computed(() => {
+  const options: Array<AiToolRespVO & { disabled?: boolean }> = tools.value.map(tool => ({
+    ...tool,
+    name: tool.needConfirm ? `${tool.name}（需确认，不能在工作流里执行）` : tool.name,
     disabled: tool.needConfirm,
   }))
   const toolId = config.value.toolId
-  if (toolId != null && !columns.some(item => item.value === toolId)) {
-    columns.unshift({ label: loaded.value ? `工具 #${toolId}（不在可用列表）` : `工具 #${toolId}`, value: toolId })
+  if (toolId != null && !options.some(item => item.id === toolId)) {
+    options.unshift({ id: toolId, name: loaded.value ? `工具 #${toolId}（不在可用列表）` : `工具 #${toolId}` } as AiToolRespVO)
   }
-  return columns
+  return options
 }) // 工具选项：需确认的工具不能选；已选工具不可用时保留编号
 const outputHint = computed(() => `输出：{{${props.node.id}.text}}（结果文本）、{{${props.node.id}.json}}（结果是 JSON 时的解析结果）`)
 
@@ -76,14 +77,14 @@ onMounted(async () => {
     <!-- 工具 -->
     <view class="overflow-hidden rounded-12rpx">
       <wd-cell-group border>
-        <yd-form-picker
+        <ToolFormPicker
           :model-value="config.toolId"
           label="工具"
           label-width="170rpx"
-          :columns="toolColumns"
-          filterable
           placeholder="请选择工具"
-          @update:model-value="handleToolChange"
+          :options="toolOptions"
+          :show-code="false"
+          @update:model-value="value => handleToolChange(value as number | undefined)"
         />
         <wd-form-item title="超时（秒）" title-width="170rpx">
           <wd-input-number

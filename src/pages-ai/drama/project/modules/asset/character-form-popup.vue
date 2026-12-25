@@ -73,7 +73,10 @@ watch(
   (appearances) => {
     appearances?.forEach((item) => {
       if (!appearanceForms[item.id]) {
-        appearanceForms[item.id] = { description: item.description, changeReason: item.changeReason }
+        appearanceForms[item.id] = {
+          description: item.description,
+          changeReason: item.changeReason,
+        }
       }
     })
   },

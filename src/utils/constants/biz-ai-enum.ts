@@ -773,7 +773,10 @@ export function getImageSizeRatio(width?: number, height?: number) {
 /** 解析尺寸 宽x高 */
 export function parseImageSize(size: string) {
   const [width, height] = size.split('x').map(Number)
-  return { width, height }
+  return {
+    width,
+    height,
+  }
 }
 
 // ========== AI 绘图：Midjourney ==========

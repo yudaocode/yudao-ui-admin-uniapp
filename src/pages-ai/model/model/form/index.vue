@@ -93,7 +93,11 @@ function handleBack() {
 
 /** 创建档位行 */
 function createReasoningRow(level = '', options: Record<string, unknown> = {}): ReasoningRow {
-  return { key: ++reasoningRowKey, level, options: JSON.stringify(options) }
+  return {
+    key: ++reasoningRowKey,
+    level,
+    options: JSON.stringify(options),
+  }
 }
 
 /** 设置思考配置的表单值 */
