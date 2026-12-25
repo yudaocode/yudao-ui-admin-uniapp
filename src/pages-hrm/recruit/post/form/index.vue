@@ -20,7 +20,6 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import {
   AGE_UNLIMITED_VALUE,
-  CommonStatusEnum,
   DICT_TYPE,
   HrmEmployeeEntryStatus,
   HrmRecruitEmergencyLevel,
@@ -32,6 +31,7 @@ import {
   SALARY_NEGOTIABLE_VALUE,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
+import { buildStatusOptions } from '@/utils/format'
 import { parseId } from '@/utils/id'
 import { handleTree } from '@/utils/tree'
 import { createFormSchema } from '@/utils/wot'
@@ -208,10 +208,10 @@ async function handleSubmit() {
 onMounted(async () => {
   const [areas, postTypes] = await Promise.all([
     getAreaTree(),
-    getRecruitPostTypeList({ status: CommonStatusEnum.ENABLE }),
+    getRecruitPostTypeList(),
   ])
   areaTree.value = areas
-  postTypeTree.value = handleTree(postTypes)
+  postTypeTree.value = handleTree(buildStatusOptions(postTypes))
   await getDetail()
 })
 </script>

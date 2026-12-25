@@ -16,7 +16,7 @@ import { getInitialBalanceList, saveInitialBalance } from '@/api/fms/config/init
 import AccountSetSwitch from '@/components/fms-account-set/account-set-switch.vue'
 import { useAccess } from '@/hooks/useAccess'
 import { formatFmsAmount, formatFmsQuantity, formatFmsStartTime } from '@/pages-fms/utils'
-import { FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE, FMS_SUBJECT_TYPE_OPTIONS } from '@/utils/constants'
+import { CommonStatusEnum, FMS_DEBIT_CREDIT_DIRECTION, FMS_SUBJECT_TYPE, FMS_SUBJECT_TYPE_OPTIONS } from '@/utils/constants'
 import { useFmsStore } from '@/store/fms'
 import { navigateBackPlus } from '@/utils'
 
@@ -197,18 +197,25 @@ function getRowName(row: ViewRow) {
   return `${row.subjectName}_${row.auxiliaries?.map(item => item.name).join('_')}`
 }
 
-/** 判断是否可编辑：辅助明细行，或未启用辅助核算的末级科目行 */
+/** 判断科目是否已停用：停用科目及其辅助明细只展示和汇总，不允许编辑和提交 */
+function isSubjectDisabled(row: ViewRow) {
+  return row.subjectStatus === CommonStatusEnum.DISABLE
+}
+
+/** 判断是否可编辑：启用科目的辅助明细行，或未启用辅助核算的末级科目行 */
 function canEditRow(row: ViewRow) {
   return (
     canSave.value
+    && !isSubjectDisabled(row)
     && (row.isAssist || (row.isLeaf && !row.auxiliaryAccounting))
   )
 }
 
-/** 判断是否可添加明细：启用辅助核算的末级科目行 */
+/** 判断是否可添加明细：科目未停用，且为启用辅助核算的末级科目行 */
 function canAddAssist(row: ViewRow) {
   return (
     canSave.value
+    && !isSubjectDisabled(row)
     && !row.isAssist
     && !!row.isLeaf
     && row.auxiliaryAccounting
@@ -328,7 +335,7 @@ async function handleSave() {
   }
   const assistRows = tableData.value.filter(row => row.isAssist)
   const balances: FmsInitialBalanceBalanceSaveReqVO[] = tableData.value
-    .filter(row => !row.isAssist && row.isLeaf)
+    .filter(row => !row.isAssist && row.isLeaf && !isSubjectDisabled(row))
     .map(row => ({
       subjectId: row.subjectId,
       ...pickAmounts(row),
@@ -340,7 +347,7 @@ async function handleSave() {
         })),
     }))
   if (!balances.length) {
-    toast.warning('当前科目类别暂无可保存的末级科目')
+    toast.warning('当前科目类别暂无可保存的启用末级科目')
     return
   }
   if (
@@ -483,6 +490,9 @@ onUnload(() => {
                 {{ row.isAssist ? getRowName(row) : `${row.subjectCode} ${row.subjectName}` }}
               </text>
             </view>
+            <wd-tag v-if="isSubjectDisabled(row)" type="danger" plain>
+              已停用
+            </wd-tag>
             <wd-tag :type="row.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? 'primary' : 'warning'" plain>
               {{ row.balanceDirection === FMS_DEBIT_CREDIT_DIRECTION.DEBIT ? '借' : '贷' }}
             </wd-tag>
