@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { getCategoryList } from '@/api/mall/product/category'
 import { useAccess } from '@/hooks/useAccess'
 import { navigateBackPlus } from '@/utils'
-import { DICT_TYPE } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { findChildren, handleTree } from '@/utils/tree'
 
 import Breadcrumb from './modules/breadcrumb.vue'
@@ -35,6 +35,8 @@ const breadcrumbRef = ref<InstanceType<typeof Breadcrumb>>()
 const currentList = computed(() => currentParentId.value === 0
   ? list.value
   : findChildren(list.value, currentParentId.value)) // 当前层级分类
+const canCreate = computed(() => currentParentId.value === 0
+  || list.value.find(item => item.id === currentParentId.value)?.status === CommonStatusEnum.ENABLE) // 上级分类停用时不能新增下级
 
 /** 返回上一页或上一层级 */
 function handleBack() {
@@ -173,7 +175,7 @@ onUnload(() => {
 
     <!-- 新增按钮 -->
     <wd-fab
-      v-if="hasAccessByCodes(['product:category:create'])"
+      v-if="canCreate && hasAccessByCodes(['product:category:create'])"
       position="right-bottom"
       type="primary"
       :expandable="false"

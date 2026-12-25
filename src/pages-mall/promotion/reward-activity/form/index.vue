@@ -15,7 +15,7 @@ import { getIntDictOptions } from '@/hooks/useDict'
 import ScopePicker from '@/pages-mall/promotion/components/scope-picker.vue'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { delay, navigateBackPlus } from '@/utils'
-import { DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
+import { CommonStatusEnum, DICT_TYPE, PromotionConditionTypeEnum, PromotionProductScopeEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 
@@ -112,10 +112,10 @@ function handleBack() {
   navigateBackPlus('/pages-mall/promotion/reward-activity/index')
 }
 
-/** 查询赠券候选（仅「后台指定发放」ADMIN=2 类型） */
+/** 查询赠券候选（仅启用的「后台指定发放」ADMIN=2 类型） */
 async function queryCouponTemplates(pageNo: number, pageSize: number) {
   try {
-    const data = await getCouponTemplatePage({ pageNo, pageSize, canTakeTypes: [2] })
+    const data = await getCouponTemplatePage({ pageNo, pageSize, status: CommonStatusEnum.ENABLE, canTakeTypes: [2] })
     data.list.forEach((item) => {
       if (item.id != null) {
         couponTemplateMap.value.set(item.id, item)

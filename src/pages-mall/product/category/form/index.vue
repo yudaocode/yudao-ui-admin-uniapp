@@ -11,6 +11,7 @@ import { createCategory, getCategory, getCategoryList, updateCategory } from '@/
 import { getIntDictOptions } from '@/hooks/useDict'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
+import { buildStatusOptions } from '@/utils/format'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
@@ -55,7 +56,7 @@ function handleBack() {
 /** 加载上级分类选项：顶级分类 + 一级分类 */
 async function loadOptions() {
   const list = await getCategoryList({ parentId: 0 })
-  parentOptions.value = [{ id: 0, name: '顶级分类' }, ...list]
+  parentOptions.value = [{ id: 0, name: '顶级分类' }, ...buildStatusOptions(list)]
 }
 
 /** 加载详情 */
