@@ -21,7 +21,7 @@ import {
   updateProductIssue,
 } from '@/api/mes/wm/product-issue'
 import WorkstationFormPicker from '@/pages-mes/md/workstation/components/workstation-form-picker.vue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/work-order-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductIssueStatusEnum } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'

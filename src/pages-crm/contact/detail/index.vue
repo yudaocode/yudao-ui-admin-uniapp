@@ -12,9 +12,9 @@ import { delay, navigateBackPlus } from '@/utils'
 import { BizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
 import ContactBusiness from '@/pages-crm/contact/detail/modules/contact-business.vue'
-import CrmFollowupRecords from '@/pages-crm/followup/components/followup-list.vue'
-import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
-import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list.vue'
+import FollowUpList from '@/pages-crm/followup/components/follow-up-list.vue'
+import OperateLogList from '@/pages-crm/operate-log/components/operate-log-list.vue'
+import PermissionList from '@/pages-crm/permission/components/permission-list.vue'
 import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue'
 
 const props = defineProps<{ id?: number | any }>()
@@ -207,16 +207,16 @@ onUnload(() => {
     </wd-cell-group>
 
     <!-- 跟进记录 -->
-    <CrmFollowupRecords v-else-if="activeTab === 'followup' && contactId" ref="followupRef" class="min-h-0 flex-1" embedded :biz-id="contactId" :biz-type="bizType" />
+    <FollowUpList v-else-if="activeTab === 'followup' && contactId" ref="followupRef" class="min-h-0 flex-1" embedded :biz-id="contactId" :biz-type="bizType" />
 
     <!-- 关联商机 -->
     <ContactBusiness v-else-if="activeTab === 'businesses' && contactId" :contact-id="contactId" :customer-id="detailData.customerId" :can-write="validateWrite" />
 
     <!-- 操作日志 -->
-    <CrmOperateLogs v-else-if="activeTab === 'log' && contactId" class="min-h-0 flex-1" :biz-id="contactId" :biz-type="bizType" />
+    <OperateLogList v-else-if="activeTab === 'log' && contactId" class="min-h-0 flex-1" :biz-id="contactId" :biz-type="bizType" />
 
     <!-- 团队成员（常驻挂载：底部业务操作需读取其权限校验） -->
-    <CrmPermissionTeam
+    <PermissionList
       v-if="contactId"
       v-show="activeTab === 'team'"
       ref="teamRef"

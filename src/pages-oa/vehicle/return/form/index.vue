@@ -11,7 +11,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { getVehicleApply } from '@/api/oa/vehicle/apply'
 import { createVehicleReturn, getVehicleReturn, updateVehicleReturn } from '@/api/oa/vehicle/return'
 import { delay, navigateBackPlus } from '@/utils'
-import ApplyPicker from '@/pages-oa/vehicle/apply/components/apply-picker.vue'
+import VehicleApplyPicker from '@/pages-oa/vehicle/apply/components/vehicle-apply-picker.vue'
 import { formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
@@ -262,7 +262,7 @@ onMounted(() => Promise.all([getDetail(), initFromApply()]))
     </view>
 
     <!-- 用车申请选择弹窗 -->
-    <ApplyPicker v-model="applyPickerVisible" :selected-id="formData.applyId" @select="handleApplySelect" />
+    <VehicleApplyPicker v-model="applyPickerVisible" :selected-id="formData.applyId" @select="handleApplySelect" />
 
     <!-- 底部保存按钮 -->
     <view class="yd-detail-footer">

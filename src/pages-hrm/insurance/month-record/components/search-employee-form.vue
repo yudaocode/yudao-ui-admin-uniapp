@@ -7,7 +7,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { getAreaTree } from '@/api/system/area'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
-import SchemeSearchPicker from './scheme-search-picker.vue'
+import InsuranceSchemeSearchPicker from '@/pages-hrm/insurance/scheme/components/insurance-scheme-search-picker.vue'
 
 const emit = defineEmits<{
   search: [data: Omit<HrmInsuranceMonthEmployeeRecordPageReqVO, 'monthRecordId'>]
@@ -83,7 +83,7 @@ onMounted(async () => {
         </view>
         <wd-input v-model="formData.employeeName" placeholder="请输入员工姓名" clearable />
       </view>
-      <SchemeSearchPicker
+      <InsuranceSchemeSearchPicker
         v-model="formData.schemeId"
         label="参保方案"
         placeholder="请选择参保方案"

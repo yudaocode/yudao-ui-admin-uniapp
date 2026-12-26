@@ -21,7 +21,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
-import CategoryPicker from './modules/category-picker.vue'
+import CategoryFormPicker from './modules/category-form-picker.vue'
 import TemplateEntryForm from './modules/template-entry-form.vue'
 
 /** 凭证模板表单分录：编辑时辅助核算项目数组始终存在 */
@@ -178,7 +178,7 @@ onMounted(async () => {
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <CategoryPicker
+          <CategoryFormPicker
             v-model="formData.categoryId"
             prop="categoryId"
             :categories="categories"

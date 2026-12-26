@@ -9,7 +9,7 @@ import { getThingModelList } from '@/api/iot/thing-model'
 import CronTab from '@/components/cron-tab/cron-tab.vue'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
-import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
+import ThingModelFormPicker from '@/pages-iot/thing-model/components/thing-model-form-picker.vue'
 import { deviceStatusOptions, IOT_ALL_DEVICE_OPTION, IotRuleSceneTriggerTypeEnum, IoTThingModelTypeEnum, isDeviceTrigger, operatorOptions, triggerTypeOptions } from '@/utils/constants'
 
 import ConditionGroupEditor from './condition-group-editor.vue'
@@ -140,7 +140,7 @@ function onProductChange() {
           placeholder="请选择设备"
           :columns="deviceOptions"
         />
-        <ThingModelPicker
+        <ThingModelFormPicker
           v-if="showIdentifier"
           v-model="triggerData.identifier"
           label="监控项"

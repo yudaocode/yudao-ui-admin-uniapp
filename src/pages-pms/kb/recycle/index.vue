@@ -23,7 +23,7 @@ import {
 } from '@/api/pms/kb/recycle'
 import { getDictLabel } from '@/hooks/useDict'
 import { DICT_TYPE, PmsKnowledgeObjectType } from '@/utils/constants'
-import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
+import KnowledgeLibrarySearchPicker from '@/pages-pms/kb/library/components/knowledge-library-search-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import { formatDateTime } from '@/utils/date'
 import { formatFileSize, openFile } from '@/utils/download'
@@ -188,7 +188,7 @@ onMounted(async () => {
 
     <!-- 内容回收站的知识库选择 -->
     <view v-if="activeTab !== 'library'" class="mx-24rpx mt-16rpx">
-      <LibrarySearchPicker
+      <KnowledgeLibrarySearchPicker
         v-model="contentLibraryId"
         :all-option="false"
         @change="handleContentLibraryChange"

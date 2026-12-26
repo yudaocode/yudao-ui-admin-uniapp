@@ -8,7 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteProduct, getProduct } from '@/api/crm/product'
 import { useAccess } from '@/hooks/useAccess'
-import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
+import OperateLogList from '@/pages-crm/operate-log/components/operate-log-list.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BizTypeEnum, DICT_TYPE } from '@/utils/constants'
 import { formatYuan } from '@/utils/number'
@@ -136,7 +136,7 @@ onUnload(() => {
     </wd-cell-group>
 
     <!-- 操作日志 -->
-    <CrmOperateLogs v-else-if="activeTab === 'log' && productId" class="min-h-0 flex-1" :biz-id="productId" :biz-type="bizType" />
+    <OperateLogList v-else-if="activeTab === 'log' && productId" class="min-h-0 flex-1" :biz-id="productId" :biz-type="bizType" />
 
     <!-- 底部操作（按 tab 区分，只放当前模块的操作） -->
     <view v-if="hasFooter" class="yd-detail-footer">

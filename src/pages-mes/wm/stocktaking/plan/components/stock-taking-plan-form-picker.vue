@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 
 import { getStockTakingPlan } from '@/api/mes/wm/stocktaking/plan'
 
-import PlanPicker from './plan-picker.vue'
+import StockTakingPlanPicker from './stock-taking-plan-picker.vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -31,7 +31,7 @@ const emit = defineEmits<{
   'clear': []
 }>()
 
-const pickerRef = ref<InstanceType<typeof PlanPicker>>()
+const pickerRef = ref<InstanceType<typeof StockTakingPlanPicker>>()
 const selectedPlan = ref<MesWmStockTakingPlanRespVO>() // 当前盘点方案
 const displayValue = computed(() => {
   if (selectedPlan.value) {
@@ -144,5 +144,5 @@ defineExpose({ format })
     </view>
   </wd-form-item>
 
-  <PlanPicker ref="pickerRef" @confirm="handleConfirm" />
+  <StockTakingPlanPicker ref="pickerRef" @confirm="handleConfirm" />
 </template>

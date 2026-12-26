@@ -8,7 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { updateRecruitCandidatePost } from '@/api/hrm/recruit/candidate'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch } from '@/pages-hrm/utils'
-import PostFormPicker from '@/pages-hrm/recruit/post/components/post-form-picker.vue'
+import RecruitPostFormPicker from '@/pages-hrm/recruit/post/components/recruit-post-form-picker.vue'
 
 const emit = defineEmits<{
   success: []
@@ -73,7 +73,7 @@ defineExpose({ open })
           <wd-form-item title="候选人数" title-width="180rpx">
             <text>{{ candidateIds.length }} 人</text>
           </wd-form-item>
-          <PostFormPicker v-model="formData.postId" prop="postId" :clearable="false" />
+          <RecruitPostFormPicker v-model="formData.postId" prop="postId" :clearable="false" />
         </wd-cell-group>
       </wd-form>
       <view class="mt-32rpx flex gap-24rpx">

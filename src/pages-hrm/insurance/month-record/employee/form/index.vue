@@ -19,7 +19,7 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDisplayPercent } from '@/utils/number'
 
-import SchemeFormPicker from '../../components/scheme-form-picker.vue'
+import InsuranceSchemeFormPicker from '@/pages-hrm/insurance/scheme/components/insurance-scheme-form-picker.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -156,7 +156,7 @@ onMounted(getDetail)
             title="员工"
             :value="`${formData.employeeName || ''}${formData.jobNumber ? ` / ${formData.jobNumber}` : ''}`"
           />
-          <SchemeFormPicker
+          <InsuranceSchemeFormPicker
             v-model="formData.schemeId"
             label="参保方案"
             prop="schemeId"

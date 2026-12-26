@@ -17,8 +17,8 @@ import { BarcodeBizTypeEnum, DICT_TYPE, MesProWorkOrderStatusEnum, MesProWorkOrd
 import { formatDate, formatDateTime } from '@/utils/date'
 import { parseId } from '@/utils/id'
 
-import WorkOrderBomList from '../components/workorder-bom-list.vue'
-import WorkOrderItemList from '../components/workorder-item-list.vue'
+import WorkOrderBomList from '../components/work-order-bom-list.vue'
+import WorkOrderItemList from '../components/work-order-item-list.vue'
 
 const props = defineProps<{
   id?: number | string

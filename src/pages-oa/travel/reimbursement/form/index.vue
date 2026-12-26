@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
-import ApplyPicker from '@/pages-oa/travel/apply/components/apply-picker.vue'
+import TravelApplyPicker from '@/pages-oa/travel/apply/components/travel-apply-picker.vue'
 import { createTravelReimbursement, getTravelReimbursement, updateTravelReimbursement } from '@/api/oa/travel/reimbursement'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -363,7 +363,7 @@ onMounted(getDetail)
     </view>
 
     <!-- 出差申请选择弹窗 -->
-    <ApplyPicker v-model="applyPickerVisible" :selected-id="formData.travelApplyId" @select="handleApplySelect" />
+    <TravelApplyPicker v-model="applyPickerVisible" :selected-id="formData.travelApplyId" @select="handleApplySelect" />
 
     <!-- 底部保存按钮 -->
     <view class="yd-detail-footer">

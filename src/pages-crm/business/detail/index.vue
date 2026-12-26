@@ -11,9 +11,9 @@ import { useAccess } from '@/hooks/useAccess'
 import { getDictLabel } from '@/hooks/useDict'
 import ContactList from '@/pages-crm/contact/components/contact-list.vue'
 import ContractList from '@/pages-crm/contract/components/contract-list.vue'
-import CrmFollowupRecords from '@/pages-crm/followup/components/followup-list.vue'
-import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
-import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list.vue'
+import FollowUpList from '@/pages-crm/followup/components/follow-up-list.vue'
+import OperateLogList from '@/pages-crm/operate-log/components/operate-log-list.vue'
+import PermissionList from '@/pages-crm/permission/components/permission-list.vue'
 import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BizTypeEnum, DICT_TYPE } from '@/utils/constants'
@@ -260,7 +260,7 @@ onUnload(() => {
     </template>
 
     <!-- 跟进记录 -->
-    <CrmFollowupRecords v-else-if="activeTab === 'followup' && businessId" ref="followupRef" class="min-h-0 flex-1" embedded :biz-id="businessId" :biz-type="bizType" />
+    <FollowUpList v-else-if="activeTab === 'followup' && businessId" ref="followupRef" class="min-h-0 flex-1" embedded :biz-id="businessId" :biz-type="bizType" />
 
     <!-- 联系人 -->
     <ContactList v-else-if="activeTab === 'contacts' && businessId" ref="listRef" class="min-h-0 flex-1" :business-id="businessId" :customer-id="detailData.customerId" />
@@ -269,10 +269,10 @@ onUnload(() => {
     <ContractList v-else-if="activeTab === 'contracts' && businessId" ref="listRef" class="min-h-0 flex-1" :business-id="businessId" />
 
     <!-- 操作日志 -->
-    <CrmOperateLogs v-else-if="activeTab === 'log' && businessId" class="min-h-0 flex-1" :biz-id="businessId" :biz-type="bizType" />
+    <OperateLogList v-else-if="activeTab === 'log' && businessId" class="min-h-0 flex-1" :biz-id="businessId" :biz-type="bizType" />
 
     <!-- 团队成员（常驻挂载：底部业务操作需读取其权限校验） -->
-    <CrmPermissionTeam
+    <PermissionList
       v-if="businessId"
       v-show="activeTab === 'team'"
       ref="teamRef"

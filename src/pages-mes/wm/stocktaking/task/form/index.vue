@@ -20,7 +20,7 @@ import { formatDate, formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
 import { useAccess } from '@/hooks/useAccess'
 
-import PlanFormPicker from '../../plan/components/plan-form-picker.vue'
+import StockTakingPlanFormPicker from '../../plan/components/stock-taking-plan-form-picker.vue'
 import TaskLineMaintain from './modules/task-line-maintain.vue'
 import TaskResultMaintain from './modules/task-result-maintain.vue'
 
@@ -248,7 +248,7 @@ onMounted(async () => {
               placeholder="请输入任务名称"
             />
           </wd-form-item>
-          <PlanFormPicker
+          <StockTakingPlanFormPicker
             v-model="formData.planId"
             prop="planId"
             :disabled="isHeaderReadonly"

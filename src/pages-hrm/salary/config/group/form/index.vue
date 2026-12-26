@@ -15,7 +15,7 @@ import {
 } from '@/api/hrm/salary/config/group'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
-import TaxRuleFormPicker from '@/pages-hrm/salary/config/tax-rule/components/tax-rule-form-picker.vue'
+import SalaryTaxRuleFormPicker from '@/pages-hrm/salary/config/tax-rule/components/salary-tax-rule-form-picker.vue'
 import {
   HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL,
   HRM_SALARY_GROUP_DEFAULT_STANDARD,
@@ -138,7 +138,7 @@ onMounted(getDetail)
               :maxlength="64"
             />
           </wd-form-item>
-          <TaxRuleFormPicker v-model="formData.taxRuleId" prop="taxRuleId" />
+          <SalaryTaxRuleFormPicker v-model="formData.taxRuleId" prop="taxRuleId" />
           <wd-cell title="计薪标准" :value="`${HRM_SALARY_GROUP_DEFAULT_STANDARD} 天 / 月`" />
           <wd-cell title="调薪规则" :value="HRM_SALARY_GROUP_DEFAULT_CHANGE_RULE_LABEL" />
         </wd-cell-group>

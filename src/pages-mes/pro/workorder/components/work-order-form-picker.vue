@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 
 import { getWorkOrder } from '@/api/mes/pro/work-order'
 
-import WorkOrderPicker from './workorder-picker.vue'
+import WorkOrderPicker from './work-order-picker.vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: number

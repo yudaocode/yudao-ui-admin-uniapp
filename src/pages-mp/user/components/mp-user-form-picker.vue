@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 
 import { getUser } from '@/api/mp/user'
 
-import UserPicker from './user-picker.vue'
+import MpUserPicker from './mp-user-picker.vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -28,7 +28,7 @@ const emit = defineEmits<{
   'change': [user: MpUserRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof UserPicker>>()
+const pickerRef = ref<InstanceType<typeof MpUserPicker>>()
 const selectedUser = ref<MpUserRespVO>()
 const displayValue = computed(() => {
   if (selectedUser.value) {
@@ -105,5 +105,5 @@ defineExpose({ format })
     @click="handleOpen"
   />
 
-  <UserPicker ref="pickerRef" :account-id="accountId" @confirm="handleConfirm" />
+  <MpUserPicker ref="pickerRef" :account-id="accountId" @confirm="handleConfirm" />
 </template>

@@ -15,7 +15,7 @@ import { createAndonRecord, getAndonRecord, updateAndonRecord } from '@/api/mes/
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation-picker.vue'
 import ProcessPicker from '@/pages-mes/pro/process/components/process-picker.vue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/work-order-form-picker.vue'
 import { useUserStore } from '@/store/user'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesProAndonStatusEnum } from '@/utils/constants'

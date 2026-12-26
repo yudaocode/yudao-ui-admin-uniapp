@@ -16,7 +16,7 @@ import { executeBatch } from '@/pages-hrm/utils'
 import { DICT_TYPE, HrmInsuranceSchemeType } from '@/utils/constants'
 import { formatDisplayPercent } from '@/utils/number'
 
-import SchemeFormPicker from './scheme-form-picker.vue'
+import InsuranceSchemeFormPicker from '@/pages-hrm/insurance/scheme/components/insurance-scheme-form-picker.vue'
 
 const emit = defineEmits<{
   success: []
@@ -127,7 +127,7 @@ defineExpose({ open })
         </view>
         <wd-form ref="formRef" :model="formData" :schema="formSchema">
           <wd-cell title="已选员工" :value="`${formData.ids.length} 人`" />
-          <SchemeFormPicker
+          <InsuranceSchemeFormPicker
             v-model="formData.schemeId"
             label="参保方案"
             prop="schemeId"

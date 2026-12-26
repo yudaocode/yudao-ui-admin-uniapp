@@ -11,7 +11,7 @@ import { getThingModelTSLByProductId } from '@/api/iot/thing-model'
 import AlertConfigFormPicker from '@/pages-iot/alert/config/components/alert-config-form-picker.vue'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
-import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
+import ThingModelFormPicker from '@/pages-iot/thing-model/components/thing-model-form-picker.vue'
 import { actionTypeOptions, IOT_ALL_DEVICE_OPTION, IoTDataSpecsDataTypeEnum, IotRuleSceneActionTypeEnum, IoTThingModelAccessModeEnum } from '@/utils/constants'
 import { formatJson } from '@/utils/format'
 
@@ -229,7 +229,7 @@ function fillParamsExample() {
           placeholder="请选择设备"
           :columns="deviceOptions"
         />
-        <ThingModelPicker
+        <ThingModelFormPicker
           v-if="isServiceInvoke"
           v-model="actionData.identifier"
           label="服务"

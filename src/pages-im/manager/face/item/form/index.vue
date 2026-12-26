@@ -12,7 +12,7 @@ import {
   getManagerFacePackItem,
   updateManagerFacePackItem,
 } from '@/api/im/manager/face/item'
-import FacePackFormPicker from '@/pages-im/manager/face/pack/components/pack-form-picker.vue'
+import FacePackFormPicker from '@/pages-im/manager/face/pack/components/face-pack-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'

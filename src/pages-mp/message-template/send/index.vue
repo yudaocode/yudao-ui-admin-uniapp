@@ -8,7 +8,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getMessageTemplate, sendMessageTemplate } from '@/api/mp/message-template'
-import MpUserFormPicker from '@/pages-mp/user/components/user-form-picker.vue'
+import MpUserFormPicker from '@/pages-mp/user/components/mp-user-form-picker.vue'
 import { delay, navigateBackPlus, normalizeEscapedNewlines } from '@/utils'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'

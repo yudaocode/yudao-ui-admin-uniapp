@@ -18,7 +18,7 @@ import {
 } from '@/api/mes/wm/packages/line'
 import { formatDateTime } from '@/utils/date'
 import { createFormSchema } from '@/utils/wot'
-import WorkOrderPicker from '@/pages-mes/pro/workorder/components/workorder-picker.vue'
+import WorkOrderPicker from '@/pages-mes/pro/workorder/components/work-order-picker.vue'
 
 import ItemPicker from '../../../md/item/components/item-picker.vue'
 

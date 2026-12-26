@@ -30,7 +30,7 @@ import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
 import WorkItemFormPicker from '../components/work-item-form-picker.vue'
-import WorkItemLabelFormPicker from './modules/label-form-picker.vue'
+import WorkItemLabelFormPicker from './modules/work-item-label-form-picker.vue'
 import WorkItemLabelManage from './modules/label-manage.vue'
 
 const props = defineProps<{

@@ -10,7 +10,7 @@ import {
   getProductCategorySummary,
   getProductSalesList,
 } from '@/api/crm/statistics/product'
-import CrmProductSearchPicker from '@/components/crm-select/product-search-picker.vue'
+import ProductSearchPicker from '@/components/crm-select/product-search-picker.vue'
 import DeptFormPicker from '@/components/system-select/dept-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { useUserStore } from '@/store/user'
@@ -189,7 +189,7 @@ onMounted(async () => {
             placeholder="请选择产品分类"
             @change="loadData"
           />
-          <CrmProductSearchPicker
+          <ProductSearchPicker
             v-model="filters.productId"
             @change="loadData"
           />

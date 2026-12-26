@@ -8,7 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createMeetingRoomBooking, getMeetingRoomBooking, updateMeetingRoomBooking } from '@/api/oa/meetingroom/booking'
-import RoomPicker from '@/pages-oa/meetingroom/room/components/room-picker.vue'
+import MeetingRoomPicker from '@/pages-oa/meetingroom/room/components/meeting-room-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
@@ -249,7 +249,7 @@ onMounted(getDetail)
     </view>
 
     <!-- 会议室选择弹窗 -->
-    <RoomPicker v-model="roomPickerVisible" :selected-id="formData.roomId" @select="handleRoomSelect" @schedule="handleRoomSchedule" />
+    <MeetingRoomPicker v-model="roomPickerVisible" :selected-id="formData.roomId" @select="handleRoomSelect" @schedule="handleRoomSchedule" />
 
     <!-- 底部保存按钮 -->
     <view class="yd-detail-footer">

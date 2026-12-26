@@ -8,7 +8,7 @@ import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
-import SmsChannelSearchPicker from '../channel/components/search-picker.vue'
+import SmsChannelSearchPicker from '../channel/components/sms-channel-search-picker.vue'
 
 const emit = defineEmits<{
   search: [data: SmsTemplatePageReqVO]

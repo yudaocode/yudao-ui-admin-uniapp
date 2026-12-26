@@ -20,7 +20,7 @@ import {
   submitOutsourceIssue,
   updateOutsourceIssue,
 } from '@/api/mes/wm/outsource-issue'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/work-order-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,

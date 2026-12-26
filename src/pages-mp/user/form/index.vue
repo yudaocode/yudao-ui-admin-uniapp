@@ -8,7 +8,7 @@ import { onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { getUser, updateUser } from '@/api/mp/user'
-import TagFormPicker from '@/pages-mp/tag/components/tag-form-picker.vue'
+import MpTagFormPicker from '@/pages-mp/tag/components/mp-tag-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 
@@ -106,7 +106,7 @@ onMounted(getDetail)
           <wd-form-item title="备注" title-width="220rpx" prop="remark">
             <wd-input v-model="formData.remark" clearable placeholder="请输入备注" />
           </wd-form-item>
-          <TagFormPicker v-model="formData.tagIds" :account-id="accountId" />
+          <MpTagFormPicker v-model="formData.tagIds" :account-id="accountId" />
         </wd-cell-group>
       </wd-form>
     </view>

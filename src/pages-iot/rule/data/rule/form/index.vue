@@ -19,8 +19,8 @@ import { getThingModelList } from '@/api/iot/thing-model'
 import { getIntDictOptions } from '@/hooks/useDict'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
-import DataSinkPicker from '@/pages-iot/rule/data/sink/components/data-sink-picker.vue'
-import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
+import DataSinkFormPicker from '@/pages-iot/rule/data/sink/components/data-sink-form-picker.vue'
+import ThingModelFormPicker from '@/pages-iot/thing-model/components/thing-model-form-picker.vue'
 import { getAllIdentifierLabel } from '@/pages-iot/utils'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IOT_ALL_DEVICE_OPTION, IotDeviceMessageMethodEnum, IoTThingModelTypeEnum } from '@/utils/constants'
@@ -267,7 +267,7 @@ onMounted(async () => {
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-          <DataSinkPicker v-model="formData.sinkIds" prop="sinkIds" :columns="sinkOptions" />
+          <DataSinkFormPicker v-model="formData.sinkIds" prop="sinkIds" :columns="sinkOptions" />
           <wd-form-item title="规则描述" title-width="200rpx" prop="description">
             <wd-textarea v-model="formData.description" placeholder="请输入规则描述" :maxlength="200" show-word-limit />
           </wd-form-item>
@@ -321,7 +321,7 @@ onMounted(async () => {
               label-width="180rpx"
               @update:model-value="handleSourceMethodChange(item)"
             />
-            <ThingModelPicker
+            <ThingModelFormPicker
               v-if="shouldShowIdentifierSelect(item)"
               v-model="item.identifier"
               label="标识符"

@@ -8,7 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createCodegenList, getDatabaseTableList } from '@/api/infra/codegen'
 import { delay, navigateBackPlus } from '@/utils'
-import DataSourcePicker from '@/pages-infra/data-source-config/components/data-source-picker.vue'
+import DataSourceConfigFormPicker from '@/pages-infra/data-source-config/components/data-source-config-form-picker.vue'
 
 definePage({
   style: {
@@ -90,7 +90,7 @@ async function handleImport() {
 
     <!-- 数据源 + 表名搜索 -->
     <view class="bg-white">
-      <DataSourcePicker v-model="dataSourceConfigId" @change="getList" />
+      <DataSourceConfigFormPicker v-model="dataSourceConfigId" @change="getList" />
     </view>
     <view class="flex items-center gap-16rpx bg-white px-24rpx pb-20rpx">
       <wd-input v-model="searchName" class="flex-1" placeholder="按表名称搜索" clearable />

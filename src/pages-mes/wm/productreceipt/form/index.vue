@@ -19,7 +19,7 @@ import {
   submitProductReceipt,
   updateProductReceipt,
 } from '@/api/mes/wm/product-receipt'
-import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/workorder-form-picker.vue'
+import WorkOrderFormPicker from '@/pages-mes/pro/workorder/components/work-order-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, MesAutoCodeRuleCode, MesWmProductReceiptStatusEnum } from '@/utils/constants'
 import { formatDate } from '@/utils/date'

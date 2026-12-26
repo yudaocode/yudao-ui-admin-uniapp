@@ -14,7 +14,7 @@ import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
-import SmsChannelFormPicker from '../../channel/components/form-picker.vue'
+import SmsChannelFormPicker from '../../channel/components/sms-channel-form-picker.vue'
 
 const props = defineProps<{
   id?: string

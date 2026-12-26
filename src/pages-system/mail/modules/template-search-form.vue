@@ -8,7 +8,7 @@ import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange } from '@/utils/date'
 
-import MailAccountSearchPicker from '../account/components/search-picker.vue'
+import MailAccountSearchPicker from '../account/components/mail-account-search-picker.vue'
 
 const emit = defineEmits<{
   search: [data: MailTemplatePageReqVO]

@@ -7,7 +7,7 @@ import { ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { saveInsuranceEmployeeInfo } from '@/api/hrm/insurance/employee-info'
-import SchemeFormPicker from '@/pages-hrm/insurance/month-record/components/scheme-form-picker.vue'
+import InsuranceSchemeFormPicker from '@/pages-hrm/insurance/scheme/components/insurance-scheme-form-picker.vue'
 import { formatHrmMonth } from '@/pages-hrm/utils'
 import { createFormSchema } from '@/utils/wot'
 
@@ -65,7 +65,7 @@ defineExpose({ open })
       </view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
-          <SchemeFormPicker
+          <InsuranceSchemeFormPicker
             v-model="formData.schemeId"
             label="参保方案"
             label-width="220rpx"

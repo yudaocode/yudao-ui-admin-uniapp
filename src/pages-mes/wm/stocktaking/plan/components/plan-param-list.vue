@@ -40,9 +40,9 @@ const list = ref<MesWmStockTakingPlanParamRespVO[]>([])
 const pagingRef = ref<ZPagingRef<MesWmStockTakingPlanParamRespVO>>()
 const total = ref(0)
 const formVisible = ref(false)
+const title = computed(() => `${formData.value.id ? '编辑' : '添加'}盘点条件`)
 const formLoading = ref(false)
 const formRef = ref<FormInstance>()
-const formMode = ref<'create' | 'update'>('create')
 const formData = ref<Partial<MesWmStockTakingPlanParamSaveReqVO>>(getDefaultFormData())
 const loadingDetail = ref(false) // 编辑回显状态
 const locationWarehouseId = ref<number>() // 库区条件所属仓库
@@ -51,7 +51,6 @@ const areaLocationId = ref<number>() // 库位条件所属库区
 const itemPickerRef = ref<InstanceType<typeof ItemPicker>>()
 const batchPickerRef = ref<InstanceType<typeof BatchPicker>>()
 
-const formTitle = computed(() => formMode.value === 'create' ? '添加盘点条件' : '编辑盘点条件')
 const qualityStatusValue = ref<number>() // 质量状态临时值
 const formSchema = createFormSchema({
   type: [{ required: true, message: '条件类型不能为空' }],
@@ -106,27 +105,27 @@ function reloadList() {
   pagingRef.value?.reload()
 }
 
-/** 打开新增表单 */
-function openCreateForm() {
-  formMode.value = 'create'
-  formData.value = getDefaultFormData()
+/** 新增或编辑盘点条件 */
+async function handleForm(item?: MesWmStockTakingPlanParamRespVO) {
+  if (item && !item.id) {
+    return
+  }
+  formData.value = { ...getDefaultFormData(), id: item?.id }
   qualityStatusValue.value = undefined
   resetCascadeData()
   formVisible.value = true
-}
-
-/** 打开编辑表单 */
-async function openUpdateForm(item: MesWmStockTakingPlanParamRespVO) {
-  if (!item.id) {
+  if (!item?.id) {
     return
   }
-  formMode.value = 'update'
-  resetCascadeData()
-  formVisible.value = true
   formLoading.value = true
   loadingDetail.value = true
   try {
     const data = await getStockTakingPlanParam(item.id)
+    if (!data) {
+      toast.warning('盘点条件不存在或已删除')
+      formVisible.value = false
+      return
+    }
     formData.value = data
     qualityStatusValue.value = data.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS
       ? (data.valueCode ? Number(data.valueCode) : undefined)
@@ -284,12 +283,12 @@ async function handleSubmit() {
     if (formData.value.type === MesWmStockTakingParamTypeEnum.QUALITY_STATUS) {
       formData.value.valueId = undefined
     }
-    if (formMode.value === 'create') {
-      await createStockTakingPlanParam(formData.value as MesWmStockTakingPlanParamSaveReqVO)
-      toast.success('新增成功')
-    } else if (formData.value.id) {
+    if (formData.value.id) {
       await updateStockTakingPlanParam(formData.value as MesWmStockTakingPlanParamSaveReqVO)
       toast.success('修改成功')
+    } else {
+      await createStockTakingPlanParam(formData.value as MesWmStockTakingPlanParamSaveReqVO)
+      toast.success('新增成功')
     }
     formVisible.value = false
     reloadList()
@@ -339,7 +338,7 @@ onUnmounted(() => {
         v-if="!readonly"
         size="small"
         type="primary"
-        @click.stop="openCreateForm"
+        @click.stop="handleForm()"
       >
         添加条件
       </wd-button>
@@ -384,7 +383,7 @@ onUnmounted(() => {
             <text class="text-[#999]">备注：</text>{{ item.remark }}
           </view>
           <view v-if="!readonly" class="mt-16rpx flex justify-end gap-16rpx">
-            <wd-button size="small" type="warning" variant="plain" @click.stop="openUpdateForm(item)">
+            <wd-button size="small" type="warning" variant="plain" @click.stop="handleForm(item)">
               编辑
             </wd-button>
             <wd-button size="small" type="danger" variant="plain" @click.stop="handleDelete(item)">
@@ -408,7 +407,7 @@ onUnmounted(() => {
             取消
           </wd-button>
           <view class="text-32rpx text-[#333] font-semibold">
-            {{ formTitle }}
+            {{ title }}
           </view>
           <wd-button size="small" type="primary" :loading="formLoading" @click="handleSubmit">
             保存

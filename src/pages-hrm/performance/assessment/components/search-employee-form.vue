@@ -5,7 +5,7 @@ import type { HrmPerformancePlanRespVO } from '@/api/hrm/performance/plan'
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { getPerformanceArchivePlanSimpleList } from '@/api/hrm/performance/assessment'
-import ArchivePlanSearchPicker from '@/pages-hrm/performance/plan/components/archive-plan-search-picker.vue'
+import PerformanceArchivePlanSearchPicker from '@/pages-hrm/performance/plan/components/performance-archive-plan-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{
@@ -67,7 +67,7 @@ onMounted(loadPlanList)
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <ArchivePlanSearchPicker v-model="formData.planId" :options="planList" />
+      <PerformanceArchivePlanSearchPicker v-model="formData.planId" :options="planList" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" variant="plain" @click="handleReset">
           重置

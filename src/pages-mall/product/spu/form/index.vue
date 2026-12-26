@@ -11,10 +11,10 @@ import { parseId } from '@/utils/id'
 import { createSpu, getSpuDetail, updateSpu } from '@/api/mall/product/spu'
 import { delay, navigateBackPlus } from '@/utils'
 import { DeliveryTypeEnum, DICT_TYPE } from '@/utils/constants'
-import BrandSelect from '@/pages-mall/product/brand/components/brand-select.vue'
+import BrandFormPicker from '@/pages-mall/product/brand/components/brand-form-picker.vue'
 import CategorySelect from '@/pages-mall/product/category/components/category-select.vue'
 import SkuEditor from '@/pages-mall/product/spu/form/modules/sku-editor.vue'
-import TemplateSelect from '@/pages-mall/trade/delivery/express-template/components/template-select.vue'
+import ExpressTemplateFormPicker from '@/pages-mall/trade/delivery/express-template/components/express-template-form-picker.vue'
 import { getIntDictOptions } from '@/hooks/useDict'
 import { fenToYuan, yuanToFen } from '@/utils/number'
 import { createFormSchema } from '@/utils/wot'
@@ -244,7 +244,7 @@ onMounted(loadDetail)
                 <wd-input v-model="formData.name" clearable placeholder="请输入商品名称" />
               </wd-form-item>
               <CategorySelect v-model="formData.categoryId" label="商品分类" label-width="200rpx" prop="categoryId" />
-              <BrandSelect v-model="formData.brandId" label="商品品牌" label-width="200rpx" prop="brandId" />
+              <BrandFormPicker v-model="formData.brandId" label="商品品牌" label-width="200rpx" prop="brandId" />
               <wd-form-item title="关键字" title-width="200rpx" prop="keyword">
                 <wd-input v-model="formData.keyword" clearable placeholder="请输入关键字" />
               </wd-form-item>
@@ -310,7 +310,7 @@ onMounted(loadDetail)
                   </wd-checkbox>
                 </wd-checkbox-group>
               </wd-form-item>
-              <TemplateSelect
+              <ExpressTemplateFormPicker
                 v-if="formData.deliveryTypes?.includes(DeliveryTypeEnum.EXPRESS)"
                 v-model="formData.deliveryTemplateId"
                 label="运费模板"

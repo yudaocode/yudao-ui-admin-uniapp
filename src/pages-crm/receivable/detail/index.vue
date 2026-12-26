@@ -8,8 +8,8 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { deleteReceivable, getReceivable, submitReceivable } from '@/api/crm/receivable'
 import { useAccess } from '@/hooks/useAccess'
-import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
-import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list.vue'
+import OperateLogList from '@/pages-crm/operate-log/components/operate-log-list.vue'
+import PermissionList from '@/pages-crm/permission/components/permission-list.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { BizTypeEnum, CrmAuditStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateTime } from '@/utils/date'
@@ -212,7 +212,7 @@ onUnload(() => {
     </wd-cell-group>
 
     <!-- 团队成员（常驻挂载：底部业务操作需读取其权限校验） -->
-    <CrmPermissionTeam
+    <PermissionList
       v-if="receivableId"
       v-show="activeTab === 'team'"
       ref="teamRef"
@@ -224,7 +224,7 @@ onUnload(() => {
     />
 
     <!-- 操作日志 -->
-    <CrmOperateLogs v-if="activeTab === 'log' && receivableId" class="min-h-0 flex-1" :biz-id="receivableId" :biz-type="bizType" />
+    <OperateLogList v-if="activeTab === 'log' && receivableId" class="min-h-0 flex-1" :biz-id="receivableId" :biz-type="bizType" />
 
     <!-- 底部操作（按 tab 区分，只放当前模块的操作） -->
     <view v-if="hasFooter" class="yd-detail-footer">

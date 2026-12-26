@@ -7,8 +7,8 @@ import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { formatDateRange } from '@/utils/date'
 import { DICT_TYPE, HrmEmployeeEntryStatus } from '@/utils/constants'
-import ChannelSearchPicker from '@/pages-hrm/recruit/channel/components/channel-search-picker.vue'
-import PostSearchPicker from '@/pages-hrm/recruit/post/components/post-search-picker.vue'
+import RecruitChannelSearchPicker from '@/pages-hrm/recruit/channel/components/recruit-channel-search-picker.vue'
+import RecruitPostSearchPicker from '@/pages-hrm/recruit/post/components/recruit-post-search-picker.vue'
 import EmployeeSearchPicker from '@/pages-hrm/employee/components/employee-search-picker.vue'
 
 const emit = defineEmits<{
@@ -126,14 +126,14 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.search" placeholder="姓名、手机号或邮箱" clearable />
       </view>
-      <PostSearchPicker v-model="formData.postId" />
+      <RecruitPostSearchPicker v-model="formData.postId" />
       <EmployeeSearchPicker
         v-model="formData.ownerEmployeeId"
         label="招聘负责人"
         placeholder="请选择招聘负责人"
         :entry-status="HrmEmployeeEntryStatus.ACTIVE"
       />
-      <ChannelSearchPicker v-model="formData.channelId" />
+      <RecruitChannelSearchPicker v-model="formData.channelId" />
       <yd-search-picker
         v-model="formData.sex"
         label="性别"

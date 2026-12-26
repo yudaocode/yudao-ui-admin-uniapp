@@ -14,7 +14,7 @@ import { CommonStatusEnum, DICT_TYPE } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
 
-import MailAccountFormPicker from '../../account/components/form-picker.vue'
+import MailAccountFormPicker from '../../account/components/mail-account-form-picker.vue'
 
 const props = defineProps<{
   id?: string

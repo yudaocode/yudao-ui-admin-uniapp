@@ -4,7 +4,7 @@ import type { MesProCardPageReqVO } from '@/api/mes/pro/card'
 import { computed, reactive, ref } from 'vue'
 
 import ItemSearchPicker from '@/pages-mes/md/item/components/item-search-picker.vue'
-import WorkOrderSearchPicker from '@/pages-mes/pro/workorder/components/workorder-search-picker.vue'
+import WorkOrderSearchPicker from '@/pages-mes/pro/workorder/components/work-order-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 
 const emit = defineEmits<{

@@ -8,7 +8,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { updateRecruitCandidateChannel } from '@/api/hrm/recruit/candidate'
 import { createFormSchema } from '@/utils/wot'
 import { executeBatch } from '@/pages-hrm/utils'
-import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
+import RecruitChannelFormPicker from '@/pages-hrm/recruit/channel/components/recruit-channel-form-picker.vue'
 
 const emit = defineEmits<{
   success: []
@@ -73,7 +73,7 @@ defineExpose({ open })
           <wd-form-item title="候选人数" title-width="180rpx">
             <text>{{ candidateIds.length }} 人</text>
           </wd-form-item>
-          <ChannelFormPicker v-model="formData.channelId" prop="channelId" :clearable="false" />
+          <RecruitChannelFormPicker v-model="formData.channelId" prop="channelId" :clearable="false" />
         </wd-cell-group>
       </wd-form>
       <view class="mt-32rpx flex gap-24rpx">

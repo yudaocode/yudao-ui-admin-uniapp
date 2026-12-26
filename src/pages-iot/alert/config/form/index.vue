@@ -15,7 +15,7 @@ import MailTemplateFormPicker from '@/components/system-select/mail-template-for
 import NotifyTemplateFormPicker from '@/components/system-select/notify-template-form-picker.vue'
 import SmsTemplateFormPicker from '@/components/system-select/sms-template-form-picker.vue'
 import UserFormPicker from '@/components/system-select/user-form-picker.vue'
-import SceneRulePicker from '@/pages-iot/rule/scene/components/scene-rule-picker.vue'
+import SceneRuleFormPicker from '@/pages-iot/rule/scene/components/scene-rule-form-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, IotAlertReceiveTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -166,7 +166,7 @@ onMounted(async () => {
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-          <SceneRulePicker v-model="formData.sceneRuleIds" prop="sceneRuleIds" :columns="sceneRuleOptions" label-width="220rpx" />
+          <SceneRuleFormPicker v-model="formData.sceneRuleIds" prop="sceneRuleIds" :columns="sceneRuleOptions" label-width="220rpx" />
           <UserFormPicker v-model="formData.receiveUserIds" label="接收用户" label-width="220rpx" prop="receiveUserIds" type="checkbox" />
           <yd-form-picker
             v-model="formData.receiveTypes"

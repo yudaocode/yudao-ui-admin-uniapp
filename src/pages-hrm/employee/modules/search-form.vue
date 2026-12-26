@@ -4,7 +4,7 @@ import type { HrmEmployeePageReqVO } from '@/api/hrm/employee'
 import { computed, reactive, ref } from 'vue'
 
 import DeptSearchPicker from '@/components/system-select/dept-search-picker.vue'
-import ChannelSearchPicker from '@/pages-hrm/recruit/channel/components/channel-search-picker.vue'
+import RecruitChannelSearchPicker from '@/pages-hrm/recruit/channel/components/recruit-channel-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDateRange } from '@/utils/date'
@@ -142,7 +142,7 @@ function handleReset() {
         </view>
         <wd-input v-model="formData.workAddress" placeholder="请输入工作地点" clearable />
       </view>
-      <ChannelSearchPicker v-model="formData.channelId" />
+      <RecruitChannelSearchPicker v-model="formData.channelId" />
       <yd-search-picker
         v-model="formData.type"
         label="聘用形式"

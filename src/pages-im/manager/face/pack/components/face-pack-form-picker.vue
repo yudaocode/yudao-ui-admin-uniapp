@@ -5,7 +5,7 @@ import { computed, ref, watch } from 'vue'
 
 import { getManagerFacePack } from '@/api/im/manager/face/pack'
 
-import PackPicker from './pack-picker.vue'
+import FacePackPicker from './face-pack-picker.vue'
 
 const props = withDefaults(defineProps<{
   modelValue?: number
@@ -27,7 +27,7 @@ const emit = defineEmits<{
   'change': [pack: ImFacePackRespVO | undefined]
 }>()
 
-const pickerRef = ref<InstanceType<typeof PackPicker>>()
+const pickerRef = ref<InstanceType<typeof FacePackPicker>>()
 const selectedPack = ref<ImFacePackRespVO>()
 const displayValue = computed(() => selectedPack.value?.name || (props.modelValue ? String(props.modelValue) : ''))
 
@@ -90,5 +90,5 @@ watch(
   />
 
   <!-- 表情包选择弹窗 -->
-  <PackPicker ref="pickerRef" @confirm="handleConfirm" />
+  <FacePackPicker ref="pickerRef" @confirm="handleConfirm" />
 </template>

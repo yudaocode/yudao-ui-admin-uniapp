@@ -7,7 +7,7 @@ import { getDictLabel } from '@/hooks/useDict'
 import { getTopPopupModalStyle, getTopPopupStyle } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 
-import PackSearchPicker from '../../pack/components/pack-search-picker.vue'
+import FacePackSearchPicker from '../../pack/components/face-pack-search-picker.vue'
 
 const props = defineProps<{
   packId?: number
@@ -19,7 +19,7 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(false)
-const packPickerRef = ref<InstanceType<typeof PackSearchPicker>>() // 表情包选择器
+const packPickerRef = ref<InstanceType<typeof FacePackSearchPicker>>() // 表情包选择器
 const formData = reactive({
   packId: props.packId,
   name: undefined as string | undefined,
@@ -75,7 +75,7 @@ function handleReset() {
     @close="visible = false"
   >
     <view class="yd-search-form-container">
-      <PackSearchPicker
+      <FacePackSearchPicker
         ref="packPickerRef"
         v-model="formData.packId"
         :disabled="Boolean(props.packId)"

@@ -20,7 +20,7 @@ import { getProduct } from '@/api/iot/product/product'
 import { getThingModelList } from '@/api/iot/thing-model'
 import { useAccess } from '@/hooks/useAccess'
 import { getIntDictOptions } from '@/hooks/useDict'
-import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
+import ThingModelFormPicker from '@/pages-iot/thing-model/components/thing-model-form-picker.vue'
 import { delay, getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { CommonStatusEnum, DICT_TYPE, getByteOrderOptions, getModbusFunctionCodeLabel, IoTThingModelTypeEnum, ModbusFunctionCodeEnum, ModbusFunctionCodeOptions, ModbusRawDataTypeEnum, ModbusRawDataTypeOptions, ProtocolTypeEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
@@ -555,7 +555,7 @@ onMounted(getDetail)
         <scroll-view scroll-y class="max-h-60vh">
           <wd-form ref="pointFormRef" :model="pointFormData" :schema="pointFormSchema">
             <wd-cell-group border>
-              <ThingModelPicker
+              <ThingModelFormPicker
                 v-model="pointFormData.thingModelId"
                 label="物模型属性" label-width="200rpx" prop="thingModelId"
                 :columns="propertyOptions" label-key="label" value-key="id"

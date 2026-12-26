@@ -20,7 +20,7 @@ import {
   updateSalaryEmployeeInfo,
 } from '@/api/hrm/salary/employee-info'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
-import ChangeTemplateFormPicker from '@/pages-hrm/salary/config/change-template/components/change-template-form-picker.vue'
+import SalaryChangeTemplateFormPicker from '@/pages-hrm/salary/config/change-template/components/salary-change-template-form-picker.vue'
 import { navigateBackPlus } from '@/utils'
 import {
   DICT_TYPE,
@@ -358,7 +358,7 @@ onMounted(init)
           <wd-cell title="记录类型">
             <text>{{ formData.recordType === HrmSalaryRecordType.CHANGE ? '调薪' : '定薪' }}</text>
           </wd-cell>
-          <ChangeTemplateFormPicker
+          <SalaryChangeTemplateFormPicker
             v-model="selectedTemplateId"
             :options="salaryTemplateList"
             @change="handleTemplateChange"

@@ -9,7 +9,7 @@ import { useToast } from '@wot-ui/ui/components/wd-toast'
 import { deleteRecruitChannel } from '@/api/hrm/recruit/channel'
 import { createFormSchema } from '@/utils/wot'
 
-import ChannelFormPicker from './channel-form-picker.vue'
+import RecruitChannelFormPicker from './recruit-channel-form-picker.vue'
 
 const props = defineProps<{
   modelValue: boolean
@@ -93,7 +93,7 @@ async function handleSubmit() {
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
           <wd-cell title="删除渠道" :value="channelName" />
-          <ChannelFormPicker
+          <RecruitChannelFormPicker
             v-model="formData.transferChannelId"
             label="承接渠道"
             prop="transferChannelId"

@@ -9,7 +9,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useToast } from '@wot-ui/ui/components/wd-toast'
 
 import { createSupplyApply, getSupplyApply, updateSupplyApply } from '@/api/oa/supply/apply'
-import ItemPicker from '@/pages-oa/supply/item/components/item-picker.vue'
+import SupplyItemPicker from '@/pages-oa/supply/item/components/supply-item-picker.vue'
 import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate } from '@/utils/date'
@@ -281,7 +281,7 @@ onMounted(getDetail)
     </view>
 
     <!-- 用品选择弹窗 -->
-    <ItemPicker v-model="itemPickerVisible" :selected-ids="items.map(row => row.itemId)" @select="handleItemSelect" />
+    <SupplyItemPicker v-model="itemPickerVisible" :selected-ids="items.map(row => row.itemId)" @select="handleItemSelect" />
 
     <!-- 底部保存按钮 -->
     <view class="yd-detail-footer">

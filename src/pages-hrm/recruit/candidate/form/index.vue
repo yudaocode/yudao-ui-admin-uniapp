@@ -17,8 +17,8 @@ import { delay, navigateBackPlus } from '@/utils'
 import { DICT_TYPE, SystemUserSexEnum } from '@/utils/constants'
 import { parseId } from '@/utils/id'
 import { createFormSchema } from '@/utils/wot'
-import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
-import PostFormPicker from '@/pages-hrm/recruit/post/components/post-form-picker.vue'
+import RecruitChannelFormPicker from '@/pages-hrm/recruit/channel/components/recruit-channel-form-picker.vue'
+import RecruitPostFormPicker from '@/pages-hrm/recruit/post/components/recruit-post-form-picker.vue'
 
 const props = defineProps<{
   id?: number | any
@@ -172,7 +172,7 @@ onMounted(getDetail)
           <wd-form-item title="邮箱" title-width="180rpx" prop="email">
             <wd-input v-model="formData.email" clearable placeholder="请输入邮箱" :maxlength="255" />
           </wd-form-item>
-          <PostFormPicker
+          <RecruitPostFormPicker
             v-model="formData.postId"
             prop="postId"
             :clearable="false"
@@ -210,7 +210,7 @@ onMounted(getDetail)
               :maxlength="255"
             />
           </wd-form-item>
-          <ChannelFormPicker v-model="formData.channelId" prop="channelId" />
+          <RecruitChannelFormPicker v-model="formData.channelId" prop="channelId" />
           <wd-form-item title="简历附件" title-width="180rpx" prop="resumeUrls" vertical>
             <yd-upload-file
               v-model="formData.resumeUrls"

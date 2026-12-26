@@ -8,7 +8,7 @@ import { getSimpleDeviceList } from '@/api/iot/device/device'
 import { getThingModelList } from '@/api/iot/thing-model'
 import DeviceFormPicker from '@/pages-iot/device/device/components/device-form-picker.vue'
 import ProductFormPicker from '@/pages-iot/product/product/components/product-form-picker.vue'
-import ThingModelPicker from '@/pages-iot/thing-model/components/thing-model-picker.vue'
+import ThingModelFormPicker from '@/pages-iot/thing-model/components/thing-model-form-picker.vue'
 import {
   conditionTypeOptions,
   deviceStatusOptions,
@@ -200,7 +200,7 @@ function setTimePart(index: number, value: string) {
 
       <!-- 设备属性条件 -->
       <template v-else-if="isDeviceProperty">
-        <ThingModelPicker
+        <ThingModelFormPicker
           v-model="conditionData.identifier"
           label="监控项"
           :columns="propertyOptions"

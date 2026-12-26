@@ -19,7 +19,7 @@ import { PmsKnowledgeRootId } from '@/utils/constants'
 import { navigateBackPlus } from '@/utils'
 import { parseId } from '@/utils/id'
 
-import LibraryFormPicker from './modules/library-form-picker.vue'
+import KnowledgeLibraryFormPicker from './modules/knowledge-library-form-picker.vue'
 
 interface TargetOption {
   value: string // 选项标识
@@ -297,7 +297,7 @@ onMounted(async () => {
     <scroll-view scroll-y class="min-h-0 flex-1">
       <wd-cell-group border>
         <wd-cell title="当前内容" title-width="220rpx" :value="contentTitle" />
-        <LibraryFormPicker
+        <KnowledgeLibraryFormPicker
           v-model="formData.targetLibraryId"
           label="目标知识库"
           prop="targetLibraryId"

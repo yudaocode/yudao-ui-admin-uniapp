@@ -6,7 +6,7 @@ import { computed, reactive, ref } from 'vue'
 
 import { getKnowledgeDocumentSearchPage } from '@/api/pms/kb/content/document'
 import UserSearchPicker from '@/components/system-select/user-search-picker.vue'
-import LibrarySearchPicker from '@/pages-pms/kb/library/components/library-search-picker.vue'
+import KnowledgeLibrarySearchPicker from '@/pages-pms/kb/library/components/knowledge-library-search-picker.vue'
 import { getTopPopupModalStyle, getTopPopupStyle, navigateBackPlus } from '@/utils'
 import { DICT_TYPE } from '@/utils/constants'
 import { formatDate, formatDateRange, formatDateTime } from '@/utils/date'
@@ -184,7 +184,7 @@ function handleDetail(item: PmsKnowledgeDocumentRespVO) {
           </view>
           <wd-input v-model="formData.keyword" placeholder="请输入文档标题或正文" clearable />
         </view>
-        <LibrarySearchPicker
+        <KnowledgeLibrarySearchPicker
           v-model="formData.libraryId"
           @change="item => (libraryName = item?.name || '')"
         />

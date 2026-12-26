@@ -39,7 +39,7 @@ import {
   HrmEmployeeType,
 } from '@/utils/constants'
 import { formatDateTime } from '@/utils/date'
-import ChannelFormPicker from '@/pages-hrm/recruit/channel/components/channel-form-picker.vue'
+import RecruitChannelFormPicker from '@/pages-hrm/recruit/channel/components/recruit-channel-form-picker.vue'
 import EmployeeFormPicker from '@/pages-hrm/employee/components/employee-form-picker.vue'
 
 const props = defineProps<{
@@ -517,7 +517,7 @@ onMounted(async () => {
             :entry-status="HrmEmployeeEntryStatus.ACTIVE"
             :disabled-ids="formData.id ? [formData.id] : []"
           />
-          <ChannelFormPicker
+          <RecruitChannelFormPicker
             v-if="isFieldVisible('channelId')"
             v-model="formData.channelId"
             label="招聘渠道"

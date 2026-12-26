@@ -20,9 +20,9 @@ import ContactList from '@/pages-crm/contact/components/contact-list.vue'
 import ContractList from '@/pages-crm/contract/components/contract-list.vue'
 import ReceivableList from '@/pages-crm/receivable/components/receivable-list.vue'
 import ReceivablePlanList from '@/pages-crm/receivable-plan/components/receivable-plan-list.vue'
-import CrmFollowupRecords from '@/pages-crm/followup/components/followup-list.vue'
-import CrmOperateLogs from '@/pages-crm/operate-log/components/operate-log-list.vue'
-import CrmPermissionTeam from '@/pages-crm/permission/components/permission-list.vue'
+import FollowUpList from '@/pages-crm/followup/components/follow-up-list.vue'
+import OperateLogList from '@/pages-crm/operate-log/components/operate-log-list.vue'
+import PermissionList from '@/pages-crm/permission/components/permission-list.vue'
 import CrmTransferForm from '@/pages-crm/permission/components/transfer-form.vue'
 
 const props = defineProps<{ id?: number | any }>()
@@ -348,10 +348,10 @@ onUnload(() => {
     </wd-cell-group>
 
     <!-- 跟进记录 -->
-    <CrmFollowupRecords v-else-if="activeTab === 'followup' && customerId" ref="followupRef" class="min-h-0 flex-1" embedded :biz-id="customerId" :biz-type="bizType" />
+    <FollowUpList v-else-if="activeTab === 'followup' && customerId" ref="followupRef" class="min-h-0 flex-1" embedded :biz-id="customerId" :biz-type="bizType" />
 
     <!-- 操作日志 -->
-    <CrmOperateLogs v-else-if="activeTab === 'log' && customerId" class="min-h-0 flex-1" :biz-id="customerId" :biz-type="bizType" />
+    <OperateLogList v-else-if="activeTab === 'log' && customerId" class="min-h-0 flex-1" :biz-id="customerId" :biz-type="bizType" />
 
     <!-- 关联数据：各模块自己的列表组件 -->
     <ContactList v-else-if="activeTab === 'contacts' && customerId" ref="listRef" class="min-h-0 flex-1" :customer-id="customerId" />
@@ -361,7 +361,7 @@ onUnload(() => {
     <ReceivableList v-else-if="activeTab === 'receivables' && customerId" ref="listRef" class="min-h-0 flex-1" :customer-id="customerId" />
 
     <!-- 团队成员（常驻挂载：底部业务操作需读取其权限校验） -->
-    <CrmPermissionTeam
+    <PermissionList
       v-if="customerId"
       v-show="activeTab === 'team'"
       ref="teamRef"

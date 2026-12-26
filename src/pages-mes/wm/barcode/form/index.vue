@@ -29,7 +29,7 @@ import MachineryPicker from '@/pages-mes/dv/machinery/components/machinery-picke
 import ClientPicker from '@/pages-mes/md/client/components/client-picker.vue'
 import ItemPicker from '@/pages-mes/md/item/components/item-picker.vue'
 import VendorPicker from '@/pages-mes/md/vendor/components/vendor-picker.vue'
-import WorkOrderPicker from '@/pages-mes/pro/workorder/components/workorder-picker.vue'
+import WorkOrderPicker from '@/pages-mes/pro/workorder/components/work-order-picker.vue'
 import WorkstationPicker from '@/pages-mes/md/workstation/components/workstation-picker.vue'
 import WorkshopPicker from '@/pages-mes/md/workstation/workshop/components/workshop-picker.vue'
 import CardPicker from '@/pages-mes/pro/card/components/card-picker.vue'
