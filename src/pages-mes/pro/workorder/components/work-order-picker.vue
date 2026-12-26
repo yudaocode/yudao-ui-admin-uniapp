@@ -183,6 +183,7 @@ watch(
   { immediate: true },
 )
 
+/** 供父组件打开选择器、清空选择和读取当前选中工单 */
 defineExpose({ open, clear: handleClear, selectedItem })
 </script>
 
